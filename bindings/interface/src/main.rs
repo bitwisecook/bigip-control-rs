@@ -19,10 +19,17 @@ use std::{
 
 use bigip_control_interface::{Interface, Language};
 
+mod c;
+mod cpp;
+mod go;
 mod java;
+mod js;
 mod kotlin;
 mod python;
+mod ruby;
 mod rust;
+mod swift;
+mod tcl;
 
 // The host generators. The design does not name the format or the folder of
 // their output yet, so no renderer reads their forms, and only tests run them.
@@ -36,13 +43,19 @@ mod terraform;
 /// The files of one language: the path in the folder, and the text.
 type Files = BTreeMap<PathBuf, String>;
 
-fn files(language: Language, interface: &Interface) -> Option<Files> {
+fn files(language: Language, interface: &Interface) -> Files {
     match language {
-        Language::Python => Some(python::files(interface)),
-        Language::Rust => Some(rust::files(interface)),
-        Language::Java => Some(java::files(interface)),
-        Language::Kotlin => Some(kotlin::files(interface)),
-        _ => None,
+        Language::Python => python::files(interface),
+        Language::Rust => rust::files(interface),
+        Language::Go => go::files(interface),
+        Language::Java => java::files(interface),
+        Language::Kotlin => kotlin::files(interface),
+        Language::JavaScript => js::files(interface),
+        Language::Ruby => ruby::files(interface),
+        Language::C => c::files(interface),
+        Language::Cpp => cpp::files(interface),
+        Language::Swift => swift::files(interface),
+        Language::Tcl => tcl::files(interface),
     }
 }
 
@@ -56,8 +69,7 @@ fn run(args: &[String]) -> Result<String, String> {
     };
     let language = Language::of(language).ok_or_else(|| format!("no language {language}"))?;
     let interface = Interface::built().map_err(|conflict| conflict.to_string())?;
-    let files = files(language, &interface)
-        .ok_or_else(|| format!("no generator for {} yet", language.as_str()))?;
+    let files = files(language, &interface);
     let folder = Path::new(folder);
     let mut stale = Vec::new();
     for (path, text) in &files {

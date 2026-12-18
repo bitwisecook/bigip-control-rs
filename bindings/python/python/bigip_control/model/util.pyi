@@ -200,10 +200,10 @@ class TestMonitor(Object):
     ACCESS: ClassVar[str]
     @property
     def address(self) -> str | None:
-        """address"""
+        """address."""
     @property
     def port(self) -> str | None:
-        """port"""
+        """port."""
 
 
 class VerifyEncryption(Object):

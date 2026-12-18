@@ -189,8 +189,11 @@ impl Field {
     #[must_use]
     pub fn doc(&self) -> String {
         let mut text = self.display.as_deref().unwrap_or(&self.id).to_owned();
+        if !text.ends_with(['.', '?', '!']) {
+            text.push('.');
+        }
         if let Some(summary) = &self.summary {
-            text.push_str(". ");
+            text.push(' ');
             text.push_str(summary);
         }
         if let Some(unit) = &self.unit {

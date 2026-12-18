@@ -30,31 +30,31 @@ class ForwardingEndpoint(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def endpoint_type(self) -> str | None:
-        """endpoint-type Default: ``transparent``."""
+        """endpoint-type. Default: ``transparent``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def pool(self) -> str | None:
-        """pool"""
+        """pool."""
     @property
     def snat_pool(self) -> str | None:
-        """snat-pool"""
+        """snat-pool."""
     @property
     def source_port(self) -> str | None:
-        """source-port Default: ``preserve``."""
+        """source-port. Default: ``preserve``."""
     @property
     def translate_address(self) -> str | None:
-        """translate-address Default: ``disabled``."""
+        """translate-address. Default: ``disabled``."""
     @property
     def translate_service(self) -> str | None:
-        """translate-service Default: ``disabled``."""
+        """translate-service. Default: ``disabled``."""
 
 
 class GlobalSettingsAnalytics(Object):
@@ -67,10 +67,10 @@ class GlobalSettingsAnalytics(Object):
     ACCESS: ClassVar[str]
     @property
     def mode(self) -> str | None:
-        """mode Default: ``disabled``."""
+        """mode. Default: ``disabled``."""
     @property
     def subscriber_aware(self) -> str | None:
-        """subscriber-aware Default: ``disabled``."""
+        """subscriber-aware. Default: ``disabled``."""
 
 
 class GlobalSettingsGx(Object):
@@ -113,7 +113,7 @@ class GlobalSettingsInsertContent(Object):
     ACCESS: ClassVar[str]
     @property
     def max_duration(self) -> int | None:
-        """max-duration Default: ``86400``."""
+        """max-duration. Default: ``86400``."""
 
 
 class GlobalSettingsPolicy(Object):
@@ -136,13 +136,13 @@ class GlobalSettingsQuotaMgmt(Object):
     ACCESS: ClassVar[str]
     @property
     def default_rating_group(self) -> str | None:
-        """default-rating-group"""
+        """default-rating-group."""
     @property
     def tm_name(self) -> str | None:
-        """tm-name"""
+        """tm-name."""
     @property
     def service_context_id(self) -> str | None:
-        """service-context-id Default: ``32251@3gpp.org``."""
+        """service-context-id. Default: ``32251@3gpp.org``."""
 
 
 class GlobalSettingsSessionMgmtAttributes(Object):
@@ -155,10 +155,10 @@ class GlobalSettingsSessionMgmtAttributes(Object):
     ACCESS: ClassVar[str]
     @property
     def clear_on_nas_reboot(self) -> str | None:
-        """clear-on-nas-reboot Default: ``disabled``."""
+        """clear-on-nas-reboot. Default: ``disabled``."""
     @property
     def flow_term_on_sess_delete(self) -> str | None:
-        """flow-term-on-sess-delete"""
+        """flow-term-on-sess-delete."""
 
 
 class GlobalSettingsSubscriberActivityLog(Object):
@@ -171,13 +171,13 @@ class GlobalSettingsSubscriberActivityLog(Object):
     ACCESS: ClassVar[str]
     @property
     def tm_name(self) -> str | None:
-        """tm-name"""
+        """tm-name."""
     @property
     def publisher(self) -> str | None:
-        """publisher"""
+        """publisher."""
     @property
     def static_subscriber_ids(self) -> list[str] | None:
-        """static-subscriber-ids"""
+        """static-subscriber-ids."""
 
 
 class InterceptionEndpoint(Object):
@@ -190,16 +190,16 @@ class InterceptionEndpoint(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def persistence(self) -> str | None:
-        """persistence Default: ``disabled``."""
+        """persistence. Default: ``disabled``."""
     @property
     def pool(self) -> str | None:
-        """pool"""
+        """pool."""
 
 
 class Irule(Object):
@@ -212,16 +212,16 @@ class Irule(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def check(self) -> str | None:
-        """check"""
+        """check."""
     @property
     def priority(self) -> str | None:
-        """priority"""
+        """priority."""
     @property
     def when(self) -> str | None:
-        """when"""
+        """when."""
 
 
 class Listener(Object):
@@ -234,22 +234,22 @@ class Listener(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def profile_spm(self) -> str | None:
-        """profile-spm"""
+        """profile-spm."""
     @property
     def profile_subscriber_mgmt(self) -> str | None:
-        """profile-subscriber-mgmt"""
+        """profile-subscriber-mgmt."""
     @property
     def virtual_servers(self) -> list[str] | None:
-        """virtual-servers"""
+        """virtual-servers."""
 
 
 class Policy(Object):
@@ -262,22 +262,22 @@ class Policy(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def status(self) -> str | None:
-        """status Default: ``enabled``."""
+        """status. Default: ``enabled``."""
     @property
     def transactional(self) -> str | None:
-        """transactional Default: ``disabled``."""
+        """transactional. Default: ``disabled``."""
     @property
     def rules(self) -> str | None:
-        """rules"""
+        """rules."""
 
 
 class PolicyRules(Object):
@@ -290,55 +290,55 @@ class PolicyRules(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def dscp_marking_downlink(self) -> str | None:
-        """dscp-marking-downlink Default: ``64``."""
+        """dscp-marking-downlink. Default: ``64``."""
     @property
     def dscp_marking_uplink(self) -> str | None:
-        """dscp-marking-uplink Default: ``64``."""
+        """dscp-marking-uplink. Default: ``64``."""
     @property
     def gate_status(self) -> str | None:
-        """gate-status Default: ``enabled``."""
+        """gate-status. Default: ``enabled``."""
     @property
     def intercept(self) -> str | None:
-        """intercept"""
+        """intercept."""
     @property
     def irule(self) -> str | None:
-        """irule"""
+        """irule."""
     @property
     def l2_marking_downlink(self) -> str | None:
-        """l2-marking-downlink Default: ``8``."""
+        """l2-marking-downlink. Default: ``8``."""
     @property
     def l2_marking_uplink(self) -> str | None:
-        """l2-marking-uplink Default: ``8``."""
+        """l2-marking-uplink. Default: ``8``."""
     @property
     def precedence(self) -> int | None:
-        """precedence"""
+        """precedence."""
     @property
     def qos_rate_pir_downlink(self) -> str | None:
-        """qos-rate-pir-downlink"""
+        """qos-rate-pir-downlink."""
     @property
     def qos_rate_pir_uplink(self) -> str | None:
-        """qos-rate-pir-uplink"""
+        """qos-rate-pir-uplink."""
     @property
     def service_chain(self) -> str | None:
-        """service-chain"""
+        """service-chain."""
     @property
     def tcl_filter(self) -> str | None:
-        """tcl-filter"""
+        """tcl-filter."""
     @property
     def tcp_analytics_enable(self) -> str | None:
-        """tcp-analytics-enable Default: ``disabled``."""
+        """tcp-analytics-enable. Default: ``disabled``."""
     @property
     def tcp_optimization_downlink(self) -> str | None:
-        """tcp-optimization-downlink"""
+        """tcp-optimization-downlink."""
     @property
     def tcp_optimization_uplink(self) -> str | None:
-        """tcp-optimization-uplink"""
+        """tcp-optimization-uplink."""
     @property
     def flow_info_filters(self) -> str | None:
-        """flow-info-filters"""
+        """flow-info-filters."""
 
 
 class PolicyRulesFlowInfoFilters(Object):
@@ -351,37 +351,37 @@ class PolicyRulesFlowInfoFilters(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def dscp_code(self) -> str | None:
-        """dscp-code Default: ``64``."""
+        """dscp-code. Default: ``64``."""
     @property
     def dst_ip_addr(self) -> str | None:
-        """dst-ip-addr"""
+        """dst-ip-addr."""
     @property
     def dst_port(self) -> int | None:
-        """dst-port Default: ``0``."""
+        """dst-port. Default: ``0``."""
     @property
     def from_vlan(self) -> str | None:
-        """from-vlan"""
+        """from-vlan."""
     @property
     def ip_addr_type(self) -> str | None:
-        """ip-addr-type Default: ``any``."""
+        """ip-addr-type. Default: ``any``."""
     @property
     def l2_endpoint(self) -> str | None:
-        """l2-endpoint Default: ``disabled``."""
+        """l2-endpoint. Default: ``disabled``."""
     @property
     def operation(self) -> str | None:
-        """operation Default: ``match``."""
+        """operation. Default: ``match``."""
     @property
     def proto(self) -> str | None:
-        """proto Default: ``any``."""
+        """proto. Default: ``any``."""
     @property
     def src_ip_addr(self) -> str | None:
-        """src-ip-addr"""
+        """src-ip-addr."""
     @property
     def src_port(self) -> int | None:
-        """src-port Default: ``0``."""
+        """src-port. Default: ``0``."""
 
 
 class ProfileDiameterEndpoint(Object):
@@ -394,40 +394,40 @@ class ProfileDiameterEndpoint(Object):
     ACCESS: ClassVar[str]
     @property
     def defaults_from(self) -> str | None:
-        """defaults-from"""
+        """defaults-from."""
     @property
     def destination_host(self) -> str | None:
-        """destination-host"""
+        """destination-host."""
     @property
     def destination_realm(self) -> str | None:
-        """destination-realm"""
+        """destination-realm."""
     @property
     def msg_max_retransmits(self) -> int | None:
-        """msg-max-retransmits"""
+        """msg-max-retransmits."""
     @property
     def msg_retransmit_delay(self) -> int | None:
-        """msg-retransmit-delay"""
+        """msg-retransmit-delay."""
     @property
     def origin_host(self) -> str | None:
-        """origin-host"""
+        """origin-host."""
     @property
     def origin_realm(self) -> str | None:
-        """origin-realm"""
+        """origin-realm."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def pem_protocol_profile_gx(self) -> str | None:
-        """pem-protocol-profile-gx"""
+        """pem-protocol-profile-gx."""
     @property
     def pem_protocol_profile_gy(self) -> str | None:
-        """pem-protocol-profile-gy"""
+        """pem-protocol-profile-gy."""
     @property
     def product_name(self) -> str | None:
-        """product-name"""
+        """product-name."""
     @property
     def supported_apps(self) -> str | None:
-        """supported-apps"""
+        """supported-apps."""
 
 
 class ProfileRadiusAaa(Object):
@@ -440,28 +440,28 @@ class ProfileRadiusAaa(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def defaults_from(self) -> str | None:
-        """defaults-from"""
+        """defaults-from."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def password(self) -> str | None:
-        """password"""
+        """password."""
     @property
     def retransmission_timeout(self) -> int | None:
-        """retransmission-timeout Default: ``5``."""
+        """retransmission-timeout. Default: ``5``."""
     @property
     def shared_secret(self) -> str | None:
-        """shared-secret"""
+        """shared-secret."""
     @property
     def transaction_timeout(self) -> int | None:
-        """transaction-timeout Default: ``30``."""
+        """transaction-timeout. Default: ``30``."""
 
 
 class ProfileSpm(Object):
@@ -474,31 +474,31 @@ class ProfileSpm(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def defaults_from(self) -> str | None:
-        """defaults-from"""
+        """defaults-from."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def fast_pem(self) -> str | None:
-        """fast-pem Default: ``enabled``."""
+        """fast-pem. Default: ``enabled``."""
     @property
     def fast_vs_name(self) -> str | None:
-        """fast-vs-name"""
+        """fast-vs-name."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def global_policies_high_precedence(self) -> list[str] | None:
-        """global-policies-high-precedence"""
+        """global-policies-high-precedence."""
     @property
     def global_policies_low_precedence(self) -> list[str] | None:
-        """global-policies-low-precedence"""
+        """global-policies-low-precedence."""
     @property
     def unknown_subscriber_policies(self) -> list[str] | None:
-        """unknown-subscriber-policies"""
+        """unknown-subscriber-policies."""
 
 
 class ProfileSubscriberMgmt(Object):
@@ -511,22 +511,22 @@ class ProfileSubscriberMgmt(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def defaults_from(self) -> str | None:
-        """defaults-from"""
+        """defaults-from."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def drop_unknown_traffic_from_server_side(self) -> str | None:
-        """drop-unknown-traffic-from-server-side"""
+        """drop-unknown-traffic-from-server-side."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def sess_creation_from_server_side(self) -> str | None:
-        """sess-creation-from-server-side Default: ``enabled``."""
+        """sess-creation-from-server-side. Default: ``enabled``."""
 
 
 class ProtocolDiameterAvp(Object):
@@ -539,28 +539,28 @@ class ProtocolDiameterAvp(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def avp_code(self) -> int | None:
-        """avp-code Default: ``1``."""
+        """avp-code. Default: ``1``."""
     @property
     def data_type(self) -> str | None:
-        """data-type Default: ``octetstring``."""
+        """data-type. Default: ``octetstring``."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def length(self) -> int | None:
-        """length"""
+        """length."""
     @property
     def parent_avp(self) -> str | None:
-        """parent-avp"""
+        """parent-avp."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def vendor_id(self) -> int | None:
-        """vendor-id"""
+        """vendor-id."""
 
 
 class ProtocolProfileDiameter(Object):
@@ -583,13 +583,13 @@ class ProtocolProfileGx(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
 
 
 class ProtocolProfileRadius(Object):
@@ -602,16 +602,16 @@ class ProtocolProfileRadius(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def subscriber_id_type(self) -> str | None:
-        """subscriber-id-type Default: ``e164``."""
+        """subscriber-id-type. Default: ``e164``."""
 
 
 class ProtocolRadiusAvp(Object):
@@ -624,31 +624,31 @@ class ProtocolRadiusAvp(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def data_type(self) -> str | None:
-        """data-type Default: ``string``."""
+        """data-type. Default: ``string``."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def max_length(self) -> int | None:
-        """max-length Default: ``253``."""
+        """max-length. Default: ``253``."""
     @property
     def min_length(self) -> int | None:
-        """min-length Default: ``1``."""
+        """min-length. Default: ``1``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def type_(self) -> int | None:
-        """type Default: ``1``."""
+        """type. Default: ``1``."""
     @property
     def vendor_id(self) -> int | None:
-        """vendor-id"""
+        """vendor-id."""
     @property
     def vendor_type(self) -> int | None:
-        """vendor-type"""
+        """vendor-type."""
 
 
 class QuotaMgmtRatingGroup(Object):
@@ -661,34 +661,34 @@ class QuotaMgmtRatingGroup(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def default_forwarding_endpoint(self) -> str | None:
-        """default-forwarding-endpoint"""
+        """default-forwarding-endpoint."""
     @property
     def default_quota_breach_action(self) -> str | None:
-        """default-quota-breach-action Default: ``terminate``."""
+        """default-quota-breach-action. Default: ``terminate``."""
     @property
     def default_quota_holding_time(self) -> int | None:
-        """default-quota-holding-time Default: ``0``."""
+        """default-quota-holding-time. Default: ``0``."""
     @property
     def default_threshold(self) -> int | None:
-        """default-threshold Default: ``0``."""
+        """default-threshold. Default: ``0``."""
     @property
     def default_validity_time(self) -> int | None:
-        """default-validity-time Default: ``0``."""
+        """default-validity-time. Default: ``0``."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def rating_group_id(self) -> int | None:
-        """rating-group-id"""
+        """rating-group-id."""
     @property
     def request_on_install(self) -> str | None:
-        """request-on-install Default: ``no``."""
+        """request-on-install. Default: ``no``."""
 
 
 class ReportingFormatScript(Object):
@@ -701,16 +701,16 @@ class ReportingFormatScript(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def definition(self) -> str | None:
-        """definition"""
+        """definition."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
 
 
 class ServiceChainEndpoint(Object):
@@ -723,10 +723,10 @@ class ServiceChainEndpoint(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
 
 
 class Sessiondb(Object):
@@ -739,67 +739,67 @@ class Sessiondb(Object):
     ACCESS: ClassVar[str]
     @property
     def attr(self) -> str | None:
-        """attr"""
+        """attr."""
     @property
     def blade(self) -> int | None:
-        """blade"""
+        """blade."""
     @property
     def called_station_id(self) -> str | None:
-        """called-station-id"""
+        """called-station-id."""
     @property
     def calling_station_id(self) -> str | None:
-        """calling-station-id"""
+        """calling-station-id."""
     @property
     def columns(self) -> str | None:
-        """columns"""
+        """columns."""
     @property
     def device_name(self) -> str | None:
-        """device-name"""
+        """device-name."""
     @property
     def device_os(self) -> str | None:
-        """device-os"""
+        """device-os."""
     @property
     def imeisv(self) -> str | None:
-        """imeisv"""
+        """imeisv."""
     @property
     def imsi(self) -> str | None:
-        """imsi"""
+        """imsi."""
     @property
     def include_deleted(self) -> str | None:
-        """include-deleted Default: ``no``."""
+        """include-deleted. Default: ``no``."""
     @property
     def max_count(self) -> int | None:
-        """max-count"""
+        """max-count."""
     @property
     def policy(self) -> str | None:
-        """policy"""
+        """policy."""
     @property
     def resume_from(self) -> str | None:
-        """resume-from"""
+        """resume-from."""
     @property
     def session_ip(self) -> str | None:
-        """session-ip"""
+        """session-ip."""
     @property
     def session_origin(self) -> str | None:
-        """session-origin Default: ``unknown``."""
+        """session-origin. Default: ``unknown``."""
     @property
     def session_state(self) -> str | None:
-        """session-state Default: ``provisioning-pending``."""
+        """session-state. Default: ``provisioning-pending``."""
     @property
     def subscriber_id(self) -> str | None:
-        """subscriber-id"""
+        """subscriber-id."""
     @property
     def tmm(self) -> int | None:
-        """tmm"""
+        """tmm."""
     @property
     def user_location_info(self) -> str | None:
-        """user-location-info"""
+        """user-location-info."""
     @property
     def user_name(self) -> str | None:
-        """user-name"""
+        """user-name."""
     @property
     def view_mode(self) -> str | None:
-        """view-mode Default: ``extended``."""
+        """view-mode. Default: ``extended``."""
 
 
 class StatsAction(Object):
@@ -932,19 +932,19 @@ class Subscriber(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def ip_address_list(self) -> str | None:
-        """ip-address-list"""
+        """ip-address-list."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def subscriber_id_type(self) -> str | None:
-        """subscriber-id-type Default: ``imsi``."""
+        """subscriber-id-type. Default: ``imsi``."""
     @property
     def policies(self) -> list[str] | None:
-        """policies"""
+        """policies."""
 
 
 class SubscriberAttribute(Object):
@@ -957,22 +957,22 @@ class SubscriberAttribute(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def export(self) -> str | None:
-        """export Default: ``enabled``."""
+        """export. Default: ``enabled``."""
     @property
     def tm_import(self) -> str | None:
-        """tm-import Default: ``enabled``."""
+        """tm-import. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def well_known_attr_id(self) -> str | None:
-        """well-known-attr-id Default: ``not-defined``."""
+        """well-known-attr-id. Default: ``not-defined``."""
 
 
 class Subscribers(Object):

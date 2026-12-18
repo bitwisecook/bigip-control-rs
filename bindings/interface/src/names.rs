@@ -180,10 +180,13 @@ fn runtime(language: Language, name: &str) -> bool {
     const SWIFT: &[&str] = &[
         "Type", "Protocol", "Self", "String", "Int", "Bool", "Optional",
     ];
+    // `Self` is a keyword of Rust, and `net/self` would take it.
+    const RUST: &[&str] = &["Self"];
     let own: &[&str] = match language {
         Language::Java => JAVA,
         Language::Kotlin => KOTLIN,
         Language::Swift => SWIFT,
+        Language::Rust => RUST,
         _ => &[],
     };
     COMMON.contains(&name) || own.contains(&name)

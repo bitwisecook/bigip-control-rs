@@ -30,16 +30,16 @@ class AdPolicy(Object):
     ACCESS: ClassVar[str]
     @property
     def ad_insertion_order(self) -> str | None:
-        """ad-insertion-order Default: ``sequential``."""
+        """ad-insertion-order. Default: ``sequential``."""
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
 
 
 class Application(Object):
@@ -52,73 +52,73 @@ class Application(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def code(self) -> str | None:
-        """code"""
+        """code."""
     @property
     def collect_roi_statistics(self) -> str | None:
-        """collect-roi-statistics Default: ``disabled``."""
+        """collect-roi-statistics. Default: ``disabled``."""
     @property
     def content_expiration_time(self) -> str | None:
-        """content-expiration-time"""
+        """content-expiration-time."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def hints(self) -> str | None:
-        """hints Default: ``0``."""
+        """hints. Default: ``0``."""
     @property
     def ibr_adaptive_lifetime(self) -> int | None:
-        """ibr-adaptive-lifetime Default: ``864000``."""
+        """ibr-adaptive-lifetime. Default: ``864000``."""
     @property
     def ibr_default_lifetime(self) -> int | None:
-        """ibr-default-lifetime Default: ``15724800``."""
+        """ibr-default-lifetime. Default: ``15724800``."""
     @property
     def ibr_prefix(self) -> str | None:
-        """ibr-prefix Default: ``;wa``."""
+        """ibr-prefix. Default: ``;wa``."""
     @property
     def info_header(self) -> str | None:
-        """info-header Default: ``none``."""
+        """info-header. Default: ``none``."""
     @property
     def multibox(self) -> str | None:
-        """multibox Default: ``disabled``."""
+        """multibox. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def perf_monitor(self) -> str | None:
-        """perf-monitor"""
+        """perf-monitor."""
     @property
     def perf_monitor_data_retention_period(self) -> int | None:
-        """perf-monitor-data-retention-period Default: ``30``."""
+        """perf-monitor-data-retention-period. Default: ``30``."""
     @property
     def policy(self) -> str | None:
-        """policy"""
+        """policy."""
     @property
     def predefined(self) -> str | None:
-        """predefined Default: ``no``."""
+        """predefined. Default: ``no``."""
     @property
     def roi_report_collect_statistics(self) -> str | None:
-        """roi-report-collect-statistics"""
+        """roi-report-collect-statistics."""
     @property
     def roi_report_email_addresses(self) -> str | None:
-        """roi-report-email-addresses"""
+        """roi-report-email-addresses."""
     @property
     def roi_report_frequency(self) -> str | None:
-        """roi-report-frequency Default: ``every-month``."""
+        """roi-report-frequency. Default: ``every-month``."""
     @property
     def roi_report_name(self) -> str | None:
-        """roi-report-name Default: ``wam_roi_report``."""
+        """roi-report-name. Default: ``wam_roi_report``."""
     @property
     def roi_report_next_time(self) -> str | None:
-        """roi-report-next-time"""
+        """roi-report-next-time."""
     @property
     def roi_report_smtp_config(self) -> str | None:
-        """roi-report-smtp-config"""
+        """roi-report-smtp-config."""
     @property
     def send_metadata(self) -> str | None:
-        """send-metadata Default: ``always``."""
+        """send-metadata. Default: ``always``."""
 
 
 class DomainList(Object):
@@ -141,28 +141,28 @@ class ObjectType(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def code(self) -> str | None:
-        """code"""
+        """code."""
     @property
     def compression(self) -> str | None:
-        """compression"""
+        """compression."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def group(self) -> str | None:
-        """group"""
+        """group."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined(self) -> str | None:
-        """predefined Default: ``no``."""
+        """predefined. Default: ``no``."""
     @property
     def symmetric_compression(self) -> str | None:
-        """symmetric-compression"""
+        """symmetric-compression."""
 
 
 class Policy(Object):
@@ -175,40 +175,40 @@ class Policy(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def code(self) -> str | None:
-        """code"""
+        """code."""
     @property
     def copy_from(self) -> str | None:
-        """copy-from"""
+        """copy-from."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def hints(self) -> str | None:
-        """hints Default: ``0``."""
+        """hints. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined(self) -> str | None:
-        """predefined Default: ``no``."""
+        """predefined. Default: ``no``."""
     @property
     def publish_build(self) -> int | None:
-        """publish-build"""
+        """publish-build."""
     @property
     def publish_comment(self) -> str | None:
-        """publish-comment"""
+        """publish-comment."""
     @property
     def published_on(self) -> str | None:
-        """published-on"""
+        """published-on."""
     @property
     def state(self) -> str | None:
-        """state"""
+        """state."""
     @property
     def nodes(self) -> str | None:
-        """nodes"""
+        """nodes."""
 
 
 class PolicyNodes(Object):
@@ -221,22 +221,22 @@ class PolicyNodes(Object):
     ACCESS: ClassVar[str]
     @property
     def invalidations(self) -> str | None:
-        """invalidations"""
+        """invalidations."""
     @property
     def matching(self) -> str | None:
-        """matching"""
+        """matching."""
     @property
     def proxy(self) -> str | None:
-        """proxy"""
+        """proxy."""
     @property
     def proxy_override(self) -> str | None:
-        """proxy-override"""
+        """proxy-override."""
     @property
     def substitutions(self) -> str | None:
-        """substitutions"""
+        """substitutions."""
     @property
     def variation(self) -> str | None:
-        """variation"""
+        """variation."""
 
 
 class PolicyNodesInvalidations(Object):
@@ -249,22 +249,22 @@ class PolicyNodesInvalidations(Object):
     ACCESS: ClassVar[str]
     @property
     def active(self) -> str | None:
-        """active"""
+        """active."""
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def broadcast(self) -> str | None:
-        """broadcast"""
+        """broadcast."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def cache_content(self) -> str | None:
-        """cache-content"""
+        """cache-content."""
     @property
     def request(self) -> str | None:
-        """request"""
+        """request."""
 
 
 class PolicyNodesInvalidationsCacheContent(Object):
@@ -277,40 +277,40 @@ class PolicyNodesInvalidationsCacheContent(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def arg_alias(self) -> str | None:
-        """arg-alias"""
+        """arg-alias."""
     @property
     def arg_direction(self) -> str | None:
-        """arg-direction Default: ``left-to-right``."""
+        """arg-direction. Default: ``left-to-right``."""
     @property
     def arg_name(self) -> str | None:
-        """arg-name"""
+        """arg-name."""
     @property
     def arg_ordinal(self) -> int | None:
-        """arg-ordinal Default: ``0``."""
+        """arg-ordinal. Default: ``0``."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def request_data_alias(self) -> str | None:
-        """request-data-alias"""
+        """request-data-alias."""
     @property
     def request_data_direction(self) -> str | None:
-        """request-data-direction Default: ``left-to-right``."""
+        """request-data-direction. Default: ``left-to-right``."""
     @property
     def request_data_name(self) -> str | None:
-        """request-data-name"""
+        """request-data-name."""
     @property
     def request_data_ordinal(self) -> int | None:
-        """request-data-ordinal Default: ``0``."""
+        """request-data-ordinal. Default: ``0``."""
     @property
     def request_data_type(self) -> str | None:
-        """request-data-type Default: ``undefined``."""
+        """request-data-type. Default: ``undefined``."""
     @property
     def value_case_sensitive(self) -> str | None:
-        """value-case-sensitive Default: ``no``."""
+        """value-case-sensitive. Default: ``no``."""
 
 
 class PolicyNodesInvalidationsRequest(Object):
@@ -323,25 +323,25 @@ class PolicyNodesInvalidationsRequest(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def arg_alias(self) -> str | None:
-        """arg-alias"""
+        """arg-alias."""
     @property
     def arg_direction(self) -> str | None:
-        """arg-direction Default: ``left-to-right``."""
+        """arg-direction. Default: ``left-to-right``."""
     @property
     def arg_name(self) -> str | None:
-        """arg-name"""
+        """arg-name."""
     @property
     def arg_ordinal(self) -> int | None:
-        """arg-ordinal Default: ``0``."""
+        """arg-ordinal. Default: ``0``."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def value_case_sensitive(self) -> str | None:
-        """value-case-sensitive Default: ``no``."""
+        """value-case-sensitive. Default: ``no``."""
 
 
 class PolicyNodesMatching(Object):
@@ -354,25 +354,25 @@ class PolicyNodesMatching(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def arg_alias(self) -> str | None:
-        """arg-alias"""
+        """arg-alias."""
     @property
     def arg_direction(self) -> str | None:
-        """arg-direction Default: ``left-to-right``."""
+        """arg-direction. Default: ``left-to-right``."""
     @property
     def arg_name(self) -> str | None:
-        """arg-name"""
+        """arg-name."""
     @property
     def arg_ordinal(self) -> int | None:
-        """arg-ordinal Default: ``0``."""
+        """arg-ordinal. Default: ``0``."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def value_case_sensitive(self) -> str | None:
-        """value-case-sensitive Default: ``no``."""
+        """value-case-sensitive. Default: ``no``."""
 
 
 class PolicyNodesProxy(Object):
@@ -385,25 +385,25 @@ class PolicyNodesProxy(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def arg_alias(self) -> str | None:
-        """arg-alias"""
+        """arg-alias."""
     @property
     def arg_direction(self) -> str | None:
-        """arg-direction Default: ``left-to-right``."""
+        """arg-direction. Default: ``left-to-right``."""
     @property
     def arg_name(self) -> str | None:
-        """arg-name"""
+        """arg-name."""
     @property
     def arg_ordinal(self) -> int | None:
-        """arg-ordinal Default: ``0``."""
+        """arg-ordinal. Default: ``0``."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def value_case_sensitive(self) -> str | None:
-        """value-case-sensitive Default: ``no``."""
+        """value-case-sensitive. Default: ``no``."""
 
 
 class PolicyNodesProxyOverride(Object):
@@ -416,25 +416,25 @@ class PolicyNodesProxyOverride(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def arg_alias(self) -> str | None:
-        """arg-alias"""
+        """arg-alias."""
     @property
     def arg_direction(self) -> str | None:
-        """arg-direction Default: ``left-to-right``."""
+        """arg-direction. Default: ``left-to-right``."""
     @property
     def arg_name(self) -> str | None:
-        """arg-name"""
+        """arg-name."""
     @property
     def arg_ordinal(self) -> int | None:
-        """arg-ordinal Default: ``0``."""
+        """arg-ordinal. Default: ``0``."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def value_case_sensitive(self) -> str | None:
-        """value-case-sensitive Default: ``no``."""
+        """value-case-sensitive. Default: ``no``."""
 
 
 class PolicyNodesSubstitutions(Object):
@@ -447,46 +447,46 @@ class PolicyNodesSubstitutions(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def dst_alias(self) -> str | None:
-        """dst-alias"""
+        """dst-alias."""
     @property
     def dst_direction(self) -> str | None:
-        """dst-direction Default: ``left-to-right``."""
+        """dst-direction. Default: ``left-to-right``."""
     @property
     def dst_name(self) -> str | None:
-        """dst-name"""
+        """dst-name."""
     @property
     def dst_ordinal(self) -> int | None:
-        """dst-ordinal Default: ``0``."""
+        """dst-ordinal. Default: ``0``."""
     @property
     def dst_type(self) -> str | None:
-        """dst-type"""
+        """dst-type."""
     @property
     def dst_urls(self) -> str | None:
-        """dst-urls"""
+        """dst-urls."""
     @property
     def src_alias(self) -> str | None:
-        """src-alias"""
+        """src-alias."""
     @property
     def src_direction(self) -> str | None:
-        """src-direction Default: ``left-to-right``."""
+        """src-direction. Default: ``left-to-right``."""
     @property
     def src_name(self) -> str | None:
-        """src-name"""
+        """src-name."""
     @property
     def src_ordinal(self) -> int | None:
-        """src-ordinal Default: ``0``."""
+        """src-ordinal. Default: ``0``."""
     @property
     def src_type(self) -> str | None:
-        """src-type"""
+        """src-type."""
     @property
     def src_url(self) -> str | None:
-        """src-url Default: ``absolute``."""
+        """src-url. Default: ``absolute``."""
 
 
 class PolicyNodesVariation(Object):
@@ -499,31 +499,31 @@ class PolicyNodesVariation(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def arg_alias(self) -> str | None:
-        """arg-alias"""
+        """arg-alias."""
     @property
     def arg_all(self) -> str | None:
-        """arg-all Default: ``no``."""
+        """arg-all. Default: ``no``."""
     @property
     def arg_ambiguous_as_unnamed(self) -> str | None:
-        """arg-ambiguous-as-unnamed Default: ``no``."""
+        """arg-ambiguous-as-unnamed. Default: ``no``."""
     @property
     def arg_direction(self) -> str | None:
-        """arg-direction Default: ``left-to-right``."""
+        """arg-direction. Default: ``left-to-right``."""
     @property
     def arg_name(self) -> str | None:
-        """arg-name"""
+        """arg-name."""
     @property
     def arg_ordinal(self) -> int | None:
-        """arg-ordinal Default: ``0``."""
+        """arg-ordinal. Default: ``0``."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def value_case_sensitive(self) -> str | None:
-        """value-case-sensitive Default: ``no``."""
+        """value-case-sensitive. Default: ``no``."""
 
 
 class ResourceConcatSet(Object):
@@ -536,19 +536,19 @@ class ResourceConcatSet(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def members(self) -> str | None:
-        """members"""
+        """members."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def type_(self) -> str | None:
-        """type"""
+        """type."""
     @property
     def url(self) -> str | None:
-        """url"""
+        """url."""
 
 
 class ResourceDomainList(Object):
@@ -561,16 +561,16 @@ class ResourceDomainList(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def domains(self) -> str | None:
-        """domains"""
+        """domains."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
 
 
 class ResourceUrl(Object):
@@ -583,16 +583,16 @@ class ResourceUrl(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def type_(self) -> str | None:
-        """type"""
+        """type."""
     @property
     def url(self) -> str | None:
-        """url"""
+        """url."""
 
 
 class RoiStatistics(Object):
@@ -605,7 +605,7 @@ class RoiStatistics(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
 
 
 __all__ = [

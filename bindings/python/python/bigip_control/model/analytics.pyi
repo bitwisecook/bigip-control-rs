@@ -30,46 +30,46 @@ class AfmSweeperReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class AfmSweeperScheduledReport(Object):
@@ -82,46 +82,46 @@ class AfmSweeperScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class ApmApiProtectionScheduledReport(Object):
@@ -144,46 +144,46 @@ class ApplicationSecurityAnomaliesReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class ApplicationSecurityAnomaliesScheduledReport(Object):
@@ -196,46 +196,46 @@ class ApplicationSecurityAnomaliesScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class ApplicationSecurityIncidentsReport(Object):
@@ -248,46 +248,46 @@ class ApplicationSecurityIncidentsReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class ApplicationSecurityNetworkReport(Object):
@@ -300,46 +300,46 @@ class ApplicationSecurityNetworkReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class ApplicationSecurityNetworkScheduledReport(Object):
@@ -352,46 +352,46 @@ class ApplicationSecurityNetworkScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class ApplicationSecurityReport(Object):
@@ -404,46 +404,46 @@ class ApplicationSecurityReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class ApplicationSecurityScheduledReport(Object):
@@ -456,46 +456,46 @@ class ApplicationSecurityScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class AsmBypassReport(Object):
@@ -508,46 +508,46 @@ class AsmBypassReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class AsmBypassScheduledReport(Object):
@@ -560,46 +560,46 @@ class AsmBypassScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class AsmCpuReport(Object):
@@ -612,46 +612,46 @@ class AsmCpuReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class AsmCpuScheduledReport(Object):
@@ -664,46 +664,46 @@ class AsmCpuScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class AsmEnforcedEntitiesReport(Object):
@@ -716,46 +716,46 @@ class AsmEnforcedEntitiesReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class AsmLearningSuggestionsReport(Object):
@@ -768,46 +768,46 @@ class AsmLearningSuggestionsReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class AsmMemoryReport(Object):
@@ -820,46 +820,46 @@ class AsmMemoryReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class AsmMemoryScheduledReport(Object):
@@ -872,46 +872,46 @@ class AsmMemoryScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class AsmPolicyChangesReport(Object):
@@ -924,46 +924,46 @@ class AsmPolicyChangesReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class AsmViolationReport(Object):
@@ -1016,46 +1016,46 @@ class CpuReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class CpuScheduledReport(Object):
@@ -1068,46 +1068,46 @@ class CpuScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class DeviceTrafficReport(Object):
@@ -1140,46 +1140,46 @@ class DiskInfoReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class DiskInfoScheduledReport(Object):
@@ -1192,46 +1192,46 @@ class DiskInfoScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class DnsCacheResolverReport(Object):
@@ -1244,46 +1244,46 @@ class DnsCacheResolverReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class DnsDosReport(Object):
@@ -1296,46 +1296,46 @@ class DnsDosReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class DnsProfileReport(Object):
@@ -1348,46 +1348,46 @@ class DnsProfileReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class DnsProtocolReport(Object):
@@ -1400,46 +1400,46 @@ class DnsProtocolReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class DnsProtocolScheduledReport(Object):
@@ -1472,46 +1472,46 @@ class DnsReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class DnsScheduledReport(Object):
@@ -1524,46 +1524,46 @@ class DnsScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class DosL3Report(Object):
@@ -1576,46 +1576,46 @@ class DosL3Report(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class DosL3ScheduledReport(Object):
@@ -1628,46 +1628,46 @@ class DosL3ScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class DosL7Report(Object):
@@ -1680,46 +1680,46 @@ class DosL7Report(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class DosVisAttacksReport(Object):
@@ -1732,46 +1732,46 @@ class DosVisAttacksReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class DosVisCommonReport(Object):
@@ -1784,46 +1784,46 @@ class DosVisCommonReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class DosVisVipsReport(Object):
@@ -1836,46 +1836,46 @@ class DosVisVipsReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class FwNatReport(Object):
@@ -1908,37 +1908,37 @@ class GlobalSettings(Object):
     ACCESS: ClassVar[str]
     @property
     def avrd_debug_mode(self) -> str | None:
-        """avrd-debug-mode Default: ``disabled``."""
+        """avrd-debug-mode. Default: ``disabled``."""
     @property
     def avrd_interval(self) -> int | None:
-        """avrd-interval Default: ``300``."""
+        """avrd-interval. Default: ``300``."""
     @property
     def disable_all_internal_logging(self) -> str | None:
-        """disable-all-internal-logging Default: ``disabled``."""
+        """disable-all-internal-logging. Default: ``disabled``."""
     @property
     def ecm_address(self) -> str | None:
-        """ecm-address"""
+        """ecm-address."""
     @property
     def ecm_port(self) -> int | None:
-        """ecm-port"""
+        """ecm-port."""
     @property
     def external_logging_publisher(self) -> str | None:
-        """external-logging-publisher"""
+        """external-logging-publisher."""
     @property
     def tm_name(self) -> str | None:
-        """tm-name"""
+        """tm-name."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def use_ecm(self) -> str | None:
-        """use-ecm Default: ``disabled``."""
+        """use-ecm. Default: ``disabled``."""
     @property
     def use_hsl(self) -> str | None:
-        """use-hsl Default: ``disabled``."""
+        """use-hsl. Default: ``disabled``."""
     @property
     def use_offbox(self) -> str | None:
-        """use-offbox Default: ``disabled``."""
+        """use-offbox. Default: ``disabled``."""
 
 
 class GtmWideipReport(Object):
@@ -1951,46 +1951,46 @@ class GtmWideipReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class GuiWidget(Object):
@@ -2003,46 +2003,46 @@ class GuiWidget(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def cent_report_destination_id(self) -> str | None:
-        """cent-report-destination-id"""
+        """cent-report-destination-id."""
     @property
     def cent_report_destination_type(self) -> str | None:
-        """cent-report-destination-type Default: ``none``."""
+        """cent-report-destination-type. Default: ``none``."""
     @property
     def drilldown_entities(self) -> str | None:
-        """drilldown-entities"""
+        """drilldown-entities."""
     @property
     def drilldown_values(self) -> str | None:
-        """drilldown-values"""
+        """drilldown-values."""
     @property
     def entity_show_count(self) -> int | None:
-        """entity-show-count Default: ``10``."""
+        """entity-show-count. Default: ``10``."""
     @property
     def gui_pagecode(self) -> str | None:
-        """gui-pagecode"""
+        """gui-pagecode."""
     @property
     def metrics(self) -> str | None:
-        """metrics"""
+        """metrics."""
     @property
     def module(self) -> str | None:
-        """module"""
+        """module."""
     @property
     def order_on_page(self) -> int | None:
-        """order-on-page"""
+        """order-on-page."""
     @property
     def period(self) -> int | None:
-        """period"""
+        """period."""
     @property
     def username(self) -> str | None:
-        """username"""
+        """username."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
     @property
     def widget_type(self) -> int | None:
-        """widget-type"""
+        """widget-type."""
 
 
 class HttpReport(Object):
@@ -2055,46 +2055,46 @@ class HttpReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class HttpScheduledReport(Object):
@@ -2107,46 +2107,46 @@ class HttpScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class IpIntelligenceReport(Object):
@@ -2159,46 +2159,46 @@ class IpIntelligenceReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class IpIntelligenceScheduledReport(Object):
@@ -2211,46 +2211,46 @@ class IpIntelligenceScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class IpLayerReport(Object):
@@ -2263,46 +2263,46 @@ class IpLayerReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class IpLayerScheduledReport(Object):
@@ -2315,46 +2315,46 @@ class IpLayerScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class LsnPoolReport(Object):
@@ -2367,46 +2367,46 @@ class LsnPoolReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class LsnPoolScheduledReport(Object):
@@ -2419,46 +2419,46 @@ class LsnPoolScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class MemoryPerProcessReport(Object):
@@ -2481,46 +2481,46 @@ class MemoryReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class MemoryScheduledReport(Object):
@@ -2533,46 +2533,46 @@ class MemoryScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class NetworkReport(Object):
@@ -2585,46 +2585,46 @@ class NetworkReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class NetworkScheduledReport(Object):
@@ -2637,46 +2637,46 @@ class NetworkScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class NetworkStaleRules(Object):
@@ -2689,19 +2689,19 @@ class NetworkStaleRules(Object):
     ACCESS: ClassVar[str]
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def first_rule_number(self) -> int | None:
-        """first-rule-number"""
+        """first-rule-number."""
     @property
     def number_of_rules(self) -> int | None:
-        """number-of-rules"""
+        """number-of-rules."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def type_(self) -> str | None:
-        """type Default: ``enforced``."""
+        """type. Default: ``enforced``."""
 
 
 class PemReport(Object):
@@ -2714,46 +2714,46 @@ class PemReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class PemScheduledReport(Object):
@@ -2766,46 +2766,46 @@ class PemScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class PoolTrafficReport(Object):
@@ -2818,46 +2818,46 @@ class PoolTrafficReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class PoolTrafficScheduledReport(Object):
@@ -2870,46 +2870,46 @@ class PoolTrafficScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class PredefinedReport(Object):
@@ -2922,55 +2922,55 @@ class PredefinedReport(Object):
     ACCESS: ClassVar[str]
     @property
     def absolute_time_range(self) -> str | None:
-        """absolute-time-range"""
+        """absolute-time-range."""
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def filters(self) -> str | None:
-        """filters"""
+        """filters."""
     @property
     def has_irrelevant_proxy_log_fields(self) -> str | None:
-        """has-irrelevant-proxy-log-fields Default: ``disabled``."""
+        """has-irrelevant-proxy-log-fields. Default: ``disabled``."""
     @property
     def irrelevant_fields_msg(self) -> str | None:
-        """irrelevant-fields-msg"""
+        """irrelevant-fields-msg."""
     @property
     def is_proxy_log_filter(self) -> str | None:
-        """is-proxy-log-filter Default: ``disabled``."""
+        """is-proxy-log-filter. Default: ``disabled``."""
     @property
     def limit(self) -> int | None:
-        """limit Default: ``10``."""
+        """limit. Default: ``10``."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def module(self) -> str | None:
-        """module Default: ``asm``."""
+        """module. Default: ``asm``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def relative_time_range(self) -> int | None:
-        """relative-time-range Default: ``0``."""
+        """relative-time-range. Default: ``0``."""
     @property
     def request_type(self) -> str | None:
-        """request-type Default: ``regular``."""
+        """request-type. Default: ``regular``."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class ProcCpuReport(Object):
@@ -2983,46 +2983,46 @@ class ProcCpuReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class ProcCpuScheduledReport(Object):
@@ -3035,46 +3035,46 @@ class ProcCpuScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class ProtocolInspectionReport(Object):
@@ -3097,46 +3097,46 @@ class ProtocolSecurityHttpReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class ProtocolSecurityHttpScheduledReport(Object):
@@ -3149,46 +3149,46 @@ class ProtocolSecurityHttpScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class ProtocolSecurityReport(Object):
@@ -3201,46 +3201,46 @@ class ProtocolSecurityReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class ProtocolSecurityScheduledReport(Object):
@@ -3253,46 +3253,46 @@ class ProtocolSecurityScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class Report(Object):
@@ -3305,46 +3305,46 @@ class Report(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class SipDosReport(Object):
@@ -3357,46 +3357,46 @@ class SipDosReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class SipDosScheduledReport(Object):
@@ -3409,46 +3409,46 @@ class SipDosScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class SipReport(Object):
@@ -3461,46 +3461,46 @@ class SipReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class SipScheduledReport(Object):
@@ -3513,46 +3513,46 @@ class SipScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class SslOrchestratorServiceVirtualReport(Object):
@@ -3585,46 +3585,46 @@ class SslOrchestratorReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class SslOrchestratorScheduledReport(Object):
@@ -3637,46 +3637,46 @@ class SslOrchestratorScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class SwgBlockedReport(Object):
@@ -3689,46 +3689,46 @@ class SwgBlockedReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class SwgBlockedScheduledReport(Object):
@@ -3741,46 +3741,46 @@ class SwgBlockedScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class SwgReport(Object):
@@ -3793,46 +3793,46 @@ class SwgReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class SwgScheduledReport(Object):
@@ -3845,46 +3845,46 @@ class SwgScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class SystemMonitorReport(Object):
@@ -3897,46 +3897,46 @@ class SystemMonitorReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class TcpAnalyticsReport(Object):
@@ -3949,46 +3949,46 @@ class TcpAnalyticsReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class TcpAnalyticsScheduledReport(Object):
@@ -4001,46 +4001,46 @@ class TcpAnalyticsScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class TcpReport(Object):
@@ -4053,46 +4053,46 @@ class TcpReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class TcpScheduledReport(Object):
@@ -4105,46 +4105,46 @@ class TcpScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class TmmDnsZoneReport(Object):
@@ -4157,46 +4157,46 @@ class TmmDnsZoneReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class TrafficClassificationReport(Object):
@@ -4209,46 +4209,46 @@ class TrafficClassificationReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class TrafficClassificationScheduledReport(Object):
@@ -4261,46 +4261,46 @@ class TrafficClassificationScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class UdpReport(Object):
@@ -4313,46 +4313,46 @@ class UdpReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class UdpScheduledReport(Object):
@@ -4365,46 +4365,46 @@ class UdpScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class UriType(Object):
@@ -4427,46 +4427,46 @@ class VcmpReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class VcmpScheduledReport(Object):
@@ -4479,46 +4479,46 @@ class VcmpScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 class VirtualReport(Object):
@@ -4531,46 +4531,46 @@ class VirtualReport(Object):
     ACCESS: ClassVar[str]
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_group(self) -> str | None:
-        """device-group"""
+        """device-group."""
     @property
     def device_list(self) -> str | None:
-        """device-list"""
+        """device-list."""
     @property
     def displayed_measure(self) -> str | None:
-        """displayed-measure"""
+        """displayed-measure."""
     @property
     def drilldown(self) -> str | None:
-        """drilldown"""
+        """drilldown."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def file(self) -> str | None:
-        """file"""
+        """file."""
     @property
     def format(self) -> str | None:
-        """format Default: ``csv-aggregated``."""
+        """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
-        """limit"""
+        """limit."""
     @property
     def measures(self) -> str | None:
-        """measures"""
+        """measures."""
     @property
     def order_by(self) -> str | None:
-        """order-by"""
+        """order-by."""
     @property
     def range(self) -> str | None:
-        """range"""
+        """range."""
     @property
     def smtp_config_override(self) -> str | None:
-        """smtp-config-override"""
+        """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
-        """view-by"""
+        """view-by."""
 
 
 class VirtualScheduledReport(Object):
@@ -4583,46 +4583,46 @@ class VirtualScheduledReport(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def email_addresses(self) -> str | None:
-        """email-addresses"""
+        """email-addresses."""
     @property
     def first_time(self) -> str | None:
-        """first-time"""
+        """first-time."""
     @property
     def frequency(self) -> str | None:
-        """frequency"""
+        """frequency."""
     @property
     def include_total(self) -> str | None:
-        """include-total Default: ``disabled``."""
+        """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
-        """last-failure-time Default: ``0``."""
+        """last-failure-time. Default: ``0``."""
     @property
     def last_run_error_message(self) -> str | None:
-        """last-run-error-message"""
+        """last-run-error-message."""
     @property
     def last_run_status(self) -> str | None:
-        """last-run-status Default: ``none``."""
+        """last-run-status. Default: ``none``."""
     @property
     def last_sent_time(self) -> str | None:
-        """last-sent-time Default: ``0``."""
+        """last-sent-time. Default: ``0``."""
     @property
     def module_name(self) -> str | None:
-        """module-name"""
+        """module-name."""
     @property
     def next_time(self) -> str | None:
-        """next-time"""
+        """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def predefined_report_name(self) -> str | None:
-        """predefined-report-name"""
+        """predefined-report-name."""
     @property
     def smtp_config(self) -> str | None:
-        """smtp-config"""
+        """smtp-config."""
 
 
 __all__ = [

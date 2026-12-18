@@ -30,25 +30,25 @@ class AdvertisedRoute(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def dest(self) -> str | None:
-        """dest"""
+        """dest."""
     @property
     def include(self) -> str | None:
-        """include Default: ``enabled``."""
+        """include. Default: ``enabled``."""
     @property
     def label(self) -> str | None:
-        """label"""
+        """label."""
     @property
     def metric(self) -> int | None:
-        """metric"""
+        """metric."""
     @property
     def origin(self) -> str | None:
-        """origin Default: ``configured``."""
+        """origin. Default: ``configured``."""
 
 
 class Deduplication(Object):
@@ -61,28 +61,28 @@ class Deduplication(Object):
     ACCESS: ClassVar[str]
     @property
     def active_codec(self) -> str | None:
-        """active-codec Default: ``sdd-v2``."""
+        """active-codec. Default: ``sdd-v2``."""
     @property
     def codec(self) -> str | None:
-        """codec Default: ``sdd-v2``."""
+        """codec. Default: ``sdd-v2``."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def dictionary_size(self) -> int | None:
-        """dictionary-size Default: ``128``."""
+        """dictionary-size. Default: ``128``."""
     @property
     def disabled(self) -> bool | None:
-        """disabled Default: ``true``."""
+        """disabled. Default: ``true``."""
     @property
     def disk_cache_size(self) -> int | None:
-        """disk-cache-size Default: ``0``."""
+        """disk-cache-size. Default: ``0``."""
     @property
     def enabled(self) -> bool | None:
-        """enabled Default: ``true``."""
+        """enabled. Default: ``true``."""
     @property
     def max_endpoint_count(self) -> int | None:
-        """max-endpoint-count Default: ``1``."""
+        """max-endpoint-count. Default: ``1``."""
 
 
 class DiagnoseConn(Object):
@@ -105,31 +105,31 @@ class EndpointDiscovery(Object):
     ACCESS: ClassVar[str]
     @property
     def auto_save(self) -> str | None:
-        """auto-save Default: ``enabled``."""
+        """auto-save. Default: ``enabled``."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def discoverable(self) -> str | None:
-        """discoverable Default: ``enabled``."""
+        """discoverable. Default: ``enabled``."""
     @property
     def discovered_endpoint(self) -> str | None:
-        """discovered-endpoint Default: ``enabled``."""
+        """discovered-endpoint. Default: ``enabled``."""
     @property
     def icmp_max_requests(self) -> int | None:
-        """icmp-max-requests Default: ``1024``."""
+        """icmp-max-requests. Default: ``1024``."""
     @property
     def icmp_min_backoff(self) -> int | None:
-        """icmp-min-backoff Default: ``5``."""
+        """icmp-min-backoff. Default: ``5``."""
     @property
     def icmp_num_retries(self) -> int | None:
-        """icmp-num-retries Default: ``10``."""
+        """icmp-num-retries. Default: ``10``."""
     @property
     def max_endpoint_count(self) -> int | None:
-        """max-endpoint-count Default: ``0``."""
+        """max-endpoint-count. Default: ``0``."""
     @property
     def mode(self) -> str | None:
-        """mode Default: ``enable-all``."""
+        """mode. Default: ``enable-all``."""
 
 
 class LocalEndpoint(Object):
@@ -142,40 +142,40 @@ class LocalEndpoint(Object):
     ACCESS: ClassVar[str]
     @property
     def addresses(self) -> str | None:
-        """addresses"""
+        """addresses."""
     @property
     def allow_nat(self) -> str | None:
-        """allow-nat Default: ``enabled``."""
+        """allow-nat. Default: ``enabled``."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def endpoint(self) -> str | None:
-        """endpoint Default: ``enabled``."""
+        """endpoint. Default: ``enabled``."""
     @property
     def internal_forwarding(self) -> str | None:
-        """internal-forwarding Default: ``disabled``."""
+        """internal-forwarding. Default: ``disabled``."""
     @property
     def ip_encap_mtu(self) -> int | None:
-        """ip-encap-mtu"""
+        """ip-encap-mtu."""
     @property
     def ip_encap_profile(self) -> str | None:
-        """ip-encap-profile"""
+        """ip-encap-profile."""
     @property
     def ip_encap_type(self) -> str | None:
-        """ip-encap-type Default: ``none``."""
+        """ip-encap-type. Default: ``none``."""
     @property
     def no_route(self) -> str | None:
-        """no-route Default: ``passthru``."""
+        """no-route. Default: ``passthru``."""
     @property
     def server_ssl(self) -> str | None:
-        """server-ssl"""
+        """server-ssl."""
     @property
     def snat(self) -> str | None:
-        """snat Default: ``none``."""
+        """snat. Default: ``none``."""
     @property
     def tunnel_port(self) -> int | None:
-        """tunnel-port Default: ``443``."""
+        """tunnel-port. Default: ``443``."""
 
 
 class ProfileCifs(Object):
@@ -188,34 +188,34 @@ class ProfileCifs(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def defaults_from(self) -> str | None:
-        """defaults-from"""
+        """defaults-from."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def fast_close(self) -> str | None:
-        """fast-close Default: ``enabled``."""
+        """fast-close. Default: ``enabled``."""
     @property
     def fast_set_file_info(self) -> str | None:
-        """fast-set-file-info Default: ``enabled``."""
+        """fast-set-file-info. Default: ``enabled``."""
     @property
     def office_2003_extended(self) -> str | None:
-        """office-2003-extended Default: ``enabled``."""
+        """office-2003-extended. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def read_ahead(self) -> str | None:
-        """read-ahead Default: ``enabled``."""
+        """read-ahead. Default: ``enabled``."""
     @property
     def record_replay(self) -> str | None:
-        """record-replay Default: ``enabled``."""
+        """record-replay. Default: ``enabled``."""
     @property
     def write_behind(self) -> str | None:
-        """write-behind Default: ``enabled``."""
+        """write-behind. Default: ``enabled``."""
 
 
 class ProfileIsession(Object):
@@ -228,46 +228,46 @@ class ProfileIsession(Object):
     ACCESS: ClassVar[str]
     @property
     def adaptive_compression(self) -> str | None:
-        """adaptive-compression Default: ``enabled``."""
+        """adaptive-compression. Default: ``enabled``."""
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def compression(self) -> str | None:
-        """compression Default: ``enabled``."""
+        """compression. Default: ``enabled``."""
     @property
     def compression_codecs(self) -> str | None:
-        """compression-codecs"""
+        """compression-codecs."""
     @property
     def data_encryption(self) -> str | None:
-        """data-encryption Default: ``disabled``."""
+        """data-encryption. Default: ``disabled``."""
     @property
     def deduplication(self) -> str | None:
-        """deduplication Default: ``enabled``."""
+        """deduplication. Default: ``enabled``."""
     @property
     def defaults_from(self) -> str | None:
-        """defaults-from"""
+        """defaults-from."""
     @property
     def deflate_compression_level(self) -> int | None:
-        """deflate-compression-level Default: ``1``."""
+        """deflate-compression-level. Default: ``1``."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def mode(self) -> str | None:
-        """mode Default: ``enabled``."""
+        """mode. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def port_transparency(self) -> str | None:
-        """port-transparency Default: ``enabled``."""
+        """port-transparency. Default: ``enabled``."""
     @property
     def reuse_connection(self) -> str | None:
-        """reuse-connection Default: ``enabled``."""
+        """reuse-connection. Default: ``enabled``."""
     @property
     def target_virtual(self) -> str | None:
-        """target-virtual Default: ``virtual-match-all``."""
+        """target-virtual. Default: ``virtual-match-all``."""
 
 
 class ProfileMapi(Object):
@@ -280,22 +280,22 @@ class ProfileMapi(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def defaults_from(self) -> str | None:
-        """defaults-from"""
+        """defaults-from."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def discover_exchange_servers(self) -> str | None:
-        """discover-exchange-servers Default: ``disabled``."""
+        """discover-exchange-servers. Default: ``disabled``."""
     @property
     def native_compression(self) -> str | None:
-        """native-compression Default: ``disabled``."""
+        """native-compression. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
 
 
 class ProfilePassthruWocPlugin(Object):
@@ -308,7 +308,7 @@ class ProfilePassthruWocPlugin(Object):
     ACCESS: ClassVar[str]
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
 
 
 class RemoteEndpoint(Object):
@@ -321,52 +321,52 @@ class RemoteEndpoint(Object):
     ACCESS: ClassVar[str]
     @property
     def address(self) -> str | None:
-        """address"""
+        """address."""
     @property
     def allow_routing(self) -> str | None:
-        """allow-routing Default: ``enabled``."""
+        """allow-routing. Default: ``enabled``."""
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def dedup_action(self) -> str | None:
-        """dedup-action"""
+        """dedup-action."""
     @property
     def dedup_codec(self) -> str | None:
-        """dedup-codec Default: ``sdd-v2``."""
+        """dedup-codec. Default: ``sdd-v2``."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def endpoint(self) -> str | None:
-        """endpoint Default: ``enabled``."""
+        """endpoint. Default: ``enabled``."""
     @property
     def internal_forwarding(self) -> str | None:
-        """internal-forwarding Default: ``default``."""
+        """internal-forwarding. Default: ``default``."""
     @property
     def ip_encap_mtu(self) -> int | None:
-        """ip-encap-mtu"""
+        """ip-encap-mtu."""
     @property
     def ip_encap_profile(self) -> str | None:
-        """ip-encap-profile"""
+        """ip-encap-profile."""
     @property
     def ip_encap_type(self) -> str | None:
-        """ip-encap-type Default: ``default``."""
+        """ip-encap-type. Default: ``default``."""
     @property
     def origin(self) -> str | None:
-        """origin Default: ``configured``."""
+        """origin. Default: ``configured``."""
     @property
     def server_ssl(self) -> str | None:
-        """server-ssl"""
+        """server-ssl."""
     @property
     def snat(self) -> str | None:
-        """snat Default: ``default``."""
+        """snat. Default: ``default``."""
     @property
     def tunnel_encrypt(self) -> str | None:
-        """tunnel-encrypt Default: ``enabled``."""
+        """tunnel-encrypt. Default: ``enabled``."""
     @property
     def tunnel_port(self) -> int | None:
-        """tunnel-port Default: ``443``."""
+        """tunnel-port. Default: ``443``."""
 
 
 class RemoteRoute(Object):
@@ -389,43 +389,43 @@ class ServerDiscovery(Object):
     ACCESS: ClassVar[str]
     @property
     def auto_save(self) -> str | None:
-        """auto-save Default: ``enabled``."""
+        """auto-save. Default: ``enabled``."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def filter_mode(self) -> str | None:
-        """filter-mode Default: ``exclude``."""
+        """filter-mode. Default: ``exclude``."""
     @property
     def idle_time_limit(self) -> int | None:
-        """idle-time-limit Default: ``0``."""
+        """idle-time-limit. Default: ``0``."""
     @property
     def ip_ttl_limit(self) -> int | None:
-        """ip-ttl-limit Default: ``5``."""
+        """ip-ttl-limit. Default: ``5``."""
     @property
     def max_server_count(self) -> int | None:
-        """max-server-count Default: ``50``."""
+        """max-server-count. Default: ``50``."""
     @property
     def min_idle_time(self) -> int | None:
-        """min-idle-time Default: ``0``."""
+        """min-idle-time. Default: ``0``."""
     @property
     def min_prefix_length_ipv4(self) -> int | None:
-        """min-prefix-length-ipv4 Default: ``32``."""
+        """min-prefix-length-ipv4. Default: ``32``."""
     @property
     def min_prefix_length_ipv6(self) -> int | None:
-        """min-prefix-length-ipv6 Default: ``128``."""
+        """min-prefix-length-ipv6. Default: ``128``."""
     @property
     def mode(self) -> str | None:
-        """mode Default: ``enabled``."""
+        """mode. Default: ``enabled``."""
     @property
     def rtt_threshold(self) -> int | None:
-        """rtt-threshold Default: ``10``."""
+        """rtt-threshold. Default: ``10``."""
     @property
     def subnet_filter(self) -> str | None:
-        """subnet-filter"""
+        """subnet-filter."""
     @property
     def time_unit(self) -> str | None:
-        """time-unit Default: ``days``."""
+        """time-unit. Default: ``days``."""
 
 
 class VerifyConfig(Object):

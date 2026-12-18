@@ -40,64 +40,64 @@ class Guest(Object):
     ACCESS: ClassVar[str]
     @property
     def allowed_slots(self) -> int | None:
-        """allowed-slots"""
+        """allowed-slots."""
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def assigned_slots(self) -> int | None:
-        """assigned-slots"""
+        """assigned-slots."""
     @property
     def boot_priority(self) -> int | None:
-        """boot-priority Default: ``65535``."""
+        """boot-priority. Default: ``65535``."""
     @property
     def cores_per_slot(self) -> int | None:
-        """cores-per-slot Default: ``0``."""
+        """cores-per-slot. Default: ``0``."""
     @property
     def hostname(self) -> str | None:
-        """hostname"""
+        """hostname."""
     @property
     def initial_hotfix(self) -> str | None:
-        """initial-hotfix"""
+        """initial-hotfix."""
     @property
     def initial_image(self) -> str | None:
-        """initial-image"""
+        """initial-image."""
     @property
     def management_gw(self) -> str | None:
-        """management-gw"""
+        """management-gw."""
     @property
     def management_ip(self) -> str | None:
-        """management-ip"""
+        """management-ip."""
     @property
     def management_network(self) -> str | None:
-        """management-network Default: ``bridged``."""
+        """management-network. Default: ``bridged``."""
     @property
     def min_slots(self) -> int | None:
-        """min-slots Default: ``1``."""
+        """min-slots. Default: ``1``."""
     @property
     def preferred_slots(self) -> int | None:
-        """preferred-slots"""
+        """preferred-slots."""
     @property
     def slots(self) -> int | None:
-        """slots Default: ``1``."""
+        """slots. Default: ``1``."""
     @property
     def ssl_mode(self) -> str | None:
-        """ssl-mode Default: ``shared``."""
+        """ssl-mode. Default: ``shared``."""
     @property
     def state(self) -> str | None:
-        """state Default: ``configured``."""
+        """state. Default: ``configured``."""
     @property
     def sym_unit_key(self) -> str | None:
-        """sym-unit-key"""
+        """sym-unit-key."""
     @property
     def traffic_profile(self) -> str | None:
-        """traffic-profile"""
+        """traffic-profile."""
     @property
     def virtual_disk(self) -> str | None:
-        """virtual-disk"""
+        """virtual-disk."""
     @property
     def vlans(self) -> list[str] | None:
-        """vlans"""
+        """vlans."""
 
 
 class HealthHaStatus(Object):
@@ -150,10 +150,10 @@ class TrafficProfile(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def color_policer(self) -> str | None:
-        """color-policer"""
+        """color-policer."""
 
 
 class VirtualDisk(Object):
@@ -166,7 +166,7 @@ class VirtualDisk(Object):
     ACCESS: ClassVar[str]
     @property
     def operating_system(self) -> str | None:
-        """operating-system Default: ``unknown``."""
+        """operating-system. Default: ``unknown``."""
 
 
 class VirtualDiskTemplate(Object):
@@ -179,10 +179,10 @@ class VirtualDiskTemplate(Object):
     ACCESS: ClassVar[str]
     @property
     def iso_version(self) -> str | None:
-        """iso-version"""
+        """iso-version."""
     @property
     def operating_system(self) -> str | None:
-        """operating-system Default: ``unknown``."""
+        """operating-system. Default: ``unknown``."""
 
 
 __all__ = [

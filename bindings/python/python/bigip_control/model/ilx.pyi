@@ -30,7 +30,7 @@ class GlobalSettings(Object):
     ACCESS: ClassVar[str]
     @property
     def debug_port_blacklist(self) -> int | None:
-        """debug-port-blacklist"""
+        """debug-port-blacklist."""
 
 
 class NodeVersion(Object):
@@ -53,43 +53,43 @@ class Plugin(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def cache_path(self) -> str | None:
-        """cache-path"""
+        """cache-path."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def disabled(self) -> bool | None:
-        """disabled Default: ``enabled``."""
+        """disabled. Default: ``enabled``."""
     @property
     def disk_space(self) -> int | None:
-        """disk-space"""
+        """disk-space."""
     @property
     def enabled(self) -> bool | None:
-        """enabled Default: ``enabled``."""
+        """enabled. Default: ``enabled``."""
     @property
     def from_workspace(self) -> str | None:
-        """from-workspace"""
+        """from-workspace."""
     @property
     def log_publisher(self) -> str | None:
-        """log-publisher Default: ``/Common/local-db-publisher``."""
+        """log-publisher. Default: ``/Common/local-db-publisher``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def plugin_id(self) -> int | None:
-        """plugin-id Default: ``0``."""
+        """plugin-id. Default: ``0``."""
     @property
     def revision(self) -> int | None:
-        """revision Default: ``0``."""
+        """revision. Default: ``0``."""
     @property
     def staged_directory(self) -> str | None:
-        """staged-directory"""
+        """staged-directory."""
     @property
     def extensions(self) -> str | None:
-        """extensions"""
+        """extensions."""
 
 
 class PluginExtensions(Object):
@@ -102,55 +102,55 @@ class PluginExtensions(Object):
     ACCESS: ClassVar[str]
     @property
     def allowed_route_domains(self) -> str | None:
-        """allowed-route-domains"""
+        """allowed-route-domains."""
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def command_arguments(self) -> str | None:
-        """command-arguments"""
+        """command-arguments."""
     @property
     def command_options(self) -> str | None:
-        """command-options"""
+        """command-options."""
     @property
     def concurrency_mode(self) -> str | None:
-        """concurrency-mode Default: ``dedicated``."""
+        """concurrency-mode. Default: ``dedicated``."""
     @property
     def data_groups(self) -> str | None:
-        """data-groups"""
+        """data-groups."""
     @property
     def debug_port_range_high(self) -> int | None:
-        """debug-port-range-high Default: ``65535``."""
+        """debug-port-range-high. Default: ``65535``."""
     @property
     def debug_port_range_low(self) -> int | None:
-        """debug-port-range-low Default: ``20000``."""
+        """debug-port-range-low. Default: ``20000``."""
     @property
     def default_route_domain(self) -> str | None:
-        """default-route-domain Default: ``/Common/0``."""
+        """default-route-domain. Default: ``/Common/0``."""
     @property
     def default_route_domain_id(self) -> int | None:
-        """default-route-domain-id Default: ``0``."""
+        """default-route-domain-id. Default: ``0``."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def ext_cache_path(self) -> str | None:
-        """ext-cache-path"""
+        """ext-cache-path."""
     @property
     def heartbeat_interval(self) -> int | None:
-        """heartbeat-interval Default: ``15``."""
+        """heartbeat-interval. Default: ``15``."""
     @property
     def ilx_logging(self) -> str | None:
-        """ilx-logging Default: ``disabled``."""
+        """ilx-logging. Default: ``disabled``."""
     @property
     def max_restarts(self) -> int | None:
-        """max-restarts Default: ``5``."""
+        """max-restarts. Default: ``5``."""
     @property
     def restart_interval(self) -> int | None:
-        """restart-interval Default: ``60``."""
+        """restart-interval. Default: ``60``."""
     @property
     def trace_level(self) -> int | None:
-        """trace-level Default: ``0``."""
+        """trace-level. Default: ``0``."""
 
 
 class Workspace(Object):
@@ -163,13 +163,13 @@ class Workspace(Object):
     ACCESS: ClassVar[str]
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def staged_directory(self) -> str | None:
-        """staged-directory The device sets it."""
+        """staged-directory. The device sets it."""
     @property
     def version(self) -> str | None:
-        """version"""
+        """version."""
 
 
 __all__ = [

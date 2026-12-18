@@ -30,37 +30,37 @@ class AddToTrust(Object):
     ACCESS: ClassVar[str]
     @property
     def ca_device(self) -> bool | None:
-        """ca-device"""
+        """ca-device."""
     @property
     def device(self) -> str | None:
-        """device"""
+        """device."""
     @property
     def device_name(self) -> str | None:
-        """device-name"""
+        """device-name."""
     @property
     def md5_fingerprint(self) -> str | None:
-        """md5-fingerprint"""
+        """md5-fingerprint."""
     @property
     def non_ca_device(self) -> bool | None:
-        """non-ca-device"""
+        """non-ca-device."""
     @property
     def password(self) -> str | None:
-        """password"""
+        """password."""
     @property
     def port(self) -> int | None:
-        """port"""
+        """port."""
     @property
     def serial(self) -> str | None:
-        """serial"""
+        """serial."""
     @property
     def sha1_fingerprint(self) -> str | None:
-        """sha1-fingerprint"""
+        """sha1-fingerprint."""
     @property
     def signature(self) -> str | None:
-        """signature"""
+        """signature."""
     @property
     def username(self) -> str | None:
-        """username"""
+        """username."""
 
 
 class Cert(Object):
@@ -73,85 +73,85 @@ class Cert(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def cache_path(self) -> str | None:
-        """cache-path"""
+        """cache-path."""
     @property
     def certificate_key_size(self) -> int | None:
-        """certificate-key-size"""
+        """certificate-key-size."""
     @property
     def certificate_text(self) -> str | None:
-        """certificate-text"""
+        """certificate-text."""
     @property
     def checksum(self) -> str | None:
-        """checksum"""
+        """checksum."""
     @property
     def create_time(self) -> str | None:
-        """create-time"""
+        """create-time."""
     @property
     def created_by(self) -> str | None:
-        """created-by"""
+        """created-by."""
     @property
     def email(self) -> str | None:
-        """email"""
+        """email."""
     @property
     def expiration_date(self) -> int | None:
-        """expiration-date"""
+        """expiration-date."""
     @property
     def expiration_string(self) -> str | None:
-        """expiration-string"""
+        """expiration-string."""
     @property
     def fingerprint(self) -> str | None:
-        """fingerprint"""
+        """fingerprint."""
     @property
     def is_bundle(self) -> str | None:
-        """is-bundle Default: ``false``."""
+        """is-bundle. Default: ``false``."""
     @property
     def is_dynamic(self) -> str | None:
-        """is-dynamic Default: ``false``."""
+        """is-dynamic. Default: ``false``."""
     @property
     def issuer(self) -> str | None:
-        """issuer"""
+        """issuer."""
     @property
     def key_type(self) -> str | None:
-        """key-type Default: ``rsa-private``."""
+        """key-type. Default: ``rsa-private``."""
     @property
     def last_update_time(self) -> str | None:
-        """last-update-time"""
+        """last-update-time."""
     @property
     def mode(self) -> int | None:
-        """mode Default: ``0``."""
+        """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def revision(self) -> int | None:
-        """revision Default: ``0``."""
+        """revision. Default: ``0``."""
     @property
     def serial_number(self) -> str | None:
-        """serial-number"""
+        """serial-number."""
     @property
     def size(self) -> int | None:
-        """size"""
+        """size."""
     @property
     def source_path(self) -> str | None:
-        """source-path"""
+        """source-path."""
     @property
     def subject(self) -> str | None:
-        """subject"""
+        """subject."""
     @property
     def subject_alternative_name(self) -> str | None:
-        """subject-alternative-name"""
+        """subject-alternative-name."""
     @property
     def system_path(self) -> str | None:
-        """system-path"""
+        """system-path."""
     @property
     def updated_by(self) -> str | None:
-        """updated-by"""
+        """updated-by."""
     @property
     def version(self) -> int | None:
-        """version"""
+        """version."""
 
 
 class ConfigSync(Object):
@@ -174,106 +174,106 @@ class DeviceObject(Object):
     ACCESS: ClassVar[str]
     @property
     def active_modules(self) -> str | None:
-        """active-modules"""
+        """active-modules."""
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def base_mac(self) -> str | None:
-        """base-mac"""
+        """base-mac."""
     @property
     def build(self) -> str | None:
-        """build"""
+        """build."""
     @property
     def cert(self) -> str | None:
-        """cert"""
+        """cert."""
     @property
     def chassis_id(self) -> str | None:
-        """chassis-id"""
+        """chassis-id."""
     @property
     def chassis_type(self) -> str | None:
-        """chassis-type Default: ``individual``."""
+        """chassis-type. Default: ``individual``."""
     @property
     def comment(self) -> str | None:
-        """comment"""
+        """comment."""
     @property
     def configsync_ip(self) -> str | None:
-        """configsync-ip"""
+        """configsync-ip."""
     @property
     def contact(self) -> str | None:
-        """contact"""
+        """contact."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def edition(self) -> str | None:
-        """edition"""
+        """edition."""
     @property
     def failover_state(self) -> str | None:
-        """failover-state Default: ``unknown``."""
+        """failover-state. Default: ``unknown``."""
     @property
     def ha_capacity(self) -> int | None:
-        """ha-capacity Default: ``0``."""
+        """ha-capacity. Default: ``0``."""
     @property
     def hostname(self) -> str | None:
-        """hostname"""
+        """hostname."""
     @property
     def inactive_modules(self) -> str | None:
-        """inactive-modules"""
+        """inactive-modules."""
     @property
     def key_value(self) -> str | None:
-        """key"""
+        """key."""
     @property
     def location(self) -> str | None:
-        """location"""
+        """location."""
     @property
     def management_ip(self) -> str | None:
-        """management-ip"""
+        """management-ip."""
     @property
     def marketing_name(self) -> str | None:
-        """marketing-name"""
+        """marketing-name."""
     @property
     def mirror_ip(self) -> str | None:
-        """mirror-ip"""
+        """mirror-ip."""
     @property
     def mirror_secondary_ip(self) -> str | None:
-        """mirror-secondary-ip"""
+        """mirror-secondary-ip."""
     @property
     def multicast_interface(self) -> str | None:
-        """multicast-interface"""
+        """multicast-interface."""
     @property
     def multicast_ip(self) -> str | None:
-        """multicast-ip"""
+        """multicast-ip."""
     @property
     def multicast_port(self) -> int | None:
-        """multicast-port"""
+        """multicast-port."""
     @property
     def optional_modules(self) -> str | None:
-        """optional-modules"""
+        """optional-modules."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def platform_id(self) -> str | None:
-        """platform-id"""
+        """platform-id."""
     @property
     def product(self) -> str | None:
-        """product"""
+        """product."""
     @property
     def self_device(self) -> str | None:
-        """self-device Default: ``false``."""
+        """self-device. Default: ``false``."""
     @property
     def time_limited_modules(self) -> str | None:
-        """time-limited-modules"""
+        """time-limited-modules."""
     @property
     def time_zone(self) -> str | None:
-        """time-zone"""
+        """time-zone."""
     @property
     def unicast_address(self) -> str | None:
-        """unicast-address"""
+        """unicast-address."""
     @property
     def version(self) -> str | None:
-        """version"""
+        """version."""
 
 
 class DeviceGroup(Object):
@@ -286,40 +286,40 @@ class DeviceGroup(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def asm_sync(self) -> str | None:
-        """asm-sync Default: ``disabled``."""
+        """asm-sync. Default: ``disabled``."""
     @property
     def auto_sync(self) -> str | None:
-        """auto-sync Default: ``disabled``."""
+        """auto-sync. Default: ``disabled``."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def full_load_on_sync(self) -> str | None:
-        """full-load-on-sync Default: ``false``."""
+        """full-load-on-sync. Default: ``false``."""
     @property
     def hidden(self) -> str | None:
-        """hidden Default: ``false``."""
+        """hidden. Default: ``false``."""
     @property
     def incremental_config_sync_size_max(self) -> int | None:
-        """incremental-config-sync-size-max Default: ``1024``."""
+        """incremental-config-sync-size-max. Default: ``1024``."""
     @property
     def network_failover(self) -> str | None:
-        """network-failover Default: ``enabled``."""
+        """network-failover. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def save_on_auto_sync(self) -> str | None:
-        """save-on-auto-sync Default: ``false``."""
+        """save-on-auto-sync. Default: ``false``."""
     @property
     def type_(self) -> str | None:
-        """type Default: ``sync-only``."""
+        """type. Default: ``sync-only``."""
     @property
     def devices(self) -> str | None:
-        """devices"""
+        """devices."""
 
 
 class DeviceGroupDevices(Object):
@@ -332,7 +332,7 @@ class DeviceGroupDevices(Object):
     ACCESS: ClassVar[str]
     @property
     def set_sync_leader(self) -> bool | None:
-        """set-sync-leader Default: ``false``."""
+        """set-sync-leader. Default: ``false``."""
 
 
 class FailoverStatus(Object):
@@ -355,58 +355,58 @@ class KeyObject(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def cache_path(self) -> str | None:
-        """cache-path"""
+        """cache-path."""
     @property
     def certificate_text(self) -> str | None:
-        """certificate-text"""
+        """certificate-text."""
     @property
     def checksum(self) -> str | None:
-        """checksum"""
+        """checksum."""
     @property
     def create_time(self) -> str | None:
-        """create-time"""
+        """create-time."""
     @property
     def created_by(self) -> str | None:
-        """created-by"""
+        """created-by."""
     @property
     def is_dynamic(self) -> str | None:
-        """is-dynamic Default: ``false``."""
+        """is-dynamic. Default: ``false``."""
     @property
     def key_size(self) -> int | None:
-        """key-size"""
+        """key-size."""
     @property
     def key_type(self) -> str | None:
-        """key-type Default: ``rsa-private``."""
+        """key-type. Default: ``rsa-private``."""
     @property
     def last_update_time(self) -> str | None:
-        """last-update-time"""
+        """last-update-time."""
     @property
     def mode(self) -> int | None:
-        """mode Default: ``0``."""
+        """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def revision(self) -> int | None:
-        """revision Default: ``0``."""
+        """revision. Default: ``0``."""
     @property
     def security_type(self) -> str | None:
-        """security-type Default: ``normal``."""
+        """security-type. Default: ``normal``."""
     @property
     def size(self) -> int | None:
-        """size"""
+        """size."""
     @property
     def source_path(self) -> str | None:
-        """source-path"""
+        """source-path."""
     @property
     def system_path(self) -> str | None:
-        """system-path"""
+        """system-path."""
     @property
     def updated_by(self) -> str | None:
-        """updated-by"""
+        """updated-by."""
 
 
 class RemoveFromTrust(Object):
@@ -419,13 +419,13 @@ class RemoveFromTrust(Object):
     ACCESS: ClassVar[str]
     @property
     def ca_device(self) -> bool | None:
-        """ca-device"""
+        """ca-device."""
     @property
     def device_name(self) -> str | None:
-        """device-name"""
+        """device-name."""
     @property
     def non_ca_device(self) -> bool | None:
-        """non-ca-device"""
+        """non-ca-device."""
 
 
 class Sha1Fingerprint(Object):
@@ -468,43 +468,43 @@ class TrafficGroup(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def auto_failback_enabled(self) -> str | None:
-        """auto-failback-enabled"""
+        """auto-failback-enabled."""
     @property
     def auto_failback_time(self) -> int | None:
-        """auto-failback-time Default: ``60``."""
+        """auto-failback-time. Default: ``60``."""
     @property
     def default_device(self) -> str | None:
-        """default-device"""
+        """default-device."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def failover_method(self) -> str | None:
-        """failover-method Default: ``ha-order``."""
+        """failover-method. Default: ``ha-order``."""
     @property
     def ha_group(self) -> str | None:
-        """ha-group"""
+        """ha-group."""
     @property
     def ha_load_factor(self) -> int | None:
-        """ha-load-factor Default: ``1``."""
+        """ha-load-factor. Default: ``1``."""
     @property
     def is_floating(self) -> str | None:
-        """is-floating Default: ``true``."""
+        """is-floating. Default: ``true``."""
     @property
     def mac(self) -> str | None:
-        """mac"""
+        """mac."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def unit_id(self) -> int | None:
-        """unit-id"""
+        """unit-id."""
     @property
     def ha_order(self) -> list[str] | None:
-        """ha-order"""
+        """ha-order."""
 
 
 class TrustDomain(Object):
@@ -517,61 +517,61 @@ class TrustDomain(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def ca_cert(self) -> str | None:
-        """ca-cert"""
+        """ca-cert."""
     @property
     def ca_cert_bundle(self) -> str | None:
-        """ca-cert-bundle"""
+        """ca-cert-bundle."""
     @property
     def ca_devices(self) -> str | None:
-        """ca-devices"""
+        """ca-devices."""
     @property
     def ca_key(self) -> str | None:
-        """ca-key"""
+        """ca-key."""
     @property
     def devices(self) -> str | None:
-        """devices"""
+        """devices."""
     @property
     def guid(self) -> str | None:
-        """guid"""
+        """guid."""
     @property
     def md5_fingerprint(self) -> str | None:
-        """md5-fingerprint"""
+        """md5-fingerprint."""
     @property
     def tm_name(self) -> str | None:
-        """tm-name"""
+        """tm-name."""
     @property
     def non_ca_devices(self) -> str | None:
-        """non-ca-devices"""
+        """non-ca-devices."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def password(self) -> str | None:
-        """password"""
+        """password."""
     @property
     def remove_device(self) -> str | None:
-        """remove-device"""
+        """remove-device."""
     @property
     def serial(self) -> str | None:
-        """serial"""
+        """serial."""
     @property
     def sha1_fingerprint(self) -> str | None:
-        """sha1-fingerprint"""
+        """sha1-fingerprint."""
     @property
     def signature(self) -> str | None:
-        """signature"""
+        """signature."""
     @property
     def status(self) -> str | None:
-        """status Default: ``not-set``."""
+        """status. Default: ``not-set``."""
     @property
     def trust_group(self) -> str | None:
-        """trust-group"""
+        """trust-group."""
     @property
     def username(self) -> str | None:
-        """username"""
+        """username."""
 
 
 class WatchDevicegroupDevice(Object):

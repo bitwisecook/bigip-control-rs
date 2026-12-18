@@ -30,7 +30,7 @@ class AdminPartitions(Object):
     ACCESS: ClassVar[str]
     @property
     def update_partition(self) -> str | None:
-        """update-partition"""
+        """update-partition."""
 
 
 class AliasPrivate(Object):
@@ -43,16 +43,16 @@ class AliasPrivate(Object):
     ACCESS: ClassVar[str]
     @property
     def tm_command(self) -> str | None:
-        """tm-command"""
+        """tm-command."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def user(self) -> str | None:
-        """user"""
+        """user."""
 
 
 class AliasShared(Object):
@@ -65,13 +65,13 @@ class AliasShared(Object):
     ACCESS: ClassVar[str]
     @property
     def tm_command(self) -> str | None:
-        """tm-command"""
+        """tm-command."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
 
 
 class GlobalSettings(Object):
@@ -84,19 +84,19 @@ class GlobalSettings(Object):
     ACCESS: ClassVar[str]
     @property
     def audit(self) -> str | None:
-        """audit"""
+        """audit."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def idle_timeout(self) -> str | None:
-        """idle-timeout Default: ``0``."""
+        """idle-timeout. Default: ``0``."""
     @property
     def scf_backup_number(self) -> int | None:
-        """scf-backup-number"""
+        """scf-backup-number."""
     @property
     def service(self) -> str | None:
-        """service"""
+        """service."""
 
 
 class History(Object):
@@ -119,67 +119,67 @@ class Preference(Object):
     ACCESS: ClassVar[str]
     @property
     def alias_path(self) -> str | None:
-        """alias-path"""
+        """alias-path."""
     @property
     def confirm_edit(self) -> str | None:
-        """confirm-edit Default: ``enabled``."""
+        """confirm-edit. Default: ``enabled``."""
     @property
     def display_threshold(self) -> int | None:
-        """display-threshold Default: ``100``."""
+        """display-threshold. Default: ``100``."""
     @property
     def editor(self) -> str | None:
-        """editor Default: ``vi``."""
+        """editor. Default: ``vi``."""
     @property
     def history_date_time(self) -> str | None:
-        """history-date-time"""
+        """history-date-time."""
     @property
     def history_file_size(self) -> int | None:
-        """history-file-size Default: ``10000``."""
+        """history-file-size. Default: ``10000``."""
     @property
     def history_size(self) -> int | None:
-        """history-size Default: ``500``."""
+        """history-size. Default: ``500``."""
     @property
     def keymap(self) -> str | None:
-        """keymap Default: ``default``."""
+        """keymap. Default: ``default``."""
     @property
     def list_all_properties(self) -> str | None:
-        """list-all-properties Default: ``disabled``."""
+        """list-all-properties. Default: ``disabled``."""
     @property
     def pager(self) -> str | None:
-        """pager Default: ``enabled``."""
+        """pager. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def prompt(self) -> str | None:
-        """prompt"""
+        """prompt."""
     @property
     def show_aliases(self) -> str | None:
-        """show-aliases Default: ``enabled``."""
+        """show-aliases. Default: ``enabled``."""
     @property
     def show_imported_versions(self) -> str | None:
-        """show-imported-versions Default: ``disabled``."""
+        """show-imported-versions. Default: ``disabled``."""
     @property
     def stat_units(self) -> str | None:
-        """stat-units Default: ``default``."""
+        """stat-units. Default: ``default``."""
     @property
     def suppress_warnings(self) -> str | None:
-        """suppress-warnings Default: ``none``."""
+        """suppress-warnings. Default: ``none``."""
     @property
     def table_indent_width(self) -> int | None:
-        """table-indent-width Default: ``2``."""
+        """table-indent-width. Default: ``2``."""
     @property
     def tcl_syntax_highlighting(self) -> str | None:
-        """tcl-syntax-highlighting Default: ``disabled``."""
+        """tcl-syntax-highlighting. Default: ``disabled``."""
     @property
     def user(self) -> str | None:
-        """user"""
+        """user."""
     @property
     def video(self) -> str | None:
-        """video Default: ``enabled``."""
+        """video. Default: ``enabled``."""
     @property
     def warn(self) -> str | None:
-        """warn Default: ``bell``."""
+        """warn. Default: ``bell``."""
 
 
 class Script(Object):
@@ -192,43 +192,43 @@ class Script(Object):
     ACCESS: ClassVar[str]
     @property
     def definition(self) -> str | None:
-        """Definition"""
+        """Definition."""
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def ignore_verification(self) -> str | None:
-        """ignore-verification Default: ``false``."""
+        """ignore-verification. Default: ``false``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def proc(self) -> str | None:
-        """proc"""
+        """proc."""
     @property
     def public_cert(self) -> str | None:
-        """public-cert"""
+        """public-cert."""
     @property
     def script_checksum(self) -> str | None:
-        """script-checksum"""
+        """script-checksum."""
     @property
     def script_signature(self) -> str | None:
-        """script-signature"""
+        """script-signature."""
     @property
     def signing_action(self) -> str | None:
-        """signing-action Default: ``none``."""
+        """signing-action. Default: ``none``."""
     @property
     def signing_key(self) -> str | None:
-        """signing-key"""
+        """signing-key."""
     @property
     def total_signing_status(self) -> str | None:
-        """total-signing-status Default: ``init``. The device sets it."""
+        """total-signing-status. Default: ``init``. The device sets it."""
     @property
     def verification_status(self) -> str | None:
-        """verification-status Default: ``none``. The device sets it."""
+        """verification-status. Default: ``none``. The device sets it."""
 
 
 class ScriptEdit(Edit):
@@ -241,77 +241,77 @@ class ScriptEdit(Edit):
     def definition(self) -> str | None: ...
     @definition.setter
     def definition(self, value: str) -> None:
-        """Definition"""
+        """Definition."""
     def clear_definition(self) -> None:
         """Clears ``definition``."""
     @property
     def app_service(self) -> str | None: ...
     @app_service.setter
     def app_service(self, value: str) -> None:
-        """app-service"""
+        """app-service."""
     def clear_app_service(self) -> None:
         """Clears ``app-service``."""
     @property
     def description(self) -> str | None: ...
     @description.setter
     def description(self, value: str) -> None:
-        """description"""
+        """description."""
     def clear_description(self) -> None:
         """Clears ``description``."""
     @property
     def ignore_verification(self) -> str | None: ...
     @ignore_verification.setter
     def ignore_verification(self, value: str) -> None:
-        """ignore-verification Default: ``false``."""
+        """ignore-verification. Default: ``false``."""
     def clear_ignore_verification(self) -> None:
         """Clears ``ignore-verification``."""
     @property
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
     @property
     def proc(self) -> str | None: ...
     @proc.setter
     def proc(self, value: str) -> None:
-        """proc"""
+        """proc."""
     def clear_proc(self) -> None:
         """Clears ``proc``."""
     @property
     def public_cert(self) -> str | None: ...
     @public_cert.setter
     def public_cert(self, value: str) -> None:
-        """public-cert"""
+        """public-cert."""
     def clear_public_cert(self) -> None:
         """Clears ``public-cert``."""
     @property
     def script_checksum(self) -> str | None: ...
     @script_checksum.setter
     def script_checksum(self, value: str) -> None:
-        """script-checksum"""
+        """script-checksum."""
     def clear_script_checksum(self) -> None:
         """Clears ``script-checksum``."""
     @property
     def script_signature(self) -> str | None: ...
     @script_signature.setter
     def script_signature(self, value: str) -> None:
-        """script-signature"""
+        """script-signature."""
     def clear_script_signature(self) -> None:
         """Clears ``script-signature``."""
     @property
     def signing_action(self) -> str | None: ...
     @signing_action.setter
     def signing_action(self, value: str) -> None:
-        """signing-action Default: ``none``."""
+        """signing-action. Default: ``none``."""
     def clear_signing_action(self) -> None:
         """Clears ``signing-action``."""
     @property
     def signing_key(self) -> str | None: ...
     @signing_key.setter
     def signing_key(self, value: str) -> None:
-        """signing-key"""
+        """signing-key."""
     def clear_signing_key(self) -> None:
         """Clears ``signing-key``."""
 
@@ -336,16 +336,16 @@ class Version(Object):
     ACCESS: ClassVar[str]
     @property
     def active(self) -> str | None:
-        """active"""
+        """active."""
     @property
     def imported(self) -> str | None:
-        """imported"""
+        """imported."""
     @property
     def latest(self) -> str | None:
-        """latest"""
+        """latest."""
     @property
     def supported(self) -> str | None:
-        """supported"""
+        """supported."""
 
 
 __all__ = [

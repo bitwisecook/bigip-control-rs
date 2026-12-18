@@ -30,19 +30,19 @@ class ApmAuth(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def debug(self) -> str | None:
-        """debug Default: ``disabled``."""
+        """debug. Default: ``disabled``."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def profile_access(self) -> str | None:
-        """profile-access"""
+        """profile-access."""
 
 
 class CertLdap(Object):
@@ -55,100 +55,100 @@ class CertLdap(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def bind_dn(self) -> str | None:
-        """bind-dn"""
+        """bind-dn."""
     @property
     def bind_pw(self) -> str | None:
-        """bind-pw"""
+        """bind-pw."""
     @property
     def bind_timeout(self) -> int | None:
-        """bind-timeout Default: ``30``."""
+        """bind-timeout. Default: ``30``."""
     @property
     def check_host_attr(self) -> str | None:
-        """check-host-attr Default: ``disabled``."""
+        """check-host-attr. Default: ``disabled``."""
     @property
     def check_roles_group(self) -> str | None:
-        """check-roles-group Default: ``disabled``."""
+        """check-roles-group. Default: ``disabled``."""
     @property
     def debug(self) -> str | None:
-        """debug Default: ``disabled``."""
+        """debug. Default: ``disabled``."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def filter(self) -> str | None:
-        """filter"""
+        """filter."""
     @property
     def idle_timeout(self) -> int | None:
-        """idle-timeout Default: ``3600``."""
+        """idle-timeout. Default: ``3600``."""
     @property
     def ignore_auth_info_unavail(self) -> str | None:
-        """ignore-auth-info-unavail Default: ``no``."""
+        """ignore-auth-info-unavail. Default: ``no``."""
     @property
     def ignore_unknown_user(self) -> str | None:
-        """ignore-unknown-user Default: ``disabled``."""
+        """ignore-unknown-user. Default: ``disabled``."""
     @property
     def login_attribute(self) -> str | None:
-        """login-attribute"""
+        """login-attribute."""
     @property
     def login_filter(self) -> str | None:
-        """login-filter"""
+        """login-filter."""
     @property
     def login_name(self) -> str | None:
-        """login-name"""
+        """login-name."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def port(self) -> int | None:
-        """port Default: ``389``."""
+        """port. Default: ``389``."""
     @property
     def scope(self) -> str | None:
-        """scope Default: ``sub``."""
+        """scope. Default: ``sub``."""
     @property
     def search_base_dn(self) -> str | None:
-        """search-base-dn"""
+        """search-base-dn."""
     @property
     def search_timeout(self) -> int | None:
-        """search-timeout Default: ``30``."""
+        """search-timeout. Default: ``30``."""
     @property
     def servers(self) -> str | None:
-        """servers"""
+        """servers."""
     @property
     def ssl(self) -> str | None:
-        """ssl Default: ``disabled``."""
+        """ssl. Default: ``disabled``."""
     @property
     def ssl_ca_cert_file(self) -> str | None:
-        """ssl-ca-cert-file"""
+        """ssl-ca-cert-file."""
     @property
     def ssl_check_peer(self) -> str | None:
-        """ssl-check-peer Default: ``disabled``."""
+        """ssl-check-peer. Default: ``disabled``."""
     @property
     def ssl_ciphers(self) -> str | None:
-        """ssl-ciphers"""
+        """ssl-ciphers."""
     @property
     def ssl_client_cert(self) -> str | None:
-        """ssl-client-cert"""
+        """ssl-client-cert."""
     @property
     def ssl_client_key(self) -> str | None:
-        """ssl-client-key"""
+        """ssl-client-key."""
     @property
     def ssl_cname_field(self) -> str | None:
-        """ssl-cname-field Default: ``subjectname-cn``."""
+        """ssl-cname-field. Default: ``subjectname-cn``."""
     @property
     def ssl_cname_otheroid(self) -> str | None:
-        """ssl-cname-otheroid"""
+        """ssl-cname-otheroid."""
     @property
     def sso(self) -> str | None:
-        """sso Default: ``off``."""
+        """sso. Default: ``off``."""
     @property
     def version(self) -> int | None:
-        """version Default: ``3``."""
+        """version. Default: ``3``."""
     @property
     def warnings(self) -> str | None:
-        """warnings Default: ``enabled``."""
+        """warnings. Default: ``enabled``."""
 
 
 class Ldap(Object):
@@ -161,94 +161,94 @@ class Ldap(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def bind_dn(self) -> str | None:
-        """bind-dn"""
+        """bind-dn."""
     @property
     def bind_pw(self) -> str | None:
-        """bind-pw"""
+        """bind-pw."""
     @property
     def bind_timeout(self) -> int | None:
-        """bind-timeout Default: ``30``."""
+        """bind-timeout. Default: ``30``."""
     @property
     def check_host_attr(self) -> str | None:
-        """check-host-attr Default: ``disabled``."""
+        """check-host-attr. Default: ``disabled``."""
     @property
     def check_roles_group(self) -> str | None:
-        """check-roles-group Default: ``disabled``."""
+        """check-roles-group. Default: ``disabled``."""
     @property
     def debug(self) -> str | None:
-        """debug Default: ``disabled``."""
+        """debug. Default: ``disabled``."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def filter(self) -> str | None:
-        """filter"""
+        """filter."""
     @property
     def group_dn(self) -> str | None:
-        """group-dn"""
+        """group-dn."""
     @property
     def group_member_attribute(self) -> str | None:
-        """group-member-attribute"""
+        """group-member-attribute."""
     @property
     def idle_timeout(self) -> int | None:
-        """idle-timeout Default: ``3600``."""
+        """idle-timeout. Default: ``3600``."""
     @property
     def ignore_auth_info_unavail(self) -> str | None:
-        """ignore-auth-info-unavail Default: ``no``."""
+        """ignore-auth-info-unavail. Default: ``no``."""
     @property
     def ignore_unknown_user(self) -> str | None:
-        """ignore-unknown-user Default: ``disabled``."""
+        """ignore-unknown-user. Default: ``disabled``."""
     @property
     def login_attribute(self) -> str | None:
-        """login-attribute"""
+        """login-attribute."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def port(self) -> int | None:
-        """port Default: ``389``."""
+        """port. Default: ``389``."""
     @property
     def scope(self) -> str | None:
-        """scope Default: ``sub``."""
+        """scope. Default: ``sub``."""
     @property
     def search_base_dn(self) -> str | None:
-        """search-base-dn"""
+        """search-base-dn."""
     @property
     def search_timeout(self) -> int | None:
-        """search-timeout Default: ``30``."""
+        """search-timeout. Default: ``30``."""
     @property
     def servers(self) -> str | None:
-        """servers"""
+        """servers."""
     @property
     def ssl(self) -> str | None:
-        """ssl Default: ``disabled``."""
+        """ssl. Default: ``disabled``."""
     @property
     def ssl_ca_cert_file(self) -> str | None:
-        """ssl-ca-cert-file"""
+        """ssl-ca-cert-file."""
     @property
     def ssl_check_peer(self) -> str | None:
-        """ssl-check-peer Default: ``disabled``."""
+        """ssl-check-peer. Default: ``disabled``."""
     @property
     def ssl_ciphers(self) -> str | None:
-        """ssl-ciphers"""
+        """ssl-ciphers."""
     @property
     def ssl_client_cert(self) -> str | None:
-        """ssl-client-cert"""
+        """ssl-client-cert."""
     @property
     def ssl_client_key(self) -> str | None:
-        """ssl-client-key"""
+        """ssl-client-key."""
     @property
     def user_template(self) -> str | None:
-        """user-template"""
+        """user-template."""
     @property
     def version(self) -> int | None:
-        """version Default: ``3``."""
+        """version. Default: ``3``."""
     @property
     def warnings(self) -> str | None:
-        """warnings Default: ``enabled``."""
+        """warnings. Default: ``enabled``."""
 
 
 class LoginFailures(Object):
@@ -261,7 +261,7 @@ class LoginFailures(Object):
     ACCESS: ClassVar[str]
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
 
 
 class Partition(Object):
@@ -274,10 +274,10 @@ class Partition(Object):
     ACCESS: ClassVar[str]
     @property
     def default_route_domain(self) -> int | None:
-        """default-route-domain Default: ``0``."""
+        """default-route-domain. Default: ``0``."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
 
 
 class Password(Object):
@@ -290,7 +290,7 @@ class Password(Object):
     ACCESS: ClassVar[str]
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
 
 
 class PasswordPolicy(Object):
@@ -303,40 +303,40 @@ class PasswordPolicy(Object):
     ACCESS: ClassVar[str]
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def expiration_warning(self) -> int | None:
-        """expiration-warning"""
+        """expiration-warning."""
     @property
     def max_duration(self) -> int | None:
-        """max-duration"""
+        """max-duration."""
     @property
     def max_login_failures(self) -> int | None:
-        """max-login-failures"""
+        """max-login-failures."""
     @property
     def min_duration(self) -> int | None:
-        """min-duration"""
+        """min-duration."""
     @property
     def minimum_length(self) -> int | None:
-        """minimum-length"""
+        """minimum-length."""
     @property
     def password_memory(self) -> int | None:
-        """password-memory"""
+        """password-memory."""
     @property
     def policy_enforcement(self) -> str | None:
-        """policy-enforcement"""
+        """policy-enforcement."""
     @property
     def required_lowercase(self) -> int | None:
-        """required-lowercase"""
+        """required-lowercase."""
     @property
     def required_numeric(self) -> int | None:
-        """required-numeric"""
+        """required-numeric."""
     @property
     def required_special(self) -> int | None:
-        """required-special"""
+        """required-special."""
     @property
     def required_uppercase(self) -> int | None:
-        """required-uppercase"""
+        """required-uppercase."""
 
 
 class Radius(Object):
@@ -349,31 +349,31 @@ class Radius(Object):
     ACCESS: ClassVar[str]
     @property
     def accounting_bug(self) -> str | None:
-        """accounting-bug Default: ``disabled``."""
+        """accounting-bug. Default: ``disabled``."""
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def client_id(self) -> str | None:
-        """client-id"""
+        """client-id."""
     @property
     def debug(self) -> str | None:
-        """debug Default: ``disabled``."""
+        """debug. Default: ``disabled``."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def retries(self) -> int | None:
-        """retries Default: ``3``."""
+        """retries. Default: ``3``."""
     @property
     def service_type(self) -> str | None:
-        """service-type Default: ``authenticate-only``."""
+        """service-type. Default: ``authenticate-only``."""
     @property
     def servers(self) -> list[str] | None:
-        """servers"""
+        """servers."""
 
 
 class RadiusServer(Object):
@@ -386,25 +386,25 @@ class RadiusServer(Object):
     ACCESS: ClassVar[str]
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def port(self) -> int | None:
-        """port Default: ``1812``."""
+        """port. Default: ``1812``."""
     @property
     def secret(self) -> str | None:
-        """secret"""
+        """secret."""
     @property
     def server(self) -> str | None:
-        """server"""
+        """server."""
     @property
     def timeout(self) -> int | None:
-        """timeout Default: ``3``."""
+        """timeout. Default: ``3``."""
 
 
 class RemoteRole(Object):
@@ -417,10 +417,10 @@ class RemoteRole(Object):
     ACCESS: ClassVar[str]
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def role_info(self) -> str | None:
-        """role-info"""
+        """role-info."""
 
 
 class RemoteRoleRoleInfo(Object):
@@ -433,25 +433,25 @@ class RemoteRoleRoleInfo(Object):
     ACCESS: ClassVar[str]
     @property
     def attribute(self) -> str | None:
-        """attribute"""
+        """attribute."""
     @property
     def console(self) -> str | None:
-        """console"""
+        """console."""
     @property
     def deny(self) -> str | None:
-        """deny"""
+        """deny."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def line_order(self) -> int | None:
-        """line-order"""
+        """line-order."""
     @property
     def role(self) -> str | None:
-        """role"""
+        """role."""
     @property
     def user_partition(self) -> str | None:
-        """user-partition"""
+        """user-partition."""
 
 
 class RemoteUser(Object):
@@ -464,16 +464,16 @@ class RemoteUser(Object):
     ACCESS: ClassVar[str]
     @property
     def default_partition(self) -> str | None:
-        """default-partition"""
+        """default-partition."""
     @property
     def default_role(self) -> str | None:
-        """default-role"""
+        """default-role."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def remote_console_access(self) -> str | None:
-        """remote-console-access"""
+        """remote-console-access."""
 
 
 class Source(Object):
@@ -486,13 +486,13 @@ class Source(Object):
     ACCESS: ClassVar[str]
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def fallback(self) -> str | None:
-        """fallback"""
+        """fallback."""
     @property
     def type_(self) -> str | None:
-        """type"""
+        """type."""
 
 
 class Tacacs(Object):
@@ -505,40 +505,40 @@ class Tacacs(Object):
     ACCESS: ClassVar[str]
     @property
     def accounting(self) -> str | None:
-        """accounting Default: ``send-to-first-server``."""
+        """accounting. Default: ``send-to-first-server``."""
     @property
     def app_service(self) -> str | None:
-        """app-service"""
+        """app-service."""
     @property
     def authentication(self) -> str | None:
-        """authentication Default: ``use-first-server``."""
+        """authentication. Default: ``use-first-server``."""
     @property
     def debug(self) -> str | None:
-        """debug Default: ``disabled``."""
+        """debug. Default: ``disabled``."""
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def encryption(self) -> str | None:
-        """encryption Default: ``enabled``."""
+        """encryption. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition Default: ``Common``."""
+        """tm-partition. Default: ``Common``."""
     @property
     def protocol(self) -> str | None:
-        """protocol"""
+        """protocol."""
     @property
     def secret(self) -> str | None:
-        """secret"""
+        """secret."""
     @property
     def servers(self) -> str | None:
-        """servers"""
+        """servers."""
     @property
     def service(self) -> str | None:
-        """service"""
+        """service."""
     @property
     def timeout(self) -> int | None:
-        """timeout Default: ``10``."""
+        """timeout. Default: ``10``."""
 
 
 class User(Object):
@@ -551,22 +551,22 @@ class User(Object):
     ACCESS: ClassVar[str]
     @property
     def description(self) -> str | None:
-        """description"""
+        """description."""
     @property
     def encrypted_password(self) -> str | None:
-        """encrypted-password"""
+        """encrypted-password."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition"""
+        """tm-partition."""
     @property
     def password(self) -> str | None:
-        """password"""
+        """password."""
     @property
     def prompt_for_password(self) -> bool | None:
-        """prompt-for-password"""
+        """prompt-for-password."""
     @property
     def shell(self) -> str | None:
-        """shell"""
+        """shell."""
 
 
 __all__ = [
