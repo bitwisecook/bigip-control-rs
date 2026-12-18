@@ -710,13 +710,55 @@ module BigIP
       native_commit(Front.milliseconds(timeout))
     end
 
-    # Stages and locks, and stops before the switch. Returns the Run.
+    # Locks, runs each step before the switch, and stops before it. Returns a Prepared. The
+    # Prepared renews the locks until its commit, its stop, the GC or the hold limit.
     def prepare(timeout: nil)
       native_prepare(Front.milliseconds(timeout))
     end
 
+    # Sets how long a Prepared waits for the program before it aborts, in seconds. A part of a
+    # second counts as a full second.
+    def hold_limit=(seconds)
+      unless seconds.is_a?(Numeric) && seconds.real? && seconds.finite? && !seconds.negative?
+        raise ArgumentError, "a hold limit is a number of seconds that is not negative"
+      end
+
+      native_set_hold_limit(seconds.ceil)
+    end
+
     def inspect
       "#<#{self.class} #{request_id}>"
+    end
+  end
+
+  # A transaction that ran each step before its switch and holds its locks. Transaction#prepare
+  # gives it. A commit or a stop uses it up: a second one raises ConflictError with the code
+  # bigip.prepare.done. Without a commit or a stop, the locks expire and the hold limit aborts
+  # the run. It is safe in threads.
+  class Prepared
+    # The Run.
+    def run
+      native_run
+    end
+
+    # The qualified Preview that the run prepared.
+    def preview
+      native_preview
+    end
+
+    # Sends the switch, then waits for the Outcome. The limit ends the wait only: then
+    # Run#outcome waits again.
+    def commit(timeout: nil)
+      native_commit(Front.milliseconds(timeout))
+    end
+
+    # Aborts before the switch and gives up the locks. Returns the RunStatus.
+    def stop
+      native_stop
+    end
+
+    def inspect
+      "#<#{self.class} #{run.id}>"
     end
   end
 
@@ -825,6 +867,18 @@ module BigIP
 
     def add_monitor(name, interval)
       native_add_monitor(name, interval)
+    end
+
+    # Adds an access profile, applied, with a policy of two items: "<profile>_ent" with the
+    # caption "Start", and "<profile>_end" with "Allow". A change of an item is an apply cycle,
+    # so with another change it makes a switch.
+    def add_portal(profile)
+      native_add_portal(profile)
+    end
+
+    # The number of lock and token data groups on the device.
+    def locks
+      native_locks
     end
 
     # The ratio of a member, or nil.

@@ -163,7 +163,15 @@ module BigIP
     def qualify: (?timeout: Numeric?) -> Preview
     def submit: (?timeout: Numeric?) -> Run
     def commit: (?timeout: Numeric?) -> Outcome
-    def prepare: (?timeout: Numeric?) -> Run
+    def prepare: (?timeout: Numeric?) -> Prepared
+    def hold_limit=: (Numeric seconds) -> Numeric
+  end
+
+  class Prepared
+    def run: () -> Run
+    def preview: () -> Preview
+    def commit: (?timeout: Numeric?) -> Outcome
+    def stop: () -> RunStatus
   end
 
   class RunStatus
@@ -194,6 +202,8 @@ module BigIP
     def self.with_pool: (String pool, Array[[String, Integer]] | Hash[String, Integer] members) -> FixtureDevice
     def verified: () -> FixtureDevice
     def add_monitor: (String name, Integer interval) -> self
+    def add_portal: (String profile) -> self
+    def locks: () -> Integer
     def ratio: (String pool, String member) -> Integer?
     def password?: (String monitor) -> bool
     def commits: () -> Integer

@@ -1,7 +1,8 @@
 /* Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
  * SPDX-License-Identifier: MIT
  *
- * The front door over control.h: Adaptor, Device, Key, View, Transaction, Run and Outcome.
+ * The front door over control.h: Adaptor, Device, Key, View, Transaction, Prepared, Run and
+ * Outcome.
  *
  * Rules at this boundary:
  *
@@ -31,8 +32,8 @@
 #include "bigip.h"
 
 static VALUE mFront, cAdaptor, cDevice, cKey, cView, cObservation, cField, cTransaction,
-    cPreview, cChange, cRun, cRunStatus, cOutcome, cFixtureDevice, cRestRequest, cPending,
-    cSecretToken, cExchange, cViewHandle;
+    cPreview, cChange, cPrepared, cRun, cRunStatus, cOutcome, cFixtureDevice, cRestRequest,
+    cPending, cSecretToken, cExchange, cViewHandle;
 static ID id_new, id_call, id_drive_answer, id_resolve, id_error, id_raise_error, id_exchange;
 
 /* ---------------------------------------------------------------- texts and values */
@@ -878,8 +879,8 @@ resolve_secret(void *context, const bigip_secret_lookup *lookup, bigip_secret_an
 /* ---------------------------------------------------------------- waits without the GVL */
 
 enum {
-    OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE, OP_RUN_STATUS,
-    OP_RUN_OUTCOME, OP_RUN_STOP, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER
+    OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE, OP_PREPARED_COMMIT,
+    OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_OUTCOME, OP_RUN_STOP, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER
 };
 
 typedef struct {
@@ -927,7 +928,14 @@ wait_body(void *data)
         self->result = bigip_transaction_commit(self->subject, call, (bigip_outcome **) &self->out, &self->error);
         break;
     case OP_PREPARE:
-        self->result = bigip_transaction_prepare(self->subject, call, (bigip_run **) &self->out, &self->error);
+        self->result =
+            bigip_transaction_prepare(self->subject, call, (bigip_prepared **) &self->out, &self->error);
+        break;
+    case OP_PREPARED_COMMIT:
+        self->result = bigip_prepared_commit(self->subject, call, (bigip_outcome **) &self->out, &self->error);
+        break;
+    case OP_PREPARED_STOP:
+        self->result = bigip_prepared_stop(self->subject, call, (bigip_run_status **) &self->out, &self->error);
         break;
     case OP_RUN_STATUS:
         self->result = bigip_run_status_of(self->a, call, (bigip_run_status **) &self->out, &self->error);
@@ -964,9 +972,10 @@ free_output(int op, void *out)
     case OP_OPEN: bigip_adaptor_free(out); break;
     case OP_LOAD: bigip_view_free(out); break;
     case OP_QUALIFY: bigip_preview_free(out); break;
-    case OP_SUBMIT: case OP_PREPARE: case OP_ADAPTOR_RUN: bigip_run_free(out); break;
-    case OP_COMMIT: case OP_RUN_OUTCOME: case OP_REVERT: bigip_outcome_free(out); break;
-    case OP_RUN_STATUS: case OP_RUN_STOP: bigip_run_status_free(out); break;
+    case OP_SUBMIT: case OP_ADAPTOR_RUN: bigip_run_free(out); break;
+    case OP_PREPARE: bigip_prepared_free(out); break;
+    case OP_COMMIT: case OP_PREPARED_COMMIT: case OP_RUN_OUTCOME: case OP_REVERT: bigip_outcome_free(out); break;
+    case OP_PREPARED_STOP: case OP_RUN_STATUS: case OP_RUN_STOP: bigip_run_status_free(out); break;
     case OP_RECOVER: bigip_run_statuses_free(out); break;
     default: break;
     }
@@ -1150,6 +1159,7 @@ HANDLE_TYPE(device_type, "BigIP::Device", bigip_device_free)
 HANDLE_TYPE(key_type, "BigIP::Key", bigip_key_free)
 HANDLE_TYPE(view_type, "BigIP::View::Handle", bigip_view_free)
 HANDLE_TYPE(transaction_type, "BigIP::Transaction", bigip_transaction_free)
+HANDLE_TYPE(prepared_type, "BigIP::Prepared", bigip_prepared_free)
 HANDLE_TYPE(run_type, "BigIP::Run", bigip_run_free)
 HANDLE_TYPE(outcome_type, "BigIP::Outcome", bigip_outcome_free)
 HANDLE_TYPE(fixture_type, "BigIP::FixtureDevice", bigip_fixture_device_free)
@@ -1177,6 +1187,7 @@ unwrap(VALUE object, const rb_data_type_t *type, const char *expected)
 #define ADAPTOR(object) unwrap(object, &adaptor_type, "BigIP::Adaptor")
 #define DEVICE(object) unwrap(object, &device_type, "BigIP::Device")
 #define TRANSACTION(object) unwrap(object, &transaction_type, "BigIP::Transaction")
+#define PREPARED(object) unwrap(object, &prepared_type, "BigIP::Prepared")
 #define RUN(object) unwrap(object, &run_type, "BigIP::Run")
 #define OUTCOME(object) unwrap(object, &outcome_type, "BigIP::Outcome")
 #define FIXTURE(object) unwrap(object, &fixture_type, "BigIP::FixtureDevice")
@@ -1782,7 +1793,20 @@ transaction_prepare(VALUE self, VALUE timeout)
 {
     handle *tx = TRANSACTION(self);
     wait_call call = {.op = OP_PREPARE, .subject = tx->pointer, .limit = limit_ms(timeout)};
-    return run_value(wait_for(&call, tx->adaptor), tx->adaptor);
+    bigip_prepared *prepared = wait_for(&call, tx->adaptor);
+    RB_GC_GUARD(self);
+    return rb_obj_freeze(wrap(cPrepared, &prepared_type, prepared, tx->adaptor, Qnil));
+}
+
+/* transaction.native_set_hold_limit(seconds): seconds is an Integer that is not negative. */
+static VALUE
+transaction_set_hold_limit(VALUE self, VALUE seconds)
+{
+    handle *tx = TRANSACTION(self);
+    const uint64_t limit = NUM2ULL(seconds);
+    bigip_error *error = NULL;
+    edited(bigip_transaction_set_hold_limit(tx->pointer, limit, &error), error, tx->adaptor);
+    return self;
 }
 
 static VALUE
@@ -1816,6 +1840,55 @@ transaction_run(VALUE self)
         return Qnil;
     }
     return run_value(run, tx->adaptor);
+}
+
+/* ---------------------------------------------------------------- Prepared */
+
+static VALUE
+prepared_run(VALUE self)
+{
+    handle *prepared = PREPARED(self);
+    bigip_run *run = NULL;
+    if (!bigip_prepared_run(prepared->pointer, &run) || run == NULL) {
+        rb_raise(rb_eRuntimeError, "the prepared transaction has no run");
+    }
+    return run_value(run, prepared->adaptor);
+}
+
+static VALUE
+prepared_preview(VALUE self)
+{
+    handle *prepared = PREPARED(self);
+    bigip_preview *preview = NULL;
+    if (!bigip_prepared_preview(prepared->pointer, &preview) || preview == NULL) {
+        rb_raise(rb_eRuntimeError, "the prepared transaction has no preview");
+    }
+    struct preview_conversion data = {preview, prepared->adaptor};
+    return rb_ensure(convert_preview, (VALUE) &data, free_preview, (VALUE) &data);
+}
+
+/* The library takes the prepared transaction before the wait, so an interrupt ends only the
+ * wait: the run continues, and Run#outcome gives its outcome. */
+static VALUE
+prepared_commit(VALUE self, VALUE timeout)
+{
+    handle *prepared = PREPARED(self);
+    wait_call call = {.op = OP_PREPARED_COMMIT, .subject = prepared->pointer, .limit = limit_ms(timeout)};
+    bigip_outcome *outcome = wait_for(&call, prepared->adaptor);
+    RB_GC_GUARD(self);
+    return outcome_value(outcome, prepared->adaptor);
+}
+
+static VALUE
+prepared_stop(VALUE self)
+{
+    handle *prepared = PREPARED(self);
+    wait_call call = {.op = OP_PREPARED_STOP, .subject = prepared->pointer};
+    bigip_run_status *status = wait_for(&call, prepared->adaptor);
+    RB_GC_GUARD(self);
+    VALUE value = status_value(status);
+    bigip_run_status_free(status);
+    return value;
 }
 
 /* ---------------------------------------------------------------- Run and Outcome */
@@ -1942,6 +2015,26 @@ fixture_ratio(VALUE self, VALUE pool, VALUE member)
     return found ? LL2NUM(ratio) : Qnil;
 }
 
+/* Adds an access profile with a policy of two items. See bigip_fixture_device_add_portal. */
+static VALUE
+fixture_add_portal(VALUE self, VALUE profile)
+{
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    bool added = bigip_fixture_device_add_portal(FIXTURE(self)->pointer, arena_text(memory, profile, "the profile"));
+    RB_GC_GUARD(holder);
+    if (!added) {
+        rb_raise(rb_eArgError, "the fixture did not add the portal");
+    }
+    return self;
+}
+
+static VALUE
+fixture_locks(VALUE self)
+{
+    return SIZET2NUM(bigip_fixture_device_locks(FIXTURE(self)->pointer));
+}
+
 static VALUE
 fixture_has_password(VALUE self, VALUE monitor)
 {
@@ -2030,6 +2123,7 @@ bigip_front_init(void)
     cTransaction = klass("BigIP::Transaction");
     cPreview = klass("BigIP::Preview");
     cChange = klass("BigIP::Change");
+    cPrepared = klass("BigIP::Prepared");
     cRun = klass("BigIP::Run");
     cRunStatus = klass("BigIP::RunStatus");
     cOutcome = klass("BigIP::Outcome");
@@ -2048,7 +2142,7 @@ bigip_front_init(void)
     rb_gc_register_address(&registry_root);
     rb_gc_register_address(&dispatcher_thread);
 
-    VALUE handles[] = {cAdaptor, cDevice, cKey, cTransaction, cRun, cOutcome, cFixtureDevice};
+    VALUE handles[] = {cAdaptor, cDevice, cKey, cTransaction, cPrepared, cRun, cOutcome, cFixtureDevice};
     for (size_t i = 0; i < sizeof handles / sizeof handles[0]; ++i) {
         rb_undef_alloc_func(handles[i]);
     }
@@ -2078,9 +2172,15 @@ bigip_front_init(void)
     rb_define_private_method(cTransaction, "native_submit", transaction_submit, 1);
     rb_define_private_method(cTransaction, "native_commit", transaction_commit, 1);
     rb_define_private_method(cTransaction, "native_prepare", transaction_prepare, 1);
+    rb_define_private_method(cTransaction, "native_set_hold_limit", transaction_set_hold_limit, 1);
     rb_define_private_method(cTransaction, "native_accept_irreversible", transaction_accept_irreversible, 0);
     rb_define_private_method(cTransaction, "native_forbid_irreversible", transaction_forbid_irreversible, 0);
     rb_define_private_method(cTransaction, "native_run", transaction_run, 0);
+
+    rb_define_private_method(cPrepared, "native_run", prepared_run, 0);
+    rb_define_private_method(cPrepared, "native_preview", prepared_preview, 0);
+    rb_define_private_method(cPrepared, "native_commit", prepared_commit, 1);
+    rb_define_private_method(cPrepared, "native_stop", prepared_stop, 0);
 
     rb_define_private_method(cRun, "native_status", run_status, 0);
     rb_define_private_method(cRun, "native_outcome", run_outcome, 1);
@@ -2094,6 +2194,8 @@ bigip_front_init(void)
     rb_define_private_method(cFixtureDevice, "native_verified", fixture_verified, 0);
     rb_define_private_method(cFixtureDevice, "native_add_monitor", fixture_add_monitor, 2);
     rb_define_private_method(cFixtureDevice, "native_ratio", fixture_ratio, 2);
+    rb_define_private_method(cFixtureDevice, "native_add_portal", fixture_add_portal, 1);
+    rb_define_private_method(cFixtureDevice, "native_locks", fixture_locks, 0);
     rb_define_private_method(cFixtureDevice, "native_has_password", fixture_has_password, 1);
     rb_define_private_method(cFixtureDevice, "native_commits", fixture_commits, 0);
     rb_define_private_method(cFixtureDevice, "native_writes", fixture_writes, 0);

@@ -78,7 +78,9 @@ A driver gets a `RestRequest` and returns `[status, headers, body]`. A resolver 
 | `tx.accept_irreversible` | Accepts the steps that have no inverse. Without it, a commit refuses them: `bigip.qualify.irreversible`. |
 | `tx.forbid_irreversible` | Refuses the steps that have no inverse, also after an accept: `bigip.call.irreversible` |
 | `tx.qualify(timeout: nil)` | Reads again and checks. Gives a `Preview`. |
-| `tx.submit(timeout: nil)`, `tx.prepare(timeout: nil)` | A `Run` |
+| `tx.submit(timeout: nil)` | A `Run` |
+| `tx.prepare(timeout: nil)` | A `Prepared`: it locks, runs each step before the switch, and stops before it |
+| `tx.hold_limit = seconds` | How long a `Prepared` waits for the program before it aborts |
 | `tx.commit(timeout: nil)` | An `Outcome` |
 | `tx.run`, `tx.request_id` | The `Run` after the admission, or `nil` |
 
@@ -134,6 +136,8 @@ edit.clear_description
 | `preview.irreversible` | Each step that has no inverse, an `IrreversibleStep` with `code`, `target` and `reason` |
 | `run.id`, `run.status`, `run.stop` | `status` and `stop` give a `RunStatus` with `id`, `state` and `attempts` |
 | `run.outcome(timeout: nil)` | Continues the run until it has an `Outcome` |
+| `prepared.run`, `prepared.preview` | The `Run`, and the qualified `Preview` that it prepared |
+| `prepared.commit(timeout: nil)`, `prepared.stop` | Sends the switch and gives the `Outcome`, or aborts and gives the `RunStatus`. Each uses it up: a second one raises `ConflictError` with `bigip.prepare.done`. |
 | `outcome.committed?`, `.attempt`, `.run` | `committed?` is false when the device already had the values |
 | `outcome.accept_irreversible`, `.forbid_irreversible` | Accepts or refuses the steps of the revert that have no inverse |
 | `outcome.revert(timeout: nil)` | Restores the values before the run, and gives its `Outcome` |

@@ -67,9 +67,12 @@ puts outcome.committed?
   `prepare` wait.
 - `stored` gives the preview as a `Hash` with no secret. `device.restore(stored)`
   gives the same transaction in another adaptor or process.
-- `submit` and `prepare` give a `Run`. `adaptor.run(id)` finds a run again, also from
-  another process with the same journal. `adaptor.recover` continues each run that
-  has no outcome.
+- `submit` gives a `Run`. `adaptor.run(id)` finds a run again, also from another
+  process with the same journal. `adaptor.recover` continues each run that has no
+  outcome.
+- `prepare` gives a `Prepared`. It holds the locks and stops before the switch.
+  `commit` sends the switch, and `stop` aborts. Each uses it up. `tx.hold_limit =`
+  sets how long it waits for the program before it aborts.
 
 ### Waits and threads
 

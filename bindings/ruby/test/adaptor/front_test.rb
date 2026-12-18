@@ -440,9 +440,35 @@ class FrontTest < Minitest::Test
     assert_equal "admitted", run.status.state
     assert_equal "stopped", run.stop.state
     assert_equal 2, lab.ratio(POOL, WEB1)
-    # The core has no locks yet, so prepare is not supported.
-    other = device.transaction.set(device.key("ltm/pool", POOL), ratio_path, 4)
-    assert_raises(BigIP::UnsupportedError) { other.prepare }
+  end
+
+  def test_a_prepared_transaction_switches_on_commit_or_stops
+    lab = fixture
+    lab.add_portal("/P/portal")
+    device = device_of(BigIP::Profile.fixture(lab))
+    pool = device.key("ltm/pool", POOL)
+    item = device.key("apm/policy/policy-item", "/P/portal_ent")
+
+    tx = device.transaction.set(item, ["caption"], "Begin").set(pool, ratio_path, 7)
+    tx.hold_limit = 120
+    prepared = tx.prepare
+    assert_kind_of BigIP::Prepared, prepared
+    assert prepared.frozen?
+    assert prepared.preview.ready?
+    assert_equal prepared.run, tx.run
+    assert_equal "prepared", prepared.run.status.state
+    assert_equal [2, 6], [lab.ratio(POOL, WEB1), lab.locks]
+    assert prepared.commit.committed?
+    assert_equal [7, 0], [lab.ratio(POOL, WEB1), lab.locks]
+    # A commit uses the handle up.
+    done = assert_raises(BigIP::ConflictError) { prepared.stop }
+    assert_equal "bigip.prepare.done", done.code
+
+    # A stop gives up the locks and leaves traffic alone.
+    other = device.transaction.set(item, ["caption"], "Again").set(pool, ratio_path, 3)
+    assert_equal "stopped", other.prepare.stop.state
+    assert_equal [7, 0], [lab.ratio(POOL, WEB1), lab.locks]
+    assert_raises(ArgumentError) { other.hold_limit = -1 }
   end
 
   def test_an_archive_is_read_only
