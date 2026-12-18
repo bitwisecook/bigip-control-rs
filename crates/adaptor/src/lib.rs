@@ -28,6 +28,7 @@ pub use bigip_object::View;
 pub mod access;
 pub mod appliance;
 pub mod archive;
+pub mod audit;
 pub mod content;
 pub mod declared;
 pub mod files;

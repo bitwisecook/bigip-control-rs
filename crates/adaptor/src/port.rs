@@ -693,6 +693,8 @@ pub struct Evidence {
     /// Secret fields that show clear text after the write: the device did
     /// not encrypt them.
     pub clear: Vec<String>,
+    /// The audit of a recovery, with the three images of each field.
+    pub audit: Option<crate::audit::Audit>,
 }
 
 /// How long an attempt stays in doubt before the next check: the execution
@@ -812,6 +814,7 @@ pub fn verify(source: &dyn Source, call: &Call, unit: &Unit, attempt: &str) -> O
             digest: owner.map(baseline_digest),
             drift,
             clear,
+            audit: None,
         },
     }
 }
@@ -833,9 +836,13 @@ fn shows_clear(owner: Option<&Observation>, expect: &Expect) -> bool {
     )
 }
 
-/// True when the observation of the owner shows one entry of the after-image.
-fn shows(owner: Option<&Observation>, expect: &Expect) -> bool {
-    let mut chain = vec![&expect.target];
+/// The object or part that a target names, inside the observation of its
+/// owner.
+pub(crate) fn locate<'a>(
+    owner: Option<&'a Observation>,
+    target: &ObjectRef,
+) -> Option<&'a Observation> {
+    let mut chain = vec![target];
     while let Some(parent) = chain.last().and_then(|k| k.parent.as_deref()) {
         chain.push(parent);
     }
@@ -844,6 +851,12 @@ fn shows(owner: Option<&Observation>, expect: &Expect) -> bool {
     for key in chain.iter().rev() {
         object = object.and_then(|o| o.parts.get(key.name.as_deref().unwrap_or_default()));
     }
+    object
+}
+
+/// True when the observation of the owner shows one entry of the after-image.
+pub(crate) fn shows(owner: Option<&Observation>, expect: &Expect) -> bool {
+    let object = locate(owner, &expect.target);
     let present = object.is_some_and(|o| o.presence == Presence::Present);
     let Some(field) = &expect.field else {
         return match expect.expected {

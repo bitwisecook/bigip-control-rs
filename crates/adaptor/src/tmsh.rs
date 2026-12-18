@@ -633,7 +633,18 @@ impl<C: TmshCarrier> TmshCodec<C> {
     ) -> Outcome {
         match self.read_fence(call, unit) {
             Ok(Some((winner, winner_run))) if winner == attempt || winner_run == run => {
-                crate::port::verify(self, call, unit, &winner)
+                // tmsh shows no generation, so a field that does not show the
+                // after-image cannot be told apart from a later write.
+                crate::audit::audit(
+                    self,
+                    call,
+                    unit,
+                    attempt,
+                    crate::audit::Settled::Fenced {
+                        winner,
+                        generation: None,
+                    },
+                )
             }
             Ok(Some((winner, _))) => Outcome::LostRace { winner },
             Ok(None) => Outcome::InDoubt {
@@ -805,19 +816,25 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         receipt: Option<&Receipt>,
     ) -> Outcome {
         if !receipt.is_some_and(Receipt::sent) {
-            return Outcome::NotCommitted {
-                proof: Proof::NotSent,
-                cause: Problem::new(
-                    Class::Unavailable,
-                    "bigip.attempt.not-sent",
-                    "the submit line was not sent",
+            return crate::audit::audit(
+                self,
+                call,
+                unit,
+                attempt,
+                crate::audit::Settled::NotCommitted(
+                    Proof::NotSent,
+                    Problem::new(
+                        Class::Unavailable,
+                        "bigip.attempt.not-sent",
+                        "the submit line was not sent",
+                    ),
                 ),
-            };
+            );
         }
         if matches!(receipt, Some(Receipt::Merge { .. })) || unit.route == MERGE_ROUTE {
-            // The merge text gives the whole object: the readback shows
-            // whether it applied, and the drift says what differs.
-            return crate::port::verify(self, call, unit, attempt);
+            // A merge has no fence: the readback alone tells whether it
+            // applied.
+            return crate::audit::audit(self, call, unit, attempt, crate::audit::Settled::Unfenced);
         }
         let lost = Problem::new(
             Class::Unavailable,

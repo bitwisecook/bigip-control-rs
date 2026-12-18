@@ -178,6 +178,7 @@ impl<E: HttpExchange> DeclaredCodec<E> {
                     digest: None,
                     drift: read.drift,
                     clear: vec![],
+                    audit: None,
                 },
             },
             Ok(_) => Outcome::InDoubt {
@@ -480,6 +481,7 @@ impl<E: HttpExchange> DeclaredCodec<E> {
                         digest: None,
                         drift: read.drift,
                         clear: vec![],
+                        audit: None,
                     },
                 },
                 Err(cause) => Outcome::InDoubt {

@@ -317,6 +317,10 @@ fn a_lost_reply_of_the_commit_resumes_and_is_never_sent_again() {
         record.next_check.is_none(),
         "a settled run has no next check"
     );
+    // The recovery audits the commit: three images of each field.
+    let audit = record.audit.as_ref().expect("a recovery gives an audit");
+    assert_eq!(audit["verdict"], "committed");
+    assert_eq!(audit["fields"][0]["standing"], "after");
     assert_eq!(
         record.winner.as_deref(),
         Some(format!("{}.1", run.0).as_str())
@@ -334,6 +338,39 @@ fn a_lost_reply_of_the_commit_resumes_and_is_never_sent_again() {
     executor.recover(&call, Duration::ZERO).unwrap();
     assert!(device.state().data_groups.is_empty());
     std::fs::remove_dir_all(directory).ok();
+}
+
+#[test]
+fn a_recovery_reports_a_later_write_as_drift() {
+    let device = device();
+    let appliance = appliance(&device);
+    let call = Call::new();
+    let view = appliance.load(&call, &[pool(POOL)]).unwrap();
+    let preview = appliance
+        .qualify(&call, &appliance.preview(&view, &[ratio(5)]), &[ratio(5)])
+        .unwrap();
+    let store = MemoryStore::default();
+    let executor = Executor::new(&store, &appliance);
+    let run = executor.admit("req-drift", &preview, &[ratio(5)]).unwrap();
+    device.fault("PATCH", "/mgmt/tm/transaction/", true);
+    assert_eq!(
+        executor.drive(&call, &run).unwrap().state,
+        RunState::InDoubt
+    );
+    // An operator changes the field after the commit: a higher generation
+    // than the fence.
+    device.operator_edit(POOL, WEB1, Some(3), None);
+    let record = executor.drive(&call, &run).unwrap();
+    assert_eq!(record.state, RunState::Committed);
+    let audit = record.audit.as_ref().expect("a recovery gives an audit");
+    assert_eq!(audit["verdict"], "drifted");
+    assert_eq!(audit["fields"][0]["standing"], "other");
+    assert_eq!(audit["fields"][0]["after"], "5");
+    assert_eq!(audit["fields"][0]["current"], "3");
+    assert!(
+        bigip_execution::problem_of(&record).is_none(),
+        "drift after a verified commit is not an error"
+    );
 }
 
 struct NoStore;

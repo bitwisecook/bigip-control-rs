@@ -94,6 +94,18 @@ impl<E: HttpExchange> RestCodec<E> {
 
     /// Reads the fence: the attempt and the run in its record.
     fn read_fence(&self, call: &Call, unit: &Unit) -> Result<Option<(String, String)>, Problem> {
+        Ok(self
+            .read_fence_generation(call, unit)?
+            .map(|(a, r, _)| (a, r)))
+    }
+
+    /// Reads the fence: the attempt and the run in its record, and the
+    /// generation of the commit that made it.
+    fn read_fence_generation(
+        &self,
+        call: &Call,
+        unit: &Unit,
+    ) -> Result<Option<(String, String, Option<u64>)>, Problem> {
         match self.driver.get(call, &Self::fence_path(unit)) {
             Ok(reply) => Ok(reply["records"]
                 .as_array()
@@ -102,10 +114,30 @@ impl<E: HttpExchange> RestCodec<E> {
                     (
                         r["name"].as_str().unwrap_or_default().to_owned(),
                         r["data"].as_str().unwrap_or_default().to_owned(),
+                        reply["generation"].as_u64(),
                     )
                 })),
             Err(problem) if problem.class == Class::NotFound => Ok(None),
             Err(problem) => Err(problem),
+        }
+    }
+
+    /// The audit of an attempt that the fence names.
+    fn audit_fenced(&self, call: &Call, unit: &Unit, attempt: &str) -> Outcome {
+        match self.read_fence_generation(call, unit) {
+            Ok(Some((winner, _, generation))) => crate::audit::audit(
+                self,
+                call,
+                unit,
+                attempt,
+                crate::audit::Settled::Fenced { winner, generation },
+            ),
+            Ok(None) => crate::port::verify(self, call, unit, attempt),
+            Err(cause) => Outcome::InDoubt {
+                receipt: None,
+                next_check: next_check(),
+                cause,
+            },
         }
     }
 
@@ -119,11 +151,19 @@ impl<E: HttpExchange> RestCodec<E> {
         receipt: Option<Receipt>,
         cause: Problem,
     ) -> Outcome {
-        match self.read_fence(call, unit) {
-            Ok(Some((winner, winner_run))) if winner == attempt || winner_run == run => {
-                crate::port::verify(self, call, unit, &winner)
+        match self.read_fence_generation(call, unit) {
+            Ok(Some((winner, winner_run, generation)))
+                if winner == attempt || winner_run == run =>
+            {
+                crate::audit::audit(
+                    self,
+                    call,
+                    unit,
+                    attempt,
+                    crate::audit::Settled::Fenced { winner, generation },
+                )
             }
-            Ok(Some((winner, _))) => Outcome::LostRace { winner },
+            Ok(Some((winner, ..))) => Outcome::LostRace { winner },
             Ok(None) => Outcome::InDoubt {
                 receipt,
                 next_check: next_check(),
@@ -818,25 +858,37 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             ..
         }) = receipt
         else {
-            return Outcome::NotCommitted {
-                proof: Proof::NotSent,
-                cause: Problem::new(
-                    Class::Unavailable,
-                    "bigip.attempt.not-sent",
-                    "the attempt has no receipt",
+            return crate::audit::audit(
+                self,
+                call,
+                unit,
+                attempt,
+                crate::audit::Settled::NotCommitted(
+                    Proof::NotSent,
+                    Problem::new(
+                        Class::Unavailable,
+                        "bigip.attempt.not-sent",
+                        "the attempt has no receipt",
+                    ),
                 ),
-            };
+            );
         };
         if !commit_sent {
             let _ = self.driver.discard(call, transaction);
-            return Outcome::NotCommitted {
-                proof: Proof::NotSent,
-                cause: Problem::new(
-                    Class::Unavailable,
-                    "bigip.attempt.not-sent",
-                    "the commit was not sent",
+            return crate::audit::audit(
+                self,
+                call,
+                unit,
+                attempt,
+                crate::audit::Settled::NotCommitted(
+                    Proof::NotSent,
+                    Problem::new(
+                        Class::Unavailable,
+                        "bigip.attempt.not-sent",
+                        "the commit was not sent",
+                    ),
                 ),
-            };
+            );
         }
         let lost = Problem::new(
             Class::Unavailable,
@@ -845,9 +897,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         )
         .delivered(Delivery::MaybeDelivered);
         match self.driver.transaction(call, transaction) {
-            Ok(state) if state.state == "COMPLETED" => {
-                crate::port::verify(self, call, unit, attempt)
-            }
+            Ok(state) if state.state == "COMPLETED" => self.audit_fenced(call, unit, attempt),
             Ok(state) if state.state == "FAILED" => match self.read_fence(call, unit) {
                 Ok(Some((winner, winner_run))) if winner_run != run => Outcome::LostRace { winner },
                 _ => Outcome::Refused {

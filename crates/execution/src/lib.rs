@@ -19,6 +19,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::Duration;
 
+use bigip_adaptor::audit::{Audit, Verdict};
 use bigip_adaptor::port::{Outcome, Proof, Receipt, Recorder, Transactions, Unit};
 use bigip_adaptor::{Appliance, Preview};
 use bigip_call::{Call, Class, Delivery, Problem, RunRef};
@@ -115,6 +116,9 @@ pub struct RunRecord {
     /// Seconds since 1970 of the next check of a run in doubt.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub next_check: Option<u64>,
+    /// The audit of the last recovery, with the three images of each field.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub audit: Option<Json>,
 }
 
 /// The durable store of runs. A host gives one; the journal is one
@@ -533,6 +537,7 @@ impl<'a> Executor<'a> {
             clear: vec![],
             proof: None,
             next_check: None,
+            audit: None,
         })?;
         Ok(RunRef(id))
     }
@@ -635,6 +640,7 @@ impl<'a> Executor<'a> {
                     digest: None,
                     drift: vec![],
                     clear: vec![],
+                    audit: None,
                 },
             }));
         }
@@ -737,6 +743,8 @@ impl<'a> Executor<'a> {
         let cause = |p: &Problem| Some((p.code.clone(), p.message.clone()));
         record.proof = None;
         record.next_check = None;
+        record.cause = None;
+        record.audit = None;
         match outcome {
             Outcome::Committed { attempt, readback } => {
                 record.state = RunState::Committed;
@@ -744,8 +752,20 @@ impl<'a> Executor<'a> {
                 record.committed_at = Some(now());
                 record.readback.clone_from(&readback.digest);
                 record.clear.clone_from(&readback.clear);
+                if let Some(audit) = &readback.audit {
+                    record.audit = Some(audit.to_json());
+                    // The commit is the device's, but it does not show what
+                    // the plan said: the run stops, and the program gets
+                    // the audit.
+                    if audit.verdict == Verdict::Integrity {
+                        record.cause = cause(&bigip_adaptor::audit::integrity(audit));
+                    }
+                }
             }
-            Outcome::Satisfied { .. } => record.state = RunState::Satisfied,
+            Outcome::Satisfied { readback } => {
+                record.state = RunState::Satisfied;
+                record.audit = readback.audit.as_ref().map(Audit::to_json);
+            }
             Outcome::NotCommitted { proof, cause: c } => {
                 record.state = RunState::NotCommitted;
                 record.proof = Some(proof.as_str().to_owned());
@@ -841,6 +861,7 @@ pub fn problem_of(run: &RunRecord) -> Option<Problem> {
         .clone()
         .unwrap_or_else(|| ("bigip.run.failed".into(), "the run did not commit".into()));
     let class = match run.state {
+        RunState::Committed if code == "bigip.audit.integrity" => Class::Integrity,
         RunState::Committed | RunState::Satisfied => return None,
         RunState::Refused => Class::Refused,
         RunState::LostRace => Class::Conflict,
