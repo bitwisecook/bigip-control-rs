@@ -75,6 +75,8 @@ A driver gets a `RestRequest` and returns `[status, headers, body]`. A resolver 
 | `tx.stored` | The preview as a frozen `Hash` with no secret |
 | `tx.load(timeout: nil)` | Reads the baseline |
 | `tx.preview`, `tx.check` | A `Preview`, and an `Array` of errors. No I/O. |
+| `tx.accept_irreversible` | Accepts the steps that have no inverse. Without it, a commit refuses them: `bigip.qualify.irreversible`. |
+| `tx.forbid_irreversible` | Refuses the steps that have no inverse, also after an accept: `bigip.call.irreversible` |
 | `tx.qualify(timeout: nil)` | Reads again and checks. Gives a `Preview`. |
 | `tx.submit(timeout: nil)`, `tx.prepare(timeout: nil)` | A `Run` |
 | `tx.commit(timeout: nil)` | An `Outcome` |
@@ -129,9 +131,11 @@ edit.clear_description
 | Call | Result |
 |---|---|
 | `preview.ready?`, `.digest`, `.changes`, `.blockers`, `.blocker_codes`, `.to_h` | Each `Change` has `kind`, `name`, `path`, `classification`, `before`, `operation` and `value` |
+| `preview.irreversible` | Each step that has no inverse, an `IrreversibleStep` with `code`, `target` and `reason` |
 | `run.id`, `run.status`, `run.stop` | `status` and `stop` give a `RunStatus` with `id`, `state` and `attempts` |
 | `run.outcome(timeout: nil)` | Continues the run until it has an `Outcome` |
 | `outcome.committed?`, `.attempt`, `.run` | `committed?` is false when the device already had the values |
+| `outcome.accept_irreversible`, `.forbid_irreversible` | Accepts or refuses the steps of the revert that have no inverse |
 | `outcome.revert(timeout: nil)` | Restores the values before the run, and gives its `Outcome` |
 
 ## Errors

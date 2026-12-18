@@ -521,6 +521,45 @@ module BigIP
     end
   end
 
+  # A step of a plan that has no inverse. Preview#irreversible gives it.
+  class IrreversibleStep
+    # Such as "bigip.preview.irreversible".
+    attr_reader :code
+    # The object of the step.
+    attr_reader :target
+    # Why no step can undo it.
+    attr_reader :reason
+
+    def initialize(code, target, reason)
+      @code = code
+      @target = target
+      @reason = reason
+      freeze
+    end
+    private_class_method :new
+
+    def self.from_h(fields) # :nodoc:
+      new(fields.fetch("code"), fields["target"], fields.fetch("reason"))
+    end
+
+    def ==(other)
+      other.is_a?(IrreversibleStep) && to_h == other.to_h
+    end
+    alias eql? ==
+
+    def hash
+      [IrreversibleStep, code, target, reason].hash
+    end
+
+    def to_h
+      { code: code, target: target, reason: reason }
+    end
+
+    def inspect
+      "#<#{self.class} #{code} #{target}>"
+    end
+  end
+
   # A preview: the changes, the units and the blockers. It never changes.
   class Preview
     # The digest that a stored preview and an approval name.
@@ -529,6 +568,8 @@ module BigIP
     attr_reader :changes
     # Each blocker, as an error of the taxonomy.
     attr_reader :blockers
+    # Each IrreversibleStep. A commit refuses them until Transaction#accept_irreversible.
+    attr_reader :irreversible
 
     def initialize(digest, ready, changes, blockers, json)
       @digest = digest
@@ -536,6 +577,7 @@ module BigIP
       @changes = changes
       @blockers = blockers
       @document = Front.deep_freeze(JSON.parse(json.to_s))
+      @irreversible = @document.fetch("irreversible", []).map { |step| IrreversibleStep.from_h(step) }.freeze
       freeze
     end
     private_class_method :new
@@ -642,6 +684,17 @@ module BigIP
       native_check
     end
 
+    # Accepts the steps that have no inverse, which Preview#irreversible gives. Without this, submit
+    # and commit refuse them with bigip.qualify.irreversible.
+    def accept_irreversible
+      native_accept_irreversible
+    end
+
+    # Refuses each step that has no inverse, also after an accept, with bigip.call.irreversible.
+    def forbid_irreversible
+      native_forbid_irreversible
+    end
+
     # Reads the footprint again and checks it. No effect. Returns the Preview.
     def qualify(timeout: nil)
       native_qualify(Front.milliseconds(timeout))
@@ -734,6 +787,16 @@ module BigIP
     # The Run of the outcome.
     def run
       native_run
+    end
+
+    # Accepts the steps of the revert that have no inverse.
+    def accept_irreversible
+      native_accept_irreversible
+    end
+
+    # Refuses each step of the revert that has no inverse, also after an accept.
+    def forbid_irreversible
+      native_forbid_irreversible
     end
 
     # A new transaction that restores the values before the run, and its Outcome.

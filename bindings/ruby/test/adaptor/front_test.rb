@@ -187,6 +187,25 @@ class FrontTest < Minitest::Test
     refute_includes error.message, "dummy"
     tx.load
     refute_includes JSON.generate(tx.preview.to_h), "dummy"
+    # No record gives the secret that it replaces, so the step has no inverse: the preview says
+    # so, and the commit needs an accept.
+    steps = tx.preview.irreversible
+    assert_equal 1, steps.size
+    assert_equal "bigip.preview.irreversible", steps.first.code
+    assert_equal "ltm monitor http #{PROBE}", steps.first.target
+    assert_includes steps.first.reason, "password"
+    refused = assert_raises(BigIP::Error) { tx.commit }
+    assert_equal "bigip.qualify.irreversible", refused.code
+    assert_empty store.asked
+    assert_same tx, tx.accept_irreversible
+    tx.forbid_irreversible
+    forbidden = assert_raises(BigIP::Error) { tx.commit }
+    assert_equal "bigip.call.irreversible", forbidden.code
+    assert_empty store.asked
+
+    tx = device.transaction
+    tx.secret(probe, ["password"], BigIP::SecretToken.new("probe-v1"))
+    tx.accept_irreversible
     outcome = tx.commit
     assert outcome.committed?
     assert lab.password?(PROBE)
@@ -195,6 +214,8 @@ class FrontTest < Minitest::Test
 
     revert = assert_raises(BigIP::Error) { outcome.revert }
     assert_equal "bigip.revert.irreversible", revert.code
+    assert_same outcome, outcome.accept_irreversible
+    assert_same outcome, outcome.forbid_irreversible
 
     # A block is a resolver too. A SecretValue gives its value and is cleared.
     value = BigIP::SecretValue.new("dummy-two")
@@ -202,6 +223,7 @@ class FrontTest < Minitest::Test
                         providers: BigIP::Providers.in_memory { |_lookup| value })
     other = blocked.transaction
     other.secret(probe, ["password"], BigIP::SecretToken.new("probe-v2"))
+    other.accept_irreversible
     assert other.commit.committed?
     assert_equal 0, value.bytesize
   end

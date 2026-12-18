@@ -122,10 +122,19 @@ module BigIP
     def to_h: () -> Hash[Symbol, untyped]
   end
 
+  class IrreversibleStep
+    attr_reader code: String
+    attr_reader target: String?
+    attr_reader reason: String
+
+    def to_h: () -> Hash[Symbol, String?]
+  end
+
   class Preview
     attr_reader digest: String
     attr_reader changes: Array[Change]
     attr_reader blockers: Array[Error]
+    attr_reader irreversible: Array[IrreversibleStep]
 
     def ready?: () -> bool
     def blocker_codes: () -> Array[String]
@@ -149,6 +158,8 @@ module BigIP
     def load: (?timeout: Numeric?) -> self
     def preview: () -> Preview
     def check: () -> Array[Error]
+    def accept_irreversible: () -> self
+    def forbid_irreversible: () -> self
     def qualify: (?timeout: Numeric?) -> Preview
     def submit: (?timeout: Numeric?) -> Run
     def commit: (?timeout: Numeric?) -> Outcome
@@ -174,6 +185,8 @@ module BigIP
 
     def committed?: () -> bool
     def run: () -> Run?
+    def accept_irreversible: () -> self
+    def forbid_irreversible: () -> self
     def revert: (?timeout: Numeric?) -> Outcome
   end
 

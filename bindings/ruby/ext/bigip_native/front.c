@@ -1786,6 +1786,28 @@ transaction_prepare(VALUE self, VALUE timeout)
 }
 
 static VALUE
+transaction_accept_irreversible(VALUE self)
+{
+    handle *tx = TRANSACTION(self);
+    bigip_error *error = NULL;
+    if (bigip_transaction_accept_irreversible(tx->pointer, &error) != BIGIP_SUCCEEDED) {
+        raise_error(error, tx->adaptor, Qnil);
+    }
+    return self;
+}
+
+static VALUE
+transaction_forbid_irreversible(VALUE self)
+{
+    handle *tx = TRANSACTION(self);
+    bigip_error *error = NULL;
+    if (bigip_transaction_forbid_irreversible(tx->pointer, &error) != BIGIP_SUCCEEDED) {
+        raise_error(error, tx->adaptor, Qnil);
+    }
+    return self;
+}
+
+static VALUE
 transaction_run(VALUE self)
 {
     handle *tx = TRANSACTION(self);
@@ -1837,6 +1859,20 @@ outcome_run(VALUE self)
         return Qnil;
     }
     return run_value(run, outcome->adaptor);
+}
+
+static VALUE
+outcome_accept_irreversible(VALUE self)
+{
+    bigip_outcome_accept_irreversible(OUTCOME(self)->pointer);
+    return self;
+}
+
+static VALUE
+outcome_forbid_irreversible(VALUE self)
+{
+    bigip_outcome_forbid_irreversible(OUTCOME(self)->pointer);
+    return self;
 }
 
 static VALUE
@@ -2042,12 +2078,16 @@ bigip_front_init(void)
     rb_define_private_method(cTransaction, "native_submit", transaction_submit, 1);
     rb_define_private_method(cTransaction, "native_commit", transaction_commit, 1);
     rb_define_private_method(cTransaction, "native_prepare", transaction_prepare, 1);
+    rb_define_private_method(cTransaction, "native_accept_irreversible", transaction_accept_irreversible, 0);
+    rb_define_private_method(cTransaction, "native_forbid_irreversible", transaction_forbid_irreversible, 0);
     rb_define_private_method(cTransaction, "native_run", transaction_run, 0);
 
     rb_define_private_method(cRun, "native_status", run_status, 0);
     rb_define_private_method(cRun, "native_outcome", run_outcome, 1);
     rb_define_private_method(cRun, "native_stop", run_stop, 0);
     rb_define_private_method(cOutcome, "native_run", outcome_run, 0);
+    rb_define_private_method(cOutcome, "native_accept_irreversible", outcome_accept_irreversible, 0);
+    rb_define_private_method(cOutcome, "native_forbid_irreversible", outcome_forbid_irreversible, 0);
     rb_define_private_method(cOutcome, "native_revert", outcome_revert, 1);
 
     rb_define_private_method(rb_singleton_class(cFixtureDevice), "native_with_pool", fixture_with_pool, 2);
