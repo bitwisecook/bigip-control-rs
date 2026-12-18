@@ -8,6 +8,7 @@
 //! the [`Delivery`] that the transport reported. The public [`Error`] is the one
 //! taxonomy, and [`Error::retryable`] is the one retry question.
 
+pub mod clock;
 pub mod secret;
 
 use std::fmt;

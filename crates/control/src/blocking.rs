@@ -564,12 +564,10 @@ impl Device {
 fn new_request_id() -> String {
     use std::sync::atomic::{AtomicU64, Ordering};
     static NEXT: AtomicU64 = AtomicU64::new(0);
-    let nanos = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_nanos());
+    let nanos = bigip_call::clock::since_epoch().as_nanos();
     format!(
         "req-{nanos:x}-{}-{}",
-        std::process::id(),
+        bigip_call::clock::process(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     )
 }

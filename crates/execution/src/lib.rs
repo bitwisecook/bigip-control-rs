@@ -17,7 +17,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 
 use bigip_adaptor::port::{Outcome, Receipt, Recorder, Transactions, Unit};
 use bigip_adaptor::{Appliance, Preview};
@@ -415,9 +415,7 @@ pub fn json_edit(value: &Json) -> Option<Edit> {
 }
 
 fn now() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs())
+    bigip_call::clock::since_epoch().as_secs()
 }
 
 struct StoreRecorder<'a> {

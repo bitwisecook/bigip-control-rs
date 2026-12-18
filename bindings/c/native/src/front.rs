@@ -19,13 +19,13 @@ use std::{
 };
 
 use bigip_control::{
-    Advice, Call, Class, Delivery, Desired, Error as CoreError, FieldState, Kind, ObjectRef,
-    Observation, Presence, Problem, Read, Value,
+    Call, Class, Delivery, Desired, Error as CoreError, FieldState, Kind, ObjectRef, Observation,
+    Presence, Problem, Read, Value,
     blocking::{self, Profile, Providers},
     secret::SecretToken,
     transport::{HttpExchange, HttpReply, HttpRequest},
 };
-use serde_json::{Value as Json, json};
+use serde_json::Value as Json;
 
 use crate::{
     driver::{Answer, Driver, MessageView, answer_with, request_of},
@@ -60,85 +60,9 @@ fn text(value: &str) -> CString {
     CString::new(value.replace('\0', " ")).unwrap_or_default()
 }
 
-fn advice(problem: &Problem) -> &'static str {
-    match problem.retry {
-        Advice::Never => "never",
-        Advice::Refresh => "refresh",
-        Advice::AfterDelay(_) => "after-delay",
-        Advice::InspectAttempt => "inspect-attempt",
-        Advice::OperatorAction => "operator-action",
-    }
-}
-
-fn problem_json(kind: &str, problem: &Problem, retryable: bool) -> Json {
-    json!({
-        "kind": kind,
-        "class": problem.class.as_str(),
-        "code": problem.code,
-        "message": problem.message,
-        "retry": advice(problem),
-        "delivery": problem.delivery.as_str(),
-        "retryable": retryable,
-        "operation": problem.operation,
-        "target": problem.target,
-        "native": {
-            "status": problem.native.status,
-            "message_id": problem.native.message_id,
-            "text": problem.native.text,
-        },
-    })
-}
-
-/// The record of an error, the same as the other bindings give.
-fn record_of(error: &CoreError) -> Json {
-    match error {
-        CoreError::InDoubt(doubt) => {
-            let mut record = problem_json("in-doubt", &doubt.last_attempt, false);
-            record["run"] = json!(doubt.run.0);
-            record["attempt"] = json!(doubt.attempt);
-            record["last_attempt"] = json!({
-                "class": doubt.last_attempt.class.as_str(),
-                "delivery": doubt.last_attempt.delivery.as_str(),
-                "code": doubt.last_attempt.code,
-            });
-            record
-        }
-        CoreError::Conflict(conflict) => {
-            let kind = if conflict.lost_race().is_some() {
-                "lost-race"
-            } else {
-                "error"
-            };
-            let mut record = problem_json(kind, &conflict.problem, error.retryable());
-            record["winner"] = json!(conflict.winner);
-            record
-        }
-        CoreError::Partial(partial) => {
-            let mut record = problem_json("partial", &partial.problem, false);
-            record["outcomes"] = partial
-                .outcomes
-                .iter()
-                .map(|(name, e)| json!([name, e.as_ref().map(record_of)]))
-                .collect();
-            record
-        }
-        CoreError::Cancelled(problem) if problem.code == WAIT_TIMEOUT => {
-            let mut record = problem_json("error", problem, error.retryable());
-            record["run"] = json!(problem.target);
-            record
-        }
-        other => problem_json("error", other.problem(), other.retryable()),
-    }
-}
-
-/// The code of a wait that ended at its limit. The class is `cancelled`,
-/// because the limit ends the wait and never the run: a deadline of the run
-/// is a different thing.
-const WAIT_TIMEOUT: &str = "bigip.wait.timeout";
-
 impl From<&CoreError> for ErrorHandle {
     fn from(error: &CoreError) -> Self {
-        let record = record_of(error);
+        let record = bigip_control::record::record(error);
         let field = |name: &str| record[name].as_str().map(text);
         Self {
             kind: field("kind").unwrap_or_default(),
@@ -871,7 +795,7 @@ fn wait<T: Send + 'static>(
             call.cancel();
             let mut problem = Problem::new(
                 Class::Cancelled,
-                WAIT_TIMEOUT,
+                bigip_control::record::WAIT_TIMEOUT,
                 "the wait ended at its limit; a run that was admitted continues",
             );
             if let Some(run) = run() {
