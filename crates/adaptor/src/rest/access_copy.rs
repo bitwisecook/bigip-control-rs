@@ -130,6 +130,47 @@ impl<E: HttpExchange> RestCodec<E> {
         }
     }
 
+    /// Removes a staged copy: the profile, its access policy, and each
+    /// object that their references reach with the suffix of the copy,
+    /// users first. A source has no suffix, and is never removed.
+    pub(super) fn remove_access_copy(&self, call: &Call, copy: &str) -> Result<(), Problem> {
+        let suffix = copy
+            .strip_prefix(crate::copy::logical_name(copy))
+            .unwrap_or_default();
+        if suffix.is_empty() {
+            return Ok(());
+        }
+        let objects = match self.closure(call, copy) {
+            Ok(objects) => objects,
+            Err(problem) if problem.class == Class::NotFound => return Ok(()),
+            Err(problem) => return Err(problem),
+        };
+        let rank = |path: &str| {
+            [
+                PROFILES,
+                "/apm/policy/access-policy/",
+                "/apm/policy/policy-item/",
+                "/apm/policy/agent/",
+            ]
+            .iter()
+            .position(|c| path.contains(c))
+            .unwrap_or(4)
+        };
+        let mut paths: Vec<&String> = objects.keys().filter(|p| p.contains(suffix)).collect();
+        paths.sort_by_key(|p| rank(p));
+        for path in paths {
+            let request = bigip_transport::HttpRequest::new("DELETE", path.clone());
+            match self
+                .driver
+                .send(call, &request, bigip_call::RetryClass::Idempotent)
+            {
+                Err(problem) if problem.class != Class::NotFound => return Err(problem),
+                _ => {}
+            }
+        }
+        Ok(())
+    }
+
     fn profile_exists(&self, call: &Call, profile: &str) -> Result<bool, Problem> {
         let path = format!("{PROFILES}/{}", bigip_driver_rest::rest_name(profile));
         match self.driver.get(call, &path) {

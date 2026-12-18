@@ -1331,6 +1331,17 @@ pub trait Transactions: Send + Sync {
     /// The problem of the driver.
     fn release(&self, call: &Call, unit: &Unit) -> Result<(), Problem>;
 
+    /// Removes what a unit of the prepare staged, after its run stopped
+    /// before the switch: a copy that no record of generations names, or a
+    /// draft that the plan made. No traffic uses them before the switch.
+    /// What is gone is removed.
+    ///
+    /// # Errors
+    /// The problem of the driver.
+    fn unstage(&self, _call: &Call, _unit: &Unit) -> Result<(), Problem> {
+        Ok(())
+    }
+
     /// The epoch of a key: a digest of the names of its fences, which every
     /// driver of the device can read. Each commit adds a fence, so the
     /// epoch moves with each fenced write.

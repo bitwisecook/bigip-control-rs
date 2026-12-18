@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 use serde_json::{Value, json};
 
 /// The access objects of the device.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Objects {
     /// The access policy of each profile, by full name.
     pub profiles: BTreeMap<String, String>,
@@ -143,6 +143,32 @@ impl Objects {
             _ => return Err((400, format!("unsupported POST {collection}"))),
         }
         Ok(full)
+    }
+
+    /// Deletes the object of a REST path. The device makes and removes the
+    /// customization groups of a profile, so their delete always answers.
+    ///
+    /// # Errors
+    /// 404 for an object that is not there.
+    pub fn delete(&mut self, route: &str) -> Result<(), (u16, String)> {
+        let (collection, name) = route.rsplit_once('/').unwrap_or((route, ""));
+        let full = name.replace('~', "/");
+        let found = match collection {
+            "/mgmt/tm/apm/policy/policy-item" => self.items.remove(&full).is_some(),
+            "/mgmt/tm/apm/policy/access-policy" => self.policies.remove(&full).is_some(),
+            "/mgmt/tm/apm/profile/access" => self.profiles.remove(&full).is_some(),
+            "/mgmt/tm/apm/policy/customization-group" => true,
+            c if c.starts_with("/mgmt/tm/apm/policy/agent/") => self.agents.remove(&full),
+            _ => return Err((400, format!("unsupported DELETE {route}"))),
+        };
+        if found {
+            Ok(())
+        } else {
+            Err((
+                404,
+                format!("01020036:3: The requested object ({full}) was not found."),
+            ))
+        }
     }
 
     /// The REST form of a policy item.

@@ -288,3 +288,77 @@ fn a_copy_of_an_access_profile_with_its_own_customization_stops_before_the_switc
     assert_eq!(device.state().access_objects.items[ENTRY], "Start");
     Ok(())
 }
+
+#[test]
+fn a_refused_switch_removes_the_copy_and_the_draft_that_the_prepare_staged() -> Result<(), Error> {
+    let device = Device::default();
+    device.add_waf_policy_at(
+        "wpid",
+        WAF,
+        &json!({"enforcementMode": "blocking", "virtualServers": ["/P/vs"]}),
+    );
+    device.add_ltm_policy("/P/lp", &[("r1", "0", WAF)]);
+    let adaptor = open(&device)?;
+    let call = Call::new();
+    let policy = ObjectRef::new("asm/policy", WAF);
+    let mut tx = adaptor
+        .device("east-a")?
+        .transaction(Some("waf-copy-abort"));
+    tx.set(
+        &policy,
+        &["enforcement-mode"],
+        Value::Text("transparent".into()),
+    );
+    // The publish is in the switch: the device refuses each request of it.
+    for _ in 0..8 {
+        device.fault("POST", "/mgmt/tm/ltm/policy", false);
+    }
+    let error = tx.commit(&call).unwrap_err();
+    device.clear_faults();
+    assert_ne!(error.problem().code, "bigip.run.in-doubt", "{error:?}");
+    let state = device.state();
+    let paths: Vec<&str> = state.waf.by_id.values().map(|p| &*p.full_path).collect();
+    assert_eq!(
+        paths,
+        [WAF],
+        "the copy is gone: {error:?} {:#?}",
+        &state.log[state.log.len().saturating_sub(25)..]
+    );
+    assert!(
+        !state.ltm_policies.contains_key("/P/Drafts/lp"),
+        "the draft is gone"
+    );
+    drop(state);
+    assert_eq!(
+        device.ltm_policy_waf("/P/lp", "r1", "0").as_deref(),
+        Some(WAF)
+    );
+    Ok(())
+}
+
+#[test]
+fn a_refused_switch_removes_the_staged_access_copy() -> Result<(), Error> {
+    let device = Device::default();
+    device.add_access_profile(PROFILE, 4);
+    device.add_access_policy(PROFILE, "/P/portal_ap", &[(ENTRY, "Start")]);
+    device.add_virtual("/P/vs", &["/Common/http", PROFILE]);
+    let before = device.state().access_objects.clone();
+    let adaptor = open(&device)?;
+    let call = Call::new();
+    let item = ObjectRef::new("apm/policy/policy-item", ENTRY);
+    let mut tx = adaptor
+        .device("east-a")?
+        .transaction(Some("access-copy-abort"));
+    tx.set(&item, &["caption"], Value::Text("Begin".into()));
+    // The device refuses each request of the switch.
+    for _ in 0..8 {
+        device.fault("POST", "/mgmt/tm/ltm/virtual/~P~vs/profiles", false);
+    }
+    tx.commit(&call).unwrap_err();
+    device.clear_faults();
+    assert_eq!(device.virtual_profiles("/P/vs"), ["/Common/http", PROFILE]);
+    let state = device.state();
+    assert_eq!(state.access_objects, before, "the copy is gone");
+    assert_eq!(state.access.keys().collect::<Vec<_>>(), [PROFILE]);
+    Ok(())
+}

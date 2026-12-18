@@ -238,12 +238,15 @@ impl Executor<'_> {
     }
 
     /// Gives up each held lock: an abort. A lock that is gone is lost.
+    /// Before the switch, the abort first removes what the prepare staged,
+    /// under the locks.
     pub(crate) fn release_locks(
         &self,
         call: &Call,
         shared: &Mutex<RunRecord>,
         tx: &dyn Transactions,
     ) -> Result<(), Problem> {
+        Self::unstage(call, shared, tx)?;
         let held: Vec<(usize, LockRecord)> = {
             let record = shared.lock().map_err(store_problem)?;
             record
@@ -265,6 +268,32 @@ impl Executor<'_> {
             let mut record = shared.lock().map_err(store_problem)?;
             record.locks[index].state = state;
             self.store.put(&record)?;
+        }
+        Ok(())
+    }
+
+    /// Removes what each committed unit of the prepare staged, the last
+    /// first, when the switch has not committed. A removal that fails
+    /// leaves a copy that no traffic uses: the abort goes on.
+    fn unstage(
+        call: &Call,
+        shared: &Mutex<RunRecord>,
+        tx: &dyn Transactions,
+    ) -> Result<(), Problem> {
+        let units: Vec<Unit> = {
+            let record = shared.lock().map_err(store_problem)?;
+            match record.switch {
+                Some(switch) if record.done <= switch => record.units[..record.done]
+                    .iter()
+                    .map(Unit::from_json)
+                    .collect::<Result<_, Problem>>()?,
+                _ => return Ok(()),
+            }
+        };
+        for unit in units.iter().rev() {
+            for one in unit.each() {
+                let _ = tx.unstage(call, one);
+            }
         }
         Ok(())
     }

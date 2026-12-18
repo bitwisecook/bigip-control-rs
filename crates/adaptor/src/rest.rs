@@ -947,6 +947,24 @@ impl<E: HttpExchange> RestCodec<E> {
     /// Sends the unit in one fenced REST transaction and commits it one
     /// time.
     /// True when the device has this data group.
+    /// True when the data group of generations of a copy names it.
+    fn in_generations(&self, call: &Call, copy: &ObjectRef) -> Result<bool, Problem> {
+        let (partition, name) = crate::copy::generation_place(copy);
+        let path = format!(
+            "/mgmt/tm/ltm/data-group/internal/{}",
+            rest_name(&format!("/{partition}/{name}"))
+        );
+        match self.driver.get(call, &path) {
+            Ok(group) => Ok(group["records"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .any(|r| r["data"].as_str() == copy.name.as_deref())),
+            Err(problem) if problem.class == Class::NotFound => Ok(false),
+            Err(problem) => Err(problem),
+        }
+    }
+
     fn group_exists(&self, call: &Call, partition: &str, name: &str) -> Result<bool, Problem> {
         match self.driver.get(
             call,
@@ -1380,6 +1398,33 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
                 .map(String::as_str)
                 .filter(|name| name.starts_with(&prefix)),
         )))
+    }
+
+    fn unstage(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
+        let name = unit.key.name.as_deref().unwrap_or_default();
+        match unit.route.as_str() {
+            crate::copy::WAF_COPY_ROUTE | crate::copy::access::ACCESS_COPY_ROUTE
+                if self.in_generations(call, &unit.key)? =>
+            {
+                Ok(())
+            }
+            crate::copy::WAF_COPY_ROUTE => self.waf().remove_copy(call, name),
+            crate::copy::access::ACCESS_COPY_ROUTE => self.remove_access_copy(call, name),
+            _ => match crate::copy::made_draft(unit) {
+                Some(draft) => {
+                    let request =
+                        bigip_transport::HttpRequest::new("DELETE", Self::object_path(&draft));
+                    match self
+                        .driver
+                        .send(call, &request, bigip_call::RetryClass::Idempotent)
+                    {
+                        Err(problem) if problem.class != Class::NotFound => Err(problem),
+                        _ => Ok(()),
+                    }
+                }
+                None => Ok(()),
+            },
+        }
     }
 
     fn release(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {

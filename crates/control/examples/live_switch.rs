@@ -235,6 +235,14 @@ fn state(shell: &Shell) -> Json {
         .cloned()
         .collect();
     let (draft, _) = tmsh(shell, &format!("list ltm policy /{PARTITION}/Drafts/lp"));
+    let made = rest(shell, "GET", "/apm/profile/access?%24select=fullPath", None);
+    let access_profiles: Vec<Json> = made["items"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|p| p["fullPath"].clone())
+        .filter(|p| p.as_str().is_some_and(|f| f.contains(PARTITION)))
+        .collect();
     let access = profiles
         .iter()
         .filter_map(Json::as_str)
@@ -257,7 +265,7 @@ fn state(shell: &Shell) -> Json {
         json!({"caption": item["caption"], "active": profile["tmGeneration"]})
     });
     json!({"waf": waf, "profiles": profiles, "description": vs["description"],
-           "access": access, "entry": entry,
+           "access": access, "entry": entry, "access_profiles": access_profiles,
            "generations": groups, "policies": wafs,
            "draft": !draft.trim().is_empty()})
 }
@@ -334,7 +342,12 @@ fn case(
     edits(&mut tx, shell, &waf, mode, step);
     let planned = plan(&mut tx, call);
     if let Some((method, path, skip, drop)) = fault {
-        exchange.fault_after(method, path, skip, drop);
+        // A request that is not sent can go again, so a refusal holds for
+        // each try.
+        let tries = if drop == Drop::BeforeSend { 4 } else { 1 };
+        for _ in 0..tries {
+            exchange.fault_after(method, path, skip, drop);
+        }
     }
     let committed = tx.commit(call);
     let first = match &committed {
@@ -470,6 +483,17 @@ fn main() {
             Some(("PATCH", "/mgmt/tm/transaction/", skip, Drop::AfterApply)),
         );
     }
+    // The device refuses a request of the switch: the abort removes the
+    // copies and the draft that the prepare staged.
+    run(
+        "refuse-switch",
+        Some((
+            "POST",
+            "/mgmt/tm/ltm/virtual/~bigip_switch_test~vs/profiles",
+            0,
+            Drop::BeforeSend,
+        )),
+    );
     run(
         "refuse-last",
         Some((

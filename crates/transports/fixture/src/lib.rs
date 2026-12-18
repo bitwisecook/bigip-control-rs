@@ -181,6 +181,11 @@ impl Device {
         });
     }
 
+    /// Removes every fault that has not fired.
+    pub fn clear_faults(&self) {
+        self.state().faults.clear();
+    }
+
     /// Adds an HTTP monitor, with no password.
     pub fn add_monitor(&self, name: &str, interval: i64) {
         let mut state = self.state();
@@ -480,7 +485,8 @@ fn cycle_route(method: &str, route: &str) -> bool {
         ]
         .iter()
         .any(|p| route.starts_with(p));
-    task || read
+    let delete = method == "DELETE" && route.starts_with("/mgmt/tm/asm/policies/");
+    task || read || delete
 }
 
 fn draft_of(full_path: &str) -> String {
@@ -557,6 +563,11 @@ impl State {
                 let policy = self.ltm_policies.get(&name).ok_or_else(|| missing(&name))?;
                 let copy = ltm_policy_json(&draft, generation, &policy["rulesReference"]);
                 self.ltm_policies.insert(draft, copy);
+            }
+            ("DELETE", "", _) => {
+                self.ltm_policies
+                    .remove(&name)
+                    .ok_or_else(|| missing(&name))?;
             }
             ("PATCH", tail, _) if tail.starts_with("rules/") => {
                 let words: Vec<&str> = tail.split('/').collect();
@@ -895,6 +906,22 @@ impl State {
                 self.generation = generation;
                 json!({"generation": generation})
             }));
+        }
+        if method == "DELETE" && route.starts_with("/mgmt/tm/apm/") {
+            let full = path_name(route.rsplit('/').next().unwrap_or_default());
+            // As on the device, a profile that a virtual server uses stays.
+            if self.virtuals.values().flatten().any(|p| *p == full) {
+                return Some(Err((
+                    400,
+                    format!("the access profile {full} is in use by a virtual server"),
+                )));
+            }
+            let deleted = self.access_objects.delete(route);
+            if deleted.is_ok() && route.starts_with("/mgmt/tm/apm/profile/access/") {
+                self.access.remove(&full);
+            }
+            self.generation = generation;
+            return Some(deleted.map(|()| json!({})));
         }
         if let Some(name) = route.strip_prefix("/mgmt/tm/apm/profile/access/") {
             let name = path_name(name);
@@ -1236,6 +1263,22 @@ impl State {
                     },
                     |task| reply(200, &task),
                 )
+            }
+            ("DELETE", r) if r.starts_with("/mgmt/tm/asm/policies/") => {
+                let id = r.trim_start_matches("/mgmt/tm/asm/policies/");
+                match self.waf.by_id.get(id) {
+                    // The device refuses to delete a policy that a virtual
+                    // server uses.
+                    Some(policy) if policy.attached() => error(
+                        400,
+                        "the policy is assigned to a virtual server, and cannot be deleted",
+                    ),
+                    Some(_) => {
+                        self.waf.by_id.remove(id);
+                        reply(200, &json!({}))
+                    }
+                    None => error(404, &format!("no policy {id}")),
+                }
             }
             ("GET", r) if r.starts_with("/mgmt/tm/asm/policies") => {
                 let query = request.path.split_once('?').map_or("", |(_, q)| q);

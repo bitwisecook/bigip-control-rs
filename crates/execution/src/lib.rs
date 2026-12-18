@@ -634,8 +634,9 @@ impl<'a> Executor<'a> {
     /// The problem of the store.
     pub fn stop(&self, run: &RunRef) -> Result<RunRecord, Problem> {
         let record = self.status(run)?;
-        // A prepared run gives up its locks. What its prepare changed stays:
-        // only its inverse undoes it.
+        // A prepared run gives up its locks, and removes the copies and
+        // drafts that its prepare staged. A store in place stays: only its
+        // inverse undoes it.
         if record.state == RunState::Prepared {
             let shared = Mutex::new(record);
             if let Some(writes) = self.appliance.writes() {

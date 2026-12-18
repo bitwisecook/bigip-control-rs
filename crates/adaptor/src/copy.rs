@@ -297,6 +297,27 @@ pub fn switch_effects(step: &Step) -> Vec<String> {
         .collect()
 }
 
+/// The partition and the name of the data group of generations of a copy.
+#[must_use]
+pub fn generation_place(copy: &ObjectRef) -> (String, String) {
+    let full = copy.name.as_deref().unwrap_or_default();
+    let partition = full
+        .trim_start_matches('/')
+        .split_once('/')
+        .map_or("Common", |(p, _)| p);
+    (partition.to_owned(), generation_group(&logical(copy)))
+}
+
+/// The draft that a unit of the prepare made, if it is one: the unit
+/// that makes the draft of a published owner.
+#[must_use]
+pub fn made_draft(unit: &Unit) -> Option<ObjectRef> {
+    if !unit.needs.iter().any(|n| n.operation == "create-draft") {
+        return None;
+    }
+    crate::cycle::cycle_of(&unit.key.kind)?.draft_of(&unit.key)
+}
+
 /// The step that points one action of an LTM policy at a WAF policy.
 #[must_use]
 pub fn retarget_step(policy: &ObjectRef, rule: &str, action: &str, waf: &str, tmsh: bool) -> Step {
@@ -459,7 +480,33 @@ impl<X: WafExchange> WafCodec<X> {
         }
     }
 
-    /// Starts a task and follows it until it ends.
+    /// Removes a staged copy that no virtual server uses. A copy that is
+    /// gone is removed.
+    ///
+    /// # Errors
+    /// The problem of the WAF service.
+    pub fn remove_copy(&self, call: &Call, copy: &str) -> Result<(), Problem> {
+        let Some(id) = self.driver().policy_id(call, copy)? else {
+            return Ok(());
+        };
+        let path = format!("{}/{id}", bigip_driver_waf::POLICIES);
+        let policy = self.driver().get(
+            call,
+            &format!("{path}?%24select=virtualServers,manualVirtualServers"),
+        )?;
+        let used = ["virtualServers", "manualVirtualServers"]
+            .iter()
+            .any(|field| policy[*field].as_array().is_some_and(|a| !a.is_empty()));
+        if used {
+            return Ok(());
+        }
+        let request = WafRequest::new("DELETE", &path);
+        match self.driver().send(call, &request, RetryClass::Idempotent) {
+            Err(problem) if problem.class != Class::NotFound => Err(problem),
+            _ => Ok(()),
+        }
+    }
+
     /// Applies a new copy until it stays applied. The device marks a new
     /// policy modified again a moment after its first apply, and a second
     /// apply settles it. The copy is not attached yet, so traffic does not
@@ -488,6 +535,7 @@ impl<X: WafExchange> WafCodec<X> {
         Ok(())
     }
 
+    /// Starts a task and follows it until it ends.
     fn task(&self, call: &Call, path: &str, body: &Json) -> Result<Json, Problem> {
         let request = WafRequest::new("POST", path).body(body.to_string());
         let task = self.driver().send(call, &request, RetryClass::Once)?;

@@ -52,6 +52,17 @@ fn key_of(segment: &str, item: &Value) -> Vec<String> {
         .collect()
 }
 
+impl Policy {
+    /// True when a virtual server uses the policy.
+    #[must_use]
+    pub fn attached(&self) -> bool {
+        self.fields
+            .get("virtualServers")
+            .and_then(Value::as_array)
+            .is_some_and(|servers| !servers.is_empty())
+    }
+}
+
 impl Policies {
     /// Adds a policy with no parts.
     pub fn add(&mut self, id: &str, full_path: &str, fields: Map<String, Value>) {

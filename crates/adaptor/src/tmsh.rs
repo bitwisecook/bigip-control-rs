@@ -1198,6 +1198,47 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         Ok(())
     }
 
+    fn unstage(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
+        let name = unit.key.name.as_deref().unwrap_or_default();
+        let command = if unit.route == crate::copy::WAF_COPY_ROUTE {
+            let (partition, group) = crate::copy::generation_place(&unit.key);
+            let request = TmshRequest {
+                command: Some(format!(
+                    "list ltm data-group internal {} one-line",
+                    quote(&format!("/{partition}/{group}"))
+                )),
+                input: None,
+                secret: false,
+            };
+            let named = match self.driver.run(call, &request, RetryClass::Read) {
+                Ok(reply) => reply.stdout.split_whitespace().any(|word| word == name),
+                Err(problem) if problem.class == Class::NotFound => false,
+                Err(problem) => return Err(problem),
+            };
+            if named {
+                return Ok(());
+            }
+            return self.waf_or_refuse()?.remove_copy(call, name);
+        } else if let Some(draft) = crate::copy::made_draft(unit) {
+            format!(
+                "delete {} {}",
+                draft.kind.as_str(),
+                quote(draft.name.as_deref().unwrap_or_default())
+            )
+        } else {
+            return Ok(());
+        };
+        let request = TmshRequest {
+            command: Some(command),
+            input: None,
+            secret: false,
+        };
+        match self.driver.run(call, &request, RetryClass::Idempotent) {
+            Err(problem) if problem.class != Class::NotFound => Err(problem),
+            _ => Ok(()),
+        }
+    }
+
     fn release(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
         if unit.route == crate::waf::ROUTE {
             return self.waf_or_refuse()?.release(call, unit);
