@@ -1,0 +1,2142 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The front door in C: `bigip_adaptor_open`, a device for each authority,
+//! loads into views, and transactions with durable runs and outcomes.
+//!
+//! Each call returns `BIGIP_OK` or `BIGIP_FAILED`, and gives a
+//! `bigip_error` through its last parameter. A handle that a call makes
+//! belongs to the caller, who frees it with its own function. A text or a
+//! struct that a handle lends stays valid until that handle is freed.
+
+use std::{
+    ffi::{CString, c_char},
+    panic::{AssertUnwindSafe, catch_unwind},
+    ptr,
+    sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError, mpsc},
+    thread,
+    time::Duration,
+};
+
+use bigip_control::{
+    Advice, Call, Class, Delivery, Desired, Error as CoreError, FieldState, Kind, ObjectRef,
+    Observation, Presence, Problem, Read, Value,
+    blocking::{self, Profile, Providers},
+    secret::SecretToken,
+    transport::{HttpExchange, HttpReply, HttpRequest},
+};
+use serde_json::{Value as Json, json};
+
+use crate::{
+    driver::{Answer, Driver, MessageView, answer_with, request_of},
+    ffi::{Bytes, Out, array, string},
+    resolver::Resolver,
+};
+
+/// The call succeeded.
+pub const OK: u32 = 0;
+/// The call failed, and the error has the reason.
+pub const FAILED: u32 = 1;
+
+// Errors.
+
+/// One error of the taxonomy, with each field of its record.
+pub struct ErrorHandle {
+    kind: CString,
+    code: CString,
+    class: CString,
+    message: CString,
+    retry: CString,
+    delivery: CString,
+    retryable: bool,
+    run: Option<CString>,
+    attempt: Option<CString>,
+    winner: Option<CString>,
+    native_status: Option<u16>,
+    record: CString,
+}
+
+fn text(value: &str) -> CString {
+    CString::new(value.replace('\0', " ")).unwrap_or_default()
+}
+
+fn advice(problem: &Problem) -> &'static str {
+    match problem.retry {
+        Advice::Never => "never",
+        Advice::Refresh => "refresh",
+        Advice::AfterDelay(_) => "after-delay",
+        Advice::InspectAttempt => "inspect-attempt",
+        Advice::OperatorAction => "operator-action",
+    }
+}
+
+fn problem_json(kind: &str, problem: &Problem, retryable: bool) -> Json {
+    json!({
+        "kind": kind,
+        "class": problem.class.as_str(),
+        "code": problem.code,
+        "message": problem.message,
+        "retry": advice(problem),
+        "delivery": problem.delivery.as_str(),
+        "retryable": retryable,
+        "operation": problem.operation,
+        "target": problem.target,
+        "native": {
+            "status": problem.native.status,
+            "message_id": problem.native.message_id,
+            "text": problem.native.text,
+        },
+    })
+}
+
+/// The record of an error, the same as the other bindings give.
+fn record_of(error: &CoreError) -> Json {
+    match error {
+        CoreError::InDoubt(doubt) => {
+            let mut record = problem_json("in-doubt", &doubt.last_attempt, false);
+            record["run"] = json!(doubt.run.0);
+            record["attempt"] = json!(doubt.attempt);
+            record["last_attempt"] = json!({
+                "class": doubt.last_attempt.class.as_str(),
+                "delivery": doubt.last_attempt.delivery.as_str(),
+                "code": doubt.last_attempt.code,
+            });
+            record
+        }
+        CoreError::Conflict(conflict) => {
+            let kind = if conflict.lost_race().is_some() {
+                "lost-race"
+            } else {
+                "error"
+            };
+            let mut record = problem_json(kind, &conflict.problem, error.retryable());
+            record["winner"] = json!(conflict.winner);
+            record
+        }
+        CoreError::Partial(partial) => {
+            let mut record = problem_json("partial", &partial.problem, false);
+            record["outcomes"] = partial
+                .outcomes
+                .iter()
+                .map(|(name, e)| json!([name, e.as_ref().map(record_of)]))
+                .collect();
+            record
+        }
+        other => problem_json("error", other.problem(), other.retryable()),
+    }
+}
+
+impl From<&CoreError> for ErrorHandle {
+    fn from(error: &CoreError) -> Self {
+        let record = record_of(error);
+        let field = |name: &str| record[name].as_str().map(text);
+        Self {
+            kind: field("kind").unwrap_or_default(),
+            code: field("code").unwrap_or_default(),
+            class: field("class").unwrap_or_default(),
+            message: field("message").unwrap_or_default(),
+            retry: field("retry").unwrap_or_default(),
+            delivery: field("delivery").unwrap_or_default(),
+            retryable: record["retryable"].as_bool().unwrap_or(false),
+            run: field("run"),
+            attempt: field("attempt"),
+            winner: field("winner"),
+            native_status: record["native"]["status"]
+                .as_u64()
+                .and_then(|s| u16::try_from(s).ok()),
+            record: text(&record.to_string()),
+        }
+    }
+}
+
+fn invalid(message: impl Into<String>) -> CoreError {
+    Problem::new(Class::Invalid, "bigip.c.argument", message).into()
+}
+
+type Outcome<T> = std::result::Result<T, CoreError>;
+type ErrorOut<'a> = Out<'a, Option<Box<ErrorHandle>>>;
+
+/// Runs one entry point: writes the result or the error, and returns the
+/// status. A panic becomes an internal error, because an unwind must not go
+/// into C.
+fn status<T>(
+    out: Out<'_, Option<Box<T>>>,
+    error: ErrorOut<'_>,
+    work: impl FnOnce() -> Outcome<T>,
+) -> u32 {
+    let result = catch_unwind(AssertUnwindSafe(work)).unwrap_or_else(|_| {
+        Err(Problem::new(Class::Internal, "bigip.c.panic", "a fault in the library").into())
+    });
+    match result {
+        Ok(value) => {
+            if let Some(out) = out {
+                out.write(Some(Box::new(value)));
+            }
+            if let Some(error) = error {
+                error.write(None);
+            }
+            OK
+        }
+        Err(failure) => {
+            if let Some(out) = out {
+                out.write(None);
+            }
+            if let Some(error) = error {
+                error.write(Some(Box::new(ErrorHandle::from(&failure))));
+            }
+            FAILED
+        }
+    }
+}
+
+/// As [`status`], for a call with no result.
+fn done(error: ErrorOut<'_>, work: impl FnOnce() -> Outcome<()>) -> u32 {
+    status::<()>(None, error, work)
+}
+
+fn borrowed(text: Option<&CString>) -> *const c_char {
+    text.map_or(ptr::null(), |t| t.as_ptr())
+}
+
+/// The kind of the error: `error`, `in-doubt`, `lost-race` or `partial`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_kind(error: Option<&ErrorHandle>) -> *const c_char {
+    borrowed(error.map(|e| &e.kind))
+}
+
+/// The stable code, such as `bigip.preview.changed`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_code(error: Option<&ErrorHandle>) -> *const c_char {
+    borrowed(error.map(|e| &e.code))
+}
+
+/// The class of the taxonomy, such as `stale`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_class(error: Option<&ErrorHandle>) -> *const c_char {
+    borrowed(error.map(|e| &e.class))
+}
+
+/// The message for people.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_message(error: Option<&ErrorHandle>) -> *const c_char {
+    borrowed(error.map(|e| &e.message))
+}
+
+/// The advice: `never`, `refresh`, `after-delay`, `inspect-attempt` or
+/// `operator-action`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_retry(error: Option<&ErrorHandle>) -> *const c_char {
+    borrowed(error.map(|e| &e.retry))
+}
+
+/// The delivery that the transport reported.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_delivery(error: Option<&ErrorHandle>) -> *const c_char {
+    borrowed(error.map(|e| &e.delivery))
+}
+
+/// The one retry question.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_retryable(error: Option<&ErrorHandle>) -> bool {
+    error.is_some_and(|e| e.retryable)
+}
+
+/// The run of an error in doubt, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_run(error: Option<&ErrorHandle>) -> *const c_char {
+    borrowed(error.and_then(|e| e.run.as_ref()))
+}
+
+/// The attempt of an error in doubt, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_attempt(error: Option<&ErrorHandle>) -> *const c_char {
+    borrowed(error.and_then(|e| e.attempt.as_ref()))
+}
+
+/// The run that won a lost race, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_winner(error: Option<&ErrorHandle>) -> *const c_char {
+    borrowed(error.and_then(|e| e.winner.as_ref()))
+}
+
+/// The HTTP status of the device, or 0.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_native_status(error: Option<&ErrorHandle>) -> u16 {
+    error.and_then(|e| e.native_status).unwrap_or(0)
+}
+
+/// The whole record as JSON, with the outcomes of a partial error.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_record(error: Option<&ErrorHandle>) -> *const c_char {
+    borrowed(error.map(|e| &e.record))
+}
+
+/// Frees an error. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_free(_: Option<Box<ErrorHandle>>) {}
+
+/// Frees a text that the library gave. NULL is safe.
+///
+/// # Safety
+/// A non-null text must come from the library, and is freed one time.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_text_free(text: *mut c_char) {
+    if !text.is_null() {
+        // SAFETY: the text comes from `CString::into_raw`.
+        drop(unsafe { CString::from_raw(text) });
+    }
+}
+
+// Values.
+
+/// The type of a value.
+pub const VALUE_NONE: u32 = 0;
+pub const VALUE_TEXT: u32 = 1;
+pub const VALUE_INTEGER: u32 = 2;
+pub const VALUE_FLAG: u32 = 3;
+pub const VALUE_ADDRESS: u32 = 4;
+pub const VALUE_ENDPOINT: u32 = 5;
+pub const VALUE_LIST: u32 = 6;
+
+/// A tagged value in C. As input, NONE is a null, and an address or an
+/// endpoint is text.
+#[repr(C)]
+pub struct CValue {
+    kind: u32,
+    flag: bool,
+    integer: i64,
+    text: *const c_char,
+    items: *const CValue,
+    count: usize,
+}
+
+impl Default for CValue {
+    fn default() -> Self {
+        Self {
+            kind: VALUE_NONE,
+            flag: false,
+            integer: 0,
+            text: ptr::null(),
+            items: ptr::null(),
+            count: 0,
+        }
+    }
+}
+
+/// A value that a handle owns and lends to C. The heap parts never move, so
+/// the pointers of the view stay valid while the value exists.
+struct OwnedValue {
+    view: CValue,
+    _text: Option<CString>,
+    _items: Vec<OwnedValue>,
+    _views: Vec<CValue>,
+}
+
+impl OwnedValue {
+    fn scalar(view: CValue) -> Self {
+        Self {
+            view,
+            _text: None,
+            _items: vec![],
+            _views: vec![],
+        }
+    }
+
+    fn none() -> Self {
+        Self::scalar(CValue::default())
+    }
+
+    fn integer(n: i64) -> Self {
+        Self::scalar(CValue {
+            kind: VALUE_INTEGER,
+            integer: n,
+            ..CValue::default()
+        })
+    }
+
+    fn flag(f: bool) -> Self {
+        Self::scalar(CValue {
+            kind: VALUE_FLAG,
+            flag: f,
+            ..CValue::default()
+        })
+    }
+
+    fn texted(kind: u32, value: &str) -> Self {
+        let value = text(value);
+        Self {
+            view: CValue {
+                kind,
+                text: value.as_ptr(),
+                ..CValue::default()
+            },
+            _text: Some(value),
+            _items: vec![],
+            _views: vec![],
+        }
+    }
+
+    fn listed(items: Vec<OwnedValue>, shown: &str) -> Self {
+        let shown = text(shown);
+        let views: Vec<CValue> = items.iter().map(|item| copy(&item.view)).collect();
+        Self {
+            view: CValue {
+                kind: VALUE_LIST,
+                text: shown.as_ptr(),
+                items: views.as_ptr(),
+                count: views.len(),
+                ..CValue::default()
+            },
+            _text: Some(shown),
+            _items: items,
+            _views: views,
+        }
+    }
+
+    fn of(value: &Value) -> Self {
+        match value {
+            Value::Text(t) => Self::texted(VALUE_TEXT, t),
+            Value::Integer(n) => Self::integer(*n),
+            Value::Flag(f) => Self::flag(*f),
+            Value::Address(a) => Self::texted(VALUE_ADDRESS, &a.to_string()),
+            Value::Endpoint(e) => Self::texted(VALUE_ENDPOINT, &e.to_string()),
+            Value::List(items) => {
+                Self::listed(items.iter().map(Self::of).collect(), &value.to_string())
+            }
+        }
+    }
+
+    fn of_json(value: &Json) -> Self {
+        match value {
+            Json::Null => Self::none(),
+            Json::Bool(f) => Self::flag(*f),
+            Json::Number(n) => n
+                .as_i64()
+                .map_or_else(|| Self::texted(VALUE_TEXT, &n.to_string()), Self::integer),
+            Json::String(t) => Self::texted(VALUE_TEXT, t),
+            Json::Array(items) => Self::listed(
+                items.iter().map(Self::of_json).collect(),
+                &value.to_string(),
+            ),
+            Json::Object(_) => Self::texted(VALUE_TEXT, &value.to_string()),
+        }
+    }
+}
+
+/// # Safety
+/// The value and each text and item that it points at are readable.
+unsafe fn value_in(value: &CValue) -> Outcome<Option<Value>> {
+    Ok(Some(match value.kind {
+        VALUE_NONE => return Ok(None),
+        VALUE_FLAG => Value::Flag(value.flag),
+        VALUE_INTEGER => Value::Integer(value.integer),
+        VALUE_TEXT | VALUE_ADDRESS | VALUE_ENDPOINT => {
+            // SAFETY: the caller promises a readable text.
+            Value::Text(
+                unsafe { string(value.text) }
+                    .map_err(|e| invalid(e.to_string()))?
+                    .into(),
+            )
+        }
+        VALUE_LIST => {
+            // SAFETY: the caller promises readable items.
+            let items = unsafe { array(value.items, value.count, "invalid list") }
+                .map_err(|e| invalid(e.to_string()))?;
+            let mut values = Vec::with_capacity(items.len());
+            for item in items {
+                // SAFETY: as for the list.
+                values
+                    .push(unsafe { value_in(item) }?.ok_or_else(|| invalid("a list has no null"))?);
+            }
+            Value::List(values)
+        }
+        other => return Err(invalid(format!("unknown value type {other}"))),
+    }))
+}
+
+/// # Safety
+/// A non-null text is readable.
+unsafe fn text_in<'a>(value: *const c_char, what: &str) -> Outcome<&'a str> {
+    // SAFETY: the caller promises it.
+    unsafe { string(value) }.map_err(|_| invalid(format!("missing {what}")))
+}
+
+/// # Safety
+/// The array has `count` readable texts.
+unsafe fn texts_in(values: *const *const c_char, count: usize) -> Outcome<Vec<String>> {
+    // SAFETY: the caller promises it.
+    let values = unsafe { array(values, count, "invalid list of texts") }
+        .map_err(|e| invalid(e.to_string()))?;
+    values
+        .iter()
+        // SAFETY: each text is readable.
+        .map(|v| unsafe { text_in(*v, "text") }.map(str::to_owned))
+        .collect()
+}
+
+// Profiles and providers.
+
+/// The profiles of an adaptor, keyed by authority.
+#[derive(Default)]
+pub struct Profiles(Vec<(String, Profile)>);
+
+/// A REST driver of the program, as a transport of the core.
+struct Exchange(Driver);
+
+impl HttpExchange for Exchange {
+    fn exchange(&self, _call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        self.0.exchange(request).map_err(|_| {
+            Problem::new(
+                Class::Unavailable,
+                "bigip.driver.failed",
+                "the function of the driver gave no answer",
+            )
+            .delivered(Delivery::MaybeDelivered)
+        })
+    }
+
+    fn protects_secrets(&self) -> bool {
+        self.0.verifies_tls()
+    }
+}
+
+/// Makes an empty set of profiles.
+#[unsafe(no_mangle)]
+#[expect(
+    clippy::unnecessary_box_returns,
+    reason = "C gets a pointer that it frees"
+)]
+pub extern "C" fn bigip_profiles_new() -> Box<Profiles> {
+    Box::default()
+}
+
+/// Frees profiles. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_profiles_free(_: Option<Box<Profiles>>) {}
+
+/// Adds iControl REST through a driver of the program for an authority.
+///
+/// # Safety
+/// The authority is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_profiles_add_driver(
+    profiles: Option<&mut Profiles>,
+    authority: *const c_char,
+    driver: Option<&Driver>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    done(error, || {
+        let profiles = profiles.ok_or_else(|| invalid("missing profiles"))?;
+        // SAFETY: the caller promises a readable string.
+        let authority = unsafe { text_in(authority, "authority") }?;
+        let driver = driver.ok_or_else(|| invalid("missing driver"))?.clone();
+        profiles
+            .0
+            .push((authority.into(), Profile::Rest(Arc::new(Exchange(driver)))));
+        Ok(())
+    })
+}
+
+/// Adds an archive (UCS or SCF) from bytes for an authority. Read-only.
+///
+/// # Safety
+/// The texts are readable C strings, and the bytes are readable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_profiles_add_archive(
+    profiles: Option<&mut Profiles>,
+    authority: *const c_char,
+    name: *const c_char,
+    content: Bytes,
+    error: ErrorOut<'_>,
+) -> u32 {
+    done(error, || {
+        let profiles = profiles.ok_or_else(|| invalid("missing profiles"))?;
+        // SAFETY: the caller promises readable strings and bytes.
+        let (authority, name, content) = unsafe {
+            (
+                text_in(authority, "authority")?,
+                text_in(name, "name")?,
+                content.readable().map_err(|e| invalid(e.to_string()))?,
+            )
+        };
+        profiles.0.push((
+            authority.into(),
+            Profile::archive(bigip_control::transport::file::Bytes::new(
+                name,
+                content.to_vec(),
+            )),
+        ));
+        Ok(())
+    })
+}
+
+/// Adds the fixture device, for tests, for an authority.
+///
+/// # Safety
+/// The authority is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_profiles_add_fixture(
+    profiles: Option<&mut Profiles>,
+    authority: *const c_char,
+    device: Option<&FixtureDevice>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    done(error, || {
+        let profiles = profiles.ok_or_else(|| invalid("missing profiles"))?;
+        // SAFETY: the caller promises a readable string.
+        let authority = unsafe { text_in(authority, "authority") }?;
+        let device = device.ok_or_else(|| invalid("missing fixture"))?;
+        profiles
+            .0
+            .push((authority.into(), Profile::rest(device.0.clone())));
+        Ok(())
+    })
+}
+
+/// The providers of an adaptor: the journal and the resolver of secrets.
+pub struct ProvidersHandle(Providers);
+
+/// Providers with a journal in memory, which ends with the process.
+#[unsafe(no_mangle)]
+#[expect(
+    clippy::unnecessary_box_returns,
+    reason = "C gets a pointer that it frees"
+)]
+pub extern "C" fn bigip_providers_in_memory() -> Box<ProvidersHandle> {
+    Box::new(ProvidersHandle(Providers::in_memory()))
+}
+
+/// Providers with a durable journal in a directory.
+///
+/// # Safety
+/// The directory is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_providers_journal(
+    directory: *const c_char,
+    out: Out<'_, Option<Box<ProvidersHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        // SAFETY: the caller promises a readable string.
+        let directory = unsafe { text_in(directory, "directory") }?;
+        Ok(ProvidersHandle(Providers::journal(directory)?))
+    })
+}
+
+/// Gives the providers a resolver of secrets. The driver calls it just
+/// before the send.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_providers_set_secrets(
+    providers: Option<&mut ProvidersHandle>,
+    resolver: Option<&Resolver>,
+) -> bool {
+    let (Some(providers), Some(resolver)) = (providers, resolver) else {
+        return false;
+    };
+    providers.0 = providers.0.clone().secrets(Arc::new(resolver.clone()));
+    true
+}
+
+/// Frees providers. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_providers_free(_: Option<Box<ProvidersHandle>>) {}
+
+// The adaptor and its devices.
+
+/// An open adaptor.
+pub struct AdaptorHandle(blocking::Adaptor);
+
+/// Opens an adaptor for the profiles. NULL providers keep the journal in
+/// memory.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_adaptor_open(
+    profiles: Option<&Profiles>,
+    providers: Option<&ProvidersHandle>,
+    out: Out<'_, Option<Box<AdaptorHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let profiles = profiles.ok_or_else(|| invalid("missing profiles"))?;
+        let providers = providers.map_or_else(Providers::in_memory, |p| p.0.clone());
+        let adaptor = blocking::Adaptor::open(
+            profiles.0.iter().map(|(a, p)| (a.as_str(), p.clone())),
+            providers,
+        )?;
+        Ok(AdaptorHandle(adaptor))
+    })
+}
+
+/// Frees an adaptor. A device, a transaction or a run that it gave stays
+/// usable. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_adaptor_free(_: Option<Box<AdaptorHandle>>) {}
+
+/// A device of the adaptor.
+pub struct DeviceHandle {
+    device: blocking::Device,
+    authority: CString,
+}
+
+/// The device of an authority. No I/O.
+///
+/// # Safety
+/// The authority is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_adaptor_device(
+    adaptor: Option<&AdaptorHandle>,
+    authority: *const c_char,
+    out: Out<'_, Option<Box<DeviceHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let adaptor = adaptor.ok_or_else(|| invalid("missing adaptor"))?;
+        // SAFETY: the caller promises a readable string.
+        let authority = unsafe { text_in(authority, "authority") }?;
+        Ok(DeviceHandle {
+            device: adaptor.0.device(authority)?,
+            authority: text(authority),
+        })
+    })
+}
+
+/// Finds a run by its ID, from this or another process.
+///
+/// # Safety
+/// The ID is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_adaptor_run(
+    adaptor: Option<&AdaptorHandle>,
+    id: *const c_char,
+    out: Out<'_, Option<Box<RunHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let adaptor = adaptor.ok_or_else(|| invalid("missing adaptor"))?;
+        // SAFETY: the caller promises a readable string.
+        let id = unsafe { text_in(id, "run ID") }?;
+        Ok(RunHandle::new(adaptor.0.run(id)?))
+    })
+}
+
+/// The statuses of the runs that a recovery continued.
+pub struct RunStatuses(Vec<RunStatusHandle>);
+
+/// Continues each run of the journal that has no final outcome.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_adaptor_recover(
+    adaptor: Option<&AdaptorHandle>,
+    out: Out<'_, Option<Box<RunStatuses>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let adaptor = adaptor.ok_or_else(|| invalid("missing adaptor"))?;
+        let statuses = adaptor.0.recover(&Call::new())?;
+        Ok(RunStatuses(
+            statuses.iter().map(RunStatusHandle::new).collect(),
+        ))
+    })
+}
+
+/// The number of statuses.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_statuses_count(statuses: Option<&RunStatuses>) -> usize {
+    statuses.map_or(0, |s| s.0.len())
+}
+
+/// A status, lent until the list is freed, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_statuses_at(
+    statuses: Option<&RunStatuses>,
+    index: usize,
+) -> Option<&RunStatusHandle> {
+    statuses.and_then(|s| s.0.get(index))
+}
+
+/// Frees a list of statuses. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_statuses_free(_: Option<Box<RunStatuses>>) {}
+
+/// Frees a device. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_device_free(_: Option<Box<DeviceHandle>>) {}
+
+/// The authority of a device.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_device_authority(device: Option<&DeviceHandle>) -> *const c_char {
+    borrowed(device.map(|d| &d.authority))
+}
+
+/// The key of an object: its catalogue kind and its full name.
+pub struct KeyHandle {
+    key: ObjectRef,
+    kind: CString,
+    name: CString,
+}
+
+impl KeyHandle {
+    fn new(key: ObjectRef) -> Self {
+        Self {
+            kind: text(&key.kind.path()),
+            name: text(key.name.as_deref().unwrap_or_default()),
+            key,
+        }
+    }
+}
+
+/// The key of an object of a catalogue kind, such as `ltm/pool`. No I/O.
+///
+/// # Safety
+/// The kind and the path are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_key(
+    device: Option<&DeviceHandle>,
+    kind: *const c_char,
+    path: *const c_char,
+    out: Out<'_, Option<Box<KeyHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        // SAFETY: the caller promises readable strings.
+        let (kind, path) = unsafe { (text_in(kind, "kind")?, text_in(path, "path")?) };
+        Ok(KeyHandle::new(device.device.key(kind, path)?))
+    })
+}
+
+/// The catalogue kind of a key.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_key_kind(key: Option<&KeyHandle>) -> *const c_char {
+    borrowed(key.map(|k| &k.kind))
+}
+
+/// The full name of a key.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_key_name(key: Option<&KeyHandle>) -> *const c_char {
+    borrowed(key.map(|k| &k.name))
+}
+
+/// Frees a key. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_key_free(_: Option<Box<KeyHandle>>) {}
+
+/// What a load reads, and the limit of its wait.
+#[repr(C)]
+pub struct LoadOptions {
+    kind: *const c_char,
+    keys: *const Option<&'static KeyHandle>,
+    key_count: usize,
+    follow: *const *const c_char,
+    follow_count: usize,
+    whole: bool,
+    timeout_ms: u32,
+}
+
+/// Runs a wait. With a limit, the work runs on a thread of the library. When
+/// the limit passes, the wait ends with `bigip.wait.timeout`: work before an
+/// admission stops at its next check, and a run continues on its own call.
+fn wait<T: Send + 'static>(
+    timeout_ms: u32,
+    run: impl FnOnce() -> Option<String>,
+    work: impl FnOnce(&Call) -> Outcome<T> + Send + 'static,
+) -> Outcome<T> {
+    if timeout_ms == 0 {
+        return work(&Call::new());
+    }
+    let call = Call::new();
+    let (sender, receiver) = mpsc::channel();
+    let worker = call.clone();
+    thread::Builder::new()
+        .name("bigip-call".into())
+        .spawn(move || {
+            let result = catch_unwind(AssertUnwindSafe(|| work(&worker))).unwrap_or_else(|_| {
+                Err(Problem::new(Class::Internal, "bigip.c.panic", "a fault in the library").into())
+            });
+            let _ = sender.send(result);
+        })
+        .map_err(|e| Problem::new(Class::Internal, "bigip.c.thread", e.to_string()))?;
+    if let Ok(result) = receiver.recv_timeout(Duration::from_millis(u64::from(timeout_ms))) {
+        result
+    } else {
+        {
+            call.cancel();
+            let mut problem = Problem::new(
+                Class::Deadline,
+                "bigip.wait.timeout",
+                "the wait ended at its limit; a run that was admitted continues",
+            );
+            if let Some(run) = run() {
+                problem = problem.target(run);
+            }
+            Err(problem.into())
+        }
+    }
+}
+
+/// Loads objects into an immutable view: every object of `kind`, or the
+/// `keys`, and every object that a `follow` path reaches.
+///
+/// # Safety
+/// The options and each text, key and array that they point at are readable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_load(
+    device: Option<&DeviceHandle>,
+    options: Option<&LoadOptions>,
+    out: Out<'_, Option<Box<ViewHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        let options = options.ok_or_else(|| invalid("missing options"))?;
+        // SAFETY: the caller promises readable arrays and texts.
+        let (keys, follow) = unsafe {
+            (
+                array(options.keys, options.key_count, "invalid keys")
+                    .map_err(|e| invalid(e.to_string()))?,
+                texts_in(options.follow, options.follow_count)?,
+            )
+        };
+        let mut read = Read {
+            names: keys
+                .iter()
+                .map(|k| {
+                    k.map(|k| k.key.clone())
+                        .ok_or_else(|| invalid("missing key"))
+                })
+                .collect::<Outcome<_>>()?,
+            follow,
+            whole: options.whole,
+            ..Read::default()
+        };
+        if !options.kind.is_null() {
+            // SAFETY: a non-null kind is readable.
+            read.kind = Some(Kind::new(unsafe { text_in(options.kind, "kind") }?));
+        } else if read.names.is_empty() {
+            return Err(invalid("give a kind or keys"));
+        }
+        let device = device.device.clone();
+        let view = wait(
+            options.timeout_ms,
+            || None,
+            move |call| device.load(call, read),
+        )?;
+        Ok(ViewHandle::new(&view))
+    })
+}
+
+// Views.
+
+/// The state of a field.
+pub const FIELD_KNOWN: u32 = 0;
+pub const FIELD_NULL: u32 = 1;
+pub const FIELD_UNSET: u32 = 2;
+pub const FIELD_UNREAD: u32 = 3;
+pub const FIELD_OPAQUE: u32 = 4;
+
+/// One field of an observation, as C reads it.
+#[repr(C)]
+pub struct CField {
+    name: *const c_char,
+    state: u32,
+    value: CValue,
+}
+
+struct FieldHandle {
+    view: CField,
+    name: CString,
+    _value: OwnedValue,
+}
+
+/// The facts about one object from one source.
+pub struct ObservationHandle {
+    key: KeyHandle,
+    source: CString,
+    present: bool,
+    absent: bool,
+    revision: Option<u64>,
+    fields: Vec<FieldHandle>,
+    parts: Vec<(CString, ObservationHandle)>,
+}
+
+impl ObservationHandle {
+    fn new(observation: &Observation) -> Self {
+        let fields = observation
+            .fields
+            .iter()
+            .map(|(name, state)| {
+                let name = text(name);
+                let (state, value) = match state {
+                    FieldState::Known { value, .. } => (FIELD_KNOWN, OwnedValue::of(value)),
+                    FieldState::ExplicitNull => (FIELD_NULL, OwnedValue::none()),
+                    FieldState::Unset => (FIELD_UNSET, OwnedValue::none()),
+                    FieldState::Unread(_) => (FIELD_UNREAD, OwnedValue::none()),
+                    FieldState::Opaque(raw) => (FIELD_OPAQUE, OwnedValue::texted(VALUE_TEXT, raw)),
+                };
+                let view = CField {
+                    name: name.as_ptr(),
+                    state,
+                    value: copy(&value.view),
+                };
+                FieldHandle {
+                    view,
+                    name,
+                    _value: value,
+                }
+            })
+            .collect();
+        Self {
+            key: KeyHandle::new(observation.key.clone()),
+            source: text(&observation.provenance.source),
+            present: observation.presence == Presence::Present,
+            absent: observation.presence == Presence::Absent,
+            revision: observation.provenance.revision,
+            fields,
+            parts: observation
+                .parts
+                .iter()
+                .map(|(name, part)| (text(name), Self::new(part)))
+                .collect(),
+        }
+    }
+}
+
+/// A loaded view. It never changes, and access does no I/O.
+pub struct ViewHandle {
+    authority: CString,
+    observations: Vec<ObservationHandle>,
+}
+
+impl ViewHandle {
+    fn new(view: &bigip_control::View) -> Self {
+        Self {
+            authority: text(view.authority()),
+            observations: view
+                .observations()
+                .values()
+                .map(ObservationHandle::new)
+                .collect(),
+        }
+    }
+}
+
+/// Frees a view and everything that it lent. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_view_free(_: Option<Box<ViewHandle>>) {}
+
+/// The authority of a view.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_view_authority(view: Option<&ViewHandle>) -> *const c_char {
+    borrowed(view.map(|v| &v.authority))
+}
+
+/// The number of objects.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_view_count(view: Option<&ViewHandle>) -> usize {
+    view.map_or(0, |v| v.observations.len())
+}
+
+/// An object by index, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_view_at(
+    view: Option<&ViewHandle>,
+    index: usize,
+) -> Option<&ObservationHandle> {
+    view.and_then(|v| v.observations.get(index))
+}
+
+/// The object of a key, or NULL if the view does not have it.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_view_get<'a>(
+    view: Option<&'a ViewHandle>,
+    key: Option<&KeyHandle>,
+) -> Option<&'a ObservationHandle> {
+    let (view, key) = (view?, key?);
+    view.observations.iter().find(|o| o.key.key == key.key)
+}
+
+/// The key of an observation.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_observation_key(
+    observation: Option<&ObservationHandle>,
+) -> Option<&KeyHandle> {
+    observation.map(|o| &o.key)
+}
+
+/// The source of the facts, such as `rest`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_observation_source(
+    observation: Option<&ObservationHandle>,
+) -> *const c_char {
+    borrowed(observation.map(|o| &o.source))
+}
+
+/// 1 when the object exists, 0 when a read proved that it does not, and -1
+/// when no source can tell.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_observation_presence(observation: Option<&ObservationHandle>) -> i32 {
+    match observation {
+        Some(o) if o.present => 1,
+        Some(o) if o.absent => 0,
+        _ => -1,
+    }
+}
+
+/// The revision of the object, if the source gives one.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_observation_revision(
+    observation: Option<&ObservationHandle>,
+    revision: Out<'_, u64>,
+) -> bool {
+    let (Some(r), Some(out)) = (observation.and_then(|o| o.revision), revision) else {
+        return false;
+    };
+    out.write(r);
+    true
+}
+
+/// The number of fields.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_observation_field_count(observation: Option<&ObservationHandle>) -> usize {
+    observation.map_or(0, |o| o.fields.len())
+}
+
+/// A field by index, in name order, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_observation_field_at(
+    observation: Option<&ObservationHandle>,
+    index: usize,
+) -> Option<&CField> {
+    observation
+        .and_then(|o| o.fields.get(index))
+        .map(|f| &f.view)
+}
+
+/// A field by its catalogue name, or NULL if the source did not give it.
+///
+/// # Safety
+/// The name is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_observation_field(
+    observation: Option<&ObservationHandle>,
+    name: *const c_char,
+) -> Option<&CField> {
+    // SAFETY: the caller promises a readable string.
+    let name = unsafe { text_in(name, "name") }.ok()?;
+    observation?
+        .fields
+        .iter()
+        .find(|f| f.name.to_bytes() == name.as_bytes())
+        .map(|f| &f.view)
+}
+
+/// The number of parts, such as the members of a pool.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_observation_part_count(observation: Option<&ObservationHandle>) -> usize {
+    observation.map_or(0, |o| o.parts.len())
+}
+
+/// A part by index, in name order, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_observation_part_at(
+    observation: Option<&ObservationHandle>,
+    index: usize,
+) -> Option<&ObservationHandle> {
+    observation.and_then(|o| o.parts.get(index)).map(|(_, p)| p)
+}
+
+/// The name of a part by index, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_observation_part_name(
+    observation: Option<&ObservationHandle>,
+    index: usize,
+) -> *const c_char {
+    borrowed(observation.and_then(|o| o.parts.get(index)).map(|(n, _)| n))
+}
+
+// Transactions.
+
+/// The draft of a transaction, and its run from admission. The draft is
+/// locked only while it changes, so the run answers during a wait.
+struct Draft {
+    tx: Mutex<blocking::Transaction>,
+    run: Mutex<Option<blocking::Run>>,
+}
+
+/// A transaction: a draft bound to a device and its journal.
+pub struct TransactionHandle {
+    draft: Arc<Draft>,
+    request_id: CString,
+}
+
+impl TransactionHandle {
+    fn new(tx: blocking::Transaction) -> Self {
+        Self {
+            request_id: text(tx.request_id()),
+            draft: Arc::new(Draft {
+                run: Mutex::new(tx.run().cloned()),
+                tx: Mutex::new(tx),
+            }),
+        }
+    }
+}
+
+/// A transaction has one owner: a second concurrent user gets
+/// `bigip.transaction.busy`.
+fn draft(draft: &Draft) -> Outcome<MutexGuard<'_, blocking::Transaction>> {
+    match draft.tx.try_lock() {
+        Ok(guard) => Ok(guard),
+        Err(TryLockError::Poisoned(poisoned)) => Ok(poisoned.into_inner()),
+        Err(TryLockError::WouldBlock) => Err(Problem::new(
+            Class::Conflict,
+            "bigip.transaction.busy",
+            "another call uses this transaction: a transaction has one owner",
+        )
+        .into()),
+    }
+}
+
+fn submit(tx: &Draft, call: &Call) -> Outcome<blocking::Run> {
+    let run = draft(tx)?.submit(call)?;
+    *tx.run.lock().unwrap_or_else(PoisonError::into_inner) = Some(run.clone());
+    Ok(run)
+}
+
+fn run_of(tx: &Draft) -> Option<blocking::Run> {
+    tx.run
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clone()
+}
+
+fn edit(
+    tx: Option<&TransactionHandle>,
+    error: ErrorOut<'_>,
+    work: impl FnOnce(&mut blocking::Transaction) -> Outcome<()>,
+) -> u32 {
+    done(error, || {
+        let tx = tx.ok_or_else(|| invalid("missing transaction"))?;
+        work(&mut *draft(&tx.draft)?)
+    })
+}
+
+/// A transaction on the device. `request_id` can be NULL. No I/O.
+///
+/// # Safety
+/// A non-null request ID is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_transaction(
+    device: Option<&DeviceHandle>,
+    request_id: *const c_char,
+    out: Out<'_, Option<Box<TransactionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        let request_id = if request_id.is_null() {
+            None
+        } else {
+            // SAFETY: a non-null ID is readable.
+            Some(unsafe { text_in(request_id, "request ID") }?)
+        };
+        Ok(TransactionHandle::new(
+            device.device.transaction(request_id),
+        ))
+    })
+}
+
+/// A transaction from the stored form of a preview. Qualify reads again.
+///
+/// # Safety
+/// The stored form is a readable C string of JSON.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_restore(
+    device: Option<&DeviceHandle>,
+    stored: *const c_char,
+    out: Out<'_, Option<Box<TransactionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        // SAFETY: the caller promises a readable string.
+        let stored = unsafe { text_in(stored, "stored preview") }?;
+        let stored: Json =
+            serde_json::from_str(stored).map_err(|e| invalid(format!("stored preview: {e}")))?;
+        Ok(TransactionHandle::new(device.device.restore(&stored)?))
+    })
+}
+
+/// Frees a transaction. A draft without a submit is discarded; a run that
+/// was submitted continues. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_transaction_free(_: Option<Box<TransactionHandle>>) {}
+
+/// The request ID.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_transaction_request_id(tx: Option<&TransactionHandle>) -> *const c_char {
+    borrowed(tx.map(|t| &t.request_id))
+}
+
+/// # Safety
+/// The path has `count` readable texts.
+unsafe fn path_in(path: *const *const c_char, count: usize) -> Outcome<Vec<String>> {
+    // SAFETY: the caller promises it.
+    let path = unsafe { texts_in(path, count) }?;
+    if path.is_empty() {
+        return Err(invalid("a path has at least one field"));
+    }
+    Ok(path)
+}
+
+fn key_of(key: Option<&KeyHandle>) -> Outcome<&ObjectRef> {
+    key.map(|k| &k.key).ok_or_else(|| invalid("missing key"))
+}
+
+/// Sets a field. A null is not a value: give the field back its default with
+/// `bigip_transaction_clear()`.
+///
+/// # Safety
+/// The path has `path_count` readable texts, and the value is readable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_transaction_set(
+    tx: Option<&TransactionHandle>,
+    key: Option<&KeyHandle>,
+    path: *const *const c_char,
+    path_count: usize,
+    value: Option<&CValue>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    edit(tx, error, |tx| {
+        // SAFETY: the caller promises readable input.
+        let (path, value) = unsafe {
+            (
+                path_in(path, path_count)?,
+                value_in(value.ok_or_else(|| invalid("missing value"))?)?,
+            )
+        };
+        let value =
+            value.ok_or_else(|| invalid("a null is not a value: use bigip_transaction_clear"))?;
+        let path: Vec<&str> = path.iter().map(String::as_str).collect();
+        tx.set(key_of(key)?, &path, value);
+        Ok(())
+    })
+}
+
+/// Gives a field back its default.
+///
+/// # Safety
+/// The path has `path_count` readable texts.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_transaction_clear(
+    tx: Option<&TransactionHandle>,
+    key: Option<&KeyHandle>,
+    path: *const *const c_char,
+    path_count: usize,
+    error: ErrorOut<'_>,
+) -> u32 {
+    edit(tx, error, |tx| {
+        // SAFETY: the caller promises a readable path.
+        let path = unsafe { path_in(path, path_count) }?;
+        let path: Vec<&str> = path.iter().map(String::as_str).collect();
+        tx.clear(key_of(key)?, &path);
+        Ok(())
+    })
+}
+
+/// A value that is known only after another resource applies. Qualify
+/// refuses until a later edit gives the value.
+///
+/// # Safety
+/// The path has `path_count` readable texts, and the source is readable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_transaction_pending(
+    tx: Option<&TransactionHandle>,
+    key: Option<&KeyHandle>,
+    path: *const *const c_char,
+    path_count: usize,
+    source: *const c_char,
+    error: ErrorOut<'_>,
+) -> u32 {
+    edit(tx, error, |tx| {
+        // SAFETY: the caller promises readable input.
+        let (path, source) = unsafe { (path_in(path, path_count)?, text_in(source, "source")?) };
+        let path: Vec<&str> = path.iter().map(String::as_str).collect();
+        tx.pending(key_of(key)?, &path, source);
+        Ok(())
+    })
+}
+
+/// A field with its value, for an add and a converge. A non-null `pending`
+/// is a value that another resource gives later; then `value` is not read.
+#[repr(C)]
+pub struct CFieldValue {
+    name: *const c_char,
+    value: CValue,
+    pending: *const c_char,
+}
+
+/// # Safety
+/// The array has `count` readable fields.
+unsafe fn fields_in<'a>(fields: *const CFieldValue, count: usize) -> Outcome<&'a [CFieldValue]> {
+    // SAFETY: the caller promises it.
+    unsafe { array(fields, count, "invalid fields") }.map_err(|e| invalid(e.to_string()))
+}
+
+/// Creates an object with these fields.
+///
+/// # Safety
+/// The array has `field_count` readable fields.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_transaction_add(
+    tx: Option<&TransactionHandle>,
+    key: Option<&KeyHandle>,
+    fields: *const CFieldValue,
+    field_count: usize,
+    error: ErrorOut<'_>,
+) -> u32 {
+    edit(tx, error, |tx| {
+        let mut values = Vec::new();
+        // SAFETY: the caller promises readable fields.
+        for field in unsafe { fields_in(fields, field_count) }? {
+            // SAFETY: as for the array.
+            let (name, value) = unsafe { (text_in(field.name, "name")?, value_in(&field.value)?) };
+            let value = value.ok_or_else(|| invalid(format!("{name} has no value")))?;
+            values.push((name.to_owned(), value));
+        }
+        tx.add(key_of(key)?, values);
+        Ok(())
+    })
+}
+
+/// Deletes an object.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_transaction_delete(
+    tx: Option<&TransactionHandle>,
+    key: Option<&KeyHandle>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    edit(tx, error, |tx| {
+        tx.delete(key_of(key)?);
+        Ok(())
+    })
+}
+
+/// Makes each managed field have its desired value: a value, a null (NONE)
+/// or a pending value. A managed field with no desired value is cleared, and
+/// a field that is not managed does not change. NULL `managed` manages
+/// exactly the fields given.
+///
+/// # Safety
+/// The arrays have their counts of readable items.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_transaction_converge(
+    tx: Option<&TransactionHandle>,
+    key: Option<&KeyHandle>,
+    fields: *const CFieldValue,
+    field_count: usize,
+    managed: *const *const c_char,
+    managed_count: usize,
+    error: ErrorOut<'_>,
+) -> u32 {
+    edit(tx, error, |tx| {
+        let mut desired = Vec::new();
+        // SAFETY: the caller promises readable fields.
+        for field in unsafe { fields_in(fields, field_count) }? {
+            // SAFETY: as for the array.
+            let name = unsafe { text_in(field.name, "name") }?.to_owned();
+            let value = if field.pending.is_null() {
+                // SAFETY: as for the array.
+                match unsafe { value_in(&field.value) }? {
+                    Some(value) => Desired::Value(value),
+                    None => Desired::Null,
+                }
+            } else {
+                // SAFETY: a non-null source is readable.
+                Desired::Pending(unsafe { text_in(field.pending, "source") }?.into())
+            };
+            desired.push((name, value));
+        }
+        let managed = if managed.is_null() {
+            desired.iter().map(|(name, _)| name.clone()).collect()
+        } else {
+            // SAFETY: the caller promises readable names.
+            unsafe { texts_in(managed, managed_count) }?
+        };
+        tx.converge(key_of(key)?, desired, managed);
+        Ok(())
+    })
+}
+
+/// Sets a field for a secret to a token. The value exists only in the
+/// driver, which gets it from the resolver of the providers.
+///
+/// # Safety
+/// The path has `path_count` readable texts, and the token and its texts
+/// are readable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_transaction_secret(
+    tx: Option<&TransactionHandle>,
+    key: Option<&KeyHandle>,
+    path: *const *const c_char,
+    path_count: usize,
+    token: Option<&crate::secrets::TokenInput>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    edit(tx, error, |tx| {
+        // SAFETY: the caller promises readable input.
+        let path = unsafe { path_in(path, path_count) }?;
+        // SAFETY: as for the path.
+        let token: SecretToken = unsafe { token.ok_or_else(|| invalid("missing token"))?.token() }
+            .map_err(|e| invalid(e.to_string()))?;
+        let path: Vec<&str> = path.iter().map(String::as_str).collect();
+        tx.secret(key_of(key)?, &path, token);
+        Ok(())
+    })
+}
+
+/// The stored form of the preview, as JSON with no secret. Free it with
+/// `bigip_text_free()`. `bigip_device_restore()` qualifies it again.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_transaction_stored(
+    tx: Option<&TransactionHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    let mut stored = None;
+    let result = done(error, || {
+        let tx = tx.ok_or_else(|| invalid("missing transaction"))?;
+        stored = Some(text(&draft(&tx.draft)?.stored().to_string()));
+        Ok(())
+    });
+    if let Some(out) = out {
+        out.write(stored.map_or(ptr::null_mut(), CString::into_raw));
+    }
+    result
+}
+
+fn io<T: Send + 'static>(
+    tx: Option<&TransactionHandle>,
+    timeout_ms: u32,
+    work: impl FnOnce(&Draft, &Call) -> Outcome<T> + Send + 'static,
+) -> Outcome<T> {
+    let tx = tx.ok_or_else(|| invalid("missing transaction"))?;
+    let shared = Arc::clone(&tx.draft);
+    let waited = Arc::clone(&tx.draft);
+    wait(
+        timeout_ms,
+        move || run_of(&waited).map(|r| r.id().to_owned()),
+        move |call| work(&shared, call),
+    )
+}
+
+/// Reads the baseline of each object that the edits name.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_transaction_load(
+    tx: Option<&TransactionHandle>,
+    timeout_ms: u32,
+    error: ErrorOut<'_>,
+) -> u32 {
+    done(error, || {
+        io(tx, timeout_ms, |tx, call| draft(tx)?.load(call))
+    })
+}
+
+/// The pure preview. It does no I/O.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_transaction_preview(
+    tx: Option<&TransactionHandle>,
+    out: Out<'_, Option<Box<PreviewHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let tx = tx.ok_or_else(|| invalid("missing transaction"))?;
+        Ok(PreviewHandle::new(&draft(&tx.draft)?.preview()))
+    })
+}
+
+/// Every reason why the end result of the edits is not valid. Pure.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_transaction_check(
+    tx: Option<&TransactionHandle>,
+    out: Out<'_, Option<Box<Errors>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let tx = tx.ok_or_else(|| invalid("missing transaction"))?;
+        let problems = draft(&tx.draft)?.check();
+        Ok(Errors(
+            problems
+                .into_iter()
+                .map(|p| ErrorHandle::from(&CoreError::from(p)))
+                .collect(),
+        ))
+    })
+}
+
+/// Reads the footprint again and checks it. No effect.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_transaction_qualify(
+    tx: Option<&TransactionHandle>,
+    timeout_ms: u32,
+    out: Out<'_, Option<Box<PreviewHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let preview = io(tx, timeout_ms, |tx, call| draft(tx)?.qualify(call))?;
+        Ok(PreviewHandle::new(&preview))
+    })
+}
+
+/// Qualifies, admits with the request ID, and gives the run without a wait.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_transaction_submit(
+    tx: Option<&TransactionHandle>,
+    timeout_ms: u32,
+    out: Out<'_, Option<Box<RunHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        io(tx, timeout_ms, submit).map(RunHandle::new)
+    })
+}
+
+/// Submits, then waits for the outcome. When the limit passes before the
+/// admission, the request ends; after it, the run continues, and
+/// `bigip_transaction_run()` gives its handle.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_transaction_commit(
+    tx: Option<&TransactionHandle>,
+    timeout_ms: u32,
+    out: Out<'_, Option<Box<OutcomeHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        io(tx, timeout_ms, |tx, call| {
+            submit(tx, call)?.outcome(&Call::new())
+        })
+        .map(OutcomeHandle::new)
+    })
+}
+
+/// Stages and locks, and stops before the switch.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_transaction_prepare(
+    tx: Option<&TransactionHandle>,
+    timeout_ms: u32,
+    out: Out<'_, Option<Box<RunHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        io(tx, timeout_ms, |tx, call| draft(tx)?.prepare(call)).map(RunHandle::new)
+    })
+}
+
+/// The run, from admission. Returns false before it.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_transaction_run(
+    tx: Option<&TransactionHandle>,
+    out: Out<'_, Option<Box<RunHandle>>>,
+) -> bool {
+    let run = tx.and_then(|t| run_of(&t.draft)).map(RunHandle::new);
+    let found = run.is_some();
+    if let Some(out) = out {
+        out.write(run.map(Box::new));
+    }
+    found
+}
+
+/// A list of errors, such as the problems of a check.
+pub struct Errors(Vec<ErrorHandle>);
+
+/// The number of errors.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_errors_count(errors: Option<&Errors>) -> usize {
+    errors.map_or(0, |e| e.0.len())
+}
+
+/// An error, lent until the list is freed, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_errors_at(errors: Option<&Errors>, index: usize) -> Option<&ErrorHandle> {
+    errors.and_then(|e| e.0.get(index))
+}
+
+/// Frees a list of errors. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_errors_free(_: Option<Box<Errors>>) {}
+
+// Previews.
+
+/// One change of a preview, as C reads it.
+#[repr(C)]
+pub struct CChange {
+    kind: *const c_char,
+    name: *const c_char,
+    path: *const *const c_char,
+    path_count: usize,
+    classification: *const c_char,
+    before: CValue,
+    operation: *const c_char,
+    value: CValue,
+}
+
+struct ChangeHandle {
+    view: CChange,
+    _texts: Vec<CString>,
+    _path: Vec<*const c_char>,
+    _values: [OwnedValue; 2],
+}
+
+fn copy(value: &CValue) -> CValue {
+    CValue {
+        kind: value.kind,
+        flag: value.flag,
+        integer: value.integer,
+        text: value.text,
+        items: value.items,
+        count: value.count,
+    }
+}
+
+impl ChangeHandle {
+    fn new(change: &Json) -> Self {
+        let field = |name: &str| text(change[name].as_str().unwrap_or_default());
+        let kind = text(change["key"]["kind"].as_str().unwrap_or_default());
+        let name = text(change["key"]["name"].as_str().unwrap_or_default());
+        let classification = field("classification");
+        let operation = text(change["edit"]["op"].as_str().unwrap_or_default());
+        let path_texts: Vec<CString> = change["path"].as_array().map_or_else(Vec::new, |p| {
+            p.iter()
+                .map(|s| text(s.as_str().unwrap_or_default()))
+                .collect()
+        });
+        let path: Vec<*const c_char> = path_texts.iter().map(|t| t.as_ptr()).collect();
+        let before = OwnedValue::of_json(&change["before"]);
+        let value = OwnedValue::of_json(&change["edit"]["value"]);
+        let view = CChange {
+            kind: kind.as_ptr(),
+            name: name.as_ptr(),
+            path: path.as_ptr(),
+            path_count: path.len(),
+            classification: classification.as_ptr(),
+            before: copy(&before.view),
+            operation: operation.as_ptr(),
+            value: copy(&value.view),
+        };
+        let mut texts = vec![kind, name, classification, operation];
+        texts.extend(path_texts);
+        Self {
+            view,
+            _texts: texts,
+            _path: path,
+            _values: [before, value],
+        }
+    }
+}
+
+/// A preview: the changes, the units and the blockers.
+pub struct PreviewHandle {
+    digest: CString,
+    ready: bool,
+    json: CString,
+    changes: Vec<ChangeHandle>,
+    blockers: Vec<ErrorHandle>,
+}
+
+impl PreviewHandle {
+    fn new(preview: &bigip_control::Preview) -> Self {
+        let json = preview.to_json();
+        Self {
+            digest: text(&preview.digest()),
+            ready: preview.is_ready(),
+            changes: json["differences"]
+                .as_array()
+                .map_or_else(Vec::new, |c| c.iter().map(ChangeHandle::new).collect()),
+            blockers: preview
+                .blockers
+                .iter()
+                .map(|p| ErrorHandle::from(&CoreError::from(p.clone())))
+                .collect(),
+            json: text(&json.to_string()),
+        }
+    }
+}
+
+/// Frees a preview. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_preview_free(_: Option<Box<PreviewHandle>>) {}
+
+/// The digest that a stored preview and an approval name.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_preview_digest(preview: Option<&PreviewHandle>) -> *const c_char {
+    borrowed(preview.map(|p| &p.digest))
+}
+
+/// True when nothing blocks the change.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_preview_ready(preview: Option<&PreviewHandle>) -> bool {
+    preview.is_some_and(|p| p.ready)
+}
+
+/// The whole preview as JSON: changes, units, requirements and blockers.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_preview_json(preview: Option<&PreviewHandle>) -> *const c_char {
+    borrowed(preview.map(|p| &p.json))
+}
+
+/// The number of changes.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_preview_change_count(preview: Option<&PreviewHandle>) -> usize {
+    preview.map_or(0, |p| p.changes.len())
+}
+
+/// A change by index, lent until the preview is freed, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_preview_change_at(
+    preview: Option<&PreviewHandle>,
+    index: usize,
+) -> Option<&CChange> {
+    preview.and_then(|p| p.changes.get(index)).map(|c| &c.view)
+}
+
+/// The number of blockers.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_preview_blocker_count(preview: Option<&PreviewHandle>) -> usize {
+    preview.map_or(0, |p| p.blockers.len())
+}
+
+/// A blocker by index, lent until the preview is freed, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_preview_blocker_at(
+    preview: Option<&PreviewHandle>,
+    index: usize,
+) -> Option<&ErrorHandle> {
+    preview.and_then(|p| p.blockers.get(index))
+}
+
+// Runs and outcomes.
+
+/// A durable run.
+pub struct RunHandle {
+    run: blocking::Run,
+    id: CString,
+}
+
+impl RunHandle {
+    fn new(run: blocking::Run) -> Self {
+        Self {
+            id: text(run.id()),
+            run,
+        }
+    }
+}
+
+/// The status of a run, from the journal.
+pub struct RunStatusHandle {
+    id: CString,
+    state: CString,
+    attempts: u32,
+}
+
+impl RunStatusHandle {
+    fn new(status: &blocking::RunStatus) -> Self {
+        Self {
+            id: text(&status.id),
+            state: text(&status.state),
+            attempts: u32::try_from(status.attempts).unwrap_or(u32::MAX),
+        }
+    }
+}
+
+/// Frees a run. The run continues. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_free(_: Option<Box<RunHandle>>) {}
+
+/// The run ID. `bigip_adaptor_run()` finds it from another process.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_id(run: Option<&RunHandle>) -> *const c_char {
+    borrowed(run.map(|r| &r.id))
+}
+
+/// The status. It reads only the journal.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_status_of(
+    run: Option<&RunHandle>,
+    out: Out<'_, Option<Box<RunStatusHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let run = run.ok_or_else(|| invalid("missing run"))?;
+        Ok(RunStatusHandle::new(&run.run.status()?))
+    })
+}
+
+/// Continues the run until it has an outcome or is in doubt. The limit ends
+/// the wait, never the run.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_outcome(
+    run: Option<&RunHandle>,
+    timeout_ms: u32,
+    out: Out<'_, Option<Box<OutcomeHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let run = run.ok_or_else(|| invalid("missing run"))?.run.clone();
+        let id = run.id().to_owned();
+        wait(
+            timeout_ms,
+            move || Some(id),
+            move |_| run.outcome(&Call::new()),
+        )
+        .map(OutcomeHandle::new)
+    })
+}
+
+/// Asks the core to stop the run at the next safe point.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_stop(
+    run: Option<&RunHandle>,
+    out: Out<'_, Option<Box<RunStatusHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let run = run.ok_or_else(|| invalid("missing run"))?;
+        Ok(RunStatusHandle::new(&run.run.stop()?))
+    })
+}
+
+/// The run ID of a status.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_status_id(status: Option<&RunStatusHandle>) -> *const c_char {
+    borrowed(status.map(|s| &s.id))
+}
+
+/// The state, such as `admitted`, `committed` or `in-doubt`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_status_state(status: Option<&RunStatusHandle>) -> *const c_char {
+    borrowed(status.map(|s| &s.state))
+}
+
+/// The number of attempts.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_status_attempts(status: Option<&RunStatusHandle>) -> u32 {
+    status.map_or(0, |s| s.attempts)
+}
+
+/// Frees a status. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_status_free(_: Option<Box<RunStatusHandle>>) {}
+
+/// The outcome of a run.
+pub struct OutcomeHandle {
+    outcome: blocking::CommitOutcome,
+    attempt: Option<CString>,
+}
+
+impl OutcomeHandle {
+    fn new(outcome: blocking::CommitOutcome) -> Self {
+        Self {
+            attempt: outcome.attempt().map(text),
+            outcome,
+        }
+    }
+}
+
+/// Frees an outcome. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_outcome_free(_: Option<Box<OutcomeHandle>>) {}
+
+/// True when the run committed. False when the device already had the
+/// values, so the run owns nothing.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_outcome_committed(outcome: Option<&OutcomeHandle>) -> bool {
+    outcome.is_some_and(|o| o.outcome.is_committed())
+}
+
+/// The attempt that committed, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_outcome_attempt(outcome: Option<&OutcomeHandle>) -> *const c_char {
+    borrowed(outcome.and_then(|o| o.attempt.as_ref()))
+}
+
+/// The run of the outcome.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_outcome_run(
+    outcome: Option<&OutcomeHandle>,
+    out: Out<'_, Option<Box<RunHandle>>>,
+) -> bool {
+    let run = outcome.map(|o| RunHandle::new(o.outcome.run().clone()));
+    let found = run.is_some();
+    if let Some(out) = out {
+        out.write(run.map(Box::new));
+    }
+    found
+}
+
+/// A new transaction that restores the values before the run, and its
+/// outcome.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_outcome_revert(
+    outcome: Option<&OutcomeHandle>,
+    timeout_ms: u32,
+    out: Out<'_, Option<Box<OutcomeHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let outcome = outcome
+            .ok_or_else(|| invalid("missing outcome"))?
+            .outcome
+            .clone();
+        wait(timeout_ms, || None, move |_| outcome.revert(&Call::new())).map(OutcomeHandle::new)
+    })
+}
+
+// The fixture device, for tests.
+
+/// A device in memory, for tests.
+pub struct FixtureDevice(bigip_transport_fixture::Device);
+
+/// A member of a pool of the fixture.
+#[repr(C)]
+pub struct FixtureMember {
+    name: *const c_char,
+    ratio: i64,
+}
+
+/// A fixture device with one pool and its members.
+///
+/// # Safety
+/// The pool and each member name are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_fixture_device_pool(
+    pool: *const c_char,
+    members: *const FixtureMember,
+    member_count: usize,
+    out: Out<'_, Option<Box<FixtureDevice>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        // SAFETY: the caller promises readable input.
+        let (pool, members) = unsafe {
+            (
+                text_in(pool, "pool")?,
+                array(members, member_count, "invalid members")
+                    .map_err(|e| invalid(e.to_string()))?,
+            )
+        };
+        let members = members
+            .iter()
+            // SAFETY: each name is readable.
+            .map(|m| Ok((unsafe { text_in(m.name, "member") }?, m.ratio)))
+            .collect::<Outcome<Vec<_>>>()?;
+        Ok(FixtureDevice(bigip_transport_fixture::Device::with_pool(
+            pool, &members,
+        )))
+    })
+}
+
+/// A copy of the fixture that verifies its transport, so it carries secrets.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_fixture_device_verified(
+    device: Option<&FixtureDevice>,
+) -> Option<Box<FixtureDevice>> {
+    device.map(|d| Box::new(FixtureDevice(d.0.clone().verified())))
+}
+
+/// Adds an HTTP monitor.
+///
+/// # Safety
+/// The name is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_fixture_device_add_monitor(
+    device: Option<&FixtureDevice>,
+    name: *const c_char,
+    interval: i64,
+) -> bool {
+    // SAFETY: the caller promises a readable string.
+    let (Some(device), Ok(name)) = (device, unsafe { text_in(name, "name") }) else {
+        return false;
+    };
+    device.0.add_monitor(name, interval);
+    true
+}
+
+/// The ratio of a member, or false if it has none.
+///
+/// # Safety
+/// The pool and the member are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_fixture_device_ratio(
+    device: Option<&FixtureDevice>,
+    pool: *const c_char,
+    member: *const c_char,
+    ratio: Out<'_, i64>,
+) -> bool {
+    // SAFETY: the caller promises readable strings.
+    let (Ok(pool), Ok(member)) = (unsafe { (text_in(pool, "pool"), text_in(member, "member")) })
+    else {
+        return false;
+    };
+    let (Some(value), Some(out)) = (device.and_then(|d| d.0.ratio(pool, member)), ratio) else {
+        return false;
+    };
+    out.write(value);
+    true
+}
+
+/// True once a monitor has a password. The fixture never gives it back.
+///
+/// # Safety
+/// The monitor is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_fixture_device_has_password(
+    device: Option<&FixtureDevice>,
+    monitor: *const c_char,
+) -> bool {
+    // SAFETY: the caller promises a readable string.
+    let (Some(device), Ok(monitor)) = (device, unsafe { text_in(monitor, "monitor") }) else {
+        return false;
+    };
+    device
+        .0
+        .state()
+        .monitors
+        .get(monitor)
+        .is_some_and(|m| m.password.is_some())
+}
+
+/// The number of commits that the device applied.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_fixture_device_commits(device: Option<&FixtureDevice>) -> u32 {
+    device.map_or(0, |d| d.0.state().commits)
+}
+
+/// The number of requests that changed the device: each that is not a GET.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_fixture_device_writes(device: Option<&FixtureDevice>) -> usize {
+    device.map_or(0, |d| {
+        d.0.state().log.iter().filter(|(m, _)| m != "GET").count()
+    })
+}
+
+/// Answers one request, as a driver of the program sends it, so a test
+/// driver can give the fixture its requests.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_fixture_device_answer(
+    device: Option<&FixtureDevice>,
+    message: Option<&MessageView>,
+    answer: Option<&mut Answer>,
+) -> bool {
+    let (Some(device), Some(message), Some(answer)) = (device, message, answer) else {
+        return false;
+    };
+    // SAFETY: the library lends the message for this call.
+    let Ok(request) = (unsafe { request_of(message) }) else {
+        return false;
+    };
+    match device.0.exchange(&Call::new(), &request) {
+        Ok(reply) => answer_with(answer, &reply),
+        Err(_) => false,
+    }
+}
+
+/// Frees a fixture. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_fixture_device_free(_: Option<Box<FixtureDevice>>) {}

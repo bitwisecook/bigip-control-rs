@@ -48,10 +48,48 @@ C++ binding](../../cpp/docs/index.md).
 
 `c/bigip.h` includes all the headers of the typed API. Each layer has its own
 header in the folder [bigip](../bigip): `model.h`, `secret.h`, `transport.h`,
-`driver.h`, `adaptor.h`, `profile.h`, `application.h` and `estate.h`. `call.h`
-has the types that all the layers use. Include one layer header if your program
-uses only that layer. The examples and the tests are in folders with the same
-names as the layers.
+`driver.h`, `adaptor.h`, `control.h`, `profile.h`, `application.h` and
+`estate.h`. `call.h` has the types that all the layers use. Include one layer
+header if your program uses only that layer. The examples and the tests are in
+folders with the same names as the layers.
+
+## Open an adaptor and change a pool
+
+[`control.h`](../bigip/control.h) is the front door. Open an adaptor for your
+profiles, get the device of an authority, load objects into a view, and change
+them through a transaction. A transaction gives a durable run and its outcome.
+
+```c
+bigip_profiles *profiles = bigip_profiles_new();
+bigip_profiles_add_driver(profiles, "east-a", driver, &error);
+bigip_adaptor_open(profiles, NULL, &adaptor, &error);
+bigip_adaptor_device(adaptor, "east-a", &device, &error);
+bigip_device_key(device, "ltm/pool", "/Common/checkout", &pool, &error);
+
+bigip_device_transaction(device, "change-42", &tx, &error);
+const char *path[] = {"members", "/Common/web1:80", "ratio"};
+bigip_data ratio = {.type = BIGIP_DATA_INTEGER, .integer = 5};
+bigip_transaction_set(tx, pool, path, 3, &ratio, &error);
+bigip_transaction_load(tx, 0, &error);
+bigip_transaction_preview(tx, &preview, &error);
+if (bigip_transaction_commit(tx, 30000, &outcome, &error) == BIGIP_FAILED) {
+    fprintf(stderr, "%s: %s\n", bigip_error_code(error), bigip_error_message(error));
+}
+```
+
+- Each function that can fail returns `BIGIP_SUCCEEDED` or `BIGIP_FAILED`, and
+  gives a `bigip_error` in its last parameter. `bigip_error_retryable` is the
+  one retry question.
+- A wait takes a limit in milliseconds. The limit ends the wait, never the run.
+  `bigip_transaction_run` then gives the run, and `bigip_run_outcome` waits
+  again.
+- Free each handle with the function of its type. A text that a handle lends
+  stays valid until you free that handle.
+- A secret field takes a `bigip_secret_token`. The providers have the resolver,
+  and only a driver that verifies the device gets the value.
+
+The [test](../tests/adaptor/front_test.c) uses each function with the fixture
+device.
 
 ## API reference
 

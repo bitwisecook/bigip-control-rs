@@ -1,0 +1,404 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+#ifndef TCL_LSP_BIGIP_BINDING_CONTROL_H
+#define TCL_LSP_BIGIP_BINDING_CONTROL_H
+
+#include "call.h"
+#include "secret.h"
+#include "transport.h"
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/**
+ * @file
+ * The front door: open an adaptor, get the device of an authority, load objects into a view,
+ * and change them through a transaction, which gives a durable run and its outcome.
+ *
+ * Rules for every function here:
+ *
+ * - A function that can fail returns BIGIP_SUCCEEDED or BIGIP_FAILED. After a failure, the last
+ *   parameter gets a bigip_error, which the caller frees with bigip_error_free(). The error
+ *   parameter can be NULL.
+ * - A handle that a function gives belongs to the caller, who frees it with the function of its
+ *   type. Each free function accepts NULL.
+ * - A text or a struct that a handle lends stays valid until that handle is freed.
+ * - A wait takes `timeout_ms`, and 0 has no limit. With a limit, the work runs on a thread of the
+ *   library, so a driver function can be called on that thread. When the limit passes, the wait
+ *   fails with `bigip.wait.timeout`: work before the admission ends, and a run that was admitted
+ *   continues. bigip_transaction_run() then gives its handle.
+ * - C is sync only.
+ */
+
+/** Result of a function that can fail. */
+typedef uint32_t bigip_result;
+enum { BIGIP_SUCCEEDED = 0, BIGIP_FAILED = 1 };
+
+/** One error of the taxonomy. */
+typedef struct bigip_error bigip_error;
+/** Kind: `error`, `in-doubt`, `lost-race` or `partial`. */
+const char *bigip_error_kind(const bigip_error *error);
+/** Stable code with a namespace, such as `bigip.preview.changed`. */
+const char *bigip_error_code(const bigip_error *error);
+/** Class of the taxonomy, such as `stale` or `unavailable`. */
+const char *bigip_error_class(const bigip_error *error);
+/** Message for people. It never has the value of a secret. */
+const char *bigip_error_message(const bigip_error *error);
+/** Advice: `never`, `refresh`, `after-delay`, `inspect-attempt` or `operator-action`. */
+const char *bigip_error_retry(const bigip_error *error);
+/** Delivery that the transport reported, such as `not-sent` or `maybe-delivered`. */
+const char *bigip_error_delivery(const bigip_error *error);
+/** The one retry question: true if the same call can run again. */
+bool bigip_error_retryable(const bigip_error *error);
+/** Run of an error in doubt, or NULL. */
+const char *bigip_error_run(const bigip_error *error);
+/** Attempt of an error in doubt, or NULL. */
+const char *bigip_error_attempt(const bigip_error *error);
+/** Run that won a lost race, or NULL. */
+const char *bigip_error_winner(const bigip_error *error);
+/** HTTP status of the device, or 0. */
+uint16_t bigip_error_native_status(const bigip_error *error);
+/** Whole record as JSON, with the outcomes of a partial error. */
+const char *bigip_error_record(const bigip_error *error);
+/** Frees an error. */
+void bigip_error_free(bigip_error *error);
+
+/** A list of errors, such as the problems of bigip_transaction_check(). */
+typedef struct bigip_errors bigip_errors;
+size_t bigip_errors_count(const bigip_errors *errors);
+/** Error that the list lends, or NULL. */
+const bigip_error *bigip_errors_at(const bigip_errors *errors, size_t index);
+void bigip_errors_free(bigip_errors *errors);
+
+/** Frees a text that the library gave, such as a stored preview. */
+void bigip_text_free(char *text);
+
+/** Type of a value. As input, NONE is a null, and an address or an endpoint is text. */
+typedef uint32_t bigip_data_type;
+enum {
+    BIGIP_DATA_NONE = 0,
+    BIGIP_DATA_TEXT,
+    BIGIP_DATA_INTEGER,
+    BIGIP_DATA_FLAG,
+    BIGIP_DATA_ADDRESS,
+    BIGIP_DATA_ENDPOINT,
+    BIGIP_DATA_LIST
+};
+
+/** A tagged value. Only the members of its type are read. */
+typedef struct bigip_data {
+    bigip_data_type type;
+    bool flag; /**< FLAG. */
+    int64_t integer; /**< INTEGER. */
+    const char *text; /**< TEXT, ADDRESS and ENDPOINT, and the text form of a LIST. */
+    const struct bigip_data *items; /**< LIST: the items. */
+    size_t count; /**< LIST: the number of items. */
+} bigip_data;
+
+/** Profiles of an adaptor, keyed by authority. */
+typedef struct bigip_profiles bigip_profiles;
+bigip_profiles *bigip_profiles_new(void);
+/** Adds iControl REST through your driver. The profiles keep their own copy of the driver. */
+bigip_result bigip_profiles_add_driver(bigip_profiles *profiles, const char *authority,
+                                       const bigip_rest_driver *driver, bigip_error **error);
+/** Adds an archive (UCS or SCF) from bytes. It is read-only. */
+bigip_result bigip_profiles_add_archive(bigip_profiles *profiles, const char *authority,
+                                        const char *name, bigip_bytes content, bigip_error **error);
+typedef struct bigip_fixture_device bigip_fixture_device;
+/** Adds the fixture device, for tests. */
+bigip_result bigip_profiles_add_fixture(bigip_profiles *profiles, const char *authority,
+                                        const bigip_fixture_device *device, bigip_error **error);
+void bigip_profiles_free(bigip_profiles *profiles);
+
+/** Providers of an adaptor: the journal and the resolver of secrets. */
+typedef struct bigip_providers bigip_providers;
+/** A journal in memory, which ends with the process. */
+bigip_providers *bigip_providers_in_memory(void);
+/** A durable journal in a directory. */
+bigip_result bigip_providers_journal(const char *directory, bigip_providers **providers,
+                                     bigip_error **error);
+/** Gives the providers a resolver. The driver calls it just before the send. */
+bool bigip_providers_set_secrets(bigip_providers *providers,
+                                 const bigip_secret_resolver *resolver);
+void bigip_providers_free(bigip_providers *providers);
+
+/** An open adaptor. */
+typedef struct bigip_adaptor bigip_adaptor;
+/** A device of an adaptor. */
+typedef struct bigip_device bigip_device;
+/** The key of an object: its catalogue kind and its full name. */
+typedef struct bigip_key bigip_key;
+/** A loaded view. It never changes, and access does no I/O. */
+typedef struct bigip_view bigip_view;
+/** The facts about one object from one source. A view lends it. */
+typedef struct bigip_observation bigip_observation;
+/** A transaction: a draft bound to a device and its journal. */
+typedef struct bigip_transaction bigip_transaction;
+/** A preview: the changes, the units and the blockers. */
+typedef struct bigip_preview bigip_preview;
+/** A durable run. */
+typedef struct bigip_run bigip_run;
+/** The status of a run, from the journal. */
+typedef struct bigip_run_status bigip_run_status;
+/** The statuses of the runs that a recovery continued. */
+typedef struct bigip_run_statuses bigip_run_statuses;
+/** The outcome of a run. */
+typedef struct bigip_outcome bigip_outcome;
+
+/** Opens an adaptor for the profiles. NULL providers keep the journal in memory. */
+bigip_result bigip_adaptor_open(const bigip_profiles *profiles, const bigip_providers *providers,
+                                bigip_adaptor **adaptor, bigip_error **error);
+/** Frees an adaptor. A device, a transaction or a run that it gave stays usable. */
+void bigip_adaptor_free(bigip_adaptor *adaptor);
+/** The device of an authority. No I/O. */
+bigip_result bigip_adaptor_device(const bigip_adaptor *adaptor, const char *authority,
+                                  bigip_device **device, bigip_error **error);
+/** Finds a run by its ID, from this or another process. */
+bigip_result bigip_adaptor_run(const bigip_adaptor *adaptor, const char *id, bigip_run **run,
+                               bigip_error **error);
+/** Continues each run of the journal that has no final outcome. */
+bigip_result bigip_adaptor_recover(const bigip_adaptor *adaptor, bigip_run_statuses **statuses,
+                                   bigip_error **error);
+size_t bigip_run_statuses_count(const bigip_run_statuses *statuses);
+const bigip_run_status *bigip_run_statuses_at(const bigip_run_statuses *statuses, size_t index);
+void bigip_run_statuses_free(bigip_run_statuses *statuses);
+
+void bigip_device_free(bigip_device *device);
+const char *bigip_device_authority(const bigip_device *device);
+/** The key of an object of a catalogue kind, such as `ltm/pool`. No I/O. */
+bigip_result bigip_device_key(const bigip_device *device, const char *kind, const char *path,
+                              bigip_key **key, bigip_error **error);
+const char *bigip_key_kind(const bigip_key *key);
+const char *bigip_key_name(const bigip_key *key);
+void bigip_key_free(bigip_key *key);
+
+/** What a load reads. Give a kind, or keys, or both. */
+typedef struct {
+    const char *kind; /**< Every object of a catalogue kind, or NULL. */
+    const bigip_key *const *keys; /**< Objects by key. */
+    size_t key_count; /**< Number of keys. */
+    const char *const *follow; /**< Link paths to follow, such as `pool`. */
+    size_t follow_count; /**< Number of link paths. */
+    bool whole; /**< The account sees every partition, so a missing object is absent. */
+    uint32_t timeout_ms; /**< Limit of the wait, or 0. */
+} bigip_load_options;
+
+/** Loads objects into a view. */
+bigip_result bigip_device_load(const bigip_device *device, const bigip_load_options *options,
+                               bigip_view **view, bigip_error **error);
+void bigip_view_free(bigip_view *view);
+const char *bigip_view_authority(const bigip_view *view);
+size_t bigip_view_count(const bigip_view *view);
+/** Object by index, in key order, or NULL. */
+const bigip_observation *bigip_view_at(const bigip_view *view, size_t index);
+/** Object of a key, or NULL if the view does not have it. */
+const bigip_observation *bigip_view_get(const bigip_view *view, const bigip_key *key);
+
+/** State of a field. */
+typedef uint32_t bigip_field_state;
+enum {
+    BIGIP_FIELD_KNOWN = 0, /**< The field has a value. */
+    BIGIP_FIELD_NULL, /**< The source gave an explicit null. */
+    BIGIP_FIELD_UNSET, /**< The source proved that the field is not set. */
+    BIGIP_FIELD_UNREAD, /**< The source did not give the field. */
+    BIGIP_FIELD_OPAQUE /**< A value that the catalogue does not describe, as the source wrote it. */
+};
+
+/** One field of an observation. */
+typedef struct {
+    const char *name; /**< Catalogue name. */
+    bigip_field_state state; /**< State. */
+    bigip_data value; /**< Value of a KNOWN field, and the text of an OPAQUE one. */
+} bigip_field;
+
+const bigip_key *bigip_observation_key(const bigip_observation *observation);
+/** Source of the facts, such as `rest` or `archive`. */
+const char *bigip_observation_source(const bigip_observation *observation);
+/** 1 if the object exists, 0 if a read proved that it does not, -1 if no source can tell. */
+int32_t bigip_observation_presence(const bigip_observation *observation);
+/** Revision of the object, if the source gives one. */
+bool bigip_observation_revision(const bigip_observation *observation, uint64_t *revision);
+size_t bigip_observation_field_count(const bigip_observation *observation);
+/** Field by index, in name order, or NULL. */
+const bigip_field *bigip_observation_field_at(const bigip_observation *observation, size_t index);
+/** Field by catalogue name, or NULL if the source did not give it. */
+const bigip_field *bigip_observation_field(const bigip_observation *observation, const char *name);
+/** Number of parts, such as the members of a pool. */
+size_t bigip_observation_part_count(const bigip_observation *observation);
+const bigip_observation *bigip_observation_part_at(const bigip_observation *observation,
+                                                   size_t index);
+const char *bigip_observation_part_name(const bigip_observation *observation, size_t index);
+
+/** A transaction on the device. `request_id` can be NULL. No I/O. */
+bigip_result bigip_device_transaction(const bigip_device *device, const char *request_id,
+                                      bigip_transaction **transaction, bigip_error **error);
+/** A transaction from the stored form of a preview. Qualify reads again. */
+bigip_result bigip_device_restore(const bigip_device *device, const char *stored,
+                                  bigip_transaction **transaction, bigip_error **error);
+/** Frees a transaction. A draft without a submit is discarded; a submitted run continues. */
+void bigip_transaction_free(bigip_transaction *transaction);
+const char *bigip_transaction_request_id(const bigip_transaction *transaction);
+
+/**
+ * Sets a field. The path names the field, such as `{"members", "/Common/web1:80", "ratio"}`.
+ * A null is not a value: give the field back its default with bigip_transaction_clear().
+ * A second concurrent user of one transaction gets `bigip.transaction.busy`.
+ */
+bigip_result bigip_transaction_set(bigip_transaction *transaction, const bigip_key *key,
+                                   const char *const *path, size_t path_count,
+                                   const bigip_data *value, bigip_error **error);
+/** Gives a field back its default. */
+bigip_result bigip_transaction_clear(bigip_transaction *transaction, const bigip_key *key,
+                                     const char *const *path, size_t path_count,
+                                     bigip_error **error);
+/** A value that another resource gives later. Qualify refuses until a later edit gives it. */
+bigip_result bigip_transaction_pending(bigip_transaction *transaction, const bigip_key *key,
+                                       const char *const *path, size_t path_count,
+                                       const char *source, bigip_error **error);
+
+/** A field and its value, for an add and a converge. */
+typedef struct {
+    const char *name; /**< Catalogue name. */
+    bigip_data value; /**< Value. NONE is a null in a converge. */
+    const char *pending; /**< Non-NULL: a value that this source gives later; `value` is not read. */
+} bigip_field_value;
+
+/** Creates an object with these fields. */
+bigip_result bigip_transaction_add(bigip_transaction *transaction, const bigip_key *key,
+                                   const bigip_field_value *fields, size_t field_count,
+                                   bigip_error **error);
+/** Deletes an object. */
+bigip_result bigip_transaction_delete(bigip_transaction *transaction, const bigip_key *key,
+                                      bigip_error **error);
+/**
+ * Makes each managed field have its desired value. A managed field with no desired value is
+ * cleared, and a field that is not managed does not change. NULL `managed` manages exactly the
+ * fields given.
+ */
+bigip_result bigip_transaction_converge(bigip_transaction *transaction, const bigip_key *key,
+                                        const bigip_field_value *fields, size_t field_count,
+                                        const char *const *managed, size_t managed_count,
+                                        bigip_error **error);
+/**
+ * Sets a field for a secret to a token. Only the driver gets the value, from the resolver of
+ * the providers, just before the send, and only through a driver that verifies the device.
+ */
+bigip_result bigip_transaction_secret(bigip_transaction *transaction, const bigip_key *key,
+                                      const char *const *path, size_t path_count,
+                                      const bigip_secret_token *token, bigip_error **error);
+/** Stored form of the preview, as JSON with no secret. Free it with bigip_text_free(). */
+bigip_result bigip_transaction_stored(const bigip_transaction *transaction, char **stored,
+                                      bigip_error **error);
+/** Reads the baseline of each object that the edits name. */
+bigip_result bigip_transaction_load(bigip_transaction *transaction, uint32_t timeout_ms,
+                                    bigip_error **error);
+/** The pure preview. It does no I/O. */
+bigip_result bigip_transaction_preview(const bigip_transaction *transaction,
+                                       bigip_preview **preview, bigip_error **error);
+/** Every reason why the end result of the edits is not valid. Pure. */
+bigip_result bigip_transaction_check(const bigip_transaction *transaction, bigip_errors **errors,
+                                     bigip_error **error);
+/** Reads the footprint again and checks it. No effect. */
+bigip_result bigip_transaction_qualify(bigip_transaction *transaction, uint32_t timeout_ms,
+                                       bigip_preview **preview, bigip_error **error);
+/** Qualifies, admits with the request ID, and gives the run without a wait. */
+bigip_result bigip_transaction_submit(bigip_transaction *transaction, uint32_t timeout_ms,
+                                      bigip_run **run, bigip_error **error);
+/** Submits, then waits for the outcome. */
+bigip_result bigip_transaction_commit(bigip_transaction *transaction, uint32_t timeout_ms,
+                                      bigip_outcome **outcome, bigip_error **error);
+/** Stages and locks, and stops before the switch. */
+bigip_result bigip_transaction_prepare(bigip_transaction *transaction, uint32_t timeout_ms,
+                                       bigip_run **run, bigip_error **error);
+/** The run, from admission. Returns false before it. */
+bool bigip_transaction_run(const bigip_transaction *transaction, bigip_run **run);
+
+/** One change of a preview. */
+typedef struct {
+    const char *kind; /**< Catalogue kind of the object. */
+    const char *name; /**< Full name of the object. */
+    const char *const *path; /**< Path of the field. */
+    size_t path_count; /**< Number of names in the path. */
+    const char *classification; /**< Such as `managed_change`, `pending` or `no_change`. */
+    bigip_data before; /**< Value before the change, or NONE. */
+    const char *operation; /**< Edit: `set`, `clear`, `pending`, `secret` and others. */
+    bigip_data value; /**< Value of the edit, or NONE. A secret has no value here. */
+} bigip_change;
+
+void bigip_preview_free(bigip_preview *preview);
+/** Digest that a stored preview and an approval name. */
+const char *bigip_preview_digest(const bigip_preview *preview);
+/** True when nothing blocks the change. */
+bool bigip_preview_ready(const bigip_preview *preview);
+/** Whole preview as JSON: changes, units, requirements and blockers. */
+const char *bigip_preview_json(const bigip_preview *preview);
+size_t bigip_preview_change_count(const bigip_preview *preview);
+const bigip_change *bigip_preview_change_at(const bigip_preview *preview, size_t index);
+size_t bigip_preview_blocker_count(const bigip_preview *preview);
+const bigip_error *bigip_preview_blocker_at(const bigip_preview *preview, size_t index);
+
+/** Frees a run. The run continues. */
+void bigip_run_free(bigip_run *run);
+/** Run ID. bigip_adaptor_run() finds it from another process. */
+const char *bigip_run_id(const bigip_run *run);
+/** The status. It reads only the journal. */
+bigip_result bigip_run_status_of(const bigip_run *run, bigip_run_status **status,
+                                 bigip_error **error);
+/** Continues the run until it has an outcome or is in doubt. The limit ends the wait only. */
+bigip_result bigip_run_outcome(const bigip_run *run, uint32_t timeout_ms, bigip_outcome **outcome,
+                               bigip_error **error);
+/** Asks the core to stop the run at the next safe point. */
+bigip_result bigip_run_stop(const bigip_run *run, bigip_run_status **status, bigip_error **error);
+const char *bigip_run_status_id(const bigip_run_status *status);
+/** State, such as `admitted`, `committed`, `satisfied` or `in-doubt`. */
+const char *bigip_run_status_state(const bigip_run_status *status);
+uint32_t bigip_run_status_attempts(const bigip_run_status *status);
+void bigip_run_status_free(bigip_run_status *status);
+
+void bigip_outcome_free(bigip_outcome *outcome);
+/** True when the run committed. False when the device already had the values. */
+bool bigip_outcome_committed(const bigip_outcome *outcome);
+/** Attempt that committed, or NULL. */
+const char *bigip_outcome_attempt(const bigip_outcome *outcome);
+/** Run of the outcome. */
+bool bigip_outcome_run(const bigip_outcome *outcome, bigip_run **run);
+/** A new transaction that restores the values before the run, and its outcome. */
+bigip_result bigip_outcome_revert(const bigip_outcome *outcome, uint32_t timeout_ms,
+                                  bigip_outcome **reverted, bigip_error **error);
+
+/** A member of a pool of the fixture device. */
+typedef struct {
+    const char *name; /**< Full name, such as `/Common/web1:80`. */
+    int64_t ratio; /**< Ratio. */
+} bigip_fixture_member;
+
+/** A device in memory with one pool, for tests. */
+bigip_result bigip_fixture_device_pool(const char *pool, const bigip_fixture_member *members,
+                                       size_t member_count, bigip_fixture_device **device,
+                                       bigip_error **error);
+/** A copy of the fixture that verifies its transport, so it carries secrets. */
+bigip_fixture_device *bigip_fixture_device_verified(const bigip_fixture_device *device);
+bool bigip_fixture_device_add_monitor(const bigip_fixture_device *device, const char *name,
+                                      int64_t interval);
+bool bigip_fixture_device_ratio(const bigip_fixture_device *device, const char *pool,
+                                const char *member, int64_t *ratio);
+/** True once a monitor has a password. The fixture never gives it back. */
+bool bigip_fixture_device_has_password(const bigip_fixture_device *device, const char *monitor);
+uint32_t bigip_fixture_device_commits(const bigip_fixture_device *device);
+/** Number of requests that were not a GET. */
+size_t bigip_fixture_device_writes(const bigip_fixture_device *device);
+/** Answers one request that your driver got, so a test driver can give it to the fixture. */
+bool bigip_fixture_device_answer(const bigip_fixture_device *device,
+                                 const bigip_rest_message *request, bigip_rest_answer *answer);
+void bigip_fixture_device_free(bigip_fixture_device *device);
+
+#ifdef __cplusplus
+}
+#endif
+#endif

@@ -1,0 +1,348 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+// The front door in C: an adaptor, a device, a load, and a transaction with its run and outcome,
+// over the fixture device.
+
+#define _POSIX_C_SOURCE 199309L
+
+#include "../../bigip.h"
+
+#undef NDEBUG
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include <time.h>
+
+static const char POOL[] = "/P/checkout";
+static const char WEB1[] = "/P/web1:8443";
+static const char WEB2[] = "/P/web2:8443";
+
+static bigip_fixture_device *fixture(void) {
+    const bigip_fixture_member members[] = {{WEB1, 2}, {WEB2, 1}};
+    bigip_fixture_device *device = NULL;
+    bigip_error *error = NULL;
+    assert(bigip_fixture_device_pool(POOL, members, 2, &device, &error) == BIGIP_SUCCEEDED);
+    assert(error == NULL && device != NULL);
+    return device;
+}
+
+static int64_t ratio(const bigip_fixture_device *device, const char *member) {
+    int64_t value = -1;
+    assert(bigip_fixture_device_ratio(device, POOL, member, &value));
+    return value;
+}
+
+static bigip_adaptor *open_profiles(bigip_profiles *profiles, const bigip_providers *providers) {
+    bigip_adaptor *adaptor = NULL;
+    bigip_error *error = NULL;
+    assert(bigip_adaptor_open(profiles, providers, &adaptor, &error) == BIGIP_SUCCEEDED);
+    bigip_profiles_free(profiles);
+    return adaptor;
+}
+
+static bigip_adaptor *open_fixture(const bigip_fixture_device *device) {
+    bigip_profiles *profiles = bigip_profiles_new();
+    assert(bigip_profiles_add_fixture(profiles, "east-a", device, NULL) == BIGIP_SUCCEEDED);
+    return open_profiles(profiles, NULL);
+}
+
+static bigip_device *device_of(const bigip_adaptor *adaptor) {
+    bigip_device *device = NULL;
+    assert(bigip_adaptor_device(adaptor, "east-a", &device, NULL) == BIGIP_SUCCEEDED);
+    assert(strcmp(bigip_device_authority(device), "east-a") == 0);
+    return device;
+}
+
+static bigip_key *key_of(const bigip_device *device, const char *kind, const char *path) {
+    bigip_key *key = NULL;
+    assert(bigip_device_key(device, kind, path, &key, NULL) == BIGIP_SUCCEEDED);
+    return key;
+}
+
+static void set_ratio(bigip_transaction *tx, const bigip_key *pool, const char *member, int64_t value) {
+    const char *path[] = {"members", member, "ratio"};
+    bigip_data data = {.type = BIGIP_DATA_INTEGER, .integer = value};
+    assert(bigip_transaction_set(tx, pool, path, 3, &data, NULL) == BIGIP_SUCCEEDED);
+}
+
+static void expect_code(bigip_error *error, const char *code) {
+    assert(error != NULL);
+    if (strcmp(bigip_error_code(error), code) != 0) {
+        fprintf(stderr, "expected %s, got %s: %s\n", code, bigip_error_code(error), bigip_error_message(error));
+        assert(0);
+    }
+    bigip_error_free(error);
+}
+
+static void a_load_gives_a_typed_view(void) {
+    bigip_fixture_device *lab = fixture();
+    bigip_adaptor *adaptor = open_fixture(lab);
+    bigip_device *device = device_of(adaptor);
+    bigip_key *pool = key_of(device, "ltm/pool", POOL);
+    assert(strcmp(bigip_key_kind(pool), "ltm/pool") == 0 && strcmp(bigip_key_name(pool), POOL) == 0);
+
+    const bigip_key *keys[] = {pool};
+    bigip_load_options options = {.keys = keys, .key_count = 1};
+    bigip_view *view = NULL;
+    assert(bigip_device_load(device, &options, &view, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_view_count(view) == 1);
+    const bigip_observation *observed = bigip_view_get(view, pool);
+    assert(observed != NULL && bigip_observation_presence(observed) == 1);
+    assert(strcmp(bigip_observation_source(observed), "rest") == 0);
+    const bigip_field *mode = bigip_observation_field(observed, "load-balancing-mode");
+    assert(mode != NULL && mode->state == BIGIP_FIELD_KNOWN && mode->value.type == BIGIP_DATA_TEXT);
+    assert(bigip_observation_part_count(observed) == 2);
+    const bigip_observation *web1 = bigip_observation_part_at(observed, 0);
+    const bigip_field *web1_ratio = bigip_observation_field(web1, "ratio");
+    assert(web1_ratio->value.type == BIGIP_DATA_INTEGER && web1_ratio->value.integer == 2);
+    const bigip_field *members = bigip_observation_field(observed, "members");
+    assert(members->value.type == BIGIP_DATA_LIST && members->value.count == 2);
+    assert(strcmp(members->value.items[0].text, WEB1) == 0);
+
+    bigip_load_options nothing = {0};
+    bigip_view *none = NULL;
+    bigip_error *error = NULL;
+    assert(bigip_device_load(device, &nothing, &none, &error) == BIGIP_FAILED && none == NULL);
+    assert(strcmp(bigip_error_class(error), "invalid") == 0);
+    expect_code(error, "bigip.c.argument");
+    bigip_key *unknown = NULL;
+    assert(bigip_device_key(device, "ltm/no-such-kind", "/P/x", &unknown, &error) == BIGIP_FAILED);
+    bigip_error_free(error);
+
+    bigip_view_free(view);
+    bigip_key_free(pool);
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+    bigip_fixture_device_free(lab);
+}
+
+static void a_transaction_commits_and_reverts(void) {
+    bigip_fixture_device *lab = fixture();
+    bigip_adaptor *adaptor = open_fixture(lab);
+    bigip_device *device = device_of(adaptor);
+    bigip_key *pool = key_of(device, "ltm/pool", POOL);
+    bigip_transaction *tx = NULL;
+    assert(bigip_device_transaction(device, "change-1", &tx, NULL) == BIGIP_SUCCEEDED);
+    assert(strcmp(bigip_transaction_request_id(tx), "change-1") == 0);
+    set_ratio(tx, pool, WEB1, 5);
+
+    bigip_error *error = NULL;
+    const char *path[] = {"members", WEB1, "ratio"};
+    bigip_data null = {.type = BIGIP_DATA_NONE};
+    assert(bigip_transaction_set(tx, pool, path, 3, &null, &error) == BIGIP_FAILED);
+    expect_code(error, "bigip.c.argument");
+
+    assert(bigip_transaction_load(tx, 0, NULL) == BIGIP_SUCCEEDED);
+    bigip_preview *preview = NULL;
+    assert(bigip_transaction_preview(tx, &preview, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_preview_ready(preview) && bigip_preview_change_count(preview) == 1);
+    const bigip_change *change = bigip_preview_change_at(preview, 0);
+    assert(strcmp(change->classification, "managed_change") == 0);
+    assert(strcmp(change->kind, "ltm/pool") == 0 && strcmp(change->name, POOL) == 0);
+    assert(change->path_count == 3 && strcmp(change->path[1], WEB1) == 0);
+    assert(change->before.type == BIGIP_DATA_INTEGER && change->before.integer == 2);
+    assert(strcmp(change->operation, "set") == 0 && change->value.integer == 5);
+    assert(strlen(bigip_preview_digest(preview)) == 64);
+    bigip_preview_free(preview);
+
+    bigip_run *before = NULL;
+    assert(!bigip_transaction_run(tx, &before) && before == NULL);
+    bigip_outcome *outcome = NULL;
+    assert(bigip_transaction_commit(tx, 0, &outcome, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_outcome_committed(outcome) && bigip_outcome_attempt(outcome) != NULL);
+    assert(ratio(lab, WEB1) == 5 && ratio(lab, WEB2) == 1);
+
+    bigip_run *run = NULL;
+    assert(bigip_transaction_run(tx, &run));
+    bigip_run *found = NULL;
+    assert(bigip_adaptor_run(adaptor, bigip_run_id(run), &found, NULL) == BIGIP_SUCCEEDED);
+    bigip_run_status *status = NULL;
+    assert(bigip_run_status_of(found, &status, NULL) == BIGIP_SUCCEEDED);
+    assert(strcmp(bigip_run_status_state(status), "committed") == 0);
+    assert(strcmp(bigip_run_status_id(status), bigip_run_id(run)) == 0);
+
+    bigip_outcome *reverted = NULL;
+    assert(bigip_outcome_revert(outcome, 0, &reverted, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_outcome_committed(reverted) && ratio(lab, WEB1) == 2);
+
+    bigip_run_status_free(status);
+    bigip_run_free(found);
+    bigip_run_free(run);
+    bigip_outcome_free(reverted);
+    bigip_outcome_free(outcome);
+    bigip_transaction_free(tx);
+    bigip_key_free(pool);
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+    bigip_fixture_device_free(lab);
+}
+
+static void edits_converge_pending_and_a_stored_preview(void) {
+    bigip_fixture_device *lab = fixture();
+    bigip_adaptor *adaptor = open_fixture(lab);
+    bigip_device *device = device_of(adaptor);
+    bigip_key *pool = key_of(device, "ltm/pool", POOL);
+
+    bigip_transaction *later = NULL;
+    assert(bigip_device_transaction(device, NULL, &later, NULL) == BIGIP_SUCCEEDED);
+    bigip_field_value pending[] = {{.name = "description", .pending = "the cloud address"}};
+    assert(bigip_transaction_converge(later, pool, pending, 1, NULL, 0, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_transaction_load(later, 0, NULL) == BIGIP_SUCCEEDED);
+    bigip_preview *preview = NULL;
+    bigip_error *error = NULL;
+    assert(bigip_transaction_qualify(later, 0, &preview, &error) == BIGIP_FAILED && preview == NULL);
+    expect_code(error, "bigip.preview.pending");
+
+    bigip_transaction *planned = NULL;
+    assert(bigip_device_transaction(device, "plan-1", &planned, NULL) == BIGIP_SUCCEEDED);
+    set_ratio(planned, pool, WEB1, 7);
+    assert(bigip_transaction_load(planned, 0, NULL) == BIGIP_SUCCEEDED);
+    char *stored = NULL;
+    assert(bigip_transaction_stored(planned, &stored, NULL) == BIGIP_SUCCEEDED);
+    assert(strstr(stored, "\"digest\"") != NULL);
+
+    bigip_adaptor *other = open_fixture(lab);
+    bigip_device *again = device_of(other);
+    bigip_transaction *restored = NULL;
+    assert(bigip_device_restore(again, stored, &restored, NULL) == BIGIP_SUCCEEDED);
+    bigip_outcome *outcome = NULL;
+    assert(bigip_transaction_commit(restored, 0, &outcome, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_outcome_committed(outcome) && ratio(lab, WEB1) == 7);
+    bigip_transaction *broken = NULL;
+    assert(bigip_device_restore(again, "{\"version\":0}", &broken, &error) == BIGIP_FAILED);
+    bigip_error_free(error);
+
+    bigip_text_free(stored);
+    bigip_outcome_free(outcome);
+    bigip_transaction_free(restored);
+    bigip_transaction_free(planned);
+    bigip_transaction_free(later);
+    bigip_device_free(again);
+    bigip_adaptor_free(other);
+    bigip_key_free(pool);
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+    bigip_fixture_device_free(lab);
+}
+
+// A driver of the program: it gives each request to the fixture, and can wait before a write.
+typedef struct {
+    const bigip_fixture_device *device;
+    long pause_ms;
+    int calls;
+} driver_state;
+
+static bool send_request(void *context, const bigip_rest_message *request, bigip_rest_answer *answer) {
+    driver_state *state = context;
+    ++state->calls;
+    if (state->pause_ms > 0 && strcmp(request->method, "GET") != 0) {
+        struct timespec pause = {0, state->pause_ms * 1000000L};
+        nanosleep(&pause, NULL);
+    }
+    return bigip_fixture_device_answer(state->device, request, answer);
+}
+
+static bool resolve(void *context, const bigip_secret_lookup *lookup, bigip_secret_answer *answer) {
+    (void)context;
+    if (strcmp(lookup->location, "probe-v1") != 0) return true;
+    static const char dummy[] = "dummy-one";
+    return bigip_secret_answer_set(answer, dummy, strlen(dummy));
+}
+
+static void a_driver_of_the_program_carries_a_secret(void) {
+    bigip_fixture_device *plain = fixture();
+    bigip_fixture_device *lab = bigip_fixture_device_verified(plain);
+    assert(bigip_fixture_device_add_monitor(lab, "/P/probe", 5));
+    driver_state state = {.device = lab};
+    const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, &state, NULL, NULL);
+    bigip_rest_driver_set_verifies_tls(driver, true);
+    const bigip_secret_resolver *resolver = bigip_secret_resolver_new(resolve, NULL, NULL, NULL);
+    bigip_providers *providers = bigip_providers_in_memory();
+    assert(bigip_providers_set_secrets(providers, resolver));
+    bigip_profiles *profiles = bigip_profiles_new();
+    assert(bigip_profiles_add_driver(profiles, "east-a", driver, NULL) == BIGIP_SUCCEEDED);
+    bigip_adaptor *adaptor = open_profiles(profiles, providers);
+    bigip_device *device = device_of(adaptor);
+    bigip_key *probe = key_of(device, "ltm/monitor/http", "/P/probe");
+
+    bigip_transaction *tx = NULL;
+    assert(bigip_device_transaction(device, NULL, &tx, NULL) == BIGIP_SUCCEEDED);
+    const char *path[] = {"password"};
+    bigip_secret_token token = {.secret = "probe-v1"};
+    assert(bigip_transaction_secret(tx, probe, path, 1, &token, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_transaction_load(tx, 0, NULL) == BIGIP_SUCCEEDED);
+    bigip_preview *preview = NULL;
+    assert(bigip_transaction_preview(tx, &preview, NULL) == BIGIP_SUCCEEDED);
+    assert(strstr(bigip_preview_json(preview), "dummy") == NULL);
+    bigip_outcome *outcome = NULL;
+    assert(bigip_transaction_commit(tx, 0, &outcome, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_outcome_committed(outcome) && bigip_fixture_device_has_password(lab, "/P/probe"));
+    assert(state.calls > 0);
+
+    bigip_outcome *reverted = NULL;
+    bigip_error *error = NULL;
+    assert(bigip_outcome_revert(outcome, 0, &reverted, &error) == BIGIP_FAILED);
+    expect_code(error, "bigip.revert.irreversible");
+
+    bigip_preview_free(preview);
+    bigip_outcome_free(outcome);
+    bigip_transaction_free(tx);
+    bigip_key_free(probe);
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+    bigip_providers_free(providers);
+    bigip_secret_resolver_free(resolver);
+    bigip_rest_driver_free(driver);
+    bigip_fixture_device_free(lab);
+    bigip_fixture_device_free(plain);
+}
+
+static void a_limit_ends_the_wait_and_not_the_run(void) {
+    bigip_fixture_device *lab = fixture();
+    driver_state state = {.device = lab, .pause_ms = 150};
+    const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, &state, NULL, NULL);
+    bigip_profiles *profiles = bigip_profiles_new();
+    assert(bigip_profiles_add_driver(profiles, "east-a", driver, NULL) == BIGIP_SUCCEEDED);
+    bigip_adaptor *adaptor = open_profiles(profiles, NULL);
+    bigip_device *device = device_of(adaptor);
+    bigip_key *pool = key_of(device, "ltm/pool", POOL);
+    bigip_transaction *tx = NULL;
+    assert(bigip_device_transaction(device, "late", &tx, NULL) == BIGIP_SUCCEEDED);
+    set_ratio(tx, pool, WEB1, 6);
+
+    bigip_outcome *outcome = NULL;
+    bigip_error *error = NULL;
+    assert(bigip_transaction_commit(tx, 50, &outcome, &error) == BIGIP_FAILED && outcome == NULL);
+    assert(strcmp(bigip_error_class(error), "deadline") == 0);
+    expect_code(error, "bigip.wait.timeout");
+
+    bigip_run *run = NULL;
+    for (int i = 0; i < 100 && !bigip_transaction_run(tx, &run); ++i) {
+        struct timespec pause = {0, 10 * 1000000L};
+        nanosleep(&pause, NULL);
+    }
+    assert(run != NULL);
+    assert(bigip_run_outcome(run, 0, &outcome, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_outcome_committed(outcome) && ratio(lab, WEB1) == 6);
+    assert(bigip_fixture_device_commits(lab) == 1);
+
+    bigip_outcome_free(outcome);
+    bigip_run_free(run);
+    bigip_transaction_free(tx);
+    bigip_key_free(pool);
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+    bigip_rest_driver_free(driver);
+    bigip_fixture_device_free(lab);
+}
+
+int main(void) {
+    a_load_gives_a_typed_view();
+    a_transaction_commits_and_reverts();
+    edits_converge_pending_and_a_stored_preview();
+    a_driver_of_the_program_carries_a_secret();
+    a_limit_ends_the_wait_and_not_the_run();
+    puts("front: ok");
+    return 0;
+}

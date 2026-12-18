@@ -46,6 +46,15 @@ pub struct Header {
 }
 
 impl Header {
+    /// The name and the value.
+    ///
+    /// # Safety
+    /// The header that C lends is readable for the call.
+    pub unsafe fn pair(&self) -> Result<(&[u8], &[u8])> {
+        // SAFETY: the caller has the same obligation.
+        unsafe { Ok((self.name.readable()?, self.value.readable()?)) }
+    }
+
     /// Lends a header to C, for as long as the name and the value exist.
     pub fn new(name: &str, value: &[u8]) -> Self {
         Self {

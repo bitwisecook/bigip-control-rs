@@ -21,7 +21,7 @@ use bigip_control::{
         header::{HeaderName, HeaderValue},
     },
     managed::{ReadError, ReadSession},
-    transport::{Error, Transport},
+    transport::{Error, HttpReply, HttpRequest, Transport},
 };
 use bigip_control_protocol::invoke_bytes_over;
 
@@ -190,6 +190,91 @@ impl Transport for Driver {
         *response.headers_mut() = answer.headers;
         Ok(response)
     }
+}
+
+impl Driver {
+    /// True if the function verifies the certificate of the appliance.
+    pub fn verifies_tls(&self) -> bool {
+        self.0.verifies_tls.load(Ordering::Relaxed)
+    }
+
+    /// Sends one request of the core through the function of the program.
+    pub fn exchange(&self, request: &HttpRequest) -> std::result::Result<HttpReply, Error> {
+        let mut builder = Request::builder()
+            .method(request.method.as_str())
+            .uri(request.path.as_str());
+        for (name, value) in &request.headers {
+            builder = builder.header(name.as_str(), value.as_str());
+        }
+        let request = builder
+            .body(request.body.clone())
+            .map_err(|e| Error::Request(Box::new(e)))?;
+        let response = self.send(request)?;
+        Ok(HttpReply {
+            status: response.status().as_u16(),
+            headers: response
+                .headers()
+                .iter()
+                .map(|(n, v)| {
+                    (
+                        n.as_str().to_owned(),
+                        String::from_utf8_lossy(v.as_bytes()).into(),
+                    )
+                })
+                .collect(),
+            body: response.into_body(),
+        })
+    }
+}
+
+/// The request of the core from a message that the library lends to C.
+///
+/// # Safety
+/// The message and its texts, headers and body are readable for the call.
+pub unsafe fn request_of(message: &MessageView) -> Result<HttpRequest> {
+    // SAFETY: the caller has the same obligation.
+    let (method, target, headers, body) = unsafe {
+        (
+            string(message.method)?,
+            string(message.target)?,
+            array(message.headers, message.header_count, "invalid headers")?,
+            message.body.readable()?,
+        )
+    };
+    let mut pairs = Vec::with_capacity(headers.len());
+    for header in headers {
+        // SAFETY: as for the message.
+        let (name, value) = unsafe { header.pair() }?;
+        pairs.push((
+            String::from_utf8_lossy(name).into_owned(),
+            String::from_utf8_lossy(value).into_owned(),
+        ));
+    }
+    Ok(HttpRequest {
+        method: method.to_owned(),
+        path: target.to_owned(),
+        headers: pairs,
+        body: body.to_vec(),
+    })
+}
+
+/// Fills the place for an answer with a reply of the core.
+pub fn answer_with(answer: &mut Answer, reply: &HttpReply) -> bool {
+    let Ok(status) = StatusCode::from_u16(reply.status) else {
+        return false;
+    };
+    answer.status = Some(status);
+    for (name, value) in &reply.headers {
+        let (Ok(name), Ok(value)) = (
+            HeaderName::from_bytes(name.as_bytes()),
+            HeaderValue::from_bytes(value.as_bytes()),
+        ) else {
+            return false;
+        };
+        answer.headers.append(name, value);
+    }
+    answer.body.extend_from_slice(&reply.body);
+    true
 }
 
 /// # Safety

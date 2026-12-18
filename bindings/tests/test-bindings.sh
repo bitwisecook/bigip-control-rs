@@ -39,6 +39,10 @@ for language in "$@"; do
             library="${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a"
             "${compiler[@]}" "bindings/$language/tests/model/endpoint_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/endpoint-test"
             "$scratch/endpoint-test"
+            if [[ "$language" == c ]]; then
+                "${compiler[@]}" bindings/c/tests/adaptor/front_test.c "$library" -lpthread -ldl -lm -o "$scratch/front-test"
+                "$scratch/front-test" >&2
+            fi
             "${compiler[@]}" "bindings/$language/examples/model/endpoint.$extension" "$library" -lpthread -ldl -lm -o "$scratch/endpoint-example"
             [[ $("$scratch/endpoint-example") == "$expected" ]]
             "${compiler[@]}" "bindings/$language/examples/adaptor/archive.$extension" "$library" -lpthread -ldl -lm -o "$scratch/archive-example"
