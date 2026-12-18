@@ -307,7 +307,9 @@ module BigIP
 
   module DeclaredFailure # :nodoc:
     def self.error(error)
-      code, message, detail = error.values_at("code", "message", "detail")
+      message, detail = error.values_at("message", "detail")
+      # The code of the protocol, for one minor version, as each BindingError has it.
+      code = error["legacy_code"] || error.fetch("code")
       return DeclaredApplyError.new(code, message, detail) if detail.key?("outcome")
 
       DeclarationError.new(code, message, detail.delete("reason"), detail)
