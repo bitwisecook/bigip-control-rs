@@ -21,11 +21,12 @@ use std::fmt::Write as _;
 use std::sync::Arc;
 
 use bigip_adaptor::access::{Access, AccountRef};
+use bigip_adaptor::files::serve::SourceUrl;
 use bigip_adaptor::files::{Area, Bytes, Digest, FileName, FileTransfer, Transfer};
 use bigip_control::blocking::{Adaptor, Profile, Providers};
 use bigip_control::{Call, Problem, Value, pool};
 use bigip_driver_rest::RestDriver;
-use bigip_transport::{ShellCarrier, ShellReply, ShellRequest};
+use bigip_transport::{HttpExchange, HttpRequest, ShellCarrier, ShellReply, ShellRequest};
 use serde_json::json;
 use support::{CurlExchange, Shell, digest, error_json, record, tmsh};
 
@@ -133,6 +134,8 @@ fn manager(call: &Call, shell: &Shell, journal: &str, account: &dyn Fn(&str) -> 
                "requests_sent": manager.log.lock().unwrap().len() - sent_before}),
     );
 
+    source_url(call, &manager);
+
     // Text with line breaks: a description through REST as the manager.
     let adaptor = Adaptor::open(
         [(
@@ -181,6 +184,74 @@ fn manager(call: &Call, shell: &Shell, journal: &str, account: &dyn Fn(&str) -> 
     );
 }
 
+/// A source URL for the partition manager: the device fetches a data-group
+/// file from the agent one time. `BIGIP_URL_HOST` is the address of the
+/// agent as the device sees it, and `BIGIP_URL_LISTEN` where the agent
+/// listens; a relay between them keeps the port.
+fn source_url(call: &Call, manager: &CurlExchange) {
+    let (Ok(host), Ok(listen)) = (
+        std::env::var("BIGIP_URL_HOST"),
+        std::env::var("BIGIP_URL_LISTEN"),
+    ) else {
+        record(
+            "manager-source-url",
+            json!({"skipped": "no BIGIP_URL_HOST"}),
+        );
+        return;
+    };
+    let content: Arc<[u8]> = Arc::from(&b"\"alpha\" := \"one\",\n\"beta\" := \"two\",\n"[..]);
+    let digest = Digest::of(&content);
+    let name = FileName::new("bigip-12b-records.txt").expect("name");
+    let url = SourceUrl::serve(
+        listen.parse().expect("listen address"),
+        &host,
+        &name,
+        content.clone(),
+        &digest,
+        std::time::Duration::from_secs(60),
+    )
+    .expect("serve");
+    let body = json!({"name": "dg12b", "partition": PARTITION, "type": "string",
+                      "sourcePath": url.url()});
+    let mut request = HttpRequest::new("POST", "/mgmt/tm/sys/file/data-group");
+    request.body = body.to_string().into_bytes();
+    request
+        .headers
+        .push(("Content-Type".into(), "application/json".into()));
+    let created = manager.exchange(call, &request);
+    let served = url.wait(std::time::Duration::from_secs(30));
+    // A second fetch of the same URL gets nothing.
+    let mut again = HttpRequest::new("POST", "/mgmt/tm/sys/file/data-group");
+    again.body = json!({"name": "dg12b2", "partition": PARTITION, "type": "string",
+                        "sourcePath": url.url()})
+    .to_string()
+    .into_bytes();
+    again
+        .headers
+        .push(("Content-Type".into(), "application/json".into()));
+    let second = manager.exchange(call, &again);
+    let read = manager
+        .exchange(
+            call,
+            &HttpRequest::new(
+                "GET",
+                format!("/mgmt/tm/sys/file/data-group/~{PARTITION}~dg12b"),
+            ),
+        )
+        .ok()
+        .and_then(|r| serde_json::from_slice::<serde_json::Value>(&r.body).ok());
+    record(
+        "manager-source-url",
+        json!({
+            "create": created.as_ref().map(|r| r.status).map_err(problem_json),
+            "served": served.as_ref().map(|s| s.bytes).map_err(problem_json),
+            "second_fetch": second.as_ref().map(|r| (r.status, String::from_utf8_lossy(&r.body).chars().take(160).collect::<String>())).map_err(problem_json),
+            "content_sha256": digest.as_str(),
+            "device_checksum": read.as_ref().and_then(|r| r["checksum"].as_str()),
+        }),
+    );
+}
+
 fn main() {
     let journal = std::env::args().nth(1).expect("a journal directory");
     let shell = Shell::from_env();
@@ -192,6 +263,7 @@ fn main() {
             script,
             "tmsh -q -c 'cd /{PARTITION}; delete ltm pool all' 2>&1\n\
              for group in $(tmsh -q -c 'cd /{PARTITION}; list ltm data-group internal' 2>/dev/null | awk '/^ltm data-group internal/{{print $4}}'); do tmsh -q delete ltm data-group internal /{PARTITION}/$group 2>&1; done\n\
+             tmsh -q -c 'cd /{PARTITION}; delete sys file data-group all' 2>&1\n\
              tmsh -q delete auth partition {PARTITION} 2>&1\n\
              rm -f /var/config/rest/downloads/bigip-12b-* /var/config/rest/bulk/bigip-12b-* /var/local/ucs/bigip-12b-* /var/local/scf/bigip-12b-* /shared/tmp/bigip-12b-*\n\
              ls /var/config/rest/downloads /var/config/rest/bulk /var/local/ucs /var/local/scf /shared/tmp 2>/dev/null | grep -c bigip-12b- || true\n"
