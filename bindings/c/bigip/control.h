@@ -31,8 +31,9 @@ extern "C" {
  * - A text or a struct that a handle lends stays valid until that handle is freed.
  * - A wait takes `timeout_ms`, and 0 has no limit. With a limit, the work runs on a thread of the
  *   library, so a driver function can be called on that thread. When the limit passes, the wait
- *   fails with `bigip.wait.timeout`: work before the admission ends, and a run that was admitted
- *   continues. bigip_transaction_run() then gives its handle.
+ *   fails with the class `cancelled` and the code `bigip.wait.timeout`, never the class
+ *   `deadline`: work before the admission ends, and a run that was admitted continues.
+ *   bigip_error_run() and bigip_transaction_run() then give the run.
  * - C is sync only.
  */
 

@@ -314,7 +314,7 @@ static void a_limit_ends_the_wait_and_not_the_run(void) {
     bigip_outcome *outcome = NULL;
     bigip_error *error = NULL;
     assert(bigip_transaction_commit(tx, 50, &outcome, &error) == BIGIP_FAILED && outcome == NULL);
-    assert(strcmp(bigip_error_class(error), "deadline") == 0);
+    assert(strcmp(bigip_error_class(error), "cancelled") == 0);
     expect_code(error, "bigip.wait.timeout");
 
     bigip_run *run = NULL;

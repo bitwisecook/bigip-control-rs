@@ -122,9 +122,19 @@ fn record_of(error: &CoreError) -> Json {
                 .collect();
             record
         }
+        CoreError::Cancelled(problem) if problem.code == WAIT_TIMEOUT => {
+            let mut record = problem_json("error", problem, error.retryable());
+            record["run"] = json!(problem.target);
+            record
+        }
         other => problem_json("error", other.problem(), other.retryable()),
     }
 }
+
+/// The code of a wait that ended at its limit. The class is `cancelled`,
+/// because the limit ends the wait and never the run: a deadline of the run
+/// is a different thing.
+const WAIT_TIMEOUT: &str = "bigip.wait.timeout";
 
 impl From<&CoreError> for ErrorHandle {
     fn from(error: &CoreError) -> Self {
@@ -860,8 +870,8 @@ fn wait<T: Send + 'static>(
         {
             call.cancel();
             let mut problem = Problem::new(
-                Class::Deadline,
-                "bigip.wait.timeout",
+                Class::Cancelled,
+                WAIT_TIMEOUT,
                 "the wait ended at its limit; a run that was admitted continues",
             );
             if let Some(run) = run() {
