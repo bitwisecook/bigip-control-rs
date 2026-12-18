@@ -10,6 +10,7 @@ import (
 	"context"
 	"errors"
 	"runtime"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -323,6 +324,36 @@ func TestADriverOfTheProgramCarriesASecret(t *testing.T) {
 	}
 	if bytes.Contains(preview.JSON(), []byte("dummy")) {
 		t.Fatal("the preview has the value of the secret")
+	}
+	// No record gives the secret that it replaces, so the step has no inverse:
+	// the preview says so, and the commit needs an accept.
+	steps := preview.Irreversible()
+	if len(steps) != 1 {
+		t.Fatalf("expected one step without an inverse, got %v", steps)
+	}
+	if step := expectCode(t, steps[0], "bigip.preview.irreversible"); !strings.Contains(step.Message, "password") {
+		t.Fatalf("the reason does not name the field: %s", step.Message)
+	}
+	_, err = tx.Commit(ctx)
+	expectCode(t, err, "bigip.qualify.irreversible")
+	if lab.HasPassword("/P/probe") {
+		t.Fatal("a refused commit wrote the secret")
+	}
+	if err := tx.AcceptIrreversible(); err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.ForbidIrreversible(); err != nil {
+		t.Fatal(err)
+	}
+	_, err = tx.Commit(ctx)
+	expectCode(t, err, "bigip.call.irreversible")
+
+	tx = transaction(t, device, "")
+	if err := tx.Secret(probe, []string{"password"}, secret.SecretToken{Secret: "probe-v1"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.AcceptIrreversible(); err != nil {
+		t.Fatal(err)
 	}
 	outcome, err := tx.Commit(ctx)
 	if err != nil {

@@ -326,14 +326,15 @@ type Change struct {
 	Value Value
 }
 
-// Preview is the changes, the units and the blockers of a transaction. It
-// never changes.
+// Preview is the changes, the units, the blockers and the steps without an
+// inverse of a transaction. It never changes.
 type Preview struct {
-	digest   string
-	ready    bool
-	json     []byte
-	changes  []Change
-	blockers []error
+	digest       string
+	ready        bool
+	json         []byte
+	changes      []Change
+	blockers     []error
+	irreversible []error
 }
 
 // Digest returns the digest that a stored preview and an approval name.
@@ -351,6 +352,11 @@ func (preview *Preview) Changes() []Change { return slices.Clone(preview.changes
 
 // Blockers returns the errors that block the change.
 func (preview *Preview) Blockers() []error { return slices.Clone(preview.blockers) }
+
+// Irreversible returns the steps that have no inverse, each with the code
+// bigip.preview.irreversible, the target and the reason. A commit refuses them
+// until [Transaction.AcceptIrreversible].
+func (preview *Preview) Irreversible() []error { return slices.Clone(preview.irreversible) }
 
 // RunStatus is the status of a run, from the journal.
 type RunStatus struct {

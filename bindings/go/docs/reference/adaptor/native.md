@@ -88,6 +88,7 @@ reverted, err := outcome.Revert(ctx)
 | `Commit` | Yes | Submits, then waits for the `Outcome` |
 | `Prepare` | Yes | Stages and locks, and stops before the switch |
 | `Run` | No | The run, from admission |
+| `AcceptIrreversible`, `ForbidIrreversible` | No | Accepts or refuses the steps that have no inverse |
 
 - `Converge` makes each managed field have its desired value. A nil `managed`
   manages exactly the fields that you give. `native.Pending(source)` is a value
@@ -96,6 +97,12 @@ reverted, err := outcome.Revert(ctx)
 - `Secret` puts a `secret.SecretToken` in a field. Only the driver gets the value.
   A run that wrote a secret cannot go back: `Revert` gives
   `bigip.revert.irreversible`.
+- `Preview.Irreversible` lists each step that has no inverse, such as a delete
+  whose fields a create cannot give back, or a secret that no record gives
+  back. `Submit` and `Commit` refuse such a plan with
+  `bigip.qualify.irreversible` until `AcceptIrreversible`. After
+  `ForbidIrreversible`, they refuse it with `bigip.call.irreversible`, also
+  after an accept.
 - `Device.Restore(stored)` makes a transaction from the stored form, also in
   another process. `Qualify` reads the device again.
 - A transaction has one owner. A second call at the same time gets the code
@@ -103,8 +110,9 @@ reverted, err := outcome.Revert(ctx)
 
 `Run` has `ID`, `Status`, `Outcome` and `Stop`. `Adaptor.Run(ctx, id)` finds a run
 by its ID, also from another process. `Adaptor.Recover(ctx)` continues each run of
-the journal that has no final outcome. `Outcome` has `Committed`, `Attempt`, `Run`
-and `Revert`.
+the journal that has no final outcome. `Outcome` has `Committed`, `Attempt`, `Run`,
+`Revert`, `AcceptIrreversible` and `ForbidIrreversible`. The last two apply to
+the steps of the revert.
 
 ## Waits and contexts
 

@@ -632,6 +632,36 @@ func (tx *Transaction) Check() ([]error, error) {
 	return problems, nil
 }
 
+// AcceptIrreversible accepts the steps that have no inverse, which
+// [Preview.Irreversible] lists. Without it, Submit and Commit refuse them with
+// the code bigip.qualify.irreversible.
+func (tx *Transaction) AcceptIrreversible() error {
+	return tx.irreversible(func(ptr *C.bigip_transaction, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_transaction_accept_irreversible(ptr, problem)
+	})
+}
+
+// ForbidIrreversible refuses each step that has no inverse, also after an
+// accept, with the code bigip.call.irreversible.
+func (tx *Transaction) ForbidIrreversible() error {
+	return tx.irreversible(func(ptr *C.bigip_transaction, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_transaction_forbid_irreversible(ptr, problem)
+	})
+}
+
+func (tx *Transaction) irreversible(work func(*C.bigip_transaction, **C.bigip_error) C.bigip_result) error {
+	ptr, ok := tx.h.use()
+	if !ok {
+		return closedError("transaction")
+	}
+	defer tx.h.done()
+	var problem *C.bigip_error
+	if work((*C.bigip_transaction)(ptr), &problem) != C.BIGIP_SUCCEEDED {
+		return failure(problem)
+	}
+	return nil
+}
+
 // lent returns the error for a C error that another object lends.
 func lent(problem *C.bigip_error) error {
 	return wire.Failure([]byte(C.GoString(C.bigip_error_record(problem))))
@@ -745,6 +775,9 @@ func preview(made *C.bigip_preview) *Preview {
 	}
 	for index := range C.bigip_preview_blocker_count(made) {
 		copied.blockers = append(copied.blockers, lent(C.bigip_preview_blocker_at(made, index)))
+	}
+	for index := range C.bigip_preview_irreversible_count(made) {
+		copied.irreversible = append(copied.irreversible, lent(C.bigip_preview_irreversible_at(made, index)))
 	}
 	return copied
 }
@@ -887,9 +920,32 @@ func (outcome *Outcome) Run() *Run {
 	return newRun(run)
 }
 
+// AcceptIrreversible accepts the steps of the revert that have no inverse. It
+// does nothing after Close.
+func (outcome *Outcome) AcceptIrreversible() {
+	ptr, ok := outcome.h.use()
+	if !ok {
+		return
+	}
+	defer outcome.h.done()
+	C.bigip_outcome_accept_irreversible((*C.bigip_outcome)(ptr))
+}
+
+// ForbidIrreversible refuses each step of the revert that has no inverse, also
+// after an accept. It does nothing after Close.
+func (outcome *Outcome) ForbidIrreversible() {
+	ptr, ok := outcome.h.use()
+	if !ok {
+		return
+	}
+	defer outcome.h.done()
+	C.bigip_outcome_forbid_irreversible((*C.bigip_outcome)(ptr))
+}
+
 // Revert makes a new transaction that restores the values before the run, and
 // returns its outcome. A run that wrote a secret cannot go back: the error has
-// the code bigip.revert.irreversible.
+// the code bigip.revert.irreversible. A revert step without an inverse needs
+// [Outcome.AcceptIrreversible].
 func (outcome *Outcome) Revert(ctx context.Context) (*Outcome, error) {
 	ptr, ok := outcome.h.use()
 	if !ok {
