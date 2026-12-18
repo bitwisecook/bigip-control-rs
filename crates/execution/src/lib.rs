@@ -43,6 +43,10 @@ pub struct AttemptRecord {
     pub receipt: Option<Json>,
     /// True once execution revoked it.
     pub revoked: bool,
+    /// The index of its unit in the run: an apply cycle runs several units
+    /// in order.
+    #[serde(default)]
+    pub index: usize,
 }
 
 /// The state of a run.
@@ -119,6 +123,10 @@ pub struct RunRecord {
     /// The audit of the last recovery, with the three images of each field.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub audit: Option<Json>,
+    /// The number of units that committed, in order. A run of an apply
+    /// cycle commits its units one after the other.
+    #[serde(default)]
+    pub done: usize,
 }
 
 /// The durable store of runs. A host gives one; the journal is one
@@ -500,9 +508,9 @@ impl<'a> Executor<'a> {
         edits: &[Edit],
     ) -> Result<RunRef, Problem> {
         let id = run_id(request_id);
-        let units = preview.units_for_execution().len();
-        if units > 1 {
-            return Err(gate::more_than_one_unit(units));
+        let units = preview.units_for_execution();
+        if units.len() > 1 && !one_cycle(units) {
+            return Err(gate::more_than_one_unit(units.len()));
         }
         let digest = preview.digest();
         if let Some(existing) = self.store.get(&id)? {
@@ -538,6 +546,7 @@ impl<'a> Executor<'a> {
             proof: None,
             next_check: None,
             audit: None,
+            done: 0,
         })?;
         Ok(RunRef(id))
     }
@@ -571,21 +580,24 @@ impl<'a> Executor<'a> {
         Ok(record)
     }
 
-    /// Resolves the last attempt that is not revoked. Gives the record when
-    /// that attempt settles the run, and revokes it when nothing committed.
+    /// Resolves the last attempt of the current unit that is not revoked.
+    /// Gives its outcome when it settles the unit, and revokes it when
+    /// nothing committed.
     fn resolve_last(
         &self,
         call: &Call,
         run: &RunRef,
         shared: &Mutex<RunRecord>,
         transactions: &dyn Transactions,
-    ) -> Result<Option<RunRecord>, Problem> {
-        let last = shared
-            .lock()
-            .map_err(store_problem)?
-            .attempts
-            .last()
-            .cloned();
+    ) -> Result<Option<Outcome>, Problem> {
+        let last = {
+            let record = shared.lock().map_err(store_problem)?;
+            record
+                .attempts
+                .last()
+                .filter(|a| a.index == record.done)
+                .cloned()
+        };
         let Some(last) = last.filter(|a| !a.revoked) else {
             return Ok(None);
         };
@@ -593,7 +605,7 @@ impl<'a> Executor<'a> {
         let receipt = last.receipt.as_ref().and_then(Receipt::from_json);
         let outcome = transactions.resolve(call, &unit, &run.0, &last.id, receipt.as_ref());
         if !matches!(outcome, Outcome::NotCommitted { .. }) {
-            return self.finish(shared, &outcome).map(Some);
+            return Ok(Some(outcome));
         }
         transactions.revoke(call, &unit, receipt.as_ref())?;
         let mut record = shared.lock().map_err(store_problem)?;
@@ -602,6 +614,45 @@ impl<'a> Executor<'a> {
         }
         self.store.put(&record)?;
         Ok(None)
+    }
+
+    /// After a commit of a unit that is not the last, counts it and gives
+    /// true: the run goes on with the next unit.
+    fn advance(&self, shared: &Mutex<RunRecord>, outcome: &Outcome) -> Result<bool, Problem> {
+        if !matches!(outcome, Outcome::Committed { .. }) {
+            return Ok(false);
+        }
+        let mut record = shared.lock().map_err(store_problem)?;
+        if record.done + 1 >= record.units.len() {
+            return Ok(false);
+        }
+        record.done += 1;
+        self.store.put(&record)?;
+        Ok(true)
+    }
+
+    /// The unit to submit now: the first after a fresh qualification, and
+    /// each later unit of an apply cycle as it was approved. A refresh
+    /// after the first commit would count the change of this run as a
+    /// pending change of another writer; the fence of each unit protects it.
+    fn next_unit(
+        &self,
+        call: &Call,
+        shared: &Mutex<RunRecord>,
+    ) -> Result<Result<Unit, Outcome>, Problem> {
+        let later = {
+            let record = shared.lock().map_err(store_problem)?;
+            (record.done > 0).then(|| record.units.get(record.done).cloned())
+        };
+        match later {
+            None => self.requalify(call, shared),
+            Some(Some(unit)) => Ok(Ok(Unit::from_json(&unit)?)),
+            Some(None) => Err(Problem::new(
+                Class::Invalid,
+                "bigip.run.units",
+                "the run has no unit left to submit",
+            )),
+        }
     }
 
     /// Qualifies the approved edits again. Gives the unit to submit, or the
@@ -702,45 +753,67 @@ impl<'a> Executor<'a> {
                 )
             })?
             .transactions;
-        // 1. An attempt with a possible effect is resolved first, never sent again.
-        if let Some(done) = self.resolve_last(call, run, &shared, transactions.as_ref())? {
-            return Ok(done);
+        loop {
+            // 1. An attempt with a possible effect is resolved first, never
+            //    sent again.
+            if let Some(outcome) = self.resolve_last(call, run, &shared, transactions.as_ref())? {
+                if self.advance(&shared, &outcome)? {
+                    continue;
+                }
+                return self.finish(&shared, &outcome);
+            }
+            // 2. A fresh qualification against the approved edits.
+            let unit = match self.next_unit(call, &shared)? {
+                Ok(unit) => unit,
+                Err(outcome) => return self.finish(&shared, &outcome),
+            };
+            // 3. Record the attempt before anything is sent, then submit one
+            //    time.
+            let attempt = {
+                let mut record = shared.lock().map_err(store_problem)?;
+                let attempt = format!("{}.{}", record.id, record.attempts.len() + 1);
+                let index = record.done;
+                record.attempts.push(AttemptRecord {
+                    id: attempt.clone(),
+                    unit: unit.to_json(),
+                    receipt: None,
+                    revoked: false,
+                    index,
+                });
+                self.store.put(&record)?;
+                attempt
+            };
+            transactions.stage(call, &unit)?;
+            let outcome = transactions.submit(
+                call,
+                &unit,
+                &run.0,
+                &attempt,
+                &StoreRecorder {
+                    store: self.store,
+                    run: &shared,
+                },
+            );
+            if self.advance(&shared, &outcome)? {
+                continue;
+            }
+            return self.finish(&shared, &outcome);
         }
-        // 2. A fresh qualification against the approved edits.
-        let unit = match self.requalify(call, &shared)? {
-            Ok(unit) => unit,
-            Err(outcome) => return self.finish(&shared, &outcome),
-        };
-        // 3. Record the attempt before anything is sent, then submit one time.
-        let attempt = {
-            let mut record = shared.lock().map_err(store_problem)?;
-            let attempt = format!("{}.{}", record.id, record.attempts.len() + 1);
-            record.attempts.push(AttemptRecord {
-                id: attempt.clone(),
-                unit: unit.to_json(),
-                receipt: None,
-                revoked: false,
-            });
-            self.store.put(&record)?;
-            attempt
-        };
-        transactions.stage(call, &unit)?;
-        let outcome = transactions.submit(
-            call,
-            &unit,
-            &run.0,
-            &attempt,
-            &StoreRecorder {
-                store: self.store,
-                run: &shared,
-            },
-        );
-        self.finish(&shared, &outcome)
     }
 
     fn finish(&self, shared: &Mutex<RunRecord>, outcome: &Outcome) -> Result<RunRecord, Problem> {
         let mut record = shared.lock().map_err(store_problem)?.clone();
-        let cause = |p: &Problem| Some((p.code.clone(), p.message.clone()));
+        // A unit after the first of an apply cycle: the units before it are
+        // on the device, such as a draft or a stored change not in effect.
+        let (done, total) = (record.done, record.units.len());
+        let cause = |p: &Problem| {
+            let message = if done > 0 {
+                format!("after {done} of {total} units committed: {}", p.message)
+            } else {
+                p.message.clone()
+            };
+            Some((p.code.clone(), message))
+        };
         record.proof = None;
         record.next_check = None;
         record.cause = None;
@@ -837,6 +910,19 @@ impl<'a> Executor<'a> {
         }
         Ok(out)
     }
+}
+
+/// True when every unit is part of one apply cycle: the stores, the draft
+/// and the apply of one owner kind run in order in one run. Units of
+/// separate objects need a virtual transaction.
+fn one_cycle(units: &[Unit]) -> bool {
+    let mut owners = units
+        .iter()
+        .map(|u| bigip_adaptor::cycle::cycle_of(&u.key.kind).map(|c| &c.owner));
+    let Some(Some(first)) = owners.next() else {
+        return false;
+    };
+    owners.all(|owner| owner == Some(first))
 }
 
 /// True when a new baseline changes a managed field, the footprint, the

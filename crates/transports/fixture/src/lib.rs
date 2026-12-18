@@ -19,6 +19,8 @@ use bigip_transport::{
 };
 use serde_json::{Value, json};
 
+pub mod access;
+
 /// One pool member.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Member {
@@ -100,7 +102,12 @@ pub struct State {
     pub access: BTreeMap<String, u64>,
     /// The number of access applies that the device ran.
     pub applies: u32,
+    /// Access policies, their items, and the marker of each profile.
+    pub access_objects: access::Objects,
 }
+
+/// The REST form of one access object, by its name and the generation.
+type AccessJson = fn(&access::Objects, &str, u64) -> Option<Value>;
 
 /// A simulated device. Clones share the state.
 #[derive(Clone, Debug, Default)]
@@ -213,11 +220,33 @@ impl Device {
         self.state().access.insert(name.into(), active);
     }
 
+    /// Gives an access profile a policy with items, each with its caption.
+    pub fn add_access_policy(&self, profile: &str, policy: &str, items: &[(&str, &str)]) {
+        let mut state = self.state();
+        let objects = &mut state.access_objects;
+        objects.profiles.insert(profile.into(), policy.into());
+        objects.policies.insert(
+            policy.into(),
+            items.iter().map(|(name, _)| (*name).to_owned()).collect(),
+        );
+        for (name, caption) in items {
+            objects.items.insert((*name).into(), (*caption).into());
+        }
+    }
+
+    /// Changes the caption of an access policy item as another writer would.
+    pub fn operator_caption(&self, item: &str, caption: &str) {
+        let mut state = self.state();
+        state.generation += 1;
+        assert!(state.access_objects.set_caption(item, caption));
+    }
+
     /// Applies an access profile as another writer would.
     pub fn operator_apply(&self, name: &str) {
         let mut state = self.state();
         *state.access.get_mut(name).unwrap() += 1;
         state.applies += 1;
+        state.access_objects.unapplied.remove(name);
     }
 
     /// Changes a member as another writer would, outside any fence.
@@ -595,22 +624,53 @@ impl State {
         )
     }
 
+    /// A write to an access profile or a policy item.
+    fn apply_access(
+        &mut self,
+        method: &str,
+        route: &str,
+        body: &Value,
+        generation: u64,
+    ) -> Option<Result<Value, (u16, String)>> {
+        if let Some(name) = route.strip_prefix("/mgmt/tm/apm/profile/access/") {
+            let name = path_name(name);
+            let Some(active) = self.access.get_mut(&name) else {
+                return Some(Err((
+                    404,
+                    format!("01020036:3: The requested Access Profile ({name}) was not found."),
+                )));
+            };
+            if body["generationAction"] == "increment" {
+                *active += 1;
+                self.applies += 1;
+                self.access_objects.unapplied.remove(&name);
+            }
+            self.generation = generation;
+            return Some(Ok(
+                json!({"generation": generation, "tmGeneration": *active}),
+            ));
+        }
+        if let Some(name) = route.strip_prefix("/mgmt/tm/apm/policy/policy-item/") {
+            let name = path_name(name);
+            let caption = body["caption"].as_str().unwrap_or_default();
+            if method != "PATCH" || !self.access_objects.set_caption(&name, caption) {
+                return Some(Err((
+                    404,
+                    format!("01020036:3: The requested policy item ({name}) was not found."),
+                )));
+            }
+            self.generation = generation;
+            return Some(Ok(json!({"generation": generation})));
+        }
+        None
+    }
+
     /// Applies one write. Returns an error text for a refusal.
     fn apply(&mut self, method: &str, path: &str, body: &Value) -> Result<Value, (u16, String)> {
         let generation = self.generation + 1;
         let route = path.split('?').next().unwrap_or(path);
-        if let Some(name) = route.strip_prefix("/mgmt/tm/apm/profile/access/") {
-            let name = path_name(name);
-            let active = self.access.get_mut(&name).ok_or((
-                404,
-                format!("01020036:3: The requested Access Profile ({name}) was not found."),
-            ))?;
-            if body["generationAction"] == "increment" {
-                *active += 1;
-                self.applies += 1;
-            }
-            self.generation = generation;
-            return Ok(json!({"generation": generation, "tmGeneration": *active}));
+        if let Some(answer) = self.apply_access(method, route, body, generation) {
+            return answer;
         }
         if route.starts_with("/mgmt/tm/ltm/data-group/internal")
             && let Some(answer) = self.apply_data_group(
@@ -708,6 +768,8 @@ impl State {
             self.monitors.clone(),
             self.access.clone(),
             self.applies,
+            self.access_objects.items.clone(),
+            self.access_objects.unapplied.clone(),
         );
         for (method, path, body) in &commands {
             if let Err((status, text)) = self.apply(method, path, body) {
@@ -718,6 +780,8 @@ impl State {
                     self.monitors,
                     self.access,
                     self.applies,
+                    self.access_objects.items,
+                    self.access_objects.unapplied,
                 ) = saved;
                 self.transactions.get_mut(&id).unwrap().0 = "FAILED".into();
                 return error(status, &format!("transaction failed:{text}"));
@@ -795,9 +859,30 @@ impl State {
                     |task| reply(200, &task),
                 )
             }
+            ("GET", r) if r.starts_with("/mgmt/tm/apm/policy/") => self.access_object(r),
+            ("GET", "/mgmt/tm/apm/profile/access") => {
+                let items: Vec<Value> = self
+                    .access
+                    .keys()
+                    .filter_map(|name| self.profile_json(name))
+                    .collect();
+                reply(
+                    200,
+                    &json!({"kind": "tm:apm:profile:access:accesscollectionstate", "items": items}),
+                )
+            }
+            ("GET", r)
+                if r.starts_with("/mgmt/tm/apm/profile/access/") && r.ends_with("/stats") =>
+            {
+                let name = path_name(
+                    r.trim_start_matches("/mgmt/tm/apm/profile/access/")
+                        .trim_end_matches("/stats"),
+                );
+                reply(200, &self.access_objects.stats_json(&name))
+            }
             ("GET", r) if r.starts_with("/mgmt/tm/apm/profile/access/") => {
                 let name = path_name(r.trim_start_matches("/mgmt/tm/apm/profile/access/"));
-                self.access.get(&name).map_or_else(
+                self.profile_json(&name).map_or_else(
                     || {
                         error(
                             404,
@@ -806,16 +891,63 @@ impl State {
                             ),
                         )
                     },
-                    |active| {
-                        reply(
-                            200,
-                            &json!({"fullPath": name, "tmGeneration": active, "generation": self.generation}),
-                        )
-                    },
+                    |profile| reply(200, &profile),
                 )
             }
             _ => error(400, &format!("unsupported {} {route}", request.method)),
         }
+    }
+
+    /// The REST form of an access profile.
+    fn profile_json(&self, name: &str) -> Option<Value> {
+        let active = self.access.get(name)?;
+        let rest = name.trim_start_matches('/');
+        let (partition, short) = rest.split_once('/').unwrap_or(("Common", rest));
+        Some(json!({
+            "kind": "tm:apm:profile:access:accessstate",
+            "name": short, "partition": partition, "fullPath": name,
+            "tmGeneration": active, "generation": self.generation,
+            "accessPolicy": self.access_objects.profiles.get(name),
+        }))
+    }
+
+    /// A read of access policies or policy items, one or all.
+    fn access_object(&self, route: &str) -> HttpReply {
+        let objects = &self.access_objects;
+        let generation = self.generation;
+        let (kind, rest) = match route.strip_prefix("/mgmt/tm/apm/policy/") {
+            Some(rest) => rest.split_once('/').unwrap_or((rest, "")),
+            None => ("", ""),
+        };
+        let (names, one): (Vec<String>, AccessJson) = match kind {
+            "access-policy" => (
+                objects.policies.keys().cloned().collect(),
+                access::Objects::policy_json,
+            ),
+            "policy-item" => (
+                objects.items.keys().cloned().collect(),
+                access::Objects::item_json,
+            ),
+            _ => return error(400, &format!("unsupported GET {route}")),
+        };
+        if rest.is_empty() {
+            let items: Vec<Value> = names
+                .iter()
+                .filter_map(|name| one(objects, name, generation))
+                .collect();
+            let state = format!("tm:apm:policy:{kind}:{kind}collectionstate");
+            return reply(200, &json!({"kind": state, "items": items}));
+        }
+        let name = path_name(rest);
+        one(objects, &name, generation).map_or_else(
+            || {
+                error(
+                    404,
+                    &format!("01020036:3: The requested {kind} ({name}) was not found."),
+                )
+            },
+            |object| reply(200, &object),
+        )
     }
 
     fn handle(&mut self, request: &HttpRequest) -> HttpReply {
@@ -895,7 +1027,8 @@ impl State {
             (_, r)
                 if r.starts_with("/mgmt/tm/asm/tasks/bulk")
                     || (request.method == "GET"
-                        && r.starts_with("/mgmt/tm/apm/profile/access/")) =>
+                        && (r.starts_with("/mgmt/tm/apm/profile/access")
+                            || r.starts_with("/mgmt/tm/apm/policy/"))) =>
             {
                 self.handle_cycle(request, r, &body)
             }
