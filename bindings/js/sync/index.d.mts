@@ -30,10 +30,11 @@ import type {
 
 export {
   BigipError, CancelledError, Change, ConflictError, DeadlineError, DeniedError, ErrorClass, ExhaustedError, Field,
-  FieldInput, FieldPath, FixtureAnswer, FixtureDevice, InDoubtError, IntegrityError, InternalError, InvalidError,
-  IrreversibleStep, Key, LoadOptions, LostRaceError, MissingInputError, NativeDetail, NotFoundError, NotLoadedError,
-  ObservedObject, PartialError, Pending, Preview, RefusedError, RunRef, RunStatus, Scalar, StaleError, StoredPreview,
-  UnauthenticatedError, UnavailableError, UnsupportedError, Value, View, WaitTimeoutError, isBigipError, isRetryable,
+  FieldInput, FieldPath, FixtureAnswer, FixtureDevice, InDoubtError, InPlaceOwner, IntegrityError, InternalError,
+  InvalidError, IrreversibleStep, Key, LoadOptions, LostRaceError, MissingInputError, NativeDetail, NotFoundError,
+  NotLoadedError, ObservedObject, PartialError, Pending, Preview, RefusedError, RunRef, RunStatus, Scalar, StaleError,
+  StoredPreview, UnauthenticatedError, UnavailableError, UnsupportedError, Value, View, WaitTimeoutError, isBigipError,
+  isRetryable,
 } from "../adaptor/front.mjs";
 export { SecretToken } from "../secret/index.mjs";
 
@@ -142,6 +143,8 @@ export class Transaction implements Disposable {
   add(key: Key, fields: Readonly<Record<string, FieldInput>>): void;
   /** Deletes an object. */
   delete(key: Key): void;
+  /** Sets how the change of an owner that traffic uses goes into effect: `copy` or `in-place`. No I/O. */
+  activation(key: Key, mode: "copy" | "in-place"): void;
   /** Makes each managed field have its desired value. Without `managed`, the fields given are managed. */
   converge(key: Key, desired: Readonly<Record<string, FieldInput | Pending | null>>,
     options?: { managed?: readonly string[] | null }): void;

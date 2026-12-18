@@ -406,6 +406,40 @@ test("a prepared transaction switches on commit, or stops", { skip }, async () =
   await adaptor.close();
 });
 
+test("an owner that traffic uses changes by copy or in place", { skip }, async () => {
+  const lab = fixture();
+  assert.equal(lab.addPortal("/P/portal"), true);
+  assert.equal(lab.serve("/P/vs", "/P/portal"), true);
+  const adaptor = await open(lab);
+  const device = adaptor.device("east-a");
+  const item = device.key("apm/policy/policy-item", "/P/portal_ent");
+  const profile = device.key("apm/profile/access", "/P/portal");
+
+  const tx = device.transaction();
+  tx.set(item, ["caption"], "Begin");
+  assert.throws(() => tx.activation(profile, "maybe"), error => error instanceof InvalidError);
+  tx.activation(profile, "in-place");
+  await tx.load();
+  const preview = tx.preview();
+  assert.equal(preview.ready, true);
+  const [owner, ...others] = preview.inPlace;
+  assert.deepEqual(others, []);
+  assert.ok(owner.reason.includes("before the switch"), owner.reason);
+  assert.ok(Object.isFrozen(owner));
+  assert.equal((await tx.commit()).committed, true);
+  // In place: the virtual server keeps the profile, with no copy.
+  assert.equal(lab.virtualProfiles("/P/vs"), 2);
+  await tx.close();
+
+  // A kind without a choice of activation is a blocker.
+  const other = device.transaction();
+  other.activation(device.key("ltm/pool", POOL), "copy");
+  await other.load();
+  assert.deepEqual(other.preview().blockers.map(blocker => blocker.code), ["bigip.activation.kind"]);
+  await other.close();
+  await adaptor.close();
+});
+
 test("a closed adaptor refuses a device", { skip }, async () => {
   const adaptor = await open(fixture());
   await adaptor.close();

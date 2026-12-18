@@ -243,6 +243,14 @@ export interface IrreversibleStep {
   readonly reason: string;
 }
 
+/** An owner that traffic uses and that changes in place, before the switch. */
+export interface InPlaceOwner {
+  /** The owner, such as an access profile. */
+  readonly target: string | null;
+  /** What the change does to traffic. */
+  readonly reason: string;
+}
+
 /** A preview: the changes, the units and the blockers. It never changes. */
 export class Preview {
   private constructor();
@@ -254,6 +262,8 @@ export class Preview {
   readonly blockers: readonly BigipError[];
   /** Each step that has no inverse. A commit refuses it until `tx.acceptIrreversible()`. */
   readonly irreversible: readonly IrreversibleStep[];
+  /** Each owner that changes in place, after `tx.activation(key, "in-place")`. */
+  readonly inPlace: readonly InPlaceOwner[];
   readonly units: readonly unknown[];
   readonly requirements: readonly unknown[];
   /** The whole preview, as the library gives it. */
@@ -293,6 +303,10 @@ export class FixtureDevice {
    * `<profile>_end` with `Allow`. A change of an item is an apply cycle, so with another change it makes a switch.
    */
   addPortal(profile: string): boolean;
+  /** Adds a virtual server that uses the profile, so traffic uses it. */
+  serve(virtualServer: string, profile: string): boolean;
+  /** Number of profiles of a virtual server. */
+  virtualProfiles(virtualServer: string): number;
   /** Number of lock and token data groups on the device. */
   readonly locks: number;
   readonly commits: number;
@@ -418,6 +432,11 @@ export class Transaction implements AsyncDisposable {
   add(key: Key, fields: Readonly<Record<string, FieldInput>>): void;
   /** Deletes an object. */
   delete(key: Key): void;
+  /**
+   * Sets how the change of an owner that traffic uses, a WAF policy or an access profile, goes into effect. With
+   * `in-place` the store and the apply run before the switch, and `preview().inPlace` lists the owner. No I/O.
+   */
+  activation(key: Key, mode: "copy" | "in-place"): void;
   /**
    * Makes each managed field have its desired value. A managed field with no desired value is cleared, and a field
    * that is not managed does not change. Without `managed`, the fields given are managed.

@@ -9,8 +9,8 @@ import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import * as main from "../../index.mjs";
 import {
-  Adaptor, BigipError, ConflictError, FixtureDevice, Prepared, Profile, Providers, SecretToken, UnsupportedError,
-  WaitTimeoutError,
+  Adaptor, BigipError, ConflictError, FixtureDevice, InvalidError, Prepared, Profile, Providers, SecretToken,
+  UnsupportedError, WaitTimeoutError,
 } from "../../sync/index.mjs";
 
 // The front door needs the native module, which tools/node_binding.py builds.
@@ -145,6 +145,30 @@ test("a sync prepared transaction switches on commit, or stops", { skip }, () =>
   assert.equal(lab.ratio(POOL, WEB1), 7n);
   assert.equal(lab.locks, 0);
   held[Symbol.dispose ?? Symbol.for("nodejs.dispose")]();
+  adaptor.close();
+});
+
+test("a sync transaction changes an owner that traffic uses in place", { skip }, () => {
+  const lab = fixture();
+  assert.equal(lab.addPortal("/P/portal"), true);
+  assert.equal(lab.serve("/P/vs", "/P/portal"), true);
+  const adaptor = Adaptor.open({ "east-a": Profile.rest(lab) });
+  const device = adaptor.device("east-a");
+  const profile = device.key("apm/profile/access", "/P/portal");
+
+  const tx = device.transaction();
+  tx.set(device.key("apm/policy/policy-item", "/P/portal_ent"), ["caption"], "Begin");
+  assert.throws(() => tx.activation(profile, "maybe"), error => error instanceof InvalidError);
+  tx.activation(profile, "in-place");
+  tx.load();
+  assert.equal(tx.preview().inPlace.length, 1);
+  assert.equal(tx.commit().committed, true);
+  assert.equal(lab.virtualProfiles("/P/vs"), 2);
+
+  const other = device.transaction();
+  other.activation(device.key("ltm/pool", POOL), "copy");
+  other.load();
+  assert.deepEqual(other.preview().blockers.map(blocker => blocker.code), ["bigip.activation.kind"]);
   adaptor.close();
 });
 

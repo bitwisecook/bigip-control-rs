@@ -85,6 +85,10 @@ try {
   `tx.forbidIrreversible()` refuses it also after an accept, with
   `bigip.call.irreversible`. `outcome.acceptIrreversible()` and
   `outcome.forbidIrreversible()` do the same for `outcome.revert()`.
+- `tx.activation(key, "in-place")` changes a WAF policy or an access profile
+  that traffic uses before the switch, with no copy, and
+  `tx.preview().inPlace` lists it as `{ target, reason }`. `"copy"` stages a
+  copy and switches to it. Another mode throws an `InvalidError`.
 - A view never changes. A field has a `state`: `known`, `null`, `unset`,
   `unread` or `opaque`. Only a known field has a `value`. A value has a `type`.
   An integer is a `bigint`.

@@ -1733,6 +1733,17 @@ static napi_value tx_delete(napi_env env, napi_callback_info info) {
     return edit_end(env, &self, bigip_transaction_delete(self.tx->ptr, self.key, &self.error), true);
 }
 
+/* txActivation(tx, device, kind, name, mode) */
+static napi_value tx_activation(napi_env env, napi_callback_info info) {
+    ARGS(5)
+    edit self;
+    char *mode;
+    if (!edit_begin(env, args, &self) || self.key == NULL || (mode = text_arg(env, args[4], &self.texts)) == NULL) {
+        return edit_end(env, &self, BIGIP_FAILED, false);
+    }
+    return edit_end(env, &self, bigip_transaction_activation(self.tx->ptr, self.key, mode, &self.error), true);
+}
+
 /* txConverge(tx, device, kind, name, fields, managed|null) */
 static napi_value tx_converge(napi_env env, napi_callback_info info) {
     ARGS(6)
@@ -2035,6 +2046,39 @@ static napi_value fixture_add_portal(napi_env env, napi_callback_info info) {
     return result;
 }
 
+/* fixtureServe(device, virtual, profile): adds a virtual server that uses the profile. */
+static napi_value fixture_serve(napi_env env, napi_callback_info info) {
+    ARGS(3)
+    arena texts = {0};
+    napi_value result;
+    handle *device = handle_of(env, args[0], H_FIXTURE);
+    char *name = device != NULL ? text_arg(env, args[1], &texts) : NULL;
+    char *profile = name != NULL ? text_arg(env, args[2], &texts) : NULL;
+    if (profile == NULL) {
+        arena_free(&texts);
+        return NULL;
+    }
+    napi_get_boolean(env, bigip_fixture_device_serve(device->ptr, name, profile), &result);
+    arena_free(&texts);
+    return result;
+}
+
+/* fixtureVirtualProfiles(device, virtual) gives the number of profiles of a virtual server. */
+static napi_value fixture_virtual_profiles(napi_env env, napi_callback_info info) {
+    ARGS(2)
+    arena texts = {0};
+    napi_value result;
+    handle *device = handle_of(env, args[0], H_FIXTURE);
+    char *name = device != NULL ? text_arg(env, args[1], &texts) : NULL;
+    if (name == NULL) {
+        arena_free(&texts);
+        return NULL;
+    }
+    napi_create_double(env, (double)bigip_fixture_device_virtual_profiles(device->ptr, name), &result);
+    arena_free(&texts);
+    return result;
+}
+
 /* fixtureLocks(device) gives the number of lock and token data groups. */
 static napi_value fixture_locks(napi_env env, napi_callback_info info) {
     ARGS(1)
@@ -2138,6 +2182,7 @@ static bool front_init(napi_env env, napi_value exports) {
         {"adaptorRecover", adaptor_recover}, {"deviceKey", device_key}, {"deviceLoad", device_load},
         {"deviceTransaction", device_transaction}, {"deviceRestore", device_restore}, {"txSet", tx_set},
         {"txClear", tx_clear}, {"txPending", tx_pending}, {"txAdd", tx_add}, {"txDelete", tx_delete},
+        {"txActivation", tx_activation},
         {"txConverge", tx_converge}, {"txSecret", tx_secret}, {"txStored", tx_stored}, {"txPreview", tx_preview},
         {"txCheck", tx_check}, {"txRun", tx_run}, {"txLoad", tx_load}, {"txQualify", tx_qualify},
         {"txSubmit", tx_submit}, {"txCommit", tx_commit}, {"txPrepare", tx_prepare},
@@ -2151,7 +2196,8 @@ static bool front_init(napi_env env, napi_value exports) {
         {"slotPending", slot_pending}, {"fixturePool", fixture_pool}, {"fixtureVerified", fixture_verified},
         {"fixtureAddMonitor", fixture_add_monitor}, {"fixtureRatio", fixture_ratio},
         {"fixtureHasPassword", fixture_has_password}, {"fixtureCounts", fixture_counts},
-        {"fixtureAddPortal", fixture_add_portal}, {"fixtureLocks", fixture_locks},
+        {"fixtureAddPortal", fixture_add_portal}, {"fixtureServe", fixture_serve},
+        {"fixtureVirtualProfiles", fixture_virtual_profiles}, {"fixtureLocks", fixture_locks},
         {"fixtureAnswer", fixture_answer}, {"callNew", call_new}, {"callCancel", call_cancel},
         {"interfaceModule", interface_module},
     };

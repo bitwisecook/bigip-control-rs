@@ -5,8 +5,8 @@
 
 import {
   Adaptor, BigipError, FixtureDevice, InDoubtError, Pending, Profile, Providers, SecretToken, isRetryable,
-  type Field, type IrreversibleStep, type ObservedObject, type Outcome, type Prepared, type Preview, type Run,
-  type RunStatus, type Value, type View,
+  type Field, type InPlaceOwner, type IrreversibleStep, type ObservedObject, type Outcome, type Prepared, type Preview,
+  type Run, type RunStatus, type Value, type View,
 } from "../../index.mjs";
 import * as sync from "../../sync/index.mjs";
 
@@ -45,6 +45,10 @@ const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
   tx.set(pool, ["members", WEB1, "ratio"], 4n);
   const steps: readonly IrreversibleStep[] = tx.preview().irreversible;
   check(steps.length === 0, "a ratio has an inverse");
+  const owners: readonly InPlaceOwner[] = tx.preview().inPlace;
+  check(owners.length === 0, "a pool has no activation");
+  // @ts-expect-error A mode is copy or in-place.
+  void (() => tx.activation(pool, "maybe"));
   tx.acceptIrreversible();
   const outcome: Outcome = await tx.commit();
   outcome.forbidIrreversible();
@@ -113,6 +117,8 @@ const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
   outcome.acceptIrreversible();
   const step: sync.IrreversibleStep | undefined = tx.preview().irreversible[0];
   check(step === undefined, "a ratio has an inverse");
+  const owner: sync.InPlaceOwner | undefined = tx.preview().inPlace[0];
+  check(owner === undefined, "a pool has no activation");
   // @ts-expect-error The sync entry refuses an async driver.
   const refused = sync.Profile.rest({ send: async () => ({ status: 200 }) });
   refuses(() => sync.Adaptor.open({ "east-a": refused }), "bigip.call.async-in-sync");

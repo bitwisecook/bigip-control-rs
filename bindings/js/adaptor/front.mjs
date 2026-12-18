@@ -217,6 +217,8 @@ export class Preview {
     this.blockers = Object.freeze(raw.blockers.map(blocker => makeError(blocker)));
     /** Each step that has no inverse: `{ code, target, reason }`. A commit refuses it until an accept. @readonly */
     this.irreversible = frozen((json.irreversible ?? []).map(({ code, target, reason }) => ({ code, target, reason })));
+    /** Each owner that traffic uses and that changes in place, before the switch: `{ target, reason }`. @readonly */
+    this.inPlace = frozen((json.in_place ?? []).map(({ target, reason }) => ({ target, reason })));
     /** The units of the change. @readonly */
     this.units = frozen(json.units ?? []);
     /** What the change needs. @readonly */
@@ -388,6 +390,13 @@ export class Transaction {
   delete(key) { this.#edit("txDelete", key); }
 
   /**
+   * Sets how the change of an owner that traffic uses, a WAF policy or an access profile, goes into effect: `copy` or
+   * `in-place`. With `in-place` the store and the apply run before the switch, and `preview().inPlace` lists the
+   * owner. No I/O.
+   */
+  activation(key, mode) { this.#edit("txActivation", key, String(mode)); }
+
+  /**
    * Makes each managed field have its desired value. A managed field with no desired value is cleared, and a field
    * that is not managed does not change. Without `managed`, the fields given are managed.
    */
@@ -535,6 +544,10 @@ export class FixtureDevice {
    * `<profile>_end` with `Allow`. A change of an item is an apply cycle, so with another change it makes a switch.
    */
   addPortal(profile) { return native().fixtureAddPortal(this.#handle, String(profile)); }
+  /** Adds a virtual server that uses the profile, so traffic uses it. */
+  serve(virtualServer, profile) { return native().fixtureServe(this.#handle, String(virtualServer), String(profile)); }
+  /** Number of profiles of a virtual server. */
+  virtualProfiles(virtualServer) { return native().fixtureVirtualProfiles(this.#handle, String(virtualServer)); }
   /** Number of lock and token data groups on the device. */
   get locks() { return native().fixtureLocks(this.#handle); }
   /** Number of commits. */
