@@ -284,6 +284,7 @@ oo::class create ::bigip::Layer {
 source [file join [file dirname [info script]] transport drivers.tcl]
 source [file join [file dirname [info script]] model values.tcl]
 source [file join [file dirname [info script]] model model.tcl]
+source [file join [file dirname [info script]] model kinds.tcl]
 source [file join [file dirname [info script]] secret secrets.tcl]
 source [file join [file dirname [info script]] driver rest.tcl]
 source [file join [file dirname [info script]] driver declared.tcl]

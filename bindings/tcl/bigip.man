@@ -156,6 +156,62 @@ try {
     $adaptor destroy
 }
 }]
+[section {Kinds of the catalogue}]
+Each kind of the catalogue has an ensemble that reads an observation of a view, such as
+[cmd ::bigip::model::ltm::Pool]. The name is the kind without its module, in Pascal case,
+in the namespace [const ::bigip::model::][arg module]. A command is a pure function on
+values. A module loads on the first use of one of its commands. A kind that the library
+can manage also has an edit ensemble, such as [cmd ::bigip::model::ltm::PoolEdit]. A
+subcommand must be the whole name of a field: a prefix is an error.
+[list_begin definitions]
+[call [arg Kind] [method kind]]
+Returns the kind, such as [const ltm/pool].
+[call [arg Kind] [method access]]
+Returns [const manage], [const read] or [const refer].
+[call [arg Kind] [method fields]]
+Returns the name of each field, in the order of the catalogue.
+[call [arg Kind] [method key] [arg observation]]
+[call [arg Kind] [method name] [arg observation]]
+Return the key and the full name of the object.
+[call [arg Kind] [method field_state] [arg observation] [arg id]]
+Returns the state of a field by its catalogue name, such as [const default-pool]:
+[const known], [const null], [const unset], [const unread] or [const opaque].
+[call [arg Kind] [arg field] [arg observation]]
+Returns the value of a field. A field that is not set or is null gives an empty string.
+A field that the load did not read causes the error
+[const {BIGIP INVALID bigip.view.not-loaded}], with the retry advice [const refresh]: an
+absent value never looks empty. A flag is 1 or 0, an integer is an integer, and a field of
+links is a list of names. A field of parts, such as [const members], gives a dictionary
+from each name to the observation of the part. An observation of another kind causes the
+error [const {BIGIP INVALID bigip.tcl.argument}].
+[call [arg KindEdit] [arg field] [arg tx] [arg key] [arg value]]
+Sets a field through [arg tx] [method set]. A text field keeps a decimal text as text.
+[call [arg KindEdit] [method clear_][arg field] [arg tx] [arg key]]
+Gives a field back its default. A field that the device sets has no subcommand.
+[call [arg KindEdit] [arg parts] [arg tx] [arg key] [arg name] [arg subcommand] [opt [arg "arg ..."]]]
+Runs a subcommand of the edit ensemble of the part of a name. The path of the field is
+the field of the parts, the name, and then the field of the part.
+[call [cmd ::bigip::model::all_in] [arg Kind] [arg view]]
+Returns a dictionary from the full name of each object of the kind in the view to its
+observation.
+[call [cmd ::bigip::model::require] [arg module]]
+Loads a module, such as [const ltm], and returns the full name of each of its commands.
+[call [cmd ::bigip::model::modules]]
+[call [cmd ::bigip::model::catalogue]]
+Return the name of each module, and the digest of the catalogue of the commands.
+[list_end]
+[example {
+set Pool ::bigip::model::ltm::Pool
+set observation [dict get [$device load -keys [list $key]] objects $key]
+puts [$Pool load_balancing_mode $observation]
+dict for {name member} [$Pool members $observation] {
+    puts "$name [::bigip::model::ltm::PoolMembers ratio $member]"
+}
+set tx [$device transaction]
+::bigip::model::ltm::PoolEdit description $tx $key checkout
+::bigip::model::ltm::PoolEdit members $tx $key /Common/web1:80 ratio 5
+::bigip::model::ltm::PoolEdit clear_description $tx $key
+}]
 [section {Managed objects}]
 [list_begin definitions]
 [call [cmd ::bigip::Adaptor] new [arg driver] [opt {-bridge bridge}] [opt {-authority authority}]]

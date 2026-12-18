@@ -69,3 +69,8 @@ fn the_cpp_headers_are_current() {
 fn the_swift_sources_are_current() {
     check("swift", "bindings/swift/Sources/BigipModel");
 }
+
+#[test]
+fn the_tcl_data_files_are_current() {
+    check("tcl", "bindings/tcl/model");
+}

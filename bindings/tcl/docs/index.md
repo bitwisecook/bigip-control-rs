@@ -36,6 +36,34 @@ try {
 
 [Front door reference](reference/adaptor/front.md)
 
+## Read and change typed objects
+
+Each kind of the catalogue has an ensemble under `::bigip::model::<module>`,
+such as `::bigip::model::ltm::Pool`, that reads an observation of a view. A
+kind that the library can manage also has an edit ensemble, such as
+`::bigip::model::ltm::PoolEdit`. A module loads on the first use of one of its
+commands. The [manual](../bigip.man) has each command form.
+
+```tcl
+set Pool ::bigip::model::ltm::Pool
+set observation [dict get [$device load -keys [list $key]] objects $key]
+puts [$Pool load_balancing_mode $observation]
+dict for {name member} [$Pool members $observation] {
+    puts "$name [::bigip::model::ltm::PoolMembers ratio $member]"
+}
+set tx [$device transaction]
+::bigip::model::ltm::PoolEdit description $tx $key checkout
+::bigip::model::ltm::PoolEdit members $tx $key /Common/web1:80 ratio 5
+::bigip::model::ltm::PoolEdit clear_description $tx $key
+```
+
+A field that is not set or is null gives an empty string. A field that the
+load did not read causes the error `BIGIP INVALID bigip.view.not-loaded`, so
+an absent value never looks empty. A field that the device sets has no edit.
+The [test](../tests/model/test-kinds.tcl) uses the pool and its members with
+the fixture device. After a change of the catalogue,
+`bigip-control-generate tcl bindings/tcl/model` writes the data files again.
+
 ## Read a pool monitor policy
 
 From the repository root, run
