@@ -8,6 +8,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
+	"strings"
+	"time"
 
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/internal/wire"
 )
@@ -89,6 +92,8 @@ type Error struct {
 	// Retry is the advice: never, refresh, after-delay, inspect-attempt or
 	// operator-action.
 	Retry string
+	// RetryAfter is the delay of after-delay advice, or 0.
+	RetryAfter time.Duration
 	// Delivery is what the transport reported: not-sent, maybe-delivered or
 	// answered.
 	Delivery string
@@ -98,6 +103,16 @@ type Error struct {
 	Run string
 	// NativeStatus is the HTTP status of the device, or 0.
 	NativeStatus int
+	// Operation is the name of the operation, such as adaptor.commit, or empty.
+	Operation string
+	// Target is the object or the field that the error is about, or empty.
+	Target string
+	// Device is the authority of the device, or empty.
+	Device string
+	// Source is the layer and the driver, such as driver:rest, or empty.
+	Source string
+	// Attempts are the failed tries of the exchange, oldest first.
+	Attempts []Try
 	// Record is the whole record as JSON.
 	Record json.RawMessage
 
@@ -129,6 +144,14 @@ func (err *Error) Is(target error) bool {
 		return err.Class == ClassUnsupported
 	case context.Canceled:
 		return err.Class == ClassCancelled
+	case context.DeadlineExceeded:
+		return err.Class == ClassDeadline
+	case fs.ErrNotExist:
+		return err.Class == ClassNotFound && strings.HasPrefix(err.Code, "bigip.file.")
+	case fs.ErrExist:
+		return err.Class == ClassConflict && strings.HasPrefix(err.Code, "bigip.file.")
+	case fs.ErrPermission:
+		return err.Class == ClassDenied && strings.HasPrefix(err.Code, "bigip.file.")
 	}
 	return sentinels[err.Class] == target
 }
@@ -213,19 +236,46 @@ func Retryable(err error) bool {
 	return errors.As(err, &problem) && problem.Retryable()
 }
 
+// Try is one failed try of an exchange.
+type Try struct {
+	// At is the time in milliseconds since the epoch.
+	At int64 `json:"at"`
+	// Class is the class of the try.
+	Class Class `json:"class"`
+	// Delivery is what the transport reported for the try.
+	Delivery string `json:"delivery"`
+	// Code is the code of the try.
+	Code string `json:"code"`
+}
+
 // record is the error record of the library, as the bridge and the C ABI give
 // it.
 type record struct {
-	Kind      string `json:"kind"`
-	Class     Class  `json:"class"`
-	Code      string `json:"code"`
-	Message   string `json:"message"`
-	Retry     string `json:"retry"`
+	Kind    string `json:"kind"`
+	Class   Class  `json:"class"`
+	Code    string `json:"code"`
+	Message string `json:"message"`
+	Retry   struct {
+		Advice  string `json:"advice"`
+		Seconds int64  `json:"seconds"`
+	} `json:"retry"`
 	Delivery  string `json:"delivery"`
-	Retryable bool   `json:"retryable"`
-	Run       string `json:"run"`
-	Attempt   string `json:"attempt"`
-	Winner    string `json:"winner"`
+	Operation struct {
+		Name string `json:"name"`
+	} `json:"operation"`
+	Target struct {
+		Object string `json:"object"`
+	} `json:"target"`
+	Device struct {
+		Authority string `json:"authority"`
+	} `json:"device"`
+	Source    string          `json:"source"`
+	Attempts  []Try           `json:"attempts"`
+	Cause     json.RawMessage `json:"cause"`
+	Retryable bool            `json:"retryable"`
+	Run       string          `json:"run"`
+	Attempt   string          `json:"attempt"`
+	Winner    string          `json:"winner"`
 	Native    struct {
 		Status    int    `json:"status"`
 		MessageID string `json:"message_id"`
@@ -240,9 +290,15 @@ func decodeError(data []byte) error {
 		return &Error{Code: "bigip.go.record", Class: ClassInternal, Message: "the error record is not valid JSON", cause: err}
 	}
 	problem := &Error{
-		Code: fields.Code, Class: fields.Class, Message: fields.Message, Retry: fields.Retry,
-		Delivery: fields.Delivery, Winner: fields.Winner, NativeStatus: fields.Native.Status,
+		Code: fields.Code, Class: fields.Class, Message: fields.Message, Retry: fields.Retry.Advice,
+		RetryAfter: time.Duration(fields.Retry.Seconds) * time.Second,
+		Delivery:   fields.Delivery, Winner: fields.Winner, NativeStatus: fields.Native.Status,
+		Operation: fields.Operation.Name, Target: fields.Target.Object, Device: fields.Device.Authority,
+		Source: fields.Source, Attempts: fields.Attempts,
 		Record: append(json.RawMessage(nil), data...), lostRace: fields.Kind == "lost-race",
+	}
+	if len(fields.Cause) > 0 && string(fields.Cause) != "null" {
+		problem.cause = decodeError(fields.Cause)
 	}
 	switch fields.Class {
 	case ClassIntegrity, ClassInternal:

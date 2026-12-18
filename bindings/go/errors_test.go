@@ -12,7 +12,7 @@ import (
 
 func TestAClassMatchesItsSentinel(t *testing.T) {
 	err := fmt.Errorf("wrapped: %w", decodeError([]byte(
-		`{"kind":"error","class":"stale","code":"bigip.preview.changed","message":"the baseline changed","retry":"refresh","delivery":"not-sent","retryable":false}`)))
+		`{"kind":"error","class":"stale","code":"bigip.preview.changed","message":"the baseline changed","retry":{"advice":"refresh"},"delivery":"not-sent","retryable":false}`)))
 	var problem *Error
 	if !errors.As(err, &problem) || problem.Code != "bigip.preview.changed" || problem.Class != ClassStale || problem.Retry != "refresh" {
 		t.Fatalf("decoded %#v", problem)
