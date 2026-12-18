@@ -589,6 +589,59 @@ fn cycle(shell: &Shell) {
     std::thread::sleep(Duration::from_secs(1));
 }
 
+/// Each field of an observation and its parts, one line each.
+fn walk(o: &bigip_object::Observation, lines: &mut Vec<String>) {
+    for (name, state) in &o.fields {
+        lines.push(format!("{} {name} {state:?}", o.key));
+    }
+    for part in o.parts.values() {
+        walk(part, lines);
+    }
+}
+
+/// Prints what each driver gives for the fence of the pool: its epoch and
+/// the facts that its digest reads.
+fn diagnose(shell: &Shell) {
+    let (_, err) = tmsh(
+        shell,
+        &format!(
+            "create auth partition {PARTITION}\ncreate ltm pool {POOL} members add {{ {WEB1} {{ ratio 2 }} {WEB2} {{ ratio 1 }} }}"
+        ),
+    );
+    record("setup", json!({"stderr": err.trim()}));
+    let call = Call::new();
+    let key = pool(POOL);
+    let rest_codec = RestCodec::new(Arc::new(CurlExchange::new(shell.clone())));
+    let tmsh_codec = TmshCodec::new(Arc::new(ShellTmsh::new(shell.clone())));
+    let facts = |source: Arc<dyn bigip_adaptor::Source>| {
+        let view = bigip_adaptor::Appliance::new("lab", bigip_adaptor::Bound::Codec(source), None)
+            .load(&call, std::slice::from_ref(&key))
+            .expect("load");
+        let observation = view.observation(&key).cloned();
+        let mut lines = vec![];
+        if let Some(o) = &observation {
+            walk(o, &mut lines);
+        }
+        (
+            bigip_adaptor::port::scope_digest(observation.as_ref()),
+            lines,
+        )
+    };
+    let (rest_digest, rest_lines) = facts(Arc::new(rest_codec.clone()));
+    let (tmsh_digest, tmsh_lines) = facts(Arc::new(TmshCodec::new(Arc::new(ShellTmsh::new(
+        shell.clone(),
+    )))));
+    record(
+        "diagnose",
+        json!({
+            "epochs": [rest_codec.fence_epoch(&call, &key).ok(), tmsh_codec.fence_epoch(&call, &key).ok()],
+            "digests": [rest_digest, tmsh_digest],
+            "rest_only": rest_lines.iter().filter(|l| !tmsh_lines.contains(l)).collect::<Vec<_>>(),
+            "tmsh_only": tmsh_lines.iter().filter(|l| !rest_lines.contains(l)).collect::<Vec<_>>(),
+        }),
+    );
+}
+
 fn main() {
     let mode = std::env::args().nth(1).expect("ltm or cycle");
     let journal = std::env::args()
@@ -600,6 +653,7 @@ fn main() {
     match mode.as_str() {
         "ltm" => ltm(&shell, &journal),
         "cycle" => cycle(&shell),
+        "diagnose" => diagnose(&shell),
         other => panic!("unknown mode {other}"),
     }
     teardown(&shell);
