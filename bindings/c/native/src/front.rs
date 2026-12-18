@@ -1607,6 +1607,34 @@ pub extern "C" fn bigip_transaction_check(
     })
 }
 
+/// Accepts the steps of the plan that have no inverse. Without this, submit
+/// and commit refuse such a plan with `bigip.qualify.irreversible`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_transaction_accept_irreversible(
+    tx: Option<&TransactionHandle>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    done(error, || {
+        let tx = tx.ok_or_else(|| invalid("missing transaction"))?;
+        draft(&tx.draft)?.accept_irreversible();
+        Ok(())
+    })
+}
+
+/// Refuses every step of the plan that has no inverse, also after an
+/// accept, with `bigip.call.irreversible`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_transaction_forbid_irreversible(
+    tx: Option<&TransactionHandle>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    done(error, || {
+        let tx = tx.ok_or_else(|| invalid("missing transaction"))?;
+        draft(&tx.draft)?.forbid_irreversible();
+        Ok(())
+    })
+}
+
 /// Reads the footprint again and checks it. No effect.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_transaction_qualify(
@@ -1769,6 +1797,7 @@ pub struct PreviewHandle {
     json: CString,
     changes: Vec<ChangeHandle>,
     blockers: Vec<ErrorHandle>,
+    irreversible: Vec<ErrorHandle>,
 }
 
 impl PreviewHandle {
@@ -1782,6 +1811,11 @@ impl PreviewHandle {
                 .map_or_else(Vec::new, |c| c.iter().map(ChangeHandle::new).collect()),
             blockers: preview
                 .blockers
+                .iter()
+                .map(|p| ErrorHandle::from(&CoreError::from(p.clone())))
+                .collect(),
+            irreversible: preview
+                .irreversible
                 .iter()
                 .map(|p| ErrorHandle::from(&CoreError::from(p.clone())))
                 .collect(),
@@ -1840,6 +1874,22 @@ pub extern "C" fn bigip_preview_blocker_at(
     index: usize,
 ) -> Option<&ErrorHandle> {
     preview.and_then(|p| p.blockers.get(index))
+}
+
+/// The number of steps that have no inverse.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_preview_irreversible_count(preview: Option<&PreviewHandle>) -> usize {
+    preview.map_or(0, |p| p.irreversible.len())
+}
+
+/// A step that has no inverse, by index, with its reason as the message;
+/// lent until the preview is freed, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_preview_irreversible_at(
+    preview: Option<&PreviewHandle>,
+    index: usize,
+) -> Option<&ErrorHandle> {
+    preview.and_then(|p| p.irreversible.get(index))
 }
 
 // Runs and outcomes.
@@ -1956,7 +2006,7 @@ pub extern "C" fn bigip_run_status_free(_: Option<Box<RunStatusHandle>>) {}
 
 /// The outcome of a run.
 pub struct OutcomeHandle {
-    outcome: blocking::CommitOutcome,
+    outcome: Mutex<blocking::CommitOutcome>,
     attempt: Option<CString>,
 }
 
@@ -1964,8 +2014,12 @@ impl OutcomeHandle {
     fn new(outcome: blocking::CommitOutcome) -> Self {
         Self {
             attempt: outcome.attempt().map(text),
-            outcome,
+            outcome: Mutex::new(outcome),
         }
+    }
+
+    fn outcome(&self) -> MutexGuard<'_, blocking::CommitOutcome> {
+        self.outcome.lock().unwrap_or_else(PoisonError::into_inner)
     }
 }
 
@@ -1977,7 +2031,7 @@ pub extern "C" fn bigip_outcome_free(_: Option<Box<OutcomeHandle>>) {}
 /// values, so the run owns nothing.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_outcome_committed(outcome: Option<&OutcomeHandle>) -> bool {
-    outcome.is_some_and(|o| o.outcome.is_committed())
+    outcome.is_some_and(|o| o.outcome().is_committed())
 }
 
 /// The attempt that committed, or NULL.
@@ -1992,12 +2046,29 @@ pub extern "C" fn bigip_outcome_run(
     outcome: Option<&OutcomeHandle>,
     out: Out<'_, Option<Box<RunHandle>>>,
 ) -> bool {
-    let run = outcome.map(|o| RunHandle::new(o.outcome.run().clone()));
+    let run = outcome.map(|o| RunHandle::new(o.outcome().run().clone()));
     let found = run.is_some();
     if let Some(out) = out {
         out.write(run.map(Box::new));
     }
     found
+}
+
+/// Accepts the steps of the revert that have no inverse. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_outcome_accept_irreversible(outcome: Option<&OutcomeHandle>) {
+    if let Some(outcome) = outcome {
+        outcome.outcome().accept_irreversible();
+    }
+}
+
+/// Refuses every step of the revert that has no inverse, also after an
+/// accept. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_outcome_forbid_irreversible(outcome: Option<&OutcomeHandle>) {
+    if let Some(outcome) = outcome {
+        outcome.outcome().forbid_irreversible();
+    }
 }
 
 /// A new transaction that restores the values before the run, and its
@@ -2012,7 +2083,7 @@ pub extern "C" fn bigip_outcome_revert(
     status(out, error, || {
         let outcome = outcome
             .ok_or_else(|| invalid("missing outcome"))?
-            .outcome
+            .outcome()
             .clone();
         wait(call, || None, move |_| outcome.revert(&Call::new())).map(OutcomeHandle::new)
     })

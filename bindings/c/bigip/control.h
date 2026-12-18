@@ -320,6 +320,15 @@ bigip_result bigip_transaction_preview(const bigip_transaction *transaction,
 /** Every reason why the end result of the edits is not valid. Pure. */
 bigip_result bigip_transaction_check(const bigip_transaction *transaction, bigip_errors **errors,
                                      bigip_error **error);
+/**
+ * Accepts the steps of the plan that have no inverse, which the preview lists. Without this,
+ * submit and commit refuse such a plan with bigip.qualify.irreversible.
+ */
+bigip_result bigip_transaction_accept_irreversible(bigip_transaction *transaction,
+                                                   bigip_error **error);
+/** Refuses every step that has no inverse, also after an accept: bigip.call.irreversible. */
+bigip_result bigip_transaction_forbid_irreversible(bigip_transaction *transaction,
+                                                   bigip_error **error);
 /** Reads the footprint again and checks it. No effect. */
 bigip_result bigip_transaction_qualify(bigip_transaction *transaction, const bigip_call *call,
                                        bigip_preview **preview, bigip_error **error);
@@ -358,6 +367,9 @@ size_t bigip_preview_change_count(const bigip_preview *preview);
 const bigip_change *bigip_preview_change_at(const bigip_preview *preview, size_t index);
 size_t bigip_preview_blocker_count(const bigip_preview *preview);
 const bigip_error *bigip_preview_blocker_at(const bigip_preview *preview, size_t index);
+/** Steps that have no inverse. The message of each gives the reason. */
+size_t bigip_preview_irreversible_count(const bigip_preview *preview);
+const bigip_error *bigip_preview_irreversible_at(const bigip_preview *preview, size_t index);
 
 /** Frees a run. The run continues. */
 void bigip_run_free(bigip_run *run);
@@ -385,6 +397,10 @@ bool bigip_outcome_committed(const bigip_outcome *outcome);
 const char *bigip_outcome_attempt(const bigip_outcome *outcome);
 /** Run of the outcome. */
 bool bigip_outcome_run(const bigip_outcome *outcome, bigip_run **run);
+/** Accepts the steps of the revert that have no inverse. NULL is safe. */
+void bigip_outcome_accept_irreversible(const bigip_outcome *outcome);
+/** Refuses every step of the revert that has no inverse, also after an accept. */
+void bigip_outcome_forbid_irreversible(const bigip_outcome *outcome);
 /** A new transaction that restores the values before the run, and its outcome. */
 bigip_result bigip_outcome_revert(const bigip_outcome *outcome, const bigip_call *call,
                                   bigip_outcome **reverted, bigip_error **error);
