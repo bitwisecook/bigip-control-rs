@@ -25,7 +25,7 @@ public final class AsyncRun {
 
     /** {@return the status, which it reads from the journal only} */
     public BigipFuture<RunStatus> status() {
-        return Front.start(executor, () -> Front.status(handle.use(Front.Native::runStatus)));
+        return Front.start(executor, call -> Front.status(handle.use(run -> Front.Native.runStatus(run, call))));
     }
 
     /**
@@ -35,12 +35,13 @@ public final class AsyncRun {
      * @return the outcome
      */
     public BigipFuture<AsyncOutcome> outcome() {
-        return Front.start(executor, () -> new AsyncOutcome(handle.use(Front.Native::runOutcome), executor));
+        return Front.start(executor, call -> new AsyncOutcome(handle.use(run -> Front.Native.runOutcome(run, call)),
+            executor));
     }
 
     /** {@return the status after the core stops the run at the next safe point} */
     public BigipFuture<RunStatus> stop() {
-        return Front.start(executor, () -> Front.status(handle.use(Front.Native::runStop)));
+        return Front.start(executor, call -> Front.status(handle.use(run -> Front.Native.runStop(run, call))));
     }
 
     @Override

@@ -10,9 +10,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CancellationException;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import io.github.bitwisecook.bigip.adaptor.Adaptor;
@@ -52,8 +54,10 @@ public class FrontTest {
         aDriverOfTheProgramCarriesASecret();
         aFailingDriverGivesNoAnswer();
         anInterruptEndsTheWaitAndNotTheRun();
+        anInterruptBeforeTheAdmissionEndsTheRequest();
         theAsyncFormGivesTheSameOutcome();
         aCancelOfTheFutureStopsOnlyTheWait();
+        aCancelBeforeTheAdmissionEndsTheRequest();
         System.out.println("front: ok");
     }
 
@@ -89,23 +93,53 @@ public class FrontTest {
         assert error.code().equals(code) : "expected " + code + ", got " + error.code() + ": " + error.getMessage();
     }
 
-    /** A driver of the program: it gives each request to the fixture, and can wait before a write. */
+    /** Which request a driver holds until the test releases it. */
+    enum Hold { READ, WRITE }
+
+    /**
+     * A driver of the program: it gives each request to the fixture. After {@link #arm}, it holds
+     * the next read or write until {@link #release}. A held read comes before the admission, and a
+     * held write after it.
+     */
     static final class Forward implements RestDriver {
         final FixtureDevice device;
-        final long pauseMillis;
         final AtomicInteger calls = new AtomicInteger();
+        final AtomicInteger writes = new AtomicInteger();
         final AtomicReference<Thread> lastThread = new AtomicReference<>();
+        private final AtomicBoolean armed = new AtomicBoolean();
+        private volatile Hold hold;
+        private volatile CountDownLatch holding = new CountDownLatch(1);
+        private volatile CountDownLatch released = new CountDownLatch(1);
 
-        Forward(FixtureDevice device, long pauseMillis) {
-            this.device = device;
-            this.pauseMillis = pauseMillis;
+        Forward(FixtureDevice device) { this.device = device; }
+
+        /** Holds the next request of this kind. */
+        void arm(Hold kind) {
+            hold = kind;
+            holding = new CountDownLatch(1);
+            released = new CountDownLatch(1);
+            armed.set(true);
         }
+
+        /** Waits until the driver holds a request. */
+        void awaitHolding() throws InterruptedException {
+            if (!holding.await(10, TimeUnit.SECONDS)) throw new AssertionError("The driver held no request");
+        }
+
+        boolean held() { return holding.getCount() == 0; }
+
+        void release() { released.countDown(); }
 
         @Override
         public RestResponse send(RestRequest request) throws Exception {
             calls.incrementAndGet();
             lastThread.set(Thread.currentThread());
-            if (pauseMillis > 0 && !request.method().equals("GET")) Thread.sleep(pauseMillis);
+            boolean write = !request.method().equals("GET");
+            if (write) writes.incrementAndGet();
+            if ((hold == Hold.WRITE) == write && armed.compareAndSet(true, false)) {
+                holding.countDown();
+                if (!released.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("not released");
+            }
             return device.answer(request);
         }
 
@@ -212,7 +246,7 @@ public class FrontTest {
     static void aDriverOfTheProgramCarriesASecret() {
         try (var plain = fixture(); var lab = plain.verified()) {
             lab.addMonitor("/P/probe", 5);
-            var driver = new Forward(lab, 0);
+            var driver = new Forward(lab);
             var resolved = new AtomicInteger();
             var providers = Providers.inMemory().secrets(lookup -> {
                 if (!lookup.location().equals("probe-v1")) return Optional.empty();
@@ -259,28 +293,62 @@ public class FrontTest {
 
     static void anInterruptEndsTheWaitAndNotTheRun() throws Exception {
         try (var lab = fixture()) {
-            var driver = new Forward(lab, 300);
+            var driver = new Forward(lab);
             try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)))) {
                 var device = adaptor.device("east-a");
                 var pool = device.key("ltm/pool", POOL);
                 try (var tx = lateChange(device, pool)) {
-                    var waiter = Thread.currentThread();
-                    var interrupter = Thread.ofVirtual().start(() -> {
-                        try {
-                            Thread.sleep(100);
-                        } catch (InterruptedException stop) {
-                            return;
-                        }
-                        waiter.interrupt();
-                    });
+                    driver.arm(Hold.WRITE);
+                    var interrupter = interruptWhenHeld(driver, Thread.currentThread());
                     expect(CancellationException.class, tx::commit);
                     assert Thread.interrupted() : "the interrupt flag stays";
                     interrupter.join();
+                    driver.release();
 
                     var run = waitForRun(tx);
                     var outcome = run.outcome();
                     assert outcome.committed() && ratio(lab, WEB1) == 6;
                     assert lab.commits() == 1;
+                }
+            }
+        }
+    }
+
+    /** Interrupts the waiter when the driver holds a request. */
+    static Thread interruptWhenHeld(Forward driver, Thread waiter) {
+        return Thread.ofVirtual().start(() -> {
+            try {
+                driver.awaitHolding();
+            } catch (InterruptedException stop) {
+                return;
+            }
+            waiter.interrupt();
+        });
+    }
+
+    /** Waits for the work that a cancel stopped, and checks that it sent nothing and has no run. */
+    static void expectNoRun(FixtureDevice lab, Forward driver, java.util.function.Supplier<Optional<?>> run)
+        throws InterruptedException {
+        Thread.sleep(300);
+        assert run.get().isEmpty() : "a cancel before the admission gives no run";
+        assert lab.commits() == 0 && lab.writes() == 0 && driver.writes.get() == 0 : "nothing is sent";
+    }
+
+    static void anInterruptBeforeTheAdmissionEndsTheRequest() throws Exception {
+        try (var lab = fixture()) {
+            var driver = new Forward(lab);
+            try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)))) {
+                var device = adaptor.device("east-a");
+                var pool = device.key("ltm/pool", POOL);
+                try (var tx = lateChange(device, pool)) {
+                    driver.arm(Hold.READ);
+                    var interrupter = interruptWhenHeld(driver, Thread.currentThread());
+                    expect(CancellationException.class, tx::commit);
+                    assert Thread.interrupted() : "the interrupt flag stays";
+                    interrupter.join();
+                    driver.release();
+                    expectNoRun(lab, driver, tx::run);
+                    assert ratio(lab, WEB1) == 2;
                 }
             }
         }
@@ -331,44 +399,81 @@ public class FrontTest {
         }
     }
 
+    static AsyncRun waitForRun(io.github.bitwisecook.bigip.adaptor.AsyncTransaction tx) throws InterruptedException {
+        for (int i = 0; i < 200; i++) {
+            var run = tx.run();
+            if (run.isPresent()) return run.get();
+            Thread.sleep(10);
+        }
+        throw new AssertionError("The run was not admitted");
+    }
+
     static void aCancelOfTheFutureStopsOnlyTheWait() throws Exception {
         try (var lab = fixture()) {
-            var driver = new Forward(lab, 300);
+            var driver = new Forward(lab);
             try (var adaptor = AsyncAdaptor.open(Map.of("east-a", Profile.driver(driver)))) {
                 var device = adaptor.device("east-a");
                 var pool = device.key("ltm/pool", POOL);
                 try (var tx = device.transaction("cancel-1")) {
                     tx.set(pool, ratioPath(WEB1), 4);
+                    driver.arm(Hold.WRITE);
                     var commit = tx.commit();
-                    Thread.sleep(100);
+                    driver.awaitHolding();
                     assert commit.cancel(true) && commit.isCancelled();
-                    AsyncRun run = null;
-                    for (int i = 0; i < 200 && run == null; i++) {
-                        run = tx.run().orElse(null);
-                        if (run == null) Thread.sleep(10);
-                    }
-                    assert run != null : "the run was admitted";
-                    var outcome = run.outcome().get(10, TimeUnit.SECONDS);
+                    driver.release();
+                    var outcome = waitForRun(tx).outcome().get(10, TimeUnit.SECONDS);
                     assert outcome.committed() && ratio(lab, WEB1) == 4;
-                    assert lab.commits() == 1;
+                    assert lab.commits() == 1 : "the run commits once";
                 }
                 try (var tx = device.transaction("timeout-1")) {
                     tx.set(pool, ratioPath(WEB2), 3);
+                    driver.arm(Hold.WRITE);
+                    var commit = tx.commit();
+                    driver.awaitHolding();
+                    try {
+                        commit.orTimeout(50, TimeUnit.MILLISECONDS).get(10, TimeUnit.SECONDS);
+                        throw new AssertionError("The wait did not end at its limit");
+                    } catch (ExecutionException limit) {
+                        assert limit.getCause() instanceof TimeoutException : limit;
+                    }
+                    driver.release();
+                    var run = waitForRun(tx);
+                    assert run.outcome().get(10, TimeUnit.SECONDS).committed() && ratio(lab, WEB2) == 3;
+                    assert lab.commits() == 2 : "the run commits once";
+                }
+            }
+        }
+    }
+
+    static void aCancelBeforeTheAdmissionEndsTheRequest() throws Exception {
+        try (var lab = fixture()) {
+            var driver = new Forward(lab);
+            try (var adaptor = AsyncAdaptor.open(Map.of("east-a", Profile.driver(driver)))) {
+                var device = adaptor.device("east-a");
+                var pool = device.key("ltm/pool", POOL);
+                try (var tx = device.transaction("early-cancel")) {
+                    tx.set(pool, ratioPath(WEB1), 7);
+                    driver.arm(Hold.READ);
+                    var commit = tx.commit();
+                    driver.awaitHolding();
+                    assert commit.cancel(true) && commit.isCancelled();
+                    driver.release();
+                    expectNoRun(lab, driver, tx::run);
+                }
+                try (var tx = device.transaction("early-timeout")) {
+                    tx.set(pool, ratioPath(WEB1), 8);
+                    driver.arm(Hold.READ);
                     try {
                         tx.commit().orTimeout(50, TimeUnit.MILLISECONDS).get(10, TimeUnit.SECONDS);
                         throw new AssertionError("The wait did not end at its limit");
                     } catch (ExecutionException limit) {
                         assert limit.getCause() instanceof TimeoutException : limit;
                     }
-                    AsyncRun run = null;
-                    for (int i = 0; i < 200 && run == null; i++) {
-                        run = tx.run().orElse(null);
-                        if (run == null) Thread.sleep(10);
-                    }
-                    assert run != null : "the run was admitted";
-                    assert run.outcome().get(10, TimeUnit.SECONDS).committed() && ratio(lab, WEB2) == 3;
-                    assert lab.commits() == 2;
+                    assert driver.held() : "the limit passed during the read";
+                    driver.release();
+                    expectNoRun(lab, driver, tx::run);
                 }
+                assert ratio(lab, WEB1) == 2;
             }
         }
     }

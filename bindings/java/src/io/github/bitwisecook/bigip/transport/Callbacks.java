@@ -5,8 +5,10 @@ package io.github.bitwisecook.bigip.transport;
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ExecutionException;
@@ -22,13 +24,17 @@ import io.github.bitwisecook.bigip.secret.SecretLookup;
  * <p>The native thread that asks is attached to the JVM only for the call. It gives the work to the
  * {@link Executor} of the registration, and waits. Thus the code of the program never runs on a
  * thread of the core. Each exception stops at this class: the native library gets "no answer".
+ *
+ * <p>The native library calls a driver on a thread of its own, and tells nothing about the native
+ * call that the driver serves. Thus an exception of a callback is the cause of the failure of a
+ * native call only while that call is the one native call in progress.
  */
 public final class Callbacks {
     /** The default executor: a new virtual thread for each task. */
     public static final Executor VIRTUAL = task -> Thread.ofVirtual().name("bigip-callback").start(task);
 
-    /** What a callback threw in the native call of this thread. */
-    private static final ThreadLocal<Throwable> THROWN = new ThreadLocal<>();
+    /** The native calls in progress. */
+    private static final Set<Cause> CALLS = new LinkedHashSet<>();
 
     private Callbacks() {}
 
@@ -60,24 +66,45 @@ public final class Callbacks {
         }
     }
 
-    /** Starts a native call: the exception of an earlier call is not the cause of a new one. */
-    public static void forget() { THROWN.remove(); }
+    /** What a callback threw during one native call. */
+    public static final class Cause {
+        private Throwable thrown;
+
+        private Cause() {}
+    }
 
     /**
-     * Adds what a callback threw in this thread to the exception of the native call.
+     * Starts a native call.
+     *
+     * @return the record of what a callback throws during the call
+     */
+    public static Cause enter() {
+        var cause = new Cause();
+        synchronized (CALLS) {
+            CALLS.add(cause);
+        }
+        return cause;
+    }
+
+    /**
+     * Ends a native call, and adds what a callback threw during it to its exception.
      *
      * @param <T> type of the exception
-     * @param error exception of the native call
+     * @param cause record of {@link #enter}
+     * @param error exception of the native call, or null
      * @return the same exception
      */
-    public static <T extends Throwable> T explain(T error) {
-        var cause = THROWN.get();
-        forget();
-        if (cause != null && error.getCause() == null && cause != error) {
+    public static <T extends Throwable> T leave(Cause cause, T error) {
+        Throwable thrown;
+        synchronized (CALLS) {
+            CALLS.remove(cause);
+            thrown = cause.thrown;
+        }
+        if (error != null && thrown != null && error.getCause() == null && thrown != error) {
             try {
-                error.initCause(cause);
+                error.initCause(thrown);
             } catch (IllegalStateException alreadySet) {
-                error.addSuppressed(cause);
+                error.addSuppressed(thrown);
             }
         }
         return error;
@@ -102,17 +129,19 @@ public final class Callbacks {
 
     private static void record(Throwable thrown) {
         if (thrown instanceof InterruptedException) Thread.currentThread().interrupt();
-        THROWN.set(thrown instanceof ExecutionException && thrown.getCause() != null ? thrown.getCause() : thrown);
+        var cause = thrown instanceof ExecutionException && thrown.getCause() != null ? thrown.getCause() : thrown;
+        synchronized (CALLS) {
+            if (CALLS.size() == 1) CALLS.iterator().next().thrown = cause;
+        }
     }
 
     /** The native library calls this for one request. Returns false if there is no response. */
-    private static boolean send(Object registration, long message, long answer, byte[][] parts) {
-        var request = new RestRequest(parts, message, answer);
+    private static boolean send(Object registration, long answer, byte[][] parts) {
         try {
+            var request = new RestRequest(parts);
             var driver = (Driver) registration;
             var response = Objects.requireNonNull(await(driver.executor(), () -> driver.driver().send(request)),
                 "The driver returned null");
-            if (response == RestResponse.ANSWERED) return true;
             var headers = response.headers().stream()
                 .flatMap(header -> Arrays.stream(new byte[][] {NativeText.encode(header.name(), "header"), header.value()}))
                 .toArray(byte[][]::new);
@@ -122,7 +151,6 @@ public final class Callbacks {
             record(thrown);
             return false;
         } finally {
-            request.end();
             Arrays.fill(parts[2], (byte) 0);
         }
     }

@@ -4,6 +4,8 @@
 package io.github.bitwisecook.bigip.transport;
 
 import java.lang.ref.Cleaner;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.Objects;
 import java.util.OptionalLong;
@@ -120,18 +122,23 @@ public final class FixtureDevice implements AutoCloseable {
 
     /**
      * Answers one request that your driver got from {@code Profile.driver}. Return the result
-     * from {@link RestDriver#send} as it is.
+     * from {@link RestDriver#send}.
      *
-     * @param request request of the native library, during the call of the driver
-     * @return the response to return
-     * @throws IllegalStateException if the request is not from the native library, its call
-     *     ended, or the fixture cannot answer
+     * @param request request that your driver got
+     * @return the response of the fixture, also for an HTTP error status
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the fixture cannot answer
      */
     public RestResponse answer(RestRequest request) {
-        boolean answered = use(device -> request.answerWith((message, answer) ->
-            Native.answer(device, message, answer) ? 1 : 0));
-        if (!answered) throw new IllegalStateException("The fixture cannot answer this request");
-        return RestResponse.ANSWERED;
+        Objects.requireNonNull(request, "request");
+        var headers = request.headers().entrySet().stream()
+            .flatMap(header -> header.getValue().stream().map(value -> new byte[][] {
+                NativeText.encode(header.getKey(), "header"), value.getBytes(StandardCharsets.ISO_8859_1)}))
+            .flatMap(Arrays::stream)
+            .toArray(byte[][]::new);
+        var method = NativeText.encode(request.method(), "method");
+        var target = NativeText.encode(request.target(), "target");
+        var reply = use(device -> Native.exchange(device, method, target, headers, request.body()));
+        return new RestResponse((int) (long) (Long) reply[0], (byte[][]) reply[1], (byte[]) reply[2]);
     }
 
     /** Frees the native memory. */
@@ -148,7 +155,8 @@ public final class FixtureDevice implements AutoCloseable {
         private static native boolean hasPassword(long device, byte[] monitor);
         private static native int commits(long device);
         private static native long writes(long device);
-        private static native boolean answer(long device, long message, long answer);
+        private static native Object[] exchange(long device, byte[] method, byte[] target, byte[][] headers,
+                                                byte[] body);
         private static native void free(long device);
     }
 }

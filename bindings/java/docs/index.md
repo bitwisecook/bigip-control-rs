@@ -79,25 +79,29 @@ try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)),
 - **Edits.** `set`, `clear`, `pending`, `add`, `delete`, `converge` and `secret` do
   no I/O. `stored` gives the preview as JSON, and `device.restore` reads it, also in
   another adaptor.
-- **Blocking calls.** The native call runs on a platform thread of the binding. Your
-  thread waits with `get`, so a virtual thread parks. An interrupt stops the wait,
-  keeps the interrupt flag and throws `CancellationException`. The run continues:
-  `tx.run()` gives it, and `run.outcome()` waits for it.
+- **Blocking calls.** The native call runs on a platform thread of the binding, with
+  a `bigip_call` of the C ABI. Your thread waits with `get`, so a virtual thread
+  parks. An interrupt cancels the call, keeps the interrupt flag and throws
+  `CancellationException`.
 - **Async calls.** `AsyncAdaptor` gives a `BigipFuture`, which is a
-  `CompletableFuture`. `cancel` stops that wait only. `orTimeout` gives
-  `TimeoutException`. A future completes on the executor of the adaptor: by default,
-  a new virtual thread.
+  `CompletableFuture`. `cancel`, and the limit of `orTimeout`, cancel the call.
+  `orTimeout` gives `TimeoutException`. A future completes on the executor of the
+  adaptor: by default, a new virtual thread.
+- **Cancel.** A cancel ends the wait. Before the admission, it also ends the request:
+  the core sends no change, and there is no run. After the admission, the run
+  continues: `tx.run()` gives it, and `run.outcome()` waits for it.
 - **Your code.** A `RestDriver` or a `SecretResolver` runs on the executor of its
   registration, by default a new virtual thread, never on a thread of the core. An
-  exception of your code is "no answer" for the library, and it is the cause of the
-  error of the call.
+  exception of your code is "no answer" for the library. When one call is in
+  progress, the exception is the cause of the error of that call.
 - **Errors.** Each failure is an unchecked `BigipException`. It is sealed, so a
   `switch` can be complete. `retryable()` is the one retry question. An
   `InDoubtException` gives the run ID: keep it, and never send the change again.
 - **Null.** No method returns null. An absent value is an empty `Optional`. A
   method takes null only where its Javadoc says so.
 - **Tests.** `FixtureDevice` is a device in memory. `Profile.fixture` uses it, and
-  `FixtureDevice.answer` gives a request of your driver to it.
+  `FixtureDevice.answer` gives a request of your driver to it and returns its
+  response.
 
 The test `bindings/java/test/adaptor/FrontTest.java` shows each call.
 [Kotlin](../../kotlin/README.md) has `suspend` functions over the async form.

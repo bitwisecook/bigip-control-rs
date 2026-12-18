@@ -7,7 +7,8 @@ import java.util.Optional;
 
 /**
  * The async form of {@link Transaction}. The edits do no I/O, so they are sync. Each wait returns
- * a {@link BigipFuture}, and its {@code cancel} stops that wait only.
+ * a {@link BigipFuture}. Its {@code cancel} ends that wait, and ends the request if it was not
+ * admitted.
  */
 public final class AsyncTransaction extends Draft {
     AsyncTransaction(AsyncDevice device, long pointer) { super(device, pointer); }

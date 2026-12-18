@@ -25,8 +25,9 @@ import kotlinx.coroutines.future.await
 
 /**
  * The front door for Kotlin: each call that does I/O is a `suspend fun`. A cancellation of the
- * coroutine stops that wait only: a run that was admitted continues, and [Transaction.run] has it.
- * A failure is an unchecked [BigipException].
+ * coroutine ends that wait. Before the admission, it also ends the request: the core sends no
+ * change, and there is no run. After the admission, the run continues, and [Transaction.run] has
+ * it. A failure is an unchecked [BigipException].
  *
  * ```kotlin
  * Adaptor.open(mapOf("east-a" to Profile.driver(driver))).use { adaptor ->
@@ -108,7 +109,7 @@ class Transaction internal constructor(private val tx: AsyncTransaction) : AutoC
     /** The request ID. */
     val requestId: String get() = tx.requestId()
 
-    /** The run, from admission. It stays after a cancellation of a wait. */
+    /** The run, from admission. It stays after a cancellation of a wait after the admission. */
     val run: Run? get() = tx.run().map(::Run).orElse(null)
 
     /** Sets a field. A path names it, such as `listOf("members", "/Common/web1:80", "ratio")`. */

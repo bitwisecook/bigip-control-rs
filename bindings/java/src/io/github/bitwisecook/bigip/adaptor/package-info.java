@@ -11,7 +11,8 @@
  * {@link io.github.bitwisecook.bigip.adaptor.Transaction}, whose commit gives a durable
  * {@link io.github.bitwisecook.bigip.adaptor.Run} and its
  * {@link io.github.bitwisecook.bigip.adaptor.Outcome}. Each call that does I/O blocks, and the
- * wait is in Java, so a virtual thread parks. An interrupt stops the wait only: the run continues.
+ * wait is in Java, so a virtual thread parks. An interrupt ends the wait. Before the admission, it
+ * also ends the request. After the admission, the run continues.
  * {@link io.github.bitwisecook.bigip.adaptor.AsyncAdaptor} gives the same calls with a
  * {@link io.github.bitwisecook.bigip.adaptor.BigipFuture}.
  *

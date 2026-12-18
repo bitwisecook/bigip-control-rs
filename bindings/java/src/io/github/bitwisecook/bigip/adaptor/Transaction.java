@@ -7,7 +7,8 @@ import java.util.Optional;
 
 /**
  * A transaction: a draft bound to a device and its journal. The edits do no I/O. Each call that
- * does I/O blocks, and an interrupt stops only the wait, as {@link Adaptor} says.
+ * does I/O blocks. An interrupt ends the wait, and ends the request if it was not admitted, as
+ * {@link Adaptor} says.
  */
 public final class Transaction extends Draft {
     Transaction(AsyncDevice device, long pointer) { super(device, pointer); }

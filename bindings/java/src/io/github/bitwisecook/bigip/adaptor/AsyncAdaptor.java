@@ -112,8 +112,8 @@ public final class AsyncAdaptor implements AutoCloseable {
      */
     public BigipFuture<AsyncRun> run(String id) {
         var name = NativeText.encode(id, "run ID");
-        return Front.start(executor, () -> new AsyncRun(handle.use(pointer -> Front.Native.adaptorRun(pointer, name)),
-            executor));
+        return Front.start(executor, call -> new AsyncRun(
+            handle.use(pointer -> Front.Native.adaptorRun(pointer, name, call)), executor));
     }
 
     /**
@@ -122,9 +122,11 @@ public final class AsyncAdaptor implements AutoCloseable {
      * @return the status of each run that it continued
      */
     public BigipFuture<List<RunStatus>> recover() {
-        return Front.start(executor, () -> {
+        return Front.start(executor, call -> {
             var statuses = new ArrayList<RunStatus>();
-            for (var tree : handle.use(Front.Native::adaptorRecover)) statuses.add(Front.status(tree));
+            for (var tree : handle.use(pointer -> Front.Native.adaptorRecover(pointer, call))) {
+                statuses.add(Front.status(tree));
+            }
             return List.copyOf(statuses);
         });
     }

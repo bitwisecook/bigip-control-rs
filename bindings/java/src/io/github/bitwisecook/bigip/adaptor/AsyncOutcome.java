@@ -39,7 +39,8 @@ public final class AsyncOutcome {
      *     wrote a secret
      */
     public BigipFuture<AsyncOutcome> revert() {
-        return Front.start(executor, () -> new AsyncOutcome(handle.use(Front.Native::outcomeRevert), executor));
+        return Front.start(executor, call -> new AsyncOutcome(
+            handle.use(outcome -> Front.Native.outcomeRevert(outcome, call)), executor));
     }
 
     @Override

@@ -15,9 +15,6 @@ public final class RestResponse {
     private final List<Header> headers;
     private final byte[] body;
 
-    /** The response that {@link FixtureDevice#answer} gives: the fixture already answered. */
-    static final RestResponse ANSWERED = new RestResponse(0, new byte[0][], new byte[0]);
-
     /** One HTTP header. */
     public static final class Header {
         private final String name;

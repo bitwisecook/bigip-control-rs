@@ -26,8 +26,10 @@ Adaptor.open(mapOf("east-a" to Profile.driver(driver, verifiesTls = true)),
 ## Rules
 
 - **Cancellation.** A `suspend fun` calls `await()` on the future of one wait. A
-  cancellation of the coroutine, and `withTimeout`, stop that wait only. A run that
-  was admitted continues: `tx.run` has it, and `run.outcome()` waits for it.
+  cancellation of the coroutine, and `withTimeout`, cancel that future, and thus the
+  call. Before the admission, this ends the request: the core sends no change, and
+  there is no run. After the admission, the run continues: `tx.run` has it, and
+  `run.outcome()` waits for it.
 - **Your code.** `Driver` and `SecretResolver` are `fun interface` types with a
   `suspend` function. The adaptor runs each call in its own scope, on the dispatcher
   of the registration. The default is `Dispatchers.IO`. A resolver returns null if

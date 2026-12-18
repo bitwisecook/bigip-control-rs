@@ -5,8 +5,9 @@
 // and a resolver of the program, and the fixture device for tests.
 //
 // Each native call here is sync. Java runs it on a platform thread of the binding, and the program
-// waits on a Java future. A callback can come on a thread that is not attached to the JVM: it is
-// attached only for the call.
+// waits on a Java future. Each call that does I/O takes a bigip_call, which a cancel of that future
+// ends; the work then runs on a thread of the library. A callback can come on a thread that is not
+// attached to the JVM: it is attached only for the callback.
 
 #include "io_github_bitwisecook_bigip_adaptor_Front_Native.h"
 #include "io_github_bitwisecook_bigip_transport_Callbacks_Native.h"
@@ -18,6 +19,7 @@
 #define FRONT(name) JNICALL Java_io_github_bitwisecook_bigip_adaptor_Front_00024Native_##name
 #define FIXTURE(name) JNICALL Java_io_github_bitwisecook_bigip_transport_FixtureDevice_00024Native_##name
 #define POINTER(type, value) ((type *)(intptr_t)(value))
+#define CALL(value) POINTER(const bigip_call, value)
 #define HANDLE(value) ((jlong)(intptr_t)(value))
 
 static const char FRONT_CLASS[] = "io/github/bitwisecook/bigip/adaptor/Front$Native";
@@ -461,7 +463,7 @@ static bool send_request(void *context, const bigip_rest_message *request, bigip
         }
         if (parts != NULL && !(*env)->ExceptionCheck(env)) {
             sent = (*env)->CallStaticBooleanMethod(env, callback->type, callback->method, callback->registration,
-                                                   HANDLE(request), HANDLE(answer), parts) == JNI_TRUE;
+                                                   HANDLE(answer), parts) == JNI_TRUE;
         }
         (*env)->PopLocalFrame(env, NULL);
     }
@@ -554,6 +556,27 @@ JNIEXPORT jboolean JNICALL Java_io_github_bitwisecook_bigip_transport_Callbacks_
     return added ? JNI_TRUE : JNI_FALSE;
 }
 
+// The call of one wait.
+
+JNIEXPORT jlong FRONT(callNew)(JNIEnv *env, jclass type) {
+    (void)type;
+    bigip_call *call = bigip_call_new(0);
+    if (call == NULL) jni_throw(env, "java/lang/OutOfMemoryError", "BIG-IP call");
+    return HANDLE(call);
+}
+
+JNIEXPORT void FRONT(callCancel)(JNIEnv *env, jclass type, jlong call) {
+    (void)env;
+    (void)type;
+    bigip_call_cancel(CALL(call));
+}
+
+JNIEXPORT void FRONT(callFree)(JNIEnv *env, jclass type, jlong call) {
+    (void)env;
+    (void)type;
+    bigip_call_free(POINTER(bigip_call, call));
+}
+
 // Profiles and providers.
 
 JNIEXPORT jlong FRONT(profilesNew)(JNIEnv *env, jclass type) {
@@ -586,7 +609,7 @@ JNIEXPORT void FRONT(profilesAddDriver)(JNIEnv *env, jclass type, jlong profiles
     (void)type;
     char *name = jni_copy_text(env, authority);
     java_callback *callback = name == NULL ? NULL
-        : make_callback(env, "send", "(Ljava/lang/Object;JJ[[B)Z", registration);
+        : make_callback(env, "send", "(Ljava/lang/Object;J[[B)Z", registration);
     if (callback == NULL) {
         free(name);
         return;
@@ -676,8 +699,8 @@ JNIEXPORT jlong FRONT(adaptorOpen)(JNIEnv *env, jclass type, jlong profiles, jlo
     (void)type;
     bigip_adaptor *adaptor = NULL;
     bigip_error *error = NULL;
-    if (bigip_adaptor_open(POINTER(bigip_profiles, profiles), POINTER(bigip_providers, providers), &adaptor,
-                           &error) != BIGIP_SUCCEEDED) {
+    if (bigip_adaptor_open(POINTER(bigip_profiles, profiles), POINTER(bigip_providers, providers), NULL,
+                           &adaptor, &error) != BIGIP_SUCCEEDED) {
         throw_error(env, error);
         return 0;
     }
@@ -703,12 +726,13 @@ JNIEXPORT jlong FRONT(adaptorDevice)(JNIEnv *env, jclass type, jlong adaptor, jb
     return HANDLE(device);
 }
 
-JNIEXPORT jlong FRONT(adaptorRun)(JNIEnv *env, jclass type, jlong adaptor, jbyteArray id) {
+JNIEXPORT jlong FRONT(adaptorRun)(JNIEnv *env, jclass type, jlong adaptor, jbyteArray id, jlong call) {
     (void)type;
     char *name = jni_copy_text(env, id);
     bigip_run *run = NULL;
     bigip_error *error = NULL;
-    if (name != NULL && bigip_adaptor_run(POINTER(bigip_adaptor, adaptor), name, &run, &error) != BIGIP_SUCCEEDED) {
+    if (name != NULL &&
+        bigip_adaptor_run(POINTER(bigip_adaptor, adaptor), name, CALL(call), &run, &error) != BIGIP_SUCCEEDED) {
         throw_error(env, error);
         run = NULL;
     }
@@ -724,11 +748,11 @@ static jobject statuses_tree(const jni_context *c, const bigip_run_statuses *sta
     return keep(c, tree);
 }
 
-JNIEXPORT jobjectArray FRONT(adaptorRecover)(JNIEnv *env, jclass type, jlong adaptor) {
+JNIEXPORT jobjectArray FRONT(adaptorRecover)(JNIEnv *env, jclass type, jlong adaptor, jlong call) {
     (void)type;
     bigip_run_statuses *statuses = NULL;
-    TREE_OR_THROW(bigip_adaptor_recover(POINTER(bigip_adaptor, adaptor), &statuses, &error), statuses_tree,
-                  statuses, bigip_run_statuses_free);
+    TREE_OR_THROW(bigip_adaptor_recover(POINTER(bigip_adaptor, adaptor), CALL(call), &statuses, &error),
+                  statuses_tree, statuses, bigip_run_statuses_free);
 }
 
 // The device.
@@ -752,7 +776,7 @@ JNIEXPORT jobjectArray FRONT(deviceKey)(JNIEnv *env, jclass type, jlong device, 
 
 JNIEXPORT jobjectArray FRONT(deviceLoad)(JNIEnv *env, jclass type, jlong device, jbyteArray kind,
                                          jobjectArray key_kinds, jobjectArray key_names, jobjectArray follow,
-                                         jboolean whole) {
+                                         jboolean whole, jlong call) {
     (void)type;
     arena a = {0};
     jobject tree = NULL;
@@ -777,6 +801,7 @@ JNIEXPORT jobjectArray FRONT(deviceLoad)(JNIEnv *env, jclass type, jlong device,
         .follow = paths,
         .follow_count = follow_count,
         .whole = whole == JNI_TRUE,
+        .call = CALL(call),
     };
     bigip_view *view = NULL;
     bigip_error *error = NULL;
@@ -1005,10 +1030,12 @@ JNIEXPORT jbyteArray FRONT(transactionStored)(JNIEnv *env, jclass type, jlong tx
     return text;
 }
 
-JNIEXPORT void FRONT(transactionLoad)(JNIEnv *env, jclass type, jlong tx) {
+JNIEXPORT void FRONT(transactionLoad)(JNIEnv *env, jclass type, jlong tx, jlong call) {
     (void)type;
     bigip_error *error = NULL;
-    if (bigip_transaction_load(POINTER(bigip_transaction, tx), 0, &error) != BIGIP_SUCCEEDED) throw_error(env, error);
+    if (bigip_transaction_load(POINTER(bigip_transaction, tx), CALL(call), &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+    }
 }
 
 JNIEXPORT jobjectArray FRONT(transactionPreview)(JNIEnv *env, jclass type, jlong tx) {
@@ -1033,40 +1060,40 @@ JNIEXPORT jobjectArray FRONT(transactionCheck)(JNIEnv *env, jclass type, jlong t
                   bigip_errors_free);
 }
 
-JNIEXPORT jobjectArray FRONT(transactionQualify)(JNIEnv *env, jclass type, jlong tx) {
+JNIEXPORT jobjectArray FRONT(transactionQualify)(JNIEnv *env, jclass type, jlong tx, jlong call) {
     (void)type;
     bigip_preview *preview = NULL;
-    TREE_OR_THROW(bigip_transaction_qualify(POINTER(bigip_transaction, tx), 0, &preview, &error), preview_tree,
-                  preview, bigip_preview_free);
+    TREE_OR_THROW(bigip_transaction_qualify(POINTER(bigip_transaction, tx), CALL(call), &preview, &error),
+                  preview_tree, preview, bigip_preview_free);
 }
 
-JNIEXPORT jlong FRONT(transactionSubmit)(JNIEnv *env, jclass type, jlong tx) {
+JNIEXPORT jlong FRONT(transactionSubmit)(JNIEnv *env, jclass type, jlong tx, jlong call) {
     (void)type;
     bigip_run *run = NULL;
     bigip_error *error = NULL;
-    if (bigip_transaction_submit(POINTER(bigip_transaction, tx), 0, &run, &error) != BIGIP_SUCCEEDED) {
+    if (bigip_transaction_submit(POINTER(bigip_transaction, tx), CALL(call), &run, &error) != BIGIP_SUCCEEDED) {
         throw_error(env, error);
         return 0;
     }
     return HANDLE(run);
 }
 
-JNIEXPORT jlong FRONT(transactionCommit)(JNIEnv *env, jclass type, jlong tx) {
+JNIEXPORT jlong FRONT(transactionCommit)(JNIEnv *env, jclass type, jlong tx, jlong call) {
     (void)type;
     bigip_outcome *outcome = NULL;
     bigip_error *error = NULL;
-    if (bigip_transaction_commit(POINTER(bigip_transaction, tx), 0, &outcome, &error) != BIGIP_SUCCEEDED) {
+    if (bigip_transaction_commit(POINTER(bigip_transaction, tx), CALL(call), &outcome, &error) != BIGIP_SUCCEEDED) {
         throw_error(env, error);
         return 0;
     }
     return HANDLE(outcome);
 }
 
-JNIEXPORT jlong FRONT(transactionPrepare)(JNIEnv *env, jclass type, jlong tx) {
+JNIEXPORT jlong FRONT(transactionPrepare)(JNIEnv *env, jclass type, jlong tx, jlong call) {
     (void)type;
     bigip_run *run = NULL;
     bigip_error *error = NULL;
-    if (bigip_transaction_prepare(POINTER(bigip_transaction, tx), 0, &run, &error) != BIGIP_SUCCEEDED) {
+    if (bigip_transaction_prepare(POINTER(bigip_transaction, tx), CALL(call), &run, &error) != BIGIP_SUCCEEDED) {
         throw_error(env, error);
         return 0;
     }
@@ -1093,28 +1120,28 @@ JNIEXPORT jbyteArray FRONT(runId)(JNIEnv *env, jclass type, jlong run) {
     return jni_text(env, bigip_run_id(POINTER(bigip_run, run)));
 }
 
-JNIEXPORT jobjectArray FRONT(runStatus)(JNIEnv *env, jclass type, jlong run) {
+JNIEXPORT jobjectArray FRONT(runStatus)(JNIEnv *env, jclass type, jlong run, jlong call) {
     (void)type;
     bigip_run_status *status = NULL;
-    TREE_OR_THROW(bigip_run_status_of(POINTER(bigip_run, run), &status, &error), status_tree, status,
+    TREE_OR_THROW(bigip_run_status_of(POINTER(bigip_run, run), CALL(call), &status, &error), status_tree, status,
                   bigip_run_status_free);
 }
 
-JNIEXPORT jlong FRONT(runOutcome)(JNIEnv *env, jclass type, jlong run) {
+JNIEXPORT jlong FRONT(runOutcome)(JNIEnv *env, jclass type, jlong run, jlong call) {
     (void)type;
     bigip_outcome *outcome = NULL;
     bigip_error *error = NULL;
-    if (bigip_run_outcome(POINTER(bigip_run, run), 0, &outcome, &error) != BIGIP_SUCCEEDED) {
+    if (bigip_run_outcome(POINTER(bigip_run, run), CALL(call), &outcome, &error) != BIGIP_SUCCEEDED) {
         throw_error(env, error);
         return 0;
     }
     return HANDLE(outcome);
 }
 
-JNIEXPORT jobjectArray FRONT(runStop)(JNIEnv *env, jclass type, jlong run) {
+JNIEXPORT jobjectArray FRONT(runStop)(JNIEnv *env, jclass type, jlong run, jlong call) {
     (void)type;
     bigip_run_status *status = NULL;
-    TREE_OR_THROW(bigip_run_stop(POINTER(bigip_run, run), &status, &error), status_tree, status,
+    TREE_OR_THROW(bigip_run_stop(POINTER(bigip_run, run), CALL(call), &status, &error), status_tree, status,
                   bigip_run_status_free);
 }
 
@@ -1145,11 +1172,11 @@ JNIEXPORT jlong FRONT(outcomeRun)(JNIEnv *env, jclass type, jlong outcome) {
     return HANDLE(run);
 }
 
-JNIEXPORT jlong FRONT(outcomeRevert)(JNIEnv *env, jclass type, jlong outcome) {
+JNIEXPORT jlong FRONT(outcomeRevert)(JNIEnv *env, jclass type, jlong outcome, jlong call) {
     (void)type;
     bigip_outcome *reverted = NULL;
     bigip_error *error = NULL;
-    if (bigip_outcome_revert(POINTER(bigip_outcome, outcome), 0, &reverted, &error) != BIGIP_SUCCEEDED) {
+    if (bigip_outcome_revert(POINTER(bigip_outcome, outcome), CALL(call), &reverted, &error) != BIGIP_SUCCEEDED) {
         throw_error(env, error);
         return 0;
     }
@@ -1233,11 +1260,87 @@ JNIEXPORT jlong FIXTURE(writes)(JNIEnv *env, jclass type, jlong device) {
     return (jlong)bigip_fixture_device_writes(POINTER(bigip_fixture_device, device));
 }
 
-JNIEXPORT jboolean FIXTURE(answer)(JNIEnv *env, jclass type, jlong device, jlong message, jlong answer) {
-    (void)env;
+/* Copies bytes to the arena, with a NUL after them. A NULL array gives no bytes. */
+static bigip_bytes arena_bytes(JNIEnv *env, arena *a, jbyteArray source) {
+    bigip_bytes bytes = {NULL, 0};
+    if (source == NULL || (*env)->ExceptionCheck(env)) return bytes;
+    const jsize length = (*env)->GetArrayLength(env, source);
+    uint8_t *copy = arena_keep(env, a, calloc((size_t)length + 1, 1));
+    if (copy == NULL) return bytes;
+    (*env)->GetByteArrayRegion(env, source, 0, length, (jbyte *)copy);
+    bytes.data = length ? copy : NULL;
+    bytes.length = (size_t)length;
+    return bytes;
+}
+
+/* Object[]{Long status, byte[][] header names and values, byte[] body}. */
+static jobject reply_tree(const jni_context *c, const bigip_rest_response *reply) {
+    if (!frame(c)) return NULL;
+    JNIEnv *env = c->env;
+    jobjectArray tree = objects(c, 3);
+    put(c, tree, 0, box(c, bigip_rest_response_status(reply)));
+    const size_t count = bigip_rest_response_header_count(reply);
+    jobjectArray headers = failed(c) || count > INT32_MAX / 2 ? NULL : jni_text_array(env, 2 * count);
+    for (size_t i = 0; headers != NULL && i < count && !failed(c); ++i) {
+        bigip_rest_header header;
+        if (!bigip_rest_response_header(reply, i, &header)) {
+            jni_throw(env, "java/lang/IllegalStateException", "missing native REST header");
+            break;
+        }
+        set_bytes(env, headers, 2 * i, header.name);
+        set_bytes(env, headers, 2 * i + 1, header.value);
+    }
+    if (headers == NULL && !failed(c)) jni_throw(env, "java/lang/IllegalArgumentException", "too many REST headers");
+    put(c, tree, 1, headers);
+    const bigip_bytes body = bigip_rest_response_body(reply);
+    if (!failed(c)) {
+        put(c, tree, 2, body.length ? jni_bytes(env, body.data, body.length) : (*env)->NewByteArray(env, 0));
+    }
+    return keep(c, tree);
+}
+
+/* Overwrites the copy of a body, which can have the value of a secret. */
+static void wipe(bigip_bytes bytes) {
+    volatile uint8_t *data = (volatile uint8_t *)(uintptr_t)bytes.data;
+    for (size_t i = 0; data != NULL && i < bytes.length; ++i) data[i] = 0;
+}
+
+JNIEXPORT jobjectArray FIXTURE(exchange)(JNIEnv *env, jclass type, jlong device, jbyteArray method,
+                                         jbyteArray target, jobjectArray headers, jbyteArray body) {
     (void)type;
-    return bigip_fixture_device_answer(POINTER(bigip_fixture_device, device), POINTER(const bigip_rest_message, message),
-                                       POINTER(bigip_rest_answer, answer)) ? JNI_TRUE : JNI_FALSE;
+    arena a = {0};
+    jobject tree = NULL;
+    bigip_rest_message message = {0};
+    message.method = arena_text(env, &a, method);
+    message.target = message.method == NULL ? NULL : arena_text(env, &a, target);
+    const jsize entries = headers == NULL ? 0 : (*env)->GetArrayLength(env, headers);
+    const size_t count = (size_t)entries / 2;
+    bigip_rest_header *rows = message.target == NULL ? NULL : arena_keep(env, &a, calloc(count + 1, sizeof *rows));
+    for (size_t i = 0; rows != NULL && i < 2 * count && !(*env)->ExceptionCheck(env); ++i) {
+        jbyteArray part = (*env)->GetObjectArrayElement(env, headers, (jsize)i);
+        const bigip_bytes bytes = arena_bytes(env, &a, part);
+        if (part != NULL) (*env)->DeleteLocalRef(env, part);
+        if (i % 2 == 0) rows[i / 2].name = bytes;
+        else rows[i / 2].value = bytes;
+    }
+    message.headers = rows;
+    message.header_count = count;
+    message.body = arena_bytes(env, &a, body);
+    jni_context c;
+    if (rows != NULL && !(*env)->ExceptionCheck(env) && context_init(env, &c)) {
+        const bigip_rest_response *reply = NULL;
+        bigip_error *error = NULL;
+        if (bigip_fixture_device_exchange(POINTER(bigip_fixture_device, device), &message, &reply, &error) !=
+            BIGIP_SUCCEEDED) {
+            throw_error(env, error);
+        } else {
+            tree = reply_tree(&c, reply);
+        }
+        bigip_rest_response_free(reply);
+    }
+    wipe(message.body);
+    arena_free(&a);
+    return tree;
 }
 
 JNIEXPORT void FIXTURE(free)(JNIEnv *env, jclass type, jlong device) {

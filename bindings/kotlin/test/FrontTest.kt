@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 // The front door in Kotlin: suspend calls over the fixture device, a suspend driver and resolver,
-// and a cancellation of a coroutine that stops only its wait. Run it with -ea and -Xcheck:jni.
+// and a cancellation of a coroutine, which ends the request before the admission and stops only the
+// wait after it. Run it with -ea and -Xcheck:jni.
 
 import io.github.bitwisecook.bigip.adaptor.Desired
 import io.github.bitwisecook.bigip.adaptor.Presence
@@ -17,9 +18,11 @@ import io.github.bitwisecook.bigip.kotlin.Transaction
 import io.github.bitwisecook.bigip.secret.SecretToken
 import io.github.bitwisecook.bigip.secret.SecretValue
 import io.github.bitwisecook.bigip.transport.FixtureDevice
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -49,14 +52,40 @@ inline fun <reified T : Throwable> expect(block: () -> Unit): T {
     throw AssertionError("Expected ${T::class.simpleName}")
 }
 
-/** A suspend driver: it gives each request to the fixture, and can wait before a write. */
-class Forward(private val device: FixtureDevice, private val pauseMillis: Long = 0) : Driver {
+/**
+ * A suspend driver: it gives each request to the fixture. After [arm], it holds the next read or
+ * write until [release]. A held read comes before the admission, and a held write after it.
+ */
+class Forward(private val device: FixtureDevice) : Driver {
     val calls = AtomicInteger()
+    val writes = AtomicInteger()
+    private val armed = AtomicBoolean()
+    @Volatile private var holdWrite = false
+    @Volatile var holding = CompletableDeferred<Unit>()
+        private set
+    @Volatile private var released = CompletableDeferred<Unit>()
+
+    /** Holds the next write, or the next read. */
+    fun arm(write: Boolean) {
+        holdWrite = write
+        holding = CompletableDeferred()
+        released = CompletableDeferred()
+        armed.set(true)
+    }
+
+    fun release() {
+        released.complete(Unit)
+    }
 
     override suspend fun send(request: io.github.bitwisecook.bigip.transport.RestRequest) =
         run {
             calls.incrementAndGet()
-            if (pauseMillis > 0 && request.method() != "GET") delay(pauseMillis)
+            val write = request.method() != "GET"
+            if (write) writes.incrementAndGet()
+            if (holdWrite == write && armed.compareAndSet(true, false)) {
+                holding.complete(Unit)
+                withTimeout(10_000) { released.await() }
+            }
             device.answer(request)
         }
 }
@@ -129,15 +158,58 @@ suspend fun aSuspendDriverCarriesASecret() {
 
 suspend fun aCancellationStopsOnlyTheWait() {
     fixture().use { lab ->
-        Adaptor.open(mapOf("east-a" to Profile.driver(Forward(lab, pauseMillis = 300)))).use { adaptor ->
+        val driver = Forward(lab)
+        Adaptor.open(mapOf("east-a" to Profile.driver(driver))).use { adaptor ->
             val device = adaptor.device("east-a")
             val pool = device.key("ltm/pool", POOL)
             device.transaction("late") {
                 set(pool, ratioPath(WEB1), 6L)
-                expect<TimeoutCancellationException> { withTimeout(100) { commit() } }
+                driver.arm(write = true)
+                expect<TimeoutCancellationException> { withTimeout(500) { commit() } }
+                check(driver.holding.isCompleted) { "the limit passed after the admission" }
+                driver.release()
                 val outcome = waitForRun(this).outcome()
                 check(outcome.committed && ratio(lab, WEB1) == 6L && lab.commits() == 1)
             }
+        }
+    }
+}
+
+/** Waits for the work that a cancellation stopped, and checks that it sent nothing and has no run. */
+suspend fun expectNoRun(lab: FixtureDevice, driver: Forward, tx: Transaction) {
+    delay(300)
+    check(tx.run == null) { "a cancellation before the admission gives no run" }
+    check(lab.commits() == 0 && lab.writes() == 0L && driver.writes.get() == 0) { "nothing is sent" }
+}
+
+suspend fun aCancellationBeforeTheAdmissionEndsTheRequest() {
+    fixture().use { lab ->
+        val driver = Forward(lab)
+        Adaptor.open(mapOf("east-a" to Profile.driver(driver))).use { adaptor ->
+            val device = adaptor.device("east-a")
+            val pool = device.key("ltm/pool", POOL)
+            device.transaction("early-timeout") {
+                set(pool, ratioPath(WEB1), 7L)
+                driver.arm(write = false)
+                expect<TimeoutCancellationException> { withTimeout(100) { commit() } }
+                check(driver.holding.isCompleted) { "the limit passed during the read" }
+                driver.release()
+                expectNoRun(lab, driver, this)
+            }
+            coroutineScope {
+                device.transaction("early-job") {
+                    set(pool, ratioPath(WEB1), 8L)
+                    driver.arm(write = false)
+                    val job = launch { commit() }
+                    driver.holding.await()
+                    job.cancel()
+                    job.join()
+                    check(job.isCancelled)
+                    driver.release()
+                    expectNoRun(lab, driver, this)
+                }
+            }
+            check(ratio(lab, WEB1) == 2L)
         }
     }
 }
@@ -146,23 +218,22 @@ fun main() = runBlocking {
     aLoadAndATransactionBlock()
     aSuspendDriverCarriesASecret()
     aCancellationStopsOnlyTheWait()
+    aCancellationBeforeTheAdmissionEndsTheRequest()
     fixture().use { lab ->
-        Adaptor.open(mapOf("east-a" to Profile.driver(Forward(lab, pauseMillis = 300)))).use { adaptor ->
+        val driver = Forward(lab)
+        Adaptor.open(mapOf("east-a" to Profile.driver(driver))).use { adaptor ->
             val device = adaptor.device("east-a")
             val pool = device.key("ltm/pool", POOL)
             device.transaction("job") {
                 set(pool, ratioPath(WEB2), 4L)
-                val started = CompletableDeferred<Unit>()
-                val job = launch {
-                    started.complete(Unit)
-                    commit()
-                }
-                started.await()
-                delay(100)
+                driver.arm(write = true)
+                val job = launch { commit() }
+                driver.holding.await()
                 job.cancel()
                 job.join()
                 check(job.isCancelled)
-                check(waitForRun(this).outcome().committed && ratio(lab, WEB2) == 4L)
+                driver.release()
+                check(waitForRun(this).outcome().committed && ratio(lab, WEB2) == 4L && lab.commits() == 1)
             }
         }
     }

@@ -12,8 +12,9 @@ import java.util.Map;
  *
  * <p>Each call that does I/O blocks, which suits virtual threads. The wait is in Java: the native
  * call runs on a platform thread of the binding, and this thread waits with {@code get}, so a
- * virtual thread parks. An interrupt stops the wait, keeps the interrupt flag and throws the JDK
- * {@link java.util.concurrent.CancellationException}. A run that was admitted continues:
+ * virtual thread parks. An interrupt ends the wait, keeps the interrupt flag and throws the JDK
+ * {@link java.util.concurrent.CancellationException}. Before the admission, it also ends the
+ * request: the core sends no change, and there is no run. A run that was admitted continues:
  * {@link Transaction#run()} gives it. A failure is an unchecked
  * {@link io.github.bitwisecook.bigip.errors.BigipException}.
  *

@@ -57,8 +57,8 @@ public final class AsyncDevice {
         var names = Front.texts(options.keys().stream().map(Key::name).toList(), "name");
         var follow = Front.texts(options.follow(), "link path");
         boolean whole = options.whole();
-        return Front.start(executor, () -> Front.view(
-            handle.use(pointer -> Front.Native.deviceLoad(pointer, kind, kinds, names, follow, whole))));
+        return Front.start(executor, call -> Front.view(
+            handle.use(pointer -> Front.Native.deviceLoad(pointer, kind, kinds, names, follow, whole, call))));
     }
 
     /**

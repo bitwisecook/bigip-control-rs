@@ -21,7 +21,6 @@ import java.util.concurrent.Future;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.function.LongConsumer;
 import java.util.function.LongFunction;
-import java.util.function.Supplier;
 import io.github.bitwisecook.bigip.NativeText;
 import io.github.bitwisecook.bigip.errors.BigipException;
 import io.github.bitwisecook.bigip.transport.Callbacks;
@@ -93,17 +92,54 @@ final class Front {
     /** Owns a native pointer, and frees it when its owner is closed or unreachable. */
     static Cleaner.Cleanable own(Object owner, Handle handle) { return CLEANER.register(owner, handle); }
 
-    /** Runs a native call on a worker thread, and completes the future on the executor. */
-    static <T> BigipFuture<T> start(Executor completion, Supplier<T> work) {
+    /**
+     * The native call of one wait. A cancel ends the wait: work before the admission stops, and a
+     * run that was admitted continues. The worker frees it when the native call returns.
+     */
+    static final class Call {
+        private long pointer;
+
+        Call() {
+            pointer = Native.callNew();
+            if (pointer == 0) throw new IllegalStateException("The native library gave no call");
+        }
+
+        synchronized long pointer() {
+            if (pointer == 0) throw new IllegalStateException("The call is freed");
+            return pointer;
+        }
+
+        /** Ends the wait. It does nothing after the native call returns. */
+        synchronized void cancel() {
+            if (pointer != 0) Native.callCancel(pointer);
+        }
+
+        synchronized void free() {
+            if (pointer != 0) Native.callFree(pointer);
+            pointer = 0;
+        }
+    }
+
+    /**
+     * Runs a native call on a worker thread, and completes the future on the executor. The work
+     * gets the pointer of its call. When the future completes first, by a cancel, a timeout or a
+     * value of the program, the call is cancelled.
+     */
+    static <T> BigipFuture<T> start(Executor completion, LongFunction<T> work) {
         var future = new BigipFuture<T>(completion);
+        var call = new Call();
+        future.whenComplete((value, failure) -> call.cancel());
         WORKERS.execute(() -> {
             T value = null;
             Throwable failure = null;
+            var cause = Callbacks.enter();
             try {
-                Callbacks.forget();
-                value = work.get();
+                value = work.apply(call.pointer());
             } catch (Throwable thrown) {
-                failure = Callbacks.explain(thrown);
+                failure = thrown;
+            } finally {
+                call.free();
+                failure = Callbacks.leave(cause, failure);
             }
             final T result = value;
             final Throwable error = failure;
@@ -122,7 +158,7 @@ final class Front {
 
     /**
      * Waits with {@code get}, so a virtual thread parks. It removes the {@link ExecutionException}.
-     * An interrupt stops the wait, keeps the interrupt flag and throws {@link CancellationException}.
+     * An interrupt cancels the call, keeps the interrupt flag and throws {@link CancellationException}.
      */
     static <T> T await(Future<T> future) {
         try {
@@ -131,7 +167,8 @@ final class Front {
             future.cancel(false);
             Thread.currentThread().interrupt();
             var stopped = new CancellationException(
-                "The wait stopped. A run that was admitted continues: Transaction.run() gives it");
+                "The wait stopped. A run that was admitted continues: Transaction.run() gives it."
+                    + " A request without a run stopped before the admission");
             stopped.initCause(interrupted);
             throw stopped;
         } catch (ExecutionException failed) {
@@ -277,6 +314,10 @@ final class Front {
         /** Makes the exception of a native error. The native library calls it. */
         private static RuntimeException error(Object[] tree) { return BigipException.of(details(tree)); }
 
+        static native long callNew();
+        static native void callCancel(long call);
+        static native void callFree(long call);
+
         static native long profilesNew();
         static native void profilesFree(long profiles);
         static native void profilesAddFixture(long profiles, byte[] authority, long fixture);
@@ -290,13 +331,13 @@ final class Front {
         static native long adaptorOpen(long profiles, long providers);
         static native void adaptorFree(long adaptor);
         static native long adaptorDevice(long adaptor, byte[] authority);
-        static native long adaptorRun(long adaptor, byte[] id);
-        static native Object[] adaptorRecover(long adaptor);
+        static native long adaptorRun(long adaptor, byte[] id, long call);
+        static native Object[] adaptorRecover(long adaptor, long call);
 
         static native void deviceFree(long device);
         static native byte[][] deviceKey(long device, byte[] kind, byte[] path);
         static native Object[] deviceLoad(long device, byte[] kind, byte[][] keyKinds, byte[][] keyNames,
-                                          byte[][] follow, boolean whole);
+                                          byte[][] follow, boolean whole, long call);
         static native long deviceTransaction(long device, byte[] requestId);
         static native long deviceRestore(long device, byte[] stored);
 
@@ -314,25 +355,25 @@ final class Front {
         static native void transactionSecret(long tx, long device, byte[] kind, byte[] name, byte[][] path,
                                              byte[] secret, byte[] source, byte[] version);
         static native byte[] transactionStored(long tx);
-        static native void transactionLoad(long tx);
+        static native void transactionLoad(long tx, long call);
         static native Object[] transactionPreview(long tx);
         static native Object[] transactionCheck(long tx);
-        static native Object[] transactionQualify(long tx);
-        static native long transactionSubmit(long tx);
-        static native long transactionCommit(long tx);
-        static native long transactionPrepare(long tx);
+        static native Object[] transactionQualify(long tx, long call);
+        static native long transactionSubmit(long tx, long call);
+        static native long transactionCommit(long tx, long call);
+        static native long transactionPrepare(long tx, long call);
         static native long transactionRun(long tx);
 
         static native void runFree(long run);
         static native byte[] runId(long run);
-        static native Object[] runStatus(long run);
-        static native long runOutcome(long run);
-        static native Object[] runStop(long run);
+        static native Object[] runStatus(long run, long call);
+        static native long runOutcome(long run, long call);
+        static native Object[] runStop(long run, long call);
 
         static native void outcomeFree(long outcome);
         static native boolean outcomeCommitted(long outcome);
         static native byte[] outcomeAttempt(long outcome);
         static native long outcomeRun(long outcome);
-        static native long outcomeRevert(long outcome);
+        static native long outcomeRevert(long outcome, long call);
     }
 }

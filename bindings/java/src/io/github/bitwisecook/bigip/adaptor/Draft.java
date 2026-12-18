@@ -198,26 +198,30 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
     public Preview preview() { return Front.preview(handle.use(Front.Native::transactionPreview)); }
 
     BigipFuture<Void> loadOn(Executor executor) {
-        return Front.start(executor, () -> handle.use(tx -> {
-            Front.Native.transactionLoad(tx);
+        return Front.start(executor, call -> handle.use(tx -> {
+            Front.Native.transactionLoad(tx, call);
             return null;
         }));
     }
 
     BigipFuture<Preview> qualifyOn(Executor executor) {
-        return Front.start(executor, () -> Front.preview(handle.use(Front.Native::transactionQualify)));
+        return Front.start(executor, call -> Front.preview(
+            handle.use(tx -> Front.Native.transactionQualify(tx, call))));
     }
 
     BigipFuture<AsyncRun> submitOn(Executor executor) {
-        return Front.start(executor, () -> new AsyncRun(handle.use(Front.Native::transactionSubmit), executor));
+        return Front.start(executor, call -> new AsyncRun(
+            handle.use(tx -> Front.Native.transactionSubmit(tx, call)), executor));
     }
 
     BigipFuture<AsyncOutcome> commitOn(Executor executor) {
-        return Front.start(executor, () -> new AsyncOutcome(handle.use(Front.Native::transactionCommit), executor));
+        return Front.start(executor, call -> new AsyncOutcome(
+            handle.use(tx -> Front.Native.transactionCommit(tx, call)), executor));
     }
 
     BigipFuture<AsyncRun> prepareOn(Executor executor) {
-        return Front.start(executor, () -> new AsyncRun(handle.use(Front.Native::transactionPrepare), executor));
+        return Front.start(executor, call -> new AsyncRun(
+            handle.use(tx -> Front.Native.transactionPrepare(tx, call)), executor));
     }
 
     Optional<AsyncRun> runOn(Executor executor) {
