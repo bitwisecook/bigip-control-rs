@@ -10,6 +10,10 @@
 
 package io.github.bitwisecook.bigip.kotlin.model.asm
 
+import io.github.bitwisecook.bigip.kotlin.Transaction
+import io.github.bitwisecook.bigip.kotlin.model.orNull
+import io.github.bitwisecook.bigip.kotlin.model.writeOnly
+import io.github.bitwisecook.bigip.model.PartsEdit
 import io.github.bitwisecook.bigip.model.asm.ActionItems
 import io.github.bitwisecook.bigip.model.asm.AdvancedSettings
 import io.github.bitwisecook.bigip.model.asm.Asm
@@ -32,7 +36,6 @@ import io.github.bitwisecook.bigip.model.asm.MonitorsBruteForceLoginPages
 import io.github.bitwisecook.bigip.model.asm.MonitorsPolicyBuilderCentralConfigurationAddresses
 import io.github.bitwisecook.bigip.model.asm.OwaspPolicyScore
 import io.github.bitwisecook.bigip.model.asm.OwaspPolicySetting
-import io.github.bitwisecook.bigip.model.asm.Policies
 import io.github.bitwisecook.bigip.model.asm.PoliciesAccessProfiles
 import io.github.bitwisecook.bigip.model.asm.PoliciesActionItems
 import io.github.bitwisecook.bigip.model.asm.PoliciesAuditLogs
@@ -43,28 +46,22 @@ import io.github.bitwisecook.bigip.model.asm.PoliciesBlockingSettingsWebServices
 import io.github.bitwisecook.bigip.model.asm.PoliciesBruteForceAttackPreventions
 import io.github.bitwisecook.bigip.model.asm.PoliciesCharacterSets
 import io.github.bitwisecook.bigip.model.asm.PoliciesContentProfiles
-import io.github.bitwisecook.bigip.model.asm.PoliciesCookies
 import io.github.bitwisecook.bigip.model.asm.PoliciesCsrfUrls
 import io.github.bitwisecook.bigip.model.asm.PoliciesDeceptionResponsePages
 import io.github.bitwisecook.bigip.model.asm.PoliciesDisabledActionItems
 import io.github.bitwisecook.bigip.model.asm.PoliciesDisallowedGeolocations
 import io.github.bitwisecook.bigip.model.asm.PoliciesExtractions
-import io.github.bitwisecook.bigip.model.asm.PoliciesFiletypes
 import io.github.bitwisecook.bigip.model.asm.PoliciesFlows
 import io.github.bitwisecook.bigip.model.asm.PoliciesGraphqlProfiles
 import io.github.bitwisecook.bigip.model.asm.PoliciesGwtProfiles
-import io.github.bitwisecook.bigip.model.asm.PoliciesHeaders
 import io.github.bitwisecook.bigip.model.asm.PoliciesHistoryRevisions
-import io.github.bitwisecook.bigip.model.asm.PoliciesHostNames
 import io.github.bitwisecook.bigip.model.asm.PoliciesIdlFiles
 import io.github.bitwisecook.bigip.model.asm.PoliciesJsonProfiles
 import io.github.bitwisecook.bigip.model.asm.PoliciesJsonValidationFiles
 import io.github.bitwisecook.bigip.model.asm.PoliciesLoginPages
-import io.github.bitwisecook.bigip.model.asm.PoliciesMethods
 import io.github.bitwisecook.bigip.model.asm.PoliciesMicroservices
 import io.github.bitwisecook.bigip.model.asm.PoliciesNavigationParameters
 import io.github.bitwisecook.bigip.model.asm.PoliciesOpenApiFiles
-import io.github.bitwisecook.bigip.model.asm.PoliciesParameters
 import io.github.bitwisecook.bigip.model.asm.PoliciesPlainTextProfiles
 import io.github.bitwisecook.bigip.model.asm.PoliciesRedirectionProtectionDomains
 import io.github.bitwisecook.bigip.model.asm.PoliciesResponsePages
@@ -73,12 +70,10 @@ import io.github.bitwisecook.bigip.model.asm.PoliciesSensitiveParameters
 import io.github.bitwisecook.bigip.model.asm.PoliciesServerTechnologies
 import io.github.bitwisecook.bigip.model.asm.PoliciesSessionTrackingStatuses
 import io.github.bitwisecook.bigip.model.asm.PoliciesSignatureRequirements
-import io.github.bitwisecook.bigip.model.asm.PoliciesSignatureSets
 import io.github.bitwisecook.bigip.model.asm.PoliciesSignatures
 import io.github.bitwisecook.bigip.model.asm.PoliciesSsrfHosts
 import io.github.bitwisecook.bigip.model.asm.PoliciesSuggestions
 import io.github.bitwisecook.bigip.model.asm.PoliciesThreatCampaigns
-import io.github.bitwisecook.bigip.model.asm.PoliciesUrls
 import io.github.bitwisecook.bigip.model.asm.PoliciesUrlsParameters
 import io.github.bitwisecook.bigip.model.asm.PoliciesVulnerabilities
 import io.github.bitwisecook.bigip.model.asm.PoliciesVulnerabilityAssessmentScannerSyncStatuses
@@ -89,9 +84,26 @@ import io.github.bitwisecook.bigip.model.asm.PoliciesXmlProfiles
 import io.github.bitwisecook.bigip.model.asm.PoliciesXmlValidationFiles
 import io.github.bitwisecook.bigip.model.asm.Policy
 import io.github.bitwisecook.bigip.model.asm.PolicyBuildingDisallowedFiletypes
+import io.github.bitwisecook.bigip.model.asm.PolicyCookie
+import io.github.bitwisecook.bigip.model.asm.PolicyCookieEdit
 import io.github.bitwisecook.bigip.model.asm.PolicyDiffs
+import io.github.bitwisecook.bigip.model.asm.PolicyEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyFiletype
+import io.github.bitwisecook.bigip.model.asm.PolicyFiletypeEdit
 import io.github.bitwisecook.bigip.model.asm.PolicyGroups
+import io.github.bitwisecook.bigip.model.asm.PolicyHeader
+import io.github.bitwisecook.bigip.model.asm.PolicyHeaderEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyHostName
+import io.github.bitwisecook.bigip.model.asm.PolicyHostNameEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyMethod
+import io.github.bitwisecook.bigip.model.asm.PolicyMethodEdit
+import io.github.bitwisecook.bigip.model.asm.PolicyParameter
+import io.github.bitwisecook.bigip.model.asm.PolicyParameterEdit
+import io.github.bitwisecook.bigip.model.asm.PolicySignatureSet
+import io.github.bitwisecook.bigip.model.asm.PolicySignatureSetEdit
 import io.github.bitwisecook.bigip.model.asm.PolicyTemplates
+import io.github.bitwisecook.bigip.model.asm.PolicyUrl
+import io.github.bitwisecook.bigip.model.asm.PolicyUrlEdit
 import io.github.bitwisecook.bigip.model.asm.PredefinedPolicy
 import io.github.bitwisecook.bigip.model.asm.Refinements
 import io.github.bitwisecook.bigip.model.asm.ResponseCode
@@ -144,3 +156,564 @@ import io.github.bitwisecook.bigip.model.asm.ThreatCampaigns
 import io.github.bitwisecook.bigip.model.asm.Violations
 import io.github.bitwisecook.bigip.model.asm.VirtualServerProfiles
 import io.github.bitwisecook.bigip.model.asm.WebappLanguage
+
+/** Description. */
+val Policy.description: String? get() = description().orElse(null)
+
+/** Enforcement mode. */
+val Policy.enforcementMode: String? get() = enforcementMode().orElse(null)
+
+/** Application language. Only a replacement of the object changes it. */
+val Policy.applicationLanguage: String? get() = applicationLanguage().orElse(null)
+
+/** Case-insensitive. Default: `false`. Only a replacement of the object changes it. */
+val Policy.caseInsensitive: Boolean? get() = caseInsensitive().orElse(null)
+
+/** Differentiate between HTTP/WS and HTTPS/WSS URLs. Default: `false`. */
+val Policy.protocolIndependent: Boolean? get() = protocolIndependent().orElse(null)
+
+/** Passive mode. Default: `false`. */
+val Policy.enablePassiveMode: Boolean? get() = enablePassiveMode().orElse(null)
+
+/** Policy type. Default: `security`. Only a replacement of the object changes it. */
+val Policy.type: String? get() = type().orElse(null)
+
+/** Active. The device sets it. */
+val Policy.active: Boolean? get() = active().orElse(null)
+
+/** Changes not applied. The device sets it. */
+val Policy.isModified: Boolean? get() = isModified().orElse(null)
+
+/** URLs. */
+val Policy.urls: Map<String, PolicyUrl> get() = urls()
+
+/** Parameters. */
+val Policy.parameters: Map<String, PolicyParameter> get() = parameters()
+
+/** Headers. */
+val Policy.headers: Map<String, PolicyHeader> get() = headers()
+
+/** Cookies. */
+val Policy.cookies: Map<String, PolicyCookie> get() = cookies()
+
+/** File types. */
+val Policy.filetypes: Map<String, PolicyFiletype> get() = filetypes()
+
+/** Methods. */
+val Policy.methods: Map<String, PolicyMethod> get() = methods()
+
+/** Signature sets. */
+val Policy.signatureSets: Map<String, PolicySignatureSet> get() = signatureSets()
+
+/** Host names. */
+val Policy.hostNames: Map<String, PolicyHostName> get() = hostNames()
+
+/** Returns the edit of a `asm/policy` in this transaction. No I/O. */
+fun Transaction.edit(target: Policy): PolicyEdit = edit(target.key(), ::PolicyEdit)
+
+/** Description. */
+var PolicyEdit.description: String
+    get() = writeOnly("description")
+    set(value) = setDescription(value)
+
+/** Enforcement mode. */
+var PolicyEdit.enforcementMode: String
+    get() = writeOnly("enforcement-mode")
+    set(value) = setEnforcementMode(value)
+
+/** Application language. Only a replacement of the object changes it. */
+var PolicyEdit.applicationLanguage: String
+    get() = writeOnly("application-language")
+    set(value) = setApplicationLanguage(value)
+
+/** Case-insensitive. Default: `false`. Only a replacement of the object changes it. */
+var PolicyEdit.caseInsensitive: Boolean
+    get() = writeOnly("case-insensitive")
+    set(value) = setCaseInsensitive(value)
+
+/** Differentiate between HTTP/WS and HTTPS/WSS URLs. Default: `false`. */
+var PolicyEdit.protocolIndependent: Boolean
+    get() = writeOnly("protocol-independent")
+    set(value) = setProtocolIndependent(value)
+
+/** Passive mode. Default: `false`. */
+var PolicyEdit.enablePassiveMode: Boolean
+    get() = writeOnly("enable-passive-mode")
+    set(value) = setEnablePassiveMode(value)
+
+/** Policy type. Default: `security`. Only a replacement of the object changes it. */
+var PolicyEdit.type: String
+    get() = writeOnly("type")
+    set(value) = setType(value)
+
+/** URLs. */
+val PolicyEdit.urls: PartsEdit<PolicyUrlEdit> get() = urls()
+
+/** Parameters. */
+val PolicyEdit.parameters: PartsEdit<PolicyParameterEdit> get() = parameters()
+
+/** Headers. */
+val PolicyEdit.headers: PartsEdit<PolicyHeaderEdit> get() = headers()
+
+/** Cookies. */
+val PolicyEdit.cookies: PartsEdit<PolicyCookieEdit> get() = cookies()
+
+/** File types. */
+val PolicyEdit.filetypes: PartsEdit<PolicyFiletypeEdit> get() = filetypes()
+
+/** Methods. */
+val PolicyEdit.methods: PartsEdit<PolicyMethodEdit> get() = methods()
+
+/** Signature sets. */
+val PolicyEdit.signatureSets: PartsEdit<PolicySignatureSetEdit> get() = signatureSets()
+
+/** Host names. */
+val PolicyEdit.hostNames: PartsEdit<PolicyHostNameEdit> get() = hostNames()
+
+/** Cookie name. Only a replacement of the object changes it. */
+val PolicyCookie.nameValue: String? get() = nameValue().orElse(null)
+
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+val PolicyCookie.type: String? get() = type().orElse(null)
+
+/** Enforcement type. Default: `allow`. */
+val PolicyCookie.enforcementType: String? get() = enforcementType().orElse(null)
+
+/** Staging. */
+val PolicyCookie.performStaging: Boolean? get() = performStaging().orElse(null)
+
+/** Check attack signatures. Default: `true`. */
+val PolicyCookie.attackSignaturesCheck: Boolean? get() = attackSignaturesCheck().orElse(null)
+
+/** Insert SameSite attribute. */
+val PolicyCookie.insertSameSiteAttribute: String? get() = insertSameSiteAttribute().orElse(null)
+
+/** Secure. */
+val PolicyCookie.securedOverHttpsConnection: Boolean? get() = securedOverHttpsConnection().orElse(null)
+
+/** HttpOnly. Default: `false`. */
+val PolicyCookie.accessibleOnlyThroughTheHttpProtocol: Boolean? get() = accessibleOnlyThroughTheHttpProtocol().orElse(null)
+
+/** Cookie name. Only a replacement of the object changes it. */
+var PolicyCookieEdit.nameValue: String
+    get() = writeOnly("name")
+    set(value) = setNameValue(value)
+
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+var PolicyCookieEdit.type: String
+    get() = writeOnly("type")
+    set(value) = setType(value)
+
+/** Enforcement type. Default: `allow`. */
+var PolicyCookieEdit.enforcementType: String
+    get() = writeOnly("enforcement-type")
+    set(value) = setEnforcementType(value)
+
+/** Staging. */
+var PolicyCookieEdit.performStaging: Boolean
+    get() = writeOnly("perform-staging")
+    set(value) = setPerformStaging(value)
+
+/** Check attack signatures. Default: `true`. */
+var PolicyCookieEdit.attackSignaturesCheck: Boolean
+    get() = writeOnly("attack-signatures-check")
+    set(value) = setAttackSignaturesCheck(value)
+
+/** Insert SameSite attribute. */
+var PolicyCookieEdit.insertSameSiteAttribute: String
+    get() = writeOnly("insert-same-site-attribute")
+    set(value) = setInsertSameSiteAttribute(value)
+
+/** Secure. */
+var PolicyCookieEdit.securedOverHttpsConnection: Boolean
+    get() = writeOnly("secured-over-https-connection")
+    set(value) = setSecuredOverHttpsConnection(value)
+
+/** HttpOnly. Default: `false`. */
+var PolicyCookieEdit.accessibleOnlyThroughTheHttpProtocol: Boolean
+    get() = writeOnly("accessible-only-through-the-http-protocol")
+    set(value) = setAccessibleOnlyThroughTheHttpProtocol(value)
+
+/** File type. Only a replacement of the object changes it. */
+val PolicyFiletype.nameValue: String? get() = nameValue().orElse(null)
+
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+val PolicyFiletype.type: String? get() = type().orElse(null)
+
+/** Allowed. Default: `true`. */
+val PolicyFiletype.allowed: Boolean? get() = allowed().orElse(null)
+
+/** Staging. */
+val PolicyFiletype.performStaging: Boolean? get() = performStaging().orElse(null)
+
+/** Check URL length. Default: `true`. */
+val PolicyFiletype.checkUrlLength: Boolean? get() = checkUrlLength().orElse(null)
+
+/** URL length. */
+val PolicyFiletype.urlLength: Long? get() = urlLength().orNull()
+
+/** Check request length. Default: `true`. */
+val PolicyFiletype.checkRequestLength: Boolean? get() = checkRequestLength().orElse(null)
+
+/** Request length. */
+val PolicyFiletype.requestLength: Long? get() = requestLength().orNull()
+
+/** Check query string length. Default: `true`. */
+val PolicyFiletype.checkQueryStringLength: Boolean? get() = checkQueryStringLength().orElse(null)
+
+/** Query string length. */
+val PolicyFiletype.queryStringLength: Long? get() = queryStringLength().orNull()
+
+/** Check POST data length. Default: `true`. */
+val PolicyFiletype.checkPostDataLength: Boolean? get() = checkPostDataLength().orElse(null)
+
+/** POST data length. */
+val PolicyFiletype.postDataLength: Long? get() = postDataLength().orNull()
+
+/** Apply response signatures. Default: `false`. */
+val PolicyFiletype.responseCheck: Boolean? get() = responseCheck().orElse(null)
+
+/** File type. Only a replacement of the object changes it. */
+var PolicyFiletypeEdit.nameValue: String
+    get() = writeOnly("name")
+    set(value) = setNameValue(value)
+
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+var PolicyFiletypeEdit.type: String
+    get() = writeOnly("type")
+    set(value) = setType(value)
+
+/** Allowed. Default: `true`. */
+var PolicyFiletypeEdit.allowed: Boolean
+    get() = writeOnly("allowed")
+    set(value) = setAllowed(value)
+
+/** Staging. */
+var PolicyFiletypeEdit.performStaging: Boolean
+    get() = writeOnly("perform-staging")
+    set(value) = setPerformStaging(value)
+
+/** Check URL length. Default: `true`. */
+var PolicyFiletypeEdit.checkUrlLength: Boolean
+    get() = writeOnly("check-url-length")
+    set(value) = setCheckUrlLength(value)
+
+/** URL length. */
+var PolicyFiletypeEdit.urlLength: Long
+    get() = writeOnly("url-length")
+    set(value) = setUrlLength(value)
+
+/** Check request length. Default: `true`. */
+var PolicyFiletypeEdit.checkRequestLength: Boolean
+    get() = writeOnly("check-request-length")
+    set(value) = setCheckRequestLength(value)
+
+/** Request length. */
+var PolicyFiletypeEdit.requestLength: Long
+    get() = writeOnly("request-length")
+    set(value) = setRequestLength(value)
+
+/** Check query string length. Default: `true`. */
+var PolicyFiletypeEdit.checkQueryStringLength: Boolean
+    get() = writeOnly("check-query-string-length")
+    set(value) = setCheckQueryStringLength(value)
+
+/** Query string length. */
+var PolicyFiletypeEdit.queryStringLength: Long
+    get() = writeOnly("query-string-length")
+    set(value) = setQueryStringLength(value)
+
+/** Check POST data length. Default: `true`. */
+var PolicyFiletypeEdit.checkPostDataLength: Boolean
+    get() = writeOnly("check-post-data-length")
+    set(value) = setCheckPostDataLength(value)
+
+/** POST data length. */
+var PolicyFiletypeEdit.postDataLength: Long
+    get() = writeOnly("post-data-length")
+    set(value) = setPostDataLength(value)
+
+/** Apply response signatures. Default: `false`. */
+var PolicyFiletypeEdit.responseCheck: Boolean
+    get() = writeOnly("response-check")
+    set(value) = setResponseCheck(value)
+
+/** Header name. Only a replacement of the object changes it. */
+val PolicyHeader.nameValue: String? get() = nameValue().orElse(null)
+
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+val PolicyHeader.type: String? get() = type().orElse(null)
+
+/** Mandatory. Default: `false`. */
+val PolicyHeader.mandatory: Boolean? get() = mandatory().orElse(null)
+
+/** Check signatures. Default: `true`. */
+val PolicyHeader.checkSignatures: Boolean? get() = checkSignatures().orElse(null)
+
+/** Allow repeated occurrences. */
+val PolicyHeader.allowRepeatedOccurrences: Boolean? get() = allowRepeatedOccurrences().orElse(null)
+
+/** Mask value in logs. Default: `false`. */
+val PolicyHeader.maskValueInLogs: Boolean? get() = maskValueInLogs().orElse(null)
+
+/** Header name. Only a replacement of the object changes it. */
+var PolicyHeaderEdit.nameValue: String
+    get() = writeOnly("name")
+    set(value) = setNameValue(value)
+
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+var PolicyHeaderEdit.type: String
+    get() = writeOnly("type")
+    set(value) = setType(value)
+
+/** Mandatory. Default: `false`. */
+var PolicyHeaderEdit.mandatory: Boolean
+    get() = writeOnly("mandatory")
+    set(value) = setMandatory(value)
+
+/** Check signatures. Default: `true`. */
+var PolicyHeaderEdit.checkSignatures: Boolean
+    get() = writeOnly("check-signatures")
+    set(value) = setCheckSignatures(value)
+
+/** Allow repeated occurrences. */
+var PolicyHeaderEdit.allowRepeatedOccurrences: Boolean
+    get() = writeOnly("allow-repeated-occurrences")
+    set(value) = setAllowRepeatedOccurrences(value)
+
+/** Mask value in logs. Default: `false`. */
+var PolicyHeaderEdit.maskValueInLogs: Boolean
+    get() = writeOnly("mask-value-in-logs")
+    set(value) = setMaskValueInLogs(value)
+
+/** Host name. Only a replacement of the object changes it. */
+val PolicyHostName.nameValue: String? get() = nameValue().orElse(null)
+
+/** Include subdomains. Default: `false`. */
+val PolicyHostName.includeSubdomains: Boolean? get() = includeSubdomains().orElse(null)
+
+/** Host name. Only a replacement of the object changes it. */
+var PolicyHostNameEdit.nameValue: String
+    get() = writeOnly("name")
+    set(value) = setNameValue(value)
+
+/** Include subdomains. Default: `false`. */
+var PolicyHostNameEdit.includeSubdomains: Boolean
+    get() = writeOnly("include-subdomains")
+    set(value) = setIncludeSubdomains(value)
+
+/** Method. Only a replacement of the object changes it. */
+val PolicyMethod.nameValue: String? get() = nameValue().orElse(null)
+
+/** Act as method. Default: `GET`. */
+val PolicyMethod.actAsMethod: String? get() = actAsMethod().orElse(null)
+
+/** Method. Only a replacement of the object changes it. */
+var PolicyMethodEdit.nameValue: String
+    get() = writeOnly("name")
+    set(value) = setNameValue(value)
+
+/** Act as method. Default: `GET`. */
+var PolicyMethodEdit.actAsMethod: String
+    get() = writeOnly("act-as-method")
+    set(value) = setActAsMethod(value)
+
+/** Parameter name. Only a replacement of the object changes it. */
+val PolicyParameter.nameValue: String? get() = nameValue().orElse(null)
+
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+val PolicyParameter.type: String? get() = type().orElse(null)
+
+/** Parameter level. Default: `global`. Only a replacement of the object changes it. */
+val PolicyParameter.level: String? get() = level().orElse(null)
+
+/** Parameter value type. */
+val PolicyParameter.valueType: String? get() = valueType().orElse(null)
+
+/** Parameter location. Default: `any`. */
+val PolicyParameter.parameterLocation: String? get() = parameterLocation().orElse(null)
+
+/** Staging. */
+val PolicyParameter.performStaging: Boolean? get() = performStaging().orElse(null)
+
+/** Sensitive parameter. Default: `false`. */
+val PolicyParameter.sensitiveParameter: Boolean? get() = sensitiveParameter().orElse(null)
+
+/** Allow empty value. Default: `true`. */
+val PolicyParameter.allowEmptyValue: Boolean? get() = allowEmptyValue().orElse(null)
+
+/** Allow repeated occurrences. Default: `false`. */
+val PolicyParameter.allowRepeatedParameterName: Boolean? get() = allowRepeatedParameterName().orElse(null)
+
+/** Check attack signatures. Default: `true`. */
+val PolicyParameter.attackSignaturesCheck: Boolean? get() = attackSignaturesCheck().orElse(null)
+
+/** Check maximum length. Default: `false`. */
+val PolicyParameter.checkMaxValueLength: Boolean? get() = checkMaxValueLength().orElse(null)
+
+/** Check characters on this parameter name. Default: `false`. */
+val PolicyParameter.checkMetachars: Boolean? get() = checkMetachars().orElse(null)
+
+/** Parameter name. Only a replacement of the object changes it. */
+var PolicyParameterEdit.nameValue: String
+    get() = writeOnly("name")
+    set(value) = setNameValue(value)
+
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+var PolicyParameterEdit.type: String
+    get() = writeOnly("type")
+    set(value) = setType(value)
+
+/** Parameter level. Default: `global`. Only a replacement of the object changes it. */
+var PolicyParameterEdit.level: String
+    get() = writeOnly("level")
+    set(value) = setLevel(value)
+
+/** Parameter value type. */
+var PolicyParameterEdit.valueType: String
+    get() = writeOnly("value-type")
+    set(value) = setValueType(value)
+
+/** Parameter location. Default: `any`. */
+var PolicyParameterEdit.parameterLocation: String
+    get() = writeOnly("parameter-location")
+    set(value) = setParameterLocation(value)
+
+/** Staging. */
+var PolicyParameterEdit.performStaging: Boolean
+    get() = writeOnly("perform-staging")
+    set(value) = setPerformStaging(value)
+
+/** Sensitive parameter. Default: `false`. */
+var PolicyParameterEdit.sensitiveParameter: Boolean
+    get() = writeOnly("sensitive-parameter")
+    set(value) = setSensitiveParameter(value)
+
+/** Allow empty value. Default: `true`. */
+var PolicyParameterEdit.allowEmptyValue: Boolean
+    get() = writeOnly("allow-empty-value")
+    set(value) = setAllowEmptyValue(value)
+
+/** Allow repeated occurrences. Default: `false`. */
+var PolicyParameterEdit.allowRepeatedParameterName: Boolean
+    get() = writeOnly("allow-repeated-parameter-name")
+    set(value) = setAllowRepeatedParameterName(value)
+
+/** Check attack signatures. Default: `true`. */
+var PolicyParameterEdit.attackSignaturesCheck: Boolean
+    get() = writeOnly("attack-signatures-check")
+    set(value) = setAttackSignaturesCheck(value)
+
+/** Check maximum length. Default: `false`. */
+var PolicyParameterEdit.checkMaxValueLength: Boolean
+    get() = writeOnly("check-max-value-length")
+    set(value) = setCheckMaxValueLength(value)
+
+/** Check characters on this parameter name. Default: `false`. */
+var PolicyParameterEdit.checkMetachars: Boolean
+    get() = writeOnly("check-metachars")
+    set(value) = setCheckMetachars(value)
+
+/** Signature set. Only a replacement of the object changes it. */
+val PolicySignatureSet.signatureSet: String? get() = signatureSet().orElse(null)
+
+/** Alarm. Default: `true`. */
+val PolicySignatureSet.alarm: Boolean? get() = alarm().orElse(null)
+
+/** Block. Default: `true`. */
+val PolicySignatureSet.block: Boolean? get() = block().orElse(null)
+
+/** Learn. Default: `true`. */
+val PolicySignatureSet.learn: Boolean? get() = learn().orElse(null)
+
+/** Signature set. Only a replacement of the object changes it. */
+var PolicySignatureSetEdit.signatureSet: String
+    get() = writeOnly("signature-set")
+    set(value) = setSignatureSet(value)
+
+/** Alarm. Default: `true`. */
+var PolicySignatureSetEdit.alarm: Boolean
+    get() = writeOnly("alarm")
+    set(value) = setAlarm(value)
+
+/** Block. Default: `true`. */
+var PolicySignatureSetEdit.block: Boolean
+    get() = writeOnly("block")
+    set(value) = setBlock(value)
+
+/** Learn. Default: `true`. */
+var PolicySignatureSetEdit.learn: Boolean
+    get() = writeOnly("learn")
+    set(value) = setLearn(value)
+
+/** Protocol. Only a replacement of the object changes it. */
+val PolicyUrl.protocol: String? get() = protocol().orElse(null)
+
+/** URL. Only a replacement of the object changes it. */
+val PolicyUrl.nameValue: String? get() = nameValue().orElse(null)
+
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+val PolicyUrl.type: String? get() = type().orElse(null)
+
+/** Method. Default: `*`. */
+val PolicyUrl.method: String? get() = method().orElse(null)
+
+/** Description. */
+val PolicyUrl.description: String? get() = description().orElse(null)
+
+/** Allowed. Default: `true`. */
+val PolicyUrl.isAllowed: Boolean? get() = isAllowed().orElse(null)
+
+/** Staging. */
+val PolicyUrl.performStaging: Boolean? get() = performStaging().orElse(null)
+
+/** Check attack signatures. Default: `true`. */
+val PolicyUrl.attackSignaturesCheck: Boolean? get() = attackSignaturesCheck().orElse(null)
+
+/** Clickjacking protection. Default: `false`. */
+val PolicyUrl.clickjackingProtection: Boolean? get() = clickjackingProtection().orElse(null)
+
+/** Protocol. Only a replacement of the object changes it. */
+var PolicyUrlEdit.protocol: String
+    get() = writeOnly("protocol")
+    set(value) = setProtocol(value)
+
+/** URL. Only a replacement of the object changes it. */
+var PolicyUrlEdit.nameValue: String
+    get() = writeOnly("name")
+    set(value) = setNameValue(value)
+
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+var PolicyUrlEdit.type: String
+    get() = writeOnly("type")
+    set(value) = setType(value)
+
+/** Method. Default: `*`. */
+var PolicyUrlEdit.method: String
+    get() = writeOnly("method")
+    set(value) = setMethod(value)
+
+/** Description. */
+var PolicyUrlEdit.description: String
+    get() = writeOnly("description")
+    set(value) = setDescription(value)
+
+/** Allowed. Default: `true`. */
+var PolicyUrlEdit.isAllowed: Boolean
+    get() = writeOnly("is-allowed")
+    set(value) = setIsAllowed(value)
+
+/** Staging. */
+var PolicyUrlEdit.performStaging: Boolean
+    get() = writeOnly("perform-staging")
+    set(value) = setPerformStaging(value)
+
+/** Check attack signatures. Default: `true`. */
+var PolicyUrlEdit.attackSignaturesCheck: Boolean
+    get() = writeOnly("attack-signatures-check")
+    set(value) = setAttackSignaturesCheck(value)
+
+/** Clickjacking protection. Default: `false`. */
+var PolicyUrlEdit.clickjackingProtection: Boolean
+    get() = writeOnly("clickjacking-protection")
+    set(value) = setClickjackingProtection(value)

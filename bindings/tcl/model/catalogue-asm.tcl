@@ -117,11 +117,6 @@
         fields {
         }
     }
-    Policies {
-        kind asm/policies access refer
-        fields {
-        }
-    }
     PoliciesAccessProfiles {
         kind asm/policies/access-profiles access refer
         fields {
@@ -172,11 +167,6 @@
         fields {
         }
     }
-    PoliciesCookies {
-        kind asm/policies/cookies access refer
-        fields {
-        }
-    }
     PoliciesCsrfUrls {
         kind asm/policies/csrf-urls access refer
         fields {
@@ -202,11 +192,6 @@
         fields {
         }
     }
-    PoliciesFiletypes {
-        kind asm/policies/filetypes access refer
-        fields {
-        }
-    }
     PoliciesFlows {
         kind asm/policies/flows access refer
         fields {
@@ -222,18 +207,8 @@
         fields {
         }
     }
-    PoliciesHeaders {
-        kind asm/policies/headers access refer
-        fields {
-        }
-    }
     PoliciesHistoryRevisions {
         kind asm/policies/history-revisions access refer
-        fields {
-        }
-    }
-    PoliciesHostNames {
-        kind asm/policies/host-names access refer
         fields {
         }
     }
@@ -257,11 +232,6 @@
         fields {
         }
     }
-    PoliciesMethods {
-        kind asm/policies/methods access refer
-        fields {
-        }
-    }
     PoliciesMicroservices {
         kind asm/policies/microservices access refer
         fields {
@@ -274,11 +244,6 @@
     }
     PoliciesOpenApiFiles {
         kind asm/policies/open-api-files access refer
-        fields {
-        }
-    }
-    PoliciesParameters {
-        kind asm/policies/parameters access refer
         fields {
         }
     }
@@ -322,11 +287,6 @@
         fields {
         }
     }
-    PoliciesSignatureSets {
-        kind asm/policies/signature-sets access refer
-        fields {
-        }
-    }
     PoliciesSignatures {
         kind asm/policies/signatures access refer
         fields {
@@ -344,11 +304,6 @@
     }
     PoliciesThreatCampaigns {
         kind asm/policies/threat-campaigns access refer
-        fields {
-        }
-    }
-    PoliciesUrls {
-        kind asm/policies/urls access refer
         fields {
         }
     }
@@ -393,8 +348,25 @@
         }
     }
     Policy {
-        kind asm/policy access refer
+        kind asm/policy access manage
         fields {
+            description {description text 1 clear_description {} {}}
+            enforcement_mode {enforcement-mode text 1 clear_enforcement_mode {} {}}
+            application_language {application-language text 1 clear_application_language {} {}}
+            case_insensitive {case-insensitive flag 1 clear_case_insensitive {} {}}
+            protocol_independent {protocol-independent flag 1 clear_protocol_independent {} {}}
+            enable_passive_mode {enable-passive-mode flag 1 clear_enable_passive_mode {} {}}
+            type {type text 1 clear_type {} {}}
+            active {active flag 0 clear_active {} {}}
+            is_modified {is-modified flag 0 clear_is_modified {} {}}
+            urls {urls parts 1 clear_urls ::bigip::model::asm::PolicyUrl ::bigip::model::asm::PolicyUrlEdit}
+            parameters {parameters parts 1 clear_parameters ::bigip::model::asm::PolicyParameter ::bigip::model::asm::PolicyParameterEdit}
+            headers {headers parts 1 clear_headers ::bigip::model::asm::PolicyHeader ::bigip::model::asm::PolicyHeaderEdit}
+            cookies {cookies parts 1 clear_cookies ::bigip::model::asm::PolicyCookie ::bigip::model::asm::PolicyCookieEdit}
+            filetypes {filetypes parts 1 clear_filetypes ::bigip::model::asm::PolicyFiletype ::bigip::model::asm::PolicyFiletypeEdit}
+            methods {methods parts 1 clear_methods ::bigip::model::asm::PolicyMethod ::bigip::model::asm::PolicyMethodEdit}
+            signature_sets {signature-sets parts 1 clear_signature_sets ::bigip::model::asm::PolicySignatureSet ::bigip::model::asm::PolicySignatureSetEdit}
+            host_names {host-names parts 1 clear_host_names ::bigip::model::asm::PolicyHostName ::bigip::model::asm::PolicyHostNameEdit}
         }
     }
     PolicyBuildingDisallowedFiletypes {
@@ -415,6 +387,102 @@
     PolicyTemplates {
         kind asm/policy-templates access refer
         fields {
+        }
+    }
+    PolicyCookie {
+        kind asm/policy/cookie access manage
+        fields {
+            name_value {name text 1 clear_name {} {}}
+            type {type text 1 clear_type {} {}}
+            enforcement_type {enforcement-type text 1 clear_enforcement_type {} {}}
+            perform_staging {perform-staging flag 1 clear_perform_staging {} {}}
+            attack_signatures_check {attack-signatures-check flag 1 clear_attack_signatures_check {} {}}
+            insert_same_site_attribute {insert-same-site-attribute text 1 clear_insert_same_site_attribute {} {}}
+            secured_over_https_connection {secured-over-https-connection flag 1 clear_secured_over_https_connection {} {}}
+            accessible_only_through_the_http_protocol {accessible-only-through-the-http-protocol flag 1 clear_accessible_only_through_the_http_protocol {} {}}
+        }
+    }
+    PolicyFiletype {
+        kind asm/policy/filetype access manage
+        fields {
+            name_value {name text 1 clear_name {} {}}
+            type {type text 1 clear_type {} {}}
+            allowed {allowed flag 1 clear_allowed {} {}}
+            perform_staging {perform-staging flag 1 clear_perform_staging {} {}}
+            check_url_length {check-url-length flag 1 clear_check_url_length {} {}}
+            url_length {url-length integer 1 clear_url_length {} {}}
+            check_request_length {check-request-length flag 1 clear_check_request_length {} {}}
+            request_length {request-length integer 1 clear_request_length {} {}}
+            check_query_string_length {check-query-string-length flag 1 clear_check_query_string_length {} {}}
+            query_string_length {query-string-length integer 1 clear_query_string_length {} {}}
+            check_post_data_length {check-post-data-length flag 1 clear_check_post_data_length {} {}}
+            post_data_length {post-data-length integer 1 clear_post_data_length {} {}}
+            response_check {response-check flag 1 clear_response_check {} {}}
+        }
+    }
+    PolicyHeader {
+        kind asm/policy/header access manage
+        fields {
+            name_value {name text 1 clear_name {} {}}
+            type {type text 1 clear_type {} {}}
+            mandatory {mandatory flag 1 clear_mandatory {} {}}
+            check_signatures {check-signatures flag 1 clear_check_signatures {} {}}
+            allow_repeated_occurrences {allow-repeated-occurrences flag 1 clear_allow_repeated_occurrences {} {}}
+            mask_value_in_logs {mask-value-in-logs flag 1 clear_mask_value_in_logs {} {}}
+        }
+    }
+    PolicyHostName {
+        kind asm/policy/host-name access manage
+        fields {
+            name_value {name text 1 clear_name {} {}}
+            include_subdomains {include-subdomains flag 1 clear_include_subdomains {} {}}
+        }
+    }
+    PolicyMethod {
+        kind asm/policy/method access manage
+        fields {
+            name_value {name text 1 clear_name {} {}}
+            act_as_method {act-as-method text 1 clear_act_as_method {} {}}
+        }
+    }
+    PolicyParameter {
+        kind asm/policy/parameter access manage
+        fields {
+            name_value {name text 1 clear_name {} {}}
+            type {type text 1 clear_type {} {}}
+            level {level text 1 clear_level {} {}}
+            value_type {value-type text 1 clear_value_type {} {}}
+            parameter_location {parameter-location text 1 clear_parameter_location {} {}}
+            perform_staging {perform-staging flag 1 clear_perform_staging {} {}}
+            sensitive_parameter {sensitive-parameter flag 1 clear_sensitive_parameter {} {}}
+            allow_empty_value {allow-empty-value flag 1 clear_allow_empty_value {} {}}
+            allow_repeated_parameter_name {allow-repeated-parameter-name flag 1 clear_allow_repeated_parameter_name {} {}}
+            attack_signatures_check {attack-signatures-check flag 1 clear_attack_signatures_check {} {}}
+            check_max_value_length {check-max-value-length flag 1 clear_check_max_value_length {} {}}
+            check_metachars {check-metachars flag 1 clear_check_metachars {} {}}
+        }
+    }
+    PolicySignatureSet {
+        kind asm/policy/signature-set access manage
+        fields {
+            signature_set {signature-set link 1 clear_signature_set {} {}}
+            alarm {alarm flag 1 clear_alarm {} {}}
+            block {block flag 1 clear_block {} {}}
+            learn {learn flag 1 clear_learn {} {}}
+        }
+    }
+    PolicyUrl {
+        kind asm/policy/url access manage
+        fields {
+            protocol {protocol text 1 clear_protocol {} {}}
+            name_value {name text 1 clear_name {} {}}
+            type {type text 1 clear_type {} {}}
+            method {method text 1 clear_method {} {}}
+            description {description text 1 clear_description {} {}}
+            is_allowed {is-allowed flag 1 clear_is_allowed {} {}}
+            perform_staging {perform-staging flag 1 clear_perform_staging {} {}}
+            attack_signatures_check {attack-signatures-check flag 1 clear_attack_signatures_check {} {}}
+            clickjacking_protection {clickjacking-protection flag 1 clear_clickjacking_protection {} {}}
         }
     }
     PredefinedPolicy {

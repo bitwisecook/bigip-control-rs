@@ -183,14 +183,6 @@ module BigIP
         ACCESS: String
       end
 
-      # asm/policies.
-      #
-      # Kind <tt>asm/policies</tt>. Access: refer.
-      class Policies < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-      end
-
       # asm/policies/access-profiles.
       #
       # Kind <tt>asm/policies/access-profiles</tt>. Access: refer.
@@ -271,14 +263,6 @@ module BigIP
         ACCESS: String
       end
 
-      # asm/policies/cookies.
-      #
-      # Kind <tt>asm/policies/cookies</tt>. Access: refer.
-      class PoliciesCookies < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-      end
-
       # asm/policies/csrf-urls.
       #
       # Kind <tt>asm/policies/csrf-urls</tt>. Access: refer.
@@ -319,14 +303,6 @@ module BigIP
         ACCESS: String
       end
 
-      # asm/policies/filetypes.
-      #
-      # Kind <tt>asm/policies/filetypes</tt>. Access: refer.
-      class PoliciesFiletypes < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-      end
-
       # asm/policies/flows.
       #
       # Kind <tt>asm/policies/flows</tt>. Access: refer.
@@ -351,26 +327,10 @@ module BigIP
         ACCESS: String
       end
 
-      # asm/policies/headers.
-      #
-      # Kind <tt>asm/policies/headers</tt>. Access: refer.
-      class PoliciesHeaders < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-      end
-
       # asm/policies/history-revisions.
       #
       # Kind <tt>asm/policies/history-revisions</tt>. Access: refer.
       class PoliciesHistoryRevisions < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-      end
-
-      # asm/policies/host-names.
-      #
-      # Kind <tt>asm/policies/host-names</tt>. Access: refer.
-      class PoliciesHostNames < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -407,14 +367,6 @@ module BigIP
         ACCESS: String
       end
 
-      # asm/policies/methods.
-      #
-      # Kind <tt>asm/policies/methods</tt>. Access: refer.
-      class PoliciesMethods < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-      end
-
       # asm/policies/microservices.
       #
       # Kind <tt>asm/policies/microservices</tt>. Access: refer.
@@ -435,14 +387,6 @@ module BigIP
       #
       # Kind <tt>asm/policies/open-api-files</tt>. Access: refer.
       class PoliciesOpenApiFiles < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-      end
-
-      # asm/policies/parameters.
-      #
-      # Kind <tt>asm/policies/parameters</tt>. Access: refer.
-      class PoliciesParameters < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -511,14 +455,6 @@ module BigIP
         ACCESS: String
       end
 
-      # asm/policies/signature-sets.
-      #
-      # Kind <tt>asm/policies/signature-sets</tt>. Access: refer.
-      class PoliciesSignatureSets < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-      end
-
       # asm/policies/signatures.
       #
       # Kind <tt>asm/policies/signatures</tt>. Access: refer.
@@ -547,14 +483,6 @@ module BigIP
       #
       # Kind <tt>asm/policies/threat-campaigns</tt>. Access: refer.
       class PoliciesThreatCampaigns < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-      end
-
-      # asm/policies/urls.
-      #
-      # Kind <tt>asm/policies/urls</tt>. Access: refer.
-      class PoliciesUrls < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -623,12 +551,128 @@ module BigIP
         ACCESS: String
       end
 
-      # asm/policy.
+      # WAF policy.
       #
-      # Kind <tt>asm/policy</tt>. Access: refer.
+      # Kind <tt>asm/policy</tt>. Access: manage.
       class Policy < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Description.
+        def description: () -> String?
+
+        # Enforcement mode.
+        def enforcement_mode: () -> String?
+
+        # Application language. Only a replacement of the object changes it.
+        def application_language: () -> String?
+
+        # Case-insensitive. Default: <tt>false</tt>. Only a replacement of the object changes it.
+        def case_insensitive: () -> bool?
+
+        # Differentiate between HTTP/WS and HTTPS/WSS URLs. Default: <tt>false</tt>.
+        def protocol_independent: () -> bool?
+
+        # Passive mode. Default: <tt>false</tt>.
+        def enable_passive_mode: () -> bool?
+
+        # Policy type. Default: <tt>security</tt>. Only a replacement of the object changes it.
+        def `type`: () -> String?
+
+        # Active. The device sets it.
+        def active: () -> bool?
+
+        # Changes not applied. The device sets it.
+        def is_modified: () -> bool?
+
+        # URLs.
+        def urls: () -> Hash[String, ::BigIP::Model::Asm::PolicyUrl]
+
+        # Parameters.
+        def parameters: () -> Hash[String, ::BigIP::Model::Asm::PolicyParameter]
+
+        # Headers.
+        def headers: () -> Hash[String, ::BigIP::Model::Asm::PolicyHeader]
+
+        # Cookies.
+        def cookies: () -> Hash[String, ::BigIP::Model::Asm::PolicyCookie]
+
+        # File types.
+        def filetypes: () -> Hash[String, ::BigIP::Model::Asm::PolicyFiletype]
+
+        # Methods.
+        def methods: () -> Hash[String, ::BigIP::Model::Asm::PolicyMethod]
+
+        # Signature sets.
+        def signature_sets: () -> Hash[String, ::BigIP::Model::Asm::PolicySignatureSet]
+
+        # Host names.
+        def host_names: () -> Hash[String, ::BigIP::Model::Asm::PolicyHostName]
+      end
+
+      # The changes to one <tt>asm/policy</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class PolicyEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # Description.
+        def description=: (String value) -> String
+        # Clears <tt>description</tt>.
+        def clear_description: () -> self
+
+        # Enforcement mode.
+        def enforcement_mode=: (String value) -> String
+        # Clears <tt>enforcement-mode</tt>.
+        def clear_enforcement_mode: () -> self
+
+        # Application language. Only a replacement of the object changes it.
+        def application_language=: (String value) -> String
+        # Clears <tt>application-language</tt>.
+        def clear_application_language: () -> self
+
+        # Case-insensitive. Default: <tt>false</tt>. Only a replacement of the object changes it.
+        def case_insensitive=: (bool value) -> bool
+        # Clears <tt>case-insensitive</tt>.
+        def clear_case_insensitive: () -> self
+
+        # Differentiate between HTTP/WS and HTTPS/WSS URLs. Default: <tt>false</tt>.
+        def protocol_independent=: (bool value) -> bool
+        # Clears <tt>protocol-independent</tt>.
+        def clear_protocol_independent: () -> self
+
+        # Passive mode. Default: <tt>false</tt>.
+        def enable_passive_mode=: (bool value) -> bool
+        # Clears <tt>enable-passive-mode</tt>.
+        def clear_enable_passive_mode: () -> self
+
+        # Policy type. Default: <tt>security</tt>. Only a replacement of the object changes it.
+        def `type=`: (String value) -> String
+        # Clears <tt>type</tt>.
+        def clear_type: () -> self
+
+        # URLs.
+        def urls: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyUrlEdit]
+
+        # Parameters.
+        def parameters: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyParameterEdit]
+
+        # Headers.
+        def headers: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyHeaderEdit]
+
+        # Cookies.
+        def cookies: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyCookieEdit]
+
+        # File types.
+        def filetypes: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyFiletypeEdit]
+
+        # Methods.
+        def methods: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyMethodEdit]
+
+        # Signature sets.
+        def signature_sets: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicySignatureSetEdit]
+
+        # Host names.
+        def host_names: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyHostNameEdit]
       end
 
       # asm/policy-building/disallowed-filetypes.
@@ -661,6 +705,566 @@ module BigIP
       class PolicyTemplates < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+      end
+
+      # Cookie.
+      #
+      # Kind <tt>asm/policy/cookie</tt>. Access: manage.
+      class PolicyCookie < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Cookie name. Only a replacement of the object changes it.
+        def name_value: () -> String?
+
+        # Type. Default: <tt>explicit</tt>. Only a replacement of the object changes it.
+        def `type`: () -> String?
+
+        # Enforcement type. Default: <tt>allow</tt>.
+        def enforcement_type: () -> String?
+
+        # Staging.
+        def perform_staging: () -> bool?
+
+        # Check attack signatures. Default: <tt>true</tt>.
+        def attack_signatures_check: () -> bool?
+
+        # Insert SameSite attribute.
+        def insert_same_site_attribute: () -> String?
+
+        # Secure.
+        def secured_over_https_connection: () -> bool?
+
+        # HttpOnly. Default: <tt>false</tt>.
+        def accessible_only_through_the_http_protocol: () -> bool?
+      end
+
+      # The changes to one <tt>asm/policy/cookie</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class PolicyCookieEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # Cookie name. Only a replacement of the object changes it.
+        def name_value=: (String value) -> String
+        # Clears <tt>name</tt>.
+        def clear_name: () -> self
+
+        # Type. Default: <tt>explicit</tt>. Only a replacement of the object changes it.
+        def `type=`: (String value) -> String
+        # Clears <tt>type</tt>.
+        def clear_type: () -> self
+
+        # Enforcement type. Default: <tt>allow</tt>.
+        def enforcement_type=: (String value) -> String
+        # Clears <tt>enforcement-type</tt>.
+        def clear_enforcement_type: () -> self
+
+        # Staging.
+        def perform_staging=: (bool value) -> bool
+        # Clears <tt>perform-staging</tt>.
+        def clear_perform_staging: () -> self
+
+        # Check attack signatures. Default: <tt>true</tt>.
+        def attack_signatures_check=: (bool value) -> bool
+        # Clears <tt>attack-signatures-check</tt>.
+        def clear_attack_signatures_check: () -> self
+
+        # Insert SameSite attribute.
+        def insert_same_site_attribute=: (String value) -> String
+        # Clears <tt>insert-same-site-attribute</tt>.
+        def clear_insert_same_site_attribute: () -> self
+
+        # Secure.
+        def secured_over_https_connection=: (bool value) -> bool
+        # Clears <tt>secured-over-https-connection</tt>.
+        def clear_secured_over_https_connection: () -> self
+
+        # HttpOnly. Default: <tt>false</tt>.
+        def accessible_only_through_the_http_protocol=: (bool value) -> bool
+        # Clears <tt>accessible-only-through-the-http-protocol</tt>.
+        def clear_accessible_only_through_the_http_protocol: () -> self
+      end
+
+      # File type.
+      #
+      # Kind <tt>asm/policy/filetype</tt>. Access: manage.
+      class PolicyFiletype < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # File type. Only a replacement of the object changes it.
+        def name_value: () -> String?
+
+        # Type. Default: <tt>explicit</tt>. Only a replacement of the object changes it.
+        def `type`: () -> String?
+
+        # Allowed. Default: <tt>true</tt>.
+        def allowed: () -> bool?
+
+        # Staging.
+        def perform_staging: () -> bool?
+
+        # Check URL length. Default: <tt>true</tt>.
+        def check_url_length: () -> bool?
+
+        # URL length.
+        def url_length: () -> Integer?
+
+        # Check request length. Default: <tt>true</tt>.
+        def check_request_length: () -> bool?
+
+        # Request length.
+        def request_length: () -> Integer?
+
+        # Check query string length. Default: <tt>true</tt>.
+        def check_query_string_length: () -> bool?
+
+        # Query string length.
+        def query_string_length: () -> Integer?
+
+        # Check POST data length. Default: <tt>true</tt>.
+        def check_post_data_length: () -> bool?
+
+        # POST data length.
+        def post_data_length: () -> Integer?
+
+        # Apply response signatures. Default: <tt>false</tt>.
+        def response_check: () -> bool?
+      end
+
+      # The changes to one <tt>asm/policy/filetype</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class PolicyFiletypeEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # File type. Only a replacement of the object changes it.
+        def name_value=: (String value) -> String
+        # Clears <tt>name</tt>.
+        def clear_name: () -> self
+
+        # Type. Default: <tt>explicit</tt>. Only a replacement of the object changes it.
+        def `type=`: (String value) -> String
+        # Clears <tt>type</tt>.
+        def clear_type: () -> self
+
+        # Allowed. Default: <tt>true</tt>.
+        def allowed=: (bool value) -> bool
+        # Clears <tt>allowed</tt>.
+        def clear_allowed: () -> self
+
+        # Staging.
+        def perform_staging=: (bool value) -> bool
+        # Clears <tt>perform-staging</tt>.
+        def clear_perform_staging: () -> self
+
+        # Check URL length. Default: <tt>true</tt>.
+        def check_url_length=: (bool value) -> bool
+        # Clears <tt>check-url-length</tt>.
+        def clear_check_url_length: () -> self
+
+        # URL length.
+        def url_length=: (Integer value) -> Integer
+        # Clears <tt>url-length</tt>.
+        def clear_url_length: () -> self
+
+        # Check request length. Default: <tt>true</tt>.
+        def check_request_length=: (bool value) -> bool
+        # Clears <tt>check-request-length</tt>.
+        def clear_check_request_length: () -> self
+
+        # Request length.
+        def request_length=: (Integer value) -> Integer
+        # Clears <tt>request-length</tt>.
+        def clear_request_length: () -> self
+
+        # Check query string length. Default: <tt>true</tt>.
+        def check_query_string_length=: (bool value) -> bool
+        # Clears <tt>check-query-string-length</tt>.
+        def clear_check_query_string_length: () -> self
+
+        # Query string length.
+        def query_string_length=: (Integer value) -> Integer
+        # Clears <tt>query-string-length</tt>.
+        def clear_query_string_length: () -> self
+
+        # Check POST data length. Default: <tt>true</tt>.
+        def check_post_data_length=: (bool value) -> bool
+        # Clears <tt>check-post-data-length</tt>.
+        def clear_check_post_data_length: () -> self
+
+        # POST data length.
+        def post_data_length=: (Integer value) -> Integer
+        # Clears <tt>post-data-length</tt>.
+        def clear_post_data_length: () -> self
+
+        # Apply response signatures. Default: <tt>false</tt>.
+        def response_check=: (bool value) -> bool
+        # Clears <tt>response-check</tt>.
+        def clear_response_check: () -> self
+      end
+
+      # Header.
+      #
+      # Kind <tt>asm/policy/header</tt>. Access: manage.
+      class PolicyHeader < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Header name. Only a replacement of the object changes it.
+        def name_value: () -> String?
+
+        # Type. Default: <tt>explicit</tt>. Only a replacement of the object changes it.
+        def `type`: () -> String?
+
+        # Mandatory. Default: <tt>false</tt>.
+        def mandatory: () -> bool?
+
+        # Check signatures. Default: <tt>true</tt>.
+        def check_signatures: () -> bool?
+
+        # Allow repeated occurrences.
+        def allow_repeated_occurrences: () -> bool?
+
+        # Mask value in logs. Default: <tt>false</tt>.
+        def mask_value_in_logs: () -> bool?
+      end
+
+      # The changes to one <tt>asm/policy/header</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class PolicyHeaderEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # Header name. Only a replacement of the object changes it.
+        def name_value=: (String value) -> String
+        # Clears <tt>name</tt>.
+        def clear_name: () -> self
+
+        # Type. Default: <tt>explicit</tt>. Only a replacement of the object changes it.
+        def `type=`: (String value) -> String
+        # Clears <tt>type</tt>.
+        def clear_type: () -> self
+
+        # Mandatory. Default: <tt>false</tt>.
+        def mandatory=: (bool value) -> bool
+        # Clears <tt>mandatory</tt>.
+        def clear_mandatory: () -> self
+
+        # Check signatures. Default: <tt>true</tt>.
+        def check_signatures=: (bool value) -> bool
+        # Clears <tt>check-signatures</tt>.
+        def clear_check_signatures: () -> self
+
+        # Allow repeated occurrences.
+        def allow_repeated_occurrences=: (bool value) -> bool
+        # Clears <tt>allow-repeated-occurrences</tt>.
+        def clear_allow_repeated_occurrences: () -> self
+
+        # Mask value in logs. Default: <tt>false</tt>.
+        def mask_value_in_logs=: (bool value) -> bool
+        # Clears <tt>mask-value-in-logs</tt>.
+        def clear_mask_value_in_logs: () -> self
+      end
+
+      # Host name.
+      #
+      # Kind <tt>asm/policy/host-name</tt>. Access: manage.
+      class PolicyHostName < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Host name. Only a replacement of the object changes it.
+        def name_value: () -> String?
+
+        # Include subdomains. Default: <tt>false</tt>.
+        def include_subdomains: () -> bool?
+      end
+
+      # The changes to one <tt>asm/policy/host-name</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class PolicyHostNameEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # Host name. Only a replacement of the object changes it.
+        def name_value=: (String value) -> String
+        # Clears <tt>name</tt>.
+        def clear_name: () -> self
+
+        # Include subdomains. Default: <tt>false</tt>.
+        def include_subdomains=: (bool value) -> bool
+        # Clears <tt>include-subdomains</tt>.
+        def clear_include_subdomains: () -> self
+      end
+
+      # Method.
+      #
+      # Kind <tt>asm/policy/method</tt>. Access: manage.
+      class PolicyMethod < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Method. Only a replacement of the object changes it.
+        def name_value: () -> String?
+
+        # Act as method. Default: <tt>GET</tt>.
+        def act_as_method: () -> String?
+      end
+
+      # The changes to one <tt>asm/policy/method</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class PolicyMethodEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # Method. Only a replacement of the object changes it.
+        def name_value=: (String value) -> String
+        # Clears <tt>name</tt>.
+        def clear_name: () -> self
+
+        # Act as method. Default: <tt>GET</tt>.
+        def act_as_method=: (String value) -> String
+        # Clears <tt>act-as-method</tt>.
+        def clear_act_as_method: () -> self
+      end
+
+      # Parameter.
+      #
+      # Kind <tt>asm/policy/parameter</tt>. Access: manage.
+      class PolicyParameter < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Parameter name. Only a replacement of the object changes it.
+        def name_value: () -> String?
+
+        # Type. Default: <tt>explicit</tt>. Only a replacement of the object changes it.
+        def `type`: () -> String?
+
+        # Parameter level. Default: <tt>global</tt>. Only a replacement of the object changes it.
+        def level: () -> String?
+
+        # Parameter value type.
+        def value_type: () -> String?
+
+        # Parameter location. Default: <tt>any</tt>.
+        def parameter_location: () -> String?
+
+        # Staging.
+        def perform_staging: () -> bool?
+
+        # Sensitive parameter. Default: <tt>false</tt>.
+        def sensitive_parameter: () -> bool?
+
+        # Allow empty value. Default: <tt>true</tt>.
+        def allow_empty_value: () -> bool?
+
+        # Allow repeated occurrences. Default: <tt>false</tt>.
+        def allow_repeated_parameter_name: () -> bool?
+
+        # Check attack signatures. Default: <tt>true</tt>.
+        def attack_signatures_check: () -> bool?
+
+        # Check maximum length. Default: <tt>false</tt>.
+        def check_max_value_length: () -> bool?
+
+        # Check characters on this parameter name. Default: <tt>false</tt>.
+        def check_metachars: () -> bool?
+      end
+
+      # The changes to one <tt>asm/policy/parameter</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class PolicyParameterEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # Parameter name. Only a replacement of the object changes it.
+        def name_value=: (String value) -> String
+        # Clears <tt>name</tt>.
+        def clear_name: () -> self
+
+        # Type. Default: <tt>explicit</tt>. Only a replacement of the object changes it.
+        def `type=`: (String value) -> String
+        # Clears <tt>type</tt>.
+        def clear_type: () -> self
+
+        # Parameter level. Default: <tt>global</tt>. Only a replacement of the object changes it.
+        def level=: (String value) -> String
+        # Clears <tt>level</tt>.
+        def clear_level: () -> self
+
+        # Parameter value type.
+        def value_type=: (String value) -> String
+        # Clears <tt>value-type</tt>.
+        def clear_value_type: () -> self
+
+        # Parameter location. Default: <tt>any</tt>.
+        def parameter_location=: (String value) -> String
+        # Clears <tt>parameter-location</tt>.
+        def clear_parameter_location: () -> self
+
+        # Staging.
+        def perform_staging=: (bool value) -> bool
+        # Clears <tt>perform-staging</tt>.
+        def clear_perform_staging: () -> self
+
+        # Sensitive parameter. Default: <tt>false</tt>.
+        def sensitive_parameter=: (bool value) -> bool
+        # Clears <tt>sensitive-parameter</tt>.
+        def clear_sensitive_parameter: () -> self
+
+        # Allow empty value. Default: <tt>true</tt>.
+        def allow_empty_value=: (bool value) -> bool
+        # Clears <tt>allow-empty-value</tt>.
+        def clear_allow_empty_value: () -> self
+
+        # Allow repeated occurrences. Default: <tt>false</tt>.
+        def allow_repeated_parameter_name=: (bool value) -> bool
+        # Clears <tt>allow-repeated-parameter-name</tt>.
+        def clear_allow_repeated_parameter_name: () -> self
+
+        # Check attack signatures. Default: <tt>true</tt>.
+        def attack_signatures_check=: (bool value) -> bool
+        # Clears <tt>attack-signatures-check</tt>.
+        def clear_attack_signatures_check: () -> self
+
+        # Check maximum length. Default: <tt>false</tt>.
+        def check_max_value_length=: (bool value) -> bool
+        # Clears <tt>check-max-value-length</tt>.
+        def clear_check_max_value_length: () -> self
+
+        # Check characters on this parameter name. Default: <tt>false</tt>.
+        def check_metachars=: (bool value) -> bool
+        # Clears <tt>check-metachars</tt>.
+        def clear_check_metachars: () -> self
+      end
+
+      # Signature set of a policy.
+      #
+      # Kind <tt>asm/policy/signature-set</tt>. Access: manage.
+      class PolicySignatureSet < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Signature set. Only a replacement of the object changes it.
+        def signature_set: () -> String?
+
+        # Alarm. Default: <tt>true</tt>.
+        def alarm: () -> bool?
+
+        # Block. Default: <tt>true</tt>.
+        def block: () -> bool?
+
+        # Learn. Default: <tt>true</tt>.
+        def learn: () -> bool?
+      end
+
+      # The changes to one <tt>asm/policy/signature-set</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class PolicySignatureSetEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # Signature set. Only a replacement of the object changes it.
+        def signature_set=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>signature-set</tt>.
+        def clear_signature_set: () -> self
+
+        # Alarm. Default: <tt>true</tt>.
+        def alarm=: (bool value) -> bool
+        # Clears <tt>alarm</tt>.
+        def clear_alarm: () -> self
+
+        # Block. Default: <tt>true</tt>.
+        def block=: (bool value) -> bool
+        # Clears <tt>block</tt>.
+        def clear_block: () -> self
+
+        # Learn. Default: <tt>true</tt>.
+        def learn=: (bool value) -> bool
+        # Clears <tt>learn</tt>.
+        def clear_learn: () -> self
+      end
+
+      # URL.
+      #
+      # Kind <tt>asm/policy/url</tt>. Access: manage.
+      class PolicyUrl < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Protocol. Only a replacement of the object changes it.
+        def protocol: () -> String?
+
+        # URL. Only a replacement of the object changes it.
+        def name_value: () -> String?
+
+        # Type. Default: <tt>explicit</tt>. Only a replacement of the object changes it.
+        def `type`: () -> String?
+
+        # Method. Default: <tt>*</tt>.
+        def method_value: () -> String?
+
+        # Description.
+        def description: () -> String?
+
+        # Allowed. Default: <tt>true</tt>.
+        def is_allowed: () -> bool?
+
+        # Staging.
+        def perform_staging: () -> bool?
+
+        # Check attack signatures. Default: <tt>true</tt>.
+        def attack_signatures_check: () -> bool?
+
+        # Clickjacking protection. Default: <tt>false</tt>.
+        def clickjacking_protection: () -> bool?
+      end
+
+      # The changes to one <tt>asm/policy/url</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class PolicyUrlEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # Protocol. Only a replacement of the object changes it.
+        def protocol=: (String value) -> String
+        # Clears <tt>protocol</tt>.
+        def clear_protocol: () -> self
+
+        # URL. Only a replacement of the object changes it.
+        def name_value=: (String value) -> String
+        # Clears <tt>name</tt>.
+        def clear_name: () -> self
+
+        # Type. Default: <tt>explicit</tt>. Only a replacement of the object changes it.
+        def `type=`: (String value) -> String
+        # Clears <tt>type</tt>.
+        def clear_type: () -> self
+
+        # Method. Default: <tt>*</tt>.
+        def method_value=: (String value) -> String
+        # Clears <tt>method</tt>.
+        def clear_method: () -> self
+
+        # Description.
+        def description=: (String value) -> String
+        # Clears <tt>description</tt>.
+        def clear_description: () -> self
+
+        # Allowed. Default: <tt>true</tt>.
+        def is_allowed=: (bool value) -> bool
+        # Clears <tt>is-allowed</tt>.
+        def clear_is_allowed: () -> self
+
+        # Staging.
+        def perform_staging=: (bool value) -> bool
+        # Clears <tt>perform-staging</tt>.
+        def clear_perform_staging: () -> self
+
+        # Check attack signatures. Default: <tt>true</tt>.
+        def attack_signatures_check=: (bool value) -> bool
+        # Clears <tt>attack-signatures-check</tt>.
+        def clear_attack_signatures_check: () -> self
+
+        # Clickjacking protection. Default: <tt>false</tt>.
+        def clickjacking_protection=: (bool value) -> bool
+        # Clears <tt>clickjacking-protection</tt>.
+        def clear_clickjacking_protection: () -> self
       end
 
       # asm/predefined-policy.

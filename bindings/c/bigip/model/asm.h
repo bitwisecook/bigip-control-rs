@@ -217,15 +217,6 @@ typedef struct bigip_asm_owasp_policy_setting {
 } bigip_asm_owasp_policy_setting;
 
 /**
- * asm/policies.
- *
- * Kind `asm/policies`. Access: refer.
- */
-typedef struct bigip_asm_policies {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies;
-
-/**
  * asm/policies/access-profiles.
  *
  * Kind `asm/policies/access-profiles`. Access: refer.
@@ -316,15 +307,6 @@ typedef struct bigip_asm_policies_content_profiles {
 } bigip_asm_policies_content_profiles;
 
 /**
- * asm/policies/cookies.
- *
- * Kind `asm/policies/cookies`. Access: refer.
- */
-typedef struct bigip_asm_policies_cookies {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_cookies;
-
-/**
  * asm/policies/csrf-urls.
  *
  * Kind `asm/policies/csrf-urls`. Access: refer.
@@ -370,15 +352,6 @@ typedef struct bigip_asm_policies_extractions {
 } bigip_asm_policies_extractions;
 
 /**
- * asm/policies/filetypes.
- *
- * Kind `asm/policies/filetypes`. Access: refer.
- */
-typedef struct bigip_asm_policies_filetypes {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_filetypes;
-
-/**
  * asm/policies/flows.
  *
  * Kind `asm/policies/flows`. Access: refer.
@@ -406,15 +379,6 @@ typedef struct bigip_asm_policies_gwt_profiles {
 } bigip_asm_policies_gwt_profiles;
 
 /**
- * asm/policies/headers.
- *
- * Kind `asm/policies/headers`. Access: refer.
- */
-typedef struct bigip_asm_policies_headers {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_headers;
-
-/**
  * asm/policies/history-revisions.
  *
  * Kind `asm/policies/history-revisions`. Access: refer.
@@ -422,15 +386,6 @@ typedef struct bigip_asm_policies_headers {
 typedef struct bigip_asm_policies_history_revisions {
     const bigip_observation *observation; /**< The observation, which its view lends. */
 } bigip_asm_policies_history_revisions;
-
-/**
- * asm/policies/host-names.
- *
- * Kind `asm/policies/host-names`. Access: refer.
- */
-typedef struct bigip_asm_policies_host_names {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_host_names;
 
 /**
  * asm/policies/idl-files.
@@ -469,15 +424,6 @@ typedef struct bigip_asm_policies_login_pages {
 } bigip_asm_policies_login_pages;
 
 /**
- * asm/policies/methods.
- *
- * Kind `asm/policies/methods`. Access: refer.
- */
-typedef struct bigip_asm_policies_methods {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_methods;
-
-/**
  * asm/policies/microservices.
  *
  * Kind `asm/policies/microservices`. Access: refer.
@@ -503,15 +449,6 @@ typedef struct bigip_asm_policies_navigation_parameters {
 typedef struct bigip_asm_policies_open_api_files {
     const bigip_observation *observation; /**< The observation, which its view lends. */
 } bigip_asm_policies_open_api_files;
-
-/**
- * asm/policies/parameters.
- *
- * Kind `asm/policies/parameters`. Access: refer.
- */
-typedef struct bigip_asm_policies_parameters {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_parameters;
 
 /**
  * asm/policies/plain-text-profiles.
@@ -586,15 +523,6 @@ typedef struct bigip_asm_policies_signature_requirements {
 } bigip_asm_policies_signature_requirements;
 
 /**
- * asm/policies/signature-sets.
- *
- * Kind `asm/policies/signature-sets`. Access: refer.
- */
-typedef struct bigip_asm_policies_signature_sets {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_signature_sets;
-
-/**
  * asm/policies/signatures.
  *
  * Kind `asm/policies/signatures`. Access: refer.
@@ -629,15 +557,6 @@ typedef struct bigip_asm_policies_suggestions {
 typedef struct bigip_asm_policies_threat_campaigns {
     const bigip_observation *observation; /**< The observation, which its view lends. */
 } bigip_asm_policies_threat_campaigns;
-
-/**
- * asm/policies/urls.
- *
- * Kind `asm/policies/urls`. Access: refer.
- */
-typedef struct bigip_asm_policies_urls {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_asm_policies_urls;
 
 /**
  * asm/policies/urls/parameters.
@@ -712,13 +631,17 @@ typedef struct bigip_asm_policies_xml_validation_files {
 } bigip_asm_policies_xml_validation_files;
 
 /**
- * asm/policy.
+ * WAF policy.
  *
- * Kind `asm/policy`. Access: refer.
+ * Kind `asm/policy`. Access: manage.
  */
 typedef struct bigip_asm_policy {
     const bigip_observation *observation; /**< The observation, which its view lends. */
 } bigip_asm_policy;
+/** The changes to one `asm/policy` in a transaction. */
+typedef struct bigip_asm_policy_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_asm_policy_edit;
 
 /**
  * asm/policy-building/disallowed-filetypes.
@@ -755,6 +678,110 @@ typedef struct bigip_asm_policy_groups {
 typedef struct bigip_asm_policy_templates {
     const bigip_observation *observation; /**< The observation, which its view lends. */
 } bigip_asm_policy_templates;
+
+/**
+ * Cookie.
+ *
+ * Kind `asm/policy/cookie`. Access: manage.
+ */
+typedef struct bigip_asm_policy_cookie {
+    const bigip_observation *observation; /**< The observation, which its view lends. */
+} bigip_asm_policy_cookie;
+/** The changes to one `asm/policy/cookie` in a transaction. */
+typedef struct bigip_asm_policy_cookie_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_asm_policy_cookie_edit;
+
+/**
+ * File type.
+ *
+ * Kind `asm/policy/filetype`. Access: manage.
+ */
+typedef struct bigip_asm_policy_filetype {
+    const bigip_observation *observation; /**< The observation, which its view lends. */
+} bigip_asm_policy_filetype;
+/** The changes to one `asm/policy/filetype` in a transaction. */
+typedef struct bigip_asm_policy_filetype_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_asm_policy_filetype_edit;
+
+/**
+ * Header.
+ *
+ * Kind `asm/policy/header`. Access: manage.
+ */
+typedef struct bigip_asm_policy_header {
+    const bigip_observation *observation; /**< The observation, which its view lends. */
+} bigip_asm_policy_header;
+/** The changes to one `asm/policy/header` in a transaction. */
+typedef struct bigip_asm_policy_header_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_asm_policy_header_edit;
+
+/**
+ * Host name.
+ *
+ * Kind `asm/policy/host-name`. Access: manage.
+ */
+typedef struct bigip_asm_policy_host_name {
+    const bigip_observation *observation; /**< The observation, which its view lends. */
+} bigip_asm_policy_host_name;
+/** The changes to one `asm/policy/host-name` in a transaction. */
+typedef struct bigip_asm_policy_host_name_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_asm_policy_host_name_edit;
+
+/**
+ * Method.
+ *
+ * Kind `asm/policy/method`. Access: manage.
+ */
+typedef struct bigip_asm_policy_method {
+    const bigip_observation *observation; /**< The observation, which its view lends. */
+} bigip_asm_policy_method;
+/** The changes to one `asm/policy/method` in a transaction. */
+typedef struct bigip_asm_policy_method_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_asm_policy_method_edit;
+
+/**
+ * Parameter.
+ *
+ * Kind `asm/policy/parameter`. Access: manage.
+ */
+typedef struct bigip_asm_policy_parameter {
+    const bigip_observation *observation; /**< The observation, which its view lends. */
+} bigip_asm_policy_parameter;
+/** The changes to one `asm/policy/parameter` in a transaction. */
+typedef struct bigip_asm_policy_parameter_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_asm_policy_parameter_edit;
+
+/**
+ * Signature set of a policy.
+ *
+ * Kind `asm/policy/signature-set`. Access: manage.
+ */
+typedef struct bigip_asm_policy_signature_set {
+    const bigip_observation *observation; /**< The observation, which its view lends. */
+} bigip_asm_policy_signature_set;
+/** The changes to one `asm/policy/signature-set` in a transaction. */
+typedef struct bigip_asm_policy_signature_set_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_asm_policy_signature_set_edit;
+
+/**
+ * URL.
+ *
+ * Kind `asm/policy/url`. Access: manage.
+ */
+typedef struct bigip_asm_policy_url {
+    const bigip_observation *observation; /**< The observation, which its view lends. */
+} bigip_asm_policy_url;
+/** The changes to one `asm/policy/url` in a transaction. */
+typedef struct bigip_asm_policy_url_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_asm_policy_url_edit;
 
 /**
  * asm/predefined-policy.
@@ -1466,17 +1493,6 @@ static inline bool bigip_asm_owasp_policy_setting_of(const bigip_observation *ob
     return bigip_model_of(observation, "asm/owasp/policy-setting", &object->observation);
 }
 
-// asm/policies
-
-/** The kind `asm/policies`. */
-#define BIGIP_ASM_POLICIES_KIND "asm/policies"
-/** The access to `asm/policies`: `refer`. */
-#define BIGIP_ASM_POLICIES_ACCESS "refer"
-/** True, and the object, if the observation has the kind `asm/policies`. */
-static inline bool bigip_asm_policies_of(const bigip_observation *observation, bigip_asm_policies *object) {
-    return bigip_model_of(observation, "asm/policies", &object->observation);
-}
-
 // asm/policies/access-profiles
 
 /** The kind `asm/policies/access-profiles`. */
@@ -1587,17 +1603,6 @@ static inline bool bigip_asm_policies_content_profiles_of(const bigip_observatio
     return bigip_model_of(observation, "asm/policies/content-profiles", &object->observation);
 }
 
-// asm/policies/cookies
-
-/** The kind `asm/policies/cookies`. */
-#define BIGIP_ASM_POLICIES_COOKIES_KIND "asm/policies/cookies"
-/** The access to `asm/policies/cookies`: `refer`. */
-#define BIGIP_ASM_POLICIES_COOKIES_ACCESS "refer"
-/** True, and the object, if the observation has the kind `asm/policies/cookies`. */
-static inline bool bigip_asm_policies_cookies_of(const bigip_observation *observation, bigip_asm_policies_cookies *object) {
-    return bigip_model_of(observation, "asm/policies/cookies", &object->observation);
-}
-
 // asm/policies/csrf-urls
 
 /** The kind `asm/policies/csrf-urls`. */
@@ -1653,17 +1658,6 @@ static inline bool bigip_asm_policies_extractions_of(const bigip_observation *ob
     return bigip_model_of(observation, "asm/policies/extractions", &object->observation);
 }
 
-// asm/policies/filetypes
-
-/** The kind `asm/policies/filetypes`. */
-#define BIGIP_ASM_POLICIES_FILETYPES_KIND "asm/policies/filetypes"
-/** The access to `asm/policies/filetypes`: `refer`. */
-#define BIGIP_ASM_POLICIES_FILETYPES_ACCESS "refer"
-/** True, and the object, if the observation has the kind `asm/policies/filetypes`. */
-static inline bool bigip_asm_policies_filetypes_of(const bigip_observation *observation, bigip_asm_policies_filetypes *object) {
-    return bigip_model_of(observation, "asm/policies/filetypes", &object->observation);
-}
-
 // asm/policies/flows
 
 /** The kind `asm/policies/flows`. */
@@ -1697,17 +1691,6 @@ static inline bool bigip_asm_policies_gwt_profiles_of(const bigip_observation *o
     return bigip_model_of(observation, "asm/policies/gwt-profiles", &object->observation);
 }
 
-// asm/policies/headers
-
-/** The kind `asm/policies/headers`. */
-#define BIGIP_ASM_POLICIES_HEADERS_KIND "asm/policies/headers"
-/** The access to `asm/policies/headers`: `refer`. */
-#define BIGIP_ASM_POLICIES_HEADERS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `asm/policies/headers`. */
-static inline bool bigip_asm_policies_headers_of(const bigip_observation *observation, bigip_asm_policies_headers *object) {
-    return bigip_model_of(observation, "asm/policies/headers", &object->observation);
-}
-
 // asm/policies/history-revisions
 
 /** The kind `asm/policies/history-revisions`. */
@@ -1717,17 +1700,6 @@ static inline bool bigip_asm_policies_headers_of(const bigip_observation *observ
 /** True, and the object, if the observation has the kind `asm/policies/history-revisions`. */
 static inline bool bigip_asm_policies_history_revisions_of(const bigip_observation *observation, bigip_asm_policies_history_revisions *object) {
     return bigip_model_of(observation, "asm/policies/history-revisions", &object->observation);
-}
-
-// asm/policies/host-names
-
-/** The kind `asm/policies/host-names`. */
-#define BIGIP_ASM_POLICIES_HOST_NAMES_KIND "asm/policies/host-names"
-/** The access to `asm/policies/host-names`: `refer`. */
-#define BIGIP_ASM_POLICIES_HOST_NAMES_ACCESS "refer"
-/** True, and the object, if the observation has the kind `asm/policies/host-names`. */
-static inline bool bigip_asm_policies_host_names_of(const bigip_observation *observation, bigip_asm_policies_host_names *object) {
-    return bigip_model_of(observation, "asm/policies/host-names", &object->observation);
 }
 
 // asm/policies/idl-files
@@ -1774,17 +1746,6 @@ static inline bool bigip_asm_policies_login_pages_of(const bigip_observation *ob
     return bigip_model_of(observation, "asm/policies/login-pages", &object->observation);
 }
 
-// asm/policies/methods
-
-/** The kind `asm/policies/methods`. */
-#define BIGIP_ASM_POLICIES_METHODS_KIND "asm/policies/methods"
-/** The access to `asm/policies/methods`: `refer`. */
-#define BIGIP_ASM_POLICIES_METHODS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `asm/policies/methods`. */
-static inline bool bigip_asm_policies_methods_of(const bigip_observation *observation, bigip_asm_policies_methods *object) {
-    return bigip_model_of(observation, "asm/policies/methods", &object->observation);
-}
-
 // asm/policies/microservices
 
 /** The kind `asm/policies/microservices`. */
@@ -1816,17 +1777,6 @@ static inline bool bigip_asm_policies_navigation_parameters_of(const bigip_obser
 /** True, and the object, if the observation has the kind `asm/policies/open-api-files`. */
 static inline bool bigip_asm_policies_open_api_files_of(const bigip_observation *observation, bigip_asm_policies_open_api_files *object) {
     return bigip_model_of(observation, "asm/policies/open-api-files", &object->observation);
-}
-
-// asm/policies/parameters
-
-/** The kind `asm/policies/parameters`. */
-#define BIGIP_ASM_POLICIES_PARAMETERS_KIND "asm/policies/parameters"
-/** The access to `asm/policies/parameters`: `refer`. */
-#define BIGIP_ASM_POLICIES_PARAMETERS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `asm/policies/parameters`. */
-static inline bool bigip_asm_policies_parameters_of(const bigip_observation *observation, bigip_asm_policies_parameters *object) {
-    return bigip_model_of(observation, "asm/policies/parameters", &object->observation);
 }
 
 // asm/policies/plain-text-profiles
@@ -1917,17 +1867,6 @@ static inline bool bigip_asm_policies_signature_requirements_of(const bigip_obse
     return bigip_model_of(observation, "asm/policies/signature-requirements", &object->observation);
 }
 
-// asm/policies/signature-sets
-
-/** The kind `asm/policies/signature-sets`. */
-#define BIGIP_ASM_POLICIES_SIGNATURE_SETS_KIND "asm/policies/signature-sets"
-/** The access to `asm/policies/signature-sets`: `refer`. */
-#define BIGIP_ASM_POLICIES_SIGNATURE_SETS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `asm/policies/signature-sets`. */
-static inline bool bigip_asm_policies_signature_sets_of(const bigip_observation *observation, bigip_asm_policies_signature_sets *object) {
-    return bigip_model_of(observation, "asm/policies/signature-sets", &object->observation);
-}
-
 // asm/policies/signatures
 
 /** The kind `asm/policies/signatures`. */
@@ -1970,17 +1909,6 @@ static inline bool bigip_asm_policies_suggestions_of(const bigip_observation *ob
 /** True, and the object, if the observation has the kind `asm/policies/threat-campaigns`. */
 static inline bool bigip_asm_policies_threat_campaigns_of(const bigip_observation *observation, bigip_asm_policies_threat_campaigns *object) {
     return bigip_model_of(observation, "asm/policies/threat-campaigns", &object->observation);
-}
-
-// asm/policies/urls
-
-/** The kind `asm/policies/urls`. */
-#define BIGIP_ASM_POLICIES_URLS_KIND "asm/policies/urls"
-/** The access to `asm/policies/urls`: `refer`. */
-#define BIGIP_ASM_POLICIES_URLS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `asm/policies/urls`. */
-static inline bool bigip_asm_policies_urls_of(const bigip_observation *observation, bigip_asm_policies_urls *object) {
-    return bigip_model_of(observation, "asm/policies/urls", &object->observation);
 }
 
 // asm/policies/urls/parameters
@@ -2075,11 +2003,220 @@ static inline bool bigip_asm_policies_xml_validation_files_of(const bigip_observ
 
 /** The kind `asm/policy`. */
 #define BIGIP_ASM_POLICY_KIND "asm/policy"
-/** The access to `asm/policy`: `refer`. */
-#define BIGIP_ASM_POLICY_ACCESS "refer"
+/** The access to `asm/policy`: `manage`. */
+#define BIGIP_ASM_POLICY_ACCESS "manage"
 /** True, and the object, if the observation has the kind `asm/policy`. */
 static inline bool bigip_asm_policy_of(const bigip_observation *observation, bigip_asm_policy *object) {
     return bigip_model_of(observation, "asm/policy", &object->observation);
+}
+/** Description. */
+static inline bigip_got bigip_asm_policy_get_description(bigip_asm_policy object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** Enforcement mode. */
+static inline bigip_got bigip_asm_policy_get_enforcement_mode(bigip_asm_policy object, const char **value) {
+    return bigip_model_text(object.observation, "enforcement-mode", value);
+}
+/** Application language. Only a replacement of the object changes it. */
+static inline bigip_got bigip_asm_policy_get_application_language(bigip_asm_policy object, const char **value) {
+    return bigip_model_text(object.observation, "application-language", value);
+}
+/** Case-insensitive. Default: `false`. Only a replacement of the object changes it. */
+static inline bigip_got bigip_asm_policy_get_case_insensitive(bigip_asm_policy object, bool *value) {
+    return bigip_model_flag(object.observation, "case-insensitive", value);
+}
+/** Differentiate between HTTP/WS and HTTPS/WSS URLs. Default: `false`. */
+static inline bigip_got bigip_asm_policy_get_protocol_independent(bigip_asm_policy object, bool *value) {
+    return bigip_model_flag(object.observation, "protocol-independent", value);
+}
+/** Passive mode. Default: `false`. */
+static inline bigip_got bigip_asm_policy_get_enable_passive_mode(bigip_asm_policy object, bool *value) {
+    return bigip_model_flag(object.observation, "enable-passive-mode", value);
+}
+/** Policy type. Default: `security`. Only a replacement of the object changes it. */
+static inline bigip_got bigip_asm_policy_get_type(bigip_asm_policy object, const char **value) {
+    return bigip_model_text(object.observation, "type", value);
+}
+/** Active. The device sets it. */
+static inline bigip_got bigip_asm_policy_get_active(bigip_asm_policy object, bool *value) {
+    return bigip_model_flag(object.observation, "active", value);
+}
+/** Changes not applied. The device sets it. */
+static inline bigip_got bigip_asm_policy_get_is_modified(bigip_asm_policy object, bool *value) {
+    return bigip_model_flag(object.observation, "is-modified", value);
+}
+/** URLs. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_asm_policy_get_urls(bigip_asm_policy object, const char *name, bigip_asm_policy_url *part) {
+    return bigip_model_part(object.observation, "asm/policy/url", name, &part->observation);
+}
+/** The next part of `urls` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_asm_policy_next_urls(bigip_asm_policy object, size_t *cursor, const char **name, bigip_asm_policy_url *part) {
+    return bigip_model_next_part(object.observation, "asm/policy/url", cursor, name, &part->observation);
+}
+/** Parameters. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_asm_policy_get_parameters(bigip_asm_policy object, const char *name, bigip_asm_policy_parameter *part) {
+    return bigip_model_part(object.observation, "asm/policy/parameter", name, &part->observation);
+}
+/** The next part of `parameters` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_asm_policy_next_parameters(bigip_asm_policy object, size_t *cursor, const char **name, bigip_asm_policy_parameter *part) {
+    return bigip_model_next_part(object.observation, "asm/policy/parameter", cursor, name, &part->observation);
+}
+/** Headers. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_asm_policy_get_headers(bigip_asm_policy object, const char *name, bigip_asm_policy_header *part) {
+    return bigip_model_part(object.observation, "asm/policy/header", name, &part->observation);
+}
+/** The next part of `headers` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_asm_policy_next_headers(bigip_asm_policy object, size_t *cursor, const char **name, bigip_asm_policy_header *part) {
+    return bigip_model_next_part(object.observation, "asm/policy/header", cursor, name, &part->observation);
+}
+/** Cookies. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_asm_policy_get_cookies(bigip_asm_policy object, const char *name, bigip_asm_policy_cookie *part) {
+    return bigip_model_part(object.observation, "asm/policy/cookie", name, &part->observation);
+}
+/** The next part of `cookies` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_asm_policy_next_cookies(bigip_asm_policy object, size_t *cursor, const char **name, bigip_asm_policy_cookie *part) {
+    return bigip_model_next_part(object.observation, "asm/policy/cookie", cursor, name, &part->observation);
+}
+/** File types. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_asm_policy_get_filetypes(bigip_asm_policy object, const char *name, bigip_asm_policy_filetype *part) {
+    return bigip_model_part(object.observation, "asm/policy/filetype", name, &part->observation);
+}
+/** The next part of `filetypes` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_asm_policy_next_filetypes(bigip_asm_policy object, size_t *cursor, const char **name, bigip_asm_policy_filetype *part) {
+    return bigip_model_next_part(object.observation, "asm/policy/filetype", cursor, name, &part->observation);
+}
+/** Methods. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_asm_policy_get_methods(bigip_asm_policy object, const char *name, bigip_asm_policy_method *part) {
+    return bigip_model_part(object.observation, "asm/policy/method", name, &part->observation);
+}
+/** The next part of `methods` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_asm_policy_next_methods(bigip_asm_policy object, size_t *cursor, const char **name, bigip_asm_policy_method *part) {
+    return bigip_model_next_part(object.observation, "asm/policy/method", cursor, name, &part->observation);
+}
+/** Signature sets. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_asm_policy_get_signature_sets(bigip_asm_policy object, const char *name, bigip_asm_policy_signature_set *part) {
+    return bigip_model_part(object.observation, "asm/policy/signature-set", name, &part->observation);
+}
+/** The next part of `signature-sets` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_asm_policy_next_signature_sets(bigip_asm_policy object, size_t *cursor, const char **name, bigip_asm_policy_signature_set *part) {
+    return bigip_model_next_part(object.observation, "asm/policy/signature-set", cursor, name, &part->observation);
+}
+/** Host names. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_asm_policy_get_host_names(bigip_asm_policy object, const char *name, bigip_asm_policy_host_name *part) {
+    return bigip_model_part(object.observation, "asm/policy/host-name", name, &part->observation);
+}
+/** The next part of `host-names` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_asm_policy_next_host_names(bigip_asm_policy object, size_t *cursor, const char **name, bigip_asm_policy_host_name *part) {
+    return bigip_model_next_part(object.observation, "asm/policy/host-name", cursor, name, &part->observation);
+}
+
+/** True, and the edit, if the key has the kind `asm/policy`. The edit borrows the transaction and the key. */
+static inline bool bigip_asm_policy_edit_of(bigip_transaction *transaction, const bigip_key *key, bigip_asm_policy_edit *edit) {
+    return bigip_model_edit(transaction, key, "asm/policy", &edit->edit);
+}
+/** Sets `description`. */
+static inline bigip_result bigip_asm_policy_set_description(bigip_asm_policy_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "description", value, error);
+}
+/** Gives `description` back its default. */
+static inline bigip_result bigip_asm_policy_clear_description(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "description", error);
+}
+/** Sets `enforcement-mode`. */
+static inline bigip_result bigip_asm_policy_set_enforcement_mode(bigip_asm_policy_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "enforcement-mode", value, error);
+}
+/** Gives `enforcement-mode` back its default. */
+static inline bigip_result bigip_asm_policy_clear_enforcement_mode(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "enforcement-mode", error);
+}
+/** Sets `application-language`. */
+static inline bigip_result bigip_asm_policy_set_application_language(bigip_asm_policy_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "application-language", value, error);
+}
+/** Gives `application-language` back its default. */
+static inline bigip_result bigip_asm_policy_clear_application_language(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "application-language", error);
+}
+/** Sets `case-insensitive`. */
+static inline bigip_result bigip_asm_policy_set_case_insensitive(bigip_asm_policy_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "case-insensitive", value, error);
+}
+/** Gives `case-insensitive` back its default. */
+static inline bigip_result bigip_asm_policy_clear_case_insensitive(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "case-insensitive", error);
+}
+/** Sets `protocol-independent`. */
+static inline bigip_result bigip_asm_policy_set_protocol_independent(bigip_asm_policy_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "protocol-independent", value, error);
+}
+/** Gives `protocol-independent` back its default. */
+static inline bigip_result bigip_asm_policy_clear_protocol_independent(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "protocol-independent", error);
+}
+/** Sets `enable-passive-mode`. */
+static inline bigip_result bigip_asm_policy_set_enable_passive_mode(bigip_asm_policy_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "enable-passive-mode", value, error);
+}
+/** Gives `enable-passive-mode` back its default. */
+static inline bigip_result bigip_asm_policy_clear_enable_passive_mode(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "enable-passive-mode", error);
+}
+/** Sets `type`. */
+static inline bigip_result bigip_asm_policy_set_type(bigip_asm_policy_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "type", value, error);
+}
+/** Gives `type` back its default. */
+static inline bigip_result bigip_asm_policy_clear_type(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "type", error);
+}
+/** The edit of the part of a name in `urls`. The edit borrows the name. */
+static inline bigip_asm_policy_url_edit bigip_asm_policy_edit_urls(bigip_asm_policy_edit edit, const char *name) {
+    bigip_asm_policy_url_edit part;
+    part.edit = bigip_model_edit_part(edit.edit, "urls", name);
+    return part;
+}
+/** The edit of the part of a name in `parameters`. The edit borrows the name. */
+static inline bigip_asm_policy_parameter_edit bigip_asm_policy_edit_parameters(bigip_asm_policy_edit edit, const char *name) {
+    bigip_asm_policy_parameter_edit part;
+    part.edit = bigip_model_edit_part(edit.edit, "parameters", name);
+    return part;
+}
+/** The edit of the part of a name in `headers`. The edit borrows the name. */
+static inline bigip_asm_policy_header_edit bigip_asm_policy_edit_headers(bigip_asm_policy_edit edit, const char *name) {
+    bigip_asm_policy_header_edit part;
+    part.edit = bigip_model_edit_part(edit.edit, "headers", name);
+    return part;
+}
+/** The edit of the part of a name in `cookies`. The edit borrows the name. */
+static inline bigip_asm_policy_cookie_edit bigip_asm_policy_edit_cookies(bigip_asm_policy_edit edit, const char *name) {
+    bigip_asm_policy_cookie_edit part;
+    part.edit = bigip_model_edit_part(edit.edit, "cookies", name);
+    return part;
+}
+/** The edit of the part of a name in `filetypes`. The edit borrows the name. */
+static inline bigip_asm_policy_filetype_edit bigip_asm_policy_edit_filetypes(bigip_asm_policy_edit edit, const char *name) {
+    bigip_asm_policy_filetype_edit part;
+    part.edit = bigip_model_edit_part(edit.edit, "filetypes", name);
+    return part;
+}
+/** The edit of the part of a name in `methods`. The edit borrows the name. */
+static inline bigip_asm_policy_method_edit bigip_asm_policy_edit_methods(bigip_asm_policy_edit edit, const char *name) {
+    bigip_asm_policy_method_edit part;
+    part.edit = bigip_model_edit_part(edit.edit, "methods", name);
+    return part;
+}
+/** The edit of the part of a name in `signature-sets`. The edit borrows the name. */
+static inline bigip_asm_policy_signature_set_edit bigip_asm_policy_edit_signature_sets(bigip_asm_policy_edit edit, const char *name) {
+    bigip_asm_policy_signature_set_edit part;
+    part.edit = bigip_model_edit_part(edit.edit, "signature-sets", name);
+    return part;
+}
+/** The edit of the part of a name in `host-names`. The edit borrows the name. */
+static inline bigip_asm_policy_host_name_edit bigip_asm_policy_edit_host_names(bigip_asm_policy_edit edit, const char *name) {
+    bigip_asm_policy_host_name_edit part;
+    part.edit = bigip_model_edit_part(edit.edit, "host-names", name);
+    return part;
 }
 
 // asm/policy-building/disallowed-filetypes
@@ -2124,6 +2261,806 @@ static inline bool bigip_asm_policy_groups_of(const bigip_observation *observati
 /** True, and the object, if the observation has the kind `asm/policy-templates`. */
 static inline bool bigip_asm_policy_templates_of(const bigip_observation *observation, bigip_asm_policy_templates *object) {
     return bigip_model_of(observation, "asm/policy-templates", &object->observation);
+}
+
+// asm/policy/cookie
+
+/** The kind `asm/policy/cookie`. */
+#define BIGIP_ASM_POLICY_COOKIE_KIND "asm/policy/cookie"
+/** The access to `asm/policy/cookie`: `manage`. */
+#define BIGIP_ASM_POLICY_COOKIE_ACCESS "manage"
+/** True, and the object, if the observation has the kind `asm/policy/cookie`. */
+static inline bool bigip_asm_policy_cookie_of(const bigip_observation *observation, bigip_asm_policy_cookie *object) {
+    return bigip_model_of(observation, "asm/policy/cookie", &object->observation);
+}
+/** Cookie name. Only a replacement of the object changes it. */
+static inline bigip_got bigip_asm_policy_cookie_get_name_value(bigip_asm_policy_cookie object, const char **value) {
+    return bigip_model_text(object.observation, "name", value);
+}
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+static inline bigip_got bigip_asm_policy_cookie_get_type(bigip_asm_policy_cookie object, const char **value) {
+    return bigip_model_text(object.observation, "type", value);
+}
+/** Enforcement type. Default: `allow`. */
+static inline bigip_got bigip_asm_policy_cookie_get_enforcement_type(bigip_asm_policy_cookie object, const char **value) {
+    return bigip_model_text(object.observation, "enforcement-type", value);
+}
+/** Staging. */
+static inline bigip_got bigip_asm_policy_cookie_get_perform_staging(bigip_asm_policy_cookie object, bool *value) {
+    return bigip_model_flag(object.observation, "perform-staging", value);
+}
+/** Check attack signatures. Default: `true`. */
+static inline bigip_got bigip_asm_policy_cookie_get_attack_signatures_check(bigip_asm_policy_cookie object, bool *value) {
+    return bigip_model_flag(object.observation, "attack-signatures-check", value);
+}
+/** Insert SameSite attribute. */
+static inline bigip_got bigip_asm_policy_cookie_get_insert_same_site_attribute(bigip_asm_policy_cookie object, const char **value) {
+    return bigip_model_text(object.observation, "insert-same-site-attribute", value);
+}
+/** Secure. */
+static inline bigip_got bigip_asm_policy_cookie_get_secured_over_https_connection(bigip_asm_policy_cookie object, bool *value) {
+    return bigip_model_flag(object.observation, "secured-over-https-connection", value);
+}
+/** HttpOnly. Default: `false`. */
+static inline bigip_got bigip_asm_policy_cookie_get_accessible_only_through_the_http_protocol(bigip_asm_policy_cookie object, bool *value) {
+    return bigip_model_flag(object.observation, "accessible-only-through-the-http-protocol", value);
+}
+
+/** True, and the edit, if the key has the kind `asm/policy/cookie`. The edit borrows the transaction and the key. */
+static inline bool bigip_asm_policy_cookie_edit_of(bigip_transaction *transaction, const bigip_key *key, bigip_asm_policy_cookie_edit *edit) {
+    return bigip_model_edit(transaction, key, "asm/policy/cookie", &edit->edit);
+}
+/** Sets `name`. */
+static inline bigip_result bigip_asm_policy_cookie_set_name_value(bigip_asm_policy_cookie_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "name", value, error);
+}
+/** Gives `name` back its default. */
+static inline bigip_result bigip_asm_policy_cookie_clear_name(bigip_asm_policy_cookie_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "name", error);
+}
+/** Sets `type`. */
+static inline bigip_result bigip_asm_policy_cookie_set_type(bigip_asm_policy_cookie_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "type", value, error);
+}
+/** Gives `type` back its default. */
+static inline bigip_result bigip_asm_policy_cookie_clear_type(bigip_asm_policy_cookie_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "type", error);
+}
+/** Sets `enforcement-type`. */
+static inline bigip_result bigip_asm_policy_cookie_set_enforcement_type(bigip_asm_policy_cookie_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "enforcement-type", value, error);
+}
+/** Gives `enforcement-type` back its default. */
+static inline bigip_result bigip_asm_policy_cookie_clear_enforcement_type(bigip_asm_policy_cookie_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "enforcement-type", error);
+}
+/** Sets `perform-staging`. */
+static inline bigip_result bigip_asm_policy_cookie_set_perform_staging(bigip_asm_policy_cookie_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "perform-staging", value, error);
+}
+/** Gives `perform-staging` back its default. */
+static inline bigip_result bigip_asm_policy_cookie_clear_perform_staging(bigip_asm_policy_cookie_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "perform-staging", error);
+}
+/** Sets `attack-signatures-check`. */
+static inline bigip_result bigip_asm_policy_cookie_set_attack_signatures_check(bigip_asm_policy_cookie_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "attack-signatures-check", value, error);
+}
+/** Gives `attack-signatures-check` back its default. */
+static inline bigip_result bigip_asm_policy_cookie_clear_attack_signatures_check(bigip_asm_policy_cookie_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "attack-signatures-check", error);
+}
+/** Sets `insert-same-site-attribute`. */
+static inline bigip_result bigip_asm_policy_cookie_set_insert_same_site_attribute(bigip_asm_policy_cookie_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "insert-same-site-attribute", value, error);
+}
+/** Gives `insert-same-site-attribute` back its default. */
+static inline bigip_result bigip_asm_policy_cookie_clear_insert_same_site_attribute(bigip_asm_policy_cookie_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "insert-same-site-attribute", error);
+}
+/** Sets `secured-over-https-connection`. */
+static inline bigip_result bigip_asm_policy_cookie_set_secured_over_https_connection(bigip_asm_policy_cookie_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "secured-over-https-connection", value, error);
+}
+/** Gives `secured-over-https-connection` back its default. */
+static inline bigip_result bigip_asm_policy_cookie_clear_secured_over_https_connection(bigip_asm_policy_cookie_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "secured-over-https-connection", error);
+}
+/** Sets `accessible-only-through-the-http-protocol`. */
+static inline bigip_result bigip_asm_policy_cookie_set_accessible_only_through_the_http_protocol(bigip_asm_policy_cookie_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "accessible-only-through-the-http-protocol", value, error);
+}
+/** Gives `accessible-only-through-the-http-protocol` back its default. */
+static inline bigip_result bigip_asm_policy_cookie_clear_accessible_only_through_the_http_protocol(bigip_asm_policy_cookie_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "accessible-only-through-the-http-protocol", error);
+}
+
+// asm/policy/filetype
+
+/** The kind `asm/policy/filetype`. */
+#define BIGIP_ASM_POLICY_FILETYPE_KIND "asm/policy/filetype"
+/** The access to `asm/policy/filetype`: `manage`. */
+#define BIGIP_ASM_POLICY_FILETYPE_ACCESS "manage"
+/** True, and the object, if the observation has the kind `asm/policy/filetype`. */
+static inline bool bigip_asm_policy_filetype_of(const bigip_observation *observation, bigip_asm_policy_filetype *object) {
+    return bigip_model_of(observation, "asm/policy/filetype", &object->observation);
+}
+/** File type. Only a replacement of the object changes it. */
+static inline bigip_got bigip_asm_policy_filetype_get_name_value(bigip_asm_policy_filetype object, const char **value) {
+    return bigip_model_text(object.observation, "name", value);
+}
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+static inline bigip_got bigip_asm_policy_filetype_get_type(bigip_asm_policy_filetype object, const char **value) {
+    return bigip_model_text(object.observation, "type", value);
+}
+/** Allowed. Default: `true`. */
+static inline bigip_got bigip_asm_policy_filetype_get_allowed(bigip_asm_policy_filetype object, bool *value) {
+    return bigip_model_flag(object.observation, "allowed", value);
+}
+/** Staging. */
+static inline bigip_got bigip_asm_policy_filetype_get_perform_staging(bigip_asm_policy_filetype object, bool *value) {
+    return bigip_model_flag(object.observation, "perform-staging", value);
+}
+/** Check URL length. Default: `true`. */
+static inline bigip_got bigip_asm_policy_filetype_get_check_url_length(bigip_asm_policy_filetype object, bool *value) {
+    return bigip_model_flag(object.observation, "check-url-length", value);
+}
+/** URL length. */
+static inline bigip_got bigip_asm_policy_filetype_get_url_length(bigip_asm_policy_filetype object, int64_t *value) {
+    return bigip_model_integer(object.observation, "url-length", value);
+}
+/** Check request length. Default: `true`. */
+static inline bigip_got bigip_asm_policy_filetype_get_check_request_length(bigip_asm_policy_filetype object, bool *value) {
+    return bigip_model_flag(object.observation, "check-request-length", value);
+}
+/** Request length. */
+static inline bigip_got bigip_asm_policy_filetype_get_request_length(bigip_asm_policy_filetype object, int64_t *value) {
+    return bigip_model_integer(object.observation, "request-length", value);
+}
+/** Check query string length. Default: `true`. */
+static inline bigip_got bigip_asm_policy_filetype_get_check_query_string_length(bigip_asm_policy_filetype object, bool *value) {
+    return bigip_model_flag(object.observation, "check-query-string-length", value);
+}
+/** Query string length. */
+static inline bigip_got bigip_asm_policy_filetype_get_query_string_length(bigip_asm_policy_filetype object, int64_t *value) {
+    return bigip_model_integer(object.observation, "query-string-length", value);
+}
+/** Check POST data length. Default: `true`. */
+static inline bigip_got bigip_asm_policy_filetype_get_check_post_data_length(bigip_asm_policy_filetype object, bool *value) {
+    return bigip_model_flag(object.observation, "check-post-data-length", value);
+}
+/** POST data length. */
+static inline bigip_got bigip_asm_policy_filetype_get_post_data_length(bigip_asm_policy_filetype object, int64_t *value) {
+    return bigip_model_integer(object.observation, "post-data-length", value);
+}
+/** Apply response signatures. Default: `false`. */
+static inline bigip_got bigip_asm_policy_filetype_get_response_check(bigip_asm_policy_filetype object, bool *value) {
+    return bigip_model_flag(object.observation, "response-check", value);
+}
+
+/** True, and the edit, if the key has the kind `asm/policy/filetype`. The edit borrows the transaction and the key. */
+static inline bool bigip_asm_policy_filetype_edit_of(bigip_transaction *transaction, const bigip_key *key, bigip_asm_policy_filetype_edit *edit) {
+    return bigip_model_edit(transaction, key, "asm/policy/filetype", &edit->edit);
+}
+/** Sets `name`. */
+static inline bigip_result bigip_asm_policy_filetype_set_name_value(bigip_asm_policy_filetype_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "name", value, error);
+}
+/** Gives `name` back its default. */
+static inline bigip_result bigip_asm_policy_filetype_clear_name(bigip_asm_policy_filetype_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "name", error);
+}
+/** Sets `type`. */
+static inline bigip_result bigip_asm_policy_filetype_set_type(bigip_asm_policy_filetype_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "type", value, error);
+}
+/** Gives `type` back its default. */
+static inline bigip_result bigip_asm_policy_filetype_clear_type(bigip_asm_policy_filetype_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "type", error);
+}
+/** Sets `allowed`. */
+static inline bigip_result bigip_asm_policy_filetype_set_allowed(bigip_asm_policy_filetype_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "allowed", value, error);
+}
+/** Gives `allowed` back its default. */
+static inline bigip_result bigip_asm_policy_filetype_clear_allowed(bigip_asm_policy_filetype_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "allowed", error);
+}
+/** Sets `perform-staging`. */
+static inline bigip_result bigip_asm_policy_filetype_set_perform_staging(bigip_asm_policy_filetype_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "perform-staging", value, error);
+}
+/** Gives `perform-staging` back its default. */
+static inline bigip_result bigip_asm_policy_filetype_clear_perform_staging(bigip_asm_policy_filetype_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "perform-staging", error);
+}
+/** Sets `check-url-length`. */
+static inline bigip_result bigip_asm_policy_filetype_set_check_url_length(bigip_asm_policy_filetype_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "check-url-length", value, error);
+}
+/** Gives `check-url-length` back its default. */
+static inline bigip_result bigip_asm_policy_filetype_clear_check_url_length(bigip_asm_policy_filetype_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "check-url-length", error);
+}
+/** Sets `url-length`. */
+static inline bigip_result bigip_asm_policy_filetype_set_url_length(bigip_asm_policy_filetype_edit edit, int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "url-length", value, error);
+}
+/** Gives `url-length` back its default. */
+static inline bigip_result bigip_asm_policy_filetype_clear_url_length(bigip_asm_policy_filetype_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "url-length", error);
+}
+/** Sets `check-request-length`. */
+static inline bigip_result bigip_asm_policy_filetype_set_check_request_length(bigip_asm_policy_filetype_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "check-request-length", value, error);
+}
+/** Gives `check-request-length` back its default. */
+static inline bigip_result bigip_asm_policy_filetype_clear_check_request_length(bigip_asm_policy_filetype_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "check-request-length", error);
+}
+/** Sets `request-length`. */
+static inline bigip_result bigip_asm_policy_filetype_set_request_length(bigip_asm_policy_filetype_edit edit, int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "request-length", value, error);
+}
+/** Gives `request-length` back its default. */
+static inline bigip_result bigip_asm_policy_filetype_clear_request_length(bigip_asm_policy_filetype_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "request-length", error);
+}
+/** Sets `check-query-string-length`. */
+static inline bigip_result bigip_asm_policy_filetype_set_check_query_string_length(bigip_asm_policy_filetype_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "check-query-string-length", value, error);
+}
+/** Gives `check-query-string-length` back its default. */
+static inline bigip_result bigip_asm_policy_filetype_clear_check_query_string_length(bigip_asm_policy_filetype_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "check-query-string-length", error);
+}
+/** Sets `query-string-length`. */
+static inline bigip_result bigip_asm_policy_filetype_set_query_string_length(bigip_asm_policy_filetype_edit edit, int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "query-string-length", value, error);
+}
+/** Gives `query-string-length` back its default. */
+static inline bigip_result bigip_asm_policy_filetype_clear_query_string_length(bigip_asm_policy_filetype_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "query-string-length", error);
+}
+/** Sets `check-post-data-length`. */
+static inline bigip_result bigip_asm_policy_filetype_set_check_post_data_length(bigip_asm_policy_filetype_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "check-post-data-length", value, error);
+}
+/** Gives `check-post-data-length` back its default. */
+static inline bigip_result bigip_asm_policy_filetype_clear_check_post_data_length(bigip_asm_policy_filetype_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "check-post-data-length", error);
+}
+/** Sets `post-data-length`. */
+static inline bigip_result bigip_asm_policy_filetype_set_post_data_length(bigip_asm_policy_filetype_edit edit, int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "post-data-length", value, error);
+}
+/** Gives `post-data-length` back its default. */
+static inline bigip_result bigip_asm_policy_filetype_clear_post_data_length(bigip_asm_policy_filetype_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "post-data-length", error);
+}
+/** Sets `response-check`. */
+static inline bigip_result bigip_asm_policy_filetype_set_response_check(bigip_asm_policy_filetype_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "response-check", value, error);
+}
+/** Gives `response-check` back its default. */
+static inline bigip_result bigip_asm_policy_filetype_clear_response_check(bigip_asm_policy_filetype_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "response-check", error);
+}
+
+// asm/policy/header
+
+/** The kind `asm/policy/header`. */
+#define BIGIP_ASM_POLICY_HEADER_KIND "asm/policy/header"
+/** The access to `asm/policy/header`: `manage`. */
+#define BIGIP_ASM_POLICY_HEADER_ACCESS "manage"
+/** True, and the object, if the observation has the kind `asm/policy/header`. */
+static inline bool bigip_asm_policy_header_of(const bigip_observation *observation, bigip_asm_policy_header *object) {
+    return bigip_model_of(observation, "asm/policy/header", &object->observation);
+}
+/** Header name. Only a replacement of the object changes it. */
+static inline bigip_got bigip_asm_policy_header_get_name_value(bigip_asm_policy_header object, const char **value) {
+    return bigip_model_text(object.observation, "name", value);
+}
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+static inline bigip_got bigip_asm_policy_header_get_type(bigip_asm_policy_header object, const char **value) {
+    return bigip_model_text(object.observation, "type", value);
+}
+/** Mandatory. Default: `false`. */
+static inline bigip_got bigip_asm_policy_header_get_mandatory(bigip_asm_policy_header object, bool *value) {
+    return bigip_model_flag(object.observation, "mandatory", value);
+}
+/** Check signatures. Default: `true`. */
+static inline bigip_got bigip_asm_policy_header_get_check_signatures(bigip_asm_policy_header object, bool *value) {
+    return bigip_model_flag(object.observation, "check-signatures", value);
+}
+/** Allow repeated occurrences. */
+static inline bigip_got bigip_asm_policy_header_get_allow_repeated_occurrences(bigip_asm_policy_header object, bool *value) {
+    return bigip_model_flag(object.observation, "allow-repeated-occurrences", value);
+}
+/** Mask value in logs. Default: `false`. */
+static inline bigip_got bigip_asm_policy_header_get_mask_value_in_logs(bigip_asm_policy_header object, bool *value) {
+    return bigip_model_flag(object.observation, "mask-value-in-logs", value);
+}
+
+/** True, and the edit, if the key has the kind `asm/policy/header`. The edit borrows the transaction and the key. */
+static inline bool bigip_asm_policy_header_edit_of(bigip_transaction *transaction, const bigip_key *key, bigip_asm_policy_header_edit *edit) {
+    return bigip_model_edit(transaction, key, "asm/policy/header", &edit->edit);
+}
+/** Sets `name`. */
+static inline bigip_result bigip_asm_policy_header_set_name_value(bigip_asm_policy_header_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "name", value, error);
+}
+/** Gives `name` back its default. */
+static inline bigip_result bigip_asm_policy_header_clear_name(bigip_asm_policy_header_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "name", error);
+}
+/** Sets `type`. */
+static inline bigip_result bigip_asm_policy_header_set_type(bigip_asm_policy_header_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "type", value, error);
+}
+/** Gives `type` back its default. */
+static inline bigip_result bigip_asm_policy_header_clear_type(bigip_asm_policy_header_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "type", error);
+}
+/** Sets `mandatory`. */
+static inline bigip_result bigip_asm_policy_header_set_mandatory(bigip_asm_policy_header_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "mandatory", value, error);
+}
+/** Gives `mandatory` back its default. */
+static inline bigip_result bigip_asm_policy_header_clear_mandatory(bigip_asm_policy_header_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "mandatory", error);
+}
+/** Sets `check-signatures`. */
+static inline bigip_result bigip_asm_policy_header_set_check_signatures(bigip_asm_policy_header_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "check-signatures", value, error);
+}
+/** Gives `check-signatures` back its default. */
+static inline bigip_result bigip_asm_policy_header_clear_check_signatures(bigip_asm_policy_header_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "check-signatures", error);
+}
+/** Sets `allow-repeated-occurrences`. */
+static inline bigip_result bigip_asm_policy_header_set_allow_repeated_occurrences(bigip_asm_policy_header_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "allow-repeated-occurrences", value, error);
+}
+/** Gives `allow-repeated-occurrences` back its default. */
+static inline bigip_result bigip_asm_policy_header_clear_allow_repeated_occurrences(bigip_asm_policy_header_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "allow-repeated-occurrences", error);
+}
+/** Sets `mask-value-in-logs`. */
+static inline bigip_result bigip_asm_policy_header_set_mask_value_in_logs(bigip_asm_policy_header_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "mask-value-in-logs", value, error);
+}
+/** Gives `mask-value-in-logs` back its default. */
+static inline bigip_result bigip_asm_policy_header_clear_mask_value_in_logs(bigip_asm_policy_header_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "mask-value-in-logs", error);
+}
+
+// asm/policy/host-name
+
+/** The kind `asm/policy/host-name`. */
+#define BIGIP_ASM_POLICY_HOST_NAME_KIND "asm/policy/host-name"
+/** The access to `asm/policy/host-name`: `manage`. */
+#define BIGIP_ASM_POLICY_HOST_NAME_ACCESS "manage"
+/** True, and the object, if the observation has the kind `asm/policy/host-name`. */
+static inline bool bigip_asm_policy_host_name_of(const bigip_observation *observation, bigip_asm_policy_host_name *object) {
+    return bigip_model_of(observation, "asm/policy/host-name", &object->observation);
+}
+/** Host name. Only a replacement of the object changes it. */
+static inline bigip_got bigip_asm_policy_host_name_get_name_value(bigip_asm_policy_host_name object, const char **value) {
+    return bigip_model_text(object.observation, "name", value);
+}
+/** Include subdomains. Default: `false`. */
+static inline bigip_got bigip_asm_policy_host_name_get_include_subdomains(bigip_asm_policy_host_name object, bool *value) {
+    return bigip_model_flag(object.observation, "include-subdomains", value);
+}
+
+/** True, and the edit, if the key has the kind `asm/policy/host-name`. The edit borrows the transaction and the key. */
+static inline bool bigip_asm_policy_host_name_edit_of(bigip_transaction *transaction, const bigip_key *key, bigip_asm_policy_host_name_edit *edit) {
+    return bigip_model_edit(transaction, key, "asm/policy/host-name", &edit->edit);
+}
+/** Sets `name`. */
+static inline bigip_result bigip_asm_policy_host_name_set_name_value(bigip_asm_policy_host_name_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "name", value, error);
+}
+/** Gives `name` back its default. */
+static inline bigip_result bigip_asm_policy_host_name_clear_name(bigip_asm_policy_host_name_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "name", error);
+}
+/** Sets `include-subdomains`. */
+static inline bigip_result bigip_asm_policy_host_name_set_include_subdomains(bigip_asm_policy_host_name_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "include-subdomains", value, error);
+}
+/** Gives `include-subdomains` back its default. */
+static inline bigip_result bigip_asm_policy_host_name_clear_include_subdomains(bigip_asm_policy_host_name_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "include-subdomains", error);
+}
+
+// asm/policy/method
+
+/** The kind `asm/policy/method`. */
+#define BIGIP_ASM_POLICY_METHOD_KIND "asm/policy/method"
+/** The access to `asm/policy/method`: `manage`. */
+#define BIGIP_ASM_POLICY_METHOD_ACCESS "manage"
+/** True, and the object, if the observation has the kind `asm/policy/method`. */
+static inline bool bigip_asm_policy_method_of(const bigip_observation *observation, bigip_asm_policy_method *object) {
+    return bigip_model_of(observation, "asm/policy/method", &object->observation);
+}
+/** Method. Only a replacement of the object changes it. */
+static inline bigip_got bigip_asm_policy_method_get_name_value(bigip_asm_policy_method object, const char **value) {
+    return bigip_model_text(object.observation, "name", value);
+}
+/** Act as method. Default: `GET`. */
+static inline bigip_got bigip_asm_policy_method_get_act_as_method(bigip_asm_policy_method object, const char **value) {
+    return bigip_model_text(object.observation, "act-as-method", value);
+}
+
+/** True, and the edit, if the key has the kind `asm/policy/method`. The edit borrows the transaction and the key. */
+static inline bool bigip_asm_policy_method_edit_of(bigip_transaction *transaction, const bigip_key *key, bigip_asm_policy_method_edit *edit) {
+    return bigip_model_edit(transaction, key, "asm/policy/method", &edit->edit);
+}
+/** Sets `name`. */
+static inline bigip_result bigip_asm_policy_method_set_name_value(bigip_asm_policy_method_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "name", value, error);
+}
+/** Gives `name` back its default. */
+static inline bigip_result bigip_asm_policy_method_clear_name(bigip_asm_policy_method_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "name", error);
+}
+/** Sets `act-as-method`. */
+static inline bigip_result bigip_asm_policy_method_set_act_as_method(bigip_asm_policy_method_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "act-as-method", value, error);
+}
+/** Gives `act-as-method` back its default. */
+static inline bigip_result bigip_asm_policy_method_clear_act_as_method(bigip_asm_policy_method_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "act-as-method", error);
+}
+
+// asm/policy/parameter
+
+/** The kind `asm/policy/parameter`. */
+#define BIGIP_ASM_POLICY_PARAMETER_KIND "asm/policy/parameter"
+/** The access to `asm/policy/parameter`: `manage`. */
+#define BIGIP_ASM_POLICY_PARAMETER_ACCESS "manage"
+/** True, and the object, if the observation has the kind `asm/policy/parameter`. */
+static inline bool bigip_asm_policy_parameter_of(const bigip_observation *observation, bigip_asm_policy_parameter *object) {
+    return bigip_model_of(observation, "asm/policy/parameter", &object->observation);
+}
+/** Parameter name. Only a replacement of the object changes it. */
+static inline bigip_got bigip_asm_policy_parameter_get_name_value(bigip_asm_policy_parameter object, const char **value) {
+    return bigip_model_text(object.observation, "name", value);
+}
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+static inline bigip_got bigip_asm_policy_parameter_get_type(bigip_asm_policy_parameter object, const char **value) {
+    return bigip_model_text(object.observation, "type", value);
+}
+/** Parameter level. Default: `global`. Only a replacement of the object changes it. */
+static inline bigip_got bigip_asm_policy_parameter_get_level(bigip_asm_policy_parameter object, const char **value) {
+    return bigip_model_text(object.observation, "level", value);
+}
+/** Parameter value type. */
+static inline bigip_got bigip_asm_policy_parameter_get_value_type(bigip_asm_policy_parameter object, const char **value) {
+    return bigip_model_text(object.observation, "value-type", value);
+}
+/** Parameter location. Default: `any`. */
+static inline bigip_got bigip_asm_policy_parameter_get_parameter_location(bigip_asm_policy_parameter object, const char **value) {
+    return bigip_model_text(object.observation, "parameter-location", value);
+}
+/** Staging. */
+static inline bigip_got bigip_asm_policy_parameter_get_perform_staging(bigip_asm_policy_parameter object, bool *value) {
+    return bigip_model_flag(object.observation, "perform-staging", value);
+}
+/** Sensitive parameter. Default: `false`. */
+static inline bigip_got bigip_asm_policy_parameter_get_sensitive_parameter(bigip_asm_policy_parameter object, bool *value) {
+    return bigip_model_flag(object.observation, "sensitive-parameter", value);
+}
+/** Allow empty value. Default: `true`. */
+static inline bigip_got bigip_asm_policy_parameter_get_allow_empty_value(bigip_asm_policy_parameter object, bool *value) {
+    return bigip_model_flag(object.observation, "allow-empty-value", value);
+}
+/** Allow repeated occurrences. Default: `false`. */
+static inline bigip_got bigip_asm_policy_parameter_get_allow_repeated_parameter_name(bigip_asm_policy_parameter object, bool *value) {
+    return bigip_model_flag(object.observation, "allow-repeated-parameter-name", value);
+}
+/** Check attack signatures. Default: `true`. */
+static inline bigip_got bigip_asm_policy_parameter_get_attack_signatures_check(bigip_asm_policy_parameter object, bool *value) {
+    return bigip_model_flag(object.observation, "attack-signatures-check", value);
+}
+/** Check maximum length. Default: `false`. */
+static inline bigip_got bigip_asm_policy_parameter_get_check_max_value_length(bigip_asm_policy_parameter object, bool *value) {
+    return bigip_model_flag(object.observation, "check-max-value-length", value);
+}
+/** Check characters on this parameter name. Default: `false`. */
+static inline bigip_got bigip_asm_policy_parameter_get_check_metachars(bigip_asm_policy_parameter object, bool *value) {
+    return bigip_model_flag(object.observation, "check-metachars", value);
+}
+
+/** True, and the edit, if the key has the kind `asm/policy/parameter`. The edit borrows the transaction and the key. */
+static inline bool bigip_asm_policy_parameter_edit_of(bigip_transaction *transaction, const bigip_key *key, bigip_asm_policy_parameter_edit *edit) {
+    return bigip_model_edit(transaction, key, "asm/policy/parameter", &edit->edit);
+}
+/** Sets `name`. */
+static inline bigip_result bigip_asm_policy_parameter_set_name_value(bigip_asm_policy_parameter_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "name", value, error);
+}
+/** Gives `name` back its default. */
+static inline bigip_result bigip_asm_policy_parameter_clear_name(bigip_asm_policy_parameter_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "name", error);
+}
+/** Sets `type`. */
+static inline bigip_result bigip_asm_policy_parameter_set_type(bigip_asm_policy_parameter_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "type", value, error);
+}
+/** Gives `type` back its default. */
+static inline bigip_result bigip_asm_policy_parameter_clear_type(bigip_asm_policy_parameter_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "type", error);
+}
+/** Sets `level`. */
+static inline bigip_result bigip_asm_policy_parameter_set_level(bigip_asm_policy_parameter_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "level", value, error);
+}
+/** Gives `level` back its default. */
+static inline bigip_result bigip_asm_policy_parameter_clear_level(bigip_asm_policy_parameter_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "level", error);
+}
+/** Sets `value-type`. */
+static inline bigip_result bigip_asm_policy_parameter_set_value_type(bigip_asm_policy_parameter_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "value-type", value, error);
+}
+/** Gives `value-type` back its default. */
+static inline bigip_result bigip_asm_policy_parameter_clear_value_type(bigip_asm_policy_parameter_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "value-type", error);
+}
+/** Sets `parameter-location`. */
+static inline bigip_result bigip_asm_policy_parameter_set_parameter_location(bigip_asm_policy_parameter_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "parameter-location", value, error);
+}
+/** Gives `parameter-location` back its default. */
+static inline bigip_result bigip_asm_policy_parameter_clear_parameter_location(bigip_asm_policy_parameter_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "parameter-location", error);
+}
+/** Sets `perform-staging`. */
+static inline bigip_result bigip_asm_policy_parameter_set_perform_staging(bigip_asm_policy_parameter_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "perform-staging", value, error);
+}
+/** Gives `perform-staging` back its default. */
+static inline bigip_result bigip_asm_policy_parameter_clear_perform_staging(bigip_asm_policy_parameter_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "perform-staging", error);
+}
+/** Sets `sensitive-parameter`. */
+static inline bigip_result bigip_asm_policy_parameter_set_sensitive_parameter(bigip_asm_policy_parameter_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "sensitive-parameter", value, error);
+}
+/** Gives `sensitive-parameter` back its default. */
+static inline bigip_result bigip_asm_policy_parameter_clear_sensitive_parameter(bigip_asm_policy_parameter_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "sensitive-parameter", error);
+}
+/** Sets `allow-empty-value`. */
+static inline bigip_result bigip_asm_policy_parameter_set_allow_empty_value(bigip_asm_policy_parameter_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "allow-empty-value", value, error);
+}
+/** Gives `allow-empty-value` back its default. */
+static inline bigip_result bigip_asm_policy_parameter_clear_allow_empty_value(bigip_asm_policy_parameter_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "allow-empty-value", error);
+}
+/** Sets `allow-repeated-parameter-name`. */
+static inline bigip_result bigip_asm_policy_parameter_set_allow_repeated_parameter_name(bigip_asm_policy_parameter_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "allow-repeated-parameter-name", value, error);
+}
+/** Gives `allow-repeated-parameter-name` back its default. */
+static inline bigip_result bigip_asm_policy_parameter_clear_allow_repeated_parameter_name(bigip_asm_policy_parameter_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "allow-repeated-parameter-name", error);
+}
+/** Sets `attack-signatures-check`. */
+static inline bigip_result bigip_asm_policy_parameter_set_attack_signatures_check(bigip_asm_policy_parameter_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "attack-signatures-check", value, error);
+}
+/** Gives `attack-signatures-check` back its default. */
+static inline bigip_result bigip_asm_policy_parameter_clear_attack_signatures_check(bigip_asm_policy_parameter_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "attack-signatures-check", error);
+}
+/** Sets `check-max-value-length`. */
+static inline bigip_result bigip_asm_policy_parameter_set_check_max_value_length(bigip_asm_policy_parameter_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "check-max-value-length", value, error);
+}
+/** Gives `check-max-value-length` back its default. */
+static inline bigip_result bigip_asm_policy_parameter_clear_check_max_value_length(bigip_asm_policy_parameter_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "check-max-value-length", error);
+}
+/** Sets `check-metachars`. */
+static inline bigip_result bigip_asm_policy_parameter_set_check_metachars(bigip_asm_policy_parameter_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "check-metachars", value, error);
+}
+/** Gives `check-metachars` back its default. */
+static inline bigip_result bigip_asm_policy_parameter_clear_check_metachars(bigip_asm_policy_parameter_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "check-metachars", error);
+}
+
+// asm/policy/signature-set
+
+/** The kind `asm/policy/signature-set`. */
+#define BIGIP_ASM_POLICY_SIGNATURE_SET_KIND "asm/policy/signature-set"
+/** The access to `asm/policy/signature-set`: `manage`. */
+#define BIGIP_ASM_POLICY_SIGNATURE_SET_ACCESS "manage"
+/** True, and the object, if the observation has the kind `asm/policy/signature-set`. */
+static inline bool bigip_asm_policy_signature_set_of(const bigip_observation *observation, bigip_asm_policy_signature_set *object) {
+    return bigip_model_of(observation, "asm/policy/signature-set", &object->observation);
+}
+/** Signature set. Only a replacement of the object changes it. */
+static inline bigip_got bigip_asm_policy_signature_set_get_signature_set(bigip_asm_policy_signature_set object, const char **value) {
+    return bigip_model_text(object.observation, "signature-set", value);
+}
+/** Alarm. Default: `true`. */
+static inline bigip_got bigip_asm_policy_signature_set_get_alarm(bigip_asm_policy_signature_set object, bool *value) {
+    return bigip_model_flag(object.observation, "alarm", value);
+}
+/** Block. Default: `true`. */
+static inline bigip_got bigip_asm_policy_signature_set_get_block(bigip_asm_policy_signature_set object, bool *value) {
+    return bigip_model_flag(object.observation, "block", value);
+}
+/** Learn. Default: `true`. */
+static inline bigip_got bigip_asm_policy_signature_set_get_learn(bigip_asm_policy_signature_set object, bool *value) {
+    return bigip_model_flag(object.observation, "learn", value);
+}
+
+/** True, and the edit, if the key has the kind `asm/policy/signature-set`. The edit borrows the transaction and the key. */
+static inline bool bigip_asm_policy_signature_set_edit_of(bigip_transaction *transaction, const bigip_key *key, bigip_asm_policy_signature_set_edit *edit) {
+    return bigip_model_edit(transaction, key, "asm/policy/signature-set", &edit->edit);
+}
+/** Sets `signature-set`. */
+static inline bigip_result bigip_asm_policy_signature_set_set_signature_set(bigip_asm_policy_signature_set_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "signature-set", value, error);
+}
+/** Gives `signature-set` back its default. */
+static inline bigip_result bigip_asm_policy_signature_set_clear_signature_set(bigip_asm_policy_signature_set_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "signature-set", error);
+}
+/** Sets `alarm`. */
+static inline bigip_result bigip_asm_policy_signature_set_set_alarm(bigip_asm_policy_signature_set_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "alarm", value, error);
+}
+/** Gives `alarm` back its default. */
+static inline bigip_result bigip_asm_policy_signature_set_clear_alarm(bigip_asm_policy_signature_set_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "alarm", error);
+}
+/** Sets `block`. */
+static inline bigip_result bigip_asm_policy_signature_set_set_block(bigip_asm_policy_signature_set_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "block", value, error);
+}
+/** Gives `block` back its default. */
+static inline bigip_result bigip_asm_policy_signature_set_clear_block(bigip_asm_policy_signature_set_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "block", error);
+}
+/** Sets `learn`. */
+static inline bigip_result bigip_asm_policy_signature_set_set_learn(bigip_asm_policy_signature_set_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "learn", value, error);
+}
+/** Gives `learn` back its default. */
+static inline bigip_result bigip_asm_policy_signature_set_clear_learn(bigip_asm_policy_signature_set_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "learn", error);
+}
+
+// asm/policy/url
+
+/** The kind `asm/policy/url`. */
+#define BIGIP_ASM_POLICY_URL_KIND "asm/policy/url"
+/** The access to `asm/policy/url`: `manage`. */
+#define BIGIP_ASM_POLICY_URL_ACCESS "manage"
+/** True, and the object, if the observation has the kind `asm/policy/url`. */
+static inline bool bigip_asm_policy_url_of(const bigip_observation *observation, bigip_asm_policy_url *object) {
+    return bigip_model_of(observation, "asm/policy/url", &object->observation);
+}
+/** Protocol. Only a replacement of the object changes it. */
+static inline bigip_got bigip_asm_policy_url_get_protocol(bigip_asm_policy_url object, const char **value) {
+    return bigip_model_text(object.observation, "protocol", value);
+}
+/** URL. Only a replacement of the object changes it. */
+static inline bigip_got bigip_asm_policy_url_get_name_value(bigip_asm_policy_url object, const char **value) {
+    return bigip_model_text(object.observation, "name", value);
+}
+/** Type. Default: `explicit`. Only a replacement of the object changes it. */
+static inline bigip_got bigip_asm_policy_url_get_type(bigip_asm_policy_url object, const char **value) {
+    return bigip_model_text(object.observation, "type", value);
+}
+/** Method. Default: `*`. */
+static inline bigip_got bigip_asm_policy_url_get_method(bigip_asm_policy_url object, const char **value) {
+    return bigip_model_text(object.observation, "method", value);
+}
+/** Description. */
+static inline bigip_got bigip_asm_policy_url_get_description(bigip_asm_policy_url object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** Allowed. Default: `true`. */
+static inline bigip_got bigip_asm_policy_url_get_is_allowed(bigip_asm_policy_url object, bool *value) {
+    return bigip_model_flag(object.observation, "is-allowed", value);
+}
+/** Staging. */
+static inline bigip_got bigip_asm_policy_url_get_perform_staging(bigip_asm_policy_url object, bool *value) {
+    return bigip_model_flag(object.observation, "perform-staging", value);
+}
+/** Check attack signatures. Default: `true`. */
+static inline bigip_got bigip_asm_policy_url_get_attack_signatures_check(bigip_asm_policy_url object, bool *value) {
+    return bigip_model_flag(object.observation, "attack-signatures-check", value);
+}
+/** Clickjacking protection. Default: `false`. */
+static inline bigip_got bigip_asm_policy_url_get_clickjacking_protection(bigip_asm_policy_url object, bool *value) {
+    return bigip_model_flag(object.observation, "clickjacking-protection", value);
+}
+
+/** True, and the edit, if the key has the kind `asm/policy/url`. The edit borrows the transaction and the key. */
+static inline bool bigip_asm_policy_url_edit_of(bigip_transaction *transaction, const bigip_key *key, bigip_asm_policy_url_edit *edit) {
+    return bigip_model_edit(transaction, key, "asm/policy/url", &edit->edit);
+}
+/** Sets `protocol`. */
+static inline bigip_result bigip_asm_policy_url_set_protocol(bigip_asm_policy_url_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "protocol", value, error);
+}
+/** Gives `protocol` back its default. */
+static inline bigip_result bigip_asm_policy_url_clear_protocol(bigip_asm_policy_url_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "protocol", error);
+}
+/** Sets `name`. */
+static inline bigip_result bigip_asm_policy_url_set_name_value(bigip_asm_policy_url_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "name", value, error);
+}
+/** Gives `name` back its default. */
+static inline bigip_result bigip_asm_policy_url_clear_name(bigip_asm_policy_url_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "name", error);
+}
+/** Sets `type`. */
+static inline bigip_result bigip_asm_policy_url_set_type(bigip_asm_policy_url_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "type", value, error);
+}
+/** Gives `type` back its default. */
+static inline bigip_result bigip_asm_policy_url_clear_type(bigip_asm_policy_url_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "type", error);
+}
+/** Sets `method`. */
+static inline bigip_result bigip_asm_policy_url_set_method(bigip_asm_policy_url_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "method", value, error);
+}
+/** Gives `method` back its default. */
+static inline bigip_result bigip_asm_policy_url_clear_method(bigip_asm_policy_url_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "method", error);
+}
+/** Sets `description`. */
+static inline bigip_result bigip_asm_policy_url_set_description(bigip_asm_policy_url_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "description", value, error);
+}
+/** Gives `description` back its default. */
+static inline bigip_result bigip_asm_policy_url_clear_description(bigip_asm_policy_url_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "description", error);
+}
+/** Sets `is-allowed`. */
+static inline bigip_result bigip_asm_policy_url_set_is_allowed(bigip_asm_policy_url_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "is-allowed", value, error);
+}
+/** Gives `is-allowed` back its default. */
+static inline bigip_result bigip_asm_policy_url_clear_is_allowed(bigip_asm_policy_url_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "is-allowed", error);
+}
+/** Sets `perform-staging`. */
+static inline bigip_result bigip_asm_policy_url_set_perform_staging(bigip_asm_policy_url_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "perform-staging", value, error);
+}
+/** Gives `perform-staging` back its default. */
+static inline bigip_result bigip_asm_policy_url_clear_perform_staging(bigip_asm_policy_url_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "perform-staging", error);
+}
+/** Sets `attack-signatures-check`. */
+static inline bigip_result bigip_asm_policy_url_set_attack_signatures_check(bigip_asm_policy_url_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "attack-signatures-check", value, error);
+}
+/** Gives `attack-signatures-check` back its default. */
+static inline bigip_result bigip_asm_policy_url_clear_attack_signatures_check(bigip_asm_policy_url_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "attack-signatures-check", error);
+}
+/** Sets `clickjacking-protection`. */
+static inline bigip_result bigip_asm_policy_url_set_clickjacking_protection(bigip_asm_policy_url_edit edit, bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "clickjacking-protection", value, error);
+}
+/** Gives `clickjacking-protection` back its default. */
+static inline bigip_result bigip_asm_policy_url_clear_clickjacking_protection(bigip_asm_policy_url_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "clickjacking-protection", error);
 }
 
 // asm/predefined-policy

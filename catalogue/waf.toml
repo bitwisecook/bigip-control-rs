@@ -1,0 +1,596 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# The reviewed layer of the WAF part: the WAF policy and the parts that a
+# policy keeps most often. The names and forms come from the public iControl
+# REST routes and from lab reads of 21.1.0.4. A private pack adds every other
+# entity and field.
+#
+# The WAF service addresses a policy and its parts by an identifier that it
+# makes. The model never uses it: a policy has its full path, and a part has
+# the fields in `unique`, which make its name. A part with two key fields,
+# such as a URL, has the name `protocol:name`.
+
+[source]
+name = "waf"
+origin = "Reviewed by hand from the public iControl REST routes of the WAF service and lab reads of 21.1.0.4"
+scope = "public"
+layer = "reviewed"
+
+[[kind]]
+id = "asm/policy"
+display = "WAF policy"
+tmsh = "asm policy"
+rest = "/mgmt/tm/asm/policies"
+tm = "tm:asm:policies:policystate"
+aliases = "asm/policies"
+
+[[kind.field]]
+name = "description"
+form = "text"
+display = "Description"
+
+[[kind.field]]
+name = "enforcement-mode"
+form = "text"
+rest = "enforcementMode"
+keywords = ["blocking", "transparent"]
+display = "Enforcement mode"
+
+[[kind.field]]
+name = "application-language"
+form = "text"
+rest = "applicationLanguage"
+replace-only = true
+display = "Application language"
+
+[[kind.field]]
+name = "case-insensitive"
+form = "flag"
+default = "false"
+rest = "caseInsensitive"
+replace-only = true
+display = "Case-insensitive"
+
+[[kind.field]]
+name = "protocol-independent"
+form = "flag"
+default = "false"
+rest = "protocolIndependent"
+display = "Differentiate between HTTP/WS and HTTPS/WSS URLs"
+
+[[kind.field]]
+name = "enable-passive-mode"
+form = "flag"
+default = "false"
+rest = "enablePassiveMode"
+display = "Passive mode"
+
+[[kind.field]]
+name = "type"
+form = "text"
+default = "security"
+replace-only = true
+display = "Policy type"
+
+[[kind.field]]
+name = "active"
+form = "flag"
+device = true
+display = "Active"
+
+[[kind.field]]
+name = "is-modified"
+form = "flag"
+rest = "isModified"
+device = true
+display = "Changes not applied"
+
+[[kind.field]]
+name = "urls"
+form = "parts"
+# The reply names the collection `urlReference`.
+rest = "url"
+to = ["asm/policy/url"]
+display = "URLs"
+
+[[kind.field]]
+name = "parameters"
+form = "parts"
+# The reply names the collection `parameterReference`.
+rest = "parameter"
+to = ["asm/policy/parameter"]
+display = "Parameters"
+
+[[kind.field]]
+name = "headers"
+form = "parts"
+# The reply names the collection `headerReference`.
+rest = "header"
+to = ["asm/policy/header"]
+display = "Headers"
+
+[[kind.field]]
+name = "cookies"
+form = "parts"
+# The reply names the collection `cookieReference`.
+rest = "cookie"
+to = ["asm/policy/cookie"]
+display = "Cookies"
+
+[[kind.field]]
+name = "filetypes"
+form = "parts"
+# The reply names the collection `filetypeReference`.
+rest = "filetype"
+to = ["asm/policy/filetype"]
+display = "File types"
+
+[[kind.field]]
+name = "methods"
+form = "parts"
+# The reply names the collection `methodReference`.
+rest = "method"
+to = ["asm/policy/method"]
+display = "Methods"
+
+[[kind.field]]
+name = "signature-sets"
+form = "parts"
+# The reply names the collection `signatureSetReference`.
+rest = "signatureSet"
+to = ["asm/policy/signature-set"]
+display = "Signature sets"
+
+[[kind.field]]
+name = "host-names"
+form = "parts"
+# The reply names the collection `hostNameReference`.
+rest = "hostName"
+to = ["asm/policy/host-name"]
+display = "Host names"
+
+[[kind]]
+id = "asm/policy/url"
+display = "URL"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/urls"
+tm = "tm:asm:policies:urls:urlstate"
+unique = ["protocol", "name"]
+aliases = "asm/policies/urls"
+
+[[kind.field]]
+name = "protocol"
+form = "text"
+keywords = ["http", "https"]
+replace-only = true
+display = "Protocol"
+
+[[kind.field]]
+name = "name"
+form = "text"
+replace-only = true
+display = "URL"
+
+[[kind.field]]
+name = "type"
+form = "text"
+default = "explicit"
+keywords = ["explicit", "wildcard"]
+replace-only = true
+display = "Type"
+
+[[kind.field]]
+name = "method"
+form = "text"
+default = "*"
+display = "Method"
+
+[[kind.field]]
+name = "description"
+form = "text"
+display = "Description"
+
+[[kind.field]]
+name = "is-allowed"
+form = "flag"
+default = "true"
+rest = "isAllowed"
+display = "Allowed"
+
+[[kind.field]]
+name = "perform-staging"
+form = "flag"
+rest = "performStaging"
+display = "Staging"
+
+[[kind.field]]
+name = "attack-signatures-check"
+form = "flag"
+default = "true"
+rest = "attackSignaturesCheck"
+display = "Check attack signatures"
+
+[[kind.field]]
+name = "clickjacking-protection"
+form = "flag"
+default = "false"
+rest = "clickjackingProtection"
+display = "Clickjacking protection"
+
+[[kind]]
+id = "asm/policy/parameter"
+display = "Parameter"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/parameters"
+tm = "tm:asm:policies:parameters:parameterstate"
+unique = ["name"]
+aliases = "asm/policies/parameters"
+
+[[kind.field]]
+name = "name"
+form = "text"
+replace-only = true
+display = "Parameter name"
+
+[[kind.field]]
+name = "type"
+form = "text"
+default = "explicit"
+keywords = ["explicit", "wildcard"]
+replace-only = true
+display = "Type"
+
+[[kind.field]]
+name = "level"
+form = "text"
+default = "global"
+replace-only = true
+display = "Parameter level"
+
+[[kind.field]]
+name = "value-type"
+form = "text"
+rest = "valueType"
+display = "Parameter value type"
+
+[[kind.field]]
+name = "parameter-location"
+form = "text"
+default = "any"
+rest = "parameterLocation"
+display = "Parameter location"
+
+[[kind.field]]
+name = "perform-staging"
+form = "flag"
+rest = "performStaging"
+display = "Staging"
+
+[[kind.field]]
+name = "sensitive-parameter"
+form = "flag"
+default = "false"
+rest = "sensitiveParameter"
+display = "Sensitive parameter"
+
+[[kind.field]]
+name = "allow-empty-value"
+form = "flag"
+default = "true"
+rest = "allowEmptyValue"
+display = "Allow empty value"
+
+[[kind.field]]
+name = "allow-repeated-parameter-name"
+form = "flag"
+default = "false"
+rest = "allowRepeatedParameterName"
+display = "Allow repeated occurrences"
+
+[[kind.field]]
+name = "attack-signatures-check"
+form = "flag"
+default = "true"
+rest = "attackSignaturesCheck"
+display = "Check attack signatures"
+
+[[kind.field]]
+name = "check-max-value-length"
+form = "flag"
+default = "false"
+rest = "checkMaxValueLength"
+display = "Check maximum length"
+
+[[kind.field]]
+name = "check-metachars"
+form = "flag"
+default = "false"
+rest = "checkMetachars"
+display = "Check characters on this parameter name"
+
+[[kind]]
+id = "asm/policy/header"
+display = "Header"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/headers"
+tm = "tm:asm:policies:headers:headerstate"
+unique = ["name"]
+aliases = "asm/policies/headers"
+
+[[kind.field]]
+name = "name"
+form = "text"
+replace-only = true
+display = "Header name"
+
+[[kind.field]]
+name = "type"
+form = "text"
+default = "explicit"
+keywords = ["explicit", "wildcard"]
+replace-only = true
+display = "Type"
+
+[[kind.field]]
+name = "mandatory"
+form = "flag"
+default = "false"
+display = "Mandatory"
+
+[[kind.field]]
+name = "check-signatures"
+form = "flag"
+default = "true"
+rest = "checkSignatures"
+display = "Check signatures"
+
+[[kind.field]]
+name = "allow-repeated-occurrences"
+form = "flag"
+rest = "allowRepeatedOccurrences"
+display = "Allow repeated occurrences"
+
+[[kind.field]]
+name = "mask-value-in-logs"
+form = "flag"
+default = "false"
+rest = "maskValueInLogs"
+display = "Mask value in logs"
+
+[[kind]]
+id = "asm/policy/cookie"
+display = "Cookie"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/cookies"
+tm = "tm:asm:policies:cookies:cookiestate"
+unique = ["name"]
+aliases = "asm/policies/cookies"
+
+[[kind.field]]
+name = "name"
+form = "text"
+replace-only = true
+display = "Cookie name"
+
+[[kind.field]]
+name = "type"
+form = "text"
+default = "explicit"
+keywords = ["explicit", "wildcard"]
+replace-only = true
+display = "Type"
+
+[[kind.field]]
+name = "enforcement-type"
+form = "text"
+default = "allow"
+rest = "enforcementType"
+keywords = ["allow", "enforce"]
+display = "Enforcement type"
+
+[[kind.field]]
+name = "perform-staging"
+form = "flag"
+rest = "performStaging"
+display = "Staging"
+
+[[kind.field]]
+name = "attack-signatures-check"
+form = "flag"
+default = "true"
+rest = "attackSignaturesCheck"
+display = "Check attack signatures"
+
+[[kind.field]]
+name = "insert-same-site-attribute"
+form = "text"
+rest = "insertSameSiteAttribute"
+display = "Insert SameSite attribute"
+
+[[kind.field]]
+name = "secured-over-https-connection"
+form = "flag"
+rest = "securedOverHttpsConnection"
+display = "Secure"
+
+[[kind.field]]
+name = "accessible-only-through-the-http-protocol"
+form = "flag"
+default = "false"
+rest = "accessibleOnlyThroughTheHttpProtocol"
+display = "HttpOnly"
+
+[[kind]]
+id = "asm/policy/filetype"
+display = "File type"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/filetypes"
+tm = "tm:asm:policies:filetypes:filetypestate"
+unique = ["name"]
+aliases = "asm/policies/filetypes"
+
+[[kind.field]]
+name = "name"
+form = "text"
+replace-only = true
+display = "File type"
+
+[[kind.field]]
+name = "type"
+form = "text"
+default = "explicit"
+keywords = ["explicit", "wildcard"]
+replace-only = true
+display = "Type"
+
+[[kind.field]]
+name = "allowed"
+form = "flag"
+default = "true"
+display = "Allowed"
+
+[[kind.field]]
+name = "perform-staging"
+form = "flag"
+rest = "performStaging"
+display = "Staging"
+
+[[kind.field]]
+name = "check-url-length"
+form = "flag"
+default = "true"
+rest = "checkUrlLength"
+display = "Check URL length"
+
+[[kind.field]]
+name = "url-length"
+form = "integer"
+rest = "urlLength"
+display = "URL length"
+
+[[kind.field]]
+name = "check-request-length"
+form = "flag"
+default = "true"
+rest = "checkRequestLength"
+display = "Check request length"
+
+[[kind.field]]
+name = "request-length"
+form = "integer"
+rest = "requestLength"
+display = "Request length"
+
+[[kind.field]]
+name = "check-query-string-length"
+form = "flag"
+default = "true"
+rest = "checkQueryStringLength"
+display = "Check query string length"
+
+[[kind.field]]
+name = "query-string-length"
+form = "integer"
+rest = "queryStringLength"
+display = "Query string length"
+
+[[kind.field]]
+name = "check-post-data-length"
+form = "flag"
+default = "true"
+rest = "checkPostDataLength"
+display = "Check POST data length"
+
+[[kind.field]]
+name = "post-data-length"
+form = "integer"
+rest = "postDataLength"
+display = "POST data length"
+
+[[kind.field]]
+name = "response-check"
+form = "flag"
+default = "false"
+rest = "responseCheck"
+display = "Apply response signatures"
+
+[[kind]]
+id = "asm/policy/method"
+display = "Method"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/methods"
+tm = "tm:asm:policies:methods:methodstate"
+unique = ["name"]
+aliases = "asm/policies/methods"
+
+[[kind.field]]
+name = "name"
+form = "text"
+replace-only = true
+display = "Method"
+
+[[kind.field]]
+name = "act-as-method"
+form = "text"
+default = "GET"
+rest = "actAsMethod"
+keywords = ["GET", "POST"]
+display = "Act as method"
+
+[[kind]]
+id = "asm/policy/signature-set"
+display = "Signature set of a policy"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/signature-sets"
+tm = "tm:asm:policies:signature-sets:signature-setstate"
+unique = ["signature-set"]
+aliases = "asm/policies/signature-sets"
+
+[[kind.field]]
+name = "signature-set"
+form = "link"
+to = ["asm/signature-sets"]
+rest = "signatureSetReference"
+replace-only = true
+display = "Signature set"
+
+[[kind.field]]
+name = "alarm"
+form = "flag"
+default = "true"
+display = "Alarm"
+
+[[kind.field]]
+name = "block"
+form = "flag"
+default = "true"
+display = "Block"
+
+[[kind.field]]
+name = "learn"
+form = "flag"
+default = "true"
+display = "Learn"
+
+[[kind]]
+id = "asm/policy/host-name"
+display = "Host name"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/host-names"
+tm = "tm:asm:policies:host-names:host-namestate"
+unique = ["name"]
+aliases = "asm/policies/host-names"
+
+[[kind.field]]
+name = "name"
+form = "text"
+replace-only = true
+display = "Host name"
+
+[[kind.field]]
+name = "include-subdomains"
+form = "flag"
+default = "false"
+rest = "includeSubdomains"
+display = "Include subdomains"

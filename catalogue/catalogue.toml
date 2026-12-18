@@ -55,3 +55,7 @@ form = "pack"
 [[input]]
 path = "cycles.toml"
 form = "pack"
+
+[[input]]
+path = "waf.toml"
+form = "pack"

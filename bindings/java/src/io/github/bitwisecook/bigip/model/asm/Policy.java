@@ -6,22 +6,23 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import java.util.Map;
+import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 /**
- * asm/policy.
+ * WAF policy.
  *
- * <p>Kind <code>asm/policy</code>. Access: refer.
+ * <p>Kind <code>asm/policy</code>. Access: manage.
  */
 public final class Policy extends TypedObject {
     /** The kind. */
     public static final String KIND = "asm/policy";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.MANAGE;
 
     /**
      * Reads an observation of an object of this kind.
@@ -38,4 +39,132 @@ public final class Policy extends TypedObject {
      * @return each object by its full name, in key order
      */
     public static Map<String, Policy> allIn(View view) { return all(view, KIND, Policy::new); }
+
+    /**
+     * Description.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> description() { return readText("description"); }
+
+    /**
+     * Enforcement mode.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> enforcementMode() { return readText("enforcement-mode"); }
+
+    /**
+     * Application language. Only a replacement of the object changes it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> applicationLanguage() { return readText("application-language"); }
+
+    /**
+     * Case-insensitive. Default: <code>false</code>. Only a replacement of the object changes it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> caseInsensitive() { return readFlag("case-insensitive"); }
+
+    /**
+     * Differentiate between HTTP/WS and HTTPS/WSS URLs. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> protocolIndependent() { return readFlag("protocol-independent"); }
+
+    /**
+     * Passive mode. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> enablePassiveMode() { return readFlag("enable-passive-mode"); }
+
+    /**
+     * Policy type. Default: <code>security</code>. Only a replacement of the object changes it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> type() { return readText("type"); }
+
+    /**
+     * Active. The device sets it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> active() { return readFlag("active"); }
+
+    /**
+     * Changes not applied. The device sets it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> isModified() { return readFlag("is-modified"); }
+
+    /**
+     * URLs.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyUrl> urls() { return readParts(PolicyUrl.KIND, PolicyUrl::new); }
+
+    /**
+     * Parameters.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyParameter> parameters() { return readParts(PolicyParameter.KIND, PolicyParameter::new); }
+
+    /**
+     * Headers.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyHeader> headers() { return readParts(PolicyHeader.KIND, PolicyHeader::new); }
+
+    /**
+     * Cookies.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyCookie> cookies() { return readParts(PolicyCookie.KIND, PolicyCookie::new); }
+
+    /**
+     * File types.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyFiletype> filetypes() { return readParts(PolicyFiletype.KIND, PolicyFiletype::new); }
+
+    /**
+     * Methods.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyMethod> methods() { return readParts(PolicyMethod.KIND, PolicyMethod::new); }
+
+    /**
+     * Signature sets.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicySignatureSet> signatureSets() { return readParts(PolicySignatureSet.KIND, PolicySignatureSet::new); }
+
+    /**
+     * Host names.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PolicyHostName> hostNames() { return readParts(PolicyHostName.KIND, PolicyHostName::new); }
 }
