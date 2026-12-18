@@ -1231,7 +1231,9 @@ pub fn problem_of(run: &RunRecord) -> Option<Problem> {
         RunState::LostRace => Class::Conflict,
         RunState::Stopped => Class::Cancelled,
         RunState::NotCommitted
-            if code == "bigip.preview.changed" || code.starts_with("bigip.preview") =>
+            if code == "bigip.preview.changed"
+                || code.starts_with("bigip.preview")
+                || run.proof.as_deref() == Some("stale") =>
         {
             Class::Stale
         }
