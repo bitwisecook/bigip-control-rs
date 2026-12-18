@@ -147,11 +147,18 @@ mod tests {
     /// `/fail`.
     const STUB: &str = r#"
 package F5::ASMConfig::EasyClient;
-sub new { my ($class, %args) = @_; die "no user" unless $args{username}; bless { session => 1 }, $class }
+sub new {
+    my ($class, %args) = @_;
+    die "no user" unless $args{username};
+    die "one partition" unless ($args{partition} // "") eq "[All]";
+    bless { session => 1 }, $class
+}
 sub rest_request {
     my ($self, $session, $flags, $request) = @_;
     die "the config server is down\n" if $request->{rest_path} =~ m{/fail$};
-    return { response_code => 201, response_body => "$request->{rest_method} $request->{rest_path} " . ($request->{rest_body} // "") };
+    die { rest_code => 404, error_message => "Could not find it" } if $request->{rest_path} =~ m{/missing$};
+    my $query = join "&", map { "$_=$request->{rest_parameters}{$_}" } sort keys %{ $request->{rest_parameters} };
+    return { response_code => 201, response_body => "$request->{rest_method} $request->{rest_path}" . ($query ? "?$query" : "") . " " . ($request->{rest_body} // "") };
 }
 package F5::ASMConfig::CallFlags;
 sub new { bless {}, shift }
@@ -238,6 +245,33 @@ sub new { my ($class, $fields) = @_; bless { %$fields }, $class }
             r#"POST /mgmt/tm/asm/policies/abc/urls {"name":"/it's","protocol":"http"}"#
         );
         assert_eq!(waf.shell().commands.lock().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn the_query_goes_apart_and_a_refusal_of_the_service_is_a_reply() {
+        let waf = WafShell::new(LocalShell::new(), "admin");
+        let replies = waf
+            .batch(
+                &Call::new(),
+                &[
+                    WafRequest::new(
+                        "GET",
+                        "/mgmt/tm/asm/policies?%24filter=fullPath%20eq%20%27%2FP%2Fwp%27&%24top=5",
+                    ),
+                    WafRequest::new("GET", "/mgmt/tm/asm/policies/missing"),
+                    WafRequest::new("GET", "/mgmt/tm/asm/policies"),
+                ],
+            )
+            .unwrap();
+        assert_eq!(
+            String::from_utf8_lossy(&replies[0].body),
+            "GET /mgmt/tm/asm/policies?$filter=fullPath eq '/P/wp'&$top=5 "
+        );
+        assert_eq!(replies[1].status, 404);
+        let refusal: Value = serde_json::from_slice(&replies[1].body).unwrap();
+        assert_eq!(refusal["message"], "Could not find it");
+        // The batch goes on after a refusal.
+        assert_eq!(replies[2].status, 201);
     }
 
     #[test]
