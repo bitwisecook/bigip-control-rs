@@ -6,7 +6,8 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
 use bigip_control::blocking::{
-    self, Estate, EstateStatus, EstateTransaction, PreparedEstate, ReleasePolicy, Rule, Stage,
+    self, Cohort, Estate, EstateGuarantee, EstateStatus, EstateTransaction, PreparedEstate,
+    ReleasePolicy, Rule, ServingPath, Stage, TrafficPlan,
 };
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
@@ -54,6 +55,95 @@ fn rule_of(name: String, rule: Py<PyAny>) -> (String, Rule) {
     (name, check)
 }
 
+/// One cohort of a serving path: a pool of type A on the DNS device, and
+/// each listener as (authority, virtual server).
+#[pyclass(frozen, module = "bigip_control._native", name = "Cohort")]
+pub(crate) struct PyCohort(Cohort);
+
+#[pymethods]
+impl PyCohort {
+    #[new]
+    fn new(pool: String, listeners: Vec<(String, String)>) -> Self {
+        Self(Cohort { pool, listeners })
+    }
+
+    #[getter]
+    fn pool(&self) -> &str {
+        &self.0.pool
+    }
+
+    #[getter]
+    fn listeners(&self) -> Vec<(String, String)> {
+        self.0.listeners.clone()
+    }
+
+    fn __repr__(&self) -> String {
+        format!("Cohort({})", self.0.pool)
+    }
+}
+
+/// A path of the estate definition that DNS selects: the DNS device, a
+/// wide IP of type A, and two cohorts.
+#[pyclass(frozen, module = "bigip_control._native", name = "ServingPath")]
+pub(crate) struct PyServingPath(ServingPath);
+
+#[pymethods]
+impl PyServingPath {
+    #[new]
+    fn new(name: String, dns: String, wide_ip: String, cohorts: (PyRef<'_, PyCohort>, PyRef<'_, PyCohort>)) -> Self {
+        Self(ServingPath {
+            name,
+            dns,
+            wide_ip,
+            cohorts: [cohorts.0.0.clone(), cohorts.1.0.clone()],
+        })
+    }
+
+    #[getter]
+    fn name(&self) -> &str {
+        &self.0.name
+    }
+
+    #[getter]
+    fn dns(&self) -> &str {
+        &self.0.dns
+    }
+
+    #[getter]
+    fn wide_ip(&self) -> &str {
+        &self.0.wide_ip
+    }
+}
+
+/// Which cohort of a serving path gets the traffic now.
+#[pyclass(frozen, module = "bigip_control._native", name = "TrafficPlan")]
+pub(crate) struct PyTrafficPlan(TrafficPlan);
+
+#[pymethods]
+impl PyTrafficPlan {
+    #[getter]
+    fn path(&self) -> &str {
+        &self.0.path
+    }
+
+    #[getter]
+    fn dns(&self) -> &str {
+        &self.0.dns
+    }
+
+    /// The cohort that gets the traffic.
+    #[getter]
+    fn live(&self) -> PyCohort {
+        PyCohort(self.0.live.clone())
+    }
+
+    /// The cohort that gets no traffic: the devices change this one.
+    #[getter]
+    fn idle(&self) -> PyCohort {
+        PyCohort(self.0.idle.clone())
+    }
+}
+
 /// Many devices with one transaction surface, and the rules of the estate.
 #[pyclass(frozen, module = "bigip_control._native", name = "Estate")]
 pub(crate) struct PyEstate(Estate);
@@ -61,15 +151,24 @@ pub(crate) struct PyEstate(Estate);
 #[pymethods]
 impl PyEstate {
     #[new]
-    #[pyo3(signature = (adaptor, rules = None))]
-    fn new(adaptor: &PyAdaptor, rules: Option<&Bound<'_, PyDict>>) -> PyResult<Self> {
+    #[pyo3(signature = (adaptor, rules = None, *, serving = None))]
+    fn new(
+        adaptor: &PyAdaptor,
+        rules: Option<&Bound<'_, PyDict>>,
+        serving: Option<Vec<PyRef<'_, PyServingPath>>>,
+    ) -> PyResult<Self> {
         let mut checks = Vec::new();
         if let Some(rules) = rules {
             for (name, rule) in rules {
                 checks.push(rule_of(name.extract()?, rule.unbind()));
             }
         }
-        Ok(Self(Estate::new(adaptor.0.clone(), checks)))
+        let paths = serving
+            .unwrap_or_default()
+            .iter()
+            .map(|path| path.0.clone())
+            .collect();
+        Ok(Self(Estate::new(adaptor.0.clone(), checks).serving(paths)))
     }
 
     /// The transaction of one stage of a release. Each participant has the
@@ -245,6 +344,28 @@ impl PyEstateTransaction {
         Ok(out)
     }
 
+    /// Which cohort of each serving path gets the traffic now. The edits
+    /// of each device go to the idle cohort.
+    #[pyo3(signature = (*, timeout = None))]
+    fn cohorts(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<Vec<PyTrafficPlan>> {
+        let tx = Arc::clone(&self.tx);
+        let plans = wait(py, timeout, false, || None, move |call| {
+            tx.lock().unwrap_or_else(PoisonError::into_inner).cohorts(call)
+        })?;
+        Ok(plans.into_iter().map(PyTrafficPlan).collect())
+    }
+
+    /// `atomic-for-traffic` when the estate has a serving path, else
+    /// `mixed-versions`. No I/O.
+    #[getter]
+    fn guarantee(&self) -> &'static str {
+        self.tx
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .guarantee()
+            .as_str()
+    }
+
     /// The release policy: `revert` (the default), `hold` or `retry`.
     #[getter]
     fn policy(&self) -> &'static str {
@@ -300,6 +421,9 @@ impl PyEstateTransaction {
 
 pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<PyStage>()?;
+    module.add_class::<PyCohort>()?;
+    module.add_class::<PyServingPath>()?;
+    module.add_class::<PyTrafficPlan>()?;
     module.add_class::<PyEstate>()?;
     module.add_class::<PyEstateTransaction>()?;
     module.add_class::<PyPreparedEstate>()?;

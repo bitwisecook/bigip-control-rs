@@ -8,12 +8,14 @@ import unittest
 
 from bigip_control import (
     Adaptor,
+    Cohort,
     Estate,
     InDoubtError,
     InvalidError,
     PartialError,
     Preview,
     Profile,
+    ServingPath,
     Stage,
     Transaction,
     pool,
@@ -123,6 +125,35 @@ class EstateTest(unittest.TestCase):
         self.assertEqual(status.state, "aborted")
         self.assertFalse(status.decided)
         self.assertEqual((east.ratio(POOL, WEB1), west.ratio(POOL, WEB1)), (2, 2))
+
+    def test_the_wide_ip_switch_moves_the_traffic_after_every_device(self) -> None:
+        east, west, dns = fixture(), fixture(), fixture()
+        dns.add_wide_ip("/P/shop.example", [("/P/blue", True), ("/P/green", False)])
+        adaptor = Adaptor.open(
+            {"east-a": Profile.rest(east), "west-a": Profile.rest(west), "dns": Profile.rest(dns)}
+        )
+        path = ServingPath(
+            "shop",
+            "dns",
+            "/P/shop.example",
+            (
+                Cohort("/P/blue", [("east-a", "/P/vs_blue"), ("west-a", "/P/vs_blue")]),
+                Cohort("/P/green", [("east-a", "/P/vs_green"), ("west-a", "/P/vs_green")]),
+            ),
+        )
+        estate = Estate(adaptor, serving=[path])
+        tx = estate.transaction("r-7", Stage("all", ["east-a", "west-a"]))
+        self.assertEqual(tx.guarantee, "atomic-for-traffic")
+        [plan] = tx.cohorts(timeout=10)
+        self.assertEqual((plan.live.pool, plan.idle.pool), ("/P/blue", "/P/green"))
+        tx.edit_each(ratio_to(3))
+        outcomes = tx.commit(timeout=10)
+        self.assertEqual(list(outcomes), ["east-a", "west-a", "traffic:shop"])
+        self.assertEqual((east.ratio(POOL, WEB1), west.ratio(POOL, WEB1)), (3, 3))
+        self.assertFalse(dns.gtm_pool_enabled("/P/blue"))
+        self.assertTrue(dns.gtm_pool_enabled("/P/green"))
+        no_path = Estate(adaptor).transaction("r-8", Stage("all", ["east-a"]))
+        self.assertEqual(no_path.guarantee, "mixed-versions")
 
     def test_an_error_in_the_edit_function_is_raised(self) -> None:
         estate, _, _ = open_estate()

@@ -837,6 +837,18 @@ impl PyFixture {
         self.0.state().access_objects.items.get(item).cloned()
     }
 
+    /// Adds a wide IP of type A with global availability and pools of type
+    /// A in this order, each (name, enabled).
+    fn add_wide_ip(&self, name: &str, pools: Vec<(String, bool)>) {
+        let pools: Vec<(&str, bool)> = pools.iter().map(|(p, e)| (p.as_str(), *e)).collect();
+        self.0.add_wide_ip(name, &pools);
+    }
+
+    /// True when the GTM pool of type A is enabled.
+    fn gtm_pool_enabled(&self, name: &str) -> bool {
+        self.0.gtm_pool_enabled(name)
+    }
+
     /// The number of lock and token data groups on the device.
     #[getter]
     fn locks(&self) -> usize {
