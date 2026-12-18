@@ -351,7 +351,10 @@ fn state_of(field: &Field, text: &str) -> FieldState {
         _ if field.keywords.iter().any(|word| **word == *text) => {
             FieldState::explicit(Value::Text(text.into()))
         }
-        Form::Link(_) | Form::Links(_) if matches!(text, "" | "none") => FieldState::Unset,
+        // A monitor rule of `none` is no rule: REST leaves the field out.
+        Form::Link(_) | Form::Links(_) | Form::Monitors(_) if matches!(text, "" | "none") => {
+            FieldState::Unset
+        }
         Form::Text if text == "none" && field.omitted.is_none() => FieldState::Unset,
         // The sources space a monitor rule in different ways.
         Form::Monitors(_) => {
@@ -816,5 +819,23 @@ mod tests {
         assert!(!format!("{first:?}").contains("c2VjcmV0"));
         assert_eq!(read("dummy-value"), FieldState::Opaque(CLEAR.into()));
         assert_eq!(read("none"), FieldState::Unset);
+    }
+
+    #[test]
+    fn a_monitor_rule_of_none_is_unset_as_rest_leaves_it_out() {
+        let pool = schema()
+            .get(&bigip_object::Kind::new(POOL))
+            .expect("the pool kind");
+        let monitor = pool
+            .fields
+            .iter()
+            .find(|f| &*f.name == "monitor")
+            .expect("the monitor field");
+        assert!(matches!(monitor.form, Form::Monitors(_)));
+        assert_eq!(state_of(monitor, "none"), FieldState::Unset);
+        assert_eq!(
+            state_of(monitor, "min 1 of { /Common/http  /Common/tcp }"),
+            FieldState::explicit(Value::Text("min 1 of { /Common/http /Common/tcp }".into()))
+        );
     }
 }
