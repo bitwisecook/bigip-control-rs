@@ -1290,6 +1290,14 @@ Between the first switch and the last switch, traffic can see both versions. Whe
 
 The estate definition knows the traffic paths. The planner uses a traffic commit point when one exists. Otherwise the preview shows the interval with mixed versions and its order.
 
+**A serving path through the DNS module.** The estate definition gives each path with `Estate::serving`: the DNS device, a wide IP of type A, and two cohorts. Each cohort is a pool of type A and the virtual servers of its listeners on each device.
+
+- Exactly one pool is enabled. Its cohort gets the traffic, and the other cohort is idle. Any other count blocks the prepare.
+- `tx.cohorts()` reads which cohort is live. The program changes the idle cohort. A change of a virtual server of the live cohort blocks the prepare, because it reaches traffic before the commit point.
+- The prepare adds one participant for each path: a transaction on the DNS device that enables the idle pool and disables the live pool. It is the last participant, so it switches after every device. Its name is `traffic:<path>`.
+- A refusal of a device after the decision stops before the traffic switch, so traffic stays on the live cohort for each policy. A revert of the traffic switch is the switch back.
+- `tx.guarantee()` is `atomic-for-traffic` with a serving path, and `mixed-versions` with the order of the stage without one.
+
 #### Sync groups
 
 A device group with configuration sync is one participant. Its switch goes to one member, and the commit of the participant is the end of the sync: each member reports the new commit of the group. A failover before the end of the sync serves the old version. The preview shows this, and the release can hold traffic changes until the sync ends. For each sync domain, the run tracks the commit on the writer, the convergence of the peers, the epoch that serves, the readiness at run time, and the save. After a failover during a sync, the run reads which member serves and its revision before it continues.

@@ -100,6 +100,21 @@ pub struct Participant {
     /// The run of its switch back, for the policy `revert`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub revert: Option<String>,
+    /// The serving path whose traffic this participant moves, for the
+    /// switch on the DNS device that is the traffic commit point.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub traffic: Option<String>,
+}
+
+impl Participant {
+    /// The name of the participant: the authority of a device, or
+    /// `traffic:<path>` for the traffic switch of a serving path.
+    #[must_use]
+    pub fn label(&self) -> String {
+        self.traffic
+            .as_ref()
+            .map_or_else(|| self.authority.clone(), |path| format!("traffic:{path}"))
+    }
 }
 
 /// Where the estate transaction stands.
@@ -193,6 +208,7 @@ impl EstateRecord {
                     phase: Phase::Preparing,
                     retries: vec![],
                     revert: None,
+                    traffic: None,
                 })
                 .collect(),
             decision: None,

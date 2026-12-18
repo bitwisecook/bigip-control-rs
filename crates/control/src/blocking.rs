@@ -47,9 +47,11 @@ use serde_json::{Value as Json, json};
 
 /// The version of the stored form of a preview.
 mod estate;
+mod traffic;
 
 pub use bigip_execution::estate::{EstateState, Phase, ReleasePolicy};
 pub use estate::{EstateStatus, PreparedEstate};
+pub use traffic::{Cohort, EstateGuarantee, ServingPath, TrafficPlan};
 
 const STORED_VERSION: u64 = 1;
 
@@ -1547,6 +1549,7 @@ pub type Rule = Arc<dyn Fn(&str, &Preview) -> Result<(), String> + Send + Sync>;
 pub struct Estate {
     adaptor: Adaptor,
     rules: Vec<(String, Rule)>,
+    paths: Vec<ServingPath>,
 }
 
 impl std::fmt::Debug for Estate {
@@ -1564,7 +1567,26 @@ impl Estate {
     /// An estate over an adaptor, with its rules.
     #[must_use]
     pub fn new(adaptor: Adaptor, rules: Vec<(String, Rule)>) -> Self {
-        Self { adaptor, rules }
+        Self {
+            adaptor,
+            rules,
+            paths: vec![],
+        }
+    }
+
+    /// The serving paths of the estate definition. Each one makes the
+    /// switch of its wide IP the traffic commit point of every transaction
+    /// of the estate.
+    #[must_use]
+    pub fn serving(mut self, paths: Vec<ServingPath>) -> Self {
+        self.paths = paths;
+        self
+    }
+
+    /// The serving paths of the estate.
+    #[must_use]
+    pub fn paths(&self) -> &[ServingPath] {
+        &self.paths
     }
 
     /// The adaptor of the estate.

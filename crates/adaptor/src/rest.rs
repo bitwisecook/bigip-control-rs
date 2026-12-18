@@ -557,6 +557,36 @@ pub(crate) fn rest_change(
     }
 }
 
+/// The REST name and value of a change of one field of an object. A flag
+/// with two keywords, such as `enabled` and `disabled`, is the keyword of
+/// its value set to true, as the device shows it.
+fn rest_field(
+    kind: &Kind,
+    key: &ObjectRef,
+    name: &str,
+    change: &Change,
+) -> Result<(String, Json), Problem> {
+    if let Some(known) = field(kind, name)
+        && let Some((_, opposite)) = &known.opposite
+    {
+        let on = match change {
+            Change::Set(Value::Flag(on)) => *on,
+            Change::Clear => known.omitted.as_deref() != Some("false"),
+            _ => return Err(unsupported(key, format!("{name} takes only true or false"))),
+        };
+        let word = if on {
+            known.rest.to_string()
+        } else {
+            opposite.to_string()
+        };
+        return Ok((word, json!(true)));
+    }
+    Ok((
+        rest_name_of(kind, name),
+        rest_change(kind, key, name, change)?,
+    ))
+}
+
 /// The name, partition and sub-path of a full path, as REST makes an object.
 fn rest_identity(key: &ObjectRef) -> Result<serde_json::Map<String, Json>, Problem> {
     let name = key.name.as_deref().unwrap_or_default();
@@ -698,17 +728,13 @@ fn steps(object: &Observation, ops: &[&Operation]) -> Result<(Vec<Step>, Vec<Nee
         need(op, OBJECT_ROUTE);
         let mut body = rest_identity(key)?;
         for (name, value) in created {
-            body.insert(
-                rest_name_of(kind, name),
-                rest_value(kind, key, name, value)?,
-            );
+            let (word, value) = rest_field(kind, key, name, &Change::Set(value.clone()))?;
+            body.insert(word, value);
         }
         for op in &fields {
             let name = op.field.as_deref().unwrap_or_default();
-            body.insert(
-                rest_name_of(kind, name),
-                rest_change(kind, key, name, &op.change)?,
-            );
+            let (word, value) = rest_field(kind, key, name, &op.change)?;
+            body.insert(word, value);
         }
         out.push(Step::Rest {
             method: "POST".into(),
@@ -720,10 +746,8 @@ fn steps(object: &Observation, ops: &[&Operation]) -> Result<(Vec<Step>, Vec<Nee
         for op in &fields {
             need(op, OBJECT_ROUTE);
             let name = op.field.as_deref().unwrap_or_default();
-            body.insert(
-                rest_name_of(kind, name),
-                rest_change(kind, key, name, &op.change)?,
-            );
+            let (word, value) = rest_field(kind, key, name, &op.change)?;
+            body.insert(word, value);
         }
         out.push(Step::Rest {
             method: "PATCH".into(),

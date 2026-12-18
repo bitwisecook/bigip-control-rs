@@ -441,3 +441,15 @@ driver = "waf"
 route = "route:waf-bulk:1"
 version = "21.1.0.4"
 build = "0.0.3"
+
+# The switch of a serving path on the DNS module: the flag pair `enabled`
+# and `disabled` of two pools of type A, in one REST transaction with a
+# fence. In the lab, the device committed both, and REST then showed one
+# word of the pair for each pool.
+[[capability]]
+id = "gtm/pool/a#set-field@rest-object"
+operation = "set-field"
+kind = "gtm/pool/a"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"

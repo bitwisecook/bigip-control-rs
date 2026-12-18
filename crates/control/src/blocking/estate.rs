@@ -31,7 +31,9 @@ pub struct EstateStatus {
     pub epoch: u64,
     /// True once the decision `commit` is recorded.
     pub decided: bool,
-    /// Each participant, in the order of the release, with its phase.
+    /// Each participant, in the order of the release, with its phase: the
+    /// authority of a device, or `traffic:<path>` for the traffic switch of
+    /// a serving path, which is last.
     pub participants: Vec<(String, Phase)>,
     /// The first failure: the authority, the code and the message.
     pub first_failure: Option<(String, String, String)>,
@@ -47,7 +49,7 @@ impl From<&EstateRecord> for EstateStatus {
             participants: record
                 .participants
                 .iter()
-                .map(|p| (p.authority.clone(), p.phase))
+                .map(|p| (p.label(), p.phase))
                 .collect(),
             first_failure: record.first_failure.clone(),
         }
@@ -128,6 +130,8 @@ impl EstateTransaction {
             preview
                 .admit_irreversible(tx.irreversible == Irreversible::Accept, &tx.call_for(call))?;
         }
+        // The traffic switch of each serving path goes last.
+        let paths = self.add_traffic(call, &previews)?;
         let adaptor = self.estate.adaptor.clone();
         let store = Arc::clone(&adaptor.0.store);
         let participants: Vec<(String, String)> = self
@@ -137,6 +141,10 @@ impl EstateTransaction {
             .collect();
         let mut record =
             EstateRecord::new(&self.release, &self.stage.name, self.policy, &participants);
+        let devices = record.participants.len() - paths.len();
+        for (participant, path) in record.participants[devices..].iter_mut().zip(paths) {
+            participant.traffic = Some(path);
+        }
         if let Some(earlier) = store.get_estate(&record.id)? {
             return Err(Problem::new(
                 Class::Conflict,
@@ -180,7 +188,7 @@ impl EstateTransaction {
                     if failure.is_none() {
                         let problem = error.problem();
                         record.first_failure = Some((
-                            participant.authority.clone(),
+                            participant.label(),
                             problem.code.clone(),
                             problem.message.clone(),
                         ));
@@ -404,6 +412,7 @@ fn switch_all(
                 )
             })?;
         let authority = participant.authority.clone();
+        let label = participant.label();
         let switched = adaptor.with_executor(&authority, |e| {
             let run = RunRef(id.clone());
             let status = e.status(&run)?;
@@ -418,7 +427,7 @@ fn switch_all(
             Ok(outcome) => {
                 record.participants[index].phase = Phase::Switched;
                 store.put_estate(record)?;
-                done.push((authority, outcome));
+                done.push((label, outcome));
             }
             Err(error @ Error::InDoubt(_)) => {
                 record.participants[index].phase = Phase::InDoubt;
@@ -428,7 +437,7 @@ fn switch_all(
             Err(error) => {
                 record.participants[index].phase = Phase::Refused;
                 let problem = error.problem();
-                record.failed(&authority, &problem.code, &problem.message);
+                record.failed(&label, &problem.code, &problem.message);
                 store.put_estate(record)?;
                 if record.policy == ReleasePolicy::Retry
                     && participant.retries.is_empty()
@@ -439,7 +448,7 @@ fn switch_all(
                             record.participants[index].retries.push(run);
                             record.participants[index].phase = Phase::Switched;
                             store.put_estate(record)?;
-                            done.push((authority, outcome));
+                            done.push((label, outcome));
                             continue;
                         }
                         Err(again) => {
@@ -494,7 +503,7 @@ fn refuse(
         let position = record
             .participants
             .iter()
-            .position(|p| p.authority == *authority);
+            .position(|p| p.label() == *authority);
         if revert {
             let reverted = outcome.revert(call);
             if let Some(position) = position {
@@ -514,10 +523,7 @@ fn refuse(
             outcomes.push((authority.clone(), None));
         }
     }
-    outcomes.push((
-        record.participants[index].authority.clone(),
-        Some(error.clone()),
-    ));
+    outcomes.push((record.participants[index].label(), Some(error.clone())));
     // The participants after the refusal never switch.
     for position in index + 1..record.participants.len() {
         let participant = record.participants[position].clone();
@@ -532,7 +538,7 @@ fn refuse(
         }
         record.participants[position].phase = Phase::Aborted;
         outcomes.push((
-            participant.authority.clone(),
+            participant.label(),
             Some(
                 Problem::new(
                     Class::Cancelled,
@@ -552,7 +558,7 @@ fn refuse(
             "bigip.estate.partial",
             format!(
                 "{} refused after the decision; policy {}",
-                record.participants[index].authority,
+                record.participants[index].label(),
                 record.policy.as_str()
             ),
         ),

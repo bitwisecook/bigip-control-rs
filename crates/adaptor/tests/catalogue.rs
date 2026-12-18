@@ -136,7 +136,13 @@ fn the_approved_writes_are_capability_records() {
         "copy",
         bigip_adaptor::copy::access::ACCESS_COPY_ROUTE
     ));
-    assert_eq!(routes.len(), 49);
+    // The traffic switch of a serving path on the DNS module.
+    assert!(cycle(
+        "gtm/pool/a",
+        "set-field",
+        bigip_adaptor::rest::OBJECT_ROUTE
+    ));
+    assert_eq!(routes.len(), 50);
     // The attach of a WAF policy changes the profiles of a virtual server.
     let effects = catalogue().switch_effects();
     assert!(effects.iter().any(|e| &*e.kind == "asm/policy"

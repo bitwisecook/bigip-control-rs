@@ -20,6 +20,7 @@ use bigip_transport::{
 use serde_json::{Value, json};
 
 pub mod access;
+pub mod gtm;
 pub mod waf;
 
 /// One pool member.
@@ -110,6 +111,8 @@ pub struct State {
     pub ltm_policies: BTreeMap<String, Value>,
     /// The profiles of each virtual server, by full name.
     pub virtuals: BTreeMap<String, Vec<String>>,
+    /// The objects of the DNS module, by kind and full path.
+    pub gtm: gtm::Objects,
 }
 
 /// The REST form of one access object, by its name and the generation.
@@ -284,6 +287,89 @@ impl Device {
     pub fn add_virtual(&self, name: &str, profiles: &[&str]) {
         let profiles = profiles.iter().map(|p| (*p).to_owned()).collect();
         self.state().virtuals.insert(name.into(), profiles);
+    }
+
+    /// Adds a wide IP of type A with global availability and pools of type
+    /// A in this order, each enabled or disabled. Each pool is added if it
+    /// is missing.
+    pub fn add_wide_ip(&self, name: &str, pools: &[(&str, bool)]) {
+        let mut state = self.state();
+        state.generation += 1;
+        let generation = state.generation;
+        for (pool, enabled) in pools {
+            let mut object = gtm::object(
+                "gtm/pool/a",
+                pool,
+                generation,
+                &json!({"loadBalancingMode": "round-robin"}),
+            );
+            if !enabled && let Some(object) = object.as_object_mut() {
+                object.remove("enabled");
+                object.insert("disabled".into(), json!(true));
+            }
+            state
+                .gtm
+                .entry("gtm/pool/a".into())
+                .or_default()
+                .entry((*pool).into())
+                .or_insert(object);
+        }
+        let pools: Vec<Value> = pools
+            .iter()
+            .enumerate()
+            .map(|(order, (pool, _))| {
+                let rest = pool.trim_start_matches('/');
+                let (partition, name) = rest.split_once('/').unwrap_or(("Common", rest));
+                json!({"name": name, "partition": partition, "order": order, "ratio": 1})
+            })
+            .collect();
+        let wide_ip = gtm::object(
+            "gtm/wideip/a",
+            name,
+            generation,
+            &json!({"poolLbMode": "global-availability", "pools": pools}),
+        );
+        state
+            .gtm
+            .entry("gtm/wideip/a".into())
+            .or_default()
+            .insert(name.into(), wide_ip);
+    }
+
+    /// True when the GTM pool of type A is enabled.
+    #[must_use]
+    pub fn gtm_pool_enabled(&self, name: &str) -> bool {
+        self.state()
+            .gtm
+            .get("gtm/pool/a")
+            .and_then(|o| o.get(name))
+            .is_some_and(|p| p["enabled"] == json!(true))
+    }
+
+    /// The pools of a wide IP of type A, in the order of their `order`.
+    #[must_use]
+    pub fn wide_ip_pools(&self, name: &str) -> Vec<String> {
+        let state = self.state();
+        let mut pools: Vec<(i64, String)> = state
+            .gtm
+            .get("gtm/wideip/a")
+            .and_then(|o| o.get(name))
+            .and_then(|w| w["pools"].as_array().cloned())
+            .unwrap_or_default()
+            .iter()
+            .map(|p| {
+                (
+                    p["order"].as_i64().unwrap_or_default(),
+                    format!(
+                        "/{}/{}",
+                        p["partition"].as_str().unwrap_or("Common"),
+                        p["name"].as_str().unwrap_or_default()
+                    ),
+                )
+            })
+            .collect();
+        pools.sort();
+        pools.into_iter().map(|(_, pool)| pool).collect()
     }
 
     /// The profiles of a virtual server.
@@ -1050,6 +1136,12 @@ impl State {
         if let Some(answer) = self.apply_access(method, route, body, generation) {
             return answer;
         }
+        if let Some(answer) = gtm::apply(&mut self.gtm, method, route, body, generation) {
+            if answer.is_ok() {
+                self.generation = generation;
+            }
+            return answer;
+        }
         if route.starts_with("/mgmt/tm/ltm/data-group/internal")
             && let Some(answer) = self.apply_data_group(
                 method,
@@ -1464,6 +1556,11 @@ impl State {
                     |v| reply(200, &v),
                 )
             }
+            ("GET", r) if gtm::route(r).is_some() => match gtm::get(&self.gtm, r) {
+                Some(Ok(value)) => reply(200, &value),
+                Some(Err((status, text))) => error(status, &text),
+                None => error(404, "not found"),
+            },
             ("GET", r) if r.starts_with("/mgmt/tm/ltm/monitor/http/") => self.get_monitor(r),
             ("GET", r) if r.starts_with("/mgmt/tm/ltm/policy") => self.get_ltm_policy(r),
             (method, r) if cycle_route(method, r) => self.handle_cycle(request, r, &body),
