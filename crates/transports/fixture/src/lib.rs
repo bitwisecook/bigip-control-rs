@@ -538,6 +538,13 @@ impl State {
     }
 
     fn get_ltm_policy(&self, route: &str) -> HttpReply {
+        if route == "/mgmt/tm/ltm/policy" {
+            let items: Vec<Value> = self.ltm_policies.values().cloned().collect();
+            return reply(
+                200,
+                &json!({"kind": "tm:ltm:policy:policycollectionstate", "items": items}),
+            );
+        }
         let name = path_name(route.trim_start_matches("/mgmt/tm/ltm/policy/"));
         self.ltm_policies.get(&name).map_or_else(
             || {
@@ -1233,7 +1240,7 @@ impl State {
                 )
             }
             ("GET", r) if r.starts_with("/mgmt/tm/ltm/monitor/http/") => self.get_monitor(r),
-            ("GET", r) if r.starts_with("/mgmt/tm/ltm/policy/") => self.get_ltm_policy(r),
+            ("GET", r) if r.starts_with("/mgmt/tm/ltm/policy") => self.get_ltm_policy(r),
             (_, r)
                 if r.starts_with("/mgmt/tm/asm/tasks/bulk")
                     || r.starts_with("/mgmt/tm/asm/tasks/export-policy")
@@ -1515,6 +1522,14 @@ impl TmshCarrier for Device {
         if command == "show sys version" {
             return Ok(TmshReply {
                 stdout: "Sys::Version\nMain Package\n  Product     BIG-IP\n  Version     21.1.0.4\n  Build       0.0.3\n".into(),
+                stderr: String::new(),
+                exit: Some(0),
+            });
+        }
+        // The fixture keeps no LTM policy in tmsh form: a list finds none.
+        if command.contains("list ltm policy") {
+            return Ok(TmshReply {
+                stdout: String::new(),
                 stderr: String::new(),
                 exit: Some(0),
             });

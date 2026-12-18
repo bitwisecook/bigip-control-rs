@@ -198,6 +198,22 @@ fn resolve(
     Ok(())
 }
 
+/// The kind whose objects a load reads in full with these keys, so that a
+/// staged copy finds its users: the LTM policies, for a WAF policy.
+#[must_use]
+pub fn users_kind(keys: &[ObjectRef]) -> Option<bigip_object::Kind> {
+    let root = |key: &ObjectRef| {
+        let mut key = key.clone();
+        while let Some(parent) = key.parent.take() {
+            key = *parent;
+        }
+        key
+    };
+    keys.iter()
+        .any(|key| crate::waf::is_waf(&root(key).kind))
+        .then(|| bigip_object::Kind::new("ltm/policy"))
+}
+
 /// True when the observation of a WAF policy shows a virtual server that
 /// uses it.
 #[must_use]

@@ -167,3 +167,40 @@ fn a_tmsh_profile_writes_a_waf_policy_through_its_waf_carrier() -> Result<(), Er
     assert!(refused.is_some(), "a tmsh profile alone refuses");
     Ok(())
 }
+
+#[test]
+fn a_change_of_an_attached_waf_policy_switches_the_ltm_policy_to_a_copy() -> Result<(), Error> {
+    let device = Device::default();
+    device.add_waf_policy_at(
+        "wpid",
+        WAF,
+        &json!({"enforcementMode": "blocking", "virtualServers": ["/P/vs"]}),
+    );
+    device.add_ltm_policy("/P/lp", &[("r1", "0", WAF)]);
+    let adaptor = open(&device)?;
+    let call = Call::new();
+    let policy = ObjectRef::new("asm/policy", WAF);
+    let mut tx = adaptor.device("east-a")?.transaction(Some("waf-copy-1"));
+    tx.set(
+        &policy,
+        &["enforcement-mode"],
+        Value::Text("transparent".into()),
+    );
+    // The load finds the LTM policy that enables the WAF policy.
+    let outcome = tx.commit(&call)?;
+    assert!(outcome.is_committed());
+    let copy = device.ltm_policy_waf("/P/lp", "r1", "0").unwrap();
+    assert_eq!(bigip_adaptor::copy::logical_name(&copy), WAF);
+    assert_ne!(copy, WAF);
+    let state = device.state();
+    assert_eq!(
+        state.waf.by_id["wpid"].fields["enforcementMode"],
+        "blocking"
+    );
+    let id = state.waf.id_of(&copy).unwrap();
+    assert_eq!(
+        state.waf.by_id[&id].fields["enforcementMode"],
+        "transparent"
+    );
+    Ok(())
+}
