@@ -19,6 +19,18 @@ use bigip_control::transport::{
 use bigip_control::{Call, Class, Delivery, Error, Problem};
 use serde_json::json;
 
+/// A random text for a password that no one keeps: each `RandomState` has
+/// random keys.
+pub fn random_text() -> String {
+    use std::hash::BuildHasher;
+    let mut text = String::new();
+    for i in 0..3 {
+        let state = std::collections::hash_map::RandomState::new();
+        let _ = write!(text, "{:016x}", state.hash_one(i));
+    }
+    text
+}
+
 pub fn quote(text: &str) -> String {
     format!("'{}'", text.replace('\'', r"'\''"))
 }
@@ -147,6 +159,35 @@ impl CurlExchange {
     }
 }
 
+/// The body, the headers of the last response and the status line of what
+/// the script of [`curl_script`] prints.
+fn curl_reply(stdout: &str) -> (Vec<u8>, Vec<(String, String)>, &str) {
+    let mut lines = stdout.splitn(3, '\n');
+    let (encoded, encoded_headers, status) = match (lines.next(), lines.next(), lines.next()) {
+        (Some(body), Some(headers), Some(status)) => (body, headers, status),
+        _ => ("", "", stdout),
+    };
+    let decode = |text: &str| {
+        use base64::Engine as _;
+        base64::engine::general_purpose::STANDARD
+            .decode(text.trim())
+            .unwrap_or_default()
+    };
+    let headers = String::from_utf8_lossy(&decode(encoded_headers))
+        .split("\r\n\r\n")
+        .filter(|block| !block.trim().is_empty())
+        .last()
+        .unwrap_or_default()
+        .lines()
+        .skip(1)
+        .filter_map(|line| {
+            let (name, value) = line.split_once(':')?;
+            Some((name.trim().to_owned(), value.trim().to_owned()))
+        })
+        .collect();
+    (decode(encoded), headers, status)
+}
+
 /// The shell script that sends one request with `curl` on the device.
 fn curl_script(request: &HttpRequest, user: &str, fault: Option<Drop>) -> String {
     use base64::Engine as _;
@@ -168,13 +209,17 @@ fn curl_script(request: &HttpRequest, user: &str, fault: Option<Drop>) -> String
     if !request.body.is_empty() {
         curl.push_str("--data-binary @\"$B\" ");
     }
+    // The body goes back as base64, so a binary body stays as it is.
     let _ = writeln!(
         curl,
-        "-w '\\n%{{http_code}}' {}",
+        "-D \"$B.hdr\" -o \"$B.out\" -w '%{{http_code}}' {} > \"$B.code\"",
         quote(&format!("http://localhost:8100{}", request.path))
     );
+    script.push_str("set +e\n");
     script.push_str(&curl);
-    script.push_str("rm -f \"$B\"\n");
+    script.push_str(
+        "C=$?\nbase64 -w0 \"$B.out\" 2>/dev/null\nprintf '\\n'\nbase64 -w0 \"$B.hdr\" 2>/dev/null\nprintf '\\n'\ncat \"$B.code\"\nrm -f \"$B\" \"$B.out\" \"$B.hdr\" \"$B.code\"\nexit $C\n",
+    );
     script
 }
 
@@ -206,7 +251,7 @@ impl HttpExchange for CurlExchange {
             )
             .delivered(Delivery::MaybeDelivered));
         }
-        let (body, status) = stdout.rsplit_once('\n').unwrap_or(("", stdout.as_str()));
+        let (body, headers, status) = curl_reply(&stdout);
         // `000` is no reply. curl exits 7 when it could not connect: nothing
         // went out. Any other failure may come after the request went out.
         if status.trim() == "000" {
@@ -261,8 +306,8 @@ impl HttpExchange for CurlExchange {
         }
         Ok(HttpReply {
             status,
-            headers: vec![("Content-Type".into(), "application/json".into())],
-            body: body.as_bytes().to_vec(),
+            headers,
+            body,
         })
     }
 

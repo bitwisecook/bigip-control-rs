@@ -79,7 +79,7 @@ fn setup(shell: &Shell) {
         let _ = writeln!(
             script,
             "create auth user {user} password {} partition-access add {{ {PARTITION} {{ role {role} }} }} shell tmsh",
-            random()
+            support::random_text()
         );
     }
     let (_, err) = tmsh(shell, &script);
@@ -87,16 +87,6 @@ fn setup(shell: &Shell) {
 }
 
 /// A random text: each `RandomState` has random keys.
-fn random() -> String {
-    use std::hash::BuildHasher;
-    let mut text = String::new();
-    for i in 0..3 {
-        let state = std::collections::hash_map::RandomState::new();
-        let _ = write!(text, "{:016x}", state.hash_one(i));
-    }
-    text
-}
-
 fn teardown(shell: &Shell) {
     let mut script = String::new();
     for (user, _) in ROLES {
