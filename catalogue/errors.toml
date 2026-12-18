@@ -1073,6 +1073,12 @@ facts = { class = "invalid", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.profile.drivers"
+facts = { class = "invalid", advice = "never", template = "an ordered profile has parts that are REST or tmsh only" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.protocol.denied"
 facts = { class = "denied", advice = "never", template = "the role of the account does not permit the request", protocol = "denied" }
 
@@ -1129,6 +1135,12 @@ part = "errors"
 record = "code"
 id = "bigip.qualify.irreversible"
 facts = { class = "invalid", advice = "never", template = "the plan has a step that cannot be undone; accept it with accept_irreversible() before the commit" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.plan.ordered"
+facts = { class = "invalid", advice = "never", template = "no driver carries the whole change, so it runs as ordered groups; accept the weaker guarantee with accept_ordered() before the commit" }
 
 [[record]]
 part = "errors"
@@ -1477,6 +1489,12 @@ part = "errors"
 record = "code"
 id = "bigip.units.delete"
 facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.units.driver"
+facts = { class = "unsupported", advice = "never", template = "this driver cannot carry this change" }
 
 [[record]]
 part = "errors"

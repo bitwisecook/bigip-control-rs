@@ -1472,9 +1472,10 @@ No driver can do everything. Some kinds can be made or changed only with tmsh. S
 
 - **One identity.** Each driver gives `Input` records that the adaptor joins to one `ObjectRef`: by full path for configuration, by key columns for statistics, and by digest for [certificates and keys](#certificates-and-keys). The rules are in the catalogue.
 - **Facts route to drivers.** The capability part of the catalogue tells, for each field, statistic and operation, which drivers can give or do it on which builds and with which account. For a read, the adaptor makes one plan, sends one batch to each driver that it needs, and joins the results. The [profile](#capabilities) gives the order when more than one driver can give a fact.
-- **Values keep their origin.** Each value records its source, its time and its revision. If two drivers give different values for one field, the view keeps both and reports the difference. It does not choose one in silence.
+- **Values keep their origin.** Each value records its source, its time and its revision. If two drivers give different values for one field, the view keeps both and reports the difference. It does not choose one in silence. The field keeps the value of the first driver in the order of the profile. `observation.differences` gives the value of each other driver, and `view.differences()` lists each such field. `observation.sources` gives the driver of each field that another driver gave, because the first driver does not give it.
 - **Revisions.** Drivers can read at different times. The adaptor records the revision of each batch. If the revision changed between batches, the adaptor reads again, or marks the view as made from more than one revision.
 - **Writes.** The planner gives semantic operations. For each operation, the adaptor selects a codec from the capability records, for example tmsh for a kind that only tmsh can make. A draft that needs more than one driver is one [virtual transaction](#virtual-transactions): the adaptor stages what it can before one switch, and the switch holds the rest. The preview shows the guarantee. The adaptor reads back after the switch.
+- **One switch first.** The switch is one native transaction, so it goes through one driver. The first driver in the order of the profile that carries the whole change, with a capability record for each operation, carries it. Only when no driver carries the whole change does the plan run as ordered groups: each group commits in its own native transaction with its readback, after a lock on each key, and the last group is the switch. This guarantee is weaker, because a failure can stop the run between groups. The preview lists the groups, each with its driver and its keys. The program accepts the weaker guarantee with `tx.accept_ordered()`. Without it, the plan fails with `bigip.plan.ordered`.
 
 ### Errors, calls and sessions
 
@@ -1493,7 +1494,7 @@ No driver can do everything. Some kinds can be made or changed only with tmsh. S
 
 - The codec of each source registers what it can do: the operation, the kind or family, the facet, the schema range, the build range and the evidence.
 - `describe` gives the coverage of a kind for each operation: observable, understood and manageable, as the [shared catalogue](shared-catalogue.md#coverage-by-operation) specifies.
-- If an appliance has more than one source, its profile gives the order. The adaptor uses the next source only after a failure with `NotSent`. Each observation keeps its own source.
+- If an appliance has more than one source, its profile gives the order: `Profile.ordered([Profile.rest(...), Profile.tmsh(...)])`, with the same name in each binding. Each part keeps its own account. The adaptor uses the next source only after a failure with `NotSent`. Each observation keeps its own source. Two sources that give different identities stop the read with `bigip.device.identity-changed`.
 - SSH and shell over REST are two transports of the tmsh and tmctl drivers. They must pass the same tests.
 
 ### What goes away
