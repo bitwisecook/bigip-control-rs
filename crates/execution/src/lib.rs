@@ -18,7 +18,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use bigip_adaptor::port::{Outcome, Receipt, Recorder, Transactions, Unit};
 use bigip_adaptor::{Appliance, Preview};
 use bigip_call::{Call, Class, Delivery, Problem, RunRef};
-use bigip_planner::{Edit, FieldPath};
+use bigip_planner::{Desired, Edit, FieldPath};
 use serde::{Deserialize, Serialize};
 use serde_json::Value as Json;
 use sha2::{Digest, Sha256};
@@ -222,25 +222,111 @@ pub fn run_id(request_id: &str) -> String {
     format!("run-{}", &hex::encode(Sha256::digest(request_id))[..16])
 }
 
-/// The stored form of an edit.
+/// The stored form of an edit. It is lossless.
 #[must_use]
 pub fn edit_json(edit: &Edit) -> Json {
-    let Edit::Set { key, path, value } = edit;
-    serde_json::json!({"kind": key.kind.path(), "name": key.name.as_deref(), "path": path.0.iter().map(AsRef::as_ref).collect::<Vec<&str>>(), "value": bigip_adaptor::port::value_json(value)})
+    use bigip_adaptor::port::{key_json, tagged};
+    let path = |path: &FieldPath| path.0.iter().map(ToString::to_string).collect::<Vec<_>>();
+    let fields = |fields: &std::collections::BTreeMap<Box<str>, bigip_object::Value>| {
+        fields
+            .iter()
+            .map(|(name, value)| (name.to_string(), tagged(value)))
+            .collect::<serde_json::Map<_, _>>()
+    };
+    match edit {
+        Edit::Set {
+            key,
+            path: p,
+            value,
+        } => {
+            serde_json::json!({"op": "set", "key": key_json(key), "path": path(p), "value": tagged(value)})
+        }
+        Edit::Pending {
+            key,
+            path: p,
+            source,
+        } => {
+            serde_json::json!({"op": "pending", "key": key_json(key), "path": path(p), "source": source.as_ref()})
+        }
+        Edit::Clear { key, path: p } => {
+            serde_json::json!({"op": "clear", "key": key_json(key), "path": path(p)})
+        }
+        Edit::Add { key, fields: f } => {
+            serde_json::json!({"op": "add", "key": key_json(key), "fields": fields(f)})
+        }
+        Edit::Delete { key } => serde_json::json!({"op": "delete", "key": key_json(key)}),
+        Edit::Converge {
+            key,
+            desired,
+            managed,
+        } => serde_json::json!({
+            "op": "converge", "key": key_json(key),
+            "desired": desired.iter().map(|(name, d)| (name.to_string(), match d {
+                Desired::Value(value) => serde_json::json!({"value": tagged(value)}),
+                Desired::Null => serde_json::json!("null"),
+                Desired::Pending(source) => serde_json::json!({"pending": source.as_ref()}),
+            })).collect::<serde_json::Map<_, _>>(),
+            "managed": managed.iter().map(AsRef::as_ref).collect::<Vec<&str>>(),
+        }),
+    }
 }
 
 /// An edit from its stored form.
 #[must_use]
 pub fn json_edit(value: &Json) -> Option<Edit> {
-    Some(Edit::Set {
-        key: bigip_object_ref(value["kind"].as_str()?, value["name"].as_str()?),
-        path: FieldPath::new(value["path"].as_array()?.iter().filter_map(Json::as_str)),
-        value: bigip_adaptor::port::json_value(&value["value"]),
+    use bigip_adaptor::port::{json_key, untagged};
+    let key = json_key(&value["key"])?;
+    let path = || {
+        Some(FieldPath::new(
+            value["path"].as_array()?.iter().filter_map(Json::as_str),
+        ))
+    };
+    Some(match value["op"].as_str()? {
+        "set" => Edit::Set {
+            key,
+            path: path()?,
+            value: untagged(&value["value"])?,
+        },
+        "pending" => Edit::Pending {
+            key,
+            path: path()?,
+            source: value["source"].as_str()?.into(),
+        },
+        "clear" => Edit::Clear { key, path: path()? },
+        "add" => Edit::Add {
+            key,
+            fields: value["fields"]
+                .as_object()?
+                .iter()
+                .map(|(name, v)| Some((name.as_str().into(), untagged(v)?)))
+                .collect::<Option<_>>()?,
+        },
+        "delete" => Edit::Delete { key },
+        "converge" => Edit::Converge {
+            key,
+            desired: value["desired"]
+                .as_object()?
+                .iter()
+                .map(|(name, d)| {
+                    let desired = match d {
+                        Json::String(text) if text == "null" => Desired::Null,
+                        _ => match (d.get("value"), d.get("pending")) {
+                            (Some(v), _) => Desired::Value(untagged(v)?),
+                            (_, Some(source)) => Desired::Pending(source.as_str()?.into()),
+                            _ => return None,
+                        },
+                    };
+                    Some((name.as_str().into(), desired))
+                })
+                .collect::<Option<_>>()?,
+            managed: value["managed"]
+                .as_array()?
+                .iter()
+                .map(|m| m.as_str().map(Into::into))
+                .collect::<Option<_>>()?,
+        },
+        _ => return None,
     })
-}
-
-fn bigip_object_ref(kind: &str, name: &str) -> bigip_object::ObjectRef {
-    bigip_object::ObjectRef::new(kind, name)
 }
 
 fn now() -> u64 {
@@ -571,13 +657,13 @@ impl<'a> Executor<'a> {
 /// the session of a member that an operator disabled, is not material.
 #[must_use]
 pub fn material(old: &Unit, new: &Unit) -> bool {
-    let names = |u: &Unit| u.after.iter().map(|m| m.name.clone()).collect::<Vec<_>>();
+    let footprint = |u: &Unit| u.writes();
     old.key != new.key
         || old.route != new.route
         || old.guarantee != new.guarantee
-        || old.managed != new.managed
-        || old.before != new.before
-        || names(old) != names(new)
+        || old.operations != new.operations
+        || old.needs != new.needs
+        || footprint(old) != footprint(new)
 }
 
 /// The problem that a final state gives to `commit`, or `None` for a commit.

@@ -4,7 +4,7 @@
 //! The pure preview: the planner and the codecs, with no I/O.
 
 use bigip_call::Problem;
-use bigip_planner::{Difference, Plan, Requirement};
+use bigip_planner::{Classification, Difference, Plan, Proposed, Requirement};
 use serde_json::{Value as Json, json};
 use sha2::{Digest, Sha256};
 
@@ -49,25 +49,14 @@ impl Preview {
             .iter()
             .map(|unit| UnitPreview {
                 footprint: unit.key.to_string(),
-                writes: unit
-                    .after
-                    .iter()
-                    .map(|m| {
-                        format!(
-                            "{}.members.{}",
-                            unit.key.name.as_deref().unwrap_or_default(),
-                            m.name
-                        )
-                    })
-                    .collect(),
+                writes: unit.writes(),
                 guarantee: unit.guarantee.as_str().into(),
                 route: unit.route.clone(),
-                native: format!(
-                    "create fence {}; PATCH /mgmt/tm/ltm/pool/{} {}; commit",
-                    unit.fence,
-                    bigip_driver_rest::rest_name(unit.key.name.as_deref().unwrap_or_default()),
-                    crate::rest::RestCodec::<NoExchange>::body(unit)
-                ),
+                native: std::iter::once(format!("create fence {}", unit.fence))
+                    .chain(unit.steps.iter().map(crate::port::Step::native))
+                    .chain(std::iter::once("commit".to_owned()))
+                    .collect::<Vec<_>>()
+                    .join("; "),
             })
             .collect();
         Self {
@@ -105,8 +94,12 @@ impl Preview {
                 "key": {"kind": d.key.kind.path(), "name": d.key.name.as_deref()},
                 "path": d.path.0.iter().map(AsRef::as_ref).collect::<Vec<&str>>(),
                 "before": d.before.value().map(value_json),
-                "edit": {"op": "set", "value": value_json(&d.desired)},
-                "classification": match d.classification { bigip_planner::Classification::ManagedChange => "managed_change", bigip_planner::Classification::NoChange => "no_change" },
+                "edit": proposed_json(&d.proposed),
+                "classification": match d.classification {
+                    Classification::ManagedChange => "managed_change",
+                    Classification::NoChange => "no_change",
+                    Classification::Pending => "pending",
+                },
                 "baseline": d.baseline,
             })).collect::<Vec<_>>(),
             "units": self.raw.iter().map(Unit::to_json).collect::<Vec<_>>(),
@@ -121,7 +114,19 @@ impl Preview {
     }
 }
 
-/// A type that only names the codec for its pure body function.
+/// The stored form of what a difference proposes.
+fn proposed_json(proposed: &Proposed) -> Json {
+    match proposed {
+        Proposed::Value(value) => json!({"op": "set", "value": value_json(value)}),
+        Proposed::Null => json!({"op": "set", "value": null}),
+        Proposed::Default => json!({"op": "clear"}),
+        Proposed::Pending(source) => json!({"op": "set", "pending": source.as_ref()}),
+        Proposed::Present => json!({"op": "add"}),
+        Proposed::Absent => json!({"op": "delete"}),
+    }
+}
+
+/// A type that only names the codec for its pure functions.
 pub(crate) struct NoExchange;
 
 impl bigip_transport::HttpExchange for NoExchange {

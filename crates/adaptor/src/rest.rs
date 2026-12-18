@@ -3,32 +3,38 @@
 
 //! The codec of the iControl REST driver.
 //!
-//! It encodes a change of a pool member as a write of the whole pool, so the
-//! physical footprint is the pool. Each unit has a fence: a data group whose
-//! name comes from the pool and the digest of its baseline, created in the
-//! same transaction as the change.
+//! It encodes the operations on one object as native steps in one REST
+//! transaction: a create, a delete, or a PATCH of the fields. A change of a
+//! pool member is a write of the whole pool, so the physical footprint is the
+//! pool. Each unit has a fence: a data group whose name comes from the object
+//! and the digest of its baseline, created in the same transaction as the
+//! change.
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_driver_rest::{RestDriver, rest_name};
-use bigip_object::{Kind, ObjectRef, Value};
+use bigip_object::{Form, Kind, ObjectRef, Observation, Value};
+use bigip_planner::{Change, Operation};
 use bigip_transport::HttpExchange;
 use serde_json::{Value as Json, json};
-use sha2::{Digest, Sha256};
 
 mod reply;
 
 pub use reply::{ReplyError, read_object};
 
 use crate::port::{
-    ChangeSet, Evidence, Guarantee, MemberImage, Outcome, Receipt, Recorder, Transactions, Unit,
-    baseline_digest,
+    ChangeSet, Guarantee, Need, Outcome, Receipt, Recorder, Step, Transactions, Unit, expect,
+    fence_name, operation_name,
 };
 use crate::{Batch, DeviceIdentity, Native, POOL, ReadPlan, Source};
 
 /// The route of a whole-pool write through a fenced REST transaction.
 pub const ROUTE: &str = "route:ltm-pool-replace:1";
+/// The route of a create, a delete or a PATCH of the fields of one object
+/// through a fenced REST transaction.
+pub const OBJECT_ROUTE: &str = "route:rest-object:1";
 /// The message ID of "already exists".
 const EXISTS: &str = "01020066";
 
@@ -60,12 +66,8 @@ impl<E: HttpExchange> RestCodec<E> {
         &self.driver
     }
 
-    fn pool_path(name: &str) -> String {
-        Self::object_path(&pool(name))
-    }
-
     /// The path of an object, with its subcollections.
-    fn object_path(key: &ObjectRef) -> String {
+    pub(crate) fn object_path(key: &ObjectRef) -> String {
         let name = key.name.as_deref().unwrap_or_default();
         format!("/mgmt/tm/{}/{}", key.kind.path(), rest_name(name))
     }
@@ -75,29 +77,6 @@ impl<E: HttpExchange> RestCodec<E> {
             "/mgmt/tm/ltm/data-group/internal/{}",
             rest_name(&format!("/{}/{}", unit.partition(), unit.fence))
         )
-    }
-
-    /// The native body of the whole-pool write, for display and for the
-    /// transaction.
-    #[must_use]
-    pub fn body(unit: &Unit) -> Json {
-        // The native names come from the REST part of the catalogue.
-        let schema = crate::schema();
-        let rest = |kind: &str, field: &str| {
-            schema
-                .get(&bigip_object::Kind::new(kind))
-                .and_then(|known| known.get(field))
-                .map_or_else(|| field.to_owned(), |field| field.rest.to_string())
-        };
-        let (ratio, session) = (rest(crate::MEMBER, "ratio"), rest(crate::MEMBER, "session"));
-        let members = unit.after.iter().map(|m| {
-            let mut member = serde_json::Map::new();
-            member.insert("name".into(), json!(m.name));
-            member.insert(ratio.clone(), json!(m.ratio));
-            member.insert(session.clone(), json!(m.session));
-            Json::Object(member)
-        });
-        json!({ rest(crate::POOL, "members"): members.collect::<Vec<_>>() })
     }
 
     /// Reads the fence: the attempt and the run in its record.
@@ -117,53 +96,6 @@ impl<E: HttpExchange> RestCodec<E> {
         }
     }
 
-    /// Reads the pool again and compares it with the after-image.
-    fn verify(&self, call: &Call, unit: &Unit, attempt: &str) -> Outcome {
-        let reply = match self.driver.get(
-            call,
-            &format!(
-                "{}?expandSubcollections=true",
-                Self::pool_path(unit.key.name.as_deref().unwrap_or_default())
-            ),
-        ) {
-            Ok(reply) => reply,
-            Err(cause) => {
-                return Outcome::InDoubt {
-                    receipt: None,
-                    cause,
-                };
-            }
-        };
-        let native = match native(&key_kind(unit), &reply) {
-            Ok(native) => native,
-            Err(cause) => {
-                return Outcome::InDoubt {
-                    receipt: None,
-                    cause,
-                };
-            }
-        };
-        let mut drift = Vec::new();
-        for (member, field, value) in &unit.managed {
-            let now = native
-                .input
-                .parts
-                .iter()
-                .find(|p| p.name.as_deref() == Some(member))
-                .and_then(|p| p.words.get(field.as_str()));
-            if now.map(AsRef::as_ref) != Some(value.to_string().as_str()) {
-                drift.push(format!("{member}.{field}"));
-            }
-        }
-        Outcome::Committed {
-            attempt: attempt.into(),
-            readback: Evidence {
-                revision: native.revision,
-                drift,
-            },
-        }
-    }
-
     /// The outcome from the fence, after a commit whose result is not known.
     fn by_fence(
         &self,
@@ -176,7 +108,7 @@ impl<E: HttpExchange> RestCodec<E> {
     ) -> Outcome {
         match self.read_fence(call, unit) {
             Ok(Some((winner, winner_run))) if winner == attempt || winner_run == run => {
-                self.verify(call, unit, &winner)
+                crate::port::verify(self, call, unit, &winner)
             }
             Ok(Some((winner, _))) => Outcome::LostRace { winner },
             Ok(None) => Outcome::InDoubt { receipt, cause },
@@ -186,10 +118,6 @@ impl<E: HttpExchange> RestCodec<E> {
             },
         }
     }
-}
-
-fn key_kind(unit: &Unit) -> bigip_object::Kind {
-    unit.key.kind.clone()
 }
 
 /// The native record of one REST reply that has its subcollections expanded,
@@ -335,76 +263,362 @@ impl<E: HttpExchange> RestCodec<E> {
     }
 }
 
-/// Makes the units of a change: one for each pool, with a fence.
+/// The field names and forms of one kind in REST, from the catalogue.
+fn field<'s>(kind: &Kind, name: &str) -> Option<&'s bigip_object::Field> {
+    crate::schema().get(kind)?.get(name)
+}
+
+fn unsupported(key: &ObjectRef, message: String) -> Problem {
+    Problem::new(Class::Unsupported, "bigip.units.field", message).target(key.to_string())
+}
+
+/// The REST form of one value of a field.
+fn rest_value(kind: &Kind, key: &ObjectRef, name: &str, value: &Value) -> Result<Json, Problem> {
+    let known = field(kind, name);
+    Ok(match value {
+        Value::Integer(n) => json!(n),
+        Value::Flag(b) => match known.and_then(|f| f.opposite.as_ref()) {
+            None => json!(b),
+            Some(_) => {
+                return Err(unsupported(
+                    key,
+                    format!("{name} is a flag with two keywords, which no codec writes yet"),
+                ));
+            }
+        },
+        Value::List(items) => json!(items.iter().map(ToString::to_string).collect::<Vec<_>>()),
+        other => json!(other.to_string()),
+    })
+}
+
+/// The REST form of the default of a field.
+fn rest_default(kind: &Kind, key: &ObjectRef, name: &str) -> Result<Json, Problem> {
+    let known = field(kind, name)
+        .ok_or_else(|| unsupported(key, format!("the catalogue does not know {name}")))?;
+    match (&known.form, known.omitted.as_deref()) {
+        (Form::Links(_), _) => Ok(json!([])),
+        (Form::Integer, Some(text)) => Ok(text
+            .parse::<i64>()
+            .map_or_else(|_| json!(text), |n| json!(n))),
+        (_, Some(text)) => Ok(json!(text)),
+        (_, None) if known.keywords.iter().any(|k| &**k == "none") => Ok(json!("none")),
+        _ => Err(unsupported(
+            key,
+            format!("the catalogue has no default for {name}"),
+        )),
+    }
+}
+
+/// The REST form of a change of one field.
+fn rest_change(kind: &Kind, key: &ObjectRef, name: &str, change: &Change) -> Result<Json, Problem> {
+    match change {
+        Change::Set(value) => rest_value(kind, key, name, value),
+        Change::Clear => rest_default(kind, key, name),
+        Change::Null => match field(kind, name) {
+            Some(known) if known.keywords.iter().any(|k| &**k == "none") => Ok(json!("none")),
+            _ => Err(unsupported(key, format!("{name} has no null"))),
+        },
+        Change::Create(_) | Change::Delete => Err(Problem::new(
+            Class::Invalid,
+            "bigip.units.field",
+            "a create or a delete is not a change of a field",
+        )),
+    }
+}
+
+/// The name, partition and sub-path of a full path, as REST makes an object.
+fn rest_identity(key: &ObjectRef) -> Result<serde_json::Map<String, Json>, Problem> {
+    let name = key.name.as_deref().unwrap_or_default();
+    let parts: Vec<&str> = name.trim_start_matches('/').split('/').collect();
+    let mut identity = serde_json::Map::new();
+    match parts.as_slice() {
+        [partition, last] => {
+            identity.insert("partition".into(), json!(partition));
+            identity.insert("name".into(), json!(last));
+        }
+        [partition, folder, last] => {
+            identity.insert("partition".into(), json!(partition));
+            identity.insert("subPath".into(), json!(folder));
+            identity.insert("name".into(), json!(last));
+        }
+        _ => {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.units.name",
+                format!("{name} is not a full path in a partition"),
+            ));
+        }
+    }
+    Ok(identity)
+}
+
+/// The native name of a field in REST.
+fn rest_name_of(kind: &Kind, name: &str) -> String {
+    field(kind, name).map_or_else(|| name.to_owned(), |f| f.rest.to_string())
+}
+
+/// The whole member list of a pool after the member operations, with the
+/// fields that a whole-pool write carries: the ratio, the session, and each
+/// field that an operation changes.
+fn members(pool: &Observation, ops: &[&Operation]) -> Result<Json, Problem> {
+    let member_kind = Kind::new(crate::MEMBER);
+    let mut list = Vec::new();
+    for (name, member) in &pool.parts {
+        let mut fields = BTreeMap::new();
+        fields.insert(
+            "ratio".to_owned(),
+            member
+                .field("ratio")
+                .value()
+                .cloned()
+                .unwrap_or(Value::Integer(1)),
+        );
+        fields.insert(
+            "session".to_owned(),
+            member
+                .field("session")
+                .value()
+                .cloned()
+                .unwrap_or_else(|| Value::Text("user-enabled".into())),
+        );
+        let mut body = serde_json::Map::new();
+        body.insert("name".into(), json!(name.as_ref()));
+        for op in ops
+            .iter()
+            .filter(|op| op.target.name.as_deref() == Some(name))
+        {
+            let field_name = op.field.as_deref().unwrap_or_default();
+            fields.remove(field_name);
+            body.insert(
+                rest_name_of(&member_kind, field_name),
+                rest_change(&member_kind, &pool.key, field_name, &op.change)?,
+            );
+        }
+        for (field_name, value) in fields {
+            body.insert(
+                rest_name_of(&member_kind, &field_name),
+                rest_value(&member_kind, &pool.key, &field_name, &value)?,
+            );
+        }
+        list.push(Json::Object(body));
+    }
+    for op in ops {
+        let member = op.target.name.as_deref().unwrap_or_default();
+        if !pool.parts.contains_key(member) {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.units.member",
+                format!("{member} is not in the baseline"),
+            )
+            .target(pool.key.to_string()));
+        }
+    }
+    Ok(json!({ rest_name_of(&pool.key.kind, "members"): list }))
+}
+
+/// The native steps of the operations on one object.
+fn steps(object: &Observation, ops: &[&Operation]) -> Result<(Vec<Step>, Vec<Need>), Problem> {
+    let key = &object.key;
+    let kind = &key.kind;
+    let path = RestCodec::<crate::preview::NoExchange>::object_path(key);
+    let mut needs = Vec::new();
+    let mut need = |op: &Operation, route: &str| {
+        needs.push(Need {
+            kind: kind.path(),
+            operation: operation_name(op).into(),
+            route: route.into(),
+        });
+    };
+    let (parts, own): (Vec<&Operation>, Vec<&Operation>) = ops
+        .iter()
+        .copied()
+        .partition(|op| op.target.parent.is_some());
+    let mut out = Vec::new();
+    let create = own.iter().find_map(|op| match &op.change {
+        Change::Create(fields) => Some((op, fields)),
+        _ => None,
+    });
+    let delete = own.iter().find(|op| op.change == Change::Delete);
+    let fields: Vec<&&Operation> = own.iter().filter(|op| op.field.is_some()).collect();
+    if let Some(op) = delete {
+        if own.len() > 1 || !parts.is_empty() {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.units.delete",
+                format!("{key} is deleted and changed in one draft"),
+            ));
+        }
+        need(op, OBJECT_ROUTE);
+        out.push(Step::Rest {
+            method: "DELETE".into(),
+            path,
+            body: Json::Null,
+        });
+        return Ok((out, needs));
+    }
+    if let Some((op, created)) = create {
+        need(op, OBJECT_ROUTE);
+        let mut body = rest_identity(key)?;
+        for (name, value) in created {
+            body.insert(
+                rest_name_of(kind, name),
+                rest_value(kind, key, name, value)?,
+            );
+        }
+        for op in &fields {
+            let name = op.field.as_deref().unwrap_or_default();
+            body.insert(
+                rest_name_of(kind, name),
+                rest_change(kind, key, name, &op.change)?,
+            );
+        }
+        out.push(Step::Rest {
+            method: "POST".into(),
+            path: format!("/mgmt/tm/{}", kind.path()),
+            body: Json::Object(body),
+        });
+    } else if !fields.is_empty() {
+        let mut body = serde_json::Map::new();
+        for op in &fields {
+            need(op, OBJECT_ROUTE);
+            let name = op.field.as_deref().unwrap_or_default();
+            body.insert(
+                rest_name_of(kind, name),
+                rest_change(kind, key, name, &op.change)?,
+            );
+        }
+        out.push(Step::Rest {
+            method: "PATCH".into(),
+            path: path.clone(),
+            body: Json::Object(body),
+        });
+    }
+    if !parts.is_empty() {
+        if parts.iter().any(|op| op.field.is_none()) {
+            return Err(unsupported(
+                key,
+                "no codec adds or removes a member yet".into(),
+            ));
+        }
+        for op in &parts {
+            need(op, ROUTE);
+        }
+        out.push(Step::Rest {
+            method: "PATCH".into(),
+            path,
+            body: members(object, &parts)?,
+        });
+    }
+    Ok((out, needs))
+}
+
+/// The value of a field without its origin: an explicit 1 and a default 1
+/// have the same effect.
+fn state_text(state: &bigip_object::FieldState) -> String {
+    use bigip_object::FieldState;
+    match state {
+        FieldState::Known { value, .. } => format!("={value}"),
+        FieldState::ExplicitNull => "null".into(),
+        FieldState::Unset => "unset".into(),
+        FieldState::Unread(_) => "unread".into(),
+        FieldState::Opaque(text) => format!("?{text}"),
+    }
+}
+
+/// The digest of the projection that the steps write: the presence and
+/// revision of the object, each field that an operation writes, and for a
+/// whole-pool write each member with the fields that the write carries. Two
+/// sources that read the same object give the same digest.
+fn projection_digest(object: &Observation, ops: &[&Operation]) -> String {
+    use sha2::{Digest, Sha256};
+    let mut hash = Sha256::new();
+    hash.update(object.key.to_string());
+    hash.update(format!("{:?}", object.presence));
+    hash.update(object.provenance.revision.unwrap_or_default().to_be_bytes());
+    for op in ops.iter().filter(|op| op.target.parent.is_none()) {
+        if let Some(field) = &op.field {
+            hash.update(format!("{field}{}", state_text(&object.field(field))));
+        }
+    }
+    if ops.iter().any(|op| op.target.parent.is_some()) {
+        for (name, member) in &object.parts {
+            hash.update(name.as_bytes());
+            let mut fields = vec!["ratio", "session"];
+            fields.extend(ops.iter().filter_map(|op| op.field.as_deref()));
+            fields.sort_unstable();
+            fields.dedup();
+            for field in fields {
+                hash.update(format!("{field}{}", state_text(&member.field(field))));
+            }
+        }
+    }
+    hex::encode(hash.finalize())
+}
+
+/// Makes the units of a change: one for each object that the device
+/// stores, with a fence, in the order of the operations.
 ///
 /// # Errors
-/// `invalid` for an operation on an object without a baseline.
-pub fn units(change: &ChangeSet, route: &str) -> Result<Vec<Unit>, Problem> {
+/// `invalid` for an operation on an object without a baseline, and
+/// `unsupported` for a change that no route carries.
+pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
+    let mut owners: Vec<&ObjectRef> = Vec::new();
+    for op in &change.operations {
+        if !owners.contains(&op.owner()) {
+            owners.push(op.owner());
+        }
+    }
     let mut out = Vec::new();
-    for pool in &change.baselines {
-        let mut after: Vec<MemberImage> = pool
-            .parts
+    for owner in owners {
+        let object = change
+            .baselines
             .iter()
-            .map(|(name, member)| MemberImage {
-                name: name.to_string(),
-                ratio: match member.field("ratio").value() {
-                    Some(Value::Integer(n)) => *n,
-                    _ => 1,
-                },
-                session: member
-                    .field("session")
-                    .value()
-                    .map_or_else(|| "user-enabled".into(), ToString::to_string),
-            })
-            .collect();
-        let mut managed = Vec::new();
-        let mut before = Vec::new();
-        for op in change
-            .operations
-            .iter()
-            .filter(|op| op.target.parent.as_deref() == Some(&pool.key))
-        {
-            let member = op.target.name.as_deref().unwrap_or_default();
-            let image = after.iter_mut().find(|m| m.name == member).ok_or_else(|| {
+            .find(|o| &o.key == owner)
+            .ok_or_else(|| {
                 Problem::new(
                     Class::Invalid,
-                    "bigip.units.member",
-                    format!("{member} is not in the baseline"),
+                    "bigip.units.baseline",
+                    format!("{owner} has no baseline"),
                 )
-                .target(pool.key.to_string())
             })?;
-            match (op.field.as_ref(), &op.value) {
-                ("ratio", Value::Integer(n)) => image.ratio = *n,
-                ("session", value) => image.session = value.to_string(),
-                (field, _) => {
-                    return Err(Problem::new(
-                        Class::Unsupported,
-                        "bigip.units.field",
-                        format!("no codec writes {field}"),
-                    ));
-                }
-            }
-            managed.push((member.to_owned(), op.field.to_string(), op.value.clone()));
-            before.push(op.inverse.clone());
+        let ops: Vec<&Operation> = change
+            .operations
+            .iter()
+            .filter(|op| op.owner() == owner)
+            .collect();
+        let (steps, mut needs) = steps(object, &ops)?;
+        let name = owner.name.as_deref().unwrap_or_default();
+        let mut footprint: Vec<String> = Vec::new();
+        for op in &ops {
+            let write = match (&op.field, op.target.parent.is_some()) {
+                (_, true) => None,
+                (Some(field), false) => Some(format!("{name}.{field}")),
+                (None, false) => Some(name.to_owned()),
+            };
+            footprint.extend(write);
         }
-        if managed.is_empty() {
-            continue;
+        if ops.iter().any(|op| op.target.parent.is_some()) {
+            footprint.extend(object.parts.keys().map(|m| format!("{name}.members.{m}")));
         }
-        let digest = baseline_digest(pool);
-        let fence = format!(
-            "bigip_fence_{}",
-            &hex::encode(Sha256::digest(format!("{}|{digest}", pool.key)))[..16]
-        );
+        needs.sort();
+        needs.dedup();
+        let digest = projection_digest(object, &ops);
         out.push(Unit {
-            key: pool.key.clone(),
-            route: route.into(),
+            key: owner.clone(),
+            route: {
+                let mut routes: Vec<&str> = needs.iter().map(|n| n.route.as_str()).collect();
+                routes.dedup();
+                routes.join("+")
+            },
             guarantee: Guarantee::AtomicFenced,
-            baseline: pool.provenance.revision,
+            baseline: object.provenance.revision,
+            fence: fence_name(owner, &digest),
             baseline_digest: digest,
-            fence,
-            after,
-            managed,
-            before,
+            steps,
+            footprint,
+            expect: ops.iter().map(|op| expect(op)).collect(),
+            needs,
+            operations: ops.into_iter().cloned().collect(),
         });
     }
     Ok(out)
@@ -412,7 +626,7 @@ pub fn units(change: &ChangeSet, route: &str) -> Result<Vec<Unit>, Problem> {
 
 impl<E: HttpExchange> Transactions for RestCodec<E> {
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
-        units(change, ROUTE)
+        units(change)
     }
 
     fn submit(
@@ -438,12 +652,21 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         }
         let fence = json!({"name": unit.fence, "partition": unit.partition(), "type": "string",
                            "records": [{"name": attempt, "data": run}]});
-        let pool = Self::pool_path(unit.key.name.as_deref().unwrap_or_default());
-        for (method, path, body) in [
-            ("POST", "/mgmt/tm/ltm/data-group/internal".to_owned(), fence),
-            ("PATCH", pool, Self::body(unit)),
-        ] {
-            if let Err(cause) = self.driver.queue(call, transaction, method, &path, &body) {
+        let fence = Step::Rest {
+            method: "POST".into(),
+            path: "/mgmt/tm/ltm/data-group/internal".into(),
+            body: fence,
+        };
+        for step in std::iter::once(&fence).chain(&unit.steps) {
+            let Step::Rest { method, path, body } = step else {
+                let _ = self.driver.discard(call, transaction);
+                return not_committed(Problem::new(
+                    Class::Invalid,
+                    "bigip.units.step",
+                    "a REST transaction carries only REST steps",
+                ));
+            };
+            if let Err(cause) = self.driver.queue(call, transaction, method, path, body) {
                 // Nothing commits without the commit, so the transaction is abandoned.
                 let _ = self.driver.discard(call, transaction);
                 return not_committed(cause.operation("adaptor.submit"));
@@ -458,7 +681,9 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             return not_committed(cause);
         }
         match self.driver.commit(call, transaction) {
-            Ok(state) if state.state == "COMPLETED" => self.verify(call, unit, attempt),
+            Ok(state) if state.state == "COMPLETED" => {
+                crate::port::verify(self, call, unit, attempt)
+            }
             Ok(state) => Outcome::InDoubt {
                 receipt: Some(receipt),
                 cause: Problem::new(
@@ -525,7 +750,9 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         )
         .delivered(Delivery::MaybeDelivered);
         match self.driver.transaction(call, transaction) {
-            Ok(state) if state.state == "COMPLETED" => self.verify(call, unit, attempt),
+            Ok(state) if state.state == "COMPLETED" => {
+                crate::port::verify(self, call, unit, attempt)
+            }
             Ok(state) if state.state == "FAILED" => match self.read_fence(call, unit) {
                 Ok(Some((winner, winner_run))) if winner_run != run => Outcome::LostRace { winner },
                 _ => Outcome::Refused {
@@ -558,7 +785,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
                     _ => Ok(()),
                 }
             }
-            None => Ok(()),
+            Some(Receipt::Tmsh { .. }) | None => Ok(()),
         }
     }
 

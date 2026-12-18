@@ -35,7 +35,7 @@ use bigip_adaptor::{
 use bigip_call::{Call, Class, Conflict, Error, Problem, RunRef};
 use bigip_execution::{Executor, FileStore, MemoryStore, RunRecord, RunState, Store, problem_of};
 use bigip_object::{ObjectRef, Value};
-use bigip_planner::{Edit, FieldPath};
+use bigip_planner::{Change, Desired, Edit, FieldPath};
 use bigip_transport::{ByteSource, HttpExchange, TmshCarrier};
 
 /// How to reach one device.
@@ -487,6 +487,38 @@ impl MemberEdit<'_> {
     }
 }
 
+/// The edit that makes one semantic operation on an object of `owner`.
+fn edit_of(owner: &ObjectRef, op: &bigip_planner::Operation) -> Edit {
+    let key = owner.clone();
+    let mut path = Vec::new();
+    if op.target != *owner {
+        path.push("members".into());
+        path.push(op.target.name.clone().unwrap_or_default());
+    }
+    if let Some(field) = &op.field {
+        path.push(field.clone());
+    }
+    let path = FieldPath(path);
+    match &op.change {
+        Change::Set(value) => Edit::Set {
+            key,
+            path,
+            value: value.clone(),
+        },
+        Change::Clear => Edit::Clear { key, path },
+        Change::Null => Edit::Converge {
+            key,
+            desired: [(op.field.clone().unwrap_or_default(), Desired::Null)].into(),
+            managed: [op.field.clone().unwrap_or_default()].into(),
+        },
+        Change::Create(fields) => Edit::Add {
+            key,
+            fields: fields.clone(),
+        },
+        Change::Delete => Edit::Delete { key },
+    }
+}
+
 /// The full name of a member: a short name resolves in the partition of the
 /// pool.
 #[must_use]
@@ -551,6 +583,57 @@ impl Transaction {
         });
     }
 
+    /// Adds any edit of the planner, such as a clear or a converge.
+    pub fn push(&mut self, edit: Edit) {
+        self.edits.push(edit);
+    }
+
+    /// Returns a field to its default. This is not an empty value.
+    pub fn clear(&mut self, key: &ObjectRef, path: &[&str]) {
+        self.push(Edit::Clear {
+            key: key.clone(),
+            path: FieldPath::new(path.iter().copied()),
+        });
+    }
+
+    /// Sets a field to a value that is known only after apply. `qualify`
+    /// refuses the transaction until the value is set.
+    pub fn pending(&mut self, key: &ObjectRef, path: &[&str], source: &str) {
+        self.push(Edit::Pending {
+            key: key.clone(),
+            path: FieldPath::new(path.iter().copied()),
+            source: source.into(),
+        });
+    }
+
+    /// Makes an object with these fields.
+    pub fn add(&mut self, key: &ObjectRef, fields: impl IntoIterator<Item = (String, Value)>) {
+        self.push(Edit::Add {
+            key: key.clone(),
+            fields: fields.into_iter().map(|(n, v)| (n.into(), v)).collect(),
+        });
+    }
+
+    /// Deletes an object.
+    pub fn delete(&mut self, key: &ObjectRef) {
+        self.push(Edit::Delete { key: key.clone() });
+    }
+
+    /// Makes the edits that give each managed field its desired value, as a
+    /// host states the whole object.
+    pub fn converge(
+        &mut self,
+        key: &ObjectRef,
+        desired: impl IntoIterator<Item = (String, Desired)>,
+        managed: impl IntoIterator<Item = String>,
+    ) {
+        self.push(Edit::Converge {
+            key: key.clone(),
+            desired: desired.into_iter().map(|(n, d)| (n.into(), d)).collect(),
+            managed: managed.into_iter().map(Into::into).collect(),
+        });
+    }
+
     /// The edits, as the program made them.
     pub fn edits(&self) -> impl Iterator<Item = &Edit> {
         self.edits.iter()
@@ -561,11 +644,8 @@ impl Transaction {
     /// # Errors
     /// The problem of the source.
     pub fn load(&mut self, call: &Call) -> Result<(), Error> {
-        let mut keys: Vec<ObjectRef> = self
-            .edits
-            .iter()
-            .map(|Edit::Set { key, .. }| key.clone())
-            .collect();
+        let mut keys: Vec<ObjectRef> = self.edits.iter().map(|e| e.key().clone()).collect();
+        keys.sort();
         keys.dedup();
         self.baseline = Some(self.device.load(call, &keys)?);
         Ok(())
@@ -846,8 +926,8 @@ impl CommitOutcome {
             })?;
         let device = self.run.adaptor.device(&self.run.authority)?;
         let mut tx = device.transaction(Some(&format!("revert-{}", record.id)));
-        for ((member, field, _), before) in unit.managed.iter().zip(&unit.before) {
-            tx.set(&unit.key, &["members", member, field], before.clone());
+        for op in unit.inverse() {
+            tx.push(edit_of(&unit.key, &op));
         }
         tx.commit(call)
     }

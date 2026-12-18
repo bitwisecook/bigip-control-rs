@@ -143,9 +143,13 @@ impl<E: HttpExchange> RestDriver<E> {
         path: &str,
         body: &Value,
     ) -> Result<Queued, Problem> {
-        let request = HttpRequest::new(method, path)
-            .header(COORDINATION, transaction.to_string())
-            .json(&body.to_string());
+        let request = HttpRequest::new(method, path).header(COORDINATION, transaction.to_string());
+        // A DELETE has no body.
+        let request = if body.is_null() {
+            request
+        } else {
+            request.json(&body.to_string())
+        };
         let reply = self.send(call, &request, RetryClass::Session)?;
         Ok(Queued { reply })
     }

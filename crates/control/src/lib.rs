@@ -36,7 +36,7 @@ pub use bigip_driver_rest::Credentials;
 pub use bigip_object::{
     FieldState, Kind, ObjectRef, Observation, Origin, Presence, Provenance, UnreadReason, Value,
 };
-pub use bigip_planner::{Edit, FieldPath, Requirement};
+pub use bigip_planner::{Change, Desired, Edit, FieldPath, Proposed, Requirement};
 pub use front::{Adaptor, Device, Run, Transaction};
 
 /// The key of a pool, such as `/Payments/checkout`.

@@ -132,7 +132,7 @@ fn ratio_at_most(limit: i64) -> Rule {
     Arc::new(move |_, preview| {
         let too_high = preview.differences.iter().any(|d| {
             d.path.0.last().map(AsRef::as_ref) == Some("ratio")
-                && matches!(d.desired, bigip_control::Value::Integer(n) if n > limit)
+                && matches!(d.proposed, bigip_control::Proposed::Value(bigip_control::Value::Integer(n)) if n > limit)
         });
         if too_high {
             Err(format!("a ratio is above {limit}"))

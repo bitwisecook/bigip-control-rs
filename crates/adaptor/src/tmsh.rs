@@ -3,13 +3,29 @@
 
 //! The codec of the tmsh driver. tmsh text is one syntax, so this codec and
 //! the archive codec read stanzas with the same text reader.
+//!
+//! A write is one `cli transaction` for each object that the device stores,
+//! with a fence: a data group whose name comes from the object and the digest
+//! of its baseline, created first in the same transaction. tmsh changes one
+//! pool member in place, but the conflict key is still the pool.
 
-use bigip_call::{Call, Class, Problem};
+use bigip_call::{Call, Class, Delivery, Problem, RetryClass};
 use bigip_conf_tree::objects::{quote, read_objects};
 use bigip_driver_tmsh::TmshDriver;
-use bigip_transport::TmshCarrier;
+use bigip_object::{Form, Kind, ObjectRef, Observation, Value};
+use bigip_planner::{Change, Operation};
+use bigip_transport::{TmshCarrier, TmshRequest};
 
+use crate::port::{
+    ChangeSet, Guarantee, Need, Outcome, Receipt, Recorder, Step, Transactions, Unit, expect,
+    fence_name, operation_name,
+};
 use crate::{Batch, DeviceIdentity, Native, ReadPlan, Source};
+
+/// The route of a fenced `cli transaction`.
+pub const ROUTE: &str = "route:tmsh-transaction:1";
+/// The message ID of "already exists".
+const EXISTS: &str = "01020066";
 
 /// Reads the objects of the plan in configuration text. A read of text has no revision.
 ///
@@ -105,12 +121,31 @@ impl<C: TmshCarrier> TmshCodec<C> {
 }
 
 impl<C: TmshCarrier> Source for TmshCodec<C> {
-    fn identity(&self, _call: &Call) -> Result<DeviceIdentity, Problem> {
-        Err(Problem::new(
-            Class::Unsupported,
-            "bigip.tmsh.identity",
-            "the tmsh codec does not read the identity yet",
-        ))
+    fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
+        let reply = self.driver.run(
+            call,
+            &TmshRequest {
+                command: Some("show sys version".into()),
+                input: None,
+                secret: false,
+            },
+            RetryClass::Read,
+        )?;
+        let field = |name: &str| {
+            reply
+                .stdout
+                .lines()
+                .find_map(|line| {
+                    let mut words = line.split_whitespace();
+                    (words.next() == Some(name)).then(|| words.next().unwrap_or_default())
+                })
+                .unwrap_or_default()
+                .to_owned()
+        };
+        Ok(DeviceIdentity {
+            version: field("Version"),
+            build: field("Build"),
+        })
     }
 
     fn read(&self, call: &Call, plan: &ReadPlan) -> Result<Batch, Problem> {
@@ -162,5 +197,519 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             batch.inputs.extend(all.inputs);
         }
         Ok(batch)
+    }
+}
+
+fn unsupported(key: &ObjectRef, message: String) -> Problem {
+    Problem::new(Class::Unsupported, "bigip.units.field", message).target(key.to_string())
+}
+
+fn field<'s>(kind: &Kind, name: &str) -> Option<&'s bigip_object::Field> {
+    crate::schema().get(kind)?.get(name)
+}
+
+/// The native name of a field in configuration text.
+fn tmsh_name(kind: &Kind, name: &str) -> String {
+    field(kind, name).map_or_else(|| name.to_owned(), |f| f.tmsh.to_string())
+}
+
+/// The tmsh text of a value. A value with a line break needs staging by
+/// digest first, because a script body cannot go in a `cli transaction`.
+fn tmsh_value(kind: &Kind, key: &ObjectRef, name: &str, value: &Value) -> Result<String, Problem> {
+    Ok(match value {
+        Value::Integer(n) => n.to_string(),
+        Value::Flag(_) => {
+            return Err(unsupported(
+                key,
+                format!("{name} is a flag, which the tmsh codec does not write yet"),
+            ));
+        }
+        Value::List(items) if items.is_empty() => "none".into(),
+        Value::List(items) => {
+            let words: Vec<String> = items
+                .iter()
+                .map(|i| quote(&i.to_string()).into_owned())
+                .collect();
+            format!("{{ {} }}", words.join(" "))
+        }
+        Value::Text(text) if text.contains('\n') => {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.units.staging",
+                format!("{name} has more than one line: it needs staging by digest first"),
+            )
+            .target(key.to_string()));
+        }
+        other => {
+            let _ = kind;
+            quote(&other.to_string()).into_owned()
+        }
+    })
+}
+
+/// The tmsh text of a change of one field.
+fn tmsh_change(
+    kind: &Kind,
+    key: &ObjectRef,
+    name: &str,
+    change: &Change,
+) -> Result<String, Problem> {
+    match change {
+        Change::Set(value) => tmsh_value(kind, key, name, value),
+        Change::Clear => {
+            let known = field(kind, name)
+                .ok_or_else(|| unsupported(key, format!("the catalogue does not know {name}")))?;
+            match (&known.form, known.omitted.as_deref()) {
+                (Form::Links(_), _) => Ok("none".into()),
+                (_, Some(text)) => Ok(quote(text).into_owned()),
+                _ if known.keywords.iter().any(|k| &**k == "none") => Ok("none".into()),
+                _ => Err(unsupported(
+                    key,
+                    format!("the catalogue has no default for {name}"),
+                )),
+            }
+        }
+        Change::Null => match field(kind, name) {
+            Some(known) if known.keywords.iter().any(|k| &**k == "none") => Ok("none".into()),
+            _ => Err(unsupported(key, format!("{name} has no null"))),
+        },
+        Change::Create(_) | Change::Delete => Err(Problem::new(
+            Class::Invalid,
+            "bigip.units.field",
+            "a create or a delete is not a change of a field",
+        )),
+    }
+}
+
+/// The commands of the operations on one object.
+fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Problem> {
+    let key = &object.key;
+    let kind = &key.kind;
+    let component = kind.as_str();
+    let name = quote(key.name.as_deref().unwrap_or_default()).into_owned();
+    let (parts, own): (Vec<&Operation>, Vec<&Operation>) = ops
+        .iter()
+        .copied()
+        .partition(|op| op.target.parent.is_some());
+    if own.iter().any(|op| op.change == Change::Delete) {
+        if ops.len() > 1 {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.units.delete",
+                format!("{key} is deleted and changed in one draft"),
+            ));
+        }
+        return Ok(vec![format!("delete {component} {name}")]);
+    }
+    let mut settings = Vec::new();
+    let mut verb = "modify";
+    for op in &own {
+        match (&op.change, op.field.as_deref()) {
+            (Change::Create(fields), _) => {
+                verb = "create";
+                for (field_name, value) in fields {
+                    settings.push(format!(
+                        "{} {}",
+                        tmsh_name(kind, field_name),
+                        tmsh_value(kind, key, field_name, value)?
+                    ));
+                }
+            }
+            (change, Some(field_name)) => settings.push(format!(
+                "{} {}",
+                tmsh_name(kind, field_name),
+                tmsh_change(kind, key, field_name, change)?
+            )),
+            (_, None) => {}
+        }
+    }
+    let mut out = Vec::new();
+    if verb == "create" || !settings.is_empty() {
+        out.push(format!(
+            "{verb} {component} {name} {{ {} }}",
+            settings.join(" ")
+        ));
+    }
+    if !parts.is_empty() {
+        let member_kind = Kind::new(crate::MEMBER);
+        let mut members: Vec<(String, Vec<String>)> = Vec::new();
+        for op in &parts {
+            let member = op.target.name.as_deref().unwrap_or_default();
+            if !object.parts.contains_key(member) {
+                return Err(Problem::new(
+                    Class::Invalid,
+                    "bigip.units.member",
+                    format!("{member} is not in the baseline"),
+                )
+                .target(key.to_string()));
+            }
+            let field_name = op
+                .field
+                .as_deref()
+                .ok_or_else(|| unsupported(key, "no codec adds or removes a member yet".into()))?;
+            let setting = format!(
+                "{} {}",
+                tmsh_name(&member_kind, field_name),
+                tmsh_change(&member_kind, key, field_name, &op.change)?
+            );
+            match members.iter_mut().find(|(m, _)| m == member) {
+                Some((_, settings)) => settings.push(setting),
+                None => members.push((member.to_owned(), vec![setting])),
+            }
+        }
+        let members: Vec<String> = members
+            .iter()
+            .map(|(m, settings)| format!("{} {{ {} }}", quote(m), settings.join(" ")))
+            .collect();
+        out.push(format!(
+            "modify {component} {name} members modify {{ {} }}",
+            members.join(" ")
+        ));
+    }
+    Ok(out)
+}
+
+/// The units of a change through tmsh: one for each object that the device
+/// stores, with a fence.
+///
+/// # Errors
+/// `invalid` for an operation on an object without a baseline, and
+/// `unsupported` for a change that the tmsh codec does not write.
+pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
+    let mut owners: Vec<&ObjectRef> = Vec::new();
+    for op in &change.operations {
+        if !owners.contains(&op.owner()) {
+            owners.push(op.owner());
+        }
+    }
+    let mut out = Vec::new();
+    for owner in owners {
+        let object = change
+            .baselines
+            .iter()
+            .find(|o| &o.key == owner)
+            .ok_or_else(|| {
+                Problem::new(
+                    Class::Invalid,
+                    "bigip.units.baseline",
+                    format!("{owner} has no baseline"),
+                )
+            })?;
+        let ops: Vec<&Operation> = change
+            .operations
+            .iter()
+            .filter(|op| op.owner() == owner)
+            .collect();
+        let steps = commands(object, &ops)?
+            .into_iter()
+            .map(|command| Step::Tmsh { command })
+            .collect();
+        let mut needs: Vec<Need> = ops
+            .iter()
+            .map(|op| Need {
+                kind: owner.kind.path(),
+                operation: operation_name(op).into(),
+                route: ROUTE.into(),
+            })
+            .collect();
+        needs.sort();
+        needs.dedup();
+        let name = owner.name.as_deref().unwrap_or_default();
+        let footprint = ops
+            .iter()
+            .map(|op| match (&op.field, &op.target.parent) {
+                (Some(f), Some(_)) => format!(
+                    "{name}.members.{}.{f}",
+                    op.target.name.as_deref().unwrap_or_default()
+                ),
+                (Some(f), None) => format!("{name}.{f}"),
+                (None, _) => name.to_owned(),
+            })
+            .collect();
+        let digest = crate::port::baseline_digest(object);
+        out.push(Unit {
+            key: owner.clone(),
+            route: ROUTE.into(),
+            guarantee: Guarantee::AtomicFenced,
+            baseline: object.provenance.revision,
+            fence: fence_name(owner, &digest),
+            baseline_digest: digest,
+            steps,
+            footprint,
+            expect: ops.iter().map(|op| expect(op)).collect(),
+            needs,
+            operations: ops.into_iter().cloned().collect(),
+        });
+    }
+    Ok(out)
+}
+
+impl<C: TmshCarrier> TmshCodec<C> {
+    fn fence_name(unit: &Unit) -> String {
+        format!("/{}/{}", unit.partition(), unit.fence)
+    }
+
+    /// Reads the fence in a new session: the attempt and the run in its
+    /// record.
+    fn read_fence(&self, call: &Call, unit: &Unit) -> Result<Option<(String, String)>, Problem> {
+        let name = Self::fence_name(unit);
+        match self
+            .driver
+            .list(call, "ltm data-group internal", Some(&quote(&name)))
+        {
+            Ok(text) => Ok(fence_record(&text)),
+            Err(problem) if problem.class == Class::NotFound => Ok(None),
+            Err(problem) => Err(problem),
+        }
+    }
+
+    fn by_fence(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        run: &str,
+        attempt: &str,
+        cause: Problem,
+    ) -> Outcome {
+        match self.read_fence(call, unit) {
+            Ok(Some((winner, winner_run))) if winner == attempt || winner_run == run => {
+                crate::port::verify(self, call, unit, &winner)
+            }
+            Ok(Some((winner, _))) => Outcome::LostRace { winner },
+            Ok(None) => Outcome::InDoubt {
+                receipt: Some(Receipt::Tmsh { submit_sent: true }),
+                cause,
+            },
+            Err(problem) => Outcome::InDoubt {
+                receipt: Some(Receipt::Tmsh { submit_sent: true }),
+                cause: problem,
+            },
+        }
+    }
+}
+
+/// The first record of a data group in tmsh text: its name and its data.
+fn fence_record(text: &str) -> Option<(String, String)> {
+    let records = text.split_once("records {")?.1;
+    let mut words = records.split_whitespace();
+    let name = words.next()?.trim_matches('"').to_owned();
+    if name == "}" {
+        return None;
+    }
+    let data = records
+        .split_once("data ")
+        .and_then(|(_, rest)| rest.split_whitespace().next())
+        .unwrap_or_default()
+        .trim_matches('"')
+        .to_owned();
+    Some((name, data))
+}
+
+impl<C: TmshCarrier> Transactions for TmshCodec<C> {
+    fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
+        units(change)
+    }
+
+    fn submit(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        run: &str,
+        attempt: &str,
+        recorder: &dyn Recorder,
+    ) -> Outcome {
+        // The input goes as one piece, so the `submit` line is possibly sent
+        // as soon as any of it is.
+        let receipt = Receipt::Tmsh { submit_sent: true };
+        if let Err(cause) = recorder.receipt(attempt, &receipt) {
+            return Outcome::NotCommitted { cause };
+        }
+        let mut lines = vec![format!(
+            "create ltm data-group internal {} type string records add {{ {} {{ data {} }} }}",
+            quote(&Self::fence_name(unit)),
+            quote(attempt),
+            quote(run)
+        )];
+        for step in &unit.steps {
+            let Step::Tmsh { command } = step else {
+                return Outcome::NotCommitted {
+                    cause: Problem::new(
+                        Class::Invalid,
+                        "bigip.units.step",
+                        "a cli transaction carries only tmsh steps",
+                    ),
+                };
+            };
+            lines.push(command.clone());
+        }
+        match self.driver.transaction(call, &lines) {
+            Ok(_) => crate::port::verify(self, call, unit, attempt),
+            Err(cause) if cause.delivery == Delivery::NotSent => Outcome::NotCommitted { cause },
+            Err(cause) if cause.delivery == Delivery::MaybeDelivered => {
+                self.by_fence(call, unit, run, attempt, cause)
+            }
+            Err(cause)
+                if cause.native.message_id.as_deref() == Some(EXISTS)
+                    && cause
+                        .native
+                        .text
+                        .as_deref()
+                        .is_some_and(|t| t.contains(&unit.fence)) =>
+            {
+                self.by_fence(call, unit, run, attempt, cause)
+            }
+            // tmsh refused a line before `submit`, so the transaction did not
+            // commit.
+            Err(problem) => Outcome::Refused { problem },
+        }
+    }
+
+    fn resolve(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        run: &str,
+        attempt: &str,
+        receipt: Option<&Receipt>,
+    ) -> Outcome {
+        if !matches!(receipt, Some(Receipt::Tmsh { submit_sent: true })) {
+            return Outcome::NotCommitted {
+                cause: Problem::new(
+                    Class::Unavailable,
+                    "bigip.attempt.not-sent",
+                    "the submit line was not sent",
+                ),
+            };
+        }
+        let lost = Problem::new(
+            Class::Unavailable,
+            "bigip.commit.unknown",
+            "the submit line was possibly delivered",
+        )
+        .delivered(Delivery::MaybeDelivered);
+        self.by_fence(call, unit, run, attempt, lost)
+    }
+
+    fn revoke(
+        &self,
+        _call: &Call,
+        _unit: &Unit,
+        _receipt: Option<&Receipt>,
+    ) -> Result<(), Problem> {
+        // A `cli transaction` whose session closed before `submit` is gone.
+        Ok(())
+    }
+
+    fn release(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
+        let request = TmshRequest {
+            command: Some(format!(
+                "delete ltm data-group internal {}",
+                quote(&Self::fence_name(unit))
+            )),
+            input: None,
+            secret: false,
+        };
+        match self.driver.run(call, &request, RetryClass::Idempotent) {
+            Err(problem) if problem.class != Class::NotFound => Err(problem),
+            _ => Ok(()),
+        }
+    }
+}
+
+#[cfg(test)]
+mod write_tests {
+    use std::collections::BTreeMap;
+
+    use bigip_object::{FieldState, Provenance};
+
+    use super::*;
+
+    fn pool() -> Observation {
+        let key = ObjectRef::new("ltm/pool", "/P/checkout");
+        let provenance = Provenance {
+            source: "tmsh".into(),
+            revision: None,
+            complete: true,
+        };
+        let mut pool = Observation::present("east-a", key.clone(), provenance.clone());
+        let member = key.part("ltm/pool/members", "/P/web1:8443");
+        let mut part = Observation::present("east-a", member, provenance);
+        part.fields.insert("ratio".into(), FieldState::explicit(2));
+        pool.parts.insert("/P/web1:8443".into(), part);
+        pool
+    }
+
+    #[test]
+    fn a_member_edit_is_one_command_in_a_fenced_transaction() {
+        let pool = pool();
+        let member = pool.key.clone().part("ltm/pool/members", "/P/web1:8443");
+        let change = ChangeSet {
+            baselines: vec![pool.clone()],
+            operations: vec![Operation {
+                target: member,
+                field: Some("ratio".into()),
+                change: Change::Set(Value::Integer(5)),
+                inverse: Change::Set(Value::Integer(2)),
+            }],
+        };
+        let units = units(&change).unwrap();
+        assert_eq!(units.len(), 1);
+        assert_eq!(
+            units[0].steps,
+            vec![Step::Tmsh {
+                command: "modify ltm pool /P/checkout members modify { /P/web1:8443 { ratio 5 } }"
+                    .into()
+            }]
+        );
+        assert_eq!(units[0].needs[0].operation, "set-member-field");
+        assert_eq!(units[0].key, pool.key);
+    }
+
+    #[test]
+    fn a_create_and_a_multi_line_value() {
+        let key = ObjectRef::new("ltm/rule", "/P/redirect");
+        let absent = Observation {
+            presence: bigip_object::Presence::Absent,
+            ..Observation::present(
+                "east-a",
+                key.clone(),
+                Provenance {
+                    source: "tmsh".into(),
+                    revision: None,
+                    complete: true,
+                },
+            )
+        };
+        let create = |source: &str| ChangeSet {
+            baselines: vec![absent.clone()],
+            operations: vec![Operation {
+                target: key.clone(),
+                field: None,
+                change: Change::Create(BTreeMap::from([(
+                    "source".into(),
+                    Value::Text(source.into()),
+                )])),
+                inverse: Change::Delete,
+            }],
+        };
+        let one = units(&create("when HTTP_REQUEST { HTTP::redirect / }")).unwrap();
+        assert!(
+            matches!(&one[0].steps[0], Step::Tmsh { command } if command.starts_with("create ltm rule /P/redirect {"))
+        );
+        let problem = units(&create("when HTTP_REQUEST {\n}")).unwrap_err();
+        assert_eq!(problem.code, "bigip.units.staging");
+    }
+
+    #[test]
+    fn the_fence_record_names_the_attempt_and_the_run() {
+        let text = "ltm data-group internal P/bigip_fence_1 {\n    records {\n        attempt-1 {\n            data run-9\n        }\n    }\n    type string\n}\n";
+        assert_eq!(
+            fence_record(text),
+            Some(("attempt-1".into(), "run-9".into()))
+        );
+        assert_eq!(
+            fence_record("ltm data-group internal P/x {\n    records { }\n}"),
+            None
+        );
     }
 }

@@ -657,7 +657,7 @@ const ATTEMPTS: usize = 4;
 
 /// Reads through a codec. A source with revisions is read until two reads in
 /// a row agree, because the configuration can change during a read.
-fn read_codec(
+pub(crate) fn read_codec(
     call: &Call,
     authority: &str,
     source: &dyn Source,

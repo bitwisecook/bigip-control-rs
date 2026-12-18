@@ -5,17 +5,21 @@
 //! [`Unit`], [`Receipt`] and the commit path are private to the adaptor,
 //! execution and the journal.
 
+use std::collections::BTreeMap;
+
 use bigip_call::{Call, Class, Problem};
-use bigip_object::{ObjectRef, Observation, Value};
-use bigip_planner::Operation;
-use serde_json::{Value as Json, json};
+use bigip_object::{FieldState, Kind, ObjectRef, Observation, Origin, Presence, Value};
+use bigip_planner::{Change, Operation};
+use serde_json::{Map, Value as Json, json};
 use sha2::{Digest, Sha256};
+
+use crate::{Read, Source};
 
 /// A change set for one device: the operations of the planner and the
 /// baseline of each object that they change.
 #[derive(Clone, Debug)]
 pub struct ChangeSet {
-    /// The baselines, one for each conflict key.
+    /// The baselines, one for each conflict key, also of an absent object.
     pub baselines: Vec<Observation>,
     /// The semantic operations.
     pub operations: Vec<Operation>,
@@ -42,18 +46,104 @@ impl Guarantee {
             Self::PerStep => "per-step",
         }
     }
+
+    fn parse(text: Option<&str>) -> Self {
+        match text {
+            Some("atomic-fenced") => Self::AtomicFenced,
+            Some("atomic") => Self::Atomic,
+            _ => Self::PerStep,
+        }
+    }
 }
 
-/// One member of the after-image.
+/// One native step of a unit, as its codec encodes it.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct MemberImage {
-    /// The full name.
-    pub name: String,
-    /// The ratio.
-    pub ratio: i64,
-    /// The session state, kept from the baseline when the program does not
-    /// manage it.
-    pub session: String,
+pub enum Step {
+    /// One REST request in the transaction.
+    Rest {
+        /// The method.
+        method: String,
+        /// The path.
+        path: String,
+        /// The body.
+        body: Json,
+    },
+    /// One tmsh command in the `cli transaction`.
+    Tmsh {
+        /// The command.
+        command: String,
+    },
+}
+
+impl Step {
+    /// The native form, for display only.
+    #[must_use]
+    pub fn native(&self) -> String {
+        match self {
+            Self::Rest { method, path, body } if body.is_null() => format!("{method} {path}"),
+            Self::Rest { method, path, body } => format!("{method} {path} {body}"),
+            Self::Tmsh { command } => command.clone(),
+        }
+    }
+
+    fn to_json(&self) -> Json {
+        match self {
+            Self::Rest { method, path, body } => {
+                json!({"rest": {"method": method, "path": path, "body": body}})
+            }
+            Self::Tmsh { command } => json!({"tmsh": command}),
+        }
+    }
+
+    fn from_json(value: &Json) -> Option<Self> {
+        if let Some(rest) = value.get("rest") {
+            return Some(Self::Rest {
+                method: rest["method"].as_str()?.into(),
+                path: rest["path"].as_str()?.into(),
+                body: rest["body"].clone(),
+            });
+        }
+        Some(Self::Tmsh {
+            command: value["tmsh"].as_str()?.into(),
+        })
+    }
+}
+
+/// What the readback must show for one field or one object.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Expected {
+    /// This value.
+    Value(Value),
+    /// An explicit null.
+    Null,
+    /// The default of the field.
+    Default,
+    /// The object exists.
+    Present,
+    /// The object does not exist.
+    Absent,
+}
+
+/// One entry of the after-image.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Expect {
+    /// The object or part.
+    pub target: ObjectRef,
+    /// The field, or `None` for the presence of the object.
+    pub field: Option<Box<str>>,
+    /// What the readback must show.
+    pub expected: Expected,
+}
+
+/// One capability record that a unit needs before `qualify` lets it go.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Need {
+    /// The kind of the conflict key, such as `ltm/pool`.
+    pub kind: String,
+    /// The operation, such as `set-member-field`.
+    pub operation: String,
+    /// The route.
+    pub route: String,
 }
 
 /// The atomic group of one device, one path and one principal.
@@ -61,7 +151,7 @@ pub struct MemberImage {
 pub struct Unit {
     /// The conflict key: the canonical object that the device stores.
     pub key: ObjectRef,
-    /// The opaque route.
+    /// The opaque route, such as `route:ltm-pool-replace:1`.
     pub route: String,
     /// The guarantee.
     pub guarantee: Guarantee,
@@ -71,12 +161,17 @@ pub struct Unit {
     pub baseline_digest: String,
     /// The name of the fence data group, from the key and the baseline.
     pub fence: String,
-    /// The after-image of the whole pool, which the codec writes.
-    pub after: Vec<MemberImage>,
-    /// The managed edits: member, field and value.
-    pub managed: Vec<(String, String, Value)>,
-    /// The value of each managed field in the baseline, for the inverse.
-    pub before: Vec<Value>,
+    /// The native steps, in order, after the fence.
+    pub steps: Vec<Step>,
+    /// Each physical write of the steps, wider than the edits where the
+    /// codec writes a whole object.
+    pub footprint: Vec<String>,
+    /// The after-image.
+    pub expect: Vec<Expect>,
+    /// The capability records that the unit needs.
+    pub needs: Vec<Need>,
+    /// The semantic operations, with their inverses.
+    pub operations: Vec<Operation>,
 }
 
 impl Unit {
@@ -90,15 +185,41 @@ impl Unit {
             .unwrap_or("Common")
     }
 
-    /// The stored form, for the journal.
+    /// The physical writes, for the preview.
+    #[must_use]
+    pub fn writes(&self) -> Vec<String> {
+        self.footprint.clone()
+    }
+
+    /// The operations that restore the baseline, in reverse order.
+    #[must_use]
+    pub fn inverse(&self) -> Vec<Operation> {
+        self.operations
+            .iter()
+            .rev()
+            .map(|op| Operation {
+                target: op.target.clone(),
+                field: op.field.clone(),
+                change: op.inverse.clone(),
+                inverse: op.change.clone(),
+            })
+            .collect()
+    }
+
+    /// The stored form, for the journal. It is lossless.
     #[must_use]
     pub fn to_json(&self) -> Json {
         json!({
-            "key": self.key.name.as_deref(), "route": self.route, "guarantee": self.guarantee.as_str(),
+            "key": key_json(&self.key), "route": self.route, "guarantee": self.guarantee.as_str(),
             "baseline": self.baseline, "baseline_digest": self.baseline_digest, "fence": self.fence,
-            "after": self.after.iter().map(|m| json!([m.name, m.ratio, m.session])).collect::<Vec<_>>(),
-            "managed": self.managed.iter().map(|(m, f, v)| json!([m, f, value_json(v)])).collect::<Vec<_>>(),
-            "before": self.before.iter().map(value_json).collect::<Vec<_>>(),
+            "steps": self.steps.iter().map(Step::to_json).collect::<Vec<_>>(),
+            "footprint": self.footprint,
+            "expect": self.expect.iter().map(|e| json!({
+                "target": key_json(&e.target), "field": e.field.as_deref(),
+                "expected": expected_json(&e.expected),
+            })).collect::<Vec<_>>(),
+            "needs": self.needs.iter().map(|n| json!([n.kind, n.operation, n.route])).collect::<Vec<_>>(),
+            "operations": self.operations.iter().map(operation_json).collect::<Vec<_>>(),
         })
     }
 
@@ -107,64 +228,197 @@ impl Unit {
     /// # Errors
     /// `integrity` for a record that does not parse.
     pub fn from_json(value: &Json) -> Result<Self, Problem> {
-        let bad = || {
+        Self::parse(value).ok_or_else(|| {
             Problem::new(
                 Class::Integrity,
                 "bigip.journal.unit",
                 "the stored unit does not parse",
             )
-        };
-        let text = |v: &Json| v.as_str().map(str::to_owned).ok_or_else(bad);
-        Ok(Self {
-            key: ObjectRef::new(crate::POOL, &text(&value["key"])?),
+        })
+    }
+
+    fn parse(value: &Json) -> Option<Self> {
+        let text = |v: &Json| v.as_str().map(str::to_owned);
+        let list = |v: &Json| v.as_array().cloned();
+        Some(Self {
+            key: json_key(&value["key"])?,
             route: text(&value["route"])?,
-            guarantee: match value["guarantee"].as_str() {
-                Some("atomic-fenced") => Guarantee::AtomicFenced,
-                Some("atomic") => Guarantee::Atomic,
-                _ => Guarantee::PerStep,
-            },
+            guarantee: Guarantee::parse(value["guarantee"].as_str()),
             baseline: value["baseline"].as_u64(),
             baseline_digest: text(&value["baseline_digest"])?,
             fence: text(&value["fence"])?,
-            after: value["after"]
-                .as_array()
-                .ok_or_else(bad)?
+            steps: list(&value["steps"])?
                 .iter()
-                .map(|m| {
-                    Ok(MemberImage {
-                        name: text(&m[0])?,
-                        ratio: m[1].as_i64().ok_or_else(bad)?,
-                        session: text(&m[2])?,
+                .map(Step::from_json)
+                .collect::<Option<_>>()?,
+            footprint: list(&value["footprint"])?
+                .iter()
+                .map(text)
+                .collect::<Option<_>>()?,
+            expect: list(&value["expect"])?
+                .iter()
+                .map(|e| {
+                    Some(Expect {
+                        target: json_key(&e["target"])?,
+                        field: e["field"].as_str().map(Into::into),
+                        expected: json_expected(&e["expected"])?,
                     })
                 })
-                .collect::<Result<_, Problem>>()?,
-            managed: value["managed"]
-                .as_array()
-                .ok_or_else(bad)?
+                .collect::<Option<_>>()?,
+            needs: list(&value["needs"])?
                 .iter()
-                .map(|m| Ok((text(&m[0])?, text(&m[1])?, json_value(&m[2]))))
-                .collect::<Result<_, Problem>>()?,
-            before: value["before"]
-                .as_array()
-                .ok_or_else(bad)?
+                .map(|n| {
+                    Some(Need {
+                        kind: text(&n[0])?,
+                        operation: text(&n[1])?,
+                        route: text(&n[2])?,
+                    })
+                })
+                .collect::<Option<_>>()?,
+            operations: list(&value["operations"])?
                 .iter()
-                .map(json_value)
-                .collect(),
+                .map(json_operation)
+                .collect::<Option<_>>()?,
         })
     }
 }
 
-/// A value in its stored form.
+/// The stored form of a key, with its parents.
+#[must_use]
+pub fn key_json(key: &ObjectRef) -> Json {
+    json!({
+        "kind": key.kind.path(), "name": key.name.as_deref(),
+        "parent": key.parent.as_deref().map(key_json),
+    })
+}
+
+/// A key from its stored form.
+#[must_use]
+pub fn json_key(value: &Json) -> Option<ObjectRef> {
+    Some(ObjectRef {
+        parent: match &value["parent"] {
+            Json::Null => None,
+            parent => Some(Box::new(json_key(parent)?)),
+        },
+        kind: Kind::new(value["kind"].as_str()?),
+        name: value["name"].as_str().map(Into::into),
+    })
+}
+
+/// The lossless stored form of a value: the variant and its text.
+#[must_use]
+pub fn tagged(value: &Value) -> Json {
+    match value {
+        Value::Text(text) => json!({"text": text}),
+        Value::Integer(n) => json!({"integer": n}),
+        Value::Flag(b) => json!({"flag": b}),
+        Value::Address(a) => json!({"address": a.to_string()}),
+        Value::Endpoint(e) => json!({"endpoint": e.to_string()}),
+        Value::List(items) => json!({"list": items.iter().map(tagged).collect::<Vec<_>>()}),
+    }
+}
+
+/// A value from its lossless stored form.
+#[must_use]
+pub fn untagged(value: &Json) -> Option<Value> {
+    let (tag, inner) = value.as_object()?.iter().next()?;
+    Some(match tag.as_str() {
+        "text" => Value::Text(inner.as_str()?.into()),
+        "integer" => Value::Integer(inner.as_i64()?),
+        "flag" => Value::Flag(inner.as_bool()?),
+        "address" => Value::Address(inner.as_str()?.parse().ok()?),
+        "endpoint" => Value::Endpoint(inner.as_str()?.parse().ok()?),
+        "list" => Value::List(
+            inner
+                .as_array()?
+                .iter()
+                .map(untagged)
+                .collect::<Option<_>>()?,
+        ),
+        _ => return None,
+    })
+}
+
+fn expected_json(expected: &Expected) -> Json {
+    match expected {
+        Expected::Value(value) => json!({"value": tagged(value)}),
+        Expected::Null => json!("null"),
+        Expected::Default => json!("default"),
+        Expected::Present => json!("present"),
+        Expected::Absent => json!("absent"),
+    }
+}
+
+fn json_expected(value: &Json) -> Option<Expected> {
+    Some(match value.as_str() {
+        Some("null") => Expected::Null,
+        Some("default") => Expected::Default,
+        Some("present") => Expected::Present,
+        Some("absent") => Expected::Absent,
+        _ => Expected::Value(untagged(value.get("value")?)?),
+    })
+}
+
+fn change_json(change: &Change) -> Json {
+    match change {
+        Change::Set(value) => json!({"set": tagged(value)}),
+        Change::Null => json!("null"),
+        Change::Clear => json!("clear"),
+        Change::Delete => json!("delete"),
+        Change::Create(fields) => json!({"create": fields
+            .iter()
+            .map(|(name, value)| (name.to_string(), tagged(value)))
+            .collect::<Map<_, _>>()}),
+    }
+}
+
+fn json_change(value: &Json) -> Option<Change> {
+    Some(match value.as_str() {
+        Some("null") => Change::Null,
+        Some("clear") => Change::Clear,
+        Some("delete") => Change::Delete,
+        _ => match value.as_object()?.iter().next()? {
+            (tag, inner) if tag == "set" => Change::Set(untagged(inner)?),
+            (tag, inner) if tag == "create" => Change::Create(
+                inner
+                    .as_object()?
+                    .iter()
+                    .map(|(name, value)| Some((name.as_str().into(), untagged(value)?)))
+                    .collect::<Option<BTreeMap<_, _>>>()?,
+            ),
+            _ => return None,
+        },
+    })
+}
+
+fn operation_json(op: &Operation) -> Json {
+    json!({
+        "target": key_json(&op.target), "field": op.field.as_deref(),
+        "change": change_json(&op.change), "inverse": change_json(&op.inverse),
+    })
+}
+
+fn json_operation(value: &Json) -> Option<Operation> {
+    Some(Operation {
+        target: json_key(&value["target"])?,
+        field: value["field"].as_str().map(Into::into),
+        change: json_change(&value["change"])?,
+        inverse: json_change(&value["inverse"])?,
+    })
+}
+
+/// A value in its display form, for a preview.
 #[must_use]
 pub fn value_json(value: &Value) -> Json {
     match value {
         Value::Integer(n) => json!(n),
         Value::Flag(b) => json!(b),
+        Value::List(items) => json!(items.iter().map(value_json).collect::<Vec<_>>()),
         other => json!(other.to_string()),
     }
 }
 
-/// A value from its stored form.
+/// A value from its display form.
 #[must_use]
 pub fn json_value(value: &Json) -> Value {
     match value {
@@ -173,23 +427,40 @@ pub fn json_value(value: &Json) -> Value {
             .map_or_else(|| Value::Text(n.to_string().into()), Value::Integer),
         Json::Bool(b) => Value::Flag(*b),
         Json::String(s) => Value::Text(s.as_str().into()),
+        Json::Array(items) => Value::List(items.iter().map(json_value).collect()),
         other => Value::Text(other.to_string().into()),
     }
 }
 
-/// The digest of the baseline of a pool: its revision and each member with
-/// the fields that a whole-pool write carries.
+/// The digest of the baseline of an object: its presence, its revision, and
+/// each field of it and of its parts. A write of a part writes the whole
+/// object, so two writers of the same object make the same fence.
 #[must_use]
-pub fn baseline_digest(pool: &Observation) -> String {
-    let mut hash = Sha256::new();
-    hash.update(pool.key.to_string());
-    hash.update(pool.provenance.revision.unwrap_or_default().to_be_bytes());
-    for (name, member) in &pool.parts {
-        hash.update(name.as_bytes());
-        hash.update(member.field("ratio").to_string());
-        hash.update(member.field("session").to_string());
+pub fn baseline_digest(object: &Observation) -> String {
+    fn feed(hash: &mut Sha256, object: &Observation) {
+        hash.update(object.key.to_string());
+        hash.update(format!("{:?}", object.presence));
+        for (name, state) in &object.fields {
+            hash.update(name.as_bytes());
+            hash.update(format!("{state:?}"));
+        }
+        for part in object.parts.values() {
+            feed(hash, part);
+        }
     }
+    let mut hash = Sha256::new();
+    hash.update(object.provenance.revision.unwrap_or_default().to_be_bytes());
+    feed(&mut hash, object);
     hex::encode(hash.finalize())
+}
+
+/// The name of the fence of a key and its baseline.
+#[must_use]
+pub fn fence_name(key: &ObjectRef, digest: &str) -> String {
+    format!(
+        "bigip_fence_{}",
+        &hex::encode(Sha256::digest(format!("{key}|{digest}")))[..16]
+    )
 }
 
 /// What the driver knows about an attempt.
@@ -202,6 +473,11 @@ pub enum Receipt {
         /// True once the commit was sent, or possibly sent.
         commit_sent: bool,
     },
+    /// A tmsh `cli transaction`.
+    Tmsh {
+        /// True once the `submit` line was sent, or possibly sent.
+        submit_sent: bool,
+    },
 }
 
 impl Receipt {
@@ -213,12 +489,18 @@ impl Receipt {
                 transaction,
                 commit_sent,
             } => json!({"rest": {"transaction": transaction, "commit_sent": commit_sent}}),
+            Self::Tmsh { submit_sent } => json!({"tmsh": {"submit_sent": submit_sent}}),
         }
     }
 
     /// Reads the stored form.
     #[must_use]
     pub fn from_json(value: &Json) -> Option<Self> {
+        if let Some(tmsh) = value.get("tmsh") {
+            return Some(Self::Tmsh {
+                submit_sent: tmsh["submit_sent"].as_bool()?,
+            });
+        }
         let rest = value.get("rest")?;
         Some(Self::Rest {
             transaction: rest["transaction"].as_u64()?,
@@ -232,7 +514,7 @@ impl Receipt {
 pub struct Evidence {
     /// The revision that the read saw.
     pub revision: Option<u64>,
-    /// Later changes of fields of the unit, reported as drift.
+    /// Fields of the unit that do not show the after-image.
     pub drift: Vec<String>,
 }
 
@@ -273,6 +555,110 @@ pub enum Outcome {
         /// The last cause.
         cause: Problem,
     },
+}
+
+/// Reads the conflict key again through `source`, and compares it with the
+/// after-image of the unit. Any codec uses it after a commit.
+#[must_use]
+pub fn verify(source: &dyn Source, call: &Call, unit: &Unit, attempt: &str) -> Outcome {
+    let view = match crate::read_codec(call, "readback", source, &Read::keys([unit.key.clone()])) {
+        Ok(view) => view,
+        Err(cause) => {
+            return Outcome::InDoubt {
+                receipt: None,
+                cause,
+            };
+        }
+    };
+    let owner = view.observation(&unit.key);
+    let drift = unit
+        .expect
+        .iter()
+        .filter(|e| !shows(owner, e))
+        .map(|e| match &e.field {
+            Some(field) => format!("{}.{field}", e.target),
+            None => e.target.to_string(),
+        })
+        .collect();
+    Outcome::Committed {
+        attempt: attempt.into(),
+        readback: Evidence {
+            revision: owner.and_then(|o| o.provenance.revision),
+            drift,
+        },
+    }
+}
+
+/// True when the observation of the owner shows one entry of the after-image.
+fn shows(owner: Option<&Observation>, expect: &Expect) -> bool {
+    let mut chain = vec![&expect.target];
+    while let Some(parent) = chain.last().and_then(|k| k.parent.as_deref()) {
+        chain.push(parent);
+    }
+    chain.pop();
+    let mut object = owner;
+    for key in chain.iter().rev() {
+        object = object.and_then(|o| o.parts.get(key.name.as_deref().unwrap_or_default()));
+    }
+    let present = object.is_some_and(|o| o.presence == Presence::Present);
+    let Some(field) = &expect.field else {
+        return match expect.expected {
+            Expected::Absent => !present,
+            _ => present,
+        };
+    };
+    let Some(object) = object.filter(|_| present) else {
+        return false;
+    };
+    let state = object.field(field);
+    match &expect.expected {
+        Expected::Value(value) => state.value() == Some(value),
+        Expected::Null => state == FieldState::ExplicitNull,
+        Expected::Default => matches!(
+            state,
+            FieldState::Unset
+                | FieldState::Known {
+                    origin: Origin::Default { .. },
+                    ..
+                }
+        ),
+        Expected::Present | Expected::Absent => false,
+    }
+}
+
+/// The after-image entry of one operation.
+#[must_use]
+pub fn expect(op: &Operation) -> Expect {
+    let (field, expected) = match &op.change {
+        Change::Set(value) => (op.field.clone(), Expected::Value(value.clone())),
+        Change::Null => (op.field.clone(), Expected::Null),
+        Change::Clear => (op.field.clone(), Expected::Default),
+        Change::Create(_) => (None, Expected::Present),
+        Change::Delete => (None, Expected::Absent),
+    };
+    Expect {
+        target: op.target.clone(),
+        field,
+        expected,
+    }
+}
+
+/// The name of the capability operation of a semantic operation.
+#[must_use]
+pub fn operation_name(op: &Operation) -> &'static str {
+    let part = op.target.parent.is_some();
+    match (&op.change, part) {
+        (Change::Create(_), false) => "create",
+        (Change::Delete, false) => "delete",
+        (Change::Create(_), true) => "add-part",
+        (Change::Delete, true) => "remove-part",
+        (Change::Set(_), false) => "set-field",
+        (Change::Clear, false) => "clear-field",
+        (Change::Null, false) => "null-field",
+        (Change::Set(_), true) => "set-member-field",
+        (Change::Clear, true) => "clear-member-field",
+        (Change::Null, true) => "null-member-field",
+    }
 }
 
 /// Records a receipt before the next native step. Execution implements it
@@ -362,4 +748,51 @@ pub trait Transactions: Send + Sync {
     /// # Errors
     /// The problem of the driver.
     fn release(&self, call: &Call, unit: &Unit) -> Result<(), Problem>;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_unit_keeps_every_value_in_its_stored_form() {
+        let pool = ObjectRef::new("ltm/pool", "/P/checkout");
+        let member = pool.clone().part("ltm/pool/members", "/P/web1:8443");
+        let op = Operation {
+            target: member,
+            field: Some("ratio".into()),
+            change: Change::Set(Value::Integer(5)),
+            inverse: Change::Clear,
+        };
+        let create = Operation {
+            target: ObjectRef::new("ltm/virtual", "/P/vs"),
+            field: None,
+            change: Change::Create(BTreeMap::from([(
+                "destination".into(),
+                Value::Endpoint("/P/192.0.2.1:443".parse().unwrap()),
+            )])),
+            inverse: Change::Delete,
+        };
+        let unit = Unit {
+            key: pool.clone(),
+            route: "rest-transaction".into(),
+            guarantee: Guarantee::AtomicFenced,
+            baseline: Some(7),
+            baseline_digest: "d".into(),
+            fence: fence_name(&pool, "d"),
+            steps: vec![Step::Tmsh {
+                command: "modify ltm pool /P/checkout".into(),
+            }],
+            footprint: vec!["/P/checkout.members./P/web1:8443".into()],
+            expect: vec![expect(&op), expect(&create)],
+            needs: vec![Need {
+                kind: "ltm/pool".into(),
+                operation: operation_name(&op).into(),
+                route: "r".into(),
+            }],
+            operations: vec![op, create],
+        };
+        assert_eq!(Unit::from_json(&unit.to_json()).unwrap(), unit);
+        assert_eq!(unit.inverse()[0].change, Change::Delete);
+    }
 }

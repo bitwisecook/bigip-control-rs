@@ -157,23 +157,41 @@ impl Appliance {
                 )
             }));
         }
+        if let Some(pending) = preview
+            .differences
+            .iter()
+            .find(|d| d.classification == bigip_planner::Classification::Pending)
+        {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.preview.pending",
+                format!(
+                    "{} {} is known only after apply: give the value, then qualify again",
+                    pending.key, pending.path
+                ),
+            )
+            .operation("adaptor.qualify"));
+        }
         let identity = writes.source.identity(call)?;
         for unit in preview.units_for_execution() {
-            let known = self.capabilities.iter().any(|c| {
-                c.route == unit.route
-                    && c.version == identity.version
-                    && c.kind == unit.key.kind.path()
-            });
-            if !known {
-                return Err(Problem::new(
-                    Class::Unsupported,
-                    "bigip.qualify.capability",
-                    format!(
-                        "no capability record for {} on {} {}",
-                        unit.route, identity.version, identity.build
-                    ),
-                )
-                .operation("adaptor.qualify"));
+            for need in &unit.needs {
+                let known = self.capabilities.iter().any(|c| {
+                    c.route == need.route
+                        && c.operation == need.operation
+                        && c.version == identity.version
+                        && c.kind == need.kind
+                });
+                if !known {
+                    return Err(Problem::new(
+                        Class::Unsupported,
+                        "bigip.qualify.capability",
+                        format!(
+                            "no capability record for {} of {} through {} on {} {}",
+                            need.operation, need.kind, need.route, identity.version, identity.build
+                        ),
+                    )
+                    .operation("adaptor.qualify"));
+                }
             }
         }
         let fresh = self.refresh(call, preview, edits)?;
@@ -236,8 +254,7 @@ pub fn preview(
         preview_with(baselines, edits, codec)
     } else {
         let plan = plan(baselines, edits);
-        let units =
-            crate::rest::units(&change(baselines, &plan), crate::rest::ROUTE).unwrap_or_default();
+        let units = crate::rest::units(&change(baselines, &plan)).unwrap_or_default();
         Preview::new(plan, units)
     }
 }
@@ -262,7 +279,7 @@ fn change(baselines: &BTreeMap<ObjectRef, Observation>, plan: &bigip_planner::Pl
     let keys: Vec<&ObjectRef> = plan
         .operations
         .iter()
-        .filter_map(|op| op.target.parent.as_deref())
+        .map(bigip_planner::Operation::owner)
         .collect();
     ChangeSet {
         baselines: baselines

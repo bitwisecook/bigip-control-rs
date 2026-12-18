@@ -1231,7 +1231,10 @@ impl PyMemberEdit {
             .unwrap_or_else(PoisonError::into_inner);
         let _ = py;
         tx.edits()
-            .filter_map(|bigip_control::Edit::Set { key, path, value }| {
+            .filter_map(|edit| {
+                let bigip_control::Edit::Set { key, path, value } = edit else {
+                    return None;
+                };
                 (key == &self.key
                     && path.0.iter().map(AsRef::as_ref).eq([
                         "members",
