@@ -20,7 +20,7 @@ Each of these steps passes the test in its "Done when" cell, on fixtures and, wh
 |---|---|
 | Rust core, blocking facade, C ABI, C++ and Python | Done. Tests pass. |
 | Go and Swift | Done. Tests pass. |
-| Java, Kotlin, JS and TS, Ruby, Tcl | Done. Tests pass, and the pages name the new API. In Ruby, an empty list of drivers raises `ArgumentError`, not `bigip.adaptor.drivers`. Check the Tcl manual against the new commands. |
+| Java, Kotlin, JS and TS, Ruby, Tcl | Done. Tests pass, and the pages name the new API. In Ruby, an empty list of drivers raises `ArgumentError`, not `bigip.adaptor.drivers`. |
 
 When a binding is done, remove its old names: `Profile`, the user's `RestDriver` (now `Exchange`) and the profile tests.
 
