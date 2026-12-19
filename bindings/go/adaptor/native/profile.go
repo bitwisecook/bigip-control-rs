@@ -92,7 +92,7 @@ func addProfile(table *C.bigip_profiles, args *memory, authority string, profile
 			return err
 		}
 		result = C.bigip_profiles_add_driver(table, name, driver, &problem)
-		C.bigip_rest_driver_free(driver)
+		C.bigip_exchange_free(driver)
 	case archiveProfile:
 		file := args.text(profile.name, "archive name")
 		if args.err != nil {
@@ -146,7 +146,7 @@ func cProfile(authority string, profile Profile) (*C.bigip_profile, error) {
 			return nil, err
 		}
 		result = C.bigip_profile_driver(driver, &made, &problem)
-		C.bigip_rest_driver_free(driver)
+		C.bigip_exchange_free(driver)
 	case fixtureProfile, fixtureTmshProfile:
 		if profile.fixture == nil {
 			return nil, argumentError("the fixture profile of " + authority + " has no device")

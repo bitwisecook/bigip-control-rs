@@ -127,7 +127,7 @@ class QKView:
 
 @dataclass(frozen=True)
 class Request:
-    """One iControl REST request for :meth:`RestDriver.send`.
+    """One iControl REST request for :meth:`Exchange.send`.
 
     The body can contain the value of a secret, so ``repr`` does not show it. Do not log it.
     """
@@ -139,12 +139,12 @@ class Request:
     content: bytes = field(repr=False)
 
 
-class RestDriver(ABC):
-    """The base of a driver that you write in Python, with your own HTTP client.
+class Exchange(ABC):
+    """The base of an exchange that you write in Python, with your own HTTP client.
 
     ::
 
-        class SessionDriver(RestDriver):
+        class SessionExchange(Exchange):
             def __init__(self, session, origin, secrets=None):
                 self.session, self.origin, self.secrets = session, origin, secrets
 
@@ -155,12 +155,12 @@ class RestDriver(ABC):
                 return Response(answer.status_code, tuple(answer.headers.items()), answer.content)
 
         adaptor = Adaptor.open(
-            {"shop": Profile.rest(SessionDriver(session, "https://bigip.shop.example"))},
+            {"shop": RestDriver(Connection.exchange(SessionExchange(session, "https://bigip.shop.example")))},
             providers=Providers.in_memory().secrets(EnvSecretResolver()),
         )
 
     The library makes each request, and decodes and checks each answer. The driver adds the
-    credentials. It is for :meth:`bigip_control.Adaptor.open` and
+    credentials. It goes to :meth:`bigip_control.Connection.exchange`, for :meth:`bigip_control.Adaptor.open` and
     :meth:`bigip_control.AsyncAdaptor.open`. With ``AsyncAdaptor``, ``send`` can be
     ``async def``: it runs on the event loop of the call. ``Adaptor`` refuses an async ``send``
     when it opens. An estate needs a driver of the library.
@@ -183,4 +183,4 @@ class RestDriver(ABC):
         """
 
 
-Driver: TypeAlias = IControlRest | TMSH | SCF | UCS | QKView | RestDriver
+Driver: TypeAlias = IControlRest | TMSH | SCF | UCS | QKView | Exchange

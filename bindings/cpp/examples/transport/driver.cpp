@@ -14,7 +14,7 @@
 #endif
 
 // A driver for one device. Each request has its own connection.
-class CurlDriver : public bigip::RestDriver {
+class CurlDriver : public bigip::Exchange {
 public:
     CurlDriver(std::string origin, std::string username, std::string password, bool verify_tls)
         : origin_(std::move(origin)), username_(std::move(username)), password_(std::move(password)),

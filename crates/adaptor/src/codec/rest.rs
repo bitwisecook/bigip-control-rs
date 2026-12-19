@@ -347,7 +347,7 @@ impl<E: HttpExchange> Source for RestCodec<E> {
             joined: crate::Joined::default(),
         };
         // The items that only the GUI writes come from the tmui driver, where
-        // the profile has one.
+        // the driver has one.
         if let Some(tmui) = &self.tmui {
             tmui.read_into(call, plan, &mut batch)
                 .map_err(|problem| problem.operation("adaptor.load"))?;

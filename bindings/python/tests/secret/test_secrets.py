@@ -12,7 +12,7 @@ from unittest.mock import patch
 from bigip_control import estate
 from bigip_control.adaptor import Adaptor, DriverError, ObservationState
 from bigip_control.driver.declared import Declaration, Resource, plan
-from bigip_control.transport import SCF, IControlRest, RestDriver
+from bigip_control.transport import SCF, IControlRest, Exchange
 from bigip_control.driver.rest import Response
 from bigip_control.secret import (
     ArgumentSecretResolver, ChainSecretResolver, DotEnvSecretResolver, EnvSecretResolver, KeyValueSecretResolver,
@@ -183,7 +183,7 @@ class ResolverTest(unittest.TestCase):
         self.assertIs(raised.exception.reason, SecretReason.RESOLVER_FAILED)
 
 
-class Device(RestDriver):
+class Device(Exchange):
     """A driver in Python for a device with one monitor."""
 
     PATH = "/mgmt/tm/ltm/monitor/http/~Common~probe"

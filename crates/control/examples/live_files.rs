@@ -23,7 +23,8 @@ use std::sync::Arc;
 use bigip_adaptor::access::{Access, AccountRef};
 use bigip_adaptor::files::serve::SourceUrl;
 use bigip_adaptor::files::{Area, Bytes, Digest, FileName, FileTransfer, Transfer};
-use bigip_control::blocking::{Adaptor, Profile, Providers};
+use bigip_control::blocking::{Adaptor, Providers};
+use bigip_control::transport::Connection;
 use bigip_control::{Call, Problem, Value, pool};
 use bigip_driver_rest::RestDriver;
 use bigip_transport::{HttpExchange, HttpRequest, ShellCarrier, ShellReply, ShellRequest};
@@ -140,7 +141,7 @@ fn manager(call: &Call, shell: &Shell, journal: &str, account: &dyn Fn(&str) -> 
     let adaptor = Adaptor::open(
         [(
             "manager",
-            Profile::rest_shared(manager.clone()).account(USER),
+            RestDriver::new(Connection::exchange(manager.clone()).with_account(USER)),
         )],
         Providers::journal(journal).expect("journal"),
     )

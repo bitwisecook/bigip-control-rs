@@ -7,14 +7,17 @@
 
 ## Open an adaptor and change a pool
 
-`Adaptor.open` is the front door. Get the device of an authority, load objects
-into a view, and change them through a transaction. A transaction gives a
-durable run and its outcome.
+`Adaptor.open` is the front door. Give it a driver, or a list of drivers in
+order, for each authority. Each driver goes over a `Connection`. Get the device
+of an authority, load objects into a view, and change them through a
+transaction. A transaction gives a durable run and its outcome.
 
 ```python
-from bigip_control import Adaptor, Profile, Providers, pool
+from bigip_control import Adaptor, Connection, Providers, RestDriver, pool
 
-adaptor = Adaptor.open({"east-a": Profile.rest(driver)}, Providers.journal("runs"))
+https = Connection.https("bigip.example:443", "admin")
+providers = Providers.journal("runs").credentials(lambda authority, account: vault.get(account))
+adaptor = Adaptor.open({"east-a": RestDriver(https)}, providers)
 device = adaptor.device("east-a")
 with device.transaction(request_id="change-42") as tx:
     tx.edit(pool("/Common/checkout")).members["web1:80"].ratio = 5
@@ -36,17 +39,25 @@ with device.transaction(request_id="change-42") as tx:
   sync wait with a limit refuses it with the code `bigip.wait.caller-place`.
 - A secret field takes a `SecretToken`. `Providers.secrets` has the resolver,
   and only a driver that verifies the device gets the value.
+- A connection holds no password. `Connection.https` and `Connection.ssh` ask
+  the function of `Providers.credentials` at each login, with the authority and
+  the account. `Connection.exchange(driver)` sends through a driver of your
+  program, which adds the credentials itself.
+- `{"east-a": [TmshDriver(ssh), RestDriver(https)]}` reaches one device
+  through more than one driver, in this order. `RestDriver(https,
+  tmui=TmuiDriver(https))` writes the items that only the Configuration utility
+  writes.
 
 ## Check the roles of an account
 
-Give a profile the account of its session. The first `qualify` reads the login
+Give a connection the account of its session. The first `qualify` reads the login
 shell and the role in each partition of that user, and refuses an operation
 that the role does not permit before anything is sent.
 
 ```python
 from bigip_control.errors import DeniedError
 
-adaptor = Adaptor.open({"east-a": Profile.rest(driver, account="tenant-op")})
+adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(driver).with_account("tenant-op"))})
 tx = adaptor.device("east-a").transaction()
 tx.edit(pool("/tenant-a/web")).members["web1:80"].ratio = 5
 try:

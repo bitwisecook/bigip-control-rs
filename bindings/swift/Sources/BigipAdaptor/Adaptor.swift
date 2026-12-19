@@ -90,7 +90,7 @@ private func cProfile(_ profile: Profile, authority: String) throws(BigipError) 
         return Handle(try make { bigip_profile_fixture_tmsh(device.handle, $0, $1) }, free: bigip_profile_free)
     case .rest(let driver):
         let c = try cDriver(driver)
-        defer { bigip_rest_driver_free(c) }
+        defer { bigip_exchange_free(c) }
         return Handle(try make { bigip_profile_driver(c, $0, $1) }, free: bigip_profile_free)
     case .ordered(let parts):
         let handles = try parts.map { (part) throws(BigipError) -> Handle in

@@ -47,7 +47,7 @@ struct RestOptions {
 };
 
 /**
- * iControl REST request for RestDriver::send(). The views are valid only during the call. The body can
+ * iControl REST request for Exchange::send(). The views are valid only during the call. The body can
  * contain the value of a secret, so do not write it to a log.
  */
 struct RestMessage {
@@ -57,7 +57,7 @@ struct RestMessage {
     std::string_view body; /**< Body. It is empty for a read. */
 };
 
-/** Answer of a device that RestDriver::send() returns. */
+/** Answer of a device that Exchange::send() returns. */
 struct RestAnswer {
     std::uint16_t status; /**< HTTP status, from 100 to 999. */
     std::vector<std::pair<std::string, std::string>> headers = {}; /**< Headers. A name can occur more than once. */
@@ -69,9 +69,9 @@ struct RestAnswer {
  * ReadSession or a Writer. The library makes each request, and decodes and checks each answer. If more
  * than one thread uses the driver, it must permit this. See @ref cpp_driver_example.
  */
-class RestDriver {
+class Exchange {
 public:
-    virtual ~RestDriver() = default;
+    virtual ~Exchange() = default;
     /**
      * Sends one request one time, and returns the answer with any status. Add the credentials and a
      * time limit, and do not follow a redirect.
@@ -89,19 +89,19 @@ public:
 };
 
 namespace detail {
-using RestDriverHandle = std::unique_ptr<const bigip_rest_driver, decltype(&bigip_rest_driver_free)>;
+using ExchangeHandle = std::unique_ptr<const bigip_exchange, decltype(&bigip_exchange_free)>;
 
 inline std::string_view view(bigip_bytes bytes) {
     return bytes.length ? std::string_view(reinterpret_cast<const char *>(bytes.data), bytes.length) : std::string_view{};
 }
 
-inline bool call_driver(void *context, const bigip_rest_message *native, bigip_rest_answer *output) noexcept {
+inline bool call_exchange(void *context, const bigip_rest_message *native, bigip_rest_answer *output) noexcept {
     try {
         RestMessage request{native->method, native->target, {}, view(native->body)};
         for (std::size_t i = 0; i < native->header_count; ++i) {
             request.headers.emplace_back(view(native->headers[i].name), view(native->headers[i].value));
         }
-        const auto answer = (*static_cast<const std::shared_ptr<RestDriver> *>(context))->send(request);
+        const auto answer = (*static_cast<const std::shared_ptr<Exchange> *>(context))->send(request);
         bool valid = bigip_rest_answer_set_status(output, answer.status) &&
                      bigip_rest_answer_add_body(output, answer.body.data(), answer.body.size());
         for (const auto &[name, value] : answer.headers) {
@@ -115,15 +115,15 @@ inline bool call_driver(void *context, const bigip_rest_message *native, bigip_r
     }
 }
 
-inline void free_driver(void *context) noexcept { delete static_cast<std::shared_ptr<RestDriver> *>(context); }
+inline void free_exchange(void *context) noexcept { delete static_cast<std::shared_ptr<Exchange> *>(context); }
 
-inline RestDriverHandle make_driver(const std::shared_ptr<RestDriver> &driver) {
+inline ExchangeHandle make_exchange(const std::shared_ptr<Exchange> &driver) {
     if (!driver) throw std::invalid_argument("The REST driver is null");
-    auto context = std::make_unique<std::shared_ptr<RestDriver>>(driver);
-    RestDriverHandle handle(bigip_rest_driver_new(call_driver, context.get(), free_driver, nullptr), bigip_rest_driver_free);
+    auto context = std::make_unique<std::shared_ptr<Exchange>>(driver);
+    ExchangeHandle handle(bigip_exchange_new(call_exchange, context.get(), free_exchange, nullptr), bigip_exchange_free);
     if (!handle) throw std::runtime_error("Cannot make the REST driver");
     static_cast<void>(context.release()); // the library frees it
-    bigip_rest_driver_set_verifies_tls(handle.get(), driver->verifies_tls());
+    bigip_exchange_set_verifies_tls(handle.get(), driver->verifies_tls());
     return handle;
 }
 }
@@ -168,8 +168,8 @@ public:
      * Opens a session that uses your driver, and reads the identity of the device. The session shares
      * the driver. If send() throws an exception, it is nested in the error. See @ref cpp_driver_example.
      */
-    explicit ReadSession(const std::shared_ptr<RestDriver> &driver) {
-        const auto native = detail::make_driver(driver);
+    explicit ReadSession(const std::shared_ptr<Exchange> &driver) {
+        const auto native = detail::make_exchange(driver);
         const detail::NativeCall call;
         char *message = nullptr;
         session_.reset(bigip_session_open_driver(native.get(), &message));
@@ -324,8 +324,8 @@ public:
      * driver, and puts the value of a secret in the body of the request. See @ref cpp_driver_example.
      * @throws std::runtime_error If the connection fails. An exception from the driver is nested in it.
      */
-    explicit Writer(const std::shared_ptr<RestDriver> &driver, const std::optional<SecretSource> &secrets = std::nullopt) {
-        const auto native = detail::make_driver(driver);
+    explicit Writer(const std::shared_ptr<Exchange> &driver, const std::optional<SecretSource> &secrets = std::nullopt) {
+        const auto native = detail::make_exchange(driver);
         open([&](char **error) { return bigip_writer_open_driver(native.get(), resolver(secrets), error); });
     }
 

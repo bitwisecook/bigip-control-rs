@@ -4,10 +4,13 @@
 //! The sync form, with the same names as the async form at the root.
 //!
 //! ```
-//! use bigip_control::blocking::{Adaptor, Profile, Providers};
+//! use bigip_control::blocking::{Adaptor, Providers};
+//! use bigip_control::driver::rest::RestDriver;
+//! use bigip_control::transport::Connection;
 //! use bigip_control::{Call, pool};
 //! # let device = bigip_transport_fixture::Device::with_pool("/P/checkout", &[("/P/web1:8443", 2)]);
-//! let adaptor = Adaptor::open([("east-a", Profile::rest(device.clone()))], Providers::in_memory())?;
+//! let connection = Connection::fixture(device.clone());
+//! let adaptor = Adaptor::open([("east-a", RestDriver::new(connection))], Providers::in_memory())?;
 //! let device = adaptor.device("east-a")?;
 //! let call = Call::new();
 //! let mut tx = device.transaction(None);
@@ -26,15 +29,9 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::{Arc, PoisonError, RwLock};
 
-use bigip_adaptor::access::{self, AccountRef};
-use bigip_adaptor::appliance::AccessReader;
-use bigip_adaptor::ordered::{Driver, Ordered};
 use bigip_adaptor::port::Unit;
-use bigip_adaptor::codec::rest::RestCodec;
-use bigip_adaptor::codec::tmsh::TmshCodec;
-use bigip_adaptor::{
-    Appliance, Bound, ObservationSource, Preview, Read, Source, View, Writes, codec::archive::ArchiveCodec,
-};
+use bigip_adaptor::{Appliance, Bound, ObservationSource, Preview, Read, Source, View};
+use bigip_call::credential::CredentialProvider;
 use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Conflict, Error, Problem, RunRef};
 use bigip_execution::{
@@ -44,17 +41,19 @@ use bigip_execution::{
 use bigip_object::{ObjectRef, Value};
 use bigip_planner::{Change, Desired, Edit, FieldPath};
 use bigip_secrets::SecretResolver;
-use bigip_transport::{ByteSource, HttpExchange, TmshCarrier};
 use serde_json::{Value as Json, json};
 
-/// The version of the stored form of a preview.
+mod drivers;
 mod estate;
 mod traffic;
+
+pub use drivers::{Driver, Drivers};
 
 pub use bigip_execution::estate::{EstateState, Phase, ReleasePolicy};
 pub use estate::{EstateStatus, PreparedEstate};
 pub use traffic::{Cohort, EstateGuarantee, ServingPath, TrafficPlan};
 
+/// The version of the stored form of a preview.
 const STORED_VERSION: u64 = 1;
 
 /// Seconds since 1970.
@@ -68,294 +67,13 @@ fn preview_digest(preview: &Json) -> String {
     bigip_adaptor::stored_digest(preview)
 }
 
-/// How to reach one device, and the account of the session.
-#[derive(Clone)]
-pub struct Profile {
-    route: Route,
-    account: Option<Box<str>>,
-    asm: Option<Arc<dyn bigip_transport::HttpExchange>>,
-    shell: Option<Arc<dyn bigip_transport::ShellCarrier>>,
-    tmui: Option<bigip_adaptor::codec::tmui::TmuiCodec>,
-}
-
-#[derive(Clone)]
-enum Route {
-    /// iControl REST, for reads and writes.
-    Rest(Arc<dyn HttpExchange>),
-    /// tmsh, for reads and writes.
-    Tmsh(Arc<dyn TmshCarrier>),
-    /// An archive, read-only, with an offline authority.
-    Archive(Arc<dyn ByteSource>),
-    /// More than one driver of one device, in order.
-    Ordered(Vec<Profile>),
-}
-
-impl Profile {
-    fn of(route: Route) -> Self {
-        Self {
-            route,
-            account: None,
-            asm: None,
-            shell: None,
-            tmui: None,
-        }
-    }
-
-    /// The profile with the Configuration utility of the same device, for
-    /// the items that only the GUI writes, such as the metadata formats of
-    /// PEM service chains. The driver logs in through the login form with
-    /// these credentials, and names `origin`, such as
-    /// `https://bigip.example`, as the referrer of each request, as a
-    /// browser does. An account whose password expired is refused: it must
-    /// change its password first. Without a tmui driver, a change to such an
-    /// item is refused.
-    #[must_use]
-    pub fn with_tmui(
-        mut self,
-        exchange: impl HttpExchange + 'static,
-        credentials: bigip_driver_tmui::Credentials,
-        origin: &str,
-    ) -> Self {
-        let exchange: Arc<dyn HttpExchange> = Arc::new(exchange);
-        self.tmui = Some(bigip_adaptor::codec::tmui::TmuiCodec::new(
-            bigip_driver_tmui::TmuiDriver::new(exchange, credentials).with_origin(origin),
-        ));
-        self
-    }
-
-    /// The profile with a shell of the same device, such as SSH with a bash
-    /// login, for `ZoneRunner`. Without one, a tmsh profile runs the commands
-    /// of the name server through `run util bash -c`. Only an administrator
-    /// has a shell.
-    #[must_use]
-    pub fn with_shell(mut self, carrier: impl bigip_transport::ShellCarrier + 'static) -> Self {
-        self.shell = Some(Arc::new(carrier));
-        self
-    }
-
-    /// The profile with a carrier of the `/mgmt/tm/asm` routes of the same
-    /// device, such as asm over shell. A tmsh profile reads and writes WAF
-    /// policies through it. A REST profile carries these routes in its own
-    /// session.
-    #[must_use]
-    pub fn with_asm(mut self, carrier: impl bigip_transport::HttpExchange + 'static) -> Self {
-        self.asm = Some(Arc::new(carrier));
-        self
-    }
-
-    /// A REST profile over an exchange.
-    pub fn rest(exchange: impl HttpExchange + 'static) -> Self {
-        Self::of(Route::Rest(Arc::new(exchange)))
-    }
-
-    /// A REST profile over an exchange that other profiles also use.
-    #[must_use]
-    pub fn rest_shared(exchange: Arc<dyn HttpExchange>) -> Self {
-        Self::of(Route::Rest(exchange))
-    }
-
-    /// A tmsh profile over a carrier.
-    pub fn tmsh(carrier: impl TmshCarrier + 'static) -> Self {
-        Self::of(Route::Tmsh(Arc::new(carrier)))
-    }
-
-    /// A tmsh profile over a carrier that other profiles also use.
-    #[must_use]
-    pub fn tmsh_shared(carrier: Arc<dyn TmshCarrier>) -> Self {
-        Self::of(Route::Tmsh(carrier))
-    }
-
-    /// An archive profile.
-    pub fn archive(bytes: impl ByteSource + 'static) -> Self {
-        Self::of(Route::Archive(Arc::new(bytes)))
-    }
-
-    /// One device through more than one driver, in this order, such as
-    /// REST and then tmsh. A read uses the first driver that answers, and
-    /// the next driver only after a failure with `NotSent`. A field that a
-    /// driver does not give comes from the next driver that gives it. A
-    /// write goes through the first driver that can carry it; a change that
-    /// one driver cannot carry runs as ordered groups, each with its
-    /// readback. Each profile keeps its account and its carrier of the
-    /// `/mgmt/tm/asm` routes; the first account reads the roles of the
-    /// session.
-    #[must_use]
-    pub fn ordered(profiles: impl IntoIterator<Item = Profile>) -> Self {
-        let mut flat = Vec::new();
-        for profile in profiles {
-            match profile.route {
-                Route::Ordered(inner) => flat.extend(inner),
-                _ => flat.push(profile),
-            }
-        }
-        let account = flat.iter().find_map(|p| p.account.clone());
-        Self {
-            route: Route::Ordered(flat),
-            account,
-            asm: None,
-            shell: None,
-            tmui: None,
-        }
-    }
-
-    /// The same profile, for the session of this account. The first
-    /// `qualify` reads the login shell and the roles of the account, and
-    /// refuses an operation that its roles do not permit.
-    #[must_use]
-    pub fn account(self, name: &str) -> Self {
-        Self {
-            account: Some(name.into()),
-            ..self
-        }
-    }
-
-    /// A REST profile over HTTPS to a management authority, such as
-    /// `bigip.example:443`, with the credentials of one account. The REST
-    /// driver logs in, and renews a managed token. A profile with a user
-    /// reads the roles of that user.
-    ///
-    /// # Errors
-    /// `invalid` for an authority that is not valid or that holds credentials.
-    #[cfg(not(target_family = "wasm"))]
-    pub fn https(
-        authority: &str,
-        credentials: bigip_driver_rest::Credentials,
-        options: &bigip_transport_https::Options,
-    ) -> Result<Self, Error> {
-        let https = bigip_transport_https::Https::new(authority, options).map_err(|error| {
-            Problem::new(Class::Invalid, "bigip.profile.authority", error.to_string())
-        })?;
-        let user = match &credentials {
-            bigip_driver_rest::Credentials::Basic { user, .. }
-            | bigip_driver_rest::Credentials::Login { user, .. } => Some(user.clone()),
-            bigip_driver_rest::Credentials::Token(_) => None,
-        };
-        let profile = Self::rest(bigip_driver_rest::Session::new(https, credentials));
-        Ok(match user {
-            Some(user) => profile.account(&user),
-            None => profile,
-        })
-    }
-
-    /// The reader of the access of the account, for a route that can read it.
-    fn reader(&self, authority: &str) -> Option<AccessReader> {
-        let account = AccountRef {
-            name: self.account.clone()?,
-            authority: authority.into(),
-        };
-        match &self.route {
-            Route::Rest(exchange) => Some(access::rest_reader(Arc::clone(exchange), account)),
-            Route::Tmsh(carrier) => Some(access::tmsh_reader(Arc::clone(carrier), account)),
-            Route::Archive(_) => None,
-            Route::Ordered(profiles) => profiles
-                .iter()
-                .find(|p| p.account.is_some())
-                .and_then(|p| p.reader(authority)),
-        }
-    }
-}
-
-/// The reads and the writes of one profile.
-fn bind(
-    authority: &str,
-    profile: Profile,
-    providers: &Providers,
-) -> Result<(Bound, Option<Writes>), Error> {
-    Ok(match profile.route {
-        Route::Rest(exchange) => {
-            let codec = match &providers.secrets {
-                Some(resolver) => RestCodec::with_secrets(exchange, Arc::clone(resolver)),
-                None => RestCodec::new(exchange),
-            };
-            let codec = match &profile.tmui {
-                Some(tmui) => codec.with_tmui(tmui.clone()),
-                None => codec,
-            };
-            let writes = Writes {
-                transactions: Arc::new(codec.clone()),
-                source: Arc::new(codec.clone()),
-            };
-            (Bound::Codec(Arc::new(codec)), Some(writes))
-        }
-        Route::Tmsh(carrier) => {
-            let codec = TmshCodec::new(carrier);
-            let codec = match &profile.shell {
-                Some(shell) => codec.with_shell(Arc::clone(shell)),
-                None => codec,
-            };
-            let codec = match &profile.tmui {
-                Some(tmui) => codec.with_tmui(tmui.clone()),
-                None => codec,
-            };
-            let codec = Arc::new(match &profile.asm {
-                Some(asm) => codec.with_asm(Arc::clone(asm)),
-                None => codec,
-            });
-            let writes = Writes {
-                transactions: codec.clone(),
-                source: codec.clone(),
-            };
-            (Bound::Codec(codec), Some(writes))
-        }
-        Route::Archive(bytes) => (Bound::Codec(Arc::new(ArchiveCodec::new(bytes))), None),
-        Route::Ordered(profiles) => {
-            let mut drivers = Vec::new();
-            for profile in profiles {
-                let name = match profile.route {
-                    Route::Rest(_) => "rest",
-                    Route::Tmsh(_) => "tmsh",
-                    Route::Archive(_) | Route::Ordered(_) => {
-                        return Err(Problem::new(
-                            Class::Invalid,
-                            "bigip.profile.drivers",
-                            format!(
-                                "an ordered profile of {authority} holds only REST and tmsh profiles"
-                            ),
-                        )
-                        .into());
-                    }
-                };
-                let (_, writes) = bind(authority, profile, providers)?;
-                let writes = writes.expect("a REST or tmsh profile writes");
-                drivers.push(Driver {
-                    name: name.into(),
-                    source: writes.source,
-                    transactions: writes.transactions,
-                });
-            }
-            let ordered = Arc::new(Ordered::new(drivers)?);
-            let writes = Writes {
-                transactions: ordered.clone(),
-                source: ordered.clone(),
-            };
-            (Bound::Codec(ordered), Some(writes))
-        }
-    })
-}
-
-impl std::fmt::Debug for Profile {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let route = match self.route {
-            Route::Rest(_) => "rest",
-            Route::Tmsh(_) => "tmsh",
-            Route::Archive(_) => "archive",
-            Route::Ordered(_) => "ordered",
-        };
-        f.debug_struct("Profile")
-            .field("route", &route)
-            .field("account", &self.account)
-            .field("asm", &self.asm.is_some())
-            .field("shell", &self.shell.is_some())
-            .field("tmui", &self.tmui.is_some())
-            .finish()
-    }
-}
-
-/// The providers of an adaptor: the journal, and the resolver of secrets.
+/// The providers of an adaptor: the journal, the resolver of secrets, and the
+/// credentials provider.
 #[derive(Clone)]
 pub struct Providers {
     store: Arc<dyn Store>,
     secrets: Option<Arc<dyn SecretResolver>>,
+    credentials: Option<Arc<dyn CredentialProvider>>,
 }
 
 impl std::fmt::Debug for Providers {
@@ -401,6 +119,7 @@ impl Providers {
         Ok(Self {
             store: Arc::new(FileStore::open(&directory.into())?),
             secrets: None,
+            credentials: None,
         })
     }
 
@@ -410,6 +129,7 @@ impl Providers {
         Self {
             store: Arc::new(MemoryStore::default()),
             secrets: None,
+            credentials: None,
         }
     }
 
@@ -419,6 +139,7 @@ impl Providers {
         Self {
             store,
             secrets: None,
+            credentials: None,
         }
     }
 
@@ -427,6 +148,16 @@ impl Providers {
     #[must_use]
     pub fn secrets(mut self, resolver: Arc<dyn SecretResolver>) -> Self {
         self.secrets = Some(resolver);
+        self
+    }
+
+    /// The providers with the function that gives the password of an
+    /// account at each login. When the adaptor opens, it puts the function
+    /// in each connection that has no provider of its own. No connection or
+    /// driver keeps a password.
+    #[must_use]
+    pub fn credentials(mut self, provider: Arc<dyn CredentialProvider>) -> Self {
+        self.credentials = Some(provider);
         self
     }
 }
@@ -464,26 +195,32 @@ impl std::fmt::Debug for Adaptor {
 }
 
 impl Adaptor {
-    /// Opens an adaptor for profiles keyed by authority.
+    /// Opens an adaptor for the drivers of each authority: one driver, or a
+    /// list in order. It puts the credentials provider in each connection
+    /// that has none. No I/O.
     ///
     /// # Errors
-    /// `invalid` for an authority with two profiles.
-    pub fn open<'a>(
-        profiles: impl IntoIterator<Item = (&'a str, Profile)>,
+    /// `invalid`, code `bigip.adaptor.duplicate`, for an authority that has
+    /// drivers twice, and code `bigip.adaptor.drivers` for drivers that do not
+    /// go together.
+    pub fn open<'a, D: Into<Drivers>>(
+        drivers: impl IntoIterator<Item = (&'a str, D)>,
         providers: Providers,
     ) -> Result<Self, Error> {
         let mut devices = BTreeMap::new();
-        for (authority, profile) in profiles {
+        for (authority, entry) in drivers {
+            let entry: Drivers = entry.into();
             if devices.contains_key(authority) {
                 return Err(Problem::new(
                     Class::Invalid,
-                    "bigip.adaptor.profile",
-                    format!("two profiles for {authority}"),
+                    "bigip.adaptor.duplicate",
+                    format!("{authority} has drivers twice"),
                 )
                 .into());
             }
-            let reader = profile.reader(authority);
-            let (reads, writes) = bind(authority, profile, &providers)?;
+            entry.fill(providers.credentials.as_ref());
+            let reader = entry.reader(authority);
+            let (reads, writes) = entry.bind(authority, &providers)?;
             let appliance = Appliance::new(authority, reads, writes);
             let appliance = Arc::new(match reader {
                 Some(reader) => appliance.with_access_reader(reader),
@@ -505,8 +242,8 @@ impl Adaptor {
     }
 
     /// Registers a source of the customer for the reads of an authority, with
-    /// the place where the core can call it. Writes keep the route of the
-    /// profile; an authority with only a source is read-only.
+    /// the place where the core can call it. Writes keep the drivers of the
+    /// authority; an authority with only a source is read-only.
     pub fn add_source(&self, authority: &str, entry: Entry, place: Place) {
         let reads = match entry {
             Entry::Observations(source) => Bound::Observations(source),
@@ -561,7 +298,7 @@ impl Adaptor {
             return Err(Problem::new(
                 Class::NotFound,
                 "bigip.adaptor.authority",
-                format!("no profile for {authority}"),
+                format!("no drivers for {authority}"),
             )
             .into());
         }
@@ -630,7 +367,7 @@ impl Adaptor {
                 Problem::new(
                     Class::NotFound,
                     "bigip.adaptor.authority",
-                    format!("no profile for {authority}"),
+                    format!("no drivers for {authority}"),
                 )
                 .into()
             })
@@ -651,7 +388,7 @@ impl Adaptor {
                 Problem::new(
                     Class::NotFound,
                     "bigip.adaptor.authority",
-                    format!("no profile for {authority}"),
+                    format!("no drivers for {authority}"),
                 )
             })?;
             (
@@ -1557,7 +1294,7 @@ impl Transaction {
     }
 
     /// Accepts an ordered plan: a change that no single driver of the
-    /// profile carries runs as ordered groups, each in its own native
+    /// device carries runs as ordered groups, each in its own native
     /// transaction with its readback, not as one switch. The preview lists
     /// the groups in `groups`. Without this, `submit`, `commit` and
     /// `prepare` refuse such a plan with `bigip.plan.ordered`.

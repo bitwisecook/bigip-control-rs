@@ -159,6 +159,40 @@ fn a_login_keeps_the_session_and_names_its_referrer() {
 }
 
 #[test]
+fn a_provided_login_asks_the_provider_and_keeps_no_password() {
+    use bigip_call::credential::{CredentialProvider, CredentialSlot, Password};
+    use std::sync::Arc;
+
+    let provider: Arc<dyn CredentialProvider> =
+        Arc::new(|_: &Call, authority: &str, user: &str| {
+            assert_eq!((authority, user), ("device.example.net", "gui-user"));
+            Ok(Password::new("dummy pass&word"))
+        });
+    let driver = TmuiDriver::provided(
+        Device::with(vec![logged_in()]),
+        "gui-user",
+        "device.example.net",
+        CredentialSlot::with(provider),
+    );
+    driver.login(&Call::default()).unwrap();
+    assert_eq!(
+        String::from_utf8(driver.exchange().seen()[0].body.clone()).unwrap(),
+        "username=gui-user&passwd=dummy+pass%26word"
+    );
+    assert!(!format!("{driver:?}").contains("dummy pass"));
+
+    let empty = TmuiDriver::provided(
+        Device::default(),
+        "gui-user",
+        "device.example.net",
+        CredentialSlot::default(),
+    );
+    let problem = empty.login(&Call::default()).unwrap_err();
+    assert_eq!(problem.code, "bigip.credentials.none");
+    assert_eq!(empty.exchange().seen().len(), 0);
+}
+
+#[test]
 fn a_refused_or_expired_login_says_which_and_hides_the_password() {
     let refused = driver(Device::with(vec![reply(401, &[], "")]));
     let problem = refused.login(&Call::default()).unwrap_err();

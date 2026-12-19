@@ -73,19 +73,19 @@ JNIEXPORT void NATIVE(profilesAddDriver)(JNIEnv *env, jclass type, jlong profile
         return;
     }
     char *message = NULL;
-    const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, callback, release_callback, &message);
+    const bigip_exchange *driver = bigip_exchange_new(send_request, callback, release_callback, &message);
     if (driver == NULL) {
         release_callback(callback);
         fail_with(env, message);
         free(name);
         return;
     }
-    bigip_rest_driver_set_verifies_tls(driver, verifies == JNI_TRUE);
+    bigip_exchange_set_verifies_tls(driver, verifies == JNI_TRUE);
     bigip_error *error = NULL;
     if (bigip_profiles_add_driver(POINTER(bigip_profiles, profiles), name, driver, &error) != BIGIP_SUCCEEDED) {
         throw_error(env, error);
     }
-    bigip_rest_driver_free(driver); // the profiles keep their own copy
+    bigip_exchange_free(driver); // the profiles keep their own copy
     free(name);
 }
 
@@ -134,20 +134,20 @@ JNIEXPORT jlong NATIVE(profileDriver)(JNIEnv *env, jclass type, jobject registra
     java_callback *callback = make_callback(env, "send", "(Ljava/lang/Object;J[[B)Z", registration);
     if (callback == NULL) return 0;
     char *message = NULL;
-    const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, callback, release_callback, &message);
+    const bigip_exchange *driver = bigip_exchange_new(send_request, callback, release_callback, &message);
     if (driver == NULL) {
         release_callback(callback);
         fail_with(env, message);
         return 0;
     }
-    bigip_rest_driver_set_verifies_tls(driver, verifies == JNI_TRUE);
+    bigip_exchange_set_verifies_tls(driver, verifies == JNI_TRUE);
     bigip_profile *profile = NULL;
     bigip_error *error = NULL;
     if (bigip_profile_driver(driver, &profile, &error) != BIGIP_SUCCEEDED) {
         throw_error(env, error);
         profile = NULL;
     }
-    bigip_rest_driver_free(driver); // the profile keeps its own copy
+    bigip_exchange_free(driver); // the profile keeps its own copy
     return HANDLE(profile);
 }
 

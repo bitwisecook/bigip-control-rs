@@ -52,15 +52,21 @@ The other languages share an [offline protocol](../../../bindings/protocol/docs/
 
 ## Check the roles of an account
 
-A profile with an account reads the login shell and the role in each
-partition of that user at the first `qualify`. An operation that the role does
-not permit gives `denied`, code `bigip.access.not-in-role`, before anything is
-sent. `Profile::https` takes the account from its credentials.
+A driver over a connection with an account reads the login shell and the role
+in each partition of that user at the first `qualify`. An operation that the
+role does not permit gives `denied`, code `bigip.access.not-in-role`, before
+anything is sent. `Connection::https` and `Connection::ssh` log in as their
+account, and ask the credentials provider for its password at each login.
 
 ```rust,ignore
-let profile = Profile::rest(exchange).account("tenant-op");
-let adaptor = blocking::Adaptor::open([("east-a", profile)], Providers::in_memory())?;
+let https = Connection::https("bigip.example:443", "tenant-op", &https::Options::default())?;
+let providers = Providers::in_memory().credentials(vault);
+let adaptor = blocking::Adaptor::open([("east-a", RestDriver::new(https))], providers)?;
 ```
+
+A list of drivers for one authority, such as
+`Drivers::from([Driver::from(TmshDriver::new(ssh)), Driver::from(RestDriver::new(https))])`,
+reaches the device through each driver in that order.
 
 ## Share one REST session between processes
 
@@ -78,7 +84,7 @@ let text = exported.handle().to_text(); // give it to the task as a secret
 
 // In the task:
 let handle = SessionHandle::parse(&text)?;
-let profile = Profile::rest(Imported::new(broker, "/run/bigip/broker.sock", handle)?);
+let driver = RestDriver::new(Connection::exchange(Imported::new(broker, "/run/bigip/broker.sock", handle)?));
 
 // When the run ends, in the exporter:
 exported.revoke();

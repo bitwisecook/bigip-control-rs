@@ -7,7 +7,7 @@ import importlib
 import unittest
 from pathlib import Path
 
-from bigip_control import Adaptor, Profile, pool
+from bigip_control import Adaptor, Connection, RestDriver, pool
 from bigip_control._native import interface_digest
 from bigip_control.errors import NotLoadedError
 from bigip_control.model import _catalogue, ltm
@@ -20,7 +20,7 @@ WEB2 = "/P/web2:8443"
 
 def opened() -> tuple[FixtureDevice, object]:
     device = FixtureDevice.with_pool(POOL, [(WEB1, 2), (WEB2, 3)])
-    return device, Adaptor.open({"east-a": Profile.rest(device)}).device("east-a")
+    return device, Adaptor.open({"east-a": RestDriver(Connection.exchange(device))}).device("east-a")
 
 
 class GeneratedClassesTest(unittest.TestCase):

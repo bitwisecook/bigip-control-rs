@@ -121,10 +121,10 @@ invoke(VALUE module, VALUE request, VALUE sender, VALUE verifies)
     (void) module;
     const char *source = StringValueCStr(request);
     volatile exchange self = {sender, Qnil, NULL, NULL, Qnil, 0};
-    const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, (void *) &self, NULL, NULL);
-    bigip_rest_driver_set_verifies_tls(driver, RTEST(verifies));
-    char *reply = bigip_rest_driver_invoke(driver, source);
-    bigip_rest_driver_free(driver);
+    const bigip_exchange *driver = bigip_exchange_new(send_request, (void *) &self, NULL, NULL);
+    bigip_exchange_set_verifies_tls(driver, RTEST(verifies));
+    char *reply = bigip_exchange_invoke(driver, source);
+    bigip_exchange_free(driver);
     overwrite(request);
     if (self.jump != 0) {
         bigip_parse_error_free(reply);

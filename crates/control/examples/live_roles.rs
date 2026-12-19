@@ -19,9 +19,11 @@ mod support;
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use bigip_adaptor::port::{FENCE_GROUP, Outcome, Receipt, Recorder, Transactions, Unit};
 use bigip_adaptor::codec::rest::RestCodec;
-use bigip_control::blocking::{Adaptor, Device, Profile, Providers};
+use bigip_adaptor::port::{FENCE_GROUP, Outcome, Receipt, Recorder, Transactions, Unit};
+use bigip_control::blocking::{Adaptor, Device, Providers};
+use bigip_control::driver::rest::RestDriver;
+use bigip_control::transport::Connection;
 use bigip_control::{Call, Problem, Value, pool};
 use serde_json::json;
 use support::{CurlExchange, Drop, Shell, digest, error_json, record, tmsh};
@@ -271,7 +273,10 @@ fn main() {
             .iter()
             .zip(ROLES)
             .map(|((role, exchange), (user, _))| {
-                (*role, Profile::rest_shared(exchange.clone()).account(user))
+                (
+                    *role,
+                    RestDriver::new(Connection::exchange(exchange.clone()).with_account(user)),
+                )
             }),
         Providers::journal(&journal).expect("journal"),
     )

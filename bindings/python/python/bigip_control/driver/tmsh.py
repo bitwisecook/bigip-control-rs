@@ -243,7 +243,7 @@ def _request(driver: transport.Driver, operation: str, fields: dict[str, object]
     from bigip_control.adaptor import DriverError
     from bigip_control.estate import _driver
 
-    if not isinstance(driver, transport.RestDriver):
+    if not isinstance(driver, transport.Exchange):
         return request(operation, {"driver": _driver(driver), **fields})
     envelope = json.dumps({"version": 1, "operation": operation, "input": fields}, default=_encode)
     answer, cause = _invoke_over(driver, envelope)
@@ -278,7 +278,7 @@ def _tokens(arguments: Iterable[Argument]) -> Iterable[SecretToken]:
 class Writer:
     """Changes a device through tmsh.
 
-    ``driver`` can be SSH, iControl REST or your own :class:`.transport.RestDriver`. Each method
+    ``driver`` can be SSH, iControl REST or your own :class:`.transport.Exchange`. Each method
     opens a connection, and sends its change one time. It does not read the objects before or
     after, and it does not save the configuration. To save it, run :attr:`Verb.SAVE` with the
     component ``sys config``.
@@ -293,8 +293,8 @@ class Writer:
 
     __slots__ = ("_driver", "limit")
 
-    def __init__(self, driver: transport.IControlRest | transport.TMSH | transport.RestDriver, *, limit: float = 30.0) -> None:
-        if not isinstance(driver, (transport.IControlRest, transport.TMSH, transport.RestDriver)):
+    def __init__(self, driver: transport.IControlRest | transport.TMSH | transport.Exchange, *, limit: float = 30.0) -> None:
+        if not isinstance(driver, (transport.IControlRest, transport.TMSH, transport.Exchange)):
             raise TypeError("expected an iControl REST or tmsh driver")
         if not 0 < limit < float("inf"):
             raise ValueError("the limit must be a positive number of seconds")

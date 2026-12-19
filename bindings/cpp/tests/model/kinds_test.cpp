@@ -46,9 +46,9 @@ struct Opened {
 
 static Opened opened() {
     auto fixture = bigip::FixtureDevice::pool(POOL, {{WEB1, 2}, {WEB2, 3}});
-    bigip::Profiles profiles;
-    profiles.add_fixture("east-a", fixture);
-    auto adaptor = bigip::Adaptor::open(profiles);
+    bigip::Drivers drivers;
+    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::fixture(fixture)));
+    auto adaptor = bigip::Adaptor::open(drivers);
     auto device = adaptor.device("east-a");
     auto key = device.key(ltm::Pool::kind, POOL);
     return {std::move(fixture), std::move(adaptor), std::move(device), std::move(key)};

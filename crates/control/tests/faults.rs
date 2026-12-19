@@ -8,7 +8,9 @@
 
 use std::time::Duration;
 
-use bigip_control::blocking::{self, Profile, Providers};
+use bigip_control::blocking::{self, Providers};
+use bigip_control::driver::rest::RestDriver;
+use bigip_control::transport::Connection;
 use bigip_control::{Call, Class, Delivery, Error, ObjectRef, Value, pool};
 use bigip_transport_fixture::{Device, Point};
 use serde_json::json;
@@ -23,7 +25,10 @@ fn fixture() -> Device {
 
 fn open(device: &Device) -> Result<blocking::Adaptor, Error> {
     blocking::Adaptor::open(
-        [("east-a", Profile::rest(device.clone()))],
+        [(
+            "east-a",
+            RestDriver::new(Connection::exchange(device.clone())),
+        )],
         Providers::in_memory(),
     )
 }

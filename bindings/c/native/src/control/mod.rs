@@ -13,13 +13,13 @@
 mod adaptor;
 mod call;
 mod claim;
+mod connection;
 mod device;
 mod error;
 mod fixture;
 mod generated;
 mod key;
 mod preview;
-mod profile;
 mod run;
 mod transaction;
 mod value;

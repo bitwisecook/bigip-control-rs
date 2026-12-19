@@ -24,10 +24,13 @@ use std::fmt::Write as _;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use bigip_adaptor::port::{Outcome, Receipt, Recorder, Transactions};
 use bigip_adaptor::codec::rest::RestCodec;
 use bigip_adaptor::codec::tmsh::TmshCodec;
-use bigip_control::blocking::{Adaptor, Device, Profile, Providers, Transaction};
+use bigip_adaptor::port::{Outcome, Receipt, Recorder, Transactions};
+use bigip_control::blocking::{Adaptor, Device, Drivers, Providers, Transaction};
+use bigip_control::driver::rest::RestDriver;
+use bigip_control::driver::tmsh::TmshDriver;
+use bigip_control::transport::Connection;
 use bigip_control::{Call, ObjectRef, Value, pool};
 use serde_json::json;
 use support::{CurlExchange, Shell, ShellTmsh, digest, error_json, record, tmsh};
@@ -470,8 +473,14 @@ fn main() {
     let open = || {
         Adaptor::open(
             [
-                ("lab", Profile::rest_shared(exchange.clone())),
-                ("lab-tmsh", Profile::tmsh_shared(carrier.clone())),
+                (
+                    "lab",
+                    Drivers::from(RestDriver::new(Connection::exchange(exchange.clone()))),
+                ),
+                (
+                    "lab-tmsh",
+                    TmshDriver::new(Connection::tmsh(carrier.clone())).into(),
+                ),
             ],
             Providers::journal(&journal)
                 .expect("journal")

@@ -42,15 +42,17 @@ Run doxygen c/Doxyfile from the binding folder to make the Doxygen manual.
 
 ## Open an adaptor and change a pool
 
-[`control.hpp`](../bigip/control.hpp) is the front door. Open an adaptor for
-your profiles, get the device of an authority, load objects into a view, and
+[`control.hpp`](../bigip/control.hpp) is the front door. Make a connection to
+each authority, a driver over each connection, and open an adaptor for the
+drivers. Then get the device of an authority, load objects into a view, and
 change them through a transaction. A transaction gives a durable run and its
 outcome.
 
 ```cpp
-bigip::Profiles profiles;
-profiles.add_driver("east-a", std::make_shared<CurlDriver>());
-const auto adaptor = bigip::Adaptor::open(profiles);
+const auto connection = bigip::transport::Connection::driver(std::make_shared<CurlDriver>());
+bigip::Drivers drivers;
+drivers.add("east-a", bigip::Driver::rest(connection));
+const auto adaptor = bigip::Adaptor::open(drivers);
 const auto device = adaptor.device("east-a");
 const auto pool = device.key("ltm/pool", "/Common/checkout");
 
@@ -87,7 +89,10 @@ try {
   `std::errc::timed_out`. After the admission, `run_id()` has the run,
   `Transaction::run()` gives it, and `Run::outcome()` waits again. Before the
   admission, the request ends: there is no run, and nothing is sent.
-- A driver is a subclass of `bigip::RestDriver` or a function. A resolver goes
+- `bigip::transport::Connection` holds no password. `https()` and `ssh()` ask
+  the function of `Providers::credentials` at each login, with the authority
+  and the account.
+- A driver is a subclass of `bigip::Exchange` or a function. A resolver goes
   to `Providers::secrets`. If your function throws, the library gets no answer,
   and the exception does not go into the C library. A wait with no call nests
   the exception in its error.
@@ -101,17 +106,17 @@ try {
   profile that traffic uses before the switch, with no copy, and
   `Preview::in_place()` lists it. `"copy"` stages a copy and switches to it.
   Another mode throws `invalid_error`.
-- `Profile::ordered({Profile::driver(rest), tmsh})` reaches one device through
-  more than one driver, in this order. `Profiles::add()` adds it. A read uses
+- `Drivers::add("east-a", {Driver::rest(https), Driver::tmsh(ssh)})` reaches
+  one device through more than one driver, in this order. A read uses
   the next driver only when the driver before it did not send. A write goes
   through the first driver that carries the whole change, as one switch.
   When no driver carries it, it runs as ordered groups, each in its own native
   transaction. `Preview::groups()` lists them: empty for one switch. `commit()`
   throws `bigip.plan.ordered` until `Transaction::accept_ordered()`. `Outcome`
-  has the same for a revert. `Profile::fixture_tmsh()` gives tmsh of the
-  fixture device, for tests.
+  has the same for a revert. `Driver::tmsh(Connection::fixture(device))` gives
+  tmsh of the fixture device, for tests.
 - When two drivers give a field differently, the first driver in the order of
-  the profile wins. `Observation::source_of(name)` and `sources()` give the
+  the drivers wins. `Observation::source_of(name)` and `sources()` give the
   driver of a field. `Observation::differences()` and `View::differences()`
   give the values of the other drivers.
 - `Device::adopt(keys, adoption)` records an ownership claim of each object in
@@ -315,7 +320,7 @@ Compile the example and run `./tmsh_change /Common/web "Web service"`.
 ## Write a driver in C++
 
 To send iControl REST requests with your own HTTP client, make a subclass of
-`bigip::RestDriver` with a `send` method. It gets a `bigip::RestMessage` and returns a
+`bigip::Exchange` with a `send` method. It gets a `bigip::RestMessage` and returns a
 `bigip::RestAnswer`. The library makes the requests, checks the answers and puts the
 value of each secret in the request.
 

@@ -4,7 +4,9 @@
 //! The audit policy of layers.md "The policy": `on-recovery` is the default,
 //! and `always` also audits a commit with no failure.
 
-use bigip_control::blocking::{self, Profile, Providers};
+use bigip_control::blocking::{self, Providers};
+use bigip_control::driver::rest::RestDriver;
+use bigip_control::transport::Connection;
 use bigip_control::{AuditPolicy, Call, Error, pool};
 use bigip_transport_fixture::Device;
 
@@ -13,8 +15,10 @@ const WEB1: &str = "/P/web1:8443";
 
 fn change(policy: Option<AuditPolicy>) -> Result<blocking::CommitOutcome, Error> {
     let device = Device::with_pool(POOL, &[(WEB1, 2), ("/P/web2:8443", 1)]);
-    let adaptor =
-        blocking::Adaptor::open([("east-a", Profile::rest(device))], Providers::in_memory())?;
+    let adaptor = blocking::Adaptor::open(
+        [("east-a", RestDriver::new(Connection::exchange(device)))],
+        Providers::in_memory(),
+    )?;
     let mut tx = adaptor.device("east-a")?.transaction(None);
     if let Some(policy) = policy {
         tx.set_audit(policy);

@@ -14,6 +14,7 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use base64::Engine as _;
+use bigip_call::credential::CredentialSlot;
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use serde_json::{Value, json};
@@ -52,6 +53,48 @@ pub enum Credentials {
         /// The login provider, such as `tmos`.
         provider: String,
     },
+    /// A token from a login, as `Login`, with the password that the
+    /// credentials provider of the slot gives at each login. The session
+    /// never keeps the password.
+    Provided {
+        /// The user.
+        user: String,
+        /// The login provider, such as `tmos`.
+        provider: String,
+        /// The authority that the credentials provider gets.
+        authority: String,
+        /// The place of the credentials provider.
+        slot: CredentialSlot,
+    },
+}
+
+impl Credentials {
+    /// A login of `user` on `authority` through the `tmos` login provider,
+    /// with the password that the provider of the slot gives at each login.
+    #[must_use]
+    pub fn provided(user: &str, authority: &str, slot: CredentialSlot) -> Self {
+        Self::Provided {
+            user: user.into(),
+            provider: "tmos".into(),
+            authority: authority.into(),
+            slot,
+        }
+    }
+
+    /// The user, if the credentials have one.
+    #[must_use]
+    pub fn user(&self) -> Option<&str> {
+        match self {
+            Self::Basic { user, .. } | Self::Login { user, .. } | Self::Provided { user, .. } => {
+                Some(user)
+            }
+            Self::Token(_) => None,
+        }
+    }
+
+    fn logs_in(&self) -> bool {
+        matches!(self, Self::Login { .. } | Self::Provided { .. })
+    }
 }
 
 impl fmt::Debug for Credentials {
@@ -60,6 +103,7 @@ impl fmt::Debug for Credentials {
             Self::Basic { .. } => "Basic(..)",
             Self::Token(_) => "Token(..)",
             Self::Login { .. } => "Login(..)",
+            Self::Provided { .. } => "Provided(..)",
         })
     }
 }
@@ -154,23 +198,43 @@ impl<E: HttpExchange> Session<E> {
                 user,
                 password,
                 provider,
-            } => {
-                let mut token = self.lock();
-                if !renew
-                    && let Some(token) = token.as_ref()
-                    && Instant::now() < token.renew_at
-                {
-                    return Ok((TOKEN_HEADER.into(), token.value.clone()));
-                }
-                // A request of another thread can still use the old token. It
-                // expires soon, so the session does not revoke it.
-                *token = None;
-                let fresh = self.login(call, user, password, provider)?;
-                let value = fresh.value.clone();
-                *token = Some(fresh);
-                Ok((TOKEN_HEADER.into(), value))
-            }
+            } => self.token(call, renew, |call| {
+                self.login(call, user, password, provider)
+            }),
+            Credentials::Provided {
+                user,
+                provider,
+                authority,
+                slot,
+            } => self.token(call, renew, |call| {
+                // The password lives only for this login.
+                let password = slot.resolve(call, authority, user)?;
+                self.login(call, user, password.reveal(), provider)
+            }),
         }
+    }
+
+    /// The managed token, from a login when there is none or it must renew.
+    fn token(
+        &self,
+        call: &Call,
+        renew: bool,
+        login: impl FnOnce(&Call) -> Result<Token, Problem>,
+    ) -> Result<(String, String), Problem> {
+        let mut token = self.lock();
+        if !renew
+            && let Some(token) = token.as_ref()
+            && Instant::now() < token.renew_at
+        {
+            return Ok((TOKEN_HEADER.into(), token.value.clone()));
+        }
+        // A request of another thread can still use the old token. It
+        // expires soon, so the session does not revoke it.
+        *token = None;
+        let fresh = login(call)?;
+        let value = fresh.value.clone();
+        *token = Some(fresh);
+        Ok((TOKEN_HEADER.into(), value))
     }
 
     fn login(
@@ -241,7 +305,7 @@ impl<E: HttpExchange> HttpExchange for Session<E> {
             self.exchange.exchange(call, &request)
         };
         let reply = send(false)?;
-        if reply.status == 401 && matches!(self.credentials, Credentials::Login { .. }) {
+        if reply.status == 401 && self.credentials.logs_in() {
             // The device did not act on a request that it refused for its
             // token, so the session sends it again with a new one.
             return send(true).map_err(|problem| problem.delivered(Delivery::NotSent));
@@ -366,6 +430,61 @@ mod tests {
         assert_eq!(error.class, Class::Unauthenticated);
         let text = format!("{error:?}");
         assert!(!text.contains("right-not"), "{text}");
+    }
+
+    fn provided(slot: CredentialSlot) -> Session<Device> {
+        Session::new(
+            Device::default(),
+            Credentials::provided("admin", "bigip.example", slot),
+        )
+    }
+
+    #[test]
+    fn a_provided_login_asks_the_provider_at_each_login_only() {
+        use bigip_call::credential::{CredentialProvider, Password};
+        use std::sync::Arc;
+        use std::sync::atomic::{AtomicU32, Ordering};
+
+        let asked = Arc::new(AtomicU32::new(0));
+        let counter = Arc::clone(&asked);
+        let provider: Arc<dyn CredentialProvider> =
+            Arc::new(move |_: &Call, authority: &str, account: &str| {
+                assert_eq!((authority, account), ("bigip.example", "admin"));
+                counter.fetch_add(1, Ordering::SeqCst);
+                Ok(Password::new("right"))
+            });
+        let (session, call) = (provided(CredentialSlot::with(provider)), Call::new());
+        assert_eq!(token_of(&session.exchange(&call, &get()).unwrap()), "t1");
+        assert_eq!(token_of(&session.exchange(&call, &get()).unwrap()), "t1");
+        assert_eq!(asked.load(Ordering::SeqCst), 1);
+        // A dropped token is a new login, so the provider is asked again.
+        *session.exchange.dropped.lock().unwrap() = Some("t1".into());
+        assert_eq!(token_of(&session.exchange(&call, &get()).unwrap()), "t2");
+        assert_eq!(asked.load(Ordering::SeqCst), 2);
+        assert!(!format!("{session:?}").contains("right"));
+    }
+
+    #[test]
+    fn a_provided_login_without_a_provider_sends_nothing() {
+        let session = provided(CredentialSlot::default());
+        let error = session.exchange(&Call::new(), &get()).unwrap_err();
+        assert_eq!(error.code, "bigip.credentials.none");
+        assert_eq!(error.delivery, Delivery::NotSent);
+        assert!(session.exchange.seen.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_refused_provided_login_hides_the_password() {
+        use bigip_call::credential::{CredentialProvider, Password};
+        use std::sync::Arc;
+
+        let provider: Arc<dyn CredentialProvider> =
+            Arc::new(|_: &Call, _: &str, _: &str| Ok(Password::new("right-not")));
+        let error = provided(CredentialSlot::with(provider))
+            .exchange(&Call::new(), &get())
+            .unwrap_err();
+        assert_eq!(error.class, Class::Unauthenticated);
+        assert!(!format!("{error:?}").contains("right-not"));
     }
 
     #[test]

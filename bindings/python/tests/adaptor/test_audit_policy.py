@@ -6,7 +6,7 @@ from __future__ import annotations
 import asyncio
 import unittest
 
-from bigip_control import Adaptor, AsyncAdaptor, Profile, pool
+from bigip_control import Adaptor, AsyncAdaptor, Connection, RestDriver, pool
 from bigip_control.transport.fixture import FixtureDevice
 
 POOL = "/P/checkout"
@@ -24,7 +24,7 @@ def ratio_audit(audit: dict) -> dict:
 
 class AuditPolicyTest(unittest.TestCase):
     def test_a_commit_has_an_audit_only_when_the_transaction_asks(self) -> None:
-        east = Adaptor.open({"east-a": Profile.rest(fixture())}).device("east-a")
+        east = Adaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))}).device("east-a")
         tx = east.transaction()
         tx.edit(pool(POOL)).members["web1:8443"].ratio = 5
         self.assertIsNone(tx.commit().audit)
@@ -40,7 +40,7 @@ class AuditPolicyTest(unittest.TestCase):
 
     def test_the_async_outcome_gives_the_audit(self) -> None:
         async def run() -> dict:
-            async with AsyncAdaptor.open({"east-a": Profile.rest(fixture())}) as adaptor:
+            async with AsyncAdaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))}) as adaptor:
                 tx = adaptor.device("east-a").transaction(audit="always")
                 tx.edit(pool(POOL)).members["web1:8443"].ratio = 5
                 return (await tx.commit()).audit

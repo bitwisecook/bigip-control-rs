@@ -7,7 +7,7 @@ module BigIP
   module Model
     module Kinds # :nodoc:
       # The digest of the compiled catalogue of the generated signatures.
-      CATALOGUE = "sha256:6fff748ad33c2ff46d552b50b5efa85b82b9b100d9d434f47e06e6492f2d0b75"
+      CATALOGUE = "sha256:6ee8f78518191739f6e14b9f184475d2585d217af8c51731c5392323f39a3391"
       # Each generated module: its name in the catalogue, and the name of its file in
       # lib/bigip/model.
       MODULES = {

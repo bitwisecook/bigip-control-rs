@@ -46,9 +46,9 @@ static std::int64_t ratio(const bigip::FixtureDevice &device, const std::string 
 }
 
 static bigip::Adaptor open_fixture(const bigip::FixtureDevice &device) {
-    bigip::Profiles profiles;
-    profiles.add_fixture("east-a", device);
-    return bigip::Adaptor::open(profiles);
+    bigip::Drivers drivers;
+    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::fixture(device)));
+    return bigip::Adaptor::open(drivers);
 }
 
 static bigip::Device device_of(const bigip::Adaptor &adaptor) {
@@ -189,7 +189,7 @@ static void edits_converge_pending_and_a_stored_preview() {
 }
 
 // A driver of the program: it gives each request to the fixture, and can wait before a write.
-class ForwardDriver : public bigip::RestDriver {
+class ForwardDriver : public bigip::Exchange {
 public:
     ForwardDriver(const bigip::FixtureDevice &device, std::chrono::milliseconds pause, bool verifies)
         : device_(device), pause_(pause), verifies_(verifies) {}
@@ -221,9 +221,9 @@ static void a_driver_of_the_program_carries_a_secret() {
         if (lookup.location != "probe-v1") return std::nullopt;
         return std::string("dummy-one");
     });
-    bigip::Profiles profiles;
-    profiles.add_driver("east-a", driver);
-    const auto adaptor = bigip::Adaptor::open(profiles, providers);
+    bigip::Drivers drivers;
+    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::driver(driver)));
+    const auto adaptor = bigip::Adaptor::open(drivers, providers);
     const auto device = device_of(adaptor);
     const auto probe = device.key("ltm/monitor/http", "/P/probe");
 
@@ -260,11 +260,12 @@ static void a_driver_of_the_program_carries_a_secret() {
 
 static void a_driver_function_that_throws_gives_no_answer() {
     const auto lab = fixture();
-    bigip::Profiles profiles;
-    profiles.add_driver("east-a", [](const bigip::RestMessage &) -> bigip::RestAnswer {
-        throw std::runtime_error("the client has no route");
-    });
-    const auto adaptor = bigip::Adaptor::open(profiles);
+    bigip::Drivers drivers;
+    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::driver(
+                              [](const bigip::RestMessage &) -> bigip::RestAnswer {
+                                  throw std::runtime_error("the client has no route");
+                              })));
+    const auto adaptor = bigip::Adaptor::open(drivers);
     const auto device = device_of(adaptor);
     const auto pool = device.key("ltm/pool", POOL);
     try {
@@ -284,9 +285,10 @@ static void a_driver_function_that_throws_gives_no_answer() {
 
 static void a_limit_ends_the_wait_and_not_the_run() {
     const auto lab = fixture();
-    bigip::Profiles profiles;
-    profiles.add_driver("east-a", std::make_shared<ForwardDriver>(lab, 150ms, false));
-    const auto adaptor = bigip::Adaptor::open(profiles);
+    bigip::Drivers drivers;
+    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::driver(
+                              std::make_shared<ForwardDriver>(lab, 150ms, false))));
+    const auto adaptor = bigip::Adaptor::open(drivers);
     const auto device = device_of(adaptor);
     const auto pool = device.key("ltm/pool", POOL);
     auto tx = device.transaction("late");
@@ -314,9 +316,10 @@ static void a_limit_ends_the_wait_and_not_the_run() {
 
 static void a_cancel_from_another_thread_ends_the_wait_and_not_the_run() {
     const auto lab = fixture();
-    bigip::Profiles profiles;
-    profiles.add_driver("east-a", std::make_shared<ForwardDriver>(lab, 200ms, false));
-    const auto adaptor = bigip::Adaptor::open(profiles);
+    bigip::Drivers drivers;
+    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::driver(
+                              std::make_shared<ForwardDriver>(lab, 200ms, false))));
+    const auto adaptor = bigip::Adaptor::open(drivers);
     const auto device = device_of(adaptor);
     const auto pool = device.key("ltm/pool", POOL);
 
@@ -431,13 +434,15 @@ static void an_owner_that_traffic_uses_changes_by_copy_or_in_place() {
     assert(blockers.size() == 1 && blockers[0].code_text() == "bigip.activation.kind");
 }
 
-static void an_ordered_profile_reads_and_writes_through_its_first_driver() {
+static void an_ordered_list_reads_and_writes_through_its_first_driver() {
+    using bigip::transport::Connection;
     const auto lab = fixture();
     const auto rest = std::make_shared<ForwardDriver>(lab, 0ms, false);
-    const auto ordered = bigip::Profile::ordered({bigip::Profile::fixture_tmsh(lab), bigip::Profile::driver(rest)});
-    bigip::Profiles profiles;
-    profiles.add("east-a", ordered).add("east-b", bigip::Profile::fixture(lab));
-    const auto adaptor = bigip::Adaptor::open(profiles);
+    const std::vector<bigip::Driver> ordered{bigip::Driver::tmsh(Connection::fixture(lab)),
+                                            bigip::Driver::rest(Connection::driver(rest))};
+    bigip::Drivers drivers;
+    drivers.add("east-a", ordered).add("east-b", bigip::Driver::rest(Connection::fixture(lab)));
+    const auto adaptor = bigip::Adaptor::open(drivers);
     const auto device = device_of(adaptor);
     const auto pool = device.key("ltm/pool", POOL);
 
@@ -469,13 +474,13 @@ static void an_ordered_profile_reads_and_writes_through_its_first_driver() {
     assert(rest->calls == 1);
     outcome.accept_ordered();
 
-    // An ordered part gives its parts. An ordered profile needs one or more drivers.
-    bigip::Profiles nested;
-    nested.add("east-a", bigip::Profile::ordered({ordered}));
-    assert(device_of(bigip::Adaptor::open(nested)).load(pool).at(pool).source() == "tmsh");
-    bigip::Profiles refused;
-    refused.add("east-a", bigip::Profile::ordered({}));
-    expect<bigip::invalid_error>([&] { bigip::Adaptor::open(refused); }, "bigip.profile.drivers");
+    // A list holds only REST and tmsh drivers, and a tmui driver goes to with_tmui().
+    bigip::Drivers mixed;
+    mixed.add("east-a", {bigip::Driver::rest(Connection::fixture(lab)),
+                         bigip::Driver::archive(Connection::bytes("east-a.scf", "x"))});
+    expect<bigip::invalid_error>([&] { bigip::Adaptor::open(mixed); }, "bigip.adaptor.drivers");
+    expect<bigip::invalid_error>(
+        [&] { bigip::Drivers().add("east-a", bigip::Driver::tmui(Connection::fixture(lab))); }, "bigip.c.argument");
 }
 
 static std::vector<bigip::Claim> adopt(const bigip::Device &device, const bigip::Key &pool, std::string_view owner,
@@ -552,7 +557,7 @@ int main() {
     a_cancel_from_another_thread_ends_the_wait_and_not_the_run();
     a_prepared_transaction_switches_on_commit_or_stops();
     an_owner_that_traffic_uses_changes_by_copy_or_in_place();
-    an_ordered_profile_reads_and_writes_through_its_first_driver();
+    an_ordered_list_reads_and_writes_through_its_first_driver();
     an_adoption_is_a_claim_that_blocks_another_owner();
     std::cout << "adaptor: ok\n";
     return 0;

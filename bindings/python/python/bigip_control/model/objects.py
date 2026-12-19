@@ -248,7 +248,7 @@ class View(_Source):
         if isinstance(follow, str):
             raise TypeError("follow must be an iterable of paths")
         follow = [path.replace("_", "-") for path in follow]
-        if isinstance(driver, transport.RestDriver):
+        if isinstance(driver, transport.Exchange):
             return cls._native(lambda: ObjectView.load_over(driver, authority, kind, follow, whole))
         request = {
             "driver": _driver(driver),

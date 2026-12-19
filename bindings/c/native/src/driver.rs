@@ -177,7 +177,7 @@ impl Transport for Driver {
         };
         let Callback { send, context, .. } = &*self.0;
         let mut answer = Answer::default();
-        // SAFETY: the caller of `bigip_rest_driver_new` keeps the context until
+        // SAFETY: the caller of `bigip_exchange_new` keeps the context until
         // the last copy of this value is dropped.
         if !unsafe { send(*context, &message, &mut answer) } {
             return Err(Error::Other(Box::new(NoAnswer::Failed)));
@@ -283,7 +283,7 @@ pub fn answer_with(answer: &mut Answer, reply: &HttpReply) -> bool {
 /// object that uses it. Each thread that uses the driver must be able to call
 /// the two functions.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_rest_driver_new(
+pub unsafe extern "C" fn bigip_exchange_new(
     send: Option<SendFunction>,
     context: *mut c_void,
     release: Option<ReleaseFunction>,
@@ -303,7 +303,7 @@ pub unsafe extern "C" fn bigip_rest_driver_new(
 /// appliance. Only then does the library send a secret through it. Null is
 /// safe.
 #[unsafe(no_mangle)]
-pub extern "C" fn bigip_rest_driver_set_verifies_tls(driver: Option<&Driver>, verifies: bool) {
+pub extern "C" fn bigip_exchange_set_verifies_tls(driver: Option<&Driver>, verifies: bool) {
     if let Some(driver) = driver {
         driver.0.verifies_tls.store(verifies, Ordering::Relaxed);
     }
@@ -311,7 +311,7 @@ pub extern "C" fn bigip_rest_driver_set_verifies_tls(driver: Option<&Driver>, ve
 
 /// Releases a driver. Null is safe.
 #[unsafe(no_mangle)]
-pub extern "C" fn bigip_rest_driver_free(_: Option<Box<Driver>>) {}
+pub extern "C" fn bigip_exchange_free(_: Option<Box<Driver>>) {}
 
 fn shared(driver: Option<&Driver>) -> Result<Driver> {
     Ok(driver.ok_or("missing REST driver")?.clone())
@@ -345,7 +345,7 @@ pub extern "C" fn bigip_writer_open_driver(
 /// # Safety
 /// A non-null request must be a readable C string.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_rest_driver_invoke(
+pub unsafe extern "C" fn bigip_exchange_invoke(
     driver: Option<&Driver>,
     request: *const c_char,
 ) -> OwnedText {

@@ -35,14 +35,14 @@ type registration struct {
 // reads it.
 var settlements atomic.Uint64
 
-func newDriver(driver Driver, verifies bool) (*C.bigip_rest_driver, error) {
+func newDriver(driver Driver, verifies bool) (*C.bigip_exchange, error) {
 	held := cgo.NewHandle(&registration{driver: driver})
 	made := C.bigip_go_rest_driver(C.uintptr_t(held))
 	if made == nil {
 		held.Delete()
 		return nil, &bigip.Error{Code: "bigip.go.fault", Class: bigip.ClassInternal, Message: "the library refused the driver"}
 	}
-	C.bigip_rest_driver_set_verifies_tls(made, C.bool(verifies))
+	C.bigip_exchange_set_verifies_tls(made, C.bool(verifies))
 	return made, nil
 }
 

@@ -4,7 +4,7 @@
 """A simulated device for tests and examples.
 
 ``FixtureDevice`` answers iControl REST, including transactions, and tmsh ``list``. Give it to
-``Profile.rest`` directly, or call its ``send`` from a driver of your own.
+``Connection.fixture``, or call its ``send`` from a driver of your own.
 """
 
 from bigip_control._native import FixtureDevice

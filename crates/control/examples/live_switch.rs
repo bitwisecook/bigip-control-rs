@@ -24,7 +24,9 @@ mod support;
 use std::sync::Arc;
 use std::time::Duration;
 
-use bigip_control::blocking::{Adaptor, Device, Profile, Providers, Transaction};
+use bigip_control::blocking::{Adaptor, Device, Providers, Transaction};
+use bigip_control::driver::rest::RestDriver;
+use bigip_control::transport::Connection;
 use bigip_control::{Call, Value};
 use bigip_object::ObjectRef;
 use serde_json::{Value as Json, json};
@@ -445,7 +447,10 @@ fn main() {
     setup(&shell);
     let exchange = Arc::new(CurlExchange::new(shell.clone()));
     let adaptor = Adaptor::open(
-        [("lab", Profile::rest_shared(exchange.clone()))],
+        [(
+            "lab",
+            RestDriver::new(Connection::exchange(exchange.clone())),
+        )],
         Providers::journal(&journal).expect("journal"),
     )
     .expect("adaptor");

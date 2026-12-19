@@ -5,7 +5,7 @@
 
 import unittest
 
-from bigip_control import Adaptor, BigipError, Pending, Profile, Providers, StaleError, pool
+from bigip_control import Adaptor, BigipError, Pending, Connection, RestDriver, Providers, StaleError, pool
 from bigip_control.secret import SecretLookup, SecretToken, SecretValue
 from bigip_control.transport.fixture import FixtureDevice
 
@@ -39,7 +39,7 @@ class EditsTest(unittest.TestCase):
         lab = fixture()
         lab.add_portal("/P/portal")
         lab.serve("/P/vs", "/P/portal")
-        device = Adaptor.open({"east-a": Profile.rest(lab)}).device("east-a")
+        device = Adaptor.open({"east-a": RestDriver(Connection.exchange(lab))}).device("east-a")
         item = device.key("apm/policy/policy-item", "/P/portal_ent")
         profile = device.key("apm/profile/access", "/P/portal")
         tx = device.transaction()
@@ -58,7 +58,7 @@ class EditsTest(unittest.TestCase):
         self.assertEqual(lab.caption("/P/portal_ent"), "Begin")
 
     def test_an_activation_for_a_kind_without_a_choice_is_a_blocker(self) -> None:
-        device = Adaptor.open({"east-a": Profile.rest(fixture())}).device("east-a")
+        device = Adaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))}).device("east-a")
         tx = device.transaction()
         tx.activation(device.key("ltm/pool", POOL), "copy")
         tx.load(timeout=10)
@@ -66,7 +66,7 @@ class EditsTest(unittest.TestCase):
 
     def test_a_clear_gives_the_field_its_default_and_reverts(self) -> None:
         device = fixture()
-        adaptor = Adaptor.open({"east-a": Profile.rest(device)})
+        adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(device))})
         tx = adaptor.device("east-a").transaction()
         tx.clear(pool(POOL), ratio_path())
         outcome = tx.commit()
@@ -76,7 +76,7 @@ class EditsTest(unittest.TestCase):
         self.assertEqual(device.ratio(POOL, WEB1), 2)
 
     def test_a_pending_value_previews_and_refuses_to_qualify(self) -> None:
-        adaptor = Adaptor.open({"east-a": Profile.rest(fixture())})
+        adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))})
         tx = adaptor.device("east-a").transaction()
         tx.pending(pool(POOL), ["description"], "the address of the cloud load balancer")
         tx.load()
@@ -87,7 +87,7 @@ class EditsTest(unittest.TestCase):
 
     def test_converge_changes_only_the_managed_fields(self) -> None:
         device = fixture()
-        adaptor = Adaptor.open({"east-a": Profile.rest(device)})
+        adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(device))})
         tx = adaptor.device("east-a").transaction()
         tx.converge(pool(POOL), {"description": "checkout"}, managed=["description"])
         tx.load()
@@ -100,30 +100,30 @@ class EditsTest(unittest.TestCase):
 
     def test_a_stored_preview_commits_from_another_adaptor(self) -> None:
         device = fixture()
-        planned = Adaptor.open({"east-a": Profile.rest(device)}).device("east-a").transaction("plan-1")
+        planned = Adaptor.open({"east-a": RestDriver(Connection.exchange(device))}).device("east-a").transaction("plan-1")
         planned.set(pool(POOL), ratio_path(), 7)
         planned.load()
         stored = planned.stored()
         self.assertEqual(stored["digest"], planned.preview().digest)
 
-        applied = Adaptor.open({"east-a": Profile.rest(device)}).device("east-a").restore(stored)
+        applied = Adaptor.open({"east-a": RestDriver(Connection.exchange(device))}).device("east-a").restore(stored)
         self.assertTrue(applied.commit().committed)
         self.assertEqual(device.ratio(POOL, WEB1), 7)
 
-        stale = Adaptor.open({"east-a": Profile.rest(device)}).device("east-a").restore(stored)
+        stale = Adaptor.open({"east-a": RestDriver(Connection.exchange(device))}).device("east-a").restore(stored)
         device.operator_edit(POOL, WEB1, ratio=3)
         with self.assertRaises(StaleError):
             stale.qualify()
         tampered = dict(stored, digest="0" * 64)
         with self.assertRaises(BigipError):
-            Adaptor.open({"east-a": Profile.rest(device)}).device("east-a").restore(tampered)
+            Adaptor.open({"east-a": RestDriver(Connection.exchange(device))}).device("east-a").restore(tampered)
 
     def test_a_secret_goes_from_a_resolver_of_the_program_to_the_device(self) -> None:
         device = fixture().verified()
         device.add_monitor(PROBE, 5)
         store = Store()
         adaptor = Adaptor.open(
-            {"east-a": Profile.rest(device)}, providers=Providers.in_memory().secrets(store)
+            {"east-a": RestDriver(Connection.exchange(device))}, providers=Providers.in_memory().secrets(store)
         )
         probe = adaptor.device("east-a").key("ltm/monitor/http", PROBE)
         tx = adaptor.device("east-a").transaction()
@@ -162,7 +162,7 @@ class EditsTest(unittest.TestCase):
         self.assertEqual(raised.exception.code, "bigip.revert.irreversible")
 
     def test_a_secret_field_takes_only_a_token(self) -> None:
-        adaptor = Adaptor.open({"east-a": Profile.rest(fixture())})
+        adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))})
         probe = adaptor.device("east-a").key("ltm/monitor/http", PROBE)
         tx = adaptor.device("east-a").transaction()
         with self.assertRaises(TypeError) as raised:
@@ -174,7 +174,7 @@ class EditsTest(unittest.TestCase):
         device = fixture()
         device.add_monitor(PROBE, 5)
         adaptor = Adaptor.open(
-            {"east-a": Profile.rest(device)}, providers=Providers.in_memory().secrets(Store())
+            {"east-a": RestDriver(Connection.exchange(device))}, providers=Providers.in_memory().secrets(Store())
         )
         probe = adaptor.device("east-a").key("ltm/monitor/http", PROBE)
         tx = adaptor.device("east-a").transaction()

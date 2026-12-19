@@ -38,8 +38,10 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use bigip_control::blocking::{Adaptor, CommitOutcome, Device, Profile, Providers};
-use bigip_control::driver::tmui::Credentials;
+use bigip_control::blocking::{Adaptor, CommitOutcome, Device, Driver, Providers};
+use bigip_control::credential::{CredentialProvider, Password};
+use bigip_control::driver::rest::RestDriver;
+use bigip_control::transport::Connection;
 use bigip_control::transport::https::{Https, Options};
 use bigip_control::{Call, Class, Delivery, ObjectRef, Problem, Value};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
@@ -307,24 +309,31 @@ fn main() {
         next: Mutex::new(None),
         posts: AtomicUsize::new(0),
     });
-    let origin = format!("https://{authority}");
-    let profile = |faults: Arc<Faults>| {
-        Profile::rest(CurlExchange::new(shell.clone())).with_tmui(
-            faults,
-            Credentials {
-                user: USER.into(),
-                password: password.clone(),
-            },
-            &origin,
-        )
+    // The tmui driver asks for the password at each login.
+    let credentials: Arc<dyn CredentialProvider> = {
+        let password = password.clone();
+        Arc::new(move |_: &Call, _: &str, _: &str| Ok(Password::new(password.clone())))
+    };
+    let drivers = |faults: Arc<Faults>| {
+        let tmui = Connection::exchange(faults)
+            .with_account(USER)
+            .with_authority(&authority)
+            .expect("the authority");
+        Driver::from(RestDriver::new(Connection::exchange(CurlExchange::new(
+            shell.clone(),
+        ))))
+        .with_tmui(tmui)
     };
     let open = {
         let journal = journal.clone();
         let faults = faults.clone();
+        let credentials = credentials.clone();
         move || {
             Adaptor::open(
-                [("lab", profile(faults.clone()))],
-                Providers::journal(&journal).expect("journal"),
+                [("lab", drivers(faults.clone()))],
+                Providers::journal(&journal)
+                    .expect("journal")
+                    .credentials(credentials.clone()),
             )
             .expect("adaptor")
         }
@@ -342,8 +351,10 @@ fn main() {
         posts: AtomicUsize::new(0),
     });
     let other_adaptor = Adaptor::open(
-        [("lab", profile(other_faults))],
-        Providers::journal(&journal).expect("journal"),
+        [("lab", drivers(other_faults))],
+        Providers::journal(&journal)
+            .expect("journal")
+            .credentials(credentials),
     )
     .expect("adaptor");
     let other = other_adaptor.device("lab").expect("device");

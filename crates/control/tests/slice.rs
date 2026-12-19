@@ -8,7 +8,9 @@ use std::future::Future;
 use std::sync::Arc;
 use std::task::{Context, Poll, Wake, Waker};
 
-use bigip_control::blocking::{self, Estate, Profile, Providers, Rule, Stage};
+use bigip_control::blocking::{self, Estate, Providers, Rule, Stage};
+use bigip_control::driver::rest::RestDriver;
+use bigip_control::transport::Connection;
 use bigip_control::{Call, Class, Error, pool};
 use bigip_transport_fixture::Device;
 
@@ -44,7 +46,10 @@ fn block_on<F: Future>(future: F) -> F::Output {
 fn the_sync_form_commits_and_the_revert_restores_the_value() -> Result<(), Error> {
     let device = fixture();
     let adaptor = blocking::Adaptor::open(
-        [("east-a", Profile::rest(device.clone()))],
+        [(
+            "east-a",
+            RestDriver::new(Connection::exchange(device.clone())),
+        )],
         Providers::in_memory(),
     )?;
     let call = Call::new();
@@ -82,11 +87,11 @@ fn a_profile_with_an_account_reads_its_roles_and_refuses_what_they_do_not_permit
         [
             (
                 "as-operator",
-                Profile::rest(device.clone()).account("tenant-op"),
+                RestDriver::new(Connection::exchange(device.clone()).with_account("tenant-op")),
             ),
             (
                 "as-manager",
-                Profile::rest(device.clone()).account("tenant-mgr"),
+                RestDriver::new(Connection::exchange(device.clone()).with_account("tenant-mgr")),
             ),
         ],
         Providers::in_memory(),
@@ -129,7 +134,10 @@ fn a_profile_with_an_account_reads_its_roles_and_refuses_what_they_do_not_permit
 fn an_edit_that_is_already_there_is_satisfied_and_has_no_revert() -> Result<(), Error> {
     let device = fixture();
     let adaptor = blocking::Adaptor::open(
-        [("east-a", Profile::rest(device.clone()))],
+        [(
+            "east-a",
+            RestDriver::new(Connection::exchange(device.clone())),
+        )],
         Providers::in_memory(),
     )?;
     let call = Call::new();
@@ -148,7 +156,10 @@ fn an_edit_that_is_already_there_is_satisfied_and_has_no_revert() -> Result<(), 
 fn the_async_form_gives_the_same_preview_and_outcome() -> Result<(), Error> {
     let sync_device = fixture();
     let sync = blocking::Adaptor::open(
-        [("east-a", Profile::rest(sync_device.clone()))],
+        [(
+            "east-a",
+            RestDriver::new(Connection::exchange(sync_device.clone())),
+        )],
         Providers::in_memory(),
     )?;
     let call = Call::new();
@@ -162,7 +173,10 @@ fn the_async_form_gives_the_same_preview_and_outcome() -> Result<(), Error> {
     let device = fixture();
     block_on(async {
         let adaptor = bigip_control::Adaptor::open(
-            vec![("east-a".into(), Profile::rest(device.clone()))],
+            vec![(
+                "east-a".into(),
+                RestDriver::new(Connection::exchange(device.clone())).into(),
+            )],
             Providers::in_memory(),
         )
         .await?;
@@ -205,8 +219,8 @@ fn an_estate_stage_runs_the_same_edit_on_each_device_with_the_same_preview() -> 
     let (a, b) = (fixture(), fixture());
     let adaptor = blocking::Adaptor::open(
         [
-            ("east-a", Profile::rest(a.clone())),
-            ("east-b", Profile::rest(b.clone())),
+            ("east-a", RestDriver::new(Connection::exchange(a.clone()))),
+            ("east-b", RestDriver::new(Connection::exchange(b.clone()))),
         ],
         Providers::in_memory(),
     )?;
@@ -252,8 +266,8 @@ fn an_estate_rule_stops_the_stage_before_anything_is_sent() -> Result<(), Error>
     let (a, b) = (fixture(), fixture());
     let adaptor = blocking::Adaptor::open(
         [
-            ("east-a", Profile::rest(a.clone())),
-            ("east-b", Profile::rest(b.clone())),
+            ("east-a", RestDriver::new(Connection::exchange(a.clone()))),
+            ("east-b", RestDriver::new(Connection::exchange(b.clone()))),
         ],
         Providers::in_memory(),
     )?;
@@ -301,8 +315,8 @@ fn a_participant_that_cannot_prepare_aborts_every_participant() -> Result<(), Er
 fn two(a: &Device, b: &Device) -> Result<blocking::Adaptor, Error> {
     blocking::Adaptor::open(
         [
-            ("east-a", Profile::rest(a.clone())),
-            ("east-b", Profile::rest(b.clone())),
+            ("east-a", RestDriver::new(Connection::exchange(a.clone()))),
+            ("east-b", RestDriver::new(Connection::exchange(b.clone()))),
         ],
         Providers::in_memory(),
     )
@@ -552,7 +566,10 @@ fn a_customer_source_gives_the_same_view_and_preview_and_the_write_goes_through_
     let device = fixture();
     let call = Call::new();
     let built_in = blocking::Adaptor::open(
-        [("east-a", Profile::rest(device.clone()))],
+        [(
+            "east-a",
+            RestDriver::new(Connection::exchange(device.clone())),
+        )],
         Providers::in_memory(),
     )?;
     let expected_view = built_in.device("east-a")?.load(&call, &[pool(POOL)])?;
@@ -564,7 +581,10 @@ fn a_customer_source_gives_the_same_view_and_preview_and_the_write_goes_through_
     let expected_preview = tx.preview().to_json();
 
     let adaptor = blocking::Adaptor::open(
-        [("east-a", Profile::rest(device.clone()))],
+        [(
+            "east-a",
+            RestDriver::new(Connection::exchange(device.clone())),
+        )],
         Providers::in_memory(),
     )?;
     adaptor.add_source(
@@ -596,22 +616,74 @@ fn a_customer_source_gives_the_same_view_and_preview_and_the_write_goes_through_
 }
 
 #[test]
-fn an_https_profile_keeps_credentials_out_of_the_authority() {
-    use bigip_control::Credentials;
-    let login = || Credentials::Login {
-        user: "admin".into(),
-        password: "pw".into(),
-        provider: "tmos".into(),
-    };
+fn an_https_connection_keeps_credentials_out_of_the_authority() {
     let options = bigip_transport_https::Options::default();
-    assert!(Profile::https("bigip.example:443", login(), &options).is_ok());
-    let error = Profile::https("admin:pw@bigip.example", login(), &options).unwrap_err();
+    assert!(Connection::https("bigip.example:443", "admin", &options).is_ok());
+    let error = Connection::https("admin:pw@bigip.example", "admin", &options).unwrap_err();
     assert_eq!(error.problem().class, Class::Invalid);
+    assert_eq!(error.problem().code, "bigip.connection.authority");
+}
+
+#[test]
+fn open_puts_the_credentials_provider_in_each_connection_without_one() -> Result<(), Error> {
+    use bigip_control::credential::{CredentialProvider, Password};
+    let options = bigip_transport_https::Options::default();
+    let https = Connection::https("bigip.example:443", "admin", &options)?;
+    let own: Arc<dyn CredentialProvider> =
+        Arc::new(|_: &Call, _: &str, _: &str| Ok(Password::new("own")));
+    let other = Connection::https("bigip.example:8443", "admin", &options)?.with_credentials(own);
+    assert!(!https.credentials().is_filled());
+    let provider: Arc<dyn CredentialProvider> =
+        Arc::new(|_: &Call, _: &str, _: &str| Ok(Password::new("from-providers")));
+    blocking::Adaptor::open(
+        [
+            ("east-a", RestDriver::new(https.clone())),
+            ("east-b", RestDriver::new(other.clone())),
+        ],
+        Providers::in_memory().credentials(provider),
+    )?;
+    let call = Call::new();
+    let password = https
+        .credentials()
+        .resolve(&call, "bigip.example:443", "admin")?;
+    assert_eq!(password.reveal(), "from-providers");
+    let password = other
+        .credentials()
+        .resolve(&call, "bigip.example:8443", "admin")?;
+    assert_eq!(password.reveal(), "own");
+    Ok(())
+}
+
+#[test]
+fn a_connection_refuses_a_carrier_of_another_kind_before_a_send() {
+    use bigip_control::transport::{TmshCarrier, TmshRequest};
+    let bytes = Connection::bytes("archive.scf", vec![]);
+    let request = TmshRequest {
+        command: Some("list ltm pool".into()),
+        input: None,
+        secret: false,
+    };
+    let problem = bytes.run(&Call::new(), &request).unwrap_err();
+    assert_eq!(
+        (problem.class, problem.code.as_str(), problem.delivery),
+        (
+            Class::Unsupported,
+            "bigip.connection.carrier",
+            bigip_control::Delivery::NotSent
+        )
+    );
+    let error =
+        blocking::Adaptor::open([("east-a", RestDriver::new(bytes))], Providers::in_memory())
+            .unwrap_err();
+    assert_eq!(error.problem().code, "bigip.connection.carrier");
 }
 
 fn open(device: &Device) -> Result<blocking::Adaptor, Error> {
     blocking::Adaptor::open(
-        [("east-a", Profile::rest(device.clone()))],
+        [(
+            "east-a",
+            RestDriver::new(Connection::exchange(device.clone())),
+        )],
         Providers::in_memory(),
     )
 }
@@ -679,7 +751,10 @@ fn a_stored_preview_that_was_changed_or_is_for_another_device_is_refused() -> Re
     assert!(matches!(restored, Err(Error::Integrity(_))));
 
     let other = blocking::Adaptor::open(
-        [("east-b", Profile::rest(device.clone()))],
+        [(
+            "east-b",
+            RestDriver::new(Connection::exchange(device.clone())),
+        )],
         Providers::in_memory(),
     )?;
     let restored = other.device("east-b")?.restore(&tx.stored());
@@ -769,7 +844,10 @@ fn a_stopped_prepared_transaction_leaves_traffic_alone() -> Result<(), Error> {
     let item = with_portal(&device);
     let call = Call::new();
     let adaptor = block_on(bigip_control::Adaptor::open(
-        vec![("east-a".to_owned(), Profile::rest(device.clone()))],
+        vec![(
+            "east-a".to_owned(),
+            RestDriver::new(Connection::exchange(device.clone())).into(),
+        )],
         Providers::in_memory(),
     ))?;
     let tx = adaptor.device("east-a")?.transaction(None);
@@ -861,7 +939,10 @@ fn a_secret_goes_from_its_token_to_the_device_and_the_journal_records_it() -> Re
     let device = monitor_device();
     let store = Arc::new(bigip_control::journal::MemoryStore::default());
     let adaptor = blocking::Adaptor::open(
-        [("east-a", Profile::rest(device.clone()))],
+        [(
+            "east-a",
+            RestDriver::new(Connection::exchange(device.clone())),
+        )],
         Providers::store(store.clone()).secrets(resolver()),
     )?;
     let probe = bigip_control::ObjectRef::new("ltm/monitor/http", PROBE);
@@ -946,8 +1027,13 @@ fn a_secret_is_not_sent_without_a_verified_transport_or_a_resolver() -> Result<(
         ),
     ] {
         device.add_monitor(PROBE, 5);
-        let adaptor =
-            blocking::Adaptor::open([("east-a", Profile::rest(device.clone()))], providers)?;
+        let adaptor = blocking::Adaptor::open(
+            [(
+                "east-a",
+                RestDriver::new(Connection::exchange(device.clone())),
+            )],
+            providers,
+        )?;
         let mut tx = adaptor.device("east-a")?.transaction(None);
         tx.secret(&probe, &["password"], token("probe-v1"));
         tx.accept_irreversible();
@@ -971,7 +1057,10 @@ fn a_secret_is_not_sent_without_a_verified_transport_or_a_resolver() -> Result<(
 
 fn secret_adaptor(device: &Device) -> Result<blocking::Adaptor, Error> {
     blocking::Adaptor::open(
-        [("east-a", Profile::rest(device.clone()))],
+        [(
+            "east-a",
+            RestDriver::new(Connection::exchange(device.clone())),
+        )],
         Providers::in_memory().secrets(resolver()),
     )
 }
@@ -1029,7 +1118,10 @@ impl bigip_control::transport::HttpExchange for Slow {
 fn two_waiters_of_one_run_get_one_outcome_and_one_write() -> Result<(), Error> {
     let device = fixture();
     let adaptor = blocking::Adaptor::open(
-        [("east-a", Profile::rest(Slow(device.clone())))],
+        [(
+            "east-a",
+            RestDriver::new(Connection::exchange(Slow(device.clone()))),
+        )],
         Providers::in_memory(),
     )?;
     let mut tx = adaptor.device("east-a")?.transaction(Some("two-waiters"));

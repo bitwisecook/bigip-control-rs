@@ -337,9 +337,9 @@ JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_driver_Tmsh_00024Native
 JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_driver_Tmsh_00024Native_openDriver(
     JNIEnv *env, jclass type, jlong source
 ) {
-    const bigip_rest_driver *driver = (const bigip_rest_driver *)(intptr_t)source;
+    const bigip_exchange *driver = (const bigip_exchange *)(intptr_t)source;
     const jlong writer = open_writer(env, type, driver, open_driver);
-    bigip_rest_driver_free(driver); // the writer shares it
+    bigip_exchange_free(driver); // the writer shares it
     return writer;
 }
 

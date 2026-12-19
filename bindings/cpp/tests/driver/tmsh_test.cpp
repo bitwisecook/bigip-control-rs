@@ -9,7 +9,7 @@
 namespace {
 
 // A device in memory. It keeps the last command, and gives one answer to each.
-struct Device : bigip::RestDriver {
+struct Device : bigip::Exchange {
     std::string answer, command;
     int commands = 0;
 
@@ -52,7 +52,7 @@ int main() {
     using bigip::TmshCommand, bigip::TmshDelivery, bigip::TmshMode, bigip::TmshQuery, bigip::TmshVerb;
     using Block = std::vector<bigip::TmshArgument>;
     const auto device = std::make_shared<Device>();
-    const std::shared_ptr<bigip::RestDriver> driver = device;
+    const std::shared_ptr<bigip::Exchange> driver = device;
     const bigip::ReadSession session(driver);
     const auto writer = bigip::TmshWriter(driver, bigip::SecretSource([](const bigip::SecretLookup &) {
         return std::optional<bigip::SecretValue>("sentinel-hunter2");

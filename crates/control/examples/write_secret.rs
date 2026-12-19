@@ -8,8 +8,8 @@
 //! cargo run -p bigip-control --example write_secret -- ltm/monitor/http /P/probe password checkout-probe
 //! ```
 
-#[path = "support/profile.rs"]
-mod profile;
+#[path = "support/https.rs"]
+mod https;
 
 use std::{env, error::Error, fs, io::ErrorKind, path::PathBuf, process::ExitCode, sync::Arc};
 
@@ -50,7 +50,7 @@ fn run() -> Result<ExitCode, Box<dyn Error>> {
         .then(DirectorySecretResolver(
             env::var("SECRETS_DIRECTORY")?.into(),
         ));
-    let adaptor = profile::open(Some(Arc::new(secrets)))?;
+    let adaptor = https::open(Some(Arc::new(secrets)))?;
     let call = Call::new();
     let key = ObjectRef::new(kind.as_str(), object);
     let mut tx = adaptor.device("site")?.transaction(None);

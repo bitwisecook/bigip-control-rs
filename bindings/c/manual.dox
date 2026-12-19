@@ -255,7 +255,7 @@
  * Extract the C/C++ SDK and save the program below as driver.c. Set BIGIP_HOST, BIGIP_USERNAME and
  * BIGIP_PASSWORD, and set SHOP_CHECKOUT_PROBE to the secret.
  *
- * The program sends each request with libcurl. bigip_rest_driver_new() makes a driver from its
+ * The program sends each request with libcurl. bigip_exchange_new() makes a driver from its
  * function, which gets a request and gives the answer of the device. bigip_session_open_driver() reads
  * a pool with it, and bigip_writer_open_driver() writes a password to a monitor.
  *

@@ -64,9 +64,9 @@ static bool send_request(void *context, const bigip_rest_message *request, bigip
 }
 
 /* Returns NULL if Java has an exception. */
-static const bigip_rest_driver *make_driver(JNIEnv *env, jclass type, jobject object) {
+static const bigip_exchange *make_driver(JNIEnv *env, jclass type, jobject object) {
     char *error = NULL;
-    const bigip_rest_driver *native = NULL;
+    const bigip_exchange *native = NULL;
     java_driver *driver = calloc(1, sizeof *driver);
     if (driver == NULL) {
         jni_throw(env, "java/lang/OutOfMemoryError", "BIG-IP REST driver");
@@ -80,7 +80,7 @@ static const bigip_rest_driver *make_driver(JNIEnv *env, jclass type, jobject ob
     driver->type = (*env)->NewGlobalRef(env, type);
     driver->driver = (*env)->NewGlobalRef(env, object);
     if (driver->type != NULL && driver->driver != NULL) {
-        native = bigip_rest_driver_new(send_request, driver, release_driver, &error);
+        native = bigip_exchange_new(send_request, driver, release_driver, &error);
     }
     if (native == NULL) {
         release_driver(driver);
@@ -91,21 +91,21 @@ static const bigip_rest_driver *make_driver(JNIEnv *env, jclass type, jobject ob
     jmethodID verifies = kind == NULL ? NULL : (*env)->GetMethodID(env, kind, "verifiesTls", "()Z");
     jboolean verified = verifies == NULL ? JNI_FALSE : (*env)->CallBooleanMethod(env, object, verifies);
     if ((*env)->ExceptionCheck(env)) {
-        bigip_rest_driver_free(native); // this releases the driver
+        bigip_exchange_free(native); // this releases the driver
         return NULL;
     }
-    bigip_rest_driver_set_verifies_tls(native, verified == JNI_TRUE);
+    bigip_exchange_set_verifies_tls(native, verified == JNI_TRUE);
     return native;
 }
 
 JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_transport_NativeDriver_00024Native_open(
     JNIEnv *env, jclass type, jobject object
 ) {
-    const bigip_rest_driver *driver = make_driver(env, type, object);
+    const bigip_exchange *driver = make_driver(env, type, object);
     if (driver == NULL) return 0;
     char *error = NULL;
     const bigip_session *session = bigip_session_open_driver(driver, &error);
-    bigip_rest_driver_free(driver);
+    bigip_exchange_free(driver);
     if (session == NULL) jni_fail(env, type, error);
     return (jlong)(intptr_t)session;
 }
@@ -181,7 +181,7 @@ JNIEXPORT jboolean JNICALL Java_io_github_bitwisecook_bigip_transport_NativeDriv
     enum { COMPONENT, OBJECT, FIELD, SECRET, SOURCE, VERSION, TEXTS };
     char *texts[TEXTS] = {NULL}, *error = NULL;
     secret_value value = {jni_copy_text(env, secret), 0};
-    const bigip_rest_driver *driver = NULL;
+    const bigip_exchange *driver = NULL;
     const bigip_secret_resolver *resolver = NULL;
     const bigip_writer *writer = NULL;
     bigip_secret_state state = 0;
@@ -206,7 +206,7 @@ JNIEXPORT jboolean JNICALL Java_io_github_bitwisecook_bigip_transport_NativeDriv
 done:
     bigip_writer_free(writer);
     bigip_secret_resolver_free(resolver);
-    bigip_rest_driver_free(driver);
+    bigip_exchange_free(driver);
     for (volatile char *byte = value.data; value.length != 0; --value.length) *byte++ = '\0';
     free(value.data);
     for (size_t i = 0; i < TEXTS; ++i) free(texts[i]);

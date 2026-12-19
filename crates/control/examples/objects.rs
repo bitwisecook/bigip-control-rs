@@ -6,9 +6,12 @@
 
 use std::{env, error::Error, process::ExitCode};
 
+use bigip_control::driver::archive::ArchiveDriver;
+use bigip_control::transport::Connection;
 use bigip_control::{
-    Call, Credentials, Read,
-    blocking::{Adaptor, Profile, Providers},
+    Call, Read,
+    blocking::{Adaptor, Drivers, Providers},
+    driver::rest::RestDriver,
     ltm,
     object::{
         Kind, LinkError, Object, ObjectRef, Reason, Refusal, User, Value, Via, View, graph::Target,
@@ -18,32 +21,20 @@ use bigip_control::{
 
 type Outcome<T = ()> = Result<T, Box<dyn Error>>;
 
-fn profile(path: Option<&str>) -> Outcome<Profile> {
-    if let Some(path) = path {
-        return Ok(Profile::archive(bigip_control::transport::file::File::new(
-            path,
-        )));
-    }
-    let host = env::var("BIGIP_HOST")?;
-    let port: u16 = env::var("BIGIP_REST_PORT").map_or(Ok(443), |value| value.parse())?;
-    let options = bigip_control::transport::https::Options {
-        verify_tls: host != "127.0.0.1"
-            || env::var("BIGIP_REST_TEST_INSECURE").as_deref() != Ok("1"),
-        ..Default::default()
-    };
-    let credentials = Credentials::Basic {
-        user: env::var("BIGIP_USERNAME")?,
-        password: env::var("BIGIP_PASSWORD")?,
-    };
-    Ok(Profile::https(
-        &format!("{host}:{port}"),
-        credentials,
-        &options,
-    )?)
+#[path = "support/https.rs"]
+mod https;
+
+/// The archive at the path, or iControl REST as `support/https.rs` says.
+fn drivers(path: Option<&str>) -> Outcome<Drivers> {
+    Ok(match path {
+        Some(path) => ArchiveDriver::new(Connection::file(path)).into(),
+        None => RestDriver::new(https::connection()?).into(),
+    })
 }
 
 fn read(path: Option<&str>) -> Outcome<View> {
-    let adaptor = Adaptor::open([("site", profile(path)?)], Providers::in_memory())?;
+    let providers = Providers::in_memory().credentials(https::password());
+    let adaptor = Adaptor::open([("site", drivers(path)?)], providers)?;
     let mut read = Read::kind("ltm virtual").whole();
     for path in ["default-pool.members.node", "default-pool.monitor", "rules"] {
         read = read.follow(path);

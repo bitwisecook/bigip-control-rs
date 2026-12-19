@@ -13,12 +13,14 @@ from bigip_control import (
     ConflictError,
     UnsupportedError,
     Place,
-    Profile,
+    Connection,
+    RestDriver,
     Providers,
     pool,
 )
 from bigip_control.secret import SecretLookup, SecretToken
-from bigip_control.transport import Request, Response, RestDriver
+from bigip_control import transport
+from bigip_control.transport import Request, Response
 from bigip_control.transport.fixture import FixtureDevice
 
 POOL = "/P/checkout"
@@ -31,7 +33,7 @@ def fixture() -> FixtureDevice:
     return FixtureDevice.with_pool(POOL, [(WEB1, 2), (WEB2, 1)])
 
 
-class AsyncDriver(RestDriver):
+class AsyncDriver(transport.Exchange):
     """A driver with ``async def send``. It can wait before each write."""
 
     def __init__(self, device: FixtureDevice, pause: float = 0.0, reads: bool = False) -> None:
@@ -70,7 +72,7 @@ class AsyncStore:
 class AsyncFormTest(unittest.TestCase):
     def test_the_async_form_gives_the_same_preview_and_outcome_as_the_sync_form(self) -> None:
         sync_device = fixture()
-        tx = Adaptor.open({"east-a": Profile.rest(sync_device)}).device("east-a").transaction("r-1")
+        tx = Adaptor.open({"east-a": RestDriver(Connection.exchange(sync_device))}).device("east-a").transaction("r-1")
         tx.edit(pool(POOL)).members["web1:8443"].ratio = 5
         tx.load()
         expected = tx.preview().as_dict()
@@ -79,7 +81,7 @@ class AsyncFormTest(unittest.TestCase):
         device = fixture()
 
         async def main() -> None:
-            async with AsyncAdaptor.open({"east-a": Profile.rest(device)}) as adaptor:
+            async with AsyncAdaptor.open({"east-a": RestDriver(Connection.exchange(device))}) as adaptor:
                 view = await adaptor.device("east-a").load(keys=[pool(POOL)])
                 self.assertEqual(len(view), 1)
                 async with adaptor.device("east-a").transaction("r-1") as tx:
@@ -103,7 +105,7 @@ class AsyncFormTest(unittest.TestCase):
         device.add_portal("/P/portal")
 
         async def main() -> None:
-            async with AsyncAdaptor.open({"east-a": Profile.rest(device)}) as adaptor:
+            async with AsyncAdaptor.open({"east-a": RestDriver(Connection.exchange(device))}) as adaptor:
                 east = adaptor.device("east-a")
                 item = east.key("apm/policy/policy-item", "/P/portal_ent")
                 async with east.transaction() as tx:
@@ -131,10 +133,10 @@ class AsyncFormTest(unittest.TestCase):
 
         async def main() -> int:
             adaptor = AsyncAdaptor.open(
-                {"east-a": Profile.rest(driver)},
+                {"east-a": RestDriver(Connection.exchange(driver))},
                 providers=Providers.in_memory().secrets(AsyncStore()),
             )
-            reads = AsyncAdaptor.open({"east-a": Profile.rest(fixture())})
+            reads = AsyncAdaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))})
             reads.add_source("east-a", source, place=Place.ANY)
             await reads.device("east-a").load(keys=[pool(POOL)])
             tx = adaptor.device("east-a").transaction()
@@ -161,7 +163,7 @@ class AsyncFormTest(unittest.TestCase):
                 return []
 
         async def main() -> None:
-            adaptor = AsyncAdaptor.open({"east-a": Profile.rest(fixture())})
+            adaptor = AsyncAdaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))})
             adaptor.add_source("east-a", CallerSource(), place=Place.CALLER)
             await adaptor.device("east-a").load(keys=[pool(POOL)])
 
@@ -170,17 +172,26 @@ class AsyncFormTest(unittest.TestCase):
 
     def test_the_sync_form_refuses_an_async_driver_and_a_running_loop(self) -> None:
         with self.assertRaises(UnsupportedError) as raised:
-            Adaptor.open({"east-a": Profile.rest(AsyncDriver(fixture()))})
+            Adaptor.open({"east-a": RestDriver(Connection.exchange(AsyncDriver(fixture())))})
         self.assertEqual(raised.exception.code, "bigip.call.async-in-sync")
         with self.assertRaises(UnsupportedError):
             Adaptor.open(
-                {"east-a": Profile.rest(fixture())},
+                {"east-a": RestDriver(Connection.exchange(fixture()))},
                 providers=Providers.in_memory().secrets(AsyncStore()),
             )
-        with self.assertRaises(UnsupportedError):
-            Adaptor.open({"east-a": Profile.rest(fixture())}).add_source("east-a", AsyncSource())
 
-        sync = Adaptor.open({"east-a": Profile.rest(fixture())})
+        async def password(authority: str, account: str) -> str:
+            return "unused"
+
+        with self.assertRaises(UnsupportedError):
+            Adaptor.open(
+                {"east-a": RestDriver(Connection.exchange(fixture()))},
+                providers=Providers(credentials=password),
+            )
+        with self.assertRaises(UnsupportedError):
+            Adaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))}).add_source("east-a", AsyncSource())
+
+        sync = Adaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))})
 
         async def main() -> None:
             with self.assertRaises(RuntimeError):
@@ -197,7 +208,7 @@ class AsyncFormTest(unittest.TestCase):
         driver = AsyncDriver(device, pause=0.2, reads=True)
 
         async def main() -> None:
-            adaptor = AsyncAdaptor.open({"east-a": Profile.rest(driver)})
+            adaptor = AsyncAdaptor.open({"east-a": RestDriver(Connection.exchange(driver))})
             tx = adaptor.device("east-a").transaction("r-early")
             tx.edit(pool(POOL)).members["web1:8443"].ratio = 6
             with self.assertRaises(TimeoutError):
@@ -218,7 +229,7 @@ class AsyncFormTest(unittest.TestCase):
 
             async def main() -> None:
                 adaptor = AsyncAdaptor.open(
-                    {"east-a": Profile.rest(driver)}, providers=Providers.journal(journal)
+                    {"east-a": RestDriver(Connection.exchange(driver))}, providers=Providers.journal(journal)
                 )
                 tx = adaptor.device("east-a").transaction("r-late")
                 tx.edit(pool(POOL)).members["web1:8443"].ratio = 6
@@ -243,7 +254,7 @@ class AsyncFormTest(unittest.TestCase):
         driver = AsyncDriver(device, pause=0.2, reads=True)
 
         async def main() -> None:
-            adaptor = AsyncAdaptor.open({"east-a": Profile.rest(driver)})
+            adaptor = AsyncAdaptor.open({"east-a": RestDriver(Connection.exchange(driver))})
             tx = adaptor.device("east-a").transaction()
             tx.edit(pool(POOL)).members["web1:8443"].ratio = 4
             first = asyncio.ensure_future(tx.load())
@@ -260,7 +271,7 @@ class AsyncFormTest(unittest.TestCase):
 
     def test_each_loop_works(self) -> None:
         device = fixture()
-        adaptor = AsyncAdaptor.open({"east-a": Profile.rest(device)})
+        adaptor = AsyncAdaptor.open({"east-a": RestDriver(Connection.exchange(device))})
         async def load() -> int:
             return len(await adaptor.device("east-a").load(keys=[pool(POOL)]))
 

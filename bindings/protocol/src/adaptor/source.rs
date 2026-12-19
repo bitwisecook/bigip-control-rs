@@ -5,11 +5,14 @@
 
 use std::sync::Arc;
 
-use bigip_adaptor::{Bound, Read, Source as Codec, codec::archive::ArchiveCodec, codec::rest::RestCodec};
+use bigip_adaptor::{
+    Bound, Read, Source as Codec, codec::archive::ArchiveCodec, codec::rest::RestCodec,
+};
 use bigip_control::{
-    Call, Class, Credentials, Delivery, Problem,
+    Call, Class, Delivery, Problem,
     api::Api,
     appliance::Appliance,
+    driver::rest::Credentials,
     managed::{ReadConnection, ReadError, ReadSession, RestConnection},
     object::View,
     secret::{SecretField, SecretState, SecretToken, SecretValue},

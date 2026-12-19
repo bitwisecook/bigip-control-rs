@@ -3,8 +3,10 @@
 
 //! The generated types of `bigip_control::model`, over the fixture device.
 
-use bigip_control::blocking::{self, Profile, Providers};
+use bigip_control::blocking::{self, Providers};
+use bigip_control::driver::rest::RestDriver;
 use bigip_control::model::{self, Access, ltm};
+use bigip_control::transport::Connection;
 use bigip_control::{Call, Error, FieldState, View, pool};
 use bigip_transport_fixture::Device;
 
@@ -15,7 +17,10 @@ const WEB2: &str = "/P/web2:8443";
 fn opened() -> Result<(Device, blocking::Device), Error> {
     let device = Device::with_pool(POOL, &[(WEB1, 2), (WEB2, 3)]);
     let adaptor = blocking::Adaptor::open(
-        [("east-a", Profile::rest(device.clone()))],
+        [(
+            "east-a",
+            RestDriver::new(Connection::exchange(device.clone())),
+        )],
         Providers::in_memory(),
     )?;
     Ok((device, adaptor.device("east-a")?))

@@ -34,7 +34,9 @@ mod support;
 
 use std::sync::{Arc, Mutex};
 
-use bigip_control::blocking::{Adaptor, CommitOutcome, Device, Profile, Providers};
+use bigip_control::blocking::{Adaptor, CommitOutcome, Device, Driver, Providers};
+use bigip_control::driver::tmsh::TmshDriver;
+use bigip_control::transport::Connection;
 use bigip_control::{Call, Class, ObjectRef, Problem, Value};
 use bigip_transport::{TmshCarrier, TmshReply, TmshRequest};
 use serde_json::json;
@@ -283,7 +285,10 @@ fn record_steps(
     let through_shell = Adaptor::open(
         [(
             "lab",
-            Profile::tmsh(ShellTmsh::new(shell.clone())).with_shell(shell.clone()),
+            Driver::from(TmshDriver::new(Connection::tmsh(ShellTmsh::new(
+                shell.clone(),
+            ))))
+            .with_shell(Connection::shell(shell.clone())),
         )],
         Providers::in_memory(),
     )
@@ -373,7 +378,7 @@ fn main() {
         let journal = journal.clone();
         move || {
             Adaptor::open(
-                [("lab", Profile::tmsh_shared(faults.clone()))],
+                [("lab", TmshDriver::new(Connection::tmsh(faults.clone())))],
                 Providers::journal(&journal).expect("journal"),
             )
             .expect("adaptor")

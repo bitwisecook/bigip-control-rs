@@ -206,15 +206,15 @@ A `SecretValue` clears its memory at the end of a `with` block. `reveal` returns
 `Adaptor.tmsh` reads any component of tmsh, and a `bigip_control.driver.tmsh.Writer` changes the
 device. [Example and rules](adaptor.md#use-any-tmsh-component)
 
-## Write a driver in Python
+## Write an exchange in Python
 
 To send iControl REST requests with your own HTTP client, make a subclass of
-`transport.RestDriver` with a `send` method. It gets a `Request` and returns a
+`transport.Exchange` with a `send` method. It gets a `Request` and returns a
 `rest.Response`. The library makes the requests, checks the answers and puts the value
-of each secret in the request, from the `secrets` of your driver.
+of each secret in the request, from the `secrets` of your exchange.
 
 ```python
-class SessionDriver(RestDriver):
+class SessionExchange(transport.Exchange):
     def __init__(self, session, origin, secrets=None):
         self.session, self.origin, self.secrets = session, origin, secrets
 
@@ -226,17 +226,18 @@ class SessionDriver(RestDriver):
 
 session = requests.Session()
 session.auth = (user, password)
-adaptor = Adaptor(driver=SessionDriver(session, "https://bigip.shop.example", EnvSecretResolver()))
+exchange = SessionExchange(session, "https://bigip.shop.example", EnvSecretResolver())
+adaptor = Adaptor.open({"shop": RestDriver(Connection.exchange(exchange))})
 ```
 
 Send each request one time. If `send` raises an exception, the library reports that the
 result is not known, and the exception is the `__cause__`. Do not log the body of a
 request, because it can contain a secret.
 
-The calls of an `Adaptor` and `View.load` accept such a driver. An estate and
-`apply_declared` need a driver of the library.
+The exchange runs in the binding. The REST driver of the library sends its requests
+through it.
 
-[Python API reference](../../../python-api/api/bigip_control.transport.RestDriver.html)
+[Python API reference](../../../python-api/api/bigip_control.transport.Exchange.html)
 
 ## Read a pool's configured members
 

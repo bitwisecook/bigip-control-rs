@@ -30,14 +30,17 @@ mod support;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use bigip_adaptor::codec::rest::RestCodec;
+use bigip_adaptor::codec::tmsh::TmshCodec;
 use bigip_adaptor::lock::LockOp;
 use bigip_adaptor::ordered::{Driver, Ordered};
 use bigip_adaptor::port::{ChangeSet, Outcome, Receipt, Recorder, Step, Transactions, Unit};
-use bigip_adaptor::codec::rest::RestCodec;
-use bigip_adaptor::codec::tmsh::TmshCodec;
 use bigip_adaptor::{Appliance, Batch, Bound, DeviceIdentity, ReadPlan, Source, Writes};
-use bigip_control::blocking::{Adaptor, Device, Profile, Providers};
+use bigip_control::blocking::{self, Adaptor, Device, Drivers, Providers};
+use bigip_control::driver::rest::RestDriver;
+use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::secret::SecretToken;
+use bigip_control::transport::Connection;
 use bigip_control::{
     Call, Class, Edit, FieldPath, Kind, ObjectRef, Observation, Problem, Value, pool,
 };
@@ -389,9 +392,9 @@ fn main() {
     let adaptor = Adaptor::open(
         [(
             "lab",
-            Profile::ordered([
-                Profile::tmsh_shared(carrier.clone()),
-                Profile::rest_shared(exchange.clone()),
+            Drivers::from([
+                blocking::Driver::from(TmshDriver::new(Connection::tmsh(carrier.clone()))),
+                blocking::Driver::from(RestDriver::new(Connection::exchange(exchange.clone()))),
             ]),
         )],
         Providers::journal(&journal)

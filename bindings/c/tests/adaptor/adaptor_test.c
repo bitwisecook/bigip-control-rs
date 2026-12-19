@@ -34,18 +34,49 @@ static int64_t ratio(const bigip_fixture_device *device, const char *member) {
     return value;
 }
 
-static bigip_adaptor *open_profiles(bigip_profiles *profiles, const bigip_providers *providers) {
+typedef bigip_result (*make_driver)(const bigip_connection *, bigip_driver **, bigip_error **);
+
+/* Adds a driver over the connection for an authority, and frees the connection. */
+static void add_driver(bigip_drivers *drivers, const char *authority, bigip_connection *connection,
+                       make_driver make) {
+    bigip_driver *driver = NULL;
+    assert(make(connection, &driver, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_drivers_add(drivers, authority, driver, NULL) == BIGIP_SUCCEEDED);
+    bigip_driver_free(driver);
+    bigip_connection_free(connection);
+}
+
+static bigip_connection *fixture_connection(const bigip_fixture_device *device) {
+    bigip_connection *connection = NULL;
+    assert(bigip_connection_fixture(device, &connection, NULL) == BIGIP_SUCCEEDED);
+    return connection;
+}
+
+static bigip_connection *driver_connection(const bigip_exchange *driver) {
+    bigip_connection *connection = NULL;
+    assert(bigip_connection_exchange(driver, &connection, NULL) == BIGIP_SUCCEEDED);
+    return connection;
+}
+
+static bigip_adaptor *open_drivers(bigip_drivers *drivers, const bigip_providers *providers) {
     bigip_adaptor *adaptor = NULL;
     bigip_error *error = NULL;
-    assert(bigip_adaptor_open(profiles, providers, NULL, &adaptor, &error) == BIGIP_SUCCEEDED);
-    bigip_profiles_free(profiles);
+    assert(bigip_adaptor_open(drivers, providers, NULL, &adaptor, &error) == BIGIP_SUCCEEDED);
+    bigip_drivers_free(drivers);
     return adaptor;
 }
 
 static bigip_adaptor *open_fixture(const bigip_fixture_device *device) {
-    bigip_profiles *profiles = bigip_profiles_new();
-    assert(bigip_profiles_add_fixture(profiles, "east-a", device, NULL) == BIGIP_SUCCEEDED);
-    return open_profiles(profiles, NULL);
+    bigip_drivers *drivers = bigip_drivers_new();
+    add_driver(drivers, "east-a", fixture_connection(device), bigip_driver_rest);
+    return open_drivers(drivers, NULL);
+}
+
+/* The rest driver of the program, for an authority. */
+static bigip_adaptor *open_driver(const bigip_exchange *driver, const bigip_providers *providers) {
+    bigip_drivers *drivers = bigip_drivers_new();
+    add_driver(drivers, "east-a", driver_connection(driver), bigip_driver_rest);
+    return open_drivers(drivers, providers);
 }
 
 static bigip_device *device_of(const bigip_adaptor *adaptor) {
@@ -281,14 +312,12 @@ static void a_driver_of_the_program_carries_a_secret(void) {
     bigip_fixture_device *lab = bigip_fixture_device_verified(plain);
     assert(bigip_fixture_device_add_monitor(lab, "/P/probe", 5));
     driver_state state = {.device = lab};
-    const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, &state, NULL, NULL);
-    bigip_rest_driver_set_verifies_tls(driver, true);
+    const bigip_exchange *driver = bigip_exchange_new(send_request, &state, NULL, NULL);
+    bigip_exchange_set_verifies_tls(driver, true);
     const bigip_secret_resolver *resolver = bigip_secret_resolver_new(resolve, NULL, NULL, NULL);
     bigip_providers *providers = bigip_providers_in_memory();
     assert(bigip_providers_set_secrets(providers, resolver));
-    bigip_profiles *profiles = bigip_profiles_new();
-    assert(bigip_profiles_add_driver(profiles, "east-a", driver, NULL) == BIGIP_SUCCEEDED);
-    bigip_adaptor *adaptor = open_profiles(profiles, providers);
+    bigip_adaptor *adaptor = open_driver(driver, providers);
     bigip_device *device = device_of(adaptor);
     bigip_key *probe = key_of(device, "ltm/monitor/http", "/P/probe");
 
@@ -347,7 +376,7 @@ static void a_driver_of_the_program_carries_a_secret(void) {
     bigip_adaptor_free(adaptor);
     bigip_providers_free(providers);
     bigip_secret_resolver_free(resolver);
-    bigip_rest_driver_free(driver);
+    bigip_exchange_free(driver);
     bigip_fixture_device_free(lab);
     bigip_fixture_device_free(plain);
 }
@@ -355,10 +384,8 @@ static void a_driver_of_the_program_carries_a_secret(void) {
 static void a_limit_ends_the_wait_and_not_the_run(void) {
     bigip_fixture_device *lab = fixture();
     driver_state state = {.device = lab, .pause_ms = 150, .by_reply = true};
-    const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, &state, NULL, NULL);
-    bigip_profiles *profiles = bigip_profiles_new();
-    assert(bigip_profiles_add_driver(profiles, "east-a", driver, NULL) == BIGIP_SUCCEEDED);
-    bigip_adaptor *adaptor = open_profiles(profiles, NULL);
+    const bigip_exchange *driver = bigip_exchange_new(send_request, &state, NULL, NULL);
+    bigip_adaptor *adaptor = open_driver(driver, NULL);
     bigip_device *device = device_of(adaptor);
     bigip_key *pool = key_of(device, "ltm/pool", POOL);
     bigip_transaction *tx = NULL;
@@ -389,7 +416,7 @@ static void a_limit_ends_the_wait_and_not_the_run(void) {
     bigip_key_free(pool);
     bigip_device_free(device);
     bigip_adaptor_free(adaptor);
-    bigip_rest_driver_free(driver);
+    bigip_exchange_free(driver);
     bigip_fixture_device_free(lab);
 }
 
@@ -403,10 +430,8 @@ static void *cancel_later(void *call) {
 static void a_cancel_from_another_thread_ends_the_wait_and_not_the_run(void) {
     bigip_fixture_device *lab = fixture();
     driver_state state = {.device = lab, .pause_ms = 200, .by_reply = true};
-    const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, &state, NULL, NULL);
-    bigip_profiles *profiles = bigip_profiles_new();
-    assert(bigip_profiles_add_driver(profiles, "east-a", driver, NULL) == BIGIP_SUCCEEDED);
-    bigip_adaptor *adaptor = open_profiles(profiles, NULL);
+    const bigip_exchange *driver = bigip_exchange_new(send_request, &state, NULL, NULL);
+    bigip_adaptor *adaptor = open_driver(driver, NULL);
     bigip_device *device = device_of(adaptor);
     bigip_key *pool = key_of(device, "ltm/pool", POOL);
 
@@ -455,7 +480,7 @@ static void a_cancel_from_another_thread_ends_the_wait_and_not_the_run(void) {
     bigip_key_free(pool);
     bigip_device_free(device);
     bigip_adaptor_free(adaptor);
-    bigip_rest_driver_free(driver);
+    bigip_exchange_free(driver);
     bigip_fixture_device_free(lab);
 }
 
@@ -590,23 +615,19 @@ static void an_owner_that_traffic_uses_changes_by_copy_or_in_place(void) {
     bigip_fixture_device_free(lab);
 }
 
-static void an_ordered_profile_reads_and_writes_through_its_first_driver(void) {
+static void an_ordered_list_reads_and_writes_through_its_first_driver(void) {
     bigip_fixture_device *lab = fixture();
-    bigip_profile *tmsh = NULL, *rest = NULL, *ordered = NULL;
-    assert(bigip_profile_fixture_tmsh(lab, &tmsh, NULL) == BIGIP_SUCCEEDED);
-    assert(bigip_profile_fixture(lab, &rest, NULL) == BIGIP_SUCCEEDED);
-    const bigip_profile *parts[] = {tmsh, rest};
-    assert(bigip_profile_ordered(parts, 2, &ordered, NULL) == BIGIP_SUCCEEDED);
+    bigip_drivers *drivers = bigip_drivers_new();
+    add_driver(drivers, "east-a", fixture_connection(lab), bigip_driver_tmsh);
+    add_driver(drivers, "east-a", fixture_connection(lab), bigip_driver_rest);
     bigip_error *error = NULL;
-    bigip_profile *none = NULL;
-    assert(bigip_profile_ordered(NULL, 1, &none, &error) == BIGIP_FAILED && none == NULL);
+    bigip_driver *none = NULL;
+    assert(bigip_driver_rest(NULL, &none, &error) == BIGIP_FAILED && none == NULL);
     expect_code(error, "bigip.c.argument");
-    bigip_profiles *profiles = bigip_profiles_new();
-    assert(bigip_profiles_add(profiles, "east-a", ordered, NULL) == BIGIP_SUCCEEDED);
-    bigip_profile_free(ordered);
-    bigip_profile_free(rest);
-    bigip_profile_free(tmsh);
-    bigip_adaptor *adaptor = open_profiles(profiles, NULL);
+    error = NULL;
+    assert(bigip_drivers_add(drivers, "east-a", NULL, &error) == BIGIP_FAILED);
+    expect_code(error, "bigip.c.argument");
+    bigip_adaptor *adaptor = open_drivers(drivers, NULL);
     bigip_device *device = device_of(adaptor);
     bigip_key *pool = key_of(device, "ltm/pool", POOL);
 
@@ -778,7 +799,7 @@ int main(void) {
     a_cancel_from_another_thread_ends_the_wait_and_not_the_run();
     a_prepared_transaction_switches_on_commit_or_stops();
     an_owner_that_traffic_uses_changes_by_copy_or_in_place();
-    an_ordered_profile_reads_and_writes_through_its_first_driver();
+    an_ordered_list_reads_and_writes_through_its_first_driver();
     an_adoption_is_a_claim_that_blocks_another_owner();
     puts("adaptor: ok");
     return 0;

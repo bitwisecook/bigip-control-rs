@@ -7,7 +7,7 @@ import asyncio
 import tempfile
 import unittest
 
-from bigip_control import Adaptor, AsyncAdaptor, Claim, Profile, Providers, pool
+from bigip_control import Adaptor, AsyncAdaptor, Claim, Connection, RestDriver, Providers, pool
 from bigip_control.errors import ConflictError, InvalidError, NotFoundError, StaleError
 from bigip_control.transport.fixture import FixtureDevice
 
@@ -32,7 +32,7 @@ class AdoptTest(unittest.TestCase):
     def test_an_adoption_is_a_claim_in_the_journal_and_writes_nothing(self) -> None:
         device = fixture()
         with tempfile.TemporaryDirectory() as journal:
-            east = Adaptor.open({"east-a": Profile.rest(device)},
+            east = Adaptor.open({"east-a": RestDriver(Connection.exchange(device))},
                                 providers=Providers.journal(journal)).device("east-a")
             review = east.load(keys=[pool(POOL)])
             [claim] = adopt(east, expected=review)
@@ -40,14 +40,14 @@ class AdoptTest(unittest.TestCase):
                              ("shop", ["members"], "ops", "CHG-1"))
             self.assertEqual(claim.key, pool(POOL))
             self.assertIsNotNone(claim.revision)
-            later = Adaptor.open({"east-a": Profile.rest(device)},
+            later = Adaptor.open({"east-a": RestDriver(Connection.exchange(device))},
                                  providers=Providers.journal(journal)).device("east-a")
             self.assertEqual(later.claims([pool(POOL)]), [claim])
         self.assertEqual(writes(device), 0)
 
     def test_a_claim_blocks_another_owner_until_it_is_relinquished(self) -> None:
         device = fixture()
-        east = Adaptor.open({"east-a": Profile.rest(device)}).device("east-a")
+        east = Adaptor.open({"east-a": RestDriver(Connection.exchange(device))}).device("east-a")
         adopt(east)
         for owner in (None, "billing"):
             tx = east.transaction(owner=owner)
@@ -72,7 +72,7 @@ class AdoptTest(unittest.TestCase):
 
     def test_an_adoption_needs_the_object_as_reviewed(self) -> None:
         device = fixture()
-        east = Adaptor.open({"east-a": Profile.rest(device)}).device("east-a")
+        east = Adaptor.open({"east-a": RestDriver(Connection.exchange(device))}).device("east-a")
         review = east.load(keys=[pool(POOL)])
         tx = east.transaction()
         tx.edit(pool(POOL)).members["web1:8443"].ratio = 7
@@ -88,7 +88,7 @@ class AdoptTest(unittest.TestCase):
         device = fixture()
 
         async def main() -> list[Claim]:
-            adaptor = AsyncAdaptor.open({"east-a": Profile.rest(device)})
+            adaptor = AsyncAdaptor.open({"east-a": RestDriver(Connection.exchange(device))})
             east = adaptor.device("east-a")
             claims = await east.adopt([pool(POOL)], owner="shop", actor="ops", approval="CHG-1")
             self.assertEqual(east.claims([pool(POOL)]), claims)

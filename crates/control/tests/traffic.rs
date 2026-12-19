@@ -5,9 +5,10 @@
 //! cohort, and one switch on the DNS device moves the traffic last.
 
 use bigip_control::blocking::{
-    self, Cohort, Estate, EstateGuarantee, EstateState, Phase, Profile, Providers, ServingPath,
-    Stage,
+    self, Cohort, Estate, EstateGuarantee, EstateState, Phase, Providers, ServingPath, Stage,
 };
+use bigip_control::driver::rest::RestDriver;
+use bigip_control::transport::Connection;
 use bigip_control::{Call, Error, ObjectRef, Value, pool};
 use bigip_transport_fixture::Device;
 
@@ -34,9 +35,18 @@ fn estate(dns_on_a: bool) -> Result<(Estate, [Device; 3]), Error> {
     dns.add_wide_ip(WIDE_IP, &[(BLUE, true), (GREEN, false)]);
     let adaptor = blocking::Adaptor::open(
         [
-            ("east-a", Profile::rest(devices[0].clone())),
-            ("east-b", Profile::rest(devices[1].clone())),
-            ("dns", Profile::rest(devices[2].clone())),
+            (
+                "east-a",
+                RestDriver::new(Connection::exchange(devices[0].clone())),
+            ),
+            (
+                "east-b",
+                RestDriver::new(Connection::exchange(devices[1].clone())),
+            ),
+            (
+                "dns",
+                RestDriver::new(Connection::exchange(devices[2].clone())),
+            ),
         ],
         Providers::in_memory(),
     )?;
@@ -232,7 +242,10 @@ fn a_traffic_switch_in_doubt_is_completed_by_recovery() -> Result<(), Error> {
 #[test]
 fn an_estate_without_a_serving_path_shows_the_mixed_interval() {
     let adaptor = blocking::Adaptor::open(
-        [("east-a", Profile::rest(Device::default()))],
+        [(
+            "east-a",
+            RestDriver::new(Connection::exchange(Device::default())),
+        )],
         Providers::in_memory(),
     )
     .unwrap();

@@ -8,7 +8,7 @@ A transaction has a :class:`SecretToken` in place of each secret. The providers 
 change::
 
     providers = Providers.in_memory().secrets(EnvSecretResolver())
-    adaptor = Adaptor.open({"east-a": Profile.rest(driver)}, providers=providers)
+    adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(driver))}, providers=providers)
     device = adaptor.device("east-a")
     tx = device.transaction()
     # The value is in the environment variable CHECKOUT_PROBE.

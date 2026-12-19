@@ -14,7 +14,8 @@ from bigip_control import (
     InvalidError,
     PartialError,
     Preview,
-    Profile,
+    Connection,
+    RestDriver,
     ServingPath,
     Stage,
     Transaction,
@@ -33,7 +34,7 @@ def fixture() -> FixtureDevice:
 
 def open_estate(**rules: object) -> tuple[Estate, FixtureDevice, FixtureDevice]:
     east, west = fixture(), fixture()
-    adaptor = Adaptor.open({"east-a": Profile.rest(east), "west-a": Profile.rest(west)})
+    adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(east)), "west-a": RestDriver(Connection.exchange(west))})
     return Estate(adaptor, rules or None), east, west  # type: ignore[arg-type]
 
 
@@ -130,7 +131,7 @@ class EstateTest(unittest.TestCase):
         east, west, dns = fixture(), fixture(), fixture()
         dns.add_wide_ip("/P/shop.example", [("/P/blue", True), ("/P/green", False)])
         adaptor = Adaptor.open(
-            {"east-a": Profile.rest(east), "west-a": Profile.rest(west), "dns": Profile.rest(dns)}
+            {"east-a": RestDriver(Connection.exchange(east)), "west-a": RestDriver(Connection.exchange(west)), "dns": RestDriver(Connection.exchange(dns))}
         )
         path = ServingPath(
             "shop",

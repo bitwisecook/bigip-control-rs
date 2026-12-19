@@ -25,16 +25,16 @@ make_profile(arena *memory, VALUE entry, group *owner, bigip_error **error, VALU
     if (strcmp(kind, "rest") == 0) {
         callback *entry_of_driver = callback_new(target, owner);
         char *text = NULL;
-        const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, entry_of_driver, callback_release, &text);
+        const bigip_exchange *driver = bigip_exchange_new(send_request, entry_of_driver, callback_release, &text);
         if (driver == NULL) {
             callback_release(entry_of_driver);
             *message = rb_str_new_cstr(text ? text : "the driver was not made");
             bigip_parse_error_free(text);
             return NULL;
         }
-        bigip_rest_driver_set_verifies_tls(driver, RTEST(rb_ary_entry(entry, 3)));
+        bigip_exchange_set_verifies_tls(driver, RTEST(rb_ary_entry(entry, 3)));
         bigip_profile_driver(driver, &profile, error);
-        bigip_rest_driver_free(driver);
+        bigip_exchange_free(driver);
     } else if (strcmp(kind, "fixture") == 0) {
         bigip_profile_fixture(FIXTURE(target)->pointer, &profile, error);
     } else if (strcmp(kind, "tmsh") == 0) {

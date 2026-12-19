@@ -4,7 +4,10 @@
 //! The revert of a run with an apply cycle: the inverse of every committed
 //! unit, with its own apply, through the public transaction.
 
-use bigip_control::blocking::{self, Profile, Providers};
+use bigip_control::blocking::{self, Driver, Providers};
+use bigip_control::driver::rest::RestDriver;
+use bigip_control::driver::tmsh::TmshDriver;
+use bigip_control::transport::Connection;
 use bigip_control::{Call, Error, ObjectRef, Value};
 use bigip_transport_fixture::Device;
 use serde_json::json;
@@ -15,7 +18,10 @@ const WAF: &str = "/P/wp";
 
 fn open(device: &Device) -> Result<blocking::Adaptor, Error> {
     blocking::Adaptor::open(
-        [("east-a", Profile::rest(device.clone()))],
+        [(
+            "east-a",
+            RestDriver::new(Connection::exchange(device.clone())),
+        )],
         Providers::in_memory(),
     )
 }
@@ -145,7 +151,8 @@ fn a_tmsh_profile_writes_a_waf_policy_through_its_waf_carrier() -> Result<(), Er
     let shell = blocking::Adaptor::open(
         [(
             "east-a",
-            Profile::tmsh(device.clone()).with_asm(device.clone()),
+            Driver::from(TmshDriver::new(Connection::tmsh(device.clone())))
+                .with_asm(Connection::exchange(device.clone())),
         )],
         Providers::in_memory(),
     )?;
@@ -160,7 +167,7 @@ fn a_tmsh_profile_writes_a_waf_policy_through_its_waf_carrier() -> Result<(), Er
 
     // Without a WAF carrier, tmsh cannot carry the bulk task.
     let bare = blocking::Adaptor::open(
-        [("east-a", Profile::tmsh(device.clone()))],
+        [("east-a", TmshDriver::new(Connection::tmsh(device.clone())))],
         Providers::in_memory(),
     )?;
     let refused = change(&bare).err().map(|e| e.problem().class);

@@ -9,6 +9,7 @@
 //! taxonomy, and [`Error::retryable`] is the one retry question.
 
 pub mod clock;
+pub mod credential;
 pub mod retry;
 pub mod secret;
 

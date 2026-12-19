@@ -56,14 +56,17 @@ tests are in folders with the same names as the layers.
 
 ## Open an adaptor and change a pool
 
-[`control.h`](../bigip/control.h) is the front door. Open an adaptor for your
-profiles, get the device of an authority, load objects into a view, and change
-them through a transaction. A transaction gives a durable run and its outcome.
+[`control.h`](../bigip/control.h) is the front door. Make a connection to each
+authority, a driver over each connection, and open an adaptor for the drivers.
+Then get the device of an authority, load objects into a view, and change them
+through a transaction. A transaction gives a durable run and its outcome.
 
 ```c
-bigip_profiles *profiles = bigip_profiles_new();
-bigip_profiles_add_driver(profiles, "east-a", driver, &error);
-bigip_adaptor_open(profiles, NULL, NULL, &adaptor, &error);
+bigip_connection_exchange(rest_driver, &connection, &error);
+bigip_driver_rest(connection, &driver, &error);
+bigip_drivers *drivers = bigip_drivers_new();
+bigip_drivers_add(drivers, "east-a", driver, &error);
+bigip_adaptor_open(drivers, NULL, NULL, &adaptor, &error);
 bigip_adaptor_device(adaptor, "east-a", &device, &error);
 bigip_device_key(device, "ltm/pool", "/Common/checkout", &pool, &error);
 
@@ -93,6 +96,10 @@ bigip_call_free(call);
   stays valid until you free that handle.
 - A secret field takes a `bigip_secret_token`. The providers have the resolver,
   and only a driver that verifies the device gets the value.
+- A connection holds no password. `bigip_connection_https` and
+  `bigip_connection_ssh` ask the function of `bigip_providers_set_credentials`
+  at each login, with the authority and the account. More than one
+  `bigip_drivers_add` for one authority gives the drivers in that order.
 
 The [test](../tests/adaptor/adaptor_test.c) uses each function with the fixture
 device.
@@ -309,7 +316,7 @@ Compile the example and run `./tmsh_change /Common/web "Web service"`.
 ## Write a driver in C
 
 To send iControl REST requests with your own HTTP client, write a function and give it
-to `bigip_rest_driver_new`. The function gets a `bigip_rest_message`, and puts the
+to `bigip_exchange_new`. The function gets a `bigip_rest_message`, and puts the
 answer of the device in a `bigip_rest_answer`. The library makes the requests, checks
 the answers and puts the value of each secret in the request.
 

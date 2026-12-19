@@ -4,7 +4,7 @@
 //! A device with more than one driver, as layers.md "One object across
 //! drivers" specifies.
 //!
-//! The profile gives the drivers in order. For a read, the first driver that
+//! The program gives the drivers of a device in order. For a read, the first driver that
 //! answers gives the batch; the adaptor uses the next driver only after a
 //! failure with `NotSent`. A field that the driver does not give comes from
 //! the next driver that gives it.
@@ -48,7 +48,7 @@ impl std::fmt::Debug for Driver {
     }
 }
 
-/// The drivers of one device, in the order of its profile.
+/// The drivers of one device, in the order that the program gave.
 #[derive(Clone)]
 pub struct Ordered {
     drivers: Vec<Driver>,
@@ -73,8 +73,8 @@ impl Ordered {
         if drivers.is_empty() {
             return Err(Problem::new(
                 Class::Invalid,
-                "bigip.profile.drivers",
-                "a profile needs at least one driver",
+                "bigip.adaptor.drivers",
+                "a device needs at least one driver",
             ));
         }
         Ok(Self {
@@ -204,7 +204,7 @@ impl Source for Ordered {
                             Class::Integrity,
                             "bigip.device.identity-changed",
                             format!(
-                                "the {name} and {} drivers of the profile reach different devices",
+                                "the {name} and {} drivers of the device reach different devices",
                                 driver.name
                             ),
                         )
@@ -220,7 +220,7 @@ impl Source for Ordered {
         match (found, failure) {
             (Some((identity, _)), _) => Ok(identity),
             (None, Some(problem)) => Err(problem),
-            (None, None) => unreachable!("a profile has at least one driver"),
+            (None, None) => unreachable!("a device has at least one driver"),
         }
     }
 
@@ -322,7 +322,7 @@ impl Transactions for Ordered {
         self.arrange(&BTreeMap::new(), change, &BTreeMap::new())
     }
 
-    /// The units of the first driver in the order of the profile that
+    /// The units of the first driver in the order of the drivers that
     /// carries the whole change, so that the change stays one switch. Else
     /// ordered groups: from the first object in the order of the
     /// operations, the first driver that carries it takes each next object
@@ -334,7 +334,7 @@ impl Transactions for Ordered {
         activations: &BTreeMap<ObjectRef, Activation>,
     ) -> Result<Vec<Unit>, Problem> {
         // One driver keeps the whole change in one switch: the first in the
-        // order of the profile that carries it.
+        // order of the drivers that carries it.
         for index in 0..self.drivers.len() {
             if let Ok(units) = self.carry(index, baselines, change, activations, true) {
                 return Ok(units);

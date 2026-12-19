@@ -14,6 +14,7 @@
 use std::fmt;
 use std::sync::Mutex;
 
+use bigip_call::credential::CredentialSlot;
 use bigip_call::{Call, Class, Delivery, Native, Problem, RetryClass};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 
@@ -152,10 +153,41 @@ pub fn body(fields: &[(String, String)]) -> String {
         .join("&")
 }
 
+/// The account of a driver, and where its password comes from.
+enum Account {
+    /// The password that the program gave.
+    Password(Credentials),
+    /// The password that the credentials provider of the slot gives at each
+    /// login.
+    Provided {
+        user: String,
+        authority: String,
+        slot: CredentialSlot,
+    },
+}
+
+impl fmt::Debug for Account {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Password(credentials) => credentials.fmt(f),
+            Self::Provided {
+                user,
+                authority,
+                slot,
+            } => f
+                .debug_struct("Provided")
+                .field("user", user)
+                .field("authority", authority)
+                .field("slot", slot)
+                .finish(),
+        }
+    }
+}
+
 /// The tmui driver over one exchange.
 pub struct TmuiDriver<E> {
     exchange: E,
-    credentials: Credentials,
+    credentials: Account,
     origin: String,
     session: Mutex<Option<Vec<(String, String)>>>,
 }
@@ -173,6 +205,24 @@ impl<E: HttpExchange> TmuiDriver<E> {
     /// A driver over the exchange, for one account. The origin of the
     /// referrer is `https://localhost` until [`Self::with_origin`] sets it.
     pub fn new(exchange: E, credentials: Credentials) -> Self {
+        Self::of(exchange, Account::Password(credentials))
+    }
+
+    /// A driver over the exchange, for `user` on `authority`. At each login
+    /// it asks the credentials provider of the slot for the password, and
+    /// keeps none.
+    pub fn provided(exchange: E, user: &str, authority: &str, slot: CredentialSlot) -> Self {
+        Self::of(
+            exchange,
+            Account::Provided {
+                user: user.into(),
+                authority: authority.into(),
+                slot,
+            },
+        )
+    }
+
+    fn of(exchange: E, credentials: Account) -> Self {
         Self {
             exchange,
             credentials,
@@ -212,10 +262,26 @@ impl<E: HttpExchange> TmuiDriver<E> {
     /// its password first. The driver never changes it. A problem of the
     /// exchange as it is.
     pub fn login(&self, call: &Call) -> Result<(), Problem> {
-        let body = body(&[
-            ("username".into(), self.credentials.user.clone()),
-            ("passwd".into(), self.credentials.password.clone()),
-        ]);
+        let body = match &self.credentials {
+            Account::Password(credentials) => body(&[
+                ("username".into(), credentials.user.clone()),
+                ("passwd".into(), credentials.password.clone()),
+            ]),
+            Account::Provided {
+                user,
+                authority,
+                slot,
+            } => {
+                // The password lives only for this login.
+                let password = slot
+                    .resolve(call, authority, user)
+                    .map_err(|p| p.source(SOURCE))?;
+                body(&[
+                    ("username".into(), user.clone()),
+                    ("passwd".into(), password.reveal().to_owned()),
+                ])
+            }
+        };
         let request = HttpRequest {
             method: "POST".into(),
             path: LOGIN.into(),

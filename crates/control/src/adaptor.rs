@@ -14,7 +14,7 @@ pub use prepared::Prepared;
 pub use run::Run;
 pub use transaction::Transaction;
 
-use crate::blocking::{self, Entry, Place, Profile, Providers, RunStatus};
+use crate::blocking::{self, Drivers, Entry, Place, Providers, RunStatus};
 use crate::pool;
 use bigip_call::{Call, Error};
 
@@ -23,17 +23,17 @@ use bigip_call::{Call, Error};
 pub struct Adaptor(pub(super) blocking::Adaptor);
 
 impl Adaptor {
-    /// Opens an adaptor.
+    /// Opens an adaptor for the drivers of each authority.
     ///
     /// # Errors
     /// As [`blocking::Adaptor::open`].
     pub async fn open(
-        profiles: Vec<(String, Profile)>,
+        drivers: Vec<(String, Drivers)>,
         providers: Providers,
     ) -> Result<Self, Error> {
         pool::run(move || {
             blocking::Adaptor::open(
-                profiles.iter().map(|(a, p)| (a.as_str(), p.clone())),
+                drivers.iter().map(|(a, d)| (a.as_str(), d.clone())),
                 providers,
             )
         })

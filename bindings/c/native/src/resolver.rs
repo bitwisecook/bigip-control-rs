@@ -144,6 +144,13 @@ pub unsafe extern "C" fn bigip_secret_resolver_chain(
 #[derive(Default)]
 pub struct Answer(Option<SecretValue>);
 
+impl Answer {
+    /// The value that the function gave, if any.
+    pub fn into_value(self) -> Option<SecretValue> {
+        self.0
+    }
+}
+
 /// # Safety
 /// Non-null data must be readable for the length.
 #[unsafe(no_mangle)]

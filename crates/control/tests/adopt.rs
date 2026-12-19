@@ -5,7 +5,9 @@
 //! store, with the live revision, the actor and the approval, and no write
 //! to the device. A claim blocks a change by another owner.
 
-use bigip_control::blocking::{self, Profile, Providers};
+use bigip_control::blocking::{self, Providers};
+use bigip_control::driver::rest::RestDriver;
+use bigip_control::transport::Connection;
 use bigip_control::{Adoption, Call, Class, Error, pool};
 use bigip_transport_fixture::Device;
 
@@ -17,7 +19,13 @@ fn fixture() -> Device {
 }
 
 fn open(device: &Device, providers: Providers) -> Result<blocking::Adaptor, Error> {
-    blocking::Adaptor::open([("east-a", Profile::rest(device.clone()))], providers)
+    blocking::Adaptor::open(
+        [(
+            "east-a",
+            RestDriver::new(Connection::exchange(device.clone())),
+        )],
+        providers,
+    )
 }
 
 fn adoption(owner: &str) -> Adoption {

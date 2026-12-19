@@ -12,9 +12,9 @@ static bool send_request(void *context, const bigip_rest_message *request, bigip
 }
 
 char *bigip_go_invoke(uintptr_t handle, const char *request, bool verifies) {
-    const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, (void *)handle, NULL, NULL);
-    bigip_rest_driver_set_verifies_tls(driver, verifies);
-    char *reply = bigip_rest_driver_invoke(driver, request);
-    bigip_rest_driver_free(driver);
+    const bigip_exchange *driver = bigip_exchange_new(send_request, (void *)handle, NULL, NULL);
+    bigip_exchange_set_verifies_tls(driver, verifies);
+    char *reply = bigip_exchange_invoke(driver, request);
+    bigip_exchange_free(driver);
     return reply;
 }

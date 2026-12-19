@@ -16,7 +16,7 @@ static const std::string secret = "sentinel-hunter2";
 static const bigip::SecretToken probe{"checkout-probe"};
 
 // A device in memory that has one monitor.
-class Device : public bigip::RestDriver {
+class Device : public bigip::Exchange {
 public:
     std::function<void()> before_answer = [] {};
     std::string shown = "$M$ab$sealed", change;
@@ -82,7 +82,7 @@ static std::string cookies(const bigip::ReadSession &session) {
 }
 
 int main() {
-    static_assert(std::is_abstract_v<bigip::RestDriver>);
+    static_assert(std::is_abstract_v<bigip::Exchange>);
     const auto device = std::make_shared<Device>();
     {
         const bigip::ReadSession session(device);

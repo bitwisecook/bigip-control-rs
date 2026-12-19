@@ -29,15 +29,15 @@ private func sendTrampoline(
     return response.write(to: answer)
 }
 
-/// A C driver for a Swift driver. Free it with bigip_rest_driver_free().
+/// A C driver for a Swift driver. Free it with bigip_exchange_free().
 package func cDriver(_ driver: any RestDriver) throws(BigipError) -> OpaquePointer {
     let context = Unmanaged.passRetained(DriverBox(driver) as AnyObject).toOpaque()
     var message: UnsafeMutablePointer<CChar>?
-    guard let handle = bigip_rest_driver_new(sendTrampoline, context, release, &message) else {
+    guard let handle = bigip_exchange_new(sendTrampoline, context, release, &message) else {
         Unmanaged<AnyObject>.fromOpaque(context).release()
         throw failure("bigip.swift.driver", message)
     }
-    bigip_rest_driver_set_verifies_tls(handle, driver.verifiesTLS)
+    bigip_exchange_set_verifies_tls(handle, driver.verifiesTLS)
     return handle
 }
 

@@ -11,11 +11,13 @@ from bigip_control import (
     Adaptor,
     BigipError,
     Place,
-    Profile,
+    Connection,
+    RestDriver,
     UnsupportedError,
     pool,
 )
-from bigip_control.transport import Request, Response, RestDriver
+from bigip_control import transport
+from bigip_control.transport import Request, Response
 from bigip_control.transport.fixture import FixtureDevice
 
 POOL = "/P/checkout"
@@ -27,7 +29,7 @@ def fixture() -> FixtureDevice:
     return FixtureDevice.with_pool(POOL, [(WEB1, 2), (WEB2, 1)])
 
 
-class SlowDriver(RestDriver):
+class SlowDriver(transport.Exchange):
     """A driver that waits before each write, or before each request."""
 
     def __init__(self, device: FixtureDevice, pause: float, reads: bool = False) -> None:
@@ -41,7 +43,7 @@ class SlowDriver(RestDriver):
         return self.device.send(request)
 
 
-class HeldDriver(RestDriver):
+class HeldDriver(transport.Exchange):
     """A driver that holds each write until the test releases it, so a limit
     passes after the admission and before the first write."""
 
@@ -67,7 +69,7 @@ class TimeoutTest(unittest.TestCase):
     def test_a_limit_ends_the_wait_and_the_run_continues(self) -> None:
         device = fixture()
         driver = HeldDriver(device)
-        adaptor = Adaptor.open({"east-a": Profile.rest(driver)})
+        adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(driver))})
         tx = adaptor.device("east-a").transaction("late-1")
         tx.edit(pool(POOL)).members["web1:8443"].ratio = 6
         with self.assertRaises(TimeoutError) as raised:
@@ -89,7 +91,7 @@ class TimeoutTest(unittest.TestCase):
     def test_a_submit_again_after_the_limit_finds_the_same_run(self) -> None:
         device = fixture()
         driver = HeldDriver(device)
-        adaptor = Adaptor.open({"east-a": Profile.rest(driver)})
+        adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(driver))})
         tx = adaptor.device("east-a").transaction("late-2")
         tx.edit(pool(POOL)).members["web1:8443"].ratio = 7
         with self.assertRaises(TimeoutError):
@@ -107,7 +109,7 @@ class TimeoutTest(unittest.TestCase):
 
     def test_a_limit_on_a_read_ends_it(self) -> None:
         device = fixture()
-        adaptor = Adaptor.open({"east-a": Profile.rest(SlowDriver(device, 0.3, reads=True))})
+        adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(SlowDriver(device, 0.3, reads=True)))})
         with self.assertRaises(TimeoutError) as raised:
             adaptor.device("east-a").load(keys=[pool(POOL)], timeout=0.05)
         self.assertIsNone(raised.exception.run)  # type: ignore[attr-defined]
@@ -116,7 +118,7 @@ class TimeoutTest(unittest.TestCase):
 
     def test_a_wide_limit_gives_the_same_outcome_as_none(self) -> None:
         device = fixture()
-        adaptor = Adaptor.open({"east-a": Profile.rest(device)})
+        adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(device))})
         tx = adaptor.device("east-a").transaction()
         tx.edit(pool(POOL)).members["web1:8443"].ratio = 4
         tx.load(timeout=5)
@@ -128,7 +130,7 @@ class TimeoutTest(unittest.TestCase):
         self.assertEqual(adaptor.recover(timeout=5), [])
 
     def test_a_limit_is_a_number_of_seconds(self) -> None:
-        adaptor = Adaptor.open({"east-a": Profile.rest(fixture())})
+        adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))})
         with self.assertRaises(ValueError):
             adaptor.device("east-a").load(keys=[pool(POOL)], timeout=-1)
 
@@ -139,7 +141,7 @@ class TimeoutTest(unittest.TestCase):
             def observe(self, keys: list[object]) -> list[object]:
                 return []
 
-        adaptor = Adaptor.open({"east-a": Profile.rest(fixture())})
+        adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))})
         adaptor.add_source("east-a", CallerSource(), place=Place.CALLER)
         with self.assertRaises(UnsupportedError) as raised:
             adaptor.device("east-a").load(keys=[pool(POOL)], timeout=5)

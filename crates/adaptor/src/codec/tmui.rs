@@ -131,7 +131,7 @@ fn problem(class: Class, code: &str, message: impl Into<String>) -> Problem {
     Problem::new(class, code, message).source("adaptor:tmui")
 }
 
-/// The refusal of a change to an item of the GUI on a profile without a GUI
+/// The refusal of a change to an item of the GUI on a driver without a tmui
 /// driver.
 ///
 /// # Errors
@@ -143,7 +143,7 @@ pub fn refuse(change: &ChangeSet) -> Result<(), Problem> {
             Class::Unsupported,
             "bigip.tmui.driver",
             format!(
-                "{} goes only through the tmui driver, and the profile has none",
+                "{} goes only through the tmui driver, and the driver of the device has none",
                 op.target.kind.path()
             ),
         )),

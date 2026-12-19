@@ -8,7 +8,10 @@
 
 use std::sync::Arc;
 
-use bigip_control::blocking::{self, Profile, Providers};
+use bigip_control::blocking::{self, Driver, Drivers, Providers};
+use bigip_control::driver::rest::RestDriver;
+use bigip_control::driver::tmsh::TmshDriver;
+use bigip_control::transport::Connection;
 use bigip_control::{Call, Class, Error, ObjectRef, pool};
 use bigip_transport_fixture::{Device, Point};
 use serde_json::Value;
@@ -29,15 +32,18 @@ fn resolver() -> Arc<dyn bigip_control::secret::SecretResolver> {
     })
 }
 
-fn open(profile: Profile) -> Result<blocking::Adaptor, Error> {
+fn open(drivers: Drivers) -> Result<blocking::Adaptor, Error> {
     blocking::Adaptor::open(
-        [("east-a", profile)],
+        [("east-a", drivers)],
         Providers::in_memory().secrets(resolver()),
     )
 }
 
-fn tmsh_then_rest(device: &Device) -> Profile {
-    Profile::ordered([Profile::tmsh(device.clone()), Profile::rest(device.clone())])
+fn tmsh_then_rest(device: &Device) -> Drivers {
+    Drivers::from([
+        Driver::from(TmshDriver::new(Connection::tmsh(device.clone()))),
+        Driver::from(RestDriver::new(Connection::exchange(device.clone()))),
+    ])
 }
 
 /// The routes of the units of a preview, in order.
@@ -99,9 +105,9 @@ fn a_change_that_one_driver_carries_whole_stays_one_switch() -> Result<(), Error
 #[test]
 fn a_change_that_the_first_driver_carries_stays_in_one_group() -> Result<(), Error> {
     let device = device();
-    let adaptor = open(Profile::ordered([
-        Profile::rest(device.clone()),
-        Profile::tmsh(device.clone()),
+    let adaptor = open(Drivers::from([
+        Driver::from(RestDriver::new(Connection::exchange(device.clone()))),
+        Driver::from(TmshDriver::new(Connection::tmsh(device.clone()))),
     ]))?;
     let call = Call::new();
     let mut tx = change(&adaptor)?;
@@ -128,9 +134,9 @@ fn a_change_that_the_first_driver_carries_stays_in_one_group() -> Result<(), Err
 #[test]
 fn a_read_uses_the_next_driver_only_after_not_sent() -> Result<(), Error> {
     let device = device();
-    let adaptor = open(Profile::ordered([
-        Profile::rest(device.clone()),
-        Profile::tmsh(device.clone()),
+    let adaptor = open(Drivers::from([
+        Driver::from(RestDriver::new(Connection::exchange(device.clone()))),
+        Driver::from(TmshDriver::new(Connection::tmsh(device.clone()))),
     ]))?;
     // Each try of the REST read fails before the request.
     for _ in 0..3 {
@@ -153,9 +159,9 @@ fn a_read_uses_the_next_driver_only_after_not_sent() -> Result<(), Error> {
 
     // A reply that may have come is not `NotSent`: no fallback.
     let device = self::device();
-    let adaptor = open(Profile::ordered([
-        Profile::rest(device.clone()),
-        Profile::tmsh(device.clone()),
+    let adaptor = open(Drivers::from([
+        Driver::from(RestDriver::new(Connection::exchange(device.clone()))),
+        Driver::from(TmshDriver::new(Connection::tmsh(device.clone()))),
     ]))?;
     for _ in 0..3 {
         device.fault_at("GET", "/mgmt/tm/ltm/pool", Point::AfterSend);

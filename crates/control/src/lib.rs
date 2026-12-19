@@ -29,16 +29,23 @@
 //! `ssh` module is present only with the `ssh` feature, and `journal` only on
 //! Unix.
 
-pub mod blocking;
 mod adaptor;
+pub mod blocking;
+mod connection;
 pub mod model;
 mod pool;
 pub mod record;
 
 pub use bigip_adaptor::{ObservationSource, Preview, Read, UnitPreview, View};
 pub use bigip_call::clock;
+/// The password of an account at each login: the function of the program, and
+/// the slot of each connection that holds it.
+pub mod credential {
+    #[doc(inline)]
+    pub use bigip_call::credential::{CredentialProvider, CredentialSlot, Password};
+}
+pub use adaptor::{Adaptor, Device, Prepared, Run, Transaction};
 pub use bigip_call::{Advice, Call, Class, Delivery, Error, InDoubt, Problem, Result, RunRef};
-pub use bigip_driver_rest::Credentials;
 pub use bigip_execution::AuditPolicy;
 pub use bigip_object::{
     FieldState, Kind, ObjectRef, Observation, Origin, Presence, Provenance, SourceDifference,
@@ -46,7 +53,6 @@ pub use bigip_object::{
 };
 pub use bigip_planner::{Activation, Change, Desired, Edit, FieldPath, Proposed, Requirement};
 pub use blocking::Adoption;
-pub use adaptor::{Adaptor, Device, Prepared, Run, Transaction};
 
 /// The key of a pool, such as `/Payments/checkout`.
 #[must_use]
@@ -58,6 +64,7 @@ pub fn pool(path: &str) -> ObjectRef {
 /// implementation. The HTTPS client of the older REST layer is here until that
 /// layer moves to the REST driver.
 pub mod transport {
+    pub use crate::connection::Connection;
     #[cfg(not(target_family = "wasm"))]
     #[doc(inline)]
     pub use bigip_device::transport::*;
@@ -92,7 +99,7 @@ pub mod transport {
     }
 
     /// The `/mgmt/tm/asm` routes of the WAF service through any device
-    /// shell: a carrier that a profile selects for these routes only.
+    /// shell: a carrier that a tmsh driver takes for these routes only.
     #[cfg(not(target_family = "wasm"))]
     pub mod asm_shell {
         #[doc(inline)]
@@ -100,10 +107,36 @@ pub mod transport {
     }
 }
 
-/// The drivers: the native API of each management interface.
+/// The drivers: the native API of each management interface, over a
+/// [`Connection`](transport::Connection). A driver is also the raw layer: a
+/// program can use it without an adaptor. [`blocking::Adaptor::open`] takes
+/// the REST, tmsh and archive drivers.
 pub mod driver {
     /// iControl REST: requests, sessions, and sessions that processes share
     /// through a broker.
+    pub mod rest {
+        #[doc(inline)]
+        pub use bigip_driver_rest::*;
+    }
+
+    /// tmsh: `list`, transactions and merges, over a tmsh carrier.
+    pub mod tmsh {
+        #[doc(inline)]
+        pub use bigip_driver_tmsh::*;
+    }
+
+    /// tmctl: the statistics tables, over a device shell.
+    pub mod tmctl {
+        #[doc(inline)]
+        pub use bigip_driver_tmctl::*;
+    }
+
+    /// tmstat: the statistics segments, as files.
+    pub mod tmstat {
+        #[doc(inline)]
+        pub use bigip_driver_tmstat::*;
+    }
+
     /// The Configuration utility: its login form, pages and forms, for the
     /// items that only the GUI writes.
     pub mod tmui {
@@ -111,9 +144,11 @@ pub mod driver {
         pub use bigip_driver_tmui::*;
     }
 
-    pub mod rest {
+    /// Archives: a UCS, an encrypted UCS, a `QKView` or an SCF, over a source
+    /// of bytes.
+    pub mod archive {
         #[doc(inline)]
-        pub use bigip_driver_rest::*;
+        pub use bigip_driver_archive::*;
     }
 }
 

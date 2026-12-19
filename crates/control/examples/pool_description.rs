@@ -5,8 +5,8 @@
 //! `pool_description /Common/web "new text"` shows the preview; `--apply`
 //! commits it, and the readback shows the new description.
 
-#[path = "support/profile.rs"]
-mod profile;
+#[path = "support/https.rs"]
+mod https;
 
 use std::{env, error::Error, process::ExitCode};
 
@@ -20,7 +20,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         _ => return Err("usage: pool_description POOL DESCRIPTION [--apply]".into()),
     };
     let call = Call::new();
-    let device = profile::open(None)?.device("site")?;
+    let device = https::open(None)?.device("site")?;
     let key = ObjectRef::new("ltm/pool", pool);
 
     let mut tx = device.transaction(None);

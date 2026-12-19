@@ -28,7 +28,9 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-use bigip_control::blocking::{Adaptor, Cohort, Estate, Profile, Providers, ServingPath, Stage};
+use bigip_control::blocking::{Adaptor, Cohort, Estate, Providers, ServingPath, Stage};
+use bigip_control::driver::rest::RestDriver;
+use bigip_control::transport::Connection;
 use bigip_control::{Call, pool};
 use serde_json::{Value as Json, json};
 use support::{CurlExchange, Shell, digest, error_json, record, tmsh};
@@ -53,14 +55,14 @@ fn shells() -> [(&'static str, Shell); 2] {
 }
 
 fn open(journal: &str) -> Estate {
-    let profiles = shells().map(|(name, shell)| {
+    let drivers = shells().map(|(name, shell)| {
         (
             name,
-            Profile::rest_shared(Arc::new(CurlExchange::new(shell))),
+            RestDriver::new(Connection::exchange(Arc::new(CurlExchange::new(shell)))),
         )
     });
     let adaptor =
-        Adaptor::open(profiles, Providers::journal(journal).expect("journal")).expect("adaptor");
+        Adaptor::open(drivers, Providers::journal(journal).expect("journal")).expect("adaptor");
     let cohort = |pool: &str, virtual_server: &str| Cohort {
         pool: pool.into(),
         listeners: vec![

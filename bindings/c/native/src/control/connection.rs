@@ -1,0 +1,599 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! Connections, drivers, the drivers of each authority, and providers.
+
+use std::ffi::{CString, c_char, c_void};
+use std::sync::Arc;
+
+use bigip_control::blocking::{self, Providers};
+use bigip_control::credential::{CredentialProvider, Password};
+use bigip_control::driver::{archive::ArchiveDriver, rest::RestDriver, tmsh::TmshDriver};
+use bigip_control::transport::{Connection, HttpExchange, HttpReply, HttpRequest};
+use bigip_control::{Call, Class, Delivery, Problem};
+
+use crate::driver::Driver as ProgramDriver;
+use crate::ffi::{Bytes, Out};
+use crate::resolver::{Answer, Resolver};
+
+use super::error::{ErrorOut, Outcome, done, invalid, status};
+use super::fixture::FixtureDevice;
+use super::value::text_in;
+
+/// A REST driver of the program, as a transport of the core.
+struct Exchange(ProgramDriver);
+
+impl HttpExchange for Exchange {
+    fn exchange(&self, _call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        self.0.exchange(request).map_err(|_| {
+            Problem::new(
+                Class::Unavailable,
+                "bigip.driver.failed",
+                "the function of the driver gave no answer",
+            )
+            .delivered(Delivery::MaybeDelivered)
+        })
+    }
+
+    fn protects_secrets(&self) -> bool {
+        self.0.verifies_tls()
+    }
+}
+
+/// The transport to one authority. It holds no password.
+pub struct ConnectionHandle(Connection);
+
+fn connection(connection: Option<&ConnectionHandle>) -> Outcome<Connection> {
+    Ok(connection
+        .ok_or_else(|| invalid("missing connection"))?
+        .0
+        .clone())
+}
+
+/// HTTPS to a management authority, such as `bigip.example:443`, for one
+/// account. Each login asks the credentials function of the providers.
+///
+/// # Safety
+/// The authority and the account are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_connection_https(
+    authority: *const c_char,
+    account: *const c_char,
+    verify_tls: bool,
+    out: Out<'_, Option<Box<ConnectionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        // SAFETY: the caller promises readable strings.
+        let (authority, account) = unsafe {
+            (
+                text_in(authority, "authority")?,
+                text_in(account, "account")?,
+            )
+        };
+        let options = bigip_control::transport::https::Options {
+            verify_tls,
+            ..Default::default()
+        };
+        Ok(ConnectionHandle(Connection::https(
+            authority, account, &options,
+        )?))
+    })
+}
+
+/// SSH to an authority, such as `bigip.example` or `bigip.example:2222`, for
+/// one account, with an OpenSSH known-hosts file. Each connection asks the
+/// credentials function of the providers.
+///
+/// # Safety
+/// The texts are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_connection_ssh(
+    authority: *const c_char,
+    account: *const c_char,
+    known_hosts: *const c_char,
+    out: Out<'_, Option<Box<ConnectionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        // SAFETY: the caller promises readable strings.
+        let (authority, account, known_hosts) = unsafe {
+            (
+                text_in(authority, "authority")?,
+                text_in(account, "account")?,
+                text_in(known_hosts, "known hosts")?,
+            )
+        };
+        Ok(ConnectionHandle(Connection::ssh(
+            authority,
+            account,
+            known_hosts,
+        )?))
+    })
+}
+
+/// The device shell and tmsh through the iControl REST driver of an HTTPS
+/// connection, with its login and its account.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_connection_shell_over_rest(
+    https: Option<&ConnectionHandle>,
+    out: Out<'_, Option<Box<ConnectionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        Ok(ConnectionHandle(Connection::shell_over_rest(&connection(
+            https,
+        )?)?))
+    })
+}
+
+/// The `/mgmt/tm/asm` routes through the device shell of a connection, for
+/// its account. Give it to a tmsh driver with `bigip_driver_set_asm`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_connection_asm_shell(
+    shell: Option<&ConnectionHandle>,
+    out: Out<'_, Option<Box<ConnectionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        Ok(ConnectionHandle(Connection::asm_shell(&connection(
+            shell,
+        )?)?))
+    })
+}
+
+/// A local file, such as a UCS or an SCF. It is read when a driver asks.
+///
+/// # Safety
+/// The path is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_connection_file(
+    path: *const c_char,
+    out: Out<'_, Option<Box<ConnectionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        // SAFETY: the caller promises a readable string.
+        let path = unsafe { text_in(path, "path") }?;
+        Ok(ConnectionHandle(Connection::file(path)))
+    })
+}
+
+/// Bytes in memory, such as an archive, with a name for provenance. The
+/// connection keeps a copy.
+///
+/// # Safety
+/// The name is a readable C string, and the bytes are readable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_connection_bytes(
+    name: *const c_char,
+    content: Bytes,
+    out: Out<'_, Option<Box<ConnectionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        // SAFETY: the caller promises a readable string and bytes.
+        let (name, content) = unsafe {
+            (
+                text_in(name, "name")?,
+                content.readable().map_err(|e| invalid(e.to_string()))?,
+            )
+        };
+        Ok(ConnectionHandle(Connection::bytes(name, content.to_vec())))
+    })
+}
+
+/// The fixture device, for tests: iControl REST and tmsh.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_connection_fixture(
+    device: Option<&FixtureDevice>,
+    out: Out<'_, Option<Box<ConnectionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing fixture"))?;
+        Ok(ConnectionHandle(Connection::fixture(device.0.clone())))
+    })
+}
+
+/// iControl REST through a driver of the program, which adds the
+/// credentials itself. The connection keeps its own copy of the driver.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_connection_exchange(
+    driver: Option<&ProgramDriver>,
+    out: Out<'_, Option<Box<ConnectionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let driver = driver.ok_or_else(|| invalid("missing driver"))?.clone();
+        Ok(ConnectionHandle(Connection::exchange(Exchange(driver))))
+    })
+}
+
+/// A copy of the connection for another account. A driver reads the roles
+/// of the account at the first `qualify`. HTTPS and SSH log in as it.
+///
+/// # Safety
+/// The account is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_connection_with_account(
+    connection: Option<&ConnectionHandle>,
+    account: *const c_char,
+    out: Out<'_, Option<Box<ConnectionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let connection = self::connection(connection)?;
+        // SAFETY: the caller promises a readable string.
+        let account = unsafe { text_in(account, "account") }?;
+        Ok(ConnectionHandle(connection.with_account(account)))
+    })
+}
+
+/// Frees a connection. A driver that uses it keeps it. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_connection_free(_: Option<Box<ConnectionHandle>>) {}
+
+/// A driver over a connection, before it goes into the drivers of an
+/// authority.
+pub enum DriverHandle {
+    /// A REST, tmsh or archive driver.
+    Adaptor(blocking::Driver),
+    /// A tmui driver, for `bigip_driver_set_tmui`.
+    Tmui(Connection),
+}
+
+fn make(
+    connection: Option<&ConnectionHandle>,
+    out: Out<'_, Option<Box<DriverHandle>>>,
+    error: ErrorOut<'_>,
+    driver: impl FnOnce(Connection) -> DriverHandle,
+) -> u32 {
+    status(out, error, || Ok(driver(self::connection(connection)?)))
+}
+
+/// The iControl REST driver over a connection.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_driver_rest(
+    connection: Option<&ConnectionHandle>,
+    out: Out<'_, Option<Box<DriverHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    make(connection, out, error, |c| {
+        DriverHandle::Adaptor(RestDriver::new(c).into())
+    })
+}
+
+/// The tmsh driver over a connection.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_driver_tmsh(
+    connection: Option<&ConnectionHandle>,
+    out: Out<'_, Option<Box<DriverHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    make(connection, out, error, |c| {
+        DriverHandle::Adaptor(TmshDriver::new(c).into())
+    })
+}
+
+/// The archive driver over a connection: read-only.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_driver_archive(
+    connection: Option<&ConnectionHandle>,
+    out: Out<'_, Option<Box<DriverHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    make(connection, out, error, |c| {
+        DriverHandle::Adaptor(ArchiveDriver::new(c).into())
+    })
+}
+
+/// The tmui driver over an HTTPS connection. Give it to a REST or tmsh
+/// driver with `bigip_driver_set_tmui`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_driver_tmui(
+    connection: Option<&ConnectionHandle>,
+    out: Out<'_, Option<Box<DriverHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    make(connection, out, error, DriverHandle::Tmui)
+}
+
+fn change(
+    driver: Option<&mut DriverHandle>,
+    error: ErrorOut<'_>,
+    f: impl FnOnce(blocking::Driver) -> Outcome<blocking::Driver>,
+) -> u32 {
+    done(error, || {
+        let driver = driver.ok_or_else(|| invalid("missing driver"))?;
+        let DriverHandle::Adaptor(inner) = driver else {
+            return Err(invalid("a tmui driver takes no option"));
+        };
+        *inner = f(inner.clone())?;
+        Ok(())
+    })
+}
+
+/// Gives a REST or tmsh driver the tmui driver of the same device. The tmui
+/// driver stays the caller's.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_driver_set_tmui(
+    driver: Option<&mut DriverHandle>,
+    tmui: Option<&DriverHandle>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    change(driver, error, |inner| match tmui {
+        Some(DriverHandle::Tmui(https)) => Ok(inner.with_tmui(https.clone())),
+        _ => Err(invalid("missing tmui driver")),
+    })
+}
+
+/// Gives a tmsh driver a carrier of the `/mgmt/tm/asm` routes of the same
+/// device, such as `bigip_connection_asm_shell`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_driver_set_asm(
+    driver: Option<&mut DriverHandle>,
+    carrier: Option<&ConnectionHandle>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    change(driver, error, |inner| {
+        Ok(inner.with_asm(connection(carrier)?))
+    })
+}
+
+/// Gives a tmsh driver a shell of the same device, for `ZoneRunner`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_driver_set_shell(
+    driver: Option<&mut DriverHandle>,
+    shell: Option<&ConnectionHandle>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    change(driver, error, |inner| {
+        Ok(inner.with_shell(connection(shell)?))
+    })
+}
+
+/// Frees a driver. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_driver_free(_: Option<Box<DriverHandle>>) {}
+
+/// The drivers of an adaptor: for each authority, its drivers in order.
+#[derive(Default)]
+pub struct Drivers(pub(super) Vec<(String, Vec<blocking::Driver>)>);
+
+/// Makes an empty set of drivers.
+#[unsafe(no_mangle)]
+#[expect(
+    clippy::unnecessary_box_returns,
+    reason = "C gets a pointer that it frees"
+)]
+pub extern "C" fn bigip_drivers_new() -> Box<Drivers> {
+    Box::default()
+}
+
+/// Adds a driver at the end of the drivers of an authority. The driver stays
+/// the caller's.
+///
+/// # Safety
+/// The authority is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_drivers_add(
+    drivers: Option<&mut Drivers>,
+    authority: *const c_char,
+    driver: Option<&DriverHandle>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    done(error, || {
+        let drivers = drivers.ok_or_else(|| invalid("missing drivers"))?;
+        // SAFETY: the caller promises a readable string.
+        let authority = unsafe { text_in(authority, "authority") }?;
+        let driver = match driver {
+            Some(DriverHandle::Adaptor(driver)) => driver.clone(),
+            Some(DriverHandle::Tmui(_)) => {
+                return Err(invalid(
+                    "a tmui driver goes to a REST or tmsh driver with bigip_driver_set_tmui",
+                ));
+            }
+            None => return Err(invalid("missing driver")),
+        };
+        match drivers.0.iter_mut().find(|(a, _)| a == authority) {
+            Some((_, list)) => list.push(driver),
+            None => drivers.0.push((authority.into(), vec![driver])),
+        }
+        Ok(())
+    })
+}
+
+/// Frees drivers. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_drivers_free(_: Option<Box<Drivers>>) {}
+
+/// The providers of an adaptor: the journal, the resolver of secrets and the
+/// credentials function.
+pub struct ProvidersHandle(pub(super) Providers);
+
+/// Providers with a journal in memory, which ends with the process.
+#[unsafe(no_mangle)]
+#[expect(
+    clippy::unnecessary_box_returns,
+    reason = "C gets a pointer that it frees"
+)]
+pub extern "C" fn bigip_providers_in_memory() -> Box<ProvidersHandle> {
+    Box::new(ProvidersHandle(Providers::in_memory()))
+}
+
+/// Providers with a durable journal in a directory.
+///
+/// # Safety
+/// The directory is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_providers_journal(
+    directory: *const c_char,
+    out: Out<'_, Option<Box<ProvidersHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        // SAFETY: the caller promises a readable string.
+        let directory = unsafe { text_in(directory, "directory") }?;
+        Ok(ProvidersHandle(Providers::journal(directory)?))
+    })
+}
+
+/// Gives the providers a resolver of secrets. The driver calls it just
+/// before the send.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_providers_set_secrets(
+    providers: Option<&mut ProvidersHandle>,
+    resolver: Option<&Resolver>,
+) -> bool {
+    let (Some(providers), Some(resolver)) = (providers, resolver) else {
+        return false;
+    };
+    providers.0 = providers.0.clone().secrets(Arc::new(resolver.clone()));
+    true
+}
+
+type CredentialsFunction =
+    unsafe extern "C" fn(*mut c_void, *const c_char, *const c_char, &mut Answer) -> bool;
+type ReleaseFunction = unsafe extern "C" fn(*mut c_void);
+
+/// The credentials function of a C caller, and its context.
+struct Credentials {
+    function: CredentialsFunction,
+    context: *mut c_void,
+    release: Option<ReleaseFunction>,
+}
+
+// SAFETY: the header tells the caller that each thread that logs in can call
+// the function with this context.
+unsafe impl Send for Credentials {}
+// SAFETY: as for `Send`.
+unsafe impl Sync for Credentials {}
+
+impl CredentialProvider for Credentials {
+    fn resolve(&self, call: &Call, authority: &str, account: &str) -> Result<Password, Problem> {
+        call.check()?;
+        let failed = || {
+            Problem::new(
+                Class::Unauthenticated,
+                "bigip.credentials.failed",
+                format!("the credentials function gave no password for {account} on {authority}"),
+            )
+            .device(authority)
+        };
+        let (Ok(c_authority), Ok(c_account)) = (CString::new(authority), CString::new(account))
+        else {
+            return Err(failed());
+        };
+        let mut answer = Answer::default();
+        // SAFETY: the caller of `bigip_providers_set_credentials` keeps the
+        // context until the release, and the texts live during the call.
+        let answered = unsafe {
+            (self.function)(
+                self.context,
+                c_authority.as_ptr(),
+                c_account.as_ptr(),
+                &mut answer,
+            )
+        };
+        // The value clears its bytes when it is dropped.
+        let value = answer
+            .into_value()
+            .filter(|_| answered)
+            .ok_or_else(failed)?;
+        let text = value.reveal_text().map_err(|_| failed())?;
+        Ok(Password::new(text))
+    }
+}
+
+impl Drop for Credentials {
+    fn drop(&mut self) {
+        if let Some(release) = self.release {
+            // SAFETY: the context is valid until this call, and this is the
+            // last use of it.
+            unsafe { release(self.context) }
+        }
+    }
+}
+
+/// Gives the providers the function that gives the password of an account at
+/// each login. The library calls it in the thread that logs in, with the
+/// authority and the account, and clears the bytes of the answer after the
+/// login. `release` frees the context after the last use, or is NULL.
+///
+/// # Safety
+/// The context must stay valid until the library calls `release`. Each
+/// thread that logs in must be able to call the two functions.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_providers_set_credentials(
+    providers: Option<&mut ProvidersHandle>,
+    function: Option<CredentialsFunction>,
+    context: *mut c_void,
+    release: Option<ReleaseFunction>,
+) -> bool {
+    let (Some(providers), Some(function)) = (providers, function) else {
+        return false;
+    };
+    let credentials: Arc<dyn CredentialProvider> = Arc::new(Credentials {
+        function,
+        context,
+        release,
+    });
+    providers.0 = providers.0.clone().credentials(credentials);
+    true
+}
+
+/// Frees providers. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_providers_free(_: Option<Box<ProvidersHandle>>) {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn read(text: *const c_char) -> String {
+        // SAFETY: the test passes a valid string.
+        unsafe { std::ffi::CStr::from_ptr(text) }
+            .to_string_lossy()
+            .into_owned()
+    }
+
+    unsafe extern "C" fn give(
+        context: *mut c_void,
+        authority: *const c_char,
+        account: *const c_char,
+        answer: &mut Answer,
+    ) -> bool {
+        assert_eq!(
+            (read(authority), read(account)),
+            ("bigip.example".to_owned(), "admin".to_owned())
+        );
+        if !context.is_null() {
+            return false;
+        }
+        // SAFETY: the bytes are readable for their length.
+        unsafe { crate::resolver::bigip_secret_answer_set(Some(answer), c"pw".as_ptr().cast(), 2) }
+    }
+
+    #[test]
+    fn the_credentials_function_gives_the_password_or_a_failure() {
+        let given = Credentials {
+            function: give,
+            context: std::ptr::null_mut(),
+            release: None,
+        };
+        let password = given
+            .resolve(&Call::new(), "bigip.example", "admin")
+            .unwrap();
+        assert_eq!(password.reveal(), "pw");
+        let failed = Credentials {
+            function: give,
+            context: std::ptr::NonNull::<u8>::dangling().as_ptr().cast(),
+            release: None,
+        };
+        let problem = failed
+            .resolve(&Call::new(), "bigip.example", "admin")
+            .unwrap_err();
+        assert_eq!(problem.code, "bigip.credentials.failed");
+    }
+}

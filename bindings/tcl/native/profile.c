@@ -36,15 +36,15 @@ profile_in(Tcl_Interp *interp, State *state, Tcl_Obj *value, bigip_profile **pro
         }
         Callback *callback = new_callback(interp, parts[1]);
         char *message = NULL;
-        const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, callback, free_callback, &message);
+        const bigip_exchange *driver = bigip_exchange_new(send_request, callback, free_callback, &message);
         if (driver == NULL) {
             free_callback(callback);
             bigip_parse_error_free(message);
             return refuse(interp, "internal", "bigip.tcl.driver", "the library cannot make the driver");
         }
-        bigip_rest_driver_set_verifies_tls(driver, verifies != 0);
+        bigip_exchange_set_verifies_tls(driver, verifies != 0);
         result = bigip_profile_driver(driver, profile, &error);
-        bigip_rest_driver_free(driver);
+        bigip_exchange_free(driver);
     } else if (strcmp(kind, "ordered") == 0 && count > 1 && depth < 16) {
         /* The parts in this order. Each part stays ours, so it is freed after. */
         bigip_profile **inner = (bigip_profile **) Tcl_Alloc((size_t) (count - 1) * sizeof(bigip_profile *));

@@ -262,7 +262,7 @@ static void check_failures(const bigip_writer *writer, device *lab) {
 int main(void) {
     device lab = {.answer = DONE};
     char *error = NULL;
-    const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, &lab, NULL, &error);
+    const bigip_exchange *driver = bigip_exchange_new(send_request, &lab, NULL, &error);
     const bigip_secret_resolver *secrets = bigip_secret_resolver_new(give_secret, NULL, NULL, &error);
     const bigip_session *session = bigip_session_open_driver(driver, &error);
     const bigip_writer *writer = bigip_writer_open_driver(driver, secrets, &error);
@@ -274,5 +274,5 @@ int main(void) {
     bigip_writer_free(writer);
     bigip_session_free(session);
     bigip_secret_resolver_free(secrets);
-    bigip_rest_driver_free(driver);
+    bigip_exchange_free(driver);
 }

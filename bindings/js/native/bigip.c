@@ -68,10 +68,10 @@ static bool send_request(void *context, const bigip_rest_message *message, bigip
 
 static void *run(void *data) {
     operation *self = data;
-    const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, self, NULL, NULL);
-    bigip_rest_driver_set_verifies_tls(driver, self->verifies);
-    self->reply = bigip_rest_driver_invoke(driver, self->request);
-    bigip_rest_driver_free(driver);
+    const bigip_exchange *driver = bigip_exchange_new(send_request, self, NULL, NULL);
+    bigip_exchange_set_verifies_tls(driver, self->verifies);
+    self->reply = bigip_exchange_invoke(driver, self->request);
+    bigip_exchange_free(driver);
     pthread_mutex_lock(&self->lock);
     const bool closed = self->closed;
     self->finished = true;

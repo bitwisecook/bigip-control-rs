@@ -87,7 +87,7 @@ static int fail(const char *reason, char *error) {
     return EXIT_FAILURE;
 }
 
-static bool print_members(const bigip_rest_driver *driver, const char *pool, char **error) {
+static bool print_members(const bigip_exchange *driver, const char *pool, char **error) {
     const bigip_session *session = bigip_session_open_driver(driver, error);
     if (!session) return false;
     const bigip_pool_members *members = bigip_session_pool_members(session, pool, error);
@@ -113,19 +113,19 @@ int main(int argc, char **argv) {
     curl_global_init(CURL_GLOBAL_DEFAULT);
 
     char *error = NULL;
-    const bigip_rest_driver *driver = bigip_rest_driver_new(curl_driver, &device, NULL, &error);
+    const bigip_exchange *driver = bigip_exchange_new(curl_driver, &device, NULL, &error);
     if (!driver) return fail("driver", error);
     if (!print_members(driver, argv[1], &error)) {
-        bigip_rest_driver_free(driver);
+        bigip_exchange_free(driver);
         return fail("pool", error);
     }
     // The secret checkout-probe is in SHOP_CHECKOUT_PROBE.
     // curl_driver verifies the certificate. Only a test fixture on this host turns it off.
-    bigip_rest_driver_set_verifies_tls(driver, true);
+    bigip_exchange_set_verifies_tls(driver, true);
     const bigip_secret_resolver *secrets = bigip_secret_resolver_env("SHOP_", &error);
     const bigip_writer *writer = secrets ? bigip_writer_open_driver(driver, secrets, &error) : NULL;
     bigip_secret_resolver_free(secrets);
-    bigip_rest_driver_free(driver); // the writer shares it
+    bigip_exchange_free(driver); // the writer shares it
     if (!writer) return fail("connection", error);
 
     const bigip_secret_field field = {.component = "ltm monitor http", .object = argv[2], .field = "password"};

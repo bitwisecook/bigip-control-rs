@@ -24,7 +24,7 @@ use crate::device::{PyClaim, read_of};
 use crate::error::{core, raise};
 use crate::key::PyKey;
 use crate::preview::PyPreview;
-use crate::profile::{PyProfile, PyProviders};
+use crate::connection::{PyProviders, drivers_of};
 use crate::run::PyRunStatus;
 use crate::source::{PyPlace, add_source};
 use crate::transaction::{PyPrepared, Shared, draft_methods, run_of, shared, submit, with_draft};
@@ -120,27 +120,25 @@ pub(crate) struct AsyncAdaptor(blocking::Adaptor);
 
 #[pymethods]
 impl AsyncAdaptor {
-    /// Opens an adaptor for profiles keyed by authority. No I/O on a device.
+    /// Opens an adaptor for the drivers of each authority: one driver, or a
+    /// list in order. No I/O on a device.
     #[staticmethod]
-    #[pyo3(signature = (profiles, providers = None))]
+    #[pyo3(signature = (drivers, providers = None))]
     #[expect(
         clippy::needless_pass_by_value,
         reason = "a Python dict arrives by value"
     )]
     fn open(
         py: Python<'_>,
-        profiles: BTreeMap<String, PyProfile>,
+        drivers: BTreeMap<String, Bound<'_, PyAny>>,
         providers: Option<PyProviders>,
     ) -> PyResult<Self> {
+        let drivers = drivers
+            .iter()
+            .map(|(a, d)| drivers_of(d).map(|d| (a.as_str(), d.0)))
+            .collect::<PyResult<Vec<_>>>()?;
         let providers = providers.map_or_else(blocking::Providers::in_memory, |p| p.0);
-        core(
-            py,
-            blocking::Adaptor::open(
-                profiles.iter().map(|(a, p)| (a.as_str(), p.0.clone())),
-                providers,
-            ),
-        )
-        .map(Self)
+        core(py, blocking::Adaptor::open(drivers, providers)).map(Self)
     }
 
     /// Registers a source of the customer for the reads of an authority: an

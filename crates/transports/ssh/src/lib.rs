@@ -4,10 +4,12 @@
 //! SSH for one device: exec, the tmsh login shell, and SFTP.
 //!
 //! The client runs in this process, so a host does not have to install `ssh`,
-//! `scp` or `sshpass`. The caller supplies a password and an OpenSSH
-//! known-hosts file. [`SshConnection`] is a [`TmshCarrier`] and a
-//! [`ShellCarrier`]: it finds the login shell of the account, and runs each
-//! request in the form that the shell accepts.
+//! `scp` or `sshpass`. The caller supplies an OpenSSH known-hosts file and the
+//! password. [`Ssh`] asks the credentials provider of its slot for the
+//! password at each connection, and keeps none. [`SshConnection`] holds the
+//! password itself, for the raw transport. Both are a [`TmshCarrier`], a
+//! [`ShellCarrier`] and a [`FileCarrier`]: they find the login shell of the
+//! account, and run each request in the form that the shell accepts.
 //!
 //! The functions are synchronous. Each exchange uses a private Tokio runtime
 //! with one thread.
@@ -17,6 +19,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use bigip_call::credential::CredentialSlot;
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_transport::{
     FileCarrier, ShellCarrier, ShellReply, ShellRequest, TmshCarrier, TmshReply, TmshRequest,
@@ -65,9 +68,154 @@ const fn default_port() -> u16 {
     22
 }
 
+/// SSH to one appliance with the password that a credentials provider gives
+/// at each connection. It keeps no password.
+///
+/// If the host is not in `known_hosts`, the first connection records its key.
+/// If the key of a known host changes, the connection fails.
+#[derive(Clone)]
+pub struct Ssh {
+    authority: String,
+    host: String,
+    port: u16,
+    username: String,
+    known_hosts: PathBuf,
+    credentials: CredentialSlot,
+}
+
+impl fmt::Debug for Ssh {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("Ssh")
+            .field("authority", &self.authority)
+            .field("host", &self.host)
+            .field("port", &self.port)
+            .field("username", &self.username)
+            .field("known_hosts", &self.known_hosts)
+            .field("credentials", &self.credentials)
+            .finish()
+    }
+}
+
+impl Ssh {
+    /// SSH to an authority, such as `bigip.example`, `bigip.example:2222` or
+    /// `[2001:db8::1]:22`, as `username`. The provider of the slot gets the
+    /// authority as it is here.
+    ///
+    /// # Errors
+    /// [`SshError::Authority`] for an authority that is not a host with an
+    /// optional port.
+    pub fn new(
+        authority: &str,
+        username: &str,
+        known_hosts: impl Into<PathBuf>,
+        credentials: CredentialSlot,
+    ) -> Result<Self, SshError> {
+        let (host, port) = split_authority(authority)?;
+        Ok(Self {
+            authority: authority.into(),
+            host,
+            port,
+            username: username.into(),
+            known_hosts: known_hosts.into(),
+            credentials,
+        })
+    }
+
+    /// The authority, as the program gave it.
+    #[must_use]
+    pub fn authority(&self) -> &str {
+        &self.authority
+    }
+
+    /// The account.
+    #[must_use]
+    pub fn username(&self) -> &str {
+        &self.username
+    }
+
+    /// The place of the credentials provider.
+    #[must_use]
+    pub fn credentials(&self) -> &CredentialSlot {
+        &self.credentials
+    }
+
+    /// Runs `work` with the login of one connection. The password lives only
+    /// for this connection.
+    fn with_login<T>(
+        &self,
+        call: &Call,
+        work: impl FnOnce(&Login<'_>) -> Result<T, Problem>,
+    ) -> Result<T, Problem> {
+        let password = self
+            .credentials
+            .resolve(call, &self.authority, &self.username)?;
+        work(&Login {
+            host: &self.host,
+            port: self.port,
+            username: &self.username,
+            password: password.reveal(),
+            known_hosts: &self.known_hosts,
+        })
+    }
+}
+
+/// The host and the port of an authority.
+fn split_authority(authority: &str) -> Result<(String, u16), SshError> {
+    let invalid = || SshError::Authority(authority.into());
+    if authority.is_empty() || authority.contains(['@', '/', ' ']) {
+        return Err(invalid());
+    }
+    let (host, port) = if let Some(rest) = authority.strip_prefix('[') {
+        let (host, rest) = rest.split_once(']').ok_or_else(invalid)?;
+        match rest {
+            "" => (host, None),
+            _ => (host, Some(rest.strip_prefix(':').ok_or_else(invalid)?)),
+        }
+    } else {
+        match authority.split_once(':') {
+            Some((host, port)) if !port.contains(':') => (host, Some(port)),
+            Some(_) => return Err(invalid()),
+            None => (authority, None),
+        }
+    };
+    let port = match port {
+        Some(port) => port.parse().map_err(|_| invalid())?,
+        None => default_port(),
+    };
+    if host.is_empty() {
+        return Err(invalid());
+    }
+    Ok((host.into(), port))
+}
+
+/// The settings of one login, with a password that lives only for it.
+struct Login<'a> {
+    host: &'a str,
+    port: u16,
+    username: &'a str,
+    password: &'a str,
+    known_hosts: &'a Path,
+}
+
+impl SshConnection {
+    fn login(&self) -> Login<'_> {
+        Login {
+            host: &self.host,
+            port: self.port,
+            username: &self.username,
+            password: &self.password,
+            known_hosts: &self.known_hosts,
+        }
+    }
+}
+
 #[derive(Debug, thiserror::Error)]
 #[non_exhaustive]
 pub enum SshError {
+    /// The authority is not a host with an optional port.
+    #[error("{0:?} is not a host with an optional port")]
+    Authority(String),
     /// An attack is possible, or the device has a new image or a new key. If the
     /// new key is correct, remove the old line from the file.
     #[error("the key of host {host} is different from {}:{line}", path.display())]
@@ -198,28 +346,32 @@ fn config() -> client::Config {
 /// # Errors
 /// Returns an error if the host key, the connection or the login fails.
 pub async fn connect(to: &SshConnection) -> Result<Session, SshError> {
+    connect_with(&to.login()).await
+}
+
+async fn connect_with(to: &Login<'_>) -> Result<Session, SshError> {
     let policy = HostKeyPolicy {
-        host: to.host.clone(),
+        host: to.host.into(),
         port: to.port,
-        known_hosts: to.known_hosts.clone(),
+        known_hosts: to.known_hosts.into(),
     };
-    let address = (to.host.as_str(), to.port);
+    let address = (to.host, to.port);
     let mut session = client::connect(Arc::new(config()), address, policy).await?;
     if log_in(&mut session, to).await? {
         Ok(session)
     } else {
         Err(SshError::Password {
-            host: to.host.clone(),
-            username: to.username.clone(),
+            host: to.host.into(),
+            username: to.username.into(),
         })
     }
 }
 
 /// Sends the password with the method that the appliance accepts. Some BIG-IP
 /// systems accept it only as the answer to a question.
-async fn log_in(session: &mut Session, to: &SshConnection) -> Result<bool, SshError> {
+async fn log_in(session: &mut Session, to: &Login<'_>) -> Result<bool, SshError> {
     let remaining = match session
-        .authenticate_password(&to.username, &to.password)
+        .authenticate_password(to.username, to.password)
         .await?
     {
         AuthResult::Success => return Ok(true),
@@ -231,7 +383,7 @@ async fn log_in(session: &mut Session, to: &SshConnection) -> Result<bool, SshEr
         return Ok(false);
     }
     let mut reply = session
-        .authenticate_keyboard_interactive_start(&to.username, None)
+        .authenticate_keyboard_interactive_start(to.username, None)
         .await?;
     let mut sent = false;
     loop {
@@ -243,7 +395,7 @@ async fn log_in(session: &mut Session, to: &SshConnection) -> Result<bool, SshEr
                 // A second question, for example for a new password, has no answer.
                 [prompt] if !prompt.echo && !sent => {
                     sent = true;
-                    vec![to.password.clone()]
+                    vec![to.password.to_owned()]
                 }
                 _ => return Ok(false),
             },
@@ -465,7 +617,7 @@ fn shell_quote(word: &str) -> String {
 fn problem(error: &SshError, sent: bool) -> Problem {
     let class = match error {
         SshError::HostKeyChanged { .. } | SshError::HostCertificate(_) => Class::Integrity,
-        SshError::KnownHosts { .. } => Class::Invalid,
+        SshError::KnownHosts { .. } | SshError::Authority(_) => Class::Invalid,
         SshError::Password { .. } => Class::Unauthenticated,
         SshError::Timeout(_) => Class::Deadline,
         _ => Class::Unavailable,
@@ -484,14 +636,14 @@ fn limit(call: &Call) -> Duration {
 
 /// Runs one exchange, and says if the request possibly left this host.
 fn exchange_once(
-    to: &SshConnection,
+    to: &Login<'_>,
     call: &Call,
     form: impl AsyncFnOnce(&Session, bool) -> Result<(Option<String>, Option<Vec<u8>>), SshError>,
 ) -> Result<Finished, Problem> {
     call.check()?;
     let sent = std::cell::Cell::new(false);
     let finished = run(Deadline::after(limit(call)).apply(async {
-        let session = connect(to).await?;
+        let session = connect_with(to).await?;
         let is_tmsh = has_tmsh_login(&session).await?;
         let (command, input) = form(&session, is_tmsh).await?;
         sent.set(true);
@@ -544,16 +696,13 @@ fn exit(status: Option<u32>) -> Option<i32> {
     status.and_then(|status| i32::try_from(status).ok())
 }
 
-/// Runs tmsh in the form that the login shell accepts. With a tmsh login, the
-/// server gives the exec command to tmsh, and the input form goes to the login
-/// shell. With a bash login, the command goes to `tmsh -q -c`, and the input
-/// to `tmsh -q`.
-/// SFTP: an administrator with a bash login only.
-impl FileCarrier for SshConnection {
+/// The exchanges of one login.
+impl Login<'_> {
+    /// SFTP: an administrator with a bash login only.
     fn put(&self, call: &Call, path: &str, bytes: &[u8]) -> Result<(), Problem> {
         call.check()?;
         run(Deadline::after(limit(call)).apply(async {
-            let session = connect(self).await?;
+            let session = connect_with(self).await?;
             sftp_upload(&session, path, bytes).await
         }))
         .map_err(|error| problem(&error, true))
@@ -562,7 +711,7 @@ impl FileCarrier for SshConnection {
     fn get(&self, call: &Call, path: &str, limit_bytes: u64) -> Result<Vec<u8>, Problem> {
         call.check()?;
         let bytes = run(Deadline::after(limit(call)).apply(async {
-            let session = connect(self).await?;
+            let session = connect_with(self).await?;
             let sftp = sftp(&session).await?;
             let size = sftp.metadata(path).await?.size.unwrap_or(0);
             if size > limit_bytes {
@@ -596,15 +745,17 @@ impl FileCarrier for SshConnection {
     fn remove(&self, call: &Call, path: &str) -> Result<(), Problem> {
         call.check()?;
         run(Deadline::after(limit(call)).apply(async {
-            let session = connect(self).await?;
+            let session = connect_with(self).await?;
             delete_files(&session, &[path]).await
         }))
         .map_err(|error| problem(&error, true))
     }
-}
 
-impl TmshCarrier for SshConnection {
-    fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+    /// Runs tmsh in the form that the login shell accepts. With a tmsh login,
+    /// the server gives the exec command to tmsh, and the input form goes to
+    /// the login shell. With a bash login, the command goes to `tmsh -q -c`,
+    /// and the input to `tmsh -q`.
+    fn tmsh(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         let finished = exchange_once(self, call, async |_, is_tmsh| {
             Ok(match (is_tmsh, &request.command, &request.input) {
                 (true, Some(command), _) => (Some(command.clone()), None),
@@ -629,16 +780,14 @@ impl TmshCarrier for SshConnection {
             exit: exit(finished.status),
         })
     }
-}
 
-/// Runs a command in the shell of the device. With a tmsh login, it goes
-/// through `run util bash -c`, which gives exit status 0 for any script, so the
-/// command adds its status as the last line of the output. tmsh changes the
-/// quoting of the script, such as a command substitution in double quotes,
-/// so the script goes encoded, and bash decodes it. The input stays on the
-/// standard input.
-impl ShellCarrier for SshConnection {
-    fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+    /// Runs a command in the shell of the device. With a tmsh login, it goes
+    /// through `run util bash -c`, which gives exit status 0 for any script,
+    /// so the command adds its status as the last line of the output. tmsh
+    /// changes the quoting of the script, such as a command substitution in
+    /// double quotes, so the script goes encoded, and bash decodes it. The
+    /// input stays on the standard input.
+    fn shell(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
         const TRAILER: &str = "__bigip_shell_status=";
         let mut wrapped = false;
         let finished = exchange_once(self, call, async |_, is_tmsh| {
@@ -681,6 +830,59 @@ impl ShellCarrier for SshConnection {
             reply.stdout = output.as_bytes().to_vec();
         }
         Ok(reply)
+    }
+}
+
+impl FileCarrier for SshConnection {
+    fn put(&self, call: &Call, path: &str, bytes: &[u8]) -> Result<(), Problem> {
+        self.login().put(call, path, bytes)
+    }
+
+    fn get(&self, call: &Call, path: &str, limit_bytes: u64) -> Result<Vec<u8>, Problem> {
+        self.login().get(call, path, limit_bytes)
+    }
+
+    fn remove(&self, call: &Call, path: &str) -> Result<(), Problem> {
+        self.login().remove(call, path)
+    }
+}
+
+impl TmshCarrier for SshConnection {
+    fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        self.login().tmsh(call, request)
+    }
+}
+
+impl ShellCarrier for SshConnection {
+    fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        self.login().shell(call, request)
+    }
+}
+
+/// Each exchange asks the provider for the password, before it connects.
+impl FileCarrier for Ssh {
+    fn put(&self, call: &Call, path: &str, bytes: &[u8]) -> Result<(), Problem> {
+        self.with_login(call, |login| login.put(call, path, bytes))
+    }
+
+    fn get(&self, call: &Call, path: &str, limit_bytes: u64) -> Result<Vec<u8>, Problem> {
+        self.with_login(call, |login| login.get(call, path, limit_bytes))
+    }
+
+    fn remove(&self, call: &Call, path: &str) -> Result<(), Problem> {
+        self.with_login(call, |login| login.remove(call, path))
+    }
+}
+
+impl TmshCarrier for Ssh {
+    fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        self.with_login(call, |login| login.tmsh(call, request))
+    }
+}
+
+impl ShellCarrier for Ssh {
+    fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        self.with_login(call, |login| login.shell(call, request))
     }
 }
 
@@ -780,6 +982,45 @@ mod tests {
             check_host_key("bigip.example.com", 22, &key(KEY_A), &path),
             Err(SshError::KnownHosts { .. })
         ));
+    }
+
+    #[test]
+    fn an_authority_gives_the_host_and_the_port() {
+        for (authority, host, port) in [
+            ("bigip.example", "bigip.example", 22),
+            ("bigip.example:2222", "bigip.example", 2222),
+            ("[2001:db8::1]", "2001:db8::1", 22),
+            ("[2001:db8::1]:830", "2001:db8::1", 830),
+        ] {
+            assert_eq!(
+                split_authority(authority).unwrap(),
+                (host.to_owned(), port),
+                "{authority}"
+            );
+        }
+        for authority in ["", "admin@bigip.example", "bigip:x", "2001:db8::1", "[::1"] {
+            assert!(split_authority(authority).is_err(), "{authority}");
+        }
+    }
+
+    #[test]
+    fn ssh_without_a_provider_connects_to_nothing() {
+        let ssh = Ssh::new(
+            "192.0.2.1",
+            "admin",
+            "known_hosts",
+            CredentialSlot::default(),
+        )
+        .unwrap();
+        let request = TmshRequest {
+            command: Some("list ltm pool".into()),
+            input: None,
+            secret: false,
+        };
+        let error = TmshCarrier::run(&ssh, &Call::new(), &request).unwrap_err();
+        assert_eq!(error.code, "bigip.credentials.none");
+        assert_eq!(error.delivery, Delivery::NotSent);
+        assert!(format!("{ssh:?}").contains("admin"));
     }
 
     #[test]

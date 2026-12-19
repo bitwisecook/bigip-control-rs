@@ -84,10 +84,10 @@ static void check_message(char **error, const char *expected) {
 static void check_session(void) {
     device lab = {0};
     char *error = NULL;
-    const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, &lab, release_device, &error);
+    const bigip_exchange *driver = bigip_exchange_new(send_request, &lab, release_device, &error);
     const bigip_session *session = bigip_session_open_driver(driver, &error);
     assert(driver && session && !error);
-    bigip_rest_driver_free(driver); // the session shares it
+    bigip_exchange_free(driver); // the session shares it
     assert(lab.calls > 0 && lab.releases == 0);
 
     const bigip_rest_request request = {"/mgmt/tm/sys/version", NULL, 0, NULL, 0, BIGIP_REST_GET};
@@ -116,8 +116,8 @@ static void check_session(void) {
     assert(lab.releases == 1);
 }
 
-static void check_reply(const bigip_rest_driver *driver, const char *request, const char *expected) {
-    char *reply = bigip_rest_driver_invoke(driver, request);
+static void check_reply(const bigip_exchange *driver, const char *request, const char *expected) {
+    char *reply = bigip_exchange_invoke(driver, request);
     assert(reply && strstr(reply, expected) && !strstr(reply, SECRET));
     bigip_parse_error_free(reply);
 }
@@ -129,12 +129,12 @@ static void check_requests(void) {
         "{\"component\":\"ltm monitor http\",\"object\":\"/Common/probe\",\"field\":\"password\"},"
         "\"token\":{\"secret\":\"checkout-probe\"},\"value\":\"sentinel-hunter2\"}}";
     device lab = {0};
-    const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, &lab, release_device, NULL);
+    const bigip_exchange *driver = bigip_exchange_new(send_request, &lab, release_device, NULL);
     check_reply(driver, READ, "\"status\":200");
     // A driver that does not say that it verifies the appliance gets no secret.
     check_reply(driver, WRITE, "does not verify the certificate of the appliance");
     assert(!lab.changed);
-    bigip_rest_driver_set_verifies_tls(driver, true);
+    bigip_exchange_set_verifies_tls(driver, true);
     check_reply(driver, WRITE, "{\"result\":{\"state\":\"encrypted\"}");
     check_reply(driver, "{\"version\":1,\"operation\":\"declared_apply\",\"input\":{}}", "invalid_request");
     check_reply(driver, "sentinel-hunter2", "invalid_request");
@@ -142,8 +142,8 @@ static void check_requests(void) {
     check_reply(driver, WRITE, "\"reason\":\"refused\"");
     lab.behaviour = IS_OFFLINE;
     check_reply(driver, READ, "the function of the driver failed");
-    assert(!bigip_rest_driver_invoke(driver, NULL) && !bigip_rest_driver_invoke(NULL, READ));
-    bigip_rest_driver_free(driver);
+    assert(!bigip_exchange_invoke(driver, NULL) && !bigip_exchange_invoke(NULL, READ));
+    bigip_exchange_free(driver);
     assert(lab.releases == 1);
 }
 
@@ -159,15 +159,15 @@ static void write_fails(const bigip_writer *writer, const char *secret, bigip_se
 static void check_writer(void) {
     device lab = {0};
     char *error = NULL;
-    const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, &lab, release_device, &error);
+    const bigip_exchange *driver = bigip_exchange_new(send_request, &lab, release_device, &error);
     const bigip_secret_resolver *secrets = bigip_secret_resolver_new(give_secret, NULL, NULL, &error);
     const bigip_writer *writer = bigip_writer_open_driver(driver, secrets, &error);
     const bigip_writer *bare = bigip_writer_open_driver(driver, NULL, &error);
     assert(writer && bare && !error);
     write_fails(writer, "checkout-probe", BIGIP_SECRET_NOT_WRITTEN);
     assert(!lab.changed);
-    bigip_rest_driver_set_verifies_tls(driver, true);
-    bigip_rest_driver_free(driver);
+    bigip_exchange_set_verifies_tls(driver, true);
+    bigip_exchange_free(driver);
     bigip_secret_resolver_free(secrets);
 
     write_fails(bare, "checkout-probe", BIGIP_SECRET_NO_RESOLVER);
@@ -195,17 +195,17 @@ int main(void) {
 
     device lab = {.behaviour = IS_OFFLINE};
     char *error = NULL;
-    assert(!bigip_rest_driver_new(NULL, &lab, release_device, &error) && lab.releases == 0);
+    assert(!bigip_exchange_new(NULL, &lab, release_device, &error) && lab.releases == 0);
     check_message(&error, "missing function of a REST driver");
     assert(!bigip_session_open_driver(NULL, &error));
     check_message(&error, "missing REST driver");
     assert(!bigip_writer_open_driver(NULL, NULL, NULL));
-    const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, &lab, release_device, NULL);
+    const bigip_exchange *driver = bigip_exchange_new(send_request, &lab, release_device, NULL);
     assert(driver && !bigip_session_open_driver(driver, &error));
     check_message(&error, "the function of the driver failed");
     assert(!bigip_writer_open_driver(driver, NULL, &error));
     check_message(&error, "the function of the driver failed");
-    bigip_rest_driver_free(driver);
-    bigip_rest_driver_free(NULL);
+    bigip_exchange_free(driver);
+    bigip_exchange_free(NULL);
     assert(lab.releases == 1);
 }

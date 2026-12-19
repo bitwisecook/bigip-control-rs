@@ -67,6 +67,33 @@ pub fn open(call: &Call, source: &dyn ByteSource, how: Open<'_>) -> Result<Opene
     })
 }
 
+/// The archive driver over one source of bytes, such as a local file, bytes
+/// in memory or a file on the device.
+#[derive(Debug)]
+pub struct ArchiveDriver<S> {
+    source: S,
+}
+
+impl<S: ByteSource> ArchiveDriver<S> {
+    /// A driver over the source.
+    pub fn new(source: S) -> Self {
+        Self { source }
+    }
+
+    /// The source.
+    pub fn source(&self) -> &S {
+        &self.source
+    }
+
+    /// Opens the archive of the source, as [`open`].
+    ///
+    /// # Errors
+    /// As [`open`].
+    pub fn open(&self, call: &Call, how: Open<'_>) -> Result<Opened, Problem> {
+        open(call, &self.source, how)
+    }
+}
+
 fn problem(error: &Error) -> Problem {
     let (class, code) = match error {
         Error::Limit(_) => (Class::Exhausted, "bigip.archive.limit"),

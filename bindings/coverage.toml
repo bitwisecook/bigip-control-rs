@@ -4196,7 +4196,7 @@ test = "bindings/tests/test_write_secret.py"
 [[proof]]
 language = "c"
 items = ["rust:managed::ReadSession::over", "rust:transport::Transport::send"]
-symbol = "bigip_rest_driver_new"
+symbol = "bigip_exchange_new"
 manual = "c-family-api/c_driver_example.html"
 example = "bindings/c/examples/transport/driver.c"
 test = "bindings/tests/test_driver.py"

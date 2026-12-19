@@ -171,7 +171,7 @@ def _connect(driver: transport.Driver) -> ManagedSession:
     if isinstance(driver, transport.QKView):
         return ManagedSession.open_archive(driver.path, "qkview", None)
 
-    if isinstance(driver, transport.RestDriver):
+    if isinstance(driver, transport.Exchange):
         return ManagedSession.over(driver)
 
     tmsh = isinstance(driver, transport.TMSH)
@@ -202,14 +202,14 @@ class Adaptor:
 
     def __init__(self, *, driver: transport.Driver, authority: str = "default") -> None:
         warnings.warn(
-            "Adaptor(driver=...) is deprecated: use bigip_control.Adaptor.open(profiles), "
+            "Adaptor(driver=...) is deprecated: use bigip_control.Adaptor.open(drivers), "
             "adaptor.device(authority) and device.load(...)",
             DeprecationWarning,
             stacklevel=2,
         )
         self._authority = authority
         self._driver = driver
-        self._is_native_rest = isinstance(driver, (transport.IControlRest, transport.RestDriver))
+        self._is_native_rest = isinstance(driver, (transport.IControlRest, transport.Exchange))
         try:
             self._session = _connect(driver)
         except NativeDriverError as error:
@@ -239,7 +239,7 @@ class Adaptor:
 
         Read any component of tmsh: its configuration, its state or its manual page.
 
-        The driver can use SSH, iControl REST or your own :class:`.transport.RestDriver`. This
+        The driver can use SSH, iControl REST or your own :class:`.transport.Exchange`. This
         opens a new connection. To change the device, use a :class:`.tmsh.Writer`.
 
         Raises TypeError if the driver reads an archive, and :class:`DriverError` if the query
@@ -277,11 +277,11 @@ class Adaptor:
             stacklevel=2,
         )
         connection = self._driver.connection if isinstance(self._driver, transport.TMSH) else self._driver
-        if not isinstance(connection, (transport.IControlRest, transport.SSH, transport.RestDriver)):
+        if not isinstance(connection, (transport.IControlRest, transport.SSH, transport.Exchange)):
             raise TypeError("an archive cannot be changed")
         target = {"component": kind, "object": path, "field": field}
         with resolve(connection.secrets, token) as value:
-            if isinstance(connection, transport.RestDriver):
+            if isinstance(connection, transport.Exchange):
                 try:
                     answer = _write_secret(
                         connection, json.dumps(target), json.dumps(token.to_wire()), value.reveal_bytes())

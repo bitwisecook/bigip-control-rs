@@ -5,39 +5,43 @@
 
 use std::ffi::c_char;
 
-use bigip_control::blocking::{self, Profile, Providers};
+use bigip_control::blocking::{self, Drivers, Providers};
 
 use crate::ffi::Out;
 
 use super::call::{CallHandle, wait};
+use super::connection::{Drivers as DriversHandle, ProvidersHandle};
 use super::device::DeviceHandle;
 use super::error::{ErrorOut, invalid, status, text};
-use super::profile::{Profiles, ProvidersHandle};
 use super::run::{RunHandle, RunStatusHandle, RunStatuses};
 use super::value::text_in;
 /// An open adaptor.
 pub struct AdaptorHandle(blocking::Adaptor);
 
-/// Opens an adaptor for the profiles. NULL providers keep the journal in
-/// memory.
+/// Opens an adaptor for the drivers of each authority. NULL providers keep
+/// the journal in memory.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_adaptor_open(
-    profiles: Option<&Profiles>,
+    drivers: Option<&DriversHandle>,
     providers: Option<&ProvidersHandle>,
     call: Option<&CallHandle>,
     out: Out<'_, Option<Box<AdaptorHandle>>>,
     error: ErrorOut<'_>,
 ) -> u32 {
     status(out, error, || {
-        let profiles = profiles.ok_or_else(|| invalid("missing profiles"))?;
-        let profiles: Vec<(String, Profile)> = profiles.0.clone();
+        let drivers = drivers.ok_or_else(|| invalid("missing drivers"))?;
+        let drivers: Vec<(String, Drivers)> = drivers
+            .0
+            .iter()
+            .map(|(a, d)| (a.clone(), Drivers::from(d.clone())))
+            .collect();
         let providers = providers.map_or_else(Providers::in_memory, |p| p.0.clone());
         let adaptor = wait(
             call,
             || None,
             move |_| {
                 blocking::Adaptor::open(
-                    profiles.iter().map(|(a, p)| (a.as_str(), p.clone())),
+                    drivers.iter().map(|(a, d)| (a.as_str(), d.clone())),
                     providers,
                 )
             },

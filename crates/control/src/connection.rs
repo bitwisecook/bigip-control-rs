@@ -1,0 +1,495 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The connection: the transport to one authority.
+
+use std::fmt;
+use std::path::Path;
+#[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+use std::path::PathBuf;
+use std::sync::Arc;
+
+use bigip_call::credential::{CredentialProvider, CredentialSlot};
+use bigip_call::{Call, Class, Error, Problem};
+use bigip_transport::{
+    ByteSource, FileCarrier, HttpExchange, HttpReply, HttpRequest, ShellCarrier, ShellReply,
+    ShellRequest, TmshCarrier, TmshReply, TmshRequest,
+};
+
+/// The transport to one authority: HTTPS, SSH, shell over REST, a file, bytes,
+/// a fixture device, or an exchange or a carrier of the program. A driver
+/// takes it. It holds no password: at each login it asks the credentials
+/// provider of its slot, which the adaptor fills from
+/// [`Providers::credentials`](crate::blocking::Providers::credentials) when it
+/// opens. A clone is the same connection.
+///
+/// It is each carrier that its kind supports, and refuses the others with
+/// `unsupported`, code `bigip.connection.carrier`, before a send.
+#[derive(Clone)]
+pub struct Connection(Arc<Inner>);
+
+#[derive(Clone)]
+struct Inner {
+    kind: &'static str,
+    base: Base,
+    authority: Option<String>,
+    account: Option<String>,
+    credentials: CredentialSlot,
+    /// The exchange of the REST driver, with its login.
+    http: Option<Arc<dyn HttpExchange>>,
+    /// The exchange without the REST login, for the tmui driver.
+    plain: Option<Arc<dyn HttpExchange>>,
+    tmsh: Option<Arc<dyn TmshCarrier>>,
+    shell: Option<Arc<dyn ShellCarrier>>,
+    files: Option<Arc<dyn FileCarrier>>,
+    bytes: Option<Arc<dyn ByteSource>>,
+}
+
+/// What the connection is made from again when its account changes.
+#[derive(Clone)]
+enum Base {
+    #[cfg(not(target_family = "wasm"))]
+    Https {
+        https: Arc<bigip_transport_https::Https>,
+        login_provider: String,
+    },
+    #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+    Ssh {
+        known_hosts: PathBuf,
+    },
+    Other,
+}
+
+impl Inner {
+    fn of(kind: &'static str) -> Self {
+        Self {
+            kind,
+            base: Base::Other,
+            authority: None,
+            account: None,
+            credentials: CredentialSlot::default(),
+            http: None,
+            plain: None,
+            tmsh: None,
+            shell: None,
+            files: None,
+            bytes: None,
+        }
+    }
+
+    /// Makes the carriers of HTTPS and SSH again, for the account.
+    fn rebuild(&mut self) -> Result<(), Error> {
+        match &self.base {
+            #[cfg(not(target_family = "wasm"))]
+            Base::Https {
+                https,
+                login_provider,
+            } => {
+                let (Some(authority), Some(account)) = (&self.authority, &self.account) else {
+                    return Ok(());
+                };
+                let credentials = bigip_driver_rest::Credentials::Provided {
+                    user: account.clone(),
+                    provider: login_provider.clone(),
+                    authority: authority.clone(),
+                    slot: self.credentials.clone(),
+                };
+                self.http = Some(Arc::new(bigip_driver_rest::Session::new(
+                    Arc::clone(https),
+                    credentials,
+                )));
+                self.plain = Some(Arc::clone(https) as Arc<dyn HttpExchange>);
+            }
+            #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+            Base::Ssh { known_hosts } => {
+                let (Some(authority), Some(account)) = (&self.authority, &self.account) else {
+                    return Ok(());
+                };
+                let ssh = Arc::new(
+                    bigip_transport_ssh::Ssh::new(
+                        authority,
+                        account,
+                        known_hosts.clone(),
+                        self.credentials.clone(),
+                    )
+                    .map_err(|error| invalid_authority(authority, &error.to_string()))?,
+                );
+                self.tmsh = Some(ssh.clone());
+                self.shell = Some(ssh.clone());
+                self.files = Some(ssh);
+            }
+            Base::Other => {}
+        }
+        Ok(())
+    }
+}
+
+fn invalid_authority(authority: &str, reason: &str) -> Error {
+    Problem::new(
+        Class::Invalid,
+        "bigip.connection.authority",
+        format!("{authority} is not a valid authority: {reason}"),
+    )
+    .into()
+}
+
+impl Connection {
+    fn new(inner: Inner) -> Self {
+        Self(Arc::new(inner))
+    }
+
+    /// Changes a copy of the connection, and makes its carriers again. It
+    /// fails only for a new authority that is not valid.
+    fn change(self, f: impl FnOnce(&mut Inner)) -> Result<Self, Error> {
+        let mut inner = Arc::unwrap_or_clone(self.0);
+        f(&mut inner);
+        inner.rebuild()?;
+        Ok(Self::new(inner))
+    }
+
+    /// HTTPS to a management authority, such as `bigip.example:443`, for one
+    /// account. The REST driver logs in with a token, and renews it; the
+    /// tmui driver logs in through its own form. Each login asks the
+    /// credentials provider for the password.
+    ///
+    /// # Errors
+    /// `invalid`, code `bigip.connection.authority`, for an authority that is
+    /// not valid or that holds credentials.
+    #[cfg(not(target_family = "wasm"))]
+    pub fn https(
+        authority: &str,
+        account: &str,
+        options: &bigip_transport_https::Options,
+    ) -> Result<Self, Error> {
+        let https = bigip_transport_https::Https::new(authority, options)
+            .map_err(|error| invalid_authority(authority, &error.to_string()))?;
+        let mut inner = Inner {
+            base: Base::Https {
+                https: Arc::new(https),
+                login_provider: "tmos".into(),
+            },
+            authority: Some(authority.into()),
+            account: Some(account.into()),
+            ..Inner::of("https")
+        };
+        inner.rebuild()?;
+        Ok(Self::new(inner))
+    }
+
+    /// The HTTPS connection with another login provider of the device, such
+    /// as an LDAP provider, in place of `tmos`. Other kinds keep no login
+    /// provider, so they stay as they are.
+    #[must_use]
+    pub fn with_login_provider(self, name: &str) -> Self {
+        self.change(|inner| {
+            #[cfg(not(target_family = "wasm"))]
+            if let Base::Https { login_provider, .. } = &mut inner.base {
+                name.clone_into(login_provider);
+            }
+            #[cfg(target_family = "wasm")]
+            let _ = (inner, name);
+        })
+        .expect("the authority is valid")
+    }
+
+    /// SSH to an authority, such as `bigip.example` or `bigip.example:2222`,
+    /// for one account, with an OpenSSH known-hosts file. The first
+    /// connection to a new host records its key; a changed key fails. Each
+    /// connection asks the credentials provider for the password. It carries
+    /// tmsh, the device shell and SFTP.
+    ///
+    /// # Errors
+    /// `invalid`, code `bigip.connection.authority`, for an authority that is
+    /// not a host with an optional port.
+    #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+    pub fn ssh(
+        authority: &str,
+        account: &str,
+        known_hosts: impl Into<PathBuf>,
+    ) -> Result<Self, Error> {
+        let mut inner = Inner {
+            base: Base::Ssh {
+                known_hosts: known_hosts.into(),
+            },
+            authority: Some(authority.into()),
+            account: Some(account.into()),
+            ..Inner::of("ssh")
+        };
+        inner.rebuild()?;
+        Ok(Self::new(inner))
+    }
+
+    /// The device shell and tmsh through the iControl REST driver of an
+    /// HTTPS connection, with its login and its account.
+    ///
+    /// # Errors
+    /// `unsupported`, code `bigip.connection.carrier`, for a connection that
+    /// does not carry iControl REST.
+    #[cfg(not(target_family = "wasm"))]
+    pub fn shell_over_rest(https: &Self) -> Result<Self, Error> {
+        https.http("shell over REST")?;
+        let carrier = Arc::new(bigip_transport_shell_over_rest::ShellOverRest::new(
+            bigip_driver_rest::RestDriver::new(https.clone()),
+        ));
+        Ok(Self::new(Inner {
+            authority: https.0.authority.clone(),
+            account: https.0.account.clone(),
+            credentials: https.0.credentials.clone(),
+            tmsh: Some(carrier.clone()),
+            shell: Some(carrier),
+            ..Inner::of("shell over REST")
+        }))
+    }
+
+    /// The `/mgmt/tm/asm` routes of the WAF service through the device shell
+    /// of a connection, for its account. It refuses every other route
+    /// without a send. Give it to a tmsh driver.
+    ///
+    /// # Errors
+    /// `unsupported`, code `bigip.connection.carrier`, for a connection that
+    /// has no shell, and `invalid`, code `bigip.connection.account`, for one
+    /// without an account.
+    #[cfg(not(target_family = "wasm"))]
+    pub fn asm_shell(shell: &Self) -> Result<Self, Error> {
+        shell.shell_carrier("asm over shell")?;
+        let account = shell.0.account.clone().ok_or_else(|| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.connection.account",
+                "asm over shell needs the account of the shell connection",
+            )
+        })?;
+        let carrier: Arc<dyn HttpExchange> = Arc::new(bigip_transport_asm_shell::AsmShell::new(
+            shell.clone(),
+            account.clone(),
+        ));
+        Ok(Self::new(Inner {
+            authority: shell.0.authority.clone(),
+            account: Some(account),
+            credentials: shell.0.credentials.clone(),
+            http: Some(carrier.clone()),
+            plain: Some(carrier),
+            ..Inner::of("asm over shell")
+        }))
+    }
+
+    /// A local file, such as a UCS or an SCF. It is read when a driver asks.
+    #[must_use]
+    pub fn file(path: impl AsRef<Path>) -> Self {
+        Self::new(Inner {
+            bytes: Some(Arc::new(bigip_transport_file::File::new(path))),
+            ..Inner::of("file")
+        })
+    }
+
+    /// Bytes in memory, with a name for provenance.
+    #[must_use]
+    pub fn bytes(name: &str, bytes: Vec<u8>) -> Self {
+        Self::new(Inner {
+            bytes: Some(Arc::new(bigip_transport_file::Bytes::new(name, bytes))),
+            ..Inner::of("bytes")
+        })
+    }
+
+    /// An HTTP exchange of the program, such as its own HTTPS client. The
+    /// program adds the credentials of iControl REST itself.
+    pub fn exchange(exchange: impl HttpExchange + 'static) -> Self {
+        let exchange: Arc<dyn HttpExchange> = Arc::new(exchange);
+        Self::new(Inner {
+            http: Some(exchange.clone()),
+            plain: Some(exchange),
+            ..Inner::of("exchange")
+        })
+    }
+
+    /// A tmsh carrier of the program.
+    pub fn tmsh(carrier: impl TmshCarrier + 'static) -> Self {
+        Self::new(Inner {
+            tmsh: Some(Arc::new(carrier)),
+            ..Inner::of("tmsh carrier")
+        })
+    }
+
+    /// A shell carrier of the program, such as SSH with a bash login.
+    pub fn shell(carrier: impl ShellCarrier + 'static) -> Self {
+        Self::new(Inner {
+            shell: Some(Arc::new(carrier)),
+            ..Inner::of("shell carrier")
+        })
+    }
+
+    /// A source of bytes of the program.
+    pub fn source(source: impl ByteSource + 'static) -> Self {
+        Self::new(Inner {
+            bytes: Some(Arc::new(source)),
+            ..Inner::of("source")
+        })
+    }
+
+    /// A fixture device, for tests: one value that answers as iControl REST
+    /// and as tmsh.
+    pub fn fixture<D>(device: D) -> Self
+    where
+        D: HttpExchange + TmshCarrier + Clone + 'static,
+    {
+        let exchange: Arc<dyn HttpExchange> = Arc::new(device.clone());
+        Self::new(Inner {
+            http: Some(exchange.clone()),
+            plain: Some(exchange),
+            tmsh: Some(Arc::new(device)),
+            ..Inner::of("fixture")
+        })
+    }
+
+    /// The connection for another account. A driver reads the login shell
+    /// and the roles of the account at the first `qualify`, and refuses an
+    /// operation that they do not permit. HTTPS and SSH log in as it.
+    #[must_use]
+    pub fn with_account(self, account: &str) -> Self {
+        self.change(|inner| inner.account = Some(account.into()))
+            .expect("the authority is valid")
+    }
+
+    /// The connection, with the authority that the credentials provider and
+    /// the tmui driver name, such as `bigip.example`. HTTPS and SSH have the
+    /// authority that they connect to. Without one, the adaptor names the
+    /// authority of its drivers.
+    ///
+    /// # Errors
+    /// As [`Self::https`] and [`Self::ssh`].
+    pub fn with_authority(self, authority: &str) -> Result<Self, Error> {
+        self.change(|inner| inner.authority = Some(authority.into()))
+    }
+
+    /// The connection with a credentials provider of its own, for a driver
+    /// that a program uses without an adaptor. The adaptor keeps it.
+    #[must_use]
+    pub fn with_credentials(self, provider: Arc<dyn CredentialProvider>) -> Self {
+        self.0.credentials.set(provider);
+        self
+    }
+
+    /// The kind, such as `https`, `ssh` or `file`.
+    #[must_use]
+    pub fn kind(&self) -> &str {
+        self.0.kind
+    }
+
+    /// The authority, if the connection has one.
+    #[must_use]
+    pub fn authority(&self) -> Option<&str> {
+        self.0.authority.as_deref()
+    }
+
+    /// The account, if the connection has one.
+    #[must_use]
+    pub fn account(&self) -> Option<&str> {
+        self.0.account.as_deref()
+    }
+
+    /// The place of the credentials provider.
+    #[must_use]
+    pub fn credentials(&self) -> &CredentialSlot {
+        &self.0.credentials
+    }
+
+    /// Puts the provider in the slot if it has none.
+    pub(crate) fn fill(&self, provider: Option<&Arc<dyn CredentialProvider>>) {
+        if let Some(provider) = provider {
+            self.0.credentials.fill(provider);
+        }
+    }
+
+    fn refuse(&self, what: &str) -> Problem {
+        Problem::new(
+            Class::Unsupported,
+            "bigip.connection.carrier",
+            format!("a {} connection does not carry {what}", self.0.kind),
+        )
+    }
+
+    pub(crate) fn http(&self, what: &str) -> Result<Arc<dyn HttpExchange>, Problem> {
+        self.0.http.clone().ok_or_else(|| self.refuse(what))
+    }
+
+    pub(crate) fn plain(&self, what: &str) -> Result<Arc<dyn HttpExchange>, Problem> {
+        self.0.plain.clone().ok_or_else(|| self.refuse(what))
+    }
+
+    pub(crate) fn tmsh_carrier(&self, what: &str) -> Result<Arc<dyn TmshCarrier>, Problem> {
+        self.0.tmsh.clone().ok_or_else(|| self.refuse(what))
+    }
+
+    pub(crate) fn shell_carrier(&self, what: &str) -> Result<Arc<dyn ShellCarrier>, Problem> {
+        self.0.shell.clone().ok_or_else(|| self.refuse(what))
+    }
+
+    pub(crate) fn byte_source(&self, what: &str) -> Result<Arc<dyn ByteSource>, Problem> {
+        self.0.bytes.clone().ok_or_else(|| self.refuse(what))
+    }
+
+    fn file_carrier(&self, what: &str) -> Result<&Arc<dyn FileCarrier>, Problem> {
+        self.0.files.as_ref().ok_or_else(|| self.refuse(what))
+    }
+}
+
+impl fmt::Debug for Connection {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Connection")
+            .field("kind", &self.0.kind)
+            .field("authority", &self.0.authority)
+            .field("account", &self.0.account)
+            .field("credentials", &self.0.credentials)
+            .finish_non_exhaustive()
+    }
+}
+
+impl HttpExchange for Connection {
+    fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        self.http("iControl REST")?.exchange(call, request)
+    }
+
+    fn protects_secrets(&self) -> bool {
+        self.0.http.as_ref().is_some_and(HttpExchange::protects_secrets)
+    }
+
+    fn batch(&self, call: &Call, requests: &[HttpRequest]) -> Result<Vec<HttpReply>, Problem> {
+        self.http("iControl REST")?.batch(call, requests)
+    }
+}
+
+impl TmshCarrier for Connection {
+    fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        self.tmsh_carrier("tmsh")?.run(call, request)
+    }
+}
+
+impl ShellCarrier for Connection {
+    fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        self.shell_carrier("a device shell")?.run(call, request)
+    }
+}
+
+impl FileCarrier for Connection {
+    fn put(&self, call: &Call, path: &str, bytes: &[u8]) -> Result<(), Problem> {
+        self.file_carrier("files")?.put(call, path, bytes)
+    }
+
+    fn get(&self, call: &Call, path: &str, limit: u64) -> Result<Vec<u8>, Problem> {
+        self.file_carrier("files")?.get(call, path, limit)
+    }
+
+    fn remove(&self, call: &Call, path: &str) -> Result<(), Problem> {
+        self.file_carrier("files")?.remove(call, path)
+    }
+}
+
+impl ByteSource for Connection {
+    fn read_all(&self, call: &Call, limit: u64) -> Result<Vec<u8>, Problem> {
+        self.byte_source("bytes")?.read_all(call, limit)
+    }
+
+    fn name(&self) -> &str {
+        self.0.bytes.as_ref().map_or(self.0.kind, |b| b.name())
+    }
+}

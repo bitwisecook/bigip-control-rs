@@ -20,9 +20,12 @@ mod support;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use bigip_adaptor::port::{Outcome, Receipt, Recorder};
 use bigip_adaptor::codec::rest::{ROUTE, RestCodec};
-use bigip_control::blocking::{Adaptor, Profile, Providers};
+use bigip_adaptor::port::{Outcome, Receipt, Recorder};
+use bigip_control::blocking::{Adaptor, Drivers, Providers};
+use bigip_control::driver::rest::RestDriver;
+use bigip_control::driver::tmsh::TmshDriver;
+use bigip_control::transport::Connection;
 use bigip_control::{Call, Error, Problem, pool};
 use serde_json::json;
 use support::{CurlExchange, Shell, ShellTmsh, digest, error_json, record, tmsh};
@@ -85,8 +88,14 @@ fn main() {
     let open = || {
         Adaptor::open(
             [
-                ("lab", Profile::rest_shared(exchange.clone())),
-                ("lab-tmsh", Profile::tmsh(ShellTmsh::new(shell.clone()))),
+                (
+                    "lab",
+                    Drivers::from(RestDriver::new(Connection::exchange(exchange.clone()))),
+                ),
+                (
+                    "lab-tmsh",
+                    TmshDriver::new(Connection::tmsh(ShellTmsh::new(shell.clone()))).into(),
+                ),
             ],
             Providers::journal(&journal).expect("journal"),
         )

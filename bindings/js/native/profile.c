@@ -32,15 +32,15 @@ static bool profile_arg(napi_env env, napi_value kind_value, napi_value a, napi_
         napi_get_value_bool(env, b, &verifies);
         callback *target = new_callback(env, a, DRIVER, sync);
         if (target == NULL) return false;
-        const bigip_rest_driver *driver = bigip_rest_driver_new(program_send, target, library_release, NULL);
+        const bigip_exchange *driver = bigip_exchange_new(program_send, target, library_release, NULL);
         if (driver == NULL) {
             library_release(target);
             napi_throw_error(env, NULL, "the library refused the driver");
             return false;
         }
-        bigip_rest_driver_set_verifies_tls(driver, verifies);
+        bigip_exchange_set_verifies_tls(driver, verifies);
         result = bigip_profile_driver(driver, profile, &error);
-        bigip_rest_driver_free(driver);
+        bigip_exchange_free(driver);
     } else if (strcmp(kind, "ordered") == 0) {
         uint32_t count = 0;
         if (napi_get_array_length(env, a, &count) != napi_ok) {

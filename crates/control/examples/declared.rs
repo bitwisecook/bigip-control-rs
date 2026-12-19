@@ -4,8 +4,8 @@
 //!
 //! `declared /Common/shop` shows the preview; `--apply` commits it.
 
-#[path = "support/profile.rs"]
-mod profile;
+#[path = "support/https.rs"]
+mod https;
 
 use std::{env, error::Error, process::ExitCode};
 
@@ -28,7 +28,7 @@ fn run() -> Result<(), Box<dyn Error>> {
     let declaration = Value::Text(declaration.to_string().into());
 
     let call = Call::new();
-    let device = profile::open(None)?.device("site")?;
+    let device = https::open(None)?.device("site")?;
     let key = ObjectRef::new("sys/app-service", &application);
     let view = device.load(&call, std::slice::from_ref(&key))?;
     let present = view

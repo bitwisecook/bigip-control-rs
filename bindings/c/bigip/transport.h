@@ -135,7 +135,7 @@ bool bigip_rest_answer_add_body(bigip_rest_answer *answer, const void *data, siz
  * in the thread that uses the session or the writer. A C++ exception or longjmp() must not leave the
  * function.
  */
-typedef bool (*bigip_rest_driver_function)(void *context, const bigip_rest_message *request,
+typedef bool (*bigip_exchange_function)(void *context, const bigip_rest_message *request,
                                            bigip_rest_answer *answer);
 
 /**
@@ -143,7 +143,7 @@ typedef bool (*bigip_rest_driver_function)(void *context, const bigip_rest_messa
  * you can free your pointer immediately after the call. If more than one thread uses them, the
  * function must permit this.
  */
-typedef struct bigip_rest_driver bigip_rest_driver;
+typedef struct bigip_exchange bigip_exchange;
 
 /**
  * @anchor rest_driver_c
@@ -154,16 +154,16 @@ typedef struct bigip_rest_driver bigip_rest_driver;
  * @param release Frees the context after its last use, or NULL. The library calls it when you
  *     free the driver and each object that shares it, in the thread that frees the last one.
  * @param error Optional output for a message.
- * @return Driver to free with bigip_rest_driver_free(), or NULL. After a failure, the context is
+ * @return Driver to free with bigip_exchange_free(), or NULL. After a failure, the context is
  *     still yours.
  *
  * See @ref c_driver_example for a full program.
  */
-const bigip_rest_driver *bigip_rest_driver_new(bigip_rest_driver_function send, void *context,
+const bigip_exchange *bigip_exchange_new(bigip_exchange_function send, void *context,
                                                void (*release)(void *context), char **error);
 
 /** Frees a driver. An object that shares it can continue to use it. NULL is safe. */
-void bigip_rest_driver_free(const bigip_rest_driver *driver);
+void bigip_exchange_free(const bigip_exchange *driver);
 
 /**
  * Records whether your function verifies the certificate of the appliance. The library sends a
@@ -172,7 +172,7 @@ void bigip_rest_driver_free(const bigip_rest_driver *driver);
  * @param driver Driver.
  * @param verifies True if your function verifies the certificate, or the appliance is in this process.
  */
-void bigip_rest_driver_set_verifies_tls(const bigip_rest_driver *driver, bool verifies);
+void bigip_exchange_set_verifies_tls(const bigip_exchange *driver, bool verifies);
 
 /**
  * Runs one request of the binding protocol over your driver, in this process. It is for a binding in
@@ -184,13 +184,13 @@ void bigip_rest_driver_set_verifies_tls(const bigip_rest_driver *driver, bool ve
  * @return JSON reply, which also has each error. Free it with bigip_parse_error_free(). NULL if an
  *     argument is NULL or the library has a fault.
  */
-char *bigip_rest_driver_invoke(const bigip_rest_driver *driver, const char *request);
+char *bigip_exchange_invoke(const bigip_exchange *driver, const char *request);
 
 /**
  * Opens a read-only session that uses your driver, and reads the identity of the device. Free the
  * session with bigip_session_free().
  */
-const bigip_session *bigip_session_open_driver(const bigip_rest_driver *driver, char **error);
+const bigip_session *bigip_session_open_driver(const bigip_exchange *driver, char **error);
 
 /**
  * Opens a writer that uses your driver, and reads the identity of the device.
@@ -200,7 +200,7 @@ const bigip_session *bigip_session_open_driver(const bigip_rest_driver *driver, 
  * @param error Optional output for a message.
  * @return Writer to free with bigip_writer_free(), or NULL.
  */
-const bigip_writer *bigip_writer_open_driver(const bigip_rest_driver *driver,
+const bigip_writer *bigip_writer_open_driver(const bigip_exchange *driver,
                                              const bigip_secret_resolver *secrets, char **error);
 
 /** Frees a writer. NULL is safe. */

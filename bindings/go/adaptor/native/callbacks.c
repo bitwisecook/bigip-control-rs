@@ -19,8 +19,8 @@ static void release(void *context) {
     bigipGoHandleRelease((uintptr_t)context);
 }
 
-const bigip_rest_driver *bigip_go_rest_driver(uintptr_t handle) {
-    return bigip_rest_driver_new(send_request, (void *)handle, release, NULL);
+const bigip_exchange *bigip_go_rest_driver(uintptr_t handle) {
+    return bigip_exchange_new(send_request, (void *)handle, release, NULL);
 }
 
 const bigip_secret_resolver *bigip_go_secret_resolver(uintptr_t handle) {

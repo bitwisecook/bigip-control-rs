@@ -7,7 +7,7 @@ import json
 import os
 
 from bigip_control.adaptor import Adaptor, DriverError
-from bigip_control.transport import SCF, TMSH, IControlRest, Request, RestDriver
+from bigip_control.transport import SCF, TMSH, IControlRest, Request, Exchange
 from bigip_control.driver.rest import Response
 from bigip_control.secret import SecretError, SecretReason, SecretToken
 from bigip_control.driver.tmsh import Action, ChangeError, Command, Delivery, Mode, Output, Query, Verb, Writer, read
@@ -84,7 +84,7 @@ def check_failures(writer: Writer, settings) -> None:
         fails(TypeError, call)
 
 
-class Device(RestDriver):
+class Device(Exchange):
     """A device in memory. It is offline after one change."""
 
     offline = False

@@ -18,13 +18,18 @@ from bigip_control import (
     InDoubtError,
     Observation,
     Place,
-    Profile,
+    ArchiveDriver,
+    Connection,
+    RestDriver,
+    TmshDriver,
+    TmuiDriver,
     Providers,
     StaleError,
     pool,
 )
 from bigip_control.errors import DeniedError
-from bigip_control.transport import Request, RestDriver
+from bigip_control import transport
+from bigip_control.transport import Request
 from bigip_control.driver.rest import Response
 from bigip_control.transport.fixture import FixtureDevice
 
@@ -79,7 +84,7 @@ class Inventory:
         return out
 
 
-class Driver(RestDriver):
+class Driver(transport.Exchange):
     """A driver of the program. It sends each request to the fixture."""
 
     def __init__(self, device: FixtureDevice) -> None:
@@ -99,7 +104,7 @@ def edit(device: Device, request_id: str | None = None, ratio: int = 5, member: 
 
 class AdaptorTest(unittest.TestCase):
     def test_a_load_names_a_kind_or_keys(self) -> None:
-        device = Adaptor.open({"east-a": Profile.rest(fixture())}).device("east-a")
+        device = Adaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))}).device("east-a")
         with self.assertRaises(ValueError):
             device.load()
         with self.assertRaises(ValueError):
@@ -111,13 +116,13 @@ class AdaptorTest(unittest.TestCase):
             device.key("ltm/no-such-kind", "/Common/x")
 
     def test_a_customer_source_gives_the_same_view_and_preview_and_rest_writes(self) -> None:
-        built_in = Adaptor.open({"east-a": Profile.rest(fixture())})
+        built_in = Adaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))})
         expected_view = built_in.device("east-a").load(keys=[pool(POOL)])
         expected = edit(built_in.device("east-a"))
         expected.load()
 
         device = fixture()
-        adaptor = Adaptor.open({"east-a": Profile.rest(device)}, providers=Providers.in_memory())
+        adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(device))}, providers=Providers.in_memory())
         adaptor.add_source("east-a", Inventory(device), place=Place.ANY)
         view = adaptor.device("east-a").load(keys=[pool(POOL)])
         self.assertTrue(view.same_facts(expected_view))
@@ -141,7 +146,7 @@ class AdaptorTest(unittest.TestCase):
         device = fixture()
         device.add_user("tenant-op", "tmsh", "P", "operator")
         adaptor = Adaptor.open(
-            {"east-a": Profile.rest(device, account="tenant-op")}, providers=Providers.in_memory()
+            {"east-a": RestDriver(Connection.exchange(device).with_account("tenant-op"))}, providers=Providers.in_memory()
         )
         with self.assertRaises(DeniedError) as refused:
             edit(adaptor.device("east-a")).commit()
@@ -151,7 +156,7 @@ class AdaptorTest(unittest.TestCase):
     def test_a_driver_of_the_program_carries_the_write(self) -> None:
         device = fixture()
         driver = Driver(device)
-        adaptor = Adaptor.open({"east-a": Profile.rest(driver)})
+        adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(driver))})
         outcome = edit(adaptor.device("east-a"), request_id="change-1").commit()
         self.assertTrue(outcome.committed)
         self.assertEqual(device.ratio(POOL, WEB1), 5)
@@ -162,11 +167,11 @@ class AdaptorTest(unittest.TestCase):
         self.assertTrue(reverted.committed)
         self.assertEqual(device.ratio(POOL, WEB1), 2)
 
-    def test_an_ordered_profile_reads_and_writes_through_its_first_driver(self) -> None:
+    def test_a_list_of_drivers_reads_and_writes_through_its_first_driver(self) -> None:
         device = fixture()
         driver = Driver(device)
-        profile = Profile.ordered([Profile.tmsh(device), Profile.rest(driver)])
-        adaptor = Adaptor.open({"east-a": profile})
+        drivers = [TmshDriver(Connection.fixture(device)), RestDriver(Connection.exchange(driver))]
+        adaptor = Adaptor.open({"east-a": drivers})
         view = adaptor.device("east-a").load(keys=[pool(POOL)])
         observed = view.get(pool(POOL))
         assert observed is not None
@@ -192,15 +197,17 @@ class AdaptorTest(unittest.TestCase):
         self.assertEqual(driver.sent, 1)
         outcome.accept_ordered()
 
-    def test_an_ordered_profile_takes_only_rest_and_tmsh(self) -> None:
-        profile = Profile.ordered([Profile.rest(fixture()), Profile.archive("a.scf", b"")])
+    def test_a_list_of_drivers_takes_only_rest_and_tmsh(self) -> None:
+        drivers = [RestDriver(Connection.fixture(fixture())), ArchiveDriver(Connection.bytes("a.scf", b""))]
         with self.assertRaises(BigipError) as refused:
-            Adaptor.open({"east-a": profile})
-        self.assertEqual(refused.exception.code, "bigip.profile.drivers")
+            Adaptor.open({"east-a": drivers})
+        self.assertEqual(refused.exception.code, "bigip.adaptor.drivers")
+        with self.assertRaises(TypeError):
+            Adaptor.open({"east-a": TmuiDriver(Connection.fixture(fixture()))})
 
     def test_an_incomplete_baseline_is_refused_before_anything_is_sent(self) -> None:
         device = fixture()
-        adaptor = Adaptor.open({"east-a": Profile.rest(device)})
+        adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(device))})
         adaptor.add_source("east-a", Inventory(device, complete=False))
         tx = edit(adaptor.device("east-a"))
         tx.load()
@@ -212,7 +219,7 @@ class AdaptorTest(unittest.TestCase):
 
     def test_an_overlapping_writer_gives_stale(self) -> None:
         device = fixture()
-        adaptor = Adaptor.open({"east-a": Profile.rest(device)})
+        adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(device))})
         tx = edit(adaptor.device("east-a"))
         tx.load()
         device.operator_edit(POOL, WEB2, ratio=3)
@@ -225,7 +232,7 @@ class AdaptorTest(unittest.TestCase):
 
     def test_a_reused_request_id_is_a_conflict(self) -> None:
         device = fixture()
-        adaptor = Adaptor.open({"east-a": Profile.rest(device)})
+        adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(device))})
         tx = edit(adaptor.device("east-a"), request_id="same")
         run = tx.submit()
         self.assertEqual(tx.submit().id, run.id)
@@ -237,14 +244,14 @@ class AdaptorTest(unittest.TestCase):
     def test_a_lost_reply_of_the_commit_resumes_and_is_never_sent_again(self) -> None:
         device = fixture()
         with tempfile.TemporaryDirectory() as journal:
-            adaptor = Adaptor.open({"east-a": Profile.rest(device)}, providers=Providers.journal(journal))
+            adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(device))}, providers=Providers.journal(journal))
             device.fault("PATCH", "/mgmt/tm/transaction/", True)
             with self.assertRaises(InDoubtError) as doubt:
                 edit(adaptor.device("east-a"), request_id="lost").commit()
             self.assertFalse(doubt.exception.retryable())
             self.assertEqual(device.commits, 1)
 
-            later = Adaptor.open({"east-a": Profile.rest(device)}, providers=Providers.journal(journal))
+            later = Adaptor.open({"east-a": RestDriver(Connection.exchange(device))}, providers=Providers.journal(journal))
             self.assertEqual(doubt.exception.last_attempt.delivery, "maybe-delivered")
             outcome = later.run(doubt.exception.run.id).outcome()
             self.assertTrue(outcome.committed)
@@ -255,7 +262,7 @@ class AdaptorTest(unittest.TestCase):
     def test_a_prepared_transaction_switches_on_commit_or_stops(self) -> None:
         device = fixture()
         device.add_portal("/P/portal")
-        adaptor = Adaptor.open({"east-a": Profile.rest(device)}, providers=Providers.in_memory())
+        adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(device))}, providers=Providers.in_memory())
         east = adaptor.device("east-a")
         item = east.key("apm/policy/policy-item", "/P/portal_ent")
 

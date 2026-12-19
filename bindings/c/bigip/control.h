@@ -138,46 +138,85 @@ typedef struct bigip_data {
     size_t count; /**< LIST: the number of items. */
 } bigip_data;
 
-/** Profiles of an adaptor, keyed by authority. */
-typedef struct bigip_profiles bigip_profiles;
-bigip_profiles *bigip_profiles_new(void);
-/** Adds iControl REST through your driver. The profiles keep their own copy of the driver. */
-bigip_result bigip_profiles_add_driver(bigip_profiles *profiles, const char *authority,
-                                       const bigip_rest_driver *driver, bigip_error **error);
-/** Adds an archive (UCS or SCF) from bytes. It is read-only. */
-bigip_result bigip_profiles_add_archive(bigip_profiles *profiles, const char *authority,
-                                        const char *name, bigip_bytes content, bigip_error **error);
-typedef struct bigip_fixture_device bigip_fixture_device;
-/** Adds the fixture device, for tests. */
-bigip_result bigip_profiles_add_fixture(bigip_profiles *profiles, const char *authority,
-                                        const bigip_fixture_device *device, bigip_error **error);
-void bigip_profiles_free(bigip_profiles *profiles);
-
-/** One way to reach a device, as a value. Add it with bigip_profiles_add(). */
-typedef struct bigip_profile bigip_profile;
-/** iControl REST through your driver. */
-bigip_result bigip_profile_driver(const bigip_rest_driver *driver, bigip_profile **profile,
-                                  bigip_error **error);
-/** iControl REST of the fixture device, for tests. */
-bigip_result bigip_profile_fixture(const bigip_fixture_device *device, bigip_profile **profile,
-                                   bigip_error **error);
-/** tmsh of the fixture device, for tests. */
-bigip_result bigip_profile_fixture_tmsh(const bigip_fixture_device *device,
-                                        bigip_profile **profile, bigip_error **error);
 /**
- * One device through more than one driver, in this order. A read uses the next driver only
- * when the one before it did not send. A write goes through the first driver that carries the
- * whole change; when none does, it runs as ordered groups, which need
- * bigip_transaction_accept_ordered(). The parts stay yours.
+ * A connection: the transport to one authority. It holds no password: at each login it asks the
+ * credentials function of the providers, from bigip_providers_set_credentials(). A driver that
+ * uses a connection keeps it, so you can free yours.
  */
-bigip_result bigip_profile_ordered(const bigip_profile *const *parts, size_t count,
-                                   bigip_profile **profile, bigip_error **error);
-void bigip_profile_free(bigip_profile *profile);
-/** Adds a profile for an authority. The profile stays yours. */
-bigip_result bigip_profiles_add(bigip_profiles *profiles, const char *authority,
-                                const bigip_profile *profile, bigip_error **error);
+typedef struct bigip_connection bigip_connection;
+/** HTTPS to a management authority, such as `bigip.example:443`, for one account. */
+bigip_result bigip_connection_https(const char *authority, const char *account, bool verify_tls,
+                                    bigip_connection **connection, bigip_error **error);
+/**
+ * SSH to an authority, such as `bigip.example` or `bigip.example:2222`, for one account, with an
+ * OpenSSH known-hosts file. The first connection to a new host records its key; a changed key
+ * fails.
+ */
+bigip_result bigip_connection_ssh(const char *authority, const char *account, const char *known_hosts,
+                                  bigip_connection **connection, bigip_error **error);
+/** The device shell and tmsh through the iControl REST driver of an HTTPS connection. */
+bigip_result bigip_connection_shell_over_rest(const bigip_connection *https, bigip_connection **connection,
+                                              bigip_error **error);
+/** The `/mgmt/tm/asm` routes through the device shell of a connection. See bigip_driver_set_asm(). */
+bigip_result bigip_connection_asm_shell(const bigip_connection *shell, bigip_connection **connection,
+                                        bigip_error **error);
+/** A local file, such as a UCS or an SCF. It is read when a driver asks. */
+bigip_result bigip_connection_file(const char *path, bigip_connection **connection, bigip_error **error);
+/** Bytes in memory, such as an archive, with a name for provenance. The connection keeps a copy. */
+bigip_result bigip_connection_bytes(const char *name, bigip_bytes content, bigip_connection **connection,
+                                    bigip_error **error);
+typedef struct bigip_fixture_device bigip_fixture_device;
+/** The fixture device, for tests: iControl REST and tmsh. */
+bigip_result bigip_connection_fixture(const bigip_fixture_device *device, bigip_connection **connection,
+                                      bigip_error **error);
+/** iControl REST through your driver, which adds the credentials itself. It keeps its own copy. */
+bigip_result bigip_connection_exchange(const bigip_exchange *driver, bigip_connection **connection,
+                                     bigip_error **error);
+/**
+ * A copy of the connection for another account. A driver reads the roles of the account at the
+ * first qualify, and refuses what they do not permit. HTTPS and SSH log in as it.
+ */
+bigip_result bigip_connection_with_account(const bigip_connection *connection, const char *account,
+                                           bigip_connection **copy, bigip_error **error);
+void bigip_connection_free(bigip_connection *connection);
 
-/** Providers of an adaptor: the journal and the resolver of secrets. */
+/** A driver over a connection. Add it with bigip_drivers_add(). */
+typedef struct bigip_driver bigip_driver;
+/** The iControl REST driver, for reads and writes. */
+bigip_result bigip_driver_rest(const bigip_connection *connection, bigip_driver **driver, bigip_error **error);
+/** The tmsh driver, for reads and writes. */
+bigip_result bigip_driver_tmsh(const bigip_connection *connection, bigip_driver **driver, bigip_error **error);
+/** The archive driver (UCS, SCF or QKView): read-only. */
+bigip_result bigip_driver_archive(const bigip_connection *connection, bigip_driver **driver,
+                                  bigip_error **error);
+/** The tmui driver over an HTTPS connection. Give it to a driver with bigip_driver_set_tmui(). */
+bigip_result bigip_driver_tmui(const bigip_connection *connection, bigip_driver **driver, bigip_error **error);
+/**
+ * Gives a REST or tmsh driver the tmui driver of the same device, for the items that only the
+ * Configuration utility writes. The tmui driver stays yours.
+ */
+bigip_result bigip_driver_set_tmui(bigip_driver *driver, const bigip_driver *tmui, bigip_error **error);
+/** Gives a tmsh driver a carrier of the `/mgmt/tm/asm` routes, such as bigip_connection_asm_shell(). */
+bigip_result bigip_driver_set_asm(bigip_driver *driver, const bigip_connection *carrier, bigip_error **error);
+/** Gives a tmsh driver a shell of the same device, for ZoneRunner. */
+bigip_result bigip_driver_set_shell(bigip_driver *driver, const bigip_connection *shell, bigip_error **error);
+void bigip_driver_free(bigip_driver *driver);
+
+/**
+ * The drivers of an adaptor: for each authority, one driver or more in order. A read uses the
+ * next driver only when the one before it did not send. A write goes through the first driver
+ * that carries the whole change; when none does, it runs as ordered groups, which need
+ * bigip_transaction_accept_ordered(). More than one driver for an authority must all be REST or
+ * tmsh drivers. An adaptor takes a copy, so you can use the drivers again.
+ */
+typedef struct bigip_drivers bigip_drivers;
+bigip_drivers *bigip_drivers_new(void);
+/** Adds a driver at the end of the drivers of an authority. The driver stays yours. */
+bigip_result bigip_drivers_add(bigip_drivers *drivers, const char *authority, const bigip_driver *driver,
+                               bigip_error **error);
+void bigip_drivers_free(bigip_drivers *drivers);
+
+/** Providers of an adaptor: the journal, the resolver of secrets and the credentials function. */
 typedef struct bigip_providers bigip_providers;
 /** A journal in memory, which ends with the process. */
 bigip_providers *bigip_providers_in_memory(void);
@@ -187,6 +226,22 @@ bigip_result bigip_providers_journal(const char *directory, bigip_providers **pr
 /** Gives the providers a resolver. The driver calls it just before the send. */
 bool bigip_providers_set_secrets(bigip_providers *providers,
                                  const bigip_secret_resolver *resolver);
+/**
+ * Gives the password of an account at each login. Give the password to bigip_secret_answer_set(),
+ * and return true. Return false if you do not have it: the login fails with the class
+ * `unauthenticated` and the code `bigip.credentials.failed`. The library calls the function in the
+ * thread that logs in, with texts that are valid only during the call, and clears the bytes of the
+ * answer after the login. A C++ exception or longjmp() must not leave the function.
+ */
+typedef bool (*bigip_credentials_function)(void *context, const char *authority, const char *account,
+                                           bigip_secret_answer *answer);
+/**
+ * Gives the providers the credentials function. When the adaptor opens, each connection without
+ * one gets it. `release` frees the context after its last use, or is NULL. Returns false if an
+ * argument is missing.
+ */
+bool bigip_providers_set_credentials(bigip_providers *providers, bigip_credentials_function function,
+                                     void *context, void (*release)(void *context));
 void bigip_providers_free(bigip_providers *providers);
 
 /** An open adaptor. */
@@ -214,8 +269,8 @@ typedef struct bigip_run_statuses bigip_run_statuses;
 /** The outcome of a run. */
 typedef struct bigip_outcome bigip_outcome;
 
-/** Opens an adaptor for the profiles. NULL providers keep the journal in memory. */
-bigip_result bigip_adaptor_open(const bigip_profiles *profiles, const bigip_providers *providers,
+/** Opens an adaptor for the drivers. NULL providers keep the journal in memory. */
+bigip_result bigip_adaptor_open(const bigip_drivers *drivers, const bigip_providers *providers,
                                 const bigip_call *call, bigip_adaptor **adaptor,
                                 bigip_error **error);
 /** Frees an adaptor. A device, a transaction or a run that it gave stays usable. */
@@ -309,7 +364,7 @@ const char *bigip_observation_field_source(const bigip_observation *observation,
 typedef struct {
     const bigip_key *key; /**< The object or the part. */
     const char *field; /**< Catalogue name. */
-    const char *kept_source; /**< The first driver in the order of the profile. */
+    const char *kept_source; /**< The first driver in the order of the drivers. */
     const bigip_field *kept; /**< The value that the view keeps, or NULL. */
     const char *source; /**< The other driver. */
     const bigip_field *other; /**< The value of the other driver. */

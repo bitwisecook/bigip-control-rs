@@ -357,8 +357,14 @@ facts = { class = "not-found", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
-id = "bigip.adaptor.profile"
-facts = { class = "invalid", advice = "never", template = "" }
+id = "bigip.adaptor.drivers"
+facts = { class = "invalid", advice = "never", template = "the drivers of {authority} do not go together: {reason}" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.adaptor.duplicate"
+facts = { class = "invalid", advice = "never", template = "{authority} has drivers twice" }
 
 [[record]]
 part = "errors"
@@ -543,6 +549,24 @@ facts = { class = "unavailable", advice = "after-delay", template = "the commit 
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.connection.account"
+facts = { class = "invalid", advice = "never", template = "asm over shell needs the account of the shell connection" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.connection.authority"
+facts = { class = "invalid", advice = "never", template = "{authority} is not a valid authority: {reason}" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.connection.carrier"
+facts = { class = "unsupported", advice = "never", template = "a {kind} connection does not carry {carrier}" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.content.file"
 facts = { class = "unsupported", advice = "never", template = "" }
 
@@ -599,6 +623,18 @@ part = "errors"
 record = "code"
 id = "bigip.copy.shared"
 facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.credentials.failed"
+facts = { class = "unauthenticated", advice = "never", template = "the credentials function gave no password for {account} on {authority}" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.credentials.none"
+facts = { class = "invalid", advice = "never", template = "no credentials provider gives the password of {account} on {authority}" }
 
 [[record]]
 part = "errors"
@@ -1019,18 +1055,6 @@ part = "errors"
 record = "code"
 id = "bigip.preview.stored"
 facts = { class = "invalid", advice = "never", template = "" }
-
-[[record]]
-part = "errors"
-record = "code"
-id = "bigip.profile.authority"
-facts = { class = "invalid", advice = "never", template = "" }
-
-[[record]]
-part = "errors"
-record = "code"
-id = "bigip.profile.drivers"
-facts = { class = "invalid", advice = "never", template = "an ordered profile has parts that are REST or tmsh only" }
 
 [[record]]
 part = "errors"
@@ -1564,7 +1588,7 @@ facts = { class = "not-found", advice = "never", template = "no task ID" }
 part = "errors"
 record = "code"
 id = "bigip.waf.carrier"
-facts = { class = "unsupported", advice = "never", template = "this tmsh profile has no WAF carrier, so it cannot write a WAF policy" }
+facts = { class = "unsupported", advice = "never", template = "this tmsh driver has no WAF carrier, so it cannot write a WAF policy" }
 
 [[record]]
 part = "errors"
@@ -1782,7 +1806,7 @@ facts = { class = "invalid", advice = "never", template = "the GUI part has no f
 part = "errors"
 record = "code"
 id = "bigip.tmui.driver"
-facts = { class = "unsupported", advice = "never", template = "{kind} goes only through the tmui driver, and the profile has none" }
+facts = { class = "unsupported", advice = "never", template = "{kind} goes only through the tmui driver, and the driver of the device has none" }
 
 [[record]]
 part = "errors"

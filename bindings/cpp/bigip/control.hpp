@@ -1656,6 +1656,11 @@ private:
     detail::Owned<bigip_device, bigip_device_free> device_;
 };
 
+class Driver;
+namespace transport {
+class Connection;
+}
+
 /** A member of a pool of the fixture device. */
 struct FixtureMember {
     std::string name; /**< Full name, such as `/Common/web1:80`. */
@@ -1738,7 +1743,7 @@ public:
     /** Number of requests that were not a GET. */
     std::size_t writes() const noexcept { return bigip_fixture_device_writes(device_.get()); }
     /**
-     * Sends one request to the fixture and gives its answer, so a RestDriver of a test can return it
+     * Sends one request to the fixture and gives its answer, so a Exchange of a test can return it
      * from send().
      * @throws bigip::error If the fixture gives no answer.
      */
@@ -1766,8 +1771,7 @@ public:
     }
 
 private:
-    friend class Profiles;
-    friend class Profile;
+    friend class transport::Connection;
     explicit FixtureDevice(bigip_fixture_device *device) noexcept : device_(device) {}
     static bigip_bytes bytes(std::string_view text) noexcept {
         return {text.empty() ? nullptr : reinterpret_cast<const std::uint8_t *>(text.data()), text.size()};
@@ -1777,7 +1781,7 @@ private:
 
 namespace detail {
 /** A driver from a function. */
-class FunctionDriver final : public RestDriver {
+class FunctionDriver final : public Exchange {
 public:
     FunctionDriver(std::function<RestAnswer(const RestMessage &)> send, bool verifies)
         : send_(std::move(send)), verifies_(verifies) {}
@@ -1790,156 +1794,232 @@ private:
 };
 }
 
+namespace transport {
 /**
- * One way to reach a device, as a value. Profiles::add() adds it for an authority. It is a value
- * that never changes, so a copy shares it.
+ * The transport to one authority, as a value: HTTPS, SSH, a file, bytes, the fixture device, or
+ * your Exchange. It holds no password: at each login it asks Providers::credentials(). A copy
+ * shares it.
  *
  * ```cpp
- * const auto profile = bigip::Profile::ordered({bigip::Profile::driver(rest), tmsh});
- * profiles.add("east-a", profile);
+ * const auto https = bigip::transport::Connection::https("bigip.example:443", "admin");
+ * drivers.add("east-a", bigip::Driver::rest(https));
  * ```
  */
-class Profile {
+class Connection {
 public:
+    /** HTTPS to a management authority, such as `bigip.example:443`, for one account. */
+    static Connection https(std::string_view authority, std::string_view account, bool verify_tls = true) {
+        const auto authority_text = detail::c_text(authority);
+        const auto account_text = detail::c_text(account);
+        return make([&](bigip_connection **connection, bigip_error **error) {
+            return bigip_connection_https(authority_text.c_str(), account_text.c_str(), verify_tls, connection, error);
+        });
+    }
     /**
-     * iControl REST through your driver, a subclass of RestDriver. If send() throws, the library
-     * gets no answer.
+     * SSH to an authority, such as `bigip.example` or `bigip.example:2222`, for one account, with an
+     * OpenSSH known-hosts file.
      */
-    static Profile driver(const std::shared_ptr<RestDriver> &driver) {
-        const auto native = detail::make_driver(driver);
-        bigip_profile *profile = nullptr;
-        detail::control_call([&](bigip_error **error) { return bigip_profile_driver(native.get(), &profile, error); });
-        return Profile(profile);
+    static Connection ssh(std::string_view authority, std::string_view account, std::string_view known_hosts) {
+        const auto authority_text = detail::c_text(authority);
+        const auto account_text = detail::c_text(account);
+        const auto hosts = detail::c_text(known_hosts);
+        return make([&](bigip_connection **connection, bigip_error **error) {
+            return bigip_connection_ssh(authority_text.c_str(), account_text.c_str(), hosts.c_str(), connection, error);
+        });
+    }
+    /** The device shell and tmsh through the iControl REST driver of an HTTPS connection. */
+    static Connection shell_over_rest(const Connection &https) {
+        return make([&](bigip_connection **connection, bigip_error **error) {
+            return bigip_connection_shell_over_rest(https.connection_.get(), connection, error);
+        });
+    }
+    /** The `/mgmt/tm/asm` routes through the device shell of a connection. See Driver::with_asm(). */
+    static Connection asm_shell(const Connection &shell) {
+        return make([&](bigip_connection **connection, bigip_error **error) {
+            return bigip_connection_asm_shell(shell.connection_.get(), connection, error);
+        });
+    }
+    /** A local file, such as a UCS or an SCF. It is read when a driver asks. */
+    static Connection file(std::string_view path) {
+        const auto text = detail::c_text(path);
+        return make([&](bigip_connection **connection, bigip_error **error) {
+            return bigip_connection_file(text.c_str(), connection, error);
+        });
+    }
+    /** Bytes in memory, such as an archive, with a name for provenance. The connection keeps a copy. */
+    static Connection bytes(std::string_view name, std::string_view content) {
+        const auto text = detail::c_text(name);
+        const bigip_bytes native{content.empty() ? nullptr : reinterpret_cast<const std::uint8_t *>(content.data()),
+                                 content.size()};
+        return make([&](bigip_connection **connection, bigip_error **error) {
+            return bigip_connection_bytes(text.c_str(), native, connection, error);
+        });
+    }
+    /** The fixture device, for tests: iControl REST and tmsh. */
+    static Connection fixture(const FixtureDevice &device) {
+        return make([&](bigip_connection **connection, bigip_error **error) {
+            return bigip_connection_fixture(device.device_.get(), connection, error);
+        });
+    }
+    /**
+     * iControl REST through your driver, a subclass of Exchange, which adds the credentials
+     * itself. If send() throws, the library gets no answer.
+     */
+    static Connection driver(const std::shared_ptr<Exchange> &driver) {
+        const auto native = detail::make_exchange(driver);
+        return make([&](bigip_connection **connection, bigip_error **error) {
+            return bigip_connection_exchange(native.get(), connection, error);
+        });
     }
     /** iControl REST through a copy of your driver. */
-    template <typename Driver, typename = std::enable_if_t<std::is_base_of_v<RestDriver, std::decay_t<Driver>>>>
-    static Profile driver(Driver &&driver) {
-        return Profile::driver(
-            std::shared_ptr<RestDriver>(std::make_shared<std::decay_t<Driver>>(std::forward<Driver>(driver))));
+    template <typename Driver, typename = std::enable_if_t<std::is_base_of_v<Exchange, std::decay_t<Driver>>>>
+    static Connection driver(Driver &&driver) {
+        return Connection::driver(
+            std::shared_ptr<Exchange>(std::make_shared<std::decay_t<Driver>>(std::forward<Driver>(driver))));
     }
     /**
      * iControl REST through a function, such as a lambda, that sends one request. Set `verifies_tls`
      * only if it verifies the certificate of the appliance.
      */
-    static Profile driver(std::function<RestAnswer(const RestMessage &)> send, bool verifies_tls = false) {
+    static Connection driver(std::function<RestAnswer(const RestMessage &)> send, bool verifies_tls = false) {
         if (!send) detail::throw_argument("The driver function is empty");
-        return Profile::driver(
-            std::shared_ptr<RestDriver>(std::make_shared<detail::FunctionDriver>(std::move(send), verifies_tls)));
-    }
-    /** iControl REST of the fixture device, for tests. */
-    static Profile fixture(const FixtureDevice &device) {
-        bigip_profile *profile = nullptr;
-        detail::control_call([&](bigip_error **error) {
-            return bigip_profile_fixture(device.device_.get(), &profile, error);
-        });
-        return Profile(profile);
-    }
-    /** tmsh of the fixture device, for tests. */
-    static Profile fixture_tmsh(const FixtureDevice &device) {
-        bigip_profile *profile = nullptr;
-        detail::control_call([&](bigip_error **error) {
-            return bigip_profile_fixture_tmsh(device.device_.get(), &profile, error);
-        });
-        return Profile(profile);
+        return Connection::driver(
+            std::shared_ptr<Exchange>(std::make_shared<detail::FunctionDriver>(std::move(send), verifies_tls)));
     }
     /**
-     * One device through more than one driver, in this order. A read uses the next driver only when
-     * the one before it did not send. A write goes through the first driver that carries the whole
-     * change. When no driver carries it, it runs as ordered groups, which need
-     * Transaction::accept_ordered(). When two drivers give a field differently, the first driver
-     * wins, and View::differences() lists the difference. An ordered part gives its own parts. Give
-     * one or more REST and tmsh profiles: otherwise Adaptor::open() throws invalid_error with
-     * `bigip.profile.drivers`.
+     * A copy for another account. A driver reads the roles of the account at the first qualify.
+     * HTTPS and SSH log in as it.
      */
-    static Profile ordered(const std::vector<Profile> &parts) {
-        std::vector<const bigip_profile *> native;
-        for (const auto &part : parts) native.push_back(part.profile_.get());
-        bigip_profile *profile = nullptr;
-        detail::control_call([&](bigip_error **error) {
-            return bigip_profile_ordered(native.data(), native.size(), &profile, error);
+    Connection with_account(std::string_view account) const {
+        const auto text = detail::c_text(account);
+        return make([&](bigip_connection **connection, bigip_error **error) {
+            return bigip_connection_with_account(connection_.get(), text.c_str(), connection, error);
         });
-        return Profile(profile);
     }
 
 private:
-    friend class Profiles;
-    explicit Profile(bigip_profile *profile) : profile_(profile, bigip_profile_free) {}
-    std::shared_ptr<bigip_profile> profile_;
+    friend class ::bigip::Driver;
+    template <typename Make>
+    static Connection make(Make make) {
+        bigip_connection *connection = nullptr;
+        detail::control_call([&](bigip_error **error) { return make(&connection, error); });
+        return Connection(connection);
+    }
+    explicit Connection(bigip_connection *connection) : connection_(connection, bigip_connection_free) {}
+    std::shared_ptr<bigip_connection> connection_;
+};
+}
+
+/**
+ * A driver over a connection. Drivers::add() adds it for an authority. A copy shares it, and the
+ * options change each copy.
+ *
+ * ```cpp
+ * auto rest = bigip::Driver::rest(https);
+ * rest.with_tmui(bigip::Driver::tmui(https));
+ * ```
+ */
+class Driver {
+public:
+    /** The iControl REST driver, for reads and writes. */
+    static Driver rest(const transport::Connection &connection) { return make(bigip_driver_rest, connection); }
+    /** The tmsh driver, for reads and writes. */
+    static Driver tmsh(const transport::Connection &connection) { return make(bigip_driver_tmsh, connection); }
+    /** The archive driver (UCS, SCF or QKView): read-only. */
+    static Driver archive(const transport::Connection &connection) { return make(bigip_driver_archive, connection); }
+    /** The tmui driver over an HTTPS connection. Give it to with_tmui(). */
+    static Driver tmui(const transport::Connection &connection) { return make(bigip_driver_tmui, connection); }
+
+    /** Gives a REST or tmsh driver the tmui driver of the same device. */
+    Driver &with_tmui(const Driver &tmui) {
+        detail::control_call([&](bigip_error **error) {
+            return bigip_driver_set_tmui(driver_.get(), tmui.driver_.get(), error);
+        });
+        return *this;
+    }
+    /** Gives a tmsh driver a carrier of the `/mgmt/tm/asm` routes, such as Connection::asm_shell(). */
+    Driver &with_asm(const transport::Connection &carrier) {
+        detail::control_call([&](bigip_error **error) {
+            return bigip_driver_set_asm(driver_.get(), carrier.connection_.get(), error);
+        });
+        return *this;
+    }
+    /** Gives a tmsh driver a shell of the same device, for ZoneRunner. */
+    Driver &with_shell(const transport::Connection &shell) {
+        detail::control_call([&](bigip_error **error) {
+            return bigip_driver_set_shell(driver_.get(), shell.connection_.get(), error);
+        });
+        return *this;
+    }
+
+private:
+    friend class Drivers;
+    static Driver make(bigip_result (*make)(const bigip_connection *, bigip_driver **, bigip_error **),
+                       const transport::Connection &connection) {
+        bigip_driver *driver = nullptr;
+        detail::control_call([&](bigip_error **error) { return make(connection.connection_.get(), &driver, error); });
+        return Driver(driver);
+    }
+    explicit Driver(bigip_driver *driver) : driver_(driver, bigip_driver_free) {}
+    std::shared_ptr<bigip_driver> driver_;
 };
 
 /**
- * The profiles of an adaptor, by authority. Each authority has one source: your driver, an archive,
- * the fixture device, or a Profile. An adaptor takes a copy, so you can use the profiles again.
+ * The drivers of an adaptor: for each authority, one driver or more in order. A read uses the next
+ * driver only when the one before it did not send. A write goes through the first driver that
+ * carries the whole change. When no driver carries it, it runs as ordered groups, which need
+ * Transaction::accept_ordered(). When two drivers give a field differently, the first driver wins,
+ * and View::differences() lists the difference. More than one driver for an authority must all be
+ * REST or tmsh drivers. An adaptor takes a copy, so you can use the drivers again.
  */
-class Profiles {
+class Drivers {
 public:
-    Profiles() : profiles_(bigip_profiles_new()) {
-        if (!profiles_) throw std::bad_alloc();
+    Drivers() : drivers_(bigip_drivers_new()) {
+        if (!drivers_) throw std::bad_alloc();
     }
 
-    /**
-     * Adds iControl REST through your driver, a subclass of RestDriver. If send() throws, the library
-     * gets no answer. A wait with no Call runs send() on its own thread, so the exception is nested in
-     * its error.
-     */
-    Profiles &add_driver(std::string_view authority, const std::shared_ptr<RestDriver> &driver) {
+    /** Adds a driver at the end of the drivers of an authority. The driver stays yours. */
+    Drivers &add(std::string_view authority, const Driver &driver) {
         const auto name = detail::c_text(authority);
-        const auto native = detail::make_driver(driver);
         detail::control_call([&](bigip_error **error) {
-            return bigip_profiles_add_driver(profiles_.get(), name.c_str(), native.get(), error);
+            return bigip_drivers_add(drivers_.get(), name.c_str(), driver.driver_.get(), error);
         });
         return *this;
     }
-    /** Adds iControl REST through a copy of your driver. */
-    template <typename Driver, typename = std::enable_if_t<std::is_base_of_v<RestDriver, std::decay_t<Driver>>>>
-    Profiles &add_driver(std::string_view authority, Driver &&driver) {
-        return add_driver(authority, std::shared_ptr<RestDriver>(std::make_shared<std::decay_t<Driver>>(
-                                         std::forward<Driver>(driver))));
-    }
-    /**
-     * Adds iControl REST through a function, such as a lambda, that sends one request. Set
-     * `verifies_tls` only if it verifies the certificate of the appliance.
-     */
-    Profiles &add_driver(std::string_view authority, std::function<RestAnswer(const RestMessage &)> send,
-                         bool verifies_tls = false) {
-        if (!send) detail::throw_argument("The driver function is empty");
-        return add_driver(authority, std::shared_ptr<RestDriver>(
-                                         std::make_shared<detail::FunctionDriver>(std::move(send), verifies_tls)));
-    }
-    /** Adds an archive (UCS or SCF) from its bytes. It is read-only. */
-    Profiles &add_archive(std::string_view authority, std::string_view name, std::string_view content) {
-        const auto authority_text = detail::c_text(authority);
-        const auto name_text = detail::c_text(name);
-        const bigip_bytes bytes{content.empty() ? nullptr : reinterpret_cast<const std::uint8_t *>(content.data()),
-                                content.size()};
-        detail::control_call([&](bigip_error **error) {
-            return bigip_profiles_add_archive(profiles_.get(), authority_text.c_str(), name_text.c_str(), bytes, error);
-        });
-        return *this;
-    }
-    /** Adds the fixture device, for tests. */
-    Profiles &add_fixture(std::string_view authority, const FixtureDevice &device) {
-        const auto name = detail::c_text(authority);
-        detail::control_call([&](bigip_error **error) {
-            return bigip_profiles_add_fixture(profiles_.get(), name.c_str(), device.device_.get(), error);
-        });
-        return *this;
-    }
-    /** Adds a profile, such as Profile::ordered(). The profile stays yours. */
-    Profiles &add(std::string_view authority, const Profile &profile) {
-        const auto name = detail::c_text(authority);
-        detail::control_call([&](bigip_error **error) {
-            return bigip_profiles_add(profiles_.get(), name.c_str(), profile.profile_.get(), error);
-        });
+    /** Adds drivers for an authority, in this order. */
+    Drivers &add(std::string_view authority, const std::vector<Driver> &drivers) {
+        for (const auto &driver : drivers) add(authority, driver);
         return *this;
     }
 
 private:
     friend class Adaptor;
-    detail::Owned<bigip_profiles, bigip_profiles_free> profiles_;
+    detail::Owned<bigip_drivers, bigip_drivers_free> drivers_;
 };
 
-/** The providers of an adaptor: the journal and the resolver of secrets. */
+/**
+ * Gives the password of an account on an authority at each login, or nothing if you do not have
+ * it. If it throws, the login fails.
+ */
+using CredentialFunction =
+    std::function<std::optional<SecretValue>(std::string_view authority, std::string_view account)>;
+
+namespace detail {
+inline bool call_credentials(void *context, const char *authority, const char *account,
+                             bigip_secret_answer *answer) noexcept {
+    try {
+        const auto value = (*static_cast<const CredentialFunction *>(context))(authority, account);
+        return value && bigip_secret_answer_set(answer, value->reveal().data(), value->reveal().size());
+    } catch (...) {
+        callback_exception() = std::current_exception();
+        return false;
+    }
+}
+
+inline void free_credentials(void *context) noexcept { delete static_cast<CredentialFunction *>(context); }
+}
+
+/** The providers of an adaptor: the journal, the resolver of secrets and the credentials. */
 class Providers {
 public:
     /** A journal in memory, which ends with the process. */
@@ -1965,6 +2045,21 @@ public:
         }
         return *this;
     }
+    /**
+     * Gives the providers the function that gives the password of an account at each login. When
+     * the adaptor opens, each connection without one gets it. The library calls it in the thread
+     * that logs in, and clears the bytes of the answer after the login.
+     */
+    Providers &credentials(CredentialFunction function) {
+        if (!function) detail::throw_argument("The credentials function is empty");
+        auto context = std::make_unique<CredentialFunction>(std::move(function));
+        if (!bigip_providers_set_credentials(providers_.get(), detail::call_credentials, context.get(),
+                                             detail::free_credentials)) {
+            detail::throw_argument("The providers did not take the credentials function");
+        }
+        static_cast<void>(context.release()); // the library frees it
+        return *this;
+    }
 
 private:
     friend class Adaptor;
@@ -1977,13 +2072,13 @@ private:
  */
 class Adaptor {
 public:
-    /** Opens an adaptor for the profiles. The journal is in memory. */
-    static Adaptor open(const Profiles &profiles, const Call &call = Call::none()) {
-        return open(profiles, nullptr, call);
+    /** Opens an adaptor for the drivers. The journal is in memory. */
+    static Adaptor open(const Drivers &drivers, const Call &call = Call::none()) {
+        return open(drivers, nullptr, call);
     }
-    /** Opens an adaptor for the profiles and the providers. */
-    static Adaptor open(const Profiles &profiles, const Providers &providers, const Call &call = Call::none()) {
-        return open(profiles, providers.providers_.get(), call);
+    /** Opens an adaptor for the drivers and the providers. */
+    static Adaptor open(const Drivers &drivers, const Providers &providers, const Call &call = Call::none()) {
+        return open(drivers, providers.providers_.get(), call);
     }
     /** The device of an authority. No I/O. */
     Device device(std::string_view authority) const {
@@ -2017,10 +2112,10 @@ public:
     }
 
 private:
-    static Adaptor open(const Profiles &profiles, const bigip_providers *providers, const Call &call) {
+    static Adaptor open(const Drivers &drivers, const bigip_providers *providers, const Call &call) {
         bigip_adaptor *adaptor = nullptr;
         detail::control_call([&](bigip_error **error) {
-            return bigip_adaptor_open(profiles.profiles_.get(), providers, call.native(), &adaptor, error);
+            return bigip_adaptor_open(drivers.drivers_.get(), providers, call.native(), &adaptor, error);
         });
         return Adaptor(adaptor);
     }

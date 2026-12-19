@@ -23,10 +23,13 @@ mod support;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use bigip_adaptor::port::{Outcome, Receipt, Recorder, Step, Transactions, Unit};
 use bigip_adaptor::codec::rest::{RestCodec, access_apply_unit, waf_bulk_unit};
 use bigip_adaptor::codec::tmsh::TmshCodec;
-use bigip_control::blocking::{Adaptor, Profile, Providers};
+use bigip_adaptor::port::{Outcome, Receipt, Recorder, Step, Transactions, Unit};
+use bigip_control::blocking::{Adaptor, Drivers, Providers};
+use bigip_control::driver::rest::RestDriver;
+use bigip_control::driver::tmsh::TmshDriver;
+use bigip_control::transport::Connection;
 use bigip_control::{Call, Problem, pool};
 use bigip_object::ObjectRef;
 use serde_json::{Value, json};
@@ -197,8 +200,14 @@ fn ltm(shell: &Shell, journal: &str) {
     let carrier = Arc::new(ShellTmsh::new(shell.clone()));
     let adaptor = Adaptor::open(
         [
-            ("lab", Profile::rest_shared(exchange.clone())),
-            ("lab-tmsh", Profile::tmsh(carrier.clone())),
+            (
+                "lab",
+                Drivers::from(RestDriver::new(Connection::exchange(exchange.clone()))),
+            ),
+            (
+                "lab-tmsh",
+                TmshDriver::new(Connection::tmsh(carrier.clone())).into(),
+            ),
         ],
         Providers::journal(journal).expect("journal"),
     )

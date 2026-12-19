@@ -290,7 +290,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
         self
     }
 
-    /// Runs `f` with the `ZoneRunner` codec over the shell of this profile.
+    /// Runs `f` with the `ZoneRunner` codec over the shell of this driver.
     fn zonerunner<R>(&self, f: impl FnOnce(&crate::codec::zonerunner::ZoneRunner<'_>) -> R) -> R {
         if let Some(shell) = &self.shell {
             f(&crate::codec::zonerunner::ZoneRunner::new(shell))
@@ -317,7 +317,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
             Problem::new(
                 Class::Unsupported,
                 "bigip.waf.carrier",
-                "this tmsh profile has no carrier for the /mgmt/tm/asm routes, so it cannot write a WAF policy",
+                "this tmsh driver has no carrier for the /mgmt/tm/asm routes, so it cannot write a WAF policy",
             )
         })
     }
@@ -368,12 +368,12 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
         self.zonerunner(|zr| zr.read_into(call, plan, &mut batch))
             .map_err(|problem| problem.operation("adaptor.load"))?;
         // The items that only the GUI writes come from the tmui driver, where
-        // the profile has one.
+        // the driver has one.
         if let Some(tmui) = &self.tmui {
             tmui.read_into(call, plan, &mut batch)
                 .map_err(|problem| problem.operation("adaptor.load"))?;
         }
-        // WAF policies come from the WAF service where the profile has one.
+        // WAF policies come from the WAF service where the driver has one.
         let (waf_names, names): (Vec<&ObjectRef>, Vec<&ObjectRef>) = plan
             .names
             .iter()

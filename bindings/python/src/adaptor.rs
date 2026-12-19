@@ -28,7 +28,7 @@ use crate::call::{async_in_sync, is_async, wait};
 use crate::device::PyDevice;
 use crate::driver::{self, PyTransport};
 use crate::error::core;
-use crate::profile::{PyProfile, PyProviders};
+use crate::connection::{PyProviders, drivers_of};
 use crate::run::{PyRun, PyRunStatus};
 use crate::source::{PyPlace, add_source};
 
@@ -237,28 +237,30 @@ pub(crate) struct PyAdaptor(pub(crate) blocking::Adaptor);
 
 #[pymethods]
 impl PyAdaptor {
-    /// Opens an adaptor for profiles keyed by authority.
+    /// Opens an adaptor for the drivers of each authority: one driver, or a
+    /// list in order.
     #[staticmethod]
-    #[pyo3(signature = (profiles, providers = None))]
+    #[pyo3(signature = (drivers, providers = None))]
     #[expect(
         clippy::needless_pass_by_value,
         reason = "a Python dict arrives by value"
     )]
     fn open(
         py: Python<'_>,
-        profiles: BTreeMap<String, PyProfile>,
+        drivers: BTreeMap<String, Bound<'_, PyAny>>,
         providers: Option<PyProviders>,
     ) -> PyResult<Self> {
-        if profiles.values().any(|p| p.1) || providers.as_ref().is_some_and(|p| p.1) {
+        let drivers = drivers
+            .iter()
+            .map(|(a, d)| drivers_of(d).map(|d| (a.as_str(), d)))
+            .collect::<PyResult<Vec<_>>>()?;
+        if drivers.iter().any(|(_, d)| d.1) || providers.as_ref().is_some_and(|p| p.1) {
             return Err(async_in_sync(py));
         }
         let providers = providers.map_or_else(CoreProviders::in_memory, |p| p.0);
         core(
             py,
-            blocking::Adaptor::open(
-                profiles.iter().map(|(a, p)| (a.as_str(), p.0.clone())),
-                providers,
-            ),
+            blocking::Adaptor::open(drivers.into_iter().map(|(a, d)| (a, d.0)), providers),
         )
         .map(Self)
     }
