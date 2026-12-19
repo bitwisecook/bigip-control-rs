@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: MIT
 
 // The front door in Swift: an adaptor, a device, a load, and a transaction with its run and
-// outcome, over the fixture device. It mirrors bindings/c/tests/adaptor/front_test.c.
+// outcome, over the fixture device. It mirrors bindings/c/tests/adaptor/adaptor_test.c.
 
-import BigipControl
+import BigipAdaptor
+import BigipErrors
+import BigipSecret
+import BigipTransport
 import Synchronization
 import Testing
 
@@ -76,7 +79,7 @@ final class Counter: Sendable {
     let value = Atomic<Int>(0)
 }
 
-@Suite struct FrontTests {
+@Suite struct AdaptorTests {
     @Test func aLoadGivesATypedView() async throws {
         let lab = try fixture()
         let adaptor = try await openFixture(lab)

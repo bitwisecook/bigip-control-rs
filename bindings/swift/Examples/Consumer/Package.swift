@@ -15,7 +15,11 @@ let package = Package(
     targets: [
         .executableTarget(
             name: "Consumer",
-            dependencies: [.product(name: "BigipControl", package: "BigipControl")]
+            dependencies: [
+                .product(name: "BigipAdaptor", package: "BigipControl"),
+                .product(name: "BigipErrors", package: "BigipControl"),
+                .product(name: "BigipTransport", package: "BigipControl"),
+            ]
         ),
     ],
     swiftLanguageModes: [.v6]

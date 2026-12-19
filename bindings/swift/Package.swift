@@ -22,14 +22,19 @@ let package = Package(
     name: "BigipControl",
     platforms: [.macOS(.v15)],
     products: [
-        .library(name: "BigipControl", targets: ["BigipControl"]),
+        // One library for each layer.
+        .library(name: "BigipErrors", targets: ["BigipErrors"]),
+        .library(name: "BigipTransport", targets: ["BigipTransport"]),
+        .library(name: "BigipSecret", targets: ["BigipSecret"]),
+        .library(name: "BigipAdaptor", targets: ["BigipAdaptor"]),
         // The generated structs of each kind of the catalogue, by module.
         .library(name: "BigipModel", targets: ["BigipModel"]),
     ],
     targets: [
         .systemLibrary(name: "CBigip"),
+        // The error taxonomy. Each layer above uses it, so it links the library.
         .target(
-            name: "BigipControl",
+            name: "BigipErrors",
             dependencies: ["CBigip"],
             linkerSettings: [
                 .unsafeFlags(["-L", library]),
@@ -37,9 +42,25 @@ let package = Package(
                 .linkedLibrary("m"),
             ]
         ),
-        .target(name: "BigipModel", dependencies: ["BigipControl"]),
-        .testTarget(name: "BigipControlTests", dependencies: ["BigipControl"]),
-        .testTarget(name: "BigipModelTests", dependencies: ["BigipControl", "BigipModel"]),
+        // The REST driver of the program, the fixture device, and the waits and callbacks.
+        .target(name: "BigipTransport", dependencies: ["CBigip", "BigipErrors"]),
+        // The tokens, lookups and resolvers of secrets.
+        .target(name: "BigipSecret", dependencies: ["CBigip", "BigipErrors", "BigipTransport"]),
+        // The adaptor, the device, the transaction, the run and the values.
+        .target(
+            name: "BigipAdaptor",
+            dependencies: ["CBigip", "BigipErrors", "BigipTransport", "BigipSecret"]
+        ),
+        .target(name: "BigipModel", dependencies: ["BigipErrors", "BigipAdaptor"]),
+        .testTarget(name: "BigipErrorsTests", dependencies: ["BigipErrors"]),
+        .testTarget(
+            name: "BigipAdaptorTests",
+            dependencies: ["BigipErrors", "BigipTransport", "BigipSecret", "BigipAdaptor"]
+        ),
+        .testTarget(
+            name: "BigipModelTests",
+            dependencies: ["BigipErrors", "BigipTransport", "BigipAdaptor", "BigipModel"]
+        ),
     ],
     swiftLanguageModes: [.v6]
 )

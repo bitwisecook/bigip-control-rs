@@ -1,6 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+import BigipErrors
 import CBigip
 import Dispatch
 import Foundation
@@ -85,7 +86,7 @@ let waitStackSize = 8 << 20
 /// gets the C call of the wait. A cancellation of the task cancels the C call, so the wait
 /// ends at once and throws `CancellationError`. Before the admission, the request ends, and
 /// nothing is sent. After the admission, the run continues, and `Transaction.run` has it.
-func offThePool<T: Sendable>(_ work: @escaping @Sendable (OpaquePointer) throws -> T) async throws -> T {
+package func offThePool<T: Sendable>(_ work: @escaping @Sendable (OpaquePointer) throws -> T) async throws -> T {
     let call = try NativeCall()
     let waiter = Waiter<T>()
     return try await withTaskCancellationHandler {
@@ -121,7 +122,7 @@ private final class Slot<T: Sendable>: Sendable {
 /// waits; the function runs as a task on the global concurrent executor. The library calls a
 /// callback only on a thread of a wait or of the library, never on the cooperative pool, so
 /// this wait does not hold a thread of the pool.
-func callback<T: Sendable>(_ body: @escaping @Sendable () async throws -> T) -> Result<T, any Error> {
+package func callback<T: Sendable>(_ body: @escaping @Sendable () async throws -> T) -> Result<T, any Error> {
     let slot = Slot<T>()
     let done = DispatchSemaphore(value: 0)
     Task.detached {

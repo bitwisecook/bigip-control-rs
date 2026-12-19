@@ -57,7 +57,7 @@ public struct ErrorDetail: Sendable, Hashable, CustomStringConvertible {
 
     public var description: String { "\(code): \(message)" }
 
-    init(borrowing error: OpaquePointer) {
+    package init(borrowing error: OpaquePointer) {
         kind = text(bigip_error_kind(error)) ?? "error"
         code = text(bigip_error_code(error)) ?? ""
         errorClass = text(bigip_error_class(error)) ?? "internal"
@@ -84,7 +84,7 @@ public struct ErrorDetail: Sendable, Hashable, CustomStringConvertible {
         record = text(bigip_error_record(error)) ?? "{}"
     }
 
-    init(
+    package init(
         kind: String = "error", code: String, errorClass: String, message: String,
         retry: String = "never", delivery: String? = nil
     ) {
@@ -205,7 +205,7 @@ public indirect enum BigipError: Error, Sendable, Hashable, CustomStringConverti
         return BigipError(ErrorDetail(borrowing: error))
     }
 
-    static func argument(_ message: String) -> BigipError {
+    package static func argument(_ message: String) -> BigipError {
         .invalid(ErrorDetail(code: "bigip.swift.argument", errorClass: "invalid", message: message))
     }
 }
@@ -229,12 +229,12 @@ extension BigipError {
 }
 
 /// Text that the library lends, or nil.
-func text(_ pointer: UnsafePointer<CChar>?) -> String? {
+package func text(_ pointer: UnsafePointer<CChar>?) -> String? {
     pointer.map { String(cString: $0) }
 }
 
 /// Runs a call that can fail, and throws its error.
-func attempt(_ body: (UnsafeMutablePointer<OpaquePointer?>) -> bigip_result) throws(BigipError) {
+package func attempt(_ body: (UnsafeMutablePointer<OpaquePointer?>) -> bigip_result) throws(BigipError) {
     var error: OpaquePointer?
     if body(&error) != 0 {
         throw BigipError.taking(error)
@@ -242,7 +242,7 @@ func attempt(_ body: (UnsafeMutablePointer<OpaquePointer?>) -> bigip_result) thr
 }
 
 /// Runs a call that gives a handle, and throws its error.
-func make(
+package func make(
     _ body: (UnsafeMutablePointer<OpaquePointer?>, UnsafeMutablePointer<OpaquePointer?>) -> bigip_result
 ) throws(BigipError) -> OpaquePointer {
     var out: OpaquePointer?

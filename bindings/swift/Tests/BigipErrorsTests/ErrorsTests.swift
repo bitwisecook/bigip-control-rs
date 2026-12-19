@@ -5,7 +5,7 @@
 // record becomes a BigipError, which a catch matches by its case. The test checks the type, the
 // retry answer, the fields and the cause against the table.
 
-import BigipControl
+import BigipErrors
 import Foundation
 import Testing
 

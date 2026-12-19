@@ -4,7 +4,9 @@
 // The generated structs of BigipModel, over the fixture device. It mirrors
 // bindings/python/tests/model/test_kinds.py.
 
-import BigipControl
+import BigipAdaptor
+import BigipErrors
+import BigipTransport
 import BigipModel
 import Testing
 

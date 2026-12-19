@@ -5,6 +5,18 @@ adaptor, get a device, load a view, and change objects through a transaction.
 It calls the [C ABI](../c/bigip/control.h). It uses Swift 6 language mode with
 strict concurrency.
 
+The package has one target and one library for each layer:
+
+| Target | Layer | Contents |
+| --- | --- | --- |
+| `BigipErrors` | errors | `BigipError` and `ErrorDetail` |
+| `BigipTransport` | transport | `RestDriver`, `Request`, `Response`, `Header` and `FixtureDevice` |
+| `BigipSecret` | secret | `SecretToken`, `SecretLookup` and `SecretResolver` |
+| `BigipAdaptor` | adaptor | `Adaptor`, `Device`, `Transaction`, `Run`, the views and the values |
+| `BigipModel` | model | The generated structs of each kind |
+
+Import each target that you use.
+
 [Layers](../../docs/design/layers.md) ·
 [Async calls](../../docs/design/async-calls.md) ·
 [Retries and errors](../../docs/design/errors.md#swift)
@@ -45,7 +57,8 @@ depend on the binding by path.
 ## Use
 
 ```swift
-import BigipControl
+import BigipAdaptor
+import BigipErrors
 
 let adaptor = try await Adaptor.open(profiles: ["east-a": .rest(myDriver)])
 let device = try adaptor.device("east-a")                 // no I/O
@@ -125,7 +138,7 @@ catalogue, with one namespace for each module, such as `Ltm`.
 [`Kinds.swift`](Sources/BigipModel/Kinds.swift) has the rules.
 
 ```swift
-import BigipControl
+import BigipAdaptor
 import BigipModel
 
 let key = try device.key(kind: Ltm.Pool.kind, path: "/P/checkout")
@@ -153,7 +166,7 @@ try edit.clearDescription()
 - An edit has a `set(field:)` and a `clear` function for each field that a
   program can change. A field that the device sets has neither.
 - The namespaces `Transaction` and `Task` have the names of other types. Write
-  `BigipControl.Transaction` or `Swift.Task` in a file that imports both.
+  `BigipAdaptor.Transaction` or `Swift.Task` in a file that imports both.
 
 [The test](Tests/BigipModelTests/KindsTests.swift) uses the pool and its
 members with the fixture device. After a change of the catalogue,

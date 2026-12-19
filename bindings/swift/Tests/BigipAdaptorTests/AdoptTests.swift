@@ -4,7 +4,9 @@
 // Adoption: a claim in the journal, with no write, that blocks another owner. It mirrors
 // bindings/python/tests/adaptor/test_adopt.py.
 
-import BigipControl
+import BigipAdaptor
+import BigipErrors
+import BigipTransport
 import Foundation
 import Testing
 

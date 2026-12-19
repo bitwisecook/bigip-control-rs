@@ -3,7 +3,9 @@
 
 // Sets the ratio of a pool member on the fixture device, then reverts it.
 
-import BigipControl
+import BigipAdaptor
+import BigipErrors
+import BigipTransport
 
 let lab = try FixtureDevice.pool("/P/checkout", members: [("/P/web1:8443", 2), ("/P/web2:8443", 1)])
 let adaptor = try await Adaptor.open(profiles: ["east-a": .fixture(lab)])
