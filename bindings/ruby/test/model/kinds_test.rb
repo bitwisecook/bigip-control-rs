@@ -103,7 +103,7 @@ class KindsTest < Minitest::Test
 
   def test_every_generated_module_loads_and_matches_its_signatures
     catalogue = BigIP::Model::Kinds::CATALOGUE
-    assert_equal catalogue, JSON.parse(BigIP::Front.interface_module("ltm")).fetch("digest")
+    assert_equal catalogue, JSON.parse(BigIP::AdaptorNative.catalogue_module("ltm")).fetch("digest")
     BigIP::Model::Kinds::MODULES.each do |module_name, file|
       require "bigip/model/#{file}"
       signatures = File.read(File.join(SIGNATURES, "#{file}.rbs"))

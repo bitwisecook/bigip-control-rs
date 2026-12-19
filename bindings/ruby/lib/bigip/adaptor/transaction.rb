@@ -1,0 +1,195 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+require "json"
+require_relative "native"
+
+module BigIP
+  # A value that another resource gives later, for Transaction#add and Transaction#converge.
+  # Qualify refuses the transaction until a later edit gives the value.
+  class Pending
+    attr_reader :source
+
+    def initialize(source)
+      raise TypeError, "the source is a String" unless source.is_a?(String)
+
+      @source = source.dup.freeze
+      freeze
+    end
+
+    def ==(other)
+      other.is_a?(Pending) && source == other.source
+    end
+    alias eql? ==
+
+    def hash
+      [Pending, source].hash
+    end
+  end
+
+  # A transaction: edits bound to a device and its journal. Device#transaction gives it. Each
+  # edit does no I/O and returns the transaction. A wait takes +timeout:+ in seconds.
+  class Transaction
+    attr_reader :request_id
+
+    # The Run, from admission, or nil before it.
+    def run
+      native_run
+    end
+
+    # Sets a field. The path names the field, such as ["members", "/Common/web1:80", "ratio"]. The
+    # value is a String, an Integer, true, false or an Array of them. Clear gives a field its
+    # default.
+    def set(key, path, value)
+      raise ArgumentError, "nil is not a value: clear gives the field its default" if value.nil?
+
+      native_set(key, path, value)
+    end
+
+    # Gives a field back its default.
+    def clear(key, path)
+      native_clear(key, path)
+    end
+
+    # A value that another resource gives later.
+    def pending(key, path, source)
+      native_pending(key, path, source)
+    end
+
+    # Creates an object with these fields: a Hash from each catalogue name to a value or a
+    # Pending.
+    def add(key, fields)
+      native_add(key, fields)
+    end
+
+    # Deletes an object.
+    def delete(key)
+      native_delete(key)
+    end
+
+    # Sets how the change of an owner that traffic uses, a WAF policy or an access profile, goes
+    # into effect: "copy" or "in-place". With "in-place" the store and the apply run before the
+    # switch, and Preview#in_place lists the owner. Another mode raises an InvalidError.
+    def activation(key, mode)
+      native_activation(key, mode)
+    end
+
+    # Makes each managed field have its desired value: a value, a Pending, or nil for a null. A
+    # managed field with no desired value is cleared. Without +managed+, the transaction manages
+    # exactly the fields given.
+    def converge(key, desired, managed: nil)
+      native_converge(key, desired, managed)
+    end
+
+    # Sets a field for a secret to a SecretToken. Only the driver gets the value, from the
+    # resolver of the providers, just before the send, and only through a driver that verifies
+    # the device.
+    def secret(key, path, token)
+      native_secret(key, path, token)
+    end
+
+    # The stored form of the preview, as a frozen Hash with no secret. Device#restore takes it.
+    def stored
+      AdaptorNative.deep_freeze(JSON.parse(native_stored))
+    end
+
+    # Reads the baseline of each object that the edits name.
+    def load(timeout: nil)
+      native_load(AdaptorNative.milliseconds(timeout))
+    end
+
+    # The pure Preview. It does no I/O.
+    def preview
+      native_preview
+    end
+
+    # Every reason why the end result of the edits is not valid, as errors. Pure.
+    def check
+      native_check
+    end
+
+    # Accepts the steps that have no inverse, which Preview#irreversible gives. Without this, submit
+    # and commit refuse them with bigip.qualify.irreversible.
+    def accept_irreversible
+      native_accept_irreversible
+    end
+
+    # Accepts an ordered plan: a change that no single driver carries runs as the groups that
+    # Preview#groups gives, each in its own native transaction. Without this, submit and commit
+    # refuse it with bigip.plan.ordered.
+    def accept_ordered
+      native_accept_ordered
+    end
+
+    # Refuses each step that has no inverse, also after an accept, with bigip.call.irreversible.
+    def forbid_irreversible
+      native_forbid_irreversible
+    end
+
+    # Reads the footprint again and checks it. No effect. Returns the Preview.
+    def qualify(timeout: nil)
+      native_qualify(AdaptorNative.milliseconds(timeout))
+    end
+
+    # Qualifies, admits with the request ID, and gives the Run without a wait for its outcome.
+    def submit(timeout: nil)
+      native_submit(AdaptorNative.milliseconds(timeout))
+    end
+
+    # Submits, then waits for the Outcome.
+    def commit(timeout: nil)
+      native_commit(AdaptorNative.milliseconds(timeout))
+    end
+
+    # Locks, runs each step before the switch, and stops before it. Returns a Prepared. The
+    # Prepared renews the locks until its commit, its stop, the GC or the hold limit.
+    def prepare(timeout: nil)
+      native_prepare(AdaptorNative.milliseconds(timeout))
+    end
+
+    # Sets how long a Prepared waits for the program before it aborts, in seconds. A part of a
+    # second counts as a full second.
+    def hold_limit=(seconds)
+      unless seconds.is_a?(Numeric) && seconds.real? && seconds.finite? && !seconds.negative?
+        raise ArgumentError, "a hold limit is a number of seconds that is not negative"
+      end
+
+      native_set_hold_limit(seconds.ceil)
+    end
+
+    def inspect
+      "#<#{self.class} #{request_id}>"
+    end
+  end
+
+  # A transaction that ran each step before its switch and holds its locks. Transaction#prepare
+  # gives it. A commit or a stop uses it up: a second one raises ConflictError with the code
+  # bigip.prepare.done. Without a commit or a stop, the locks expire and the hold limit aborts
+  # the run. It is safe in threads.
+  class Prepared
+    # The Run.
+    def run
+      native_run
+    end
+
+    # The qualified Preview that the run prepared.
+    def preview
+      native_preview
+    end
+
+    # Sends the switch, then waits for the Outcome. The limit ends the wait only: then
+    # Run#outcome waits again.
+    def commit(timeout: nil)
+      native_commit(AdaptorNative.milliseconds(timeout))
+    end
+
+    # Aborts before the switch and gives up the locks. Returns the RunStatus.
+    def stop
+      native_stop
+    end
+
+    def inspect
+      "#<#{self.class} #{run.id}>"
+    end
+  end
+end

@@ -314,7 +314,7 @@ module BigIP
       type = type_of(record)
       record = record.merge("retryable" => false) if type == UnknownError
       error = type.new(record["message"].to_s)
-      error.__send__(:fill, Front.deep_freeze(record), adaptor)
+      error.__send__(:fill, AdaptorNative.deep_freeze(record), adaptor)
       error
     end
 

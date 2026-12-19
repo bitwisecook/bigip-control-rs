@@ -1,0 +1,234 @@
+/* Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+ * SPDX-License-Identifier: MIT
+ *
+ * The waits without the GVL.
+ */
+
+#include "adaptor.h"
+
+/* ---------------------------------------------------------------- waits without the GVL */
+
+
+static void *
+wait_body(void *data)
+{
+    wait_call *self = data;
+    const bigip_call *call = self->call;
+    self->ran = true;
+    self->saved = current_call;
+    current_call = self->context;
+    switch (self->op) {
+    case OP_OPEN:
+        self->result = bigip_adaptor_open(self->a, self->b, call, (bigip_adaptor **) &self->out, &self->error);
+        break;
+    case OP_LOAD:
+        /* The options are on the stack of device_load, which can change them. */
+        ((bigip_load_options *) self->b)->call = call;
+        self->result = bigip_device_load(self->a, self->b, (bigip_view **) &self->out, &self->error);
+        break;
+    case OP_TX_LOAD:
+        self->result = bigip_transaction_load(self->subject, call, &self->error);
+        break;
+    case OP_QUALIFY:
+        self->result = bigip_transaction_qualify(self->subject, call, (bigip_preview **) &self->out, &self->error);
+        break;
+    case OP_SUBMIT:
+        self->result = bigip_transaction_submit(self->subject, call, (bigip_run **) &self->out, &self->error);
+        break;
+    case OP_COMMIT:
+        self->result = bigip_transaction_commit(self->subject, call, (bigip_outcome **) &self->out, &self->error);
+        break;
+    case OP_PREPARE:
+        self->result =
+            bigip_transaction_prepare(self->subject, call, (bigip_prepared **) &self->out, &self->error);
+        break;
+    case OP_PREPARED_COMMIT:
+        self->result = bigip_prepared_commit(self->subject, call, (bigip_outcome **) &self->out, &self->error);
+        break;
+    case OP_PREPARED_STOP:
+        self->result = bigip_prepared_stop(self->subject, call, (bigip_run_status **) &self->out, &self->error);
+        break;
+    case OP_RUN_STATUS:
+        self->result = bigip_run_status_of(self->a, call, (bigip_run_status **) &self->out, &self->error);
+        break;
+    case OP_RUN_OUTCOME:
+        self->result = bigip_run_outcome(self->a, call, (bigip_outcome **) &self->out, &self->error);
+        break;
+    case OP_RUN_STOP:
+        self->result = bigip_run_stop(self->a, call, (bigip_run_status **) &self->out, &self->error);
+        break;
+    case OP_REVERT:
+        self->result = bigip_outcome_revert(self->a, call, (bigip_outcome **) &self->out, &self->error);
+        break;
+    case OP_ADAPTOR_RUN:
+        self->result = bigip_adaptor_run(self->a, self->b, call, (bigip_run **) &self->out, &self->error);
+        break;
+    case OP_RECOVER:
+        self->result = bigip_adaptor_recover(self->a, call, (bigip_run_statuses **) &self->out, &self->error);
+        break;
+    case OP_ADOPT: {
+        /* The adoption is on the stack of device_adopt, with its keys. */
+        adopt_input *input = (adopt_input *) self->b;
+        input->adoption.call = call;
+        self->result = bigip_device_adopt(self->a, input->keys, input->key_count, &input->adoption,
+                                          (bigip_claims **) &self->out, &self->error);
+        break;
+    }
+    default:
+        self->result = BIGIP_FAILED;
+    }
+    current_call = self->saved;
+    return NULL;
+}
+
+static void
+free_output(int op, void *out)
+{
+    if (out == NULL) {
+        return;
+    }
+    switch (op) {
+    case OP_OPEN: bigip_adaptor_free(out); break;
+    case OP_LOAD: bigip_view_free(out); break;
+    case OP_QUALIFY: bigip_preview_free(out); break;
+    case OP_SUBMIT: case OP_ADAPTOR_RUN: bigip_run_free(out); break;
+    case OP_PREPARE: bigip_prepared_free(out); break;
+    case OP_COMMIT: case OP_PREPARED_COMMIT: case OP_RUN_OUTCOME: case OP_REVERT: bigip_outcome_free(out); break;
+    case OP_PREPARED_STOP: case OP_RUN_STATUS: case OP_RUN_STOP: bigip_run_status_free(out); break;
+    case OP_RECOVER: bigip_run_statuses_free(out); break;
+    case OP_ADOPT: bigip_claims_free(out); break;
+    default: break;
+    }
+}
+
+/* The inputs that the wait owns: the profiles and the providers of an open. */
+static void
+free_inputs(wait_call *self)
+{
+    if (self->op == OP_OPEN) {
+        bigip_profiles_free((bigip_profiles *) self->a);
+        bigip_providers_free((bigip_providers *) self->b);
+        self->a = self->b = NULL;
+    }
+}
+
+/* The unblocking function: Ruby calls it on another thread, without the GVL, for Thread#raise,
+ * Thread#kill, a signal or the end of the process. */
+static void
+cancel_call(void *call)
+{
+    bigip_call_cancel(call);
+}
+
+static VALUE
+check_interrupts(VALUE unused)
+{
+    (void) unused;
+    rb_thread_check_ints();
+    return Qnil;
+}
+
+/* Raises a pending interrupt of this thread, such as the exception of Thread#raise, after the
+ * inputs are freed. Returns if there is none, or if its handler (a trap) raised nothing. */
+static void
+raise_interrupt(wait_call *self)
+{
+    int state = 0;
+    rb_protect(check_interrupts, Qnil, &state);
+    if (state != 0) {
+        free_inputs(self);
+        rb_jump_tag(state);
+    }
+}
+
+VALUE eUncaughtThrow;
+
+static VALUE
+throw_again(VALUE error)
+{
+    rb_throw_obj(rb_funcall(error, rb_intern("tag"), 0), rb_funcall(error, rb_intern("value"), 0));
+    return Qnil;
+}
+
+/* A throw in a callback on the dispatcher is an UncaughtThrowError there. The thread that waits
+ * throws it again, to its catch. Returns if this thread has no catch for it either. */
+static void
+throw_to_catch(VALUE cause)
+{
+    if (NIL_P(cause) || !RTEST(rb_obj_is_kind_of(cause, eUncaughtThrow))) {
+        return;
+    }
+    int state = 0;
+    rb_protect(throw_again, cause, &state);
+    if (state == 0) {
+        return;
+    }
+    VALUE error = rb_errinfo();
+    if (RB_TYPE_P(error, T_OBJECT) && RTEST(rb_obj_is_kind_of(error, eUncaughtThrow))) {
+        rb_set_errinfo(Qnil);
+        return;
+    }
+    rb_jump_tag(state);
+}
+
+/* Waits without the GVL, on a call with the limit of the wait. Raises the error of the call, an
+ * interrupt of this thread, or the exception or the jump of a callback. Returns the output,
+ * which belongs to the caller. */
+void *
+wait_for(wait_call *self, VALUE adaptor)
+{
+    call_context context;
+    memset(&context, 0, sizeof context);
+    context.cause = Qnil;
+    context.exception = Qnil;
+    context.group = self->group != NULL ? self->group : adaptor_group(adaptor);
+    self->context = &context;
+    self->out = NULL;
+    self->error = NULL;
+    self->ran = false;
+    bool interrupted = false;
+    while (!self->ran) {
+        ensure_dispatcher();
+        bigip_call *call = bigip_call_new(self->limit);
+        self->call = call;
+        wait_enter(&context);
+        /* This form calls wait_body only if no interrupt is pending, and does not raise one
+         * after it: this function frees each handle first. */
+        rb_thread_call_without_gvl2(wait_body, self, cancel_call, call);
+        wait_leave(&context);
+        interrupted = bigip_call_cancelled(call);
+        bigip_call_free(call);
+        self->call = NULL;
+        if (!self->ran) {
+            raise_interrupt(self);
+        }
+    }
+
+    volatile VALUE cause = context.cause;
+    volatile VALUE exception = context.exception;
+    if (context.jump != 0 || !NIL_P(exception)) {
+        free_output(self->op, self->out);
+        bigip_error_free(self->error);
+        free_inputs(self);
+        if (context.jump != 0) {
+            rb_jump_tag(context.jump);
+        }
+        rb_exc_raise(exception);
+    }
+    if (self->result != BIGIP_SUCCEEDED) {
+        free_output(self->op, self->out);
+        VALUE fields = error_fields_of(self->error);
+        bigip_error_free(self->error);
+        free_inputs(self);
+        if (interrupted) {
+            /* The cancel was for an interrupt: raise that, not the error of the cancel. */
+            raise_interrupt(self);
+        }
+        throw_to_catch(cause);
+        raise_fields(fields, adaptor, cause);
+    }
+    free_inputs(self);
+    RB_GC_GUARD(cause);
+    RB_GC_GUARD(exception);
+    return self->out;
+}

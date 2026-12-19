@@ -114,7 +114,8 @@ of them. Each class also extends the built-in class with the same meaning:
   the thread that waits, a `throw` or another exception continues after the wait. In
   the thread `bigip-callbacks`, it gives only no answer.
 
-The [test](../test/adaptor/front_test.rb) uses each call with the fixture device.
+The [tests](../test/adaptor/) use each call with the fixture device: one file for each
+type, such as [transaction_test.rb](../test/adaptor/transaction_test.rb).
 The RBS signatures are in [sig/bigip/adaptor.rbs](../sig/bigip/adaptor.rbs).
 
 ### Older names

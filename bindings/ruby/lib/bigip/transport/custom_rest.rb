@@ -77,7 +77,7 @@ module BigIP
     end
 
     # The sender and whether it verifies the device, for Profile.rest.
-    def front_sender # :nodoc:
+    def profile_sender # :nodoc:
       [@sender, @verifies_tls]
     end
 

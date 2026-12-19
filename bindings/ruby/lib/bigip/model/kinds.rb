@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 require "json"
-require_relative "../adaptor/front"
+require_relative "../adaptor/adaptor"
 require_relative "catalogue"
 
 module BigIP
@@ -237,8 +237,8 @@ module BigIP
 
       # Builds the classes of one module of the catalogue into a namespace.
       def self.build(namespace, module_name)
-        Front.load_native
-        found = JSON.parse(Front.interface_module(module_name))
+        AdaptorNative.load_native
+        found = JSON.parse(AdaptorNative.catalogue_module(module_name))
         found.fetch("kinds").each { |kind| build_kind(namespace, kind) }
         namespace
       end
@@ -259,7 +259,7 @@ module BigIP
         id = field.fetch("id").freeze
         part = field["part"]
         if field.fetch("form") == "parts"
-          part = Front.deep_freeze(part)
+          part = AdaptorNative.deep_freeze(part)
           read.__send__(:define_method, name) { Kinds.parts(self, part) }
           if field.fetch("editable") && part.fetch("access") == "manage"
             edit.__send__(:define_method, name) { PartsEdit.new(self, id, part) }

@@ -22,7 +22,7 @@ $stdin.each_line do |line|
   next if line.strip.empty?
 
   name, record = line.chomp.split("\t", 2)
-  error = BigIP::Front.error_from_record(record)
+  error = BigIP::AdaptorNative.error_from_record(record)
   raise "#{name}: the library did not read the record" if error.nil?
   raise "#{name}: the error is not a BigIP::Error" unless error.is_a?(BigIP::Error) && error.is_a?(StandardError)
 
