@@ -20,8 +20,7 @@ Each of these steps passes the test in its "Done when" cell, on fixtures and, wh
 |---|---|
 | Rust core, blocking facade, C ABI, C++ and Python | Done. Tests pass. |
 | Go and Swift | Done. Tests pass. |
-| Java, JS and TS, Ruby, Tcl | The code moved and the tests pass. Some pages still name `Profile`: the Java manual, the JS README, `typescript.md` and the operation-types page, `adaptor/fixture.mjs`, and the Ruby RBS signatures and manual. Check the Tcl manual against the new commands. |
-| Kotlin | The sources moved. `test/adaptor/AdaptorTest.kt` and the README still use `Profile` and the old `Driver`, so the Kotlin tests do not compile. |
+| Java, Kotlin, JS and TS, Ruby, Tcl | Done. Tests pass, and the pages name the new API. In Ruby, an empty list of drivers raises `ArgumentError`, not `bigip.adaptor.drivers`. Check the Tcl manual against the new commands. |
 
 When a binding is done, remove its old names: `Profile`, the user's `RestDriver` (now `Exchange`) and the profile tests.
 
@@ -38,12 +37,16 @@ Done:
 
 Open:
 
-- The sites in the adaptor, the drivers and the fixture that did not move yet. The commit lists them.
-- The `.env` reader of `bigip-secrets` (`dotenvy`), and the `.env` readers of the bindings.
+- The `.env` readers of the bindings. Before each one moves, make sure that its library does not expand `$NAME` in a value.
 - `strip-ansi-escapes` in place of the hand filter, after `bigip-device` goes.
 - `toml_lite` in `redact.rs` of bigip-conf. Another session has edits in that file.
 - The hand JSON in bigip-conf (`serde_json`).
 - The Markdown regexes of `tools/check-links.py`. A Markdown parser for Python needs a new dependency.
+
+Kept on purpose:
+
+- The estate endpoint (`crates/estate/src/address.rs`). It reads a BIG-IP route domain, as in `10.0.0.1%2:80`. `http::uri::Authority` and `SocketAddr` do not read route domains.
+- The `.env` reader of `bigip-secrets`. `dotenvy` 0.15 always expands `$NAME` from the process environment, so a secret that contains `$` would change, and a value could read other variables of the process.
 
 ### Step 13. Hosts
 
