@@ -15,7 +15,7 @@ use bigip_call::Call;
 use bigip_driver_rest::RestDriver;
 use bigip_object::Presence;
 use bigip_transport_file::Bytes;
-use bigip_transport_shell_rest::ShellRest;
+use bigip_transport_shell_over_rest::ShellOverRest;
 use support::ssh::{Login, serve};
 use support::{Case, Device, cases};
 
@@ -37,8 +37,8 @@ fn every_carrier_gives_the_same_view_for_every_fixture() {
             &case,
             &Bound::Codec(Arc::new(ArchiveCodec::new(Arc::new(bytes)))),
         );
-        let shell = ShellRest::new(RestDriver::new(device.clone()));
-        let shell_rest = view(&case, &Bound::Codec(Arc::new(TmshCodec::new(shell))));
+        let shell = ShellOverRest::new(RestDriver::new(device.clone()));
+        let shell_over_rest = view(&case, &Bound::Codec(Arc::new(TmshCodec::new(shell))));
         let (bash, _bash_hosts) = serve(case.clone(), Login::Bash);
         let ssh_bash = view(&case, &Bound::Codec(Arc::new(TmshCodec::new(bash))));
         let (tmsh, _tmsh_hosts) = serve(case.clone(), Login::Tmsh);
@@ -47,7 +47,7 @@ fn every_carrier_gives_the_same_view_for_every_fixture() {
         assert_eq!(rest.observation(absent).unwrap().presence, Presence::Absent);
         for (carrier, other) in [
             ("archive", &archive),
-            ("shell-rest", &shell_rest),
+            ("shell-over-rest", &shell_over_rest),
             ("ssh with bash", &ssh_bash),
             ("ssh with tmsh", &ssh_tmsh),
         ] {

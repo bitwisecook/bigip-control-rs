@@ -32,7 +32,7 @@ bigip-transport = { path = "crates/transports/core" }
 bigip-transport-file = { path = "crates/transports/file" }
 bigip-transport-fixture = { path = "crates/transports/fixture" }
 bigip-transport-https = { path = "crates/transports/https" }
-bigip-transport-shell-rest = { path = "crates/transports/shell-rest" }
+bigip-transport-shell-over-rest = { path = "crates/transports/shell-over-rest" }
 bigip-transport-ssh = { path = "crates/transports/ssh" }
 bigip-transport-asm-shell = { path = "crates/transports/asm-shell" }
 bigip-conf-tree = { path = "../bigip-conf-tree-rs/crates/bigip-conf-tree" }

@@ -19,7 +19,7 @@ pub mod steps {
     use bigip_call::{RetryClass, Step};
 
     /// A command of the device shell: sent one time.
-    pub const COMMAND: Step = Step::new("shell-rest:command", RetryClass::Once);
+    pub const COMMAND: Step = Step::new("shell-over-rest:command", RetryClass::Once);
 
     /// Every step.
     pub const ALL: &[Step] = &[COMMAND];
@@ -35,11 +35,11 @@ pub const MAX_SCRIPT: usize = 120 * 1024;
 
 /// The shell and tmsh through the REST driver.
 #[derive(Debug)]
-pub struct ShellRest<E> {
+pub struct ShellOverRest<E> {
     driver: RestDriver<E>,
 }
 
-impl<E: HttpExchange> ShellRest<E> {
+impl<E: HttpExchange> ShellOverRest<E> {
     /// A carrier over the REST driver.
     pub fn new(driver: RestDriver<E>) -> Self {
         Self { driver }
@@ -87,7 +87,7 @@ pub fn finished(result: &str) -> Result<(String, i32), Problem> {
     let incomplete = || {
         Problem::new(
             Class::Unavailable,
-            "bigip.transport.shell-rest",
+            "bigip.transport.shell-over-rest",
             "the reply has no exit status, so it is incomplete",
         )
         .delivered(Delivery::MaybeDelivered)
@@ -100,10 +100,10 @@ pub fn finished(result: &str) -> Result<(String, i32), Problem> {
 }
 
 fn refused(message: &str) -> Problem {
-    Problem::new(Class::Unsupported, "bigip.transport.shell-rest", message)
+    Problem::new(Class::Unsupported, "bigip.transport.shell-over-rest", message)
 }
 
-impl<E: HttpExchange> ShellCarrier for ShellRest<E> {
+impl<E: HttpExchange> ShellCarrier for ShellOverRest<E> {
     fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
         if request.secret {
             return Err(refused(
@@ -133,7 +133,7 @@ impl<E: HttpExchange> ShellCarrier for ShellRest<E> {
 /// tmsh in the shell: the exec form as `tmsh -q -c`, and the input form as
 /// the input of `tmsh -q`. The shell joins the error output, so a warning line
 /// is in the output.
-impl<E: HttpExchange> TmshCarrier for ShellRest<E> {
+impl<E: HttpExchange> TmshCarrier for ShellOverRest<E> {
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         let shell = match (&request.command, &request.input) {
             (Some(command), _) => ShellRequest::new(format!("tmsh -q -c {}", shell_quote(command))),
@@ -141,7 +141,7 @@ impl<E: HttpExchange> TmshCarrier for ShellRest<E> {
             (None, None) => {
                 return Err(Problem::new(
                     Class::Invalid,
-                    "bigip.transport.shell-rest",
+                    "bigip.transport.shell-over-rest",
                     "the request has no command and no input",
                 ));
             }
@@ -204,8 +204,8 @@ mod tests {
         }
     }
 
-    fn carrier() -> ShellRest<LocalBash> {
-        ShellRest::new(RestDriver::new(LocalBash::default()))
+    fn carrier() -> ShellOverRest<LocalBash> {
+        ShellOverRest::new(RestDriver::new(LocalBash::default()))
     }
 
     #[test]

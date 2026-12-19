@@ -183,7 +183,7 @@ dependencies = [
  "bigip-secrets",
  "bigip-transport",
  "bigip-transport-file",
- "bigip-transport-shell-rest",
+ "bigip-transport-shell-over-rest",
  "bigip-transport-ssh",
  "flate2",
  "getrandom 0.4.4",
@@ -278,7 +278,7 @@ dependencies = [
  "bigip-transport-file",
  "bigip-transport-fixture",
  "bigip-transport-https",
- "bigip-transport-shell-rest",
+ "bigip-transport-shell-over-rest",
  "bigip-transport-ssh",
  "serde",
  "serde_json",
@@ -593,7 +593,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "bigip-transport-shell-rest"
+name = "bigip-transport-shell-over-rest"
 version = "0.1.0"
 dependencies = [
  "base64",

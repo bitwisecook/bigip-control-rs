@@ -86,9 +86,9 @@ pub mod transport {
 
     /// The device shell through the iControl REST driver.
     #[cfg(not(target_family = "wasm"))]
-    pub mod shell_rest {
+    pub mod shell_over_rest {
         #[doc(inline)]
-        pub use bigip_transport_shell_rest::*;
+        pub use bigip_transport_shell_over_rest::*;
     }
 
     /// The `/mgmt/tm/asm` routes of the WAF service through any device

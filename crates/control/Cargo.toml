@@ -67,7 +67,7 @@ bigip-profiler.workspace = true
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 bigip-transport-https.workspace = true
-bigip-transport-shell-rest.workspace = true
+bigip-transport-shell-over-rest.workspace = true
 bigip-transport-ssh = { workspace = true, optional = true }
 bigip-transport-asm-shell.workspace = true
 

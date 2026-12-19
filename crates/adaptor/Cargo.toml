@@ -52,7 +52,7 @@ bigip-driver-tmstat = { workspace = true, features = ["writer"] }
 flate2 = "1"
 tar = "0.4"
 bigip-transport-file.workspace = true
-bigip-transport-shell-rest.workspace = true
+bigip-transport-shell-over-rest.workspace = true
 bigip-transport-ssh.workspace = true
 russh = "0.66.1"
 tokio = { version = "1", features = ["rt", "net", "io-util", "time"] }

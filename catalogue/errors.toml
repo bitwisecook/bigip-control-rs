@@ -168,7 +168,7 @@ facts = { class = "once" }
 [[record]]
 part = "errors"
 record = "retry"
-id = "shell-rest:command"
+id = "shell-over-rest:command"
 facts = { class = "once" }
 
 # A read of the login shell and the roles of the account.
@@ -1413,7 +1413,7 @@ facts = { class = "unavailable", advice = "after-delay", template = "" }
 [[record]]
 part = "errors"
 record = "code"
-id = "bigip.transport.shell-rest"
+id = "bigip.transport.shell-over-rest"
 facts = { class = "any", advice = "never", template = "the reply has no exit status, so it is incomplete" }
 
 [[record]]

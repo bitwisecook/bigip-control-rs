@@ -29,7 +29,7 @@ use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_driver_rest::RestDriver;
 use bigip_object::ObjectRef;
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
-use bigip_transport_shell_rest::ShellRest;
+use bigip_transport_shell_over_rest::ShellOverRest;
 use bigip_transport_ssh::SshConnection;
 use serde_json::json;
 
@@ -354,8 +354,8 @@ fn main() {
             Bound::Codec(Arc::new(TmshCodec::new(connection("eq_tmsh", &tmsh)))),
         ),
         (
-            "shell-rest",
-            Bound::Codec(Arc::new(TmshCodec::new(ShellRest::new(RestDriver::new(
+            "shell-over-rest",
+            Bound::Codec(Arc::new(TmshCodec::new(ShellOverRest::new(RestDriver::new(
                 CurlExchange::https(&shell, "eq_bash", &bash),
             ))))),
         ),

@@ -268,7 +268,7 @@ dependencies = [
  "bigip-transport-asm-shell",
  "bigip-transport-file",
  "bigip-transport-https",
- "bigip-transport-shell-rest",
+ "bigip-transport-shell-over-rest",
  "bigip-transport-ssh",
  "serde_json",
 ]
@@ -550,7 +550,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "bigip-transport-shell-rest"
+name = "bigip-transport-shell-over-rest"
 version = "0.1.0"
 dependencies = [
  "base64",

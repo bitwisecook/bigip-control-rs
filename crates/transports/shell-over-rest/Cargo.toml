@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 [package]
-name = "bigip-transport-shell-rest"
+name = "bigip-transport-shell-over-rest"
 publish.workspace = true
 description = "The device shell, and tmsh in it, through the iControl REST driver"
 version.workspace = true
