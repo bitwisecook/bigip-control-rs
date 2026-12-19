@@ -32,7 +32,15 @@ fn every_input_is_in_one_file_with_its_origin_and_scope() {
     ] {
         assert!(sources.iter().any(|s| &**s == input), "{input}");
     }
-    assert!(compiled.sources().iter().all(|s| &*s.scope == "public"));
+    // A public build has only public inputs; a private build adds its
+    // private packs.
+    let private = option_env!("BIGIP_PRIVATE_CATALOGUE").is_some();
+    assert!(
+        compiled
+            .sources()
+            .iter()
+            .all(|s| &*s.scope == "public" || (private && &*s.scope == "private"))
+    );
     // The REST routes and the tmsh topics are in it.
     assert!(compiled.records_of(Part::Rest, "route").count() > 5000);
     // The iRule pages of the tmsh manual are topics, not kinds.
@@ -142,7 +150,7 @@ fn the_approved_writes_are_capability_records() {
         "set-field",
         bigip_adaptor::rest::OBJECT_ROUTE
     ));
-    assert_eq!(routes.len(), 64);
+    assert_eq!(routes.len(), 68);
     // The attach of a WAF policy changes the profiles of a virtual server.
     let effects = catalogue().switch_effects();
     assert!(effects.iter().any(|e| &*e.kind == "asm/policy"
@@ -188,6 +196,73 @@ fn zonerunner_writes_have_their_own_routes() {
             .filter(|c| c.kind.starts_with("zonerunner/"))
             .all(|c| c.version == "21.1.0.4")
     );
+}
+
+#[test]
+fn every_item_that_the_gui_writes_has_a_carrier() {
+    let compiled = catalogue();
+    let routes = bigip_adaptor::appliance::capabilities();
+    // The GUI part: each item is a kind of the model, with a form for each
+    // operation through the route of the GUI, for one build.
+    let items = bigip_adaptor::gui::items();
+    assert_ne!(items.len(), 0, "the GUI part has items");
+    for item in items {
+        let kind = item.kind.path();
+        assert!(
+            compiled
+                .records_of(Part::Model, "kind")
+                .any(|r| *r.id == *kind),
+            "{kind}"
+        );
+        for operation in ["create", "delete", "set-field", "clear-field"] {
+            assert!(
+                routes.iter().any(|c| c.kind == kind
+                    && c.operation == operation
+                    && c.route == bigip_adaptor::gui::ROUTE
+                    && c.version == "21.1.0.4"),
+                "{kind}#{operation}"
+            );
+        }
+        assert!(!item.fields.is_empty(), "{kind}");
+        let record = compiled
+            .records_of(Part::Gui, "item")
+            .find(|r| *r.id == *kind)
+            .expect("the record");
+        assert_eq!(record.get("build"), Some("21.1.0.4"), "{kind}");
+    }
+    // Nothing else goes through the route of the GUI.
+    for capability in routes
+        .iter()
+        .filter(|c| c.route == bigip_adaptor::gui::ROUTE)
+    {
+        assert!(
+            bigip_adaptor::gui::is_gui(&Kind::new(&capability.kind)),
+            "{}",
+            capability.kind
+        );
+    }
+    // The static study of the GUI code is a private pack: each item that the
+    // GUI writes has a carrier, or the lab proved that nothing writes it.
+    let study: Vec<_> = compiled.records_of(Part::Gui, "study").collect();
+    assert_eq!(
+        study.is_empty(),
+        option_env!("BIGIP_PRIVATE_CATALOGUE").is_none(),
+        "study records only in a private build"
+    );
+    for record in study {
+        match record.get("category") {
+            Some("gui") => {
+                let kind = record.get("kind").unwrap_or_default();
+                assert!(
+                    bigip_adaptor::gui::is_gui(&Kind::new(kind)),
+                    "{}: {kind} is not in the GUI part",
+                    record.id
+                );
+            }
+            Some("property" | "status" | "base" | "refused" | "unwritable") => {}
+            other => panic!("{}: no carrier ({other:?})", record.id),
+        }
+    }
 }
 
 #[test]

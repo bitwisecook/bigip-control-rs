@@ -65,5 +65,9 @@ path = "zonerunner.toml"
 form = "pack"
 
 [[input]]
+path = "gui.toml"
+form = "pack"
+
+[[input]]
 path = "errors.toml"
 form = "pack"

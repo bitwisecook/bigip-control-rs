@@ -72,6 +72,7 @@ pub mod copy;
 pub mod cycle;
 pub mod declared;
 pub mod files;
+pub mod gui;
 pub mod lock;
 pub mod ordered;
 pub mod port;

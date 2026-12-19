@@ -22,6 +22,7 @@ bigip-call.workspace = true
 bigip-conf-tree.workspace = true
 bigip-driver-archive.workspace = true
 bigip-driver-declared.workspace = true
+bigip-driver-gui.workspace = true
 bigip-driver-rest.workspace = true
 bigip-driver-tmctl.workspace = true
 bigip-driver-tmsh.workspace = true

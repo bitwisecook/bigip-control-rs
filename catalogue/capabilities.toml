@@ -585,3 +585,42 @@ driver = "zonerunner"
 route = "route:zonerunner-config:1"
 version = "21.1.0.4"
 build = "0.0.3"
+
+# The items that only the GUI writes, through the forms of the GUI driver.
+# Lab saves on 21.1.0.4 with PEM provisioned.
+
+[[capability]]
+id = "pem/sfc/metadata-format#create"
+operation = "create"
+kind = "pem/sfc/metadata-format"
+driver = "gui"
+route = "route:gui-form:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "pem/sfc/metadata-format#delete"
+operation = "delete"
+kind = "pem/sfc/metadata-format"
+driver = "gui"
+route = "route:gui-form:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "pem/sfc/metadata-format#set-field"
+operation = "set-field"
+kind = "pem/sfc/metadata-format"
+driver = "gui"
+route = "route:gui-form:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "pem/sfc/metadata-format#clear-field"
+operation = "clear-field"
+kind = "pem/sfc/metadata-format"
+driver = "gui"
+route = "route:gui-form:1"
+version = "21.1.0.4"
+build = "0.0.3"

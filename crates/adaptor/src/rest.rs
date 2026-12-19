@@ -54,12 +54,14 @@ const EXISTS: &str = crate::EXISTS_ID;
 #[derive(Debug)]
 pub struct RestCodec<E> {
     driver: Arc<RestDriver<E>>,
+    gui: Option<crate::gui::GuiCodec>,
 }
 
 impl<E> Clone for RestCodec<E> {
     fn clone(&self) -> Self {
         Self {
             driver: Arc::clone(&self.driver),
+            gui: self.gui.clone(),
         }
     }
 }
@@ -104,7 +106,17 @@ impl<E: HttpExchange> RestCodec<E> {
     pub fn new(exchange: E) -> Self {
         Self {
             driver: Arc::new(RestDriver::new(exchange).with_classifier(crate::classify)),
+            gui: None,
         }
+    }
+
+    /// The codec with the GUI driver of the same device, for the items that
+    /// only the Configuration utility writes. Without one, a change to such
+    /// an item is refused.
+    #[must_use]
+    pub fn with_gui(mut self, gui: crate::gui::GuiCodec) -> Self {
+        self.gui = Some(gui);
+        self
     }
 
     /// A codec over the exchange whose driver resolves the secret tokens of
@@ -116,6 +128,7 @@ impl<E: HttpExchange> RestCodec<E> {
                     .with_classifier(crate::classify)
                     .with_secrets(resolver),
             ),
+            gui: None,
         }
     }
 
@@ -348,7 +361,13 @@ impl<E: HttpExchange> Source for RestCodec<E> {
             activations: std::collections::BTreeMap::new(),
             joined: crate::Joined::default(),
         };
-        for key in &plan.names {
+        // The items that only the GUI writes come from the GUI driver, where
+        // the profile has one.
+        if let Some(gui) = &self.gui {
+            gui.read_into(call, plan, &mut batch)
+                .map_err(|problem| problem.operation("adaptor.load"))?;
+        }
+        for key in plan.names.iter().filter(|k| !crate::gui::is_gui(&k.kind)) {
             // A declared application is read through the Declarative API of
             // the same session.
             if key.kind == Kind::new(crate::declared::KIND) {
@@ -377,7 +396,7 @@ impl<E: HttpExchange> Source for RestCodec<E> {
                 Err(problem) => return Err(problem.operation("adaptor.load")),
             }
         }
-        for kind in &plan.kinds {
+        for kind in plan.kinds.iter().filter(|k| !crate::gui::is_gui(k)) {
             if crate::waf::is_waf(kind) {
                 if kind.as_str() == "asm policy" {
                     self.waf()
@@ -1277,11 +1296,12 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             crate::copy::access::ACCESS_COPY_ROUTE,
             crate::copy::GENERATION_ROUTE,
         ];
-        routes.contains(&unit.route.as_str())
+        (routes.contains(&unit.route.as_str())
             && !unit
                 .steps
                 .iter()
-                .any(|step| matches!(step, Step::Tmsh { .. } | Step::TmshMerge { .. }))
+                .any(|step| matches!(step, Step::Tmsh { .. } | Step::TmshMerge { .. })))
+            || (crate::gui::owns(unit) && self.gui.is_some())
     }
 
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
@@ -1299,11 +1319,16 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
                 ),
             ));
         }
-        let (declared, rest) = split(change, |key| key.kind == Kind::new(crate::declared::KIND));
+        let (gui, rest) = split(change, |key| crate::gui::is_gui(&key.kind));
+        let (declared, rest) = split(&rest, |key| key.kind == Kind::new(crate::declared::KIND));
         let (waf, rest) = split(&rest, |key| crate::waf::is_waf(&key.kind));
         let mut out = units(&rest)?;
         out.extend(crate::declared::units(&declared)?);
         out.extend(crate::waf::units(&waf)?);
+        if self.gui.is_none() {
+            crate::gui::refuse(&gui)?;
+        }
+        out.extend(crate::gui::units(&gui)?);
         Ok(out)
     }
 
@@ -1315,6 +1340,9 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         attempt: &str,
         recorder: &dyn Recorder,
     ) -> Outcome {
+        if let (true, Some(gui)) = (crate::gui::owns(unit), &self.gui) {
+            return gui.submit(call, unit, attempt, recorder, self);
+        }
         let transaction = !matches!(
             unit.route.as_str(),
             crate::declared::ROUTE
@@ -1344,6 +1372,9 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         attempt: &str,
         receipt: Option<&Receipt>,
     ) -> Outcome {
+        if let (true, Some(gui)) = (crate::gui::owns(unit), &self.gui) {
+            return gui.resolve(call, unit, attempt, receipt, self);
+        }
         match unit.route.as_str() {
             crate::declared::ROUTE => self.declared().resolve(call, unit, attempt, receipt),
             WAF_BULK_ROUTE => self.waf().resolve(call, unit, attempt, receipt),

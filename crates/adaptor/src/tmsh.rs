@@ -119,6 +119,7 @@ pub struct TmshCodec<C> {
     driver: TmshDriver<C>,
     waf: Option<crate::waf::WafCodec<std::sync::Arc<dyn bigip_transport::WafExchange>>>,
     shell: Option<crate::zonerunner::Carried>,
+    gui: Option<crate::gui::GuiCodec>,
 }
 
 /// The shell through tmsh: `run util bash -c`, which gives exit status 0
@@ -244,7 +245,17 @@ impl<C: TmshCarrier> TmshCodec<C> {
             driver: TmshDriver::new(carrier).with_classifier(crate::classify),
             waf: None,
             shell: None,
+            gui: None,
         }
+    }
+
+    /// The codec with the GUI driver of the same device, for the items that
+    /// only the Configuration utility writes. Without one, a change to such
+    /// an item is refused.
+    #[must_use]
+    pub fn with_gui(mut self, gui: crate::gui::GuiCodec) -> Self {
+        self.gui = Some(gui);
+        self
     }
 
     /// The codec with a shell of the same device for `ZoneRunner`, such as SSH
@@ -336,11 +347,19 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
         // ZoneRunner comes from the shell.
         self.zonerunner(|zr| zr.read_into(call, plan, &mut batch))
             .map_err(|problem| problem.operation("adaptor.load"))?;
+        // The items that only the GUI writes come from the GUI driver, where
+        // the profile has one.
+        if let Some(gui) = &self.gui {
+            gui.read_into(call, plan, &mut batch)
+                .map_err(|problem| problem.operation("adaptor.load"))?;
+        }
         // WAF policies come from the WAF service where the profile has one.
         let (waf_names, names): (Vec<&ObjectRef>, Vec<&ObjectRef>) = plan
             .names
             .iter()
-            .filter(|key| !crate::zonerunner::is_zonerunner(&key.kind))
+            .filter(|key| {
+                !crate::zonerunner::is_zonerunner(&key.kind) && !crate::gui::is_gui(&key.kind)
+            })
             .partition(|key| self.waf.is_some() && crate::waf::is_waf(&key.kind));
         if let Some(waf) = &self.waf {
             for key in waf_names {
@@ -386,7 +405,7 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
         for kind in plan
             .kinds
             .iter()
-            .filter(|k| !k.as_str().starts_with("zonerunner "))
+            .filter(|k| !k.as_str().starts_with("zonerunner ") && !crate::gui::is_gui(k))
         {
             // tmsh lists a family, such as `ltm monitor`, as nothing: each
             // kind in it is listed alone.
@@ -1154,16 +1173,22 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         (tmsh.contains(&route) && !unit.steps.iter().any(|s| matches!(s, Step::Rest { .. })))
             || (waf.contains(&route) && self.waf.is_some())
             || crate::zonerunner::owns(unit)
+            || (crate::gui::owns(unit) && self.gui.is_some())
     }
 
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
+        let (gui, rest) = crate::rest::split_by(change, |key| crate::gui::is_gui(&key.kind));
+        if self.gui.is_none() {
+            crate::gui::refuse(&gui)?;
+        }
         let (zonerunner, rest) =
-            crate::rest::split_by(change, |key| crate::zonerunner::is_zonerunner(&key.kind));
+            crate::rest::split_by(&rest, |key| crate::zonerunner::is_zonerunner(&key.kind));
         let (waf, rest) = crate::rest::split_by(&rest, |key| crate::waf::is_waf(&key.kind));
         let mut out = units(&rest)?;
         if !zonerunner.operations.is_empty() {
             out.extend(crate::zonerunner::units(&zonerunner)?);
         }
+        out.extend(crate::gui::units(&gui)?);
         if !waf.operations.is_empty() {
             self.waf_or_refuse()?;
             out.extend(crate::waf::units(&waf)?);
@@ -1181,6 +1206,9 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
     ) -> Outcome {
         if crate::zonerunner::owns(unit) {
             return self.zonerunner(|zr| zr.submit(call, unit, attempt, recorder, self));
+        }
+        if let (true, Some(gui)) = (crate::gui::owns(unit), &self.gui) {
+            return gui.submit(call, unit, attempt, recorder, self);
         }
         let merge = matches!(unit.steps.as_slice(), [Step::TmshMerge { .. }]);
         if let Some(refused) =
@@ -1292,6 +1320,9 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         if crate::zonerunner::owns(unit) {
             return self.zonerunner(|zr| zr.resolve(call, unit, attempt, self));
         }
+        if let (true, Some(gui)) = (crate::gui::owns(unit), &self.gui) {
+            return gui.resolve(call, unit, attempt, receipt, self);
+        }
         if unit.route == crate::waf::ROUTE
             && let Some(waf) = &self.waf
         {
@@ -1377,7 +1408,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
     fn release(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
         // ZoneRunner has no fence to remove: its fence is a prerequisite or
         // a digest.
-        if crate::zonerunner::owns(unit) {
+        if crate::zonerunner::owns(unit) || crate::gui::owns(unit) {
             return Ok(());
         }
         // The old copies go after the window. A copy that stays is one that

@@ -1,0 +1,72 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# The GUI part: the items that only the Configuration utility writes on
+# 21.1.0.4, and the forms that write them (layers.md "The GUI driver"). Each
+# fact comes from a lab save through the forms, as a browser sends them, with
+# a read before and after.
+#
+# An item record gives:
+#
+#   folder         the folder of each name
+#   list           the list page; its links give the names
+#   link           the start of the link of each object on the list page
+#   create         the create page
+#   properties     the start of the properties page of an object
+#   *-button       the button of the create, update and delete forms
+#   name-field     the form field of the name on the create page
+#   field.<name>   the form field of each field of the model
+#
+# Pages are under /tmui/Control/jspmap/tmui/. Every form is `myform`.
+
+[source]
+name = "gui"
+origin = "Lab saves through the forms of the Configuration utility of 21.1.0.4, as a browser sends them"
+scope = "public"
+layer = "reviewed"
+
+[[kind]]
+id = "pem/sfc/metadata-format"
+display = "Service chain metadata format"
+
+[[kind.field]]
+name = "description"
+form = "text"
+display = "Description"
+
+[[kind.field]]
+name = "definition"
+form = "text"
+display = "Definition of the format"
+
+[[record]]
+part = "gui"
+record = "item"
+id = "pem/sfc/metadata-format"
+
+[record.facts]
+build = "21.1.0.4"
+folder = "/Common"
+list = "pem/sfc/metadata_format/list.jsp"
+link = "properties.jsp?name="
+create = "pem/sfc/metadata_format/create.jsp"
+properties = "pem/sfc/metadata_format/properties.jsp?name="
+create-button = "finished"
+update-button = "update"
+delete-button = "delete"
+# The device can still run a request for this many seconds after the send:
+# the time limit of the web server in front of the GUI (lab, 2026-12-18).
+request-limit = "300"
+name-field = "name"
+"field.description" = "description"
+"field.definition" = "definition"
+
+# The definition of a metadata format: one command on each line. The textarea
+# of the form keeps the line breaks (lab saves through the GUI driver).
+[[record]]
+part = "model"
+record = "content"
+id = "pem/sfc/metadata-format#definition"
+
+[record.facts]
+form = "text"

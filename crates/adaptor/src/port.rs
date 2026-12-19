@@ -6,6 +6,7 @@
 //! execution and the journal.
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 use std::time::{Duration, SystemTime};
 
 use bigip_call::{Call, Class, Problem};
@@ -27,7 +28,7 @@ pub struct ChangeSet {
 }
 
 /// The driver family of a unit: the native transactions of REST and of tmsh
-/// are apart, and a command of the shell is alone.
+/// are apart, and a command of the shell or a form of the GUI is alone.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Family {
     /// REST requests.
@@ -36,6 +37,17 @@ pub enum Family {
     Tmsh,
     /// Commands of the shell, such as those of the name server.
     Shell,
+    /// Forms of the Configuration utility.
+    Gui,
+}
+
+impl Family {
+    /// True for a family whose units are each alone: no native transaction
+    /// carries them.
+    #[must_use]
+    pub fn alone(self) -> bool {
+        matches!(self, Self::Shell | Self::Gui)
+    }
 }
 
 impl Family {
@@ -46,6 +58,7 @@ impl Family {
             Self::Rest => "rest",
             Self::Tmsh => "tmsh",
             Self::Shell => "zonerunner",
+            Self::Gui => "gui",
         }
     }
 }
@@ -114,6 +127,18 @@ pub enum Step {
         /// The standard input.
         input: Option<String>,
     },
+    /// One form of the Configuration utility: the page that gives the form,
+    /// the button, and the fields that the codec changes. The codec reads
+    /// the page again before it posts, and sends every other field as the
+    /// page gives it. It is never in a REST or tmsh transaction.
+    Form {
+        /// The page, under the pages of the GUI.
+        page: String,
+        /// The button that the post presses.
+        button: String,
+        /// The fields that the post changes, with their values.
+        fields: Vec<(String, String)>,
+    },
 }
 
 impl Step {
@@ -133,6 +158,17 @@ impl Step {
                 command,
                 input: Some(input),
             } => format!("{command}\n{input}"),
+            Self::Form {
+                page,
+                button,
+                fields,
+            } => {
+                let mut out = format!("POST {page} {button}");
+                for (name, value) in fields {
+                    let _ = write!(out, "\n{name}={value}");
+                }
+                out
+            }
         }
     }
 
@@ -144,6 +180,11 @@ impl Step {
             Self::Tmsh { command } => json!({"tmsh": command}),
             Self::TmshMerge { stanza } => json!({"tmsh-merge": stanza}),
             Self::Shell { command, input } => json!({"shell": command, "input": input}),
+            Self::Form {
+                page,
+                button,
+                fields,
+            } => json!({"form": {"page": page, "button": button, "fields": fields}}),
         }
     }
 
@@ -153,6 +194,23 @@ impl Step {
                 method: rest["method"].as_str()?.into(),
                 path: rest["path"].as_str()?.into(),
                 body: rest["body"].clone(),
+            });
+        }
+        if let Some(form) = value.get("form") {
+            let fields = form["fields"]
+                .as_array()?
+                .iter()
+                .map(|pair| {
+                    Some((
+                        pair.get(0)?.as_str()?.to_owned(),
+                        pair.get(1)?.as_str()?.to_owned(),
+                    ))
+                })
+                .collect::<Option<Vec<_>>>()?;
+            return Some(Self::Form {
+                page: form["page"].as_str()?.into(),
+                button: form["button"].as_str()?.into(),
+                fields,
             });
         }
         if let Some(command) = value.get("shell") {
@@ -291,11 +349,10 @@ impl Unit {
         let mut out: Vec<Vec<Unit>> = Vec::new();
         for unit in units {
             match out.last_mut() {
-                // A unit of the shell is alone: each is one update or one
-                // edit of a file, and none shares a native transaction.
-                Some(group)
-                    if group[0].family() == unit.family() && unit.family() != Family::Shell =>
-                {
+                // A unit of the shell or of the GUI is alone: each is one
+                // update, one edit of a file or one form, and none shares a
+                // native transaction.
+                Some(group) if group[0].family() == unit.family() && !unit.family().alone() => {
                     group.push(unit);
                 }
                 _ => out.push(vec![unit]),
@@ -310,6 +367,8 @@ impl Unit {
         let steps = || self.each().flat_map(|one| &one.steps);
         if steps().any(|s| matches!(s, Step::Shell { .. })) {
             Family::Shell
+        } else if steps().any(|s| matches!(s, Step::Form { .. })) {
+            Family::Gui
         } else if steps().any(|s| matches!(s, Step::Tmsh { .. } | Step::TmshMerge { .. })) {
             Family::Tmsh
         } else {
@@ -340,10 +399,12 @@ impl Unit {
                 unit.route.as_str(),
                 crate::waf::ROUTE | crate::declared::ROUTE | crate::rest::ACCESS_APPLY_ROUTE
             ) && unit.guarantee != Guarantee::PerStep
-                && !unit
-                    .steps
-                    .iter()
-                    .any(|s| matches!(s, Step::TmshMerge { .. } | Step::Shell { .. }))
+                && !unit.steps.iter().any(|s| {
+                    matches!(
+                        s,
+                        Step::TmshMerge { .. } | Step::Shell { .. } | Step::Form { .. }
+                    )
+                })
         };
         // The driver of a unit: the REST and tmsh transactions are apart.
         for unit in units {
@@ -829,6 +890,15 @@ pub enum Receipt {
         /// True once the command was sent, or possibly sent.
         sent: bool,
     },
+    /// The save of a form of the GUI. Nothing revokes it, so a readback
+    /// proves it dead only after the request limit of the device from the
+    /// send.
+    Form {
+        /// The time of the send, in seconds since the Unix epoch.
+        at: u64,
+        /// True once the form was sent, or possibly sent.
+        sent: bool,
+    },
 }
 
 impl Receipt {
@@ -843,7 +913,8 @@ impl Receipt {
             | Self::WafBulk { sent, .. }
             | Self::Apply { sent, .. }
             | Self::Merge { sent, .. }
-            | Self::Single { sent, .. } => *sent,
+            | Self::Single { sent, .. }
+            | Self::Form { sent, .. } => *sent,
         }
     }
 
@@ -876,6 +947,7 @@ impl Receipt {
                 "objects": objects.iter().map(key_json).collect::<Vec<_>>(), "sent": sent,
             }}),
             Self::Single { step, sent } => json!({"single": {"step": step, "sent": sent}}),
+            Self::Form { at, sent } => json!({"form": {"at": at, "sent": sent}}),
         }
     }
 
@@ -928,6 +1000,10 @@ impl Receipt {
             },
             "single" => Self::Single {
                 step: usize::try_from(body["step"].as_u64()?).ok()?,
+                sent: sent("sent")?,
+            },
+            "form" => Self::Form {
+                at: body["at"].as_u64()?,
                 sent: sent("sent")?,
             },
             _ => return None,
@@ -1638,6 +1714,10 @@ mod tests {
             },
             Receipt::Single {
                 step: 2,
+                sent: true,
+            },
+            Receipt::Form {
+                at: 1_797_636_635,
                 sent: true,
             },
         ];
