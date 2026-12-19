@@ -38,7 +38,7 @@ pub enum Family {
     /// Commands of the shell, such as those of the name server.
     Shell,
     /// Forms of the Configuration utility.
-    Gui,
+    Tmui,
 }
 
 impl Family {
@@ -46,7 +46,7 @@ impl Family {
     /// carries them.
     #[must_use]
     pub fn alone(self) -> bool {
-        matches!(self, Self::Shell | Self::Gui)
+        matches!(self, Self::Shell | Self::Tmui)
     }
 }
 
@@ -58,7 +58,7 @@ impl Family {
             Self::Rest => "rest",
             Self::Tmsh => "tmsh",
             Self::Shell => "zonerunner",
-            Self::Gui => "gui",
+            Self::Tmui => "tmui",
         }
     }
 }
@@ -368,7 +368,7 @@ impl Unit {
         if steps().any(|s| matches!(s, Step::Shell { .. })) {
             Family::Shell
         } else if steps().any(|s| matches!(s, Step::Form { .. })) {
-            Family::Gui
+            Family::Tmui
         } else if steps().any(|s| matches!(s, Step::Tmsh { .. } | Step::TmshMerge { .. })) {
             Family::Tmsh
         } else {

@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! The GUI codec against a simulated Configuration utility: the login, the
+//! The tmui codec against a simulated Configuration utility: the login, the
 //! list, create and properties pages of the metadata formats of PEM, their
 //! forms, and a connection that drops after a post.
 
@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 use std::sync::Mutex;
 
 use bigip_call::{Call, Class, Delivery, Problem};
-use bigip_driver_gui::Credentials;
+use bigip_driver_tmui::Credentials;
 use bigip_object::{ObjectRef, Observation, Value};
 use bigip_planner::{Change, Operation};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
@@ -163,7 +163,7 @@ impl HttpExchange for Fake {
     fn exchange(&self, _call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         let mut device = self.0.lock().expect("the device");
         let path = request.path.as_str();
-        if path == bigip_driver_gui::LOGIN {
+        if path == bigip_driver_tmui::LOGIN {
             return Ok(reply(
                 302,
                 &[
@@ -183,7 +183,7 @@ impl HttpExchange for Fake {
                 String::new(),
             ));
         }
-        if let Some(rest) = path.strip_prefix(bigip_driver_gui::FORM) {
+        if let Some(rest) = path.strip_prefix(bigip_driver_tmui::FORM) {
             let fields = decode(&request.body);
             let query = rest.trim_start_matches('?').to_owned();
             return match device.drop.take() {
@@ -215,9 +215,9 @@ impl HttpExchange for Fake {
     }
 }
 
-fn codec(fake: &Fake) -> GuiCodec {
+fn codec(fake: &Fake) -> TmuiCodec {
     let exchange: Arc<dyn HttpExchange> = Arc::new(fake.clone());
-    GuiCodec::new(GuiDriver::new(
+    TmuiCodec::new(TmuiDriver::new(
         exchange,
         Credentials {
             user: "gui-test".into(),
@@ -226,8 +226,8 @@ fn codec(fake: &Fake) -> GuiCodec {
     ))
 }
 
-/// The source of the readback: the GUI codec alone.
-struct Src(GuiCodec);
+/// The source of the readback: the tmui codec alone.
+struct Src(TmuiCodec);
 
 impl crate::Source for Src {
     fn identity(&self, _call: &Call) -> Result<crate::DeviceIdentity, Problem> {
@@ -243,7 +243,7 @@ impl crate::Source for Src {
             inputs: vec![],
             absent: vec![],
             epochs: BTreeMap::new(),
-            source: "gui".into(),
+            source: "tmui".into(),
             complete: true,
             supplied: true,
             reach: crate::Reach::Kinds,
@@ -338,8 +338,8 @@ fn the_catalogue_gives_the_item_of_the_metadata_formats() {
         item.fields.keys().map(String::as_str).collect::<Vec<_>>(),
         ["definition", "description"]
     );
-    assert!(is_gui(&Kind::new(KIND)));
-    assert!(!is_gui(&Kind::new("ltm/virtual")));
+    assert!(is_tmui(&Kind::new(KIND)));
+    assert!(!is_tmui(&Kind::new("ltm/virtual")));
 }
 
 #[test]
@@ -358,7 +358,7 @@ fn a_form_goes_as_a_browser_sends_it() {
 <input type="submit" name="update" id="props_update" value="Update"/>
 <input type="submit" name="delete" value="Delete"/>
 </form>"#;
-    let form = &bigip_driver_gui::html::forms(html)[0];
+    let form = &bigip_driver_tmui::html::forms(html)[0];
     let body = fill(
         form,
         &[
@@ -391,10 +391,10 @@ fn a_form_goes_as_a_browser_sends_it() {
         "__handler=%2Ftmui%2Fx%2Fproperties&__source=props_update&__linked=false&__fromError=false"
     );
     let missing = fill(form, &[("nope".into(), "1".into())], "update").unwrap_err();
-    assert_eq!(missing.code, "bigip.gui.form");
+    assert_eq!(missing.code, "bigip.tmui.form");
     assert_eq!(
         fill(form, &[], "finished").unwrap_err().code,
-        "bigip.gui.form"
+        "bigip.tmui.form"
     );
 }
 
@@ -432,7 +432,7 @@ fn each_object_is_one_form() {
     let set = change(&fake, vec![create("/Common/f1")]);
     let unit = one_unit(&set);
     assert_eq!(unit.route, ROUTE);
-    assert_eq!(unit.family(), crate::port::Family::Gui);
+    assert_eq!(unit.family(), crate::port::Family::Tmui);
     assert_eq!(
         unit.steps,
         [Step::Form {
@@ -482,7 +482,7 @@ fn each_object_is_one_form() {
         baselines: vec![],
         operations: vec![create("/tenant/f2")],
     };
-    assert_eq!(units(&outside).unwrap_err().code, "bigip.gui.name");
+    assert_eq!(units(&outside).unwrap_err().code, "bigip.tmui.name");
     // Two units of the GUI never join one group.
     let two = ChangeSet {
         baselines: vec![],
@@ -497,8 +497,8 @@ fn a_save_posts_the_whole_form_and_reads_back() {
     let set = change(&fake, vec![create("/Common/f1")]);
     let unit = one_unit(&set);
     let receipts = Receipts::default();
-    let gui = codec(&fake);
-    let outcome = gui.submit(&Call::new(), &unit, "a1", &receipts, &Src(gui.clone()));
+    let tmui = codec(&fake);
+    let outcome = tmui.submit(&Call::new(), &unit, "a1", &receipts, &Src(tmui.clone()));
     assert!(committed(&outcome), "{outcome:#?}");
     let device = fake.0.lock().unwrap();
     assert_eq!(
@@ -525,16 +525,16 @@ fn an_object_that_changed_after_the_preview_gets_no_form() {
         .unwrap()
         .formats
         .insert("/Common/f1".into(), ("x".into(), "y".into()));
-    let gui = codec(&fake);
-    let outcome = gui.submit(
+    let tmui = codec(&fake);
+    let outcome = tmui.submit(
         &Call::new(),
         &unit,
         "a1",
         &Receipts::default(),
-        &Src(gui.clone()),
+        &Src(tmui.clone()),
     );
     assert!(
-        matches!(&outcome, Outcome::NotCommitted { proof: Proof::Stale, cause } if cause.code == "bigip.gui.stale"),
+        matches!(&outcome, Outcome::NotCommitted { proof: Proof::Stale, cause } if cause.code == "bigip.tmui.stale"),
         "{outcome:#?}"
     );
     assert_eq!(fake.0.lock().unwrap().posts, Vec::<String>::new());
@@ -546,17 +546,17 @@ fn a_message_of_the_page_is_a_refusal() {
     let set = change(&fake, vec![create("/Common/f1")]);
     let unit = one_unit(&set);
     fake.0.lock().unwrap().refuse = Some("Invalid definition");
-    let gui = codec(&fake);
-    let outcome = gui.submit(
+    let tmui = codec(&fake);
+    let outcome = tmui.submit(
         &Call::new(),
         &unit,
         "a1",
         &Receipts::default(),
-        &Src(gui.clone()),
+        &Src(tmui.clone()),
     );
     assert!(
         matches!(&outcome, Outcome::Refused { problem, .. }
-            if problem.code == "bigip.gui.refused" && problem.message.contains("Invalid definition")),
+            if problem.code == "bigip.tmui.refused" && problem.message.contains("Invalid definition")),
         "{outcome:#?}"
     );
 }
@@ -568,16 +568,16 @@ fn a_lost_reply_resolves_by_a_readback_after_the_request_limit() {
         let set = change(&fake, vec![create("/Common/f1")]);
         let unit = one_unit(&set);
         fake.0.lock().unwrap().drop = Some(applied);
-        let gui = codec(&fake);
+        let tmui = codec(&fake);
         let receipts = Receipts::default();
-        let outcome = gui.submit(&Call::new(), &unit, "a1", &receipts, &Src(gui.clone()));
+        let outcome = tmui.submit(&Call::new(), &unit, "a1", &receipts, &Src(tmui.clone()));
         assert!(matches!(outcome, Outcome::InDoubt { .. }), "{outcome:#?}");
         assert!(receipts.0.lock().unwrap().iter().any(Receipt::sent));
         let receipt = receipts.0.lock().unwrap().last().cloned();
         let Some(Receipt::Form { at, .. }) = receipt else {
             panic!("a form receipt: {receipt:?}");
         };
-        let src = Src(gui.clone());
+        let src = Src(tmui.clone());
         // The device gives its request limit, 300 s.
         let limit = |_: &Call| Ok(300);
         let resolve = |now| {
@@ -613,7 +613,7 @@ fn a_lost_reply_resolves_by_a_readback_after_the_request_limit() {
         if !applied {
             assert!(
                 matches!(&blind, Outcome::InDoubt { cause, .. }
-                    if cause.code == "bigip.gui.pending" && cause.message.contains("could not be read")),
+                    if cause.code == "bigip.tmui.pending" && cause.message.contains("could not be read")),
                 "{blind:#?}"
             );
         }
@@ -624,12 +624,12 @@ fn a_lost_reply_resolves_by_a_readback_after_the_request_limit() {
             // The device can still run the save until the limit has passed.
             assert!(
                 matches!(&soon, Outcome::InDoubt { cause, next_check, .. }
-                    if cause.code == "bigip.gui.pending"
+                    if cause.code == "bigip.tmui.pending"
                         && *next_check > std::time::SystemTime::now() + std::time::Duration::from_secs(280)),
                 "{soon:#?}"
             );
             assert!(
-                matches!(&late, Outcome::NotCommitted { proof: Proof::Revoked, cause } if cause.code == "bigip.gui.lost"),
+                matches!(&late, Outcome::NotCommitted { proof: Proof::Revoked, cause } if cause.code == "bigip.tmui.lost"),
                 "{late:#?}"
             );
         }
@@ -647,9 +647,9 @@ fn a_profile_without_a_gui_driver_refuses_an_item_of_the_gui() {
     let problem = crate::port::Transactions::units(&rest, &set).unwrap_err();
     assert_eq!(
         (problem.class, problem.code.as_str()),
-        (Class::Unsupported, "bigip.gui.driver")
+        (Class::Unsupported, "bigip.tmui.driver")
     );
-    let with = crate::rest::RestCodec::new(Fake::default()).with_gui(codec(&Fake::default()));
+    let with = crate::rest::RestCodec::new(Fake::default()).with_tmui(codec(&Fake::default()));
     let units = crate::port::Transactions::units(&with, &set).expect("the units");
     assert!(crate::port::Transactions::owns(&with, &units[0]));
 }

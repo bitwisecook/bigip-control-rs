@@ -75,7 +75,7 @@ pub struct Profile {
     account: Option<Box<str>>,
     asm: Option<Arc<dyn bigip_transport::HttpExchange>>,
     shell: Option<Arc<dyn bigip_transport::ShellCarrier>>,
-    gui: Option<bigip_adaptor::gui::GuiCodec>,
+    tmui: Option<bigip_adaptor::tmui::TmuiCodec>,
 }
 
 #[derive(Clone)]
@@ -97,7 +97,7 @@ impl Profile {
             account: None,
             asm: None,
             shell: None,
-            gui: None,
+            tmui: None,
         }
     }
 
@@ -107,18 +107,18 @@ impl Profile {
     /// these credentials, and names `origin`, such as
     /// `https://bigip.example`, as the referrer of each request, as a
     /// browser does. An account whose password expired is refused: it must
-    /// change its password first. Without a GUI driver, a change to such an
+    /// change its password first. Without a tmui driver, a change to such an
     /// item is refused.
     #[must_use]
-    pub fn with_gui(
+    pub fn with_tmui(
         mut self,
         exchange: impl HttpExchange + 'static,
-        credentials: bigip_driver_gui::Credentials,
+        credentials: bigip_driver_tmui::Credentials,
         origin: &str,
     ) -> Self {
         let exchange: Arc<dyn HttpExchange> = Arc::new(exchange);
-        self.gui = Some(bigip_adaptor::gui::GuiCodec::new(
-            bigip_driver_gui::GuiDriver::new(exchange, credentials).with_origin(origin),
+        self.tmui = Some(bigip_adaptor::tmui::TmuiCodec::new(
+            bigip_driver_tmui::TmuiDriver::new(exchange, credentials).with_origin(origin),
         ));
         self
     }
@@ -194,7 +194,7 @@ impl Profile {
             account,
             asm: None,
             shell: None,
-            gui: None,
+            tmui: None,
         }
     }
 
@@ -267,8 +267,8 @@ fn bind(
                 Some(resolver) => RestCodec::with_secrets(exchange, Arc::clone(resolver)),
                 None => RestCodec::new(exchange),
             };
-            let codec = match &profile.gui {
-                Some(gui) => codec.with_gui(gui.clone()),
+            let codec = match &profile.tmui {
+                Some(tmui) => codec.with_tmui(tmui.clone()),
                 None => codec,
             };
             let writes = Writes {
@@ -283,8 +283,8 @@ fn bind(
                 Some(shell) => codec.with_shell(Arc::clone(shell)),
                 None => codec,
             };
-            let codec = match &profile.gui {
-                Some(gui) => codec.with_gui(gui.clone()),
+            let codec = match &profile.tmui {
+                Some(tmui) => codec.with_tmui(tmui.clone()),
                 None => codec,
             };
             let codec = Arc::new(match &profile.asm {
@@ -346,7 +346,7 @@ impl std::fmt::Debug for Profile {
             .field("account", &self.account)
             .field("asm", &self.asm.is_some())
             .field("shell", &self.shell.is_some())
-            .field("gui", &self.gui.is_some())
+            .field("tmui", &self.tmui.is_some())
             .finish()
     }
 }

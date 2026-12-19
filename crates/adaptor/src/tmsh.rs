@@ -119,7 +119,7 @@ pub struct TmshCodec<C> {
     driver: TmshDriver<C>,
     asm: Option<crate::asm::AsmCodec<std::sync::Arc<dyn bigip_transport::HttpExchange>>>,
     shell: Option<crate::zonerunner::Carried>,
-    gui: Option<crate::gui::GuiCodec>,
+    tmui: Option<crate::tmui::TmuiCodec>,
 }
 
 /// The shell through tmsh: `run util bash -c`, which gives exit status 0
@@ -245,16 +245,16 @@ impl<C: TmshCarrier> TmshCodec<C> {
             driver: TmshDriver::new(carrier).with_classifier(crate::classify),
             asm: None,
             shell: None,
-            gui: None,
+            tmui: None,
         }
     }
 
-    /// The codec with the GUI driver of the same device, for the items that
+    /// The codec with the tmui driver of the same device, for the items that
     /// only the Configuration utility writes. Without one, a change to such
     /// an item is refused.
     #[must_use]
-    pub fn with_gui(mut self, gui: crate::gui::GuiCodec) -> Self {
-        self.gui = Some(gui);
+    pub fn with_tmui(mut self, tmui: crate::tmui::TmuiCodec) -> Self {
+        self.tmui = Some(tmui);
         self
     }
 
@@ -272,7 +272,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
         request_timeout(&reply.stdout).ok_or_else(|| {
             Problem::new(
                 Class::Unsupported,
-                "bigip.gui.limit",
+                "bigip.tmui.limit",
                 "sys httpd has no request timeout",
             )
         })
@@ -367,10 +367,10 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
         // ZoneRunner comes from the shell.
         self.zonerunner(|zr| zr.read_into(call, plan, &mut batch))
             .map_err(|problem| problem.operation("adaptor.load"))?;
-        // The items that only the GUI writes come from the GUI driver, where
+        // The items that only the GUI writes come from the tmui driver, where
         // the profile has one.
-        if let Some(gui) = &self.gui {
-            gui.read_into(call, plan, &mut batch)
+        if let Some(tmui) = &self.tmui {
+            tmui.read_into(call, plan, &mut batch)
                 .map_err(|problem| problem.operation("adaptor.load"))?;
         }
         // WAF policies come from the WAF service where the profile has one.
@@ -378,7 +378,7 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             .names
             .iter()
             .filter(|key| {
-                !crate::zonerunner::is_zonerunner(&key.kind) && !crate::gui::is_gui(&key.kind)
+                !crate::zonerunner::is_zonerunner(&key.kind) && !crate::tmui::is_tmui(&key.kind)
             })
             .partition(|key| self.asm.is_some() && crate::asm::is_waf(&key.kind));
         if let Some(waf) = &self.asm {
@@ -425,7 +425,7 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
         for kind in plan
             .kinds
             .iter()
-            .filter(|k| !k.as_str().starts_with("zonerunner ") && !crate::gui::is_gui(k))
+            .filter(|k| !k.as_str().starts_with("zonerunner ") && !crate::tmui::is_tmui(k))
         {
             // tmsh lists a family, such as `ltm monitor`, as nothing: each
             // kind in it is listed alone.
@@ -1193,13 +1193,13 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         (tmsh.contains(&route) && !unit.steps.iter().any(|s| matches!(s, Step::Rest { .. })))
             || (waf.contains(&route) && self.asm.is_some())
             || crate::zonerunner::owns(unit)
-            || (crate::gui::owns(unit) && self.gui.is_some())
+            || (crate::tmui::owns(unit) && self.tmui.is_some())
     }
 
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
-        let (gui, rest) = crate::rest::split_by(change, |key| crate::gui::is_gui(&key.kind));
-        if self.gui.is_none() {
-            crate::gui::refuse(&gui)?;
+        let (tmui, rest) = crate::rest::split_by(change, |key| crate::tmui::is_tmui(&key.kind));
+        if self.tmui.is_none() {
+            crate::tmui::refuse(&tmui)?;
         }
         let (zonerunner, rest) =
             crate::rest::split_by(&rest, |key| crate::zonerunner::is_zonerunner(&key.kind));
@@ -1208,7 +1208,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         if !zonerunner.operations.is_empty() {
             out.extend(crate::zonerunner::units(&zonerunner)?);
         }
-        out.extend(crate::gui::units(&gui)?);
+        out.extend(crate::tmui::units(&tmui)?);
         if !waf.operations.is_empty() {
             self.asm_or_refuse()?;
             out.extend(crate::asm::units(&waf)?);
@@ -1227,8 +1227,8 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         if crate::zonerunner::owns(unit) {
             return self.zonerunner(|zr| zr.submit(call, unit, attempt, recorder, self));
         }
-        if let (true, Some(gui)) = (crate::gui::owns(unit), &self.gui) {
-            return gui.submit(call, unit, attempt, recorder, self);
+        if let (true, Some(tmui)) = (crate::tmui::owns(unit), &self.tmui) {
+            return tmui.submit(call, unit, attempt, recorder, self);
         }
         let merge = matches!(unit.steps.as_slice(), [Step::TmshMerge { .. }]);
         if let Some(refused) =
@@ -1340,8 +1340,8 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         if crate::zonerunner::owns(unit) {
             return self.zonerunner(|zr| zr.resolve(call, unit, attempt, self));
         }
-        if let (true, Some(gui)) = (crate::gui::owns(unit), &self.gui) {
-            return gui.resolve(call, unit, attempt, receipt, self, &|call| {
+        if let (true, Some(tmui)) = (crate::tmui::owns(unit), &self.tmui) {
+            return tmui.resolve(call, unit, attempt, receipt, self, &|call| {
                 self.request_limit(call)
             });
         }
@@ -1430,7 +1430,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
     fn release(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
         // ZoneRunner has no fence to remove: its fence is a prerequisite or
         // a digest.
-        if crate::zonerunner::owns(unit) || crate::gui::owns(unit) {
+        if crate::zonerunner::owns(unit) || crate::tmui::owns(unit) {
             return Ok(());
         }
         // The old copies go after the window. A copy that stays is one that

@@ -25,7 +25,7 @@ bigip-driver-rest = { path = "crates/drivers/rest" }
 bigip-driver-tmsh = { path = "crates/drivers/tmsh" }
 bigip-driver-tmctl = { path = "crates/drivers/tmctl" }
 bigip-driver-tmstat = { path = "crates/drivers/tmstat" }
-bigip-driver-gui = { path = "crates/drivers/gui" }
+bigip-driver-tmui = { path = "crates/drivers/tmui" }
 bigip-execution = { path = "crates/execution" }
 bigip-planner = { path = "crates/planner" }
 bigip-transport = { path = "crates/transports/core" }

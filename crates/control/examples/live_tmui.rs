@@ -1,8 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! The GUI driver against a live lab device with PEM provisioned
-//! (layers.md "The GUI driver"): the metadata formats of service chains,
+//! The tmui driver against a live lab device with PEM provisioned
+//! (layers.md "The tmui driver"): the metadata formats of service chains,
 //! which only the Configuration utility writes.
 //!
 //! `BIGIP_SHELL` is the command that opens a root shell on the device and runs
@@ -39,7 +39,7 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use bigip_control::blocking::{Adaptor, CommitOutcome, Device, Profile, Providers};
-use bigip_control::driver::gui::Credentials;
+use bigip_control::driver::tmui::Credentials;
 use bigip_control::transport::https::{Https, Options};
 use bigip_control::{Call, Class, Delivery, ObjectRef, Problem, Value};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
@@ -75,7 +75,7 @@ struct Faults {
 impl HttpExchange for Faults {
     fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         let post =
-            request.method == "POST" && request.path.starts_with(bigip_control::driver::gui::FORM);
+            request.method == "POST" && request.path.starts_with(bigip_control::driver::tmui::FORM);
         if !post {
             return self.inner.exchange(call, request);
         }
@@ -163,7 +163,7 @@ fn commit(
         let pending = resolved
             .as_ref()
             .err()
-            .is_some_and(|e| e.problem().code == "bigip.gui.pending");
+            .is_some_and(|e| e.problem().code == "bigip.tmui.pending");
         if pending {
             std::thread::sleep(std::time::Duration::from_secs(305));
             let again = reopen().run(&run).and_then(|r| r.outcome(call));
@@ -186,7 +186,7 @@ fn steps(
     record("load", load(call, device));
 
     // 2. A new format.
-    let mut tx = device.transaction(Some(&format!("gui-create-{stamp:x}")));
+    let mut tx = device.transaction(Some(&format!("tmui-create-{stamp:x}")));
     tx.add(
         &format_key(),
         [
@@ -205,7 +205,7 @@ fn steps(
 
     // 3. A drop after the device got the save.
     *faults.next.lock().expect("lock") = Some(Drop::AfterApply);
-    let mut tx = device.transaction(Some(&format!("gui-dropped-{stamp:x}")));
+    let mut tx = device.transaction(Some(&format!("tmui-dropped-{stamp:x}")));
     tx.set(
         &format_key(),
         &["description"],
@@ -219,7 +219,7 @@ fn steps(
 
     // 4. A drop before the save reached the device.
     *faults.next.lock().expect("lock") = Some(Drop::BeforeApply);
-    let mut tx = device.transaction(Some(&format!("gui-lost-{stamp:x}")));
+    let mut tx = device.transaction(Some(&format!("tmui-lost-{stamp:x}")));
     tx.set(
         &format_key(),
         &["description"],
@@ -241,14 +241,14 @@ fn stale(
     reopen: &dyn Fn() -> Adaptor,
 ) {
     let stamp = std::process::id();
-    let mut tx = device.transaction(Some(&format!("gui-stale-{stamp:x}")));
+    let mut tx = device.transaction(Some(&format!("tmui-stale-{stamp:x}")));
     tx.set(
         &format_key(),
         &["description"],
         Value::Text("from the preview".into()),
     );
     let preview = tx.load(call).map(|()| tx.preview());
-    let mut other_tx = other.transaction(Some(&format!("gui-other-{stamp:x}")));
+    let mut other_tx = other.transaction(Some(&format!("tmui-other-{stamp:x}")));
     other_tx.set(
         &format_key(),
         &["description"],
@@ -275,7 +275,7 @@ fn teardown(
     reopen: &dyn Fn() -> Adaptor,
     label: &str,
 ) {
-    let mut tx = device.transaction(Some(&format!("gui-{label}-{:x}", std::process::id())));
+    let mut tx = device.transaction(Some(&format!("tmui-{label}-{:x}", std::process::id())));
     tx.delete(&format_key());
     let result = commit(call, &mut tx, faults, reopen);
     record(label, json!({"commit": result, "read": load(call, device)}));
@@ -309,7 +309,7 @@ fn main() {
     });
     let origin = format!("https://{authority}");
     let profile = |faults: Arc<Faults>| {
-        Profile::rest(CurlExchange::new(shell.clone())).with_gui(
+        Profile::rest(CurlExchange::new(shell.clone())).with_tmui(
             faults,
             Credentials {
                 user: USER.into(),

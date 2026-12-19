@@ -204,7 +204,7 @@ fn every_item_that_the_gui_writes_has_a_carrier() {
     let routes = bigip_adaptor::appliance::capabilities();
     // The GUI part: each item is a kind of the model, with a form for each
     // operation through the route of the GUI, for one build.
-    let items = bigip_adaptor::gui::items();
+    let items = bigip_adaptor::tmui::items();
     assert_ne!(items.len(), 0, "the GUI part has items");
     for item in items {
         let kind = item.kind.path();
@@ -218,14 +218,14 @@ fn every_item_that_the_gui_writes_has_a_carrier() {
             assert!(
                 routes.iter().any(|c| c.kind == kind
                     && c.operation == operation
-                    && c.route == bigip_adaptor::gui::ROUTE
+                    && c.route == bigip_adaptor::tmui::ROUTE
                     && c.version == "21.1.0.4"),
                 "{kind}#{operation}"
             );
         }
         assert!(!item.fields.is_empty(), "{kind}");
         let record = compiled
-            .records_of(Part::Gui, "item")
+            .records_of(Part::Tmui, "item")
             .find(|r| *r.id == *kind)
             .expect("the record");
         assert_eq!(record.get("build"), Some("21.1.0.4"), "{kind}");
@@ -233,17 +233,17 @@ fn every_item_that_the_gui_writes_has_a_carrier() {
     // Nothing else goes through the route of the GUI.
     for capability in routes
         .iter()
-        .filter(|c| c.route == bigip_adaptor::gui::ROUTE)
+        .filter(|c| c.route == bigip_adaptor::tmui::ROUTE)
     {
         assert!(
-            bigip_adaptor::gui::is_gui(&Kind::new(&capability.kind)),
+            bigip_adaptor::tmui::is_tmui(&Kind::new(&capability.kind)),
             "{}",
             capability.kind
         );
     }
     // The static study of the GUI code is a private pack: each item that the
     // GUI writes has a carrier, or the lab proved that nothing writes it.
-    let study: Vec<_> = compiled.records_of(Part::Gui, "study").collect();
+    let study: Vec<_> = compiled.records_of(Part::Tmui, "study").collect();
     assert_eq!(
         study.is_empty(),
         option_env!("BIGIP_PRIVATE_CATALOGUE").is_none(),
@@ -251,10 +251,10 @@ fn every_item_that_the_gui_writes_has_a_carrier() {
     );
     for record in study {
         match record.get("category") {
-            Some("gui") => {
+            Some("tmui") => {
                 let kind = record.get("kind").unwrap_or_default();
                 assert!(
-                    bigip_adaptor::gui::is_gui(&Kind::new(kind)),
+                    bigip_adaptor::tmui::is_tmui(&Kind::new(kind)),
                     "{}: {kind} is not in the GUI part",
                     record.id
                 );

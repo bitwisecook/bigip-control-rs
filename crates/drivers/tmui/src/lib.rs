@@ -1,11 +1,11 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! The GUI driver: the pages and forms of the Configuration utility, over any
+//! The tmui driver: the pages and forms of the Configuration utility, over any
 //! [`HttpExchange`]. It logs in through the login form, keeps the session
 //! cookies, gets a page, and posts a form. It returns each page with its
 //! forms and messages as the page gives them. It has no semantic logic: the
-//! GUI codec of the adaptor chooses the fields of a form.
+//! tmui codec of the adaptor chooses the fields of a form.
 //!
 //! It follows no redirect. It sends a page read again after a failure, and a
 //! post again only when the device did not get it, or when the device sent
@@ -22,7 +22,7 @@ pub mod html;
 pub use html::{Choice, Field, Form, Tag};
 
 /// The source of the problems of this driver.
-pub const SOURCE: &str = "driver:gui";
+pub const SOURCE: &str = "driver:tmui";
 /// The login page.
 pub const LOGIN_PAGE: &str = "/tmui/login.jsp";
 /// The login form posts here.
@@ -40,11 +40,11 @@ pub mod steps {
     use bigip_call::{RetryClass, Step};
 
     /// A login through the login form.
-    pub const LOGIN: Step = Step::new("gui:login", RetryClass::Once);
+    pub const LOGIN: Step = Step::new("tmui:login", RetryClass::Once);
     /// A read of one page.
-    pub const PAGE: Step = Step::new("gui:page", RetryClass::Read);
+    pub const PAGE: Step = Step::new("tmui:page", RetryClass::Read);
     /// A post of one form.
-    pub const POST: Step = Step::new("gui:post", RetryClass::Once);
+    pub const POST: Step = Step::new("tmui:post", RetryClass::Once);
 
     /// Every step.
     pub const ALL: &[Step] = &[LOGIN, PAGE, POST];
@@ -152,24 +152,24 @@ pub fn body(fields: &[(String, String)]) -> String {
         .join("&")
 }
 
-/// The GUI driver over one exchange.
-pub struct GuiDriver<E> {
+/// The tmui driver over one exchange.
+pub struct TmuiDriver<E> {
     exchange: E,
     credentials: Credentials,
     origin: String,
     session: Mutex<Option<Vec<(String, String)>>>,
 }
 
-impl<E> fmt::Debug for GuiDriver<E> {
+impl<E> fmt::Debug for TmuiDriver<E> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("GuiDriver")
+        f.debug_struct("TmuiDriver")
             .field("credentials", &self.credentials)
             .field("origin", &self.origin)
             .finish_non_exhaustive()
     }
 }
 
-impl<E: HttpExchange> GuiDriver<E> {
+impl<E: HttpExchange> TmuiDriver<E> {
     /// A driver over the exchange, for one account. The origin of the
     /// referrer is `https://localhost` until [`Self::with_origin`] sets it.
     pub fn new(exchange: E, credentials: Credentials) -> Self {
@@ -207,8 +207,8 @@ impl<E: HttpExchange> GuiDriver<E> {
     /// Logs in, and keeps the cookies of the session.
     ///
     /// # Errors
-    /// `unauthenticated`: `bigip.gui.login` when the device refuses the
-    /// account, or `bigip.gui.password-expired` when the account must change
+    /// `unauthenticated`: `bigip.tmui.login` when the device refuses the
+    /// account, or `bigip.tmui.password-expired` when the account must change
     /// its password first. The driver never changes it. A problem of the
     /// exchange as it is.
     pub fn login(&self, call: &Call) -> Result<(), Problem> {
@@ -244,7 +244,7 @@ impl<E: HttpExchange> GuiDriver<E> {
             return Err(login_problem(
                 &reply,
                 Class::Unauthenticated,
-                "bigip.gui.password-expired",
+                "bigip.tmui.password-expired",
                 "the account must change its password before it can use the Configuration utility",
             ));
         }
@@ -255,7 +255,7 @@ impl<E: HttpExchange> GuiDriver<E> {
         Err(login_problem(
             &reply,
             Class::Unauthenticated,
-            "bigip.gui.login",
+            "bigip.tmui.login",
             "the Configuration utility refused the login",
         ))
     }
@@ -289,7 +289,7 @@ impl<E: HttpExchange> GuiDriver<E> {
         }
         Err(Problem::new(
             Class::Unauthenticated,
-            "bigip.gui.session",
+            "bigip.tmui.session",
             "the Configuration utility ended the session again after a new login",
         )
         .delivered(Delivery::NotSent))
@@ -299,7 +299,7 @@ impl<E: HttpExchange> GuiDriver<E> {
     /// under [`PAGES`].
     ///
     /// # Errors
-    /// The problem of the exchange, or `bigip.gui.status` for a reply that is
+    /// The problem of the exchange, or `bigip.tmui.status` for a reply that is
     /// not a page.
     pub fn page(&self, call: &Call, page: &str) -> Result<Page, Problem> {
         let request = HttpRequest::new("GET", format!("{PAGES}{}", page.trim_start_matches('/')))
@@ -324,7 +324,7 @@ impl<E: HttpExchange> GuiDriver<E> {
     /// the device did not get it.
     ///
     /// # Errors
-    /// The problem of the exchange, or `bigip.gui.status` for a reply that is
+    /// The problem of the exchange, or `bigip.tmui.status` for a reply that is
     /// neither a page nor a redirect.
     pub fn post(
         &self,
@@ -396,7 +396,7 @@ fn status_problem(reply: &HttpReply, step: RetryClass) -> Problem {
     };
     Problem::new(
         class,
-        "bigip.gui.status",
+        "bigip.tmui.status",
         format!("the Configuration utility replied {}", reply.status),
     )
     .step(step)

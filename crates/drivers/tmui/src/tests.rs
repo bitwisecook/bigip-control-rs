@@ -61,8 +61,8 @@ fn logged_in() -> Result<HttpReply, Problem> {
     )
 }
 
-fn driver(device: Device) -> GuiDriver<Device> {
-    GuiDriver::new(
+fn driver(device: Device) -> TmuiDriver<Device> {
+    TmuiDriver::new(
         device,
         Credentials {
             user: "gui-user".into(),
@@ -162,7 +162,7 @@ fn a_refused_or_expired_login_says_which_and_hides_the_password() {
     let problem = refused.login(&Call::default()).unwrap_err();
     assert_eq!(
         (problem.class, problem.code.as_str()),
-        (Class::Unauthenticated, "bigip.gui.login")
+        (Class::Unauthenticated, "bigip.tmui.login")
     );
     assert!(!format!("{problem:?}").contains("dummy pass"));
     assert!(!format!("{refused:?}").contains("dummy pass"));
@@ -175,7 +175,7 @@ fn a_refused_or_expired_login_says_which_and_hides_the_password() {
         "",
     )]));
     let problem = expired.login(&Call::default()).unwrap_err();
-    assert_eq!(problem.code, "bigip.gui.password-expired");
+    assert_eq!(problem.code, "bigip.tmui.password-expired");
 }
 
 #[test]

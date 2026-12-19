@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 #
 # The GUI part: the items that only the Configuration utility writes on
-# 21.1.0.4, and the forms that write them (layers.md "The GUI driver"). Each
+# 21.1.0.4, and the forms that write them (layers.md "The tmui driver"). Each
 # fact comes from a lab save through the forms, as a browser sends them, with
 # a read before and after.
 #
@@ -20,7 +20,7 @@
 # Pages are under /tmui/Control/jspmap/tmui/. Every form is `myform`.
 
 [source]
-name = "gui"
+name = "tmui"
 origin = "Lab saves through the forms of the Configuration utility of 21.1.0.4, as a browser sends them"
 scope = "public"
 layer = "reviewed"
@@ -40,7 +40,7 @@ form = "text"
 display = "Definition of the format"
 
 [[record]]
-part = "gui"
+part = "tmui"
 record = "item"
 id = "pem/sfc/metadata-format"
 
@@ -59,7 +59,7 @@ name-field = "name"
 "field.definition" = "definition"
 
 # The definition of a metadata format: one command on each line. The textarea
-# of the form keeps the line breaks (lab saves through the GUI driver).
+# of the form keeps the line breaks (lab saves through the tmui driver).
 [[record]]
 part = "model"
 record = "content"

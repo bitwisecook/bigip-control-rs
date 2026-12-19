@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: MIT
 
 [package]
-name = "bigip-driver-gui"
+name = "bigip-driver-tmui"
 publish.workspace = true
-description = "The GUI driver: pages and forms of the Configuration utility over HTTPS, with no semantic logic"
+description = "The tmui driver: pages and forms of the Configuration utility over HTTPS, with no semantic logic"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

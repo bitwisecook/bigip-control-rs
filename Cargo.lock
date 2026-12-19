@@ -173,11 +173,11 @@ dependencies = [
  "bigip-conf-tree",
  "bigip-driver-archive",
  "bigip-driver-declared",
- "bigip-driver-gui",
  "bigip-driver-rest",
  "bigip-driver-tmctl",
  "bigip-driver-tmsh",
  "bigip-driver-tmstat",
+ "bigip-driver-tmui",
  "bigip-object",
  "bigip-planner",
  "bigip-secrets",
@@ -263,8 +263,8 @@ dependencies = [
  "bigip-archive-input",
  "bigip-call",
  "bigip-device",
- "bigip-driver-gui",
  "bigip-driver-rest",
+ "bigip-driver-tmui",
  "bigip-execution",
  "bigip-journal",
  "bigip-model",
@@ -395,14 +395,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bigip-driver-gui"
-version = "0.1.0"
-dependencies = [
- "bigip-call",
- "bigip-transport",
-]
-
-[[package]]
 name = "bigip-driver-rest"
 version = "0.1.0"
 dependencies = [
@@ -438,6 +430,14 @@ dependencies = [
  "bigip-call",
  "bigip-transport",
  "bigip-transport-file",
+]
+
+[[package]]
+name = "bigip-driver-tmui"
+version = "0.1.0"
+dependencies = [
+ "bigip-call",
+ "bigip-transport",
 ]
 
 [[package]]

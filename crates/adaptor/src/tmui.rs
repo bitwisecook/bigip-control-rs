@@ -1,8 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! The GUI codec: the items that only the Configuration utility writes,
-//! through the forms of the GUI driver (layers.md "The GUI driver").
+//! The tmui codec: the items that only the Configuration utility writes,
+//! through the forms of the tmui driver (layers.md "The tmui driver").
 //!
 //! - **Items.** The GUI part of the catalogue gives each item: its kind, the
 //!   folder of its names, its pages, its buttons, and the form field of each
@@ -24,7 +24,7 @@ use std::fmt::Write as _;
 use std::sync::{Arc, OnceLock};
 
 use bigip_call::{Call, Class, Delivery, Problem};
-use bigip_driver_gui::{Field, Form, GuiDriver, Page, Tag};
+use bigip_driver_tmui::{Field, Form, TmuiDriver, Page, Tag};
 use bigip_object::catalogue::Part;
 use bigip_object::{Input, Kind, ObjectRef, Observation, Presence};
 use bigip_planner::{Change, Operation};
@@ -103,7 +103,7 @@ pub fn items() -> &'static [Item] {
     static ITEMS: OnceLock<Vec<Item>> = OnceLock::new();
     ITEMS.get_or_init(|| {
         crate::catalogue()
-            .records_of(Part::Gui, "item")
+            .records_of(Part::Tmui, "item")
             .filter_map(Item::of)
             .collect()
     })
@@ -117,7 +117,7 @@ pub fn item(kind: &Kind) -> Option<&'static Item> {
 
 /// True for a kind that only the GUI writes.
 #[must_use]
-pub fn is_gui(kind: &Kind) -> bool {
+pub fn is_tmui(kind: &Kind) -> bool {
     item(kind).is_some()
 }
 
@@ -128,22 +128,22 @@ pub fn owns(unit: &Unit) -> bool {
 }
 
 fn problem(class: Class, code: &str, message: impl Into<String>) -> Problem {
-    Problem::new(class, code, message).source("adaptor:gui")
+    Problem::new(class, code, message).source("adaptor:tmui")
 }
 
 /// The refusal of a change to an item of the GUI on a profile without a GUI
 /// driver.
 ///
 /// # Errors
-/// `unsupported` with `bigip.gui.driver` when the change set has such an
+/// `unsupported` with `bigip.tmui.driver` when the change set has such an
 /// item.
 pub fn refuse(change: &ChangeSet) -> Result<(), Problem> {
-    match change.operations.iter().find(|op| is_gui(&op.target.kind)) {
+    match change.operations.iter().find(|op| is_tmui(&op.target.kind)) {
         Some(op) => Err(problem(
             Class::Unsupported,
-            "bigip.gui.driver",
+            "bigip.tmui.driver",
             format!(
-                "{} goes only through the GUI driver, and the profile has none",
+                "{} goes only through the tmui driver, and the profile has none",
                 op.target.kind.path()
             ),
         )),
@@ -164,7 +164,7 @@ pub fn refuse(change: &ChangeSet) -> Result<(), Problem> {
 ///   `submit="always"`.
 ///
 /// # Errors
-/// `unsupported` with `bigip.gui.form` for a change of a field that the
+/// `unsupported` with `bigip.tmui.form` for a change of a field that the
 /// form does not have, or a button that it does not have.
 pub fn fill(
     form: &Form,
@@ -174,7 +174,7 @@ pub fn fill(
     let missing = |field: &str| {
         problem(
             Class::Unsupported,
-            "bigip.gui.form",
+            "bigip.tmui.form",
             format!("the form has no field {field} of the GUI part"),
         )
     };
@@ -253,8 +253,8 @@ pub fn query(form: &Form, button: &str) -> String {
         .unwrap_or_else(|| button.to_owned());
     format!(
         "__handler={}&__source={}&__linked=false&__fromError=false",
-        bigip_driver_gui::encode(handler),
-        bigip_driver_gui::encode(&source)
+        bigip_driver_tmui::encode(handler),
+        bigip_driver_tmui::encode(&source)
     )
 }
 
@@ -298,7 +298,7 @@ fn short<'k>(item: &Item, key: &'k ObjectRef) -> Result<&'k str, Problem> {
         .ok_or_else(|| {
             problem(
                 Class::Invalid,
-                "bigip.gui.name",
+                "bigip.tmui.name",
                 format!("{name} is not {}/<name>", item.folder),
             )
         })
@@ -307,8 +307,8 @@ fn short<'k>(item: &Item, key: &'k ObjectRef) -> Result<&'k str, Problem> {
 /// The units of a change set of GUI items: one form for each object.
 ///
 /// # Errors
-/// `invalid` with `bigip.gui.name` for a name outside the folder of the item,
-/// or `invalid` with `bigip.gui.change` for a change that no form carries.
+/// `invalid` with `bigip.tmui.name` for a name outside the folder of the item,
+/// or `invalid` with `bigip.tmui.change` for a change that no form carries.
 pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
     let mut by_owner: BTreeMap<ObjectRef, Vec<Operation>> = BTreeMap::new();
     let mut order: Vec<ObjectRef> = Vec::new();
@@ -325,7 +325,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
         let item = item(&key.kind).ok_or_else(|| {
             problem(
                 Class::Invalid,
-                "bigip.gui.change",
+                "bigip.tmui.change",
                 format!("the GUI part has no form for {}", key.kind.path()),
             )
         })?;
@@ -372,7 +372,7 @@ fn form_step(
     let unknown = |field: &str| {
         problem(
             Class::Invalid,
-            "bigip.gui.change",
+            "bigip.tmui.change",
             format!(
                 "the GUI part has no form field for {}#{field}",
                 key.kind.path()
@@ -401,7 +401,7 @@ fn form_step(
             _ => {
                 return Err(problem(
                     Class::Invalid,
-                    "bigip.gui.change",
+                    "bigip.tmui.change",
                     format!(
                         "the GUI part has no form for {} of {}",
                         crate::port::operation_name(op),
@@ -434,15 +434,15 @@ fn form_step(
     })
 }
 
-/// The GUI codec over one GUI driver.
+/// The tmui codec over one tmui driver.
 #[derive(Clone)]
-pub struct GuiCodec {
-    driver: Arc<GuiDriver<Arc<dyn HttpExchange>>>,
+pub struct TmuiCodec {
+    driver: Arc<TmuiDriver<Arc<dyn HttpExchange>>>,
 }
 
-impl std::fmt::Debug for GuiCodec {
+impl std::fmt::Debug for TmuiCodec {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("GuiCodec")
+        f.debug_struct("TmuiCodec")
             .field("driver", &self.driver)
             .finish()
     }
@@ -455,10 +455,10 @@ fn not_sent(cause: Problem) -> Outcome {
     }
 }
 
-impl GuiCodec {
-    /// The codec over a GUI driver.
+impl TmuiCodec {
+    /// The codec over a tmui driver.
     #[must_use]
-    pub fn new(driver: GuiDriver<Arc<dyn HttpExchange>>) -> Self {
+    pub fn new(driver: TmuiDriver<Arc<dyn HttpExchange>>) -> Self {
         Self {
             driver: Arc::new(driver),
         }
@@ -467,7 +467,7 @@ impl GuiCodec {
     /// The names of the objects of an item, from its list page.
     fn names(&self, call: &Call, item: &Item) -> Result<Vec<String>, Problem> {
         let page = self.driver.page(call, &item.list)?;
-        let mut out: Vec<String> = bigip_driver_gui::html::links(&page.html)
+        let mut out: Vec<String> = bigip_driver_tmui::html::links(&page.html)
             .iter()
             .filter_map(|link| {
                 let at = link.find(&item.link)?;
@@ -505,7 +505,7 @@ impl GuiCodec {
     /// Reads the objects of the GUI items of the plan into the batch.
     ///
     /// # Errors
-    /// The problem of the GUI driver.
+    /// The problem of the tmui driver.
     pub fn read_into(
         &self,
         call: &Call,
@@ -560,7 +560,7 @@ impl GuiCodec {
         let Some(item) = item(&unit.key.kind) else {
             return not_sent(problem(
                 Class::Invalid,
-                "bigip.gui.change",
+                "bigip.tmui.change",
                 format!("the GUI part has no form for {}", unit.key.kind.path()),
             ));
         };
@@ -572,7 +572,7 @@ impl GuiCodec {
         else {
             return not_sent(problem(
                 Class::Invalid,
-                "bigip.gui.change",
+                "bigip.tmui.change",
                 "the unit has no form",
             ));
         };
@@ -587,7 +587,7 @@ impl GuiCodec {
                 proof: Proof::Stale,
                 cause: problem(
                     Class::Stale,
-                    "bigip.gui.stale",
+                    "bigip.tmui.stale",
                     format!(
                         "{} changed after the preview, so the form was not sent",
                         unit.key
@@ -607,7 +607,7 @@ impl GuiCodec {
         let Some(form) = page.as_ref().and_then(|p| p.form(FORM)) else {
             return not_sent(problem(
                 Class::Unsupported,
-                "bigip.gui.form",
+                "bigip.tmui.form",
                 format!("the page {page:?} has no form"),
             ));
         };
@@ -630,7 +630,7 @@ impl GuiCodec {
                 step: Some(0),
                 problem: problem(
                     Class::Refused,
-                    "bigip.gui.refused",
+                    "bigip.tmui.refused",
                     format!(
                         "the Configuration utility refused the form: {}",
                         reply.messages.join("; ")
@@ -668,7 +668,7 @@ impl GuiCodec {
     }
 }
 
-/// As [`GuiCodec::resolve`], at a time in seconds since the Unix epoch.
+/// As [`TmuiCodec::resolve`], at a time in seconds since the Unix epoch.
 fn resolve_at(
     call: &Call,
     unit: &Unit,
@@ -727,7 +727,7 @@ fn resolve_at(
         proof: Proof::Revoked,
         cause: problem(
             Class::Unavailable,
-            "bigip.gui.lost",
+            "bigip.tmui.lost",
             format!(
                 "the save of the attempt did not take effect within the request limit of the device: {} differs",
                 drift.join(", ")
@@ -742,7 +742,7 @@ fn pending(receipt: Option<&Receipt>, wait: u64, message: String) -> Outcome {
     Outcome::InDoubt {
         receipt: receipt.cloned(),
         next_check: std::time::SystemTime::now() + std::time::Duration::from_secs(wait),
-        cause: problem(Class::Unavailable, "bigip.gui.pending", message),
+        cause: problem(Class::Unavailable, "bigip.tmui.pending", message),
     }
 }
 

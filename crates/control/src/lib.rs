@@ -106,9 +106,9 @@ pub mod driver {
     /// through a broker.
     /// The Configuration utility: its login form, pages and forms, for the
     /// items that only the GUI writes.
-    pub mod gui {
+    pub mod tmui {
         #[doc(inline)]
-        pub use bigip_driver_gui::*;
+        pub use bigip_driver_tmui::*;
     }
 
     pub mod rest {

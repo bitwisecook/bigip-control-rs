@@ -54,14 +54,14 @@ const EXISTS: &str = crate::EXISTS_ID;
 #[derive(Debug)]
 pub struct RestCodec<E> {
     driver: Arc<RestDriver<E>>,
-    gui: Option<crate::gui::GuiCodec>,
+    tmui: Option<crate::tmui::TmuiCodec>,
 }
 
 impl<E> Clone for RestCodec<E> {
     fn clone(&self) -> Self {
         Self {
             driver: Arc::clone(&self.driver),
-            gui: self.gui.clone(),
+            tmui: self.tmui.clone(),
         }
     }
 }
@@ -79,16 +79,16 @@ impl<E: HttpExchange> RestCodec<E> {
     pub fn new(exchange: E) -> Self {
         Self {
             driver: Arc::new(RestDriver::new(exchange).with_classifier(crate::classify)),
-            gui: None,
+            tmui: None,
         }
     }
 
-    /// The codec with the GUI driver of the same device, for the items that
+    /// The codec with the tmui driver of the same device, for the items that
     /// only the Configuration utility writes. Without one, a change to such
     /// an item is refused.
     #[must_use]
-    pub fn with_gui(mut self, gui: crate::gui::GuiCodec) -> Self {
-        self.gui = Some(gui);
+    pub fn with_tmui(mut self, tmui: crate::tmui::TmuiCodec) -> Self {
+        self.tmui = Some(tmui);
         self
     }
 
@@ -98,7 +98,7 @@ impl<E: HttpExchange> RestCodec<E> {
         reply["requestTimeout"].as_u64().ok_or_else(|| {
             Problem::new(
                 Class::Unsupported,
-                "bigip.gui.limit",
+                "bigip.tmui.limit",
                 "sys httpd has no request timeout",
             )
         })
@@ -113,7 +113,7 @@ impl<E: HttpExchange> RestCodec<E> {
                     .with_classifier(crate::classify)
                     .with_secrets(resolver),
             ),
-            gui: None,
+            tmui: None,
         }
     }
 
@@ -346,13 +346,13 @@ impl<E: HttpExchange> Source for RestCodec<E> {
             activations: std::collections::BTreeMap::new(),
             joined: crate::Joined::default(),
         };
-        // The items that only the GUI writes come from the GUI driver, where
+        // The items that only the GUI writes come from the tmui driver, where
         // the profile has one.
-        if let Some(gui) = &self.gui {
-            gui.read_into(call, plan, &mut batch)
+        if let Some(tmui) = &self.tmui {
+            tmui.read_into(call, plan, &mut batch)
                 .map_err(|problem| problem.operation("adaptor.load"))?;
         }
-        for key in plan.names.iter().filter(|k| !crate::gui::is_gui(&k.kind)) {
+        for key in plan.names.iter().filter(|k| !crate::tmui::is_tmui(&k.kind)) {
             // A declared application is read through the Declarative API of
             // the same session.
             if key.kind == Kind::new(crate::declared::KIND) {
@@ -381,7 +381,7 @@ impl<E: HttpExchange> Source for RestCodec<E> {
                 Err(problem) => return Err(problem.operation("adaptor.load")),
             }
         }
-        for kind in plan.kinds.iter().filter(|k| !crate::gui::is_gui(k)) {
+        for kind in plan.kinds.iter().filter(|k| !crate::tmui::is_tmui(k)) {
             if crate::asm::is_waf(kind) {
                 if kind.as_str() == "asm policy" {
                     self.asm()
@@ -1286,7 +1286,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
                 .steps
                 .iter()
                 .any(|step| matches!(step, Step::Tmsh { .. } | Step::TmshMerge { .. })))
-            || (crate::gui::owns(unit) && self.gui.is_some())
+            || (crate::tmui::owns(unit) && self.tmui.is_some())
     }
 
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
@@ -1304,16 +1304,16 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
                 ),
             ));
         }
-        let (gui, rest) = split(change, |key| crate::gui::is_gui(&key.kind));
+        let (tmui, rest) = split(change, |key| crate::tmui::is_tmui(&key.kind));
         let (declared, rest) = split(&rest, |key| key.kind == Kind::new(crate::declared::KIND));
         let (waf, rest) = split(&rest, |key| crate::asm::is_waf(&key.kind));
         let mut out = units(&rest)?;
         out.extend(crate::declared::units(&declared)?);
         out.extend(crate::asm::units(&waf)?);
-        if self.gui.is_none() {
-            crate::gui::refuse(&gui)?;
+        if self.tmui.is_none() {
+            crate::tmui::refuse(&tmui)?;
         }
-        out.extend(crate::gui::units(&gui)?);
+        out.extend(crate::tmui::units(&tmui)?);
         Ok(out)
     }
 
@@ -1325,8 +1325,8 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         attempt: &str,
         recorder: &dyn Recorder,
     ) -> Outcome {
-        if let (true, Some(gui)) = (crate::gui::owns(unit), &self.gui) {
-            return gui.submit(call, unit, attempt, recorder, self);
+        if let (true, Some(tmui)) = (crate::tmui::owns(unit), &self.tmui) {
+            return tmui.submit(call, unit, attempt, recorder, self);
         }
         let transaction = !matches!(
             unit.route.as_str(),
@@ -1357,8 +1357,8 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         attempt: &str,
         receipt: Option<&Receipt>,
     ) -> Outcome {
-        if let (true, Some(gui)) = (crate::gui::owns(unit), &self.gui) {
-            return gui.resolve(call, unit, attempt, receipt, self, &|call| {
+        if let (true, Some(tmui)) = (crate::tmui::owns(unit), &self.tmui) {
+            return tmui.resolve(call, unit, attempt, receipt, self, &|call| {
                 self.request_limit(call)
             });
         }
