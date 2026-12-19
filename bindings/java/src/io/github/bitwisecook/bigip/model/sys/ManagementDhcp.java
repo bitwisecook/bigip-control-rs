@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * sys/management-dhcp.
@@ -30,7 +31,9 @@ public final class ManagementDhcp extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ManagementDhcp(Observation observation) { super(KIND, ACCESS, observation); }
+    public ManagementDhcp(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class ManagementDhcp extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ManagementDhcp> allIn(View view) { return all(view, KIND, ManagementDhcp::new); }
+    public static Map<String, ManagementDhcp> allIn(View view) {
+        return all(view, KIND, ManagementDhcp::new);
+    }
 
     /**
      * client-id.
@@ -46,7 +51,9 @@ public final class ManagementDhcp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientId() { return readText("client-id"); }
+    public Optional<String> clientId() {
+        return readText("client-id");
+    }
 
     /**
      * description.
@@ -54,7 +61,9 @@ public final class ManagementDhcp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * hostname.
@@ -62,7 +71,9 @@ public final class ManagementDhcp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hostname() { return readText("hostname"); }
+    public Optional<String> hostname() {
+        return readText("hostname");
+    }
 
     /**
      * request-options.
@@ -70,7 +81,9 @@ public final class ManagementDhcp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> requestOptions() { return readText("request-options"); }
+    public Optional<String> requestOptions() {
+        return readText("request-options");
+    }
 
     /**
      * send-options.
@@ -78,5 +91,7 @@ public final class ManagementDhcp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sendOptions() { return readText("send-options"); }
+    public Optional<String> sendOptions() {
+        return readText("send-options");
+    }
 }

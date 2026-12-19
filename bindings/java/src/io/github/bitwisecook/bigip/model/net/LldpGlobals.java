@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/lldp-globals.
@@ -31,7 +32,9 @@ public final class LldpGlobals extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public LldpGlobals(Observation observation) { super(KIND, ACCESS, observation); }
+    public LldpGlobals(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class LldpGlobals extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, LldpGlobals> allIn(View view) { return all(view, KIND, LldpGlobals::new); }
+    public static Map<String, LldpGlobals> allIn(View view) {
+        return all(view, KIND, LldpGlobals::new);
+    }
 
     /**
      * disabled. Default: <code>false</code>.
@@ -47,7 +52,9 @@ public final class LldpGlobals extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> disabled() { return readFlag("disabled"); }
+    public Optional<Boolean> disabled() {
+        return readFlag("disabled");
+    }
 
     /**
      * enabled. Default: <code>false</code>.
@@ -55,7 +62,9 @@ public final class LldpGlobals extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> enabled() { return readFlag("enabled"); }
+    public Optional<Boolean> enabled() {
+        return readFlag("enabled");
+    }
 
     /**
      * max-neighbors-per-port. Default: <code>10</code>.
@@ -63,7 +72,9 @@ public final class LldpGlobals extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxNeighborsPerPort() { return readInteger("max-neighbors-per-port"); }
+    public OptionalLong maxNeighborsPerPort() {
+        return readInteger("max-neighbors-per-port");
+    }
 
     /**
      * reinit-delay. Default: <code>2</code>.
@@ -71,7 +82,9 @@ public final class LldpGlobals extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong reinitDelay() { return readInteger("reinit-delay"); }
+    public OptionalLong reinitDelay() {
+        return readInteger("reinit-delay");
+    }
 
     /**
      * tx-delay. Default: <code>2</code>.
@@ -79,7 +92,9 @@ public final class LldpGlobals extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong txDelay() { return readInteger("tx-delay"); }
+    public OptionalLong txDelay() {
+        return readInteger("tx-delay");
+    }
 
     /**
      * tx-hold. Default: <code>4</code>.
@@ -87,7 +102,9 @@ public final class LldpGlobals extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong txHold() { return readInteger("tx-hold"); }
+    public OptionalLong txHold() {
+        return readInteger("tx-hold");
+    }
 
     /**
      * tx-interval. Default: <code>30</code>.
@@ -95,5 +112,7 @@ public final class LldpGlobals extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong txInterval() { return readInteger("tx-interval"); }
+    public OptionalLong txInterval() {
+        return readInteger("tx-interval");
+    }
 }

@@ -25,7 +25,9 @@ public final class PolicyUrlEdit extends Edit {
      * @param key key of the object
      * @throws IllegalArgumentException if the key has another kind
      */
-    public PolicyUrlEdit(Draft tx, Key key) { super(KIND, tx, key); }
+    public PolicyUrlEdit(Draft tx, Key key) {
+        super(KIND, tx, key);
+    }
 
     /**
      * Edits one part of an object, such as a member of a pool.
@@ -34,113 +36,133 @@ public final class PolicyUrlEdit extends Edit {
      * @param field catalogue name of the parts
      * @param name name of the part
      */
-    public PolicyUrlEdit(Edit owner, String field, String name) { super(owner, field, name); }
+    public PolicyUrlEdit(Edit owner, String field, String name) {
+        super(owner, field, name);
+    }
 
     /**
      * Sets: Protocol. Only a replacement of the object changes it.
      *
      * @param value the value. Null is refused: call <code>clearProtocol</code>
      */
-    public void setProtocol(String value) { change("protocol", value, "clearProtocol"); }
+    public void setProtocol(String value) {
+        change("protocol", value, "clearProtocol");
+    }
 
-    /**
-     * Clears <code>protocol</code>: the field takes its default.
-     */
-    public void clearProtocol() { clearField("protocol"); }
+    /** Clears <code>protocol</code>: the field takes its default. */
+    public void clearProtocol() {
+        clearField("protocol");
+    }
 
     /**
      * Sets: URL. Only a replacement of the object changes it.
      *
      * @param value the value. Null is refused: call <code>clearName</code>
      */
-    public void setNameValue(String value) { change("name", value, "clearName"); }
+    public void setNameValue(String value) {
+        change("name", value, "clearName");
+    }
 
-    /**
-     * Clears <code>name</code>: the field takes its default.
-     */
-    public void clearName() { clearField("name"); }
+    /** Clears <code>name</code>: the field takes its default. */
+    public void clearName() {
+        clearField("name");
+    }
 
     /**
      * Sets: Type. Default: <code>explicit</code>. Only a replacement of the object changes it.
      *
      * @param value the value. Null is refused: call <code>clearType</code>
      */
-    public void setType(String value) { change("type", value, "clearType"); }
+    public void setType(String value) {
+        change("type", value, "clearType");
+    }
 
-    /**
-     * Clears <code>type</code>: the field takes its default.
-     */
-    public void clearType() { clearField("type"); }
+    /** Clears <code>type</code>: the field takes its default. */
+    public void clearType() {
+        clearField("type");
+    }
 
     /**
      * Sets: Method. Default: <code>&#42;</code>.
      *
      * @param value the value. Null is refused: call <code>clearMethod</code>
      */
-    public void setMethod(String value) { change("method", value, "clearMethod"); }
+    public void setMethod(String value) {
+        change("method", value, "clearMethod");
+    }
 
-    /**
-     * Clears <code>method</code>: the field takes its default.
-     */
-    public void clearMethod() { clearField("method"); }
+    /** Clears <code>method</code>: the field takes its default. */
+    public void clearMethod() {
+        clearField("method");
+    }
 
     /**
      * Sets: Description.
      *
      * @param value the value. Null is refused: call <code>clearDescription</code>
      */
-    public void setDescription(String value) { change("description", value, "clearDescription"); }
+    public void setDescription(String value) {
+        change("description", value, "clearDescription");
+    }
 
-    /**
-     * Clears <code>description</code>: the field takes its default.
-     */
-    public void clearDescription() { clearField("description"); }
+    /** Clears <code>description</code>: the field takes its default. */
+    public void clearDescription() {
+        clearField("description");
+    }
 
     /**
      * Sets: Allowed. Default: <code>true</code>.
      *
      * @param value the value
      */
-    public void setIsAllowed(boolean value) { change("is-allowed", Value.of(value)); }
+    public void setIsAllowed(boolean value) {
+        change("is-allowed", Value.of(value));
+    }
 
-    /**
-     * Clears <code>is-allowed</code>: the field takes its default.
-     */
-    public void clearIsAllowed() { clearField("is-allowed"); }
+    /** Clears <code>is-allowed</code>: the field takes its default. */
+    public void clearIsAllowed() {
+        clearField("is-allowed");
+    }
 
     /**
      * Sets: Staging.
      *
      * @param value the value
      */
-    public void setPerformStaging(boolean value) { change("perform-staging", Value.of(value)); }
+    public void setPerformStaging(boolean value) {
+        change("perform-staging", Value.of(value));
+    }
 
-    /**
-     * Clears <code>perform-staging</code>: the field takes its default.
-     */
-    public void clearPerformStaging() { clearField("perform-staging"); }
+    /** Clears <code>perform-staging</code>: the field takes its default. */
+    public void clearPerformStaging() {
+        clearField("perform-staging");
+    }
 
     /**
      * Sets: Check attack signatures. Default: <code>true</code>.
      *
      * @param value the value
      */
-    public void setAttackSignaturesCheck(boolean value) { change("attack-signatures-check", Value.of(value)); }
+    public void setAttackSignaturesCheck(boolean value) {
+        change("attack-signatures-check", Value.of(value));
+    }
 
-    /**
-     * Clears <code>attack-signatures-check</code>: the field takes its default.
-     */
-    public void clearAttackSignaturesCheck() { clearField("attack-signatures-check"); }
+    /** Clears <code>attack-signatures-check</code>: the field takes its default. */
+    public void clearAttackSignaturesCheck() {
+        clearField("attack-signatures-check");
+    }
 
     /**
      * Sets: Clickjacking protection. Default: <code>false</code>.
      *
      * @param value the value
      */
-    public void setClickjackingProtection(boolean value) { change("clickjacking-protection", Value.of(value)); }
+    public void setClickjackingProtection(boolean value) {
+        change("clickjacking-protection", Value.of(value));
+    }
 
-    /**
-     * Clears <code>clickjacking-protection</code>: the field takes its default.
-     */
-    public void clearClickjackingProtection() { clearField("clickjacking-protection"); }
+    /** Clears <code>clickjacking-protection</code>: the field takes its default. */
+    public void clearClickjackingProtection() {
+        clearField("clickjacking-protection");
+    }
 }

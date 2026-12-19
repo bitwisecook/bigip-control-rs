@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.cli;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * cli/preference.
@@ -31,7 +32,9 @@ public final class Preference extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Preference(Observation observation) { super(KIND, ACCESS, observation); }
+    public Preference(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class Preference extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Preference> allIn(View view) { return all(view, KIND, Preference::new); }
+    public static Map<String, Preference> allIn(View view) {
+        return all(view, KIND, Preference::new);
+    }
 
     /**
      * alias-path.
@@ -47,7 +52,9 @@ public final class Preference extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> aliasPath() { return readText("alias-path"); }
+    public Optional<String> aliasPath() {
+        return readText("alias-path");
+    }
 
     /**
      * confirm-edit. Default: <code>enabled</code>.
@@ -55,7 +62,9 @@ public final class Preference extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> confirmEdit() { return readText("confirm-edit"); }
+    public Optional<String> confirmEdit() {
+        return readText("confirm-edit");
+    }
 
     /**
      * display-threshold. Default: <code>100</code>.
@@ -63,7 +72,9 @@ public final class Preference extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong displayThreshold() { return readInteger("display-threshold"); }
+    public OptionalLong displayThreshold() {
+        return readInteger("display-threshold");
+    }
 
     /**
      * editor. Default: <code>vi</code>.
@@ -71,7 +82,9 @@ public final class Preference extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> editor() { return readText("editor"); }
+    public Optional<String> editor() {
+        return readText("editor");
+    }
 
     /**
      * history-date-time.
@@ -79,7 +92,9 @@ public final class Preference extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> historyDateTime() { return readText("history-date-time"); }
+    public Optional<String> historyDateTime() {
+        return readText("history-date-time");
+    }
 
     /**
      * history-file-size. Default: <code>10000</code>.
@@ -87,7 +102,9 @@ public final class Preference extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong historyFileSize() { return readInteger("history-file-size"); }
+    public OptionalLong historyFileSize() {
+        return readInteger("history-file-size");
+    }
 
     /**
      * history-size. Default: <code>500</code>.
@@ -95,7 +112,9 @@ public final class Preference extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong historySize() { return readInteger("history-size"); }
+    public OptionalLong historySize() {
+        return readInteger("history-size");
+    }
 
     /**
      * keymap. Default: <code>default</code>.
@@ -103,7 +122,9 @@ public final class Preference extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> keymap() { return readText("keymap"); }
+    public Optional<String> keymap() {
+        return readText("keymap");
+    }
 
     /**
      * list-all-properties. Default: <code>disabled</code>.
@@ -111,7 +132,9 @@ public final class Preference extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> listAllProperties() { return readText("list-all-properties"); }
+    public Optional<String> listAllProperties() {
+        return readText("list-all-properties");
+    }
 
     /**
      * pager. Default: <code>enabled</code>.
@@ -119,7 +142,9 @@ public final class Preference extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> pager() { return readText("pager"); }
+    public Optional<String> pager() {
+        return readText("pager");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -127,7 +152,9 @@ public final class Preference extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * prompt.
@@ -135,7 +162,9 @@ public final class Preference extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> prompt() { return readText("prompt"); }
+    public Optional<String> prompt() {
+        return readText("prompt");
+    }
 
     /**
      * show-aliases. Default: <code>enabled</code>.
@@ -143,7 +172,9 @@ public final class Preference extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> showAliases() { return readText("show-aliases"); }
+    public Optional<String> showAliases() {
+        return readText("show-aliases");
+    }
 
     /**
      * show-imported-versions. Default: <code>disabled</code>.
@@ -151,7 +182,9 @@ public final class Preference extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> showImportedVersions() { return readText("show-imported-versions"); }
+    public Optional<String> showImportedVersions() {
+        return readText("show-imported-versions");
+    }
 
     /**
      * stat-units. Default: <code>default</code>.
@@ -159,7 +192,9 @@ public final class Preference extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> statUnits() { return readText("stat-units"); }
+    public Optional<String> statUnits() {
+        return readText("stat-units");
+    }
 
     /**
      * suppress-warnings. Default: <code>none</code>.
@@ -167,7 +202,9 @@ public final class Preference extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> suppressWarnings() { return readText("suppress-warnings"); }
+    public Optional<String> suppressWarnings() {
+        return readText("suppress-warnings");
+    }
 
     /**
      * table-indent-width. Default: <code>2</code>.
@@ -175,7 +212,9 @@ public final class Preference extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong tableIndentWidth() { return readInteger("table-indent-width"); }
+    public OptionalLong tableIndentWidth() {
+        return readInteger("table-indent-width");
+    }
 
     /**
      * tcl-syntax-highlighting. Default: <code>disabled</code>.
@@ -183,7 +222,9 @@ public final class Preference extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tclSyntaxHighlighting() { return readText("tcl-syntax-highlighting"); }
+    public Optional<String> tclSyntaxHighlighting() {
+        return readText("tcl-syntax-highlighting");
+    }
 
     /**
      * user.
@@ -191,7 +232,9 @@ public final class Preference extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> user() { return readText("user"); }
+    public Optional<String> user() {
+        return readText("user");
+    }
 
     /**
      * video. Default: <code>enabled</code>.
@@ -199,7 +242,9 @@ public final class Preference extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> video() { return readText("video"); }
+    public Optional<String> video() {
+        return readText("video");
+    }
 
     /**
      * warn. Default: <code>bell</code>.
@@ -207,5 +252,7 @@ public final class Preference extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> warn() { return readText("warn"); }
+    public Optional<String> warn() {
+        return readText("warn");
+    }
 }

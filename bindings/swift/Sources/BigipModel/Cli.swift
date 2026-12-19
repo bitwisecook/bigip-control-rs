@@ -162,7 +162,9 @@ extension Cli {
 
         /// scf-backup-number.
         public var scfBackupNumber: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "scf-backup-number") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "scf-backup-number")
+            }
         }
 
         /// service.
@@ -220,7 +222,9 @@ extension Cli {
 
         /// display-threshold. Default: `100`.
         public var displayThreshold: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "display-threshold") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "display-threshold")
+            }
         }
 
         /// editor. Default: `vi`.
@@ -230,12 +234,16 @@ extension Cli {
 
         /// history-date-time.
         public var historyDateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "history-date-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "history-date-time")
+            }
         }
 
         /// history-file-size. Default: `10000`.
         public var historyFileSize: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "history-file-size") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "history-file-size")
+            }
         }
 
         /// history-size. Default: `500`.
@@ -250,7 +258,9 @@ extension Cli {
 
         /// list-all-properties. Default: `disabled`.
         public var listAllProperties: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "list-all-properties") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "list-all-properties")
+            }
         }
 
         /// pager. Default: `enabled`.
@@ -275,7 +285,9 @@ extension Cli {
 
         /// show-imported-versions. Default: `disabled`.
         public var showImportedVersions: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "show-imported-versions") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "show-imported-versions")
+            }
         }
 
         /// stat-units. Default: `default`.
@@ -285,17 +297,23 @@ extension Cli {
 
         /// suppress-warnings. Default: `none`.
         public var suppressWarnings: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "suppress-warnings") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "suppress-warnings")
+            }
         }
 
         /// table-indent-width. Default: `2`.
         public var tableIndentWidth: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "table-indent-width") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "table-indent-width")
+            }
         }
 
         /// tcl-syntax-highlighting. Default: `disabled`.
         public var tclSyntaxHighlighting: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tcl-syntax-highlighting") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "tcl-syntax-highlighting")
+            }
         }
 
         /// user.
@@ -349,7 +367,9 @@ extension Cli {
 
         /// ignore-verification. Default: `false`.
         public var ignoreVerification: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-verification") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-verification")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -389,12 +409,16 @@ extension Cli {
 
         /// total-signing-status. Default: `init`. The device sets it.
         public var totalSigningStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "total-signing-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "total-signing-status")
+            }
         }
 
         /// verification-status. Default: `none`. The device sets it.
         public var verificationStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "verification-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "verification-status")
+            }
         }
     }
 
@@ -414,57 +438,81 @@ extension Cli {
         }
 
         /// Sets `definition`.
-        public func set(definition value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("definition", .text(value)) }
+        public func set(definition value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("definition", .text(value))
+        }
         /// Gives `definition` back its default.
         public func clearDefinition() throws(BigipErrors.BigipError) { try _target.clear("definition") }
 
         /// Sets `app-service`.
-        public func set(appService value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("app-service", .text(value)) }
+        public func set(appService value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("app-service", .text(value))
+        }
         /// Gives `app-service` back its default.
         public func clearAppService() throws(BigipErrors.BigipError) { try _target.clear("app-service") }
 
         /// Sets `description`.
-        public func set(descriptionValue value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("description", .text(value)) }
+        public func set(descriptionValue value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("description", .text(value))
+        }
         /// Gives `description` back its default.
         public func clearDescription() throws(BigipErrors.BigipError) { try _target.clear("description") }
 
         /// Sets `ignore-verification`.
-        public func set(ignoreVerification value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("ignore-verification", .text(value)) }
+        public func set(ignoreVerification value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("ignore-verification", .text(value))
+        }
         /// Gives `ignore-verification` back its default.
-        public func clearIgnoreVerification() throws(BigipErrors.BigipError) { try _target.clear("ignore-verification") }
+        public func clearIgnoreVerification() throws(BigipErrors.BigipError) {
+            try _target.clear("ignore-verification")
+        }
 
         /// Sets `tm-partition`.
-        public func set(tmPartition value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("tm-partition", .text(value)) }
+        public func set(tmPartition value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("tm-partition", .text(value))
+        }
         /// Gives `tm-partition` back its default.
         public func clearTmPartition() throws(BigipErrors.BigipError) { try _target.clear("tm-partition") }
 
         /// Sets `proc`.
-        public func set(proc value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("proc", .text(value)) }
+        public func set(proc value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("proc", .text(value))
+        }
         /// Gives `proc` back its default.
         public func clearProc() throws(BigipErrors.BigipError) { try _target.clear("proc") }
 
         /// Sets `public-cert`.
-        public func set(publicCert value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("public-cert", .text(value)) }
+        public func set(publicCert value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("public-cert", .text(value))
+        }
         /// Gives `public-cert` back its default.
         public func clearPublicCert() throws(BigipErrors.BigipError) { try _target.clear("public-cert") }
 
         /// Sets `script-checksum`.
-        public func set(scriptChecksum value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("script-checksum", .text(value)) }
+        public func set(scriptChecksum value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("script-checksum", .text(value))
+        }
         /// Gives `script-checksum` back its default.
         public func clearScriptChecksum() throws(BigipErrors.BigipError) { try _target.clear("script-checksum") }
 
         /// Sets `script-signature`.
-        public func set(scriptSignature value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("script-signature", .text(value)) }
+        public func set(scriptSignature value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("script-signature", .text(value))
+        }
         /// Gives `script-signature` back its default.
         public func clearScriptSignature() throws(BigipErrors.BigipError) { try _target.clear("script-signature") }
 
         /// Sets `signing-action`.
-        public func set(signingAction value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("signing-action", .text(value)) }
+        public func set(signingAction value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("signing-action", .text(value))
+        }
         /// Gives `signing-action` back its default.
         public func clearSigningAction() throws(BigipErrors.BigipError) { try _target.clear("signing-action") }
 
         /// Sets `signing-key`.
-        public func set(signingKey value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("signing-key", .text(value)) }
+        public func set(signingKey value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("signing-key", .text(value))
+        }
         /// Gives `signing-key` back its default.
         public func clearSigningKey() throws(BigipErrors.BigipError) { try _target.clear("signing-key") }
     }

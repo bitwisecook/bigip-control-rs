@@ -1,0 +1,8 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+# bigip-control-generate gives its Ruby files to `rubocop --only Layout --autocorrect`. Only the
+# Layout cops run, so the other cops stay at their defaults.
+AllCops:
+  NewCops: disable
+  SuggestExtensions: false

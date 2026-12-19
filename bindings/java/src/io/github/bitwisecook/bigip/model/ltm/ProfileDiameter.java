@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/diameter.
@@ -31,7 +32,9 @@ public final class ProfileDiameter extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileDiameter(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileDiameter(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ProfileDiameter extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileDiameter> allIn(View view) { return all(view, KIND, ProfileDiameter::new); }
+    public static Map<String, ProfileDiameter> allIn(View view) {
+        return all(view, KIND, ProfileDiameter::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class ProfileDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * connection-prime. Default: <code>disabled</code>.
@@ -55,7 +62,9 @@ public final class ProfileDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> connectionPrime() { return readText("connection-prime"); }
+    public Optional<String> connectionPrime() {
+        return readText("connection-prime");
+    }
 
     /**
      * defaults-from.
@@ -63,7 +72,9 @@ public final class ProfileDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -71,7 +82,9 @@ public final class ProfileDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * destination-realm.
@@ -79,7 +92,9 @@ public final class ProfileDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> destinationRealm() { return readText("destination-realm"); }
+    public Optional<String> destinationRealm() {
+        return readText("destination-realm");
+    }
 
     /**
      * handshake-timeout. Default: <code>10</code>.
@@ -87,7 +102,9 @@ public final class ProfileDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong handshakeTimeout() { return readInteger("handshake-timeout"); }
+    public OptionalLong handshakeTimeout() {
+        return readInteger("handshake-timeout");
+    }
 
     /**
      * host-ip-rewrite. Default: <code>enabled</code>.
@@ -95,7 +112,9 @@ public final class ProfileDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hostIpRewrite() { return readText("host-ip-rewrite"); }
+    public Optional<String> hostIpRewrite() {
+        return readText("host-ip-rewrite");
+    }
 
     /**
      * max-retransmit-attempts. Default: <code>1</code>.
@@ -103,7 +122,9 @@ public final class ProfileDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxRetransmitAttempts() { return readInteger("max-retransmit-attempts"); }
+    public OptionalLong maxRetransmitAttempts() {
+        return readInteger("max-retransmit-attempts");
+    }
 
     /**
      * max-watchdog-failure. Default: <code>10</code>.
@@ -111,7 +132,9 @@ public final class ProfileDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxWatchdogFailure() { return readInteger("max-watchdog-failure"); }
+    public OptionalLong maxWatchdogFailure() {
+        return readInteger("max-watchdog-failure");
+    }
 
     /**
      * origin-host-to-client.
@@ -119,7 +142,9 @@ public final class ProfileDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> originHostToClient() { return readText("origin-host-to-client"); }
+    public Optional<String> originHostToClient() {
+        return readText("origin-host-to-client");
+    }
 
     /**
      * origin-host-to-server.
@@ -127,7 +152,9 @@ public final class ProfileDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> originHostToServer() { return readText("origin-host-to-server"); }
+    public Optional<String> originHostToServer() {
+        return readText("origin-host-to-server");
+    }
 
     /**
      * origin-realm-to-client.
@@ -135,7 +162,9 @@ public final class ProfileDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> originRealmToClient() { return readText("origin-realm-to-client"); }
+    public Optional<String> originRealmToClient() {
+        return readText("origin-realm-to-client");
+    }
 
     /**
      * origin-realm-to-server.
@@ -143,7 +172,9 @@ public final class ProfileDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> originRealmToServer() { return readText("origin-realm-to-server"); }
+    public Optional<String> originRealmToServer() {
+        return readText("origin-realm-to-server");
+    }
 
     /**
      * parent-avp.
@@ -151,7 +182,9 @@ public final class ProfileDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> parentAvp() { return readText("parent-avp"); }
+    public Optional<String> parentAvp() {
+        return readText("parent-avp");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -159,7 +192,9 @@ public final class ProfileDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * persist-avp.
@@ -167,7 +202,9 @@ public final class ProfileDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> persistAvp() { return readText("persist-avp"); }
+    public Optional<String> persistAvp() {
+        return readText("persist-avp");
+    }
 
     /**
      * reset-on-timeout. Default: <code>enabled</code>.
@@ -175,7 +212,9 @@ public final class ProfileDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> resetOnTimeout() { return readText("reset-on-timeout"); }
+    public Optional<String> resetOnTimeout() {
+        return readText("reset-on-timeout");
+    }
 
     /**
      * retransmit-timeout. Default: <code>10</code>.
@@ -183,7 +222,9 @@ public final class ProfileDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong retransmitTimeout() { return readInteger("retransmit-timeout"); }
+    public OptionalLong retransmitTimeout() {
+        return readInteger("retransmit-timeout");
+    }
 
     /**
      * watchdog-timeout. Default: <code>0</code>.
@@ -191,5 +232,7 @@ public final class ProfileDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong watchdogTimeout() { return readInteger("watchdog-timeout"); }
+    public OptionalLong watchdogTimeout() {
+        return readInteger("watchdog-timeout");
+    }
 }

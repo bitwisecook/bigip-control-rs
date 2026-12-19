@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.gtm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * gtm/server.
@@ -31,7 +32,9 @@ public final class Server extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Server(Observation observation) { super(KIND, ACCESS, observation); }
+    public Server(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class Server extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Server> allIn(View view) { return all(view, KIND, Server::new); }
+    public static Map<String, Server> allIn(View view) {
+        return all(view, KIND, Server::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * datacenter.
@@ -55,7 +62,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> datacenter() { return readText("datacenter"); }
+    public Optional<String> datacenter() {
+        return readText("datacenter");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * disabled. Default: <code>true</code>.
@@ -71,7 +82,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> disabled() { return readFlag("disabled"); }
+    public Optional<Boolean> disabled() {
+        return readFlag("disabled");
+    }
 
     /**
      * enabled. Default: <code>true</code>.
@@ -79,7 +92,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> enabled() { return readFlag("enabled"); }
+    public Optional<Boolean> enabled() {
+        return readFlag("enabled");
+    }
 
     /**
      * expose-route-domains. Default: <code>no</code>.
@@ -87,7 +102,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> exposeRouteDomains() { return readText("expose-route-domains"); }
+    public Optional<String> exposeRouteDomains() {
+        return readText("expose-route-domains");
+    }
 
     /**
      * iq-allow-path. Default: <code>yes</code>.
@@ -95,7 +112,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> iqAllowPath() { return readText("iq-allow-path"); }
+    public Optional<String> iqAllowPath() {
+        return readText("iq-allow-path");
+    }
 
     /**
      * iq-allow-service-check. Default: <code>yes</code>.
@@ -103,7 +122,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> iqAllowServiceCheck() { return readText("iq-allow-service-check"); }
+    public Optional<String> iqAllowServiceCheck() {
+        return readText("iq-allow-service-check");
+    }
 
     /**
      * iq-allow-snmp. Default: <code>yes</code>.
@@ -111,7 +132,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> iqAllowSnmp() { return readText("iq-allow-snmp"); }
+    public Optional<String> iqAllowSnmp() {
+        return readText("iq-allow-snmp");
+    }
 
     /**
      * limit-cpu-usage.
@@ -119,7 +142,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong limitCpuUsage() { return readInteger("limit-cpu-usage"); }
+    public OptionalLong limitCpuUsage() {
+        return readInteger("limit-cpu-usage");
+    }
 
     /**
      * limit-cpu-usage-status. Default: <code>disabled</code>.
@@ -127,7 +152,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> limitCpuUsageStatus() { return readText("limit-cpu-usage-status"); }
+    public Optional<String> limitCpuUsageStatus() {
+        return readText("limit-cpu-usage-status");
+    }
 
     /**
      * limit-max-bps.
@@ -135,7 +162,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong limitMaxBps() { return readInteger("limit-max-bps"); }
+    public OptionalLong limitMaxBps() {
+        return readInteger("limit-max-bps");
+    }
 
     /**
      * limit-max-bps-status. Default: <code>disabled</code>.
@@ -143,7 +172,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> limitMaxBpsStatus() { return readText("limit-max-bps-status"); }
+    public Optional<String> limitMaxBpsStatus() {
+        return readText("limit-max-bps-status");
+    }
 
     /**
      * limit-max-connections.
@@ -151,7 +182,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong limitMaxConnections() { return readInteger("limit-max-connections"); }
+    public OptionalLong limitMaxConnections() {
+        return readInteger("limit-max-connections");
+    }
 
     /**
      * limit-max-connections-status. Default: <code>disabled</code>.
@@ -159,7 +192,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> limitMaxConnectionsStatus() { return readText("limit-max-connections-status"); }
+    public Optional<String> limitMaxConnectionsStatus() {
+        return readText("limit-max-connections-status");
+    }
 
     /**
      * limit-max-pps.
@@ -167,7 +202,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong limitMaxPps() { return readInteger("limit-max-pps"); }
+    public OptionalLong limitMaxPps() {
+        return readInteger("limit-max-pps");
+    }
 
     /**
      * limit-max-pps-status. Default: <code>disabled</code>.
@@ -175,7 +212,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> limitMaxPpsStatus() { return readText("limit-max-pps-status"); }
+    public Optional<String> limitMaxPpsStatus() {
+        return readText("limit-max-pps-status");
+    }
 
     /**
      * limit-mem-avail.
@@ -183,7 +222,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong limitMemAvail() { return readInteger("limit-mem-avail"); }
+    public OptionalLong limitMemAvail() {
+        return readInteger("limit-mem-avail");
+    }
 
     /**
      * limit-mem-avail-status. Default: <code>disabled</code>.
@@ -191,7 +232,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> limitMemAvailStatus() { return readText("limit-mem-avail-status"); }
+    public Optional<String> limitMemAvailStatus() {
+        return readText("limit-mem-avail-status");
+    }
 
     /**
      * link-discovery. Default: <code>disabled</code>.
@@ -199,7 +242,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> linkDiscovery() { return readText("link-discovery"); }
+    public Optional<String> linkDiscovery() {
+        return readText("link-discovery");
+    }
 
     /**
      * monitor.
@@ -207,7 +252,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> monitor() { return readText("monitor"); }
+    public Optional<String> monitor() {
+        return readText("monitor");
+    }
 
     /**
      * prober-fallback. Default: <code>inherit</code>.
@@ -215,7 +262,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proberFallback() { return readText("prober-fallback"); }
+    public Optional<String> proberFallback() {
+        return readText("prober-fallback");
+    }
 
     /**
      * prober-pool.
@@ -223,7 +272,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proberPool() { return readText("prober-pool"); }
+    public Optional<String> proberPool() {
+        return readText("prober-pool");
+    }
 
     /**
      * prober-preference. Default: <code>inherit</code>.
@@ -231,7 +282,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proberPreference() { return readText("prober-preference"); }
+    public Optional<String> proberPreference() {
+        return readText("prober-preference");
+    }
 
     /**
      * product. Default: <code>single-bigip</code>.
@@ -239,7 +292,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> product() { return readText("product"); }
+    public Optional<String> product() {
+        return readText("product");
+    }
 
     /**
      * virtual-server-discovery. Default: <code>disabled</code>.
@@ -247,7 +302,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> virtualServerDiscovery() { return readText("virtual-server-discovery"); }
+    public Optional<String> virtualServerDiscovery() {
+        return readText("virtual-server-discovery");
+    }
 
     /**
      * devices.
@@ -255,7 +312,9 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> devices() { return readText("devices"); }
+    public Optional<String> devices() {
+        return readText("devices");
+    }
 
     /**
      * virtual-servers.
@@ -263,5 +322,7 @@ public final class Server extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> virtualServers() { return readText("virtual-servers"); }
+    public Optional<String> virtualServers() {
+        return readText("virtual-servers");
+    }
 }

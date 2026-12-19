@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/global-settings.
@@ -31,7 +32,9 @@ public final class GlobalSettings extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public GlobalSettings(Observation observation) { super(KIND, ACCESS, observation); }
+    public GlobalSettings(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class GlobalSettings extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, GlobalSettings> allIn(View view) { return all(view, KIND, GlobalSettings::new); }
+    public static Map<String, GlobalSettings> allIn(View view) {
+        return all(view, KIND, GlobalSettings::new);
+    }
 
     /**
      * aws-access-key.
@@ -47,7 +52,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> awsAccessKey() { return readText("aws-access-key"); }
+    public Optional<String> awsAccessKey() {
+        return readText("aws-access-key");
+    }
 
     /**
      * aws-api-max-concurrency. Default: <code>1</code>.
@@ -55,7 +62,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong awsApiMaxConcurrency() { return readInteger("aws-api-max-concurrency"); }
+    public OptionalLong awsApiMaxConcurrency() {
+        return readInteger("aws-api-max-concurrency");
+    }
 
     /**
      * aws-secret-key.
@@ -63,7 +72,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> awsSecretKey() { return readText("aws-secret-key"); }
+    public Optional<String> awsSecretKey() {
+        return readText("aws-secret-key");
+    }
 
     /**
      * console-inactivity-timeout.
@@ -71,7 +82,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong consoleInactivityTimeout() { return readInteger("console-inactivity-timeout"); }
+    public OptionalLong consoleInactivityTimeout() {
+        return readInteger("console-inactivity-timeout");
+    }
 
     /**
      * custom-addr.
@@ -79,7 +92,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> customAddr() { return readText("custom-addr"); }
+    public Optional<String> customAddr() {
+        return readText("custom-addr");
+    }
 
     /**
      * description.
@@ -87,7 +102,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * failsafe-action.
@@ -95,7 +112,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> failsafeAction() { return readText("failsafe-action"); }
+    public Optional<String> failsafeAction() {
+        return readText("failsafe-action");
+    }
 
     /**
      * file-blacklist-path-prefix.
@@ -103,7 +122,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fileBlacklistPathPrefix() { return readText("file-blacklist-path-prefix"); }
+    public Optional<String> fileBlacklistPathPrefix() {
+        return readText("file-blacklist-path-prefix");
+    }
 
     /**
      * file-blacklist-read-only-path-prefix.
@@ -111,7 +132,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fileBlacklistReadOnlyPathPrefix() { return readText("file-blacklist-read-only-path-prefix"); }
+    public Optional<String> fileBlacklistReadOnlyPathPrefix() {
+        return readText("file-blacklist-read-only-path-prefix");
+    }
 
     /**
      * file-local-path-prefix.
@@ -119,7 +142,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fileLocalPathPrefix() { return readText("file-local-path-prefix"); }
+    public Optional<String> fileLocalPathPrefix() {
+        return readText("file-local-path-prefix");
+    }
 
     /**
      * file-whitelist-path-prefix.
@@ -127,7 +152,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fileWhitelistPathPrefix() { return readText("file-whitelist-path-prefix"); }
+    public Optional<String> fileWhitelistPathPrefix() {
+        return readText("file-whitelist-path-prefix");
+    }
 
     /**
      * gui-security-banner.
@@ -135,7 +162,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> guiSecurityBanner() { return readText("gui-security-banner"); }
+    public Optional<String> guiSecurityBanner() {
+        return readText("gui-security-banner");
+    }
 
     /**
      * gui-security-banner-text.
@@ -143,7 +172,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> guiSecurityBannerText() { return readText("gui-security-banner-text"); }
+    public Optional<String> guiSecurityBannerText() {
+        return readText("gui-security-banner-text");
+    }
 
     /**
      * gui-setup.
@@ -151,7 +182,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> guiSetup() { return readText("gui-setup"); }
+    public Optional<String> guiSetup() {
+        return readText("gui-setup");
+    }
 
     /**
      * host-addr-mode.
@@ -159,7 +192,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hostAddrMode() { return readText("host-addr-mode"); }
+    public Optional<String> hostAddrMode() {
+        return readText("host-addr-mode");
+    }
 
     /**
      * hostname.
@@ -167,7 +202,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hostname() { return readText("hostname"); }
+    public Optional<String> hostname() {
+        return readText("hostname");
+    }
 
     /**
      * hosts-allow-include.
@@ -175,7 +212,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hostsAllowInclude() { return readText("hosts-allow-include"); }
+    public Optional<String> hostsAllowInclude() {
+        return readText("hosts-allow-include");
+    }
 
     /**
      * lcd-display.
@@ -183,7 +222,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lcdDisplay() { return readText("lcd-display"); }
+    public Optional<String> lcdDisplay() {
+        return readText("lcd-display");
+    }
 
     /**
      * led-locator.
@@ -191,7 +232,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ledLocator() { return readText("led-locator"); }
+    public Optional<String> ledLocator() {
+        return readText("led-locator");
+    }
 
     /**
      * mgmt-dhcp. Default: <code>enabled</code>.
@@ -199,7 +242,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mgmtDhcp() { return readText("mgmt-dhcp"); }
+    public Optional<String> mgmtDhcp() {
+        return readText("mgmt-dhcp");
+    }
 
     /**
      * net-reboot.
@@ -207,7 +252,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> netReboot() { return readText("net-reboot"); }
+    public Optional<String> netReboot() {
+        return readText("net-reboot");
+    }
 
     /**
      * password-prompt.
@@ -215,7 +262,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> passwordPrompt() { return readText("password-prompt"); }
+    public Optional<String> passwordPrompt() {
+        return readText("password-prompt");
+    }
 
     /**
      * quiet-boot.
@@ -223,7 +272,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> quietBoot() { return readText("quiet-boot"); }
+    public Optional<String> quietBoot() {
+        return readText("quiet-boot");
+    }
 
     /**
      * username-prompt.
@@ -231,5 +282,7 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> usernamePrompt() { return readText("username-prompt"); }
+    public Optional<String> usernamePrompt() {
+        return readText("username-prompt");
+    }
 }

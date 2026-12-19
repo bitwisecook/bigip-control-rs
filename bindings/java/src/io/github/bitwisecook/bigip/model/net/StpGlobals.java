@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/stp-globals.
@@ -31,7 +32,9 @@ public final class StpGlobals extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public StpGlobals(Observation observation) { super(KIND, ACCESS, observation); }
+    public StpGlobals(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class StpGlobals extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, StpGlobals> allIn(View view) { return all(view, KIND, StpGlobals::new); }
+    public static Map<String, StpGlobals> allIn(View view) {
+        return all(view, KIND, StpGlobals::new);
+    }
 
     /**
      * config-name.
@@ -47,7 +52,9 @@ public final class StpGlobals extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> configName() { return readText("config-name"); }
+    public Optional<String> configName() {
+        return readText("config-name");
+    }
 
     /**
      * config-revision. Default: <code>0</code>.
@@ -55,7 +62,9 @@ public final class StpGlobals extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong configRevision() { return readInteger("config-revision"); }
+    public OptionalLong configRevision() {
+        return readInteger("config-revision");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class StpGlobals extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * fwd-delay. Default: <code>15</code>.
@@ -71,7 +82,9 @@ public final class StpGlobals extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong fwdDelay() { return readInteger("fwd-delay"); }
+    public OptionalLong fwdDelay() {
+        return readInteger("fwd-delay");
+    }
 
     /**
      * hello-time. Default: <code>2</code>.
@@ -79,7 +92,9 @@ public final class StpGlobals extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong helloTime() { return readInteger("hello-time"); }
+    public OptionalLong helloTime() {
+        return readInteger("hello-time");
+    }
 
     /**
      * max-age. Default: <code>20</code>.
@@ -87,7 +102,9 @@ public final class StpGlobals extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxAge() { return readInteger("max-age"); }
+    public OptionalLong maxAge() {
+        return readInteger("max-age");
+    }
 
     /**
      * max-hops. Default: <code>20</code>.
@@ -95,7 +112,9 @@ public final class StpGlobals extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxHops() { return readInteger("max-hops"); }
+    public OptionalLong maxHops() {
+        return readInteger("max-hops");
+    }
 
     /**
      * mode. Default: <code>passthru</code>.
@@ -103,7 +122,9 @@ public final class StpGlobals extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mode() { return readText("mode"); }
+    public Optional<String> mode() {
+        return readText("mode");
+    }
 
     /**
      * transmit-hold. Default: <code>6</code>.
@@ -111,5 +132,7 @@ public final class StpGlobals extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong transmitHold() { return readInteger("transmit-hold"); }
+    public OptionalLong transmitHold() {
+        return readInteger("transmit-hold");
+    }
 }

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/snat.
@@ -31,7 +32,9 @@ public final class Snat extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Snat(Observation observation) { super(KIND, ACCESS, observation); }
+    public Snat(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class Snat extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Snat> allIn(View view) { return all(view, KIND, Snat::new); }
+    public static Map<String, Snat> allIn(View view) {
+        return all(view, KIND, Snat::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class Snat extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * auto-lasthop. Default: <code>default</code>.
@@ -55,7 +62,9 @@ public final class Snat extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> autoLasthop() { return readText("auto-lasthop"); }
+    public Optional<String> autoLasthop() {
+        return readText("auto-lasthop");
+    }
 
     /**
      * automap. Default: <code>none</code>.
@@ -63,7 +72,9 @@ public final class Snat extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> automap() { return readFlag("automap"); }
+    public Optional<Boolean> automap() {
+        return readFlag("automap");
+    }
 
     /**
      * description.
@@ -71,7 +82,9 @@ public final class Snat extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * mirror.
@@ -79,7 +92,9 @@ public final class Snat extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mirror() { return readText("mirror"); }
+    public Optional<String> mirror() {
+        return readText("mirror");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -87,7 +102,9 @@ public final class Snat extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * snatpool.
@@ -95,7 +112,9 @@ public final class Snat extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> snatpool() { return readText("snatpool"); }
+    public Optional<String> snatpool() {
+        return readText("snatpool");
+    }
 
     /**
      * source-port. Default: <code>preserve</code>.
@@ -103,7 +122,9 @@ public final class Snat extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sourcePort() { return readText("source-port"); }
+    public Optional<String> sourcePort() {
+        return readText("source-port");
+    }
 
     /**
      * translation.
@@ -111,7 +132,9 @@ public final class Snat extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> translation() { return readText("translation"); }
+    public Optional<String> translation() {
+        return readText("translation");
+    }
 
     /**
      * vlans-disabled.
@@ -119,7 +142,9 @@ public final class Snat extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> vlansDisabled() { return readFlag("vlans-disabled"); }
+    public Optional<Boolean> vlansDisabled() {
+        return readFlag("vlans-disabled");
+    }
 
     /**
      * vlans-enabled.
@@ -127,7 +152,9 @@ public final class Snat extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> vlansEnabled() { return readFlag("vlans-enabled"); }
+    public Optional<Boolean> vlansEnabled() {
+        return readFlag("vlans-enabled");
+    }
 
     /**
      * vlans.
@@ -135,5 +162,7 @@ public final class Snat extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> vlans() { return readNames("vlans"); }
+    public Optional<List<String>> vlans() {
+        return readNames("vlans");
+    }
 }

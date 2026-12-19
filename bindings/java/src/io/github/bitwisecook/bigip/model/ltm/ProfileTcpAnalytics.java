@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/profile/tcp-analytics.
@@ -30,7 +31,9 @@ public final class ProfileTcpAnalytics extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileTcpAnalytics(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileTcpAnalytics(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class ProfileTcpAnalytics extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileTcpAnalytics> allIn(View view) { return all(view, KIND, ProfileTcpAnalytics::new); }
+    public static Map<String, ProfileTcpAnalytics> allIn(View view) {
+        return all(view, KIND, ProfileTcpAnalytics::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class ProfileTcpAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * collect-city.
@@ -54,7 +61,9 @@ public final class ProfileTcpAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> collectCity() { return readText("collect-city"); }
+    public Optional<String> collectCity() {
+        return readText("collect-city");
+    }
 
     /**
      * collect-continent. Default: <code>enabled</code>.
@@ -62,7 +71,9 @@ public final class ProfileTcpAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> collectContinent() { return readText("collect-continent"); }
+    public Optional<String> collectContinent() {
+        return readText("collect-continent");
+    }
 
     /**
      * collect-country. Default: <code>enabled</code>.
@@ -70,7 +81,9 @@ public final class ProfileTcpAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> collectCountry() { return readText("collect-country"); }
+    public Optional<String> collectCountry() {
+        return readText("collect-country");
+    }
 
     /**
      * collect-nexthop.
@@ -78,7 +91,9 @@ public final class ProfileTcpAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> collectNexthop() { return readText("collect-nexthop"); }
+    public Optional<String> collectNexthop() {
+        return readText("collect-nexthop");
+    }
 
     /**
      * collect-post-code.
@@ -86,7 +101,9 @@ public final class ProfileTcpAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> collectPostCode() { return readText("collect-post-code"); }
+    public Optional<String> collectPostCode() {
+        return readText("collect-post-code");
+    }
 
     /**
      * collect-region.
@@ -94,7 +111,9 @@ public final class ProfileTcpAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> collectRegion() { return readText("collect-region"); }
+    public Optional<String> collectRegion() {
+        return readText("collect-region");
+    }
 
     /**
      * collect-remote-host-ip.
@@ -102,7 +121,9 @@ public final class ProfileTcpAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> collectRemoteHostIp() { return readText("collect-remote-host-ip"); }
+    public Optional<String> collectRemoteHostIp() {
+        return readText("collect-remote-host-ip");
+    }
 
     /**
      * collect-remote-host-subnet. Default: <code>enabled</code>.
@@ -110,7 +131,9 @@ public final class ProfileTcpAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> collectRemoteHostSubnet() { return readText("collect-remote-host-subnet"); }
+    public Optional<String> collectRemoteHostSubnet() {
+        return readText("collect-remote-host-subnet");
+    }
 
     /**
      * collected-by-client-side. Default: <code>enabled</code>.
@@ -118,7 +141,9 @@ public final class ProfileTcpAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> collectedByClientSide() { return readText("collected-by-client-side"); }
+    public Optional<String> collectedByClientSide() {
+        return readText("collected-by-client-side");
+    }
 
     /**
      * collected-by-server-side.
@@ -126,7 +151,9 @@ public final class ProfileTcpAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> collectedByServerSide() { return readText("collected-by-server-side"); }
+    public Optional<String> collectedByServerSide() {
+        return readText("collected-by-server-side");
+    }
 
     /**
      * collected-stats-external-logging.
@@ -134,7 +161,9 @@ public final class ProfileTcpAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> collectedStatsExternalLogging() { return readText("collected-stats-external-logging"); }
+    public Optional<String> collectedStatsExternalLogging() {
+        return readText("collected-stats-external-logging");
+    }
 
     /**
      * collected-stats-internal-logging. Default: <code>enabled</code>.
@@ -142,7 +171,9 @@ public final class ProfileTcpAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> collectedStatsInternalLogging() { return readText("collected-stats-internal-logging"); }
+    public Optional<String> collectedStatsInternalLogging() {
+        return readText("collected-stats-internal-logging");
+    }
 
     /**
      * defaults-from.
@@ -150,7 +181,9 @@ public final class ProfileTcpAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -158,7 +191,9 @@ public final class ProfileTcpAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * external-logging-publisher.
@@ -166,7 +201,9 @@ public final class ProfileTcpAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> externalLoggingPublisher() { return readText("external-logging-publisher"); }
+    public Optional<String> externalLoggingPublisher() {
+        return readText("external-logging-publisher");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -174,5 +211,7 @@ public final class ProfileTcpAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 }

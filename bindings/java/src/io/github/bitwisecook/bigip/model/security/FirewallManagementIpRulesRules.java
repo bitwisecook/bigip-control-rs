@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * security/firewall/management-ip-rules/rules.
@@ -30,7 +31,9 @@ public final class FirewallManagementIpRulesRules extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public FirewallManagementIpRulesRules(Observation observation) { super(KIND, ACCESS, observation); }
+    public FirewallManagementIpRulesRules(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class FirewallManagementIpRulesRules extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, FirewallManagementIpRulesRules> allIn(View view) { return all(view, KIND, FirewallManagementIpRulesRules::new); }
+    public static Map<String, FirewallManagementIpRulesRules> allIn(View view) {
+        return all(view, KIND, FirewallManagementIpRulesRules::new);
+    }
 
     /**
      * action. Default: <code>none</code>.
@@ -46,7 +51,9 @@ public final class FirewallManagementIpRulesRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> action() { return readText("action"); }
+    public Optional<String> action() {
+        return readText("action");
+    }
 
     /**
      * app-service.
@@ -54,7 +61,9 @@ public final class FirewallManagementIpRulesRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * container-name.
@@ -62,7 +71,9 @@ public final class FirewallManagementIpRulesRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> containerName() { return readText("container-name"); }
+    public Optional<String> containerName() {
+        return readText("container-name");
+    }
 
     /**
      * description.
@@ -70,7 +81,9 @@ public final class FirewallManagementIpRulesRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * ip-protocol.
@@ -78,7 +91,9 @@ public final class FirewallManagementIpRulesRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipProtocol() { return readText("ip-protocol"); }
+    public Optional<String> ipProtocol() {
+        return readText("ip-protocol");
+    }
 
     /**
      * log. Default: <code>no</code>.
@@ -86,7 +101,9 @@ public final class FirewallManagementIpRulesRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> log() { return readText("log"); }
+    public Optional<String> log() {
+        return readText("log");
+    }
 
     /**
      * place-after.
@@ -94,7 +111,9 @@ public final class FirewallManagementIpRulesRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> placeAfter() { return readText("place-after"); }
+    public Optional<String> placeAfter() {
+        return readText("place-after");
+    }
 
     /**
      * place-before.
@@ -102,7 +121,9 @@ public final class FirewallManagementIpRulesRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> placeBefore() { return readText("place-before"); }
+    public Optional<String> placeBefore() {
+        return readText("place-before");
+    }
 
     /**
      * rule-list.
@@ -110,7 +131,9 @@ public final class FirewallManagementIpRulesRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ruleList() { return readText("rule-list"); }
+    public Optional<String> ruleList() {
+        return readText("rule-list");
+    }
 
     /**
      * schedule.
@@ -118,7 +141,9 @@ public final class FirewallManagementIpRulesRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> schedule() { return readText("schedule"); }
+    public Optional<String> schedule() {
+        return readText("schedule");
+    }
 
     /**
      * status. Default: <code>enabled</code>.
@@ -126,5 +151,7 @@ public final class FirewallManagementIpRulesRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> status() { return readText("status"); }
+    public Optional<String> status() {
+        return readText("status");
+    }
 }

@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.wom;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * wom/profile/cifs.
@@ -30,7 +31,9 @@ public final class ProfileCifs extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileCifs(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileCifs(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class ProfileCifs extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileCifs> allIn(View view) { return all(view, KIND, ProfileCifs::new); }
+    public static Map<String, ProfileCifs> allIn(View view) {
+        return all(view, KIND, ProfileCifs::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class ProfileCifs extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * defaults-from.
@@ -54,7 +61,9 @@ public final class ProfileCifs extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -62,7 +71,9 @@ public final class ProfileCifs extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * fast-close. Default: <code>enabled</code>.
@@ -70,7 +81,9 @@ public final class ProfileCifs extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fastClose() { return readText("fast-close"); }
+    public Optional<String> fastClose() {
+        return readText("fast-close");
+    }
 
     /**
      * fast-set-file-info. Default: <code>enabled</code>.
@@ -78,7 +91,9 @@ public final class ProfileCifs extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fastSetFileInfo() { return readText("fast-set-file-info"); }
+    public Optional<String> fastSetFileInfo() {
+        return readText("fast-set-file-info");
+    }
 
     /**
      * office-2003-extended. Default: <code>enabled</code>.
@@ -86,7 +101,9 @@ public final class ProfileCifs extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> office2003Extended() { return readText("office-2003-extended"); }
+    public Optional<String> office2003Extended() {
+        return readText("office-2003-extended");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -94,7 +111,9 @@ public final class ProfileCifs extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * read-ahead. Default: <code>enabled</code>.
@@ -102,7 +121,9 @@ public final class ProfileCifs extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> readAhead() { return readText("read-ahead"); }
+    public Optional<String> readAhead() {
+        return readText("read-ahead");
+    }
 
     /**
      * record-replay. Default: <code>enabled</code>.
@@ -110,7 +131,9 @@ public final class ProfileCifs extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> recordReplay() { return readText("record-replay"); }
+    public Optional<String> recordReplay() {
+        return readText("record-replay");
+    }
 
     /**
      * write-behind. Default: <code>enabled</code>.
@@ -118,5 +141,7 @@ public final class ProfileCifs extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> writeBehind() { return readText("write-behind"); }
+    public Optional<String> writeBehind() {
+        return readText("write-behind");
+    }
 }

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.gtm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * gtm/monitor/sip.
@@ -31,7 +32,9 @@ public final class MonitorSip extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public MonitorSip(Observation observation) { super(KIND, ACCESS, observation); }
+    public MonitorSip(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class MonitorSip extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, MonitorSip> allIn(View view) { return all(view, KIND, MonitorSip::new); }
+    public static Map<String, MonitorSip> allIn(View view) {
+        return all(view, KIND, MonitorSip::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class MonitorSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * cert.
@@ -55,7 +62,9 @@ public final class MonitorSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cert() { return readText("cert"); }
+    public Optional<String> cert() {
+        return readText("cert");
+    }
 
     /**
      * cipherlist.
@@ -63,7 +72,9 @@ public final class MonitorSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cipherlist() { return readText("cipherlist"); }
+    public Optional<String> cipherlist() {
+        return readText("cipherlist");
+    }
 
     /**
      * compatibility.
@@ -71,7 +82,9 @@ public final class MonitorSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> compatibility() { return readText("compatibility"); }
+    public Optional<String> compatibility() {
+        return readText("compatibility");
+    }
 
     /**
      * debug.
@@ -79,7 +92,9 @@ public final class MonitorSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> debug() { return readText("debug"); }
+    public Optional<String> debug() {
+        return readText("debug");
+    }
 
     /**
      * defaults-from.
@@ -87,7 +102,9 @@ public final class MonitorSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -95,7 +112,9 @@ public final class MonitorSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * destination.
@@ -103,7 +122,9 @@ public final class MonitorSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> destination() { return readText("destination"); }
+    public Optional<String> destination() {
+        return readText("destination");
+    }
 
     /**
      * filter.
@@ -111,7 +132,9 @@ public final class MonitorSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> filter() { return readText("filter"); }
+    public Optional<String> filter() {
+        return readText("filter");
+    }
 
     /**
      * filter-neg.
@@ -119,7 +142,9 @@ public final class MonitorSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> filterNeg() { return readText("filter-neg"); }
+    public Optional<String> filterNeg() {
+        return readText("filter-neg");
+    }
 
     /**
      * headers.
@@ -127,7 +152,9 @@ public final class MonitorSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> headers() { return readText("headers"); }
+    public Optional<String> headers() {
+        return readText("headers");
+    }
 
     /**
      * ignore-down-response.
@@ -135,7 +162,9 @@ public final class MonitorSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ignoreDownResponse() { return readText("ignore-down-response"); }
+    public Optional<String> ignoreDownResponse() {
+        return readText("ignore-down-response");
+    }
 
     /**
      * interval.
@@ -143,7 +172,9 @@ public final class MonitorSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong interval() { return readInteger("interval"); }
+    public OptionalLong interval() {
+        return readInteger("interval");
+    }
 
     /**
      * key.
@@ -151,7 +182,9 @@ public final class MonitorSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> keyValue() { return readText("key"); }
+    public Optional<String> keyValue() {
+        return readText("key");
+    }
 
     /**
      * mode.
@@ -159,7 +192,9 @@ public final class MonitorSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mode() { return readText("mode"); }
+    public Optional<String> mode() {
+        return readText("mode");
+    }
 
     /**
      * tm-partition.
@@ -167,7 +202,9 @@ public final class MonitorSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * probe-timeout.
@@ -175,7 +212,9 @@ public final class MonitorSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong probeTimeout() { return readInteger("probe-timeout"); }
+    public OptionalLong probeTimeout() {
+        return readInteger("probe-timeout");
+    }
 
     /**
      * request.
@@ -183,7 +222,9 @@ public final class MonitorSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> request() { return readText("request"); }
+    public Optional<String> request() {
+        return readText("request");
+    }
 
     /**
      * timeout.
@@ -191,5 +232,7 @@ public final class MonitorSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong timeout() { return readInteger("timeout"); }
+    public OptionalLong timeout() {
+        return readInteger("timeout");
+    }
 }

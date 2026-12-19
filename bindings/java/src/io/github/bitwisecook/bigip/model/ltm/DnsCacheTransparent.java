@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/dns/cache/transparent.
@@ -31,7 +32,9 @@ public final class DnsCacheTransparent extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DnsCacheTransparent(Observation observation) { super(KIND, ACCESS, observation); }
+    public DnsCacheTransparent(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class DnsCacheTransparent extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DnsCacheTransparent> allIn(View view) { return all(view, KIND, DnsCacheTransparent::new); }
+    public static Map<String, DnsCacheTransparent> allIn(View view) {
+        return all(view, KIND, DnsCacheTransparent::new);
+    }
 
     /**
      * answer-default-zones. Default: <code>no</code>.
@@ -47,7 +52,9 @@ public final class DnsCacheTransparent extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> answerDefaultZones() { return readText("answer-default-zones"); }
+    public Optional<String> answerDefaultZones() {
+        return readText("answer-default-zones");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class DnsCacheTransparent extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * idx. Default: <code>0</code>.
@@ -63,7 +72,9 @@ public final class DnsCacheTransparent extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong idx() { return readInteger("idx"); }
+    public OptionalLong idx() {
+        return readInteger("idx");
+    }
 
     /**
      * local-zones.
@@ -71,7 +82,9 @@ public final class DnsCacheTransparent extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> localZones() { return readText("local-zones"); }
+    public Optional<String> localZones() {
+        return readText("local-zones");
+    }
 
     /**
      * msg-cache-size. Default: <code>1048576</code>.
@@ -79,7 +92,9 @@ public final class DnsCacheTransparent extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong msgCacheSize() { return readInteger("msg-cache-size"); }
+    public OptionalLong msgCacheSize() {
+        return readInteger("msg-cache-size");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -87,7 +102,9 @@ public final class DnsCacheTransparent extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * rrset-cache-size. Default: <code>10485760</code>.
@@ -95,7 +112,9 @@ public final class DnsCacheTransparent extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong rrsetCacheSize() { return readInteger("rrset-cache-size"); }
+    public OptionalLong rrsetCacheSize() {
+        return readInteger("rrset-cache-size");
+    }
 
     /**
      * rrset-rotate. Default: <code>none</code>.
@@ -103,7 +122,9 @@ public final class DnsCacheTransparent extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rrsetRotate() { return readText("rrset-rotate"); }
+    public Optional<String> rrsetRotate() {
+        return readText("rrset-rotate");
+    }
 
     /**
      * type. Default: <code>cache-resolver</code>.
@@ -111,5 +132,7 @@ public final class DnsCacheTransparent extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 }

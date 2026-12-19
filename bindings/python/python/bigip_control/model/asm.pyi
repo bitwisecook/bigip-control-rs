@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class Asm(Object):
     """asm.
 
@@ -18,7 +17,6 @@ class Asm(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ActionItems(Object):
     """asm/action-items.
@@ -29,7 +27,6 @@ class ActionItems(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class AdvancedSettings(Object):
     """asm/advanced-settings.
 
@@ -38,7 +35,6 @@ class AdvancedSettings(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class AttackTypes(Object):
     """asm/attack-types.
@@ -49,7 +45,6 @@ class AttackTypes(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class Certificates(Object):
     """asm/certificates.
 
@@ -58,7 +53,6 @@ class Certificates(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class DeviceSync(Object):
     """asm/device-sync.
@@ -69,7 +63,6 @@ class DeviceSync(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class EventsBotDefenseEvents(Object):
     """asm/events/bot-defense-events.
 
@@ -78,7 +71,6 @@ class EventsBotDefenseEvents(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class EventsBotIncidents(Object):
     """asm/events/bot-incidents.
@@ -89,7 +81,6 @@ class EventsBotIncidents(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class EventsBruteForceAttacks(Object):
     """asm/events/brute-force-attacks.
 
@@ -98,7 +89,6 @@ class EventsBruteForceAttacks(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class EventsIncidents(Object):
     """asm/events/incidents.
@@ -109,7 +99,6 @@ class EventsIncidents(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class EventsRequests(Object):
     """asm/events/requests.
 
@@ -118,7 +107,6 @@ class EventsRequests(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class FileContentDetectionFormats(Object):
     """asm/file-content-detection-formats.
@@ -129,7 +117,6 @@ class FileContentDetectionFormats(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class FileTransferDownloads(Object):
     """asm/file-transfer/downloads.
 
@@ -138,7 +125,6 @@ class FileTransferDownloads(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class FileTransferUploads(Object):
     """asm/file-transfer/uploads.
@@ -149,7 +135,6 @@ class FileTransferUploads(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class HttpMethod(Object):
     """asm/http-method.
 
@@ -158,7 +143,6 @@ class HttpMethod(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class HttpMethods(Object):
     """asm/http-methods.
@@ -169,7 +153,6 @@ class HttpMethods(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class HttpclassAsm(Object):
     """asm/httpclass-asm.
 
@@ -178,7 +161,6 @@ class HttpclassAsm(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class IncidentTypes(Object):
     """asm/incident-types.
@@ -189,7 +171,6 @@ class IncidentTypes(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class MonitorsBruteForceLoginPages(Object):
     """asm/monitors/brute-force-login-pages.
 
@@ -198,7 +179,6 @@ class MonitorsBruteForceLoginPages(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class MonitorsPolicyBuilderCentralConfigurationAddresses(Object):
     """asm/monitors/policy-builder/central-configuration-addresses.
@@ -209,7 +189,6 @@ class MonitorsPolicyBuilderCentralConfigurationAddresses(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class OwaspPolicyScore(Object):
     """asm/owasp/policy-score.
 
@@ -218,7 +197,6 @@ class OwaspPolicyScore(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class OwaspPolicySetting(Object):
     """asm/owasp/policy-setting.
@@ -229,7 +207,6 @@ class OwaspPolicySetting(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesAccessProfiles(Object):
     """asm/policies/access-profiles.
 
@@ -238,7 +215,6 @@ class PoliciesAccessProfiles(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoliciesActionItems(Object):
     """asm/policies/action-items.
@@ -249,7 +225,6 @@ class PoliciesActionItems(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesAuditLogs(Object):
     """asm/policies/audit-logs.
 
@@ -258,7 +233,6 @@ class PoliciesAuditLogs(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoliciesBlockingSettingsEvasions(Object):
     """asm/policies/blocking-settings/evasions.
@@ -269,7 +243,6 @@ class PoliciesBlockingSettingsEvasions(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesBlockingSettingsHttpProtocols(Object):
     """asm/policies/blocking-settings/http-protocols.
 
@@ -278,7 +251,6 @@ class PoliciesBlockingSettingsHttpProtocols(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoliciesBlockingSettingsViolations(Object):
     """asm/policies/blocking-settings/violations.
@@ -289,7 +261,6 @@ class PoliciesBlockingSettingsViolations(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesBlockingSettingsWebServicesSecurities(Object):
     """asm/policies/blocking-settings/web-services-securities.
 
@@ -298,7 +269,6 @@ class PoliciesBlockingSettingsWebServicesSecurities(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoliciesBruteForceAttackPreventions(Object):
     """asm/policies/brute-force-attack-preventions.
@@ -309,7 +279,6 @@ class PoliciesBruteForceAttackPreventions(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesCharacterSets(Object):
     """asm/policies/character-sets.
 
@@ -318,7 +287,6 @@ class PoliciesCharacterSets(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoliciesContentProfiles(Object):
     """asm/policies/content-profiles.
@@ -329,7 +297,6 @@ class PoliciesContentProfiles(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesCsrfUrls(Object):
     """asm/policies/csrf-urls.
 
@@ -338,7 +305,6 @@ class PoliciesCsrfUrls(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoliciesDeceptionResponsePages(Object):
     """asm/policies/deception-response-pages.
@@ -349,7 +315,6 @@ class PoliciesDeceptionResponsePages(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesDisabledActionItems(Object):
     """asm/policies/disabled-action-items.
 
@@ -358,7 +323,6 @@ class PoliciesDisabledActionItems(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoliciesDisallowedGeolocations(Object):
     """asm/policies/disallowed-geolocations.
@@ -369,7 +333,6 @@ class PoliciesDisallowedGeolocations(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesExtractions(Object):
     """asm/policies/extractions.
 
@@ -378,7 +341,6 @@ class PoliciesExtractions(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoliciesFlows(Object):
     """asm/policies/flows.
@@ -389,7 +351,6 @@ class PoliciesFlows(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesGraphqlProfiles(Object):
     """asm/policies/graphql-profiles.
 
@@ -398,7 +359,6 @@ class PoliciesGraphqlProfiles(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoliciesGwtProfiles(Object):
     """asm/policies/gwt-profiles.
@@ -409,7 +369,6 @@ class PoliciesGwtProfiles(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesHistoryRevisions(Object):
     """asm/policies/history-revisions.
 
@@ -418,7 +377,6 @@ class PoliciesHistoryRevisions(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoliciesIdlFiles(Object):
     """asm/policies/idl-files.
@@ -429,7 +387,6 @@ class PoliciesIdlFiles(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesJsonProfiles(Object):
     """asm/policies/json-profiles.
 
@@ -438,7 +395,6 @@ class PoliciesJsonProfiles(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoliciesJsonValidationFiles(Object):
     """asm/policies/json-validation-files.
@@ -449,7 +405,6 @@ class PoliciesJsonValidationFiles(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesLoginPages(Object):
     """asm/policies/login-pages.
 
@@ -458,7 +413,6 @@ class PoliciesLoginPages(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoliciesMicroservices(Object):
     """asm/policies/microservices.
@@ -469,7 +423,6 @@ class PoliciesMicroservices(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesNavigationParameters(Object):
     """asm/policies/navigation-parameters.
 
@@ -478,7 +431,6 @@ class PoliciesNavigationParameters(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoliciesOpenApiFiles(Object):
     """asm/policies/open-api-files.
@@ -489,7 +441,6 @@ class PoliciesOpenApiFiles(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesPlainTextProfiles(Object):
     """asm/policies/plain-text-profiles.
 
@@ -498,7 +449,6 @@ class PoliciesPlainTextProfiles(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoliciesRedirectionProtectionDomains(Object):
     """asm/policies/redirection-protection-domains.
@@ -509,7 +459,6 @@ class PoliciesRedirectionProtectionDomains(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesResponsePages(Object):
     """asm/policies/response-pages.
 
@@ -518,7 +467,6 @@ class PoliciesResponsePages(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoliciesSections(Object):
     """asm/policies/sections.
@@ -529,7 +477,6 @@ class PoliciesSections(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesSensitiveParameters(Object):
     """asm/policies/sensitive-parameters.
 
@@ -538,7 +485,6 @@ class PoliciesSensitiveParameters(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoliciesServerTechnologies(Object):
     """asm/policies/server-technologies.
@@ -549,7 +495,6 @@ class PoliciesServerTechnologies(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesSessionTrackingStatuses(Object):
     """asm/policies/session-tracking-statuses.
 
@@ -558,7 +503,6 @@ class PoliciesSessionTrackingStatuses(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoliciesSignatureRequirements(Object):
     """asm/policies/signature-requirements.
@@ -569,7 +513,6 @@ class PoliciesSignatureRequirements(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesSignatures(Object):
     """asm/policies/signatures.
 
@@ -578,7 +521,6 @@ class PoliciesSignatures(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoliciesSsrfHosts(Object):
     """asm/policies/ssrf-hosts.
@@ -589,7 +531,6 @@ class PoliciesSsrfHosts(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesSuggestions(Object):
     """asm/policies/suggestions.
 
@@ -598,7 +539,6 @@ class PoliciesSuggestions(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoliciesThreatCampaigns(Object):
     """asm/policies/threat-campaigns.
@@ -609,7 +549,6 @@ class PoliciesThreatCampaigns(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesUrlsParameters(Object):
     """asm/policies/urls/parameters.
 
@@ -618,7 +557,6 @@ class PoliciesUrlsParameters(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoliciesVulnerabilities(Object):
     """asm/policies/vulnerabilities.
@@ -629,7 +567,6 @@ class PoliciesVulnerabilities(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesVulnerabilityAssessmentScannerSyncStatuses(Object):
     """asm/policies/vulnerability-assessment/scanner-sync-statuses.
 
@@ -638,7 +575,6 @@ class PoliciesVulnerabilityAssessmentScannerSyncStatuses(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoliciesWebhooks(Object):
     """asm/policies/webhooks.
@@ -649,7 +585,6 @@ class PoliciesWebhooks(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesWebsocketUrls(Object):
     """asm/policies/websocket-urls.
 
@@ -658,7 +593,6 @@ class PoliciesWebsocketUrls(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoliciesWhitelistIps(Object):
     """asm/policies/whitelist-ips.
@@ -669,7 +603,6 @@ class PoliciesWhitelistIps(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesXmlProfiles(Object):
     """asm/policies/xml-profiles.
 
@@ -679,7 +612,6 @@ class PoliciesXmlProfiles(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoliciesXmlValidationFiles(Object):
     """asm/policies/xml-validation-files.
 
@@ -688,7 +620,6 @@ class PoliciesXmlValidationFiles(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Policy(Object):
     """WAF policy.
@@ -749,7 +680,6 @@ class Policy(Object):
     @property
     def host_names(self) -> Mapping[str, PolicyHostName]:
         """Host names."""
-
 
 class PolicyEdit(Edit):
     """The changes to one ``asm/policy`` in a transaction. Assign a field to set it, and call
@@ -831,7 +761,6 @@ class PolicyEdit(Edit):
     def host_names(self) -> PartsEdit[PolicyHostNameEdit]:
         """Host names."""
 
-
 class PolicyBuildingDisallowedFiletypes(Object):
     """asm/policy-building/disallowed-filetypes.
 
@@ -840,7 +769,6 @@ class PolicyBuildingDisallowedFiletypes(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PolicyDiffs(Object):
     """asm/policy-diffs.
@@ -851,7 +779,6 @@ class PolicyDiffs(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PolicyGroups(Object):
     """asm/policy-groups.
 
@@ -861,7 +788,6 @@ class PolicyGroups(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PolicyTemplates(Object):
     """asm/policy-templates.
 
@@ -870,7 +796,6 @@ class PolicyTemplates(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PolicyCookie(Object):
     """Cookie.
@@ -904,7 +829,6 @@ class PolicyCookie(Object):
     @property
     def accessible_only_through_the_http_protocol(self) -> bool | None:
         """HttpOnly. Default: ``false``."""
-
 
 class PolicyCookieEdit(Edit):
     """The changes to one ``asm/policy/cookie`` in a transaction. Assign a field to set it, and call
@@ -969,7 +893,6 @@ class PolicyCookieEdit(Edit):
     def clear_accessible_only_through_the_http_protocol(self) -> None:
         """Clears ``accessible-only-through-the-http-protocol``."""
 
-
 class PolicyFiletype(Object):
     """File type.
 
@@ -1017,7 +940,6 @@ class PolicyFiletype(Object):
     @property
     def response_check(self) -> bool | None:
         """Apply response signatures. Default: ``false``."""
-
 
 class PolicyFiletypeEdit(Edit):
     """The changes to one ``asm/policy/filetype`` in a transaction. Assign a field to set it, and call
@@ -1117,7 +1039,6 @@ class PolicyFiletypeEdit(Edit):
     def clear_response_check(self) -> None:
         """Clears ``response-check``."""
 
-
 class PolicyHeader(Object):
     """Header.
 
@@ -1144,7 +1065,6 @@ class PolicyHeader(Object):
     @property
     def mask_value_in_logs(self) -> bool | None:
         """Mask value in logs. Default: ``false``."""
-
 
 class PolicyHeaderEdit(Edit):
     """The changes to one ``asm/policy/header`` in a transaction. Assign a field to set it, and call
@@ -1195,7 +1115,6 @@ class PolicyHeaderEdit(Edit):
     def clear_mask_value_in_logs(self) -> None:
         """Clears ``mask-value-in-logs``."""
 
-
 class PolicyHostName(Object):
     """Host name.
 
@@ -1210,7 +1129,6 @@ class PolicyHostName(Object):
     @property
     def include_subdomains(self) -> bool | None:
         """Include subdomains. Default: ``false``."""
-
 
 class PolicyHostNameEdit(Edit):
     """The changes to one ``asm/policy/host-name`` in a transaction. Assign a field to set it, and call
@@ -1233,7 +1151,6 @@ class PolicyHostNameEdit(Edit):
     def clear_include_subdomains(self) -> None:
         """Clears ``include-subdomains``."""
 
-
 class PolicyMethod(Object):
     """Method.
 
@@ -1248,7 +1165,6 @@ class PolicyMethod(Object):
     @property
     def act_as_method(self) -> str | None:
         """Act as method. Default: ``GET``."""
-
 
 class PolicyMethodEdit(Edit):
     """The changes to one ``asm/policy/method`` in a transaction. Assign a field to set it, and call
@@ -1270,7 +1186,6 @@ class PolicyMethodEdit(Edit):
         """Act as method. Default: ``GET``."""
     def clear_act_as_method(self) -> None:
         """Clears ``act-as-method``."""
-
 
 class PolicyParameter(Object):
     """Parameter.
@@ -1316,7 +1231,6 @@ class PolicyParameter(Object):
     @property
     def check_metachars(self) -> bool | None:
         """Check characters on this parameter name. Default: ``false``."""
-
 
 class PolicyParameterEdit(Edit):
     """The changes to one ``asm/policy/parameter`` in a transaction. Assign a field to set it, and call
@@ -1409,7 +1323,6 @@ class PolicyParameterEdit(Edit):
     def clear_check_metachars(self) -> None:
         """Clears ``check-metachars``."""
 
-
 class PolicySignatureSet(Object):
     """Signature set of a policy.
 
@@ -1430,7 +1343,6 @@ class PolicySignatureSet(Object):
     @property
     def learn(self) -> bool | None:
         """Learn. Default: ``true``."""
-
 
 class PolicySignatureSetEdit(Edit):
     """The changes to one ``asm/policy/signature-set`` in a transaction. Assign a field to set it, and call
@@ -1467,7 +1379,6 @@ class PolicySignatureSetEdit(Edit):
     def clear_learn(self) -> None:
         """Clears ``learn``."""
 
-
 class PolicyUrl(Object):
     """URL.
 
@@ -1503,7 +1414,6 @@ class PolicyUrl(Object):
     @property
     def clickjacking_protection(self) -> bool | None:
         """Clickjacking protection. Default: ``false``."""
-
 
 class PolicyUrlEdit(Edit):
     """The changes to one ``asm/policy/url`` in a transaction. Assign a field to set it, and call
@@ -1575,7 +1485,6 @@ class PolicyUrlEdit(Edit):
     def clear_clickjacking_protection(self) -> None:
         """Clears ``clickjacking-protection``."""
 
-
 class PredefinedPolicy(Object):
     """asm/predefined-policy.
 
@@ -1584,7 +1493,6 @@ class PredefinedPolicy(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Refinements(Object):
     """asm/refinements.
@@ -1595,7 +1503,6 @@ class Refinements(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ResponseCode(Object):
     """asm/response-code.
 
@@ -1604,7 +1511,6 @@ class ResponseCode(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ResponseCodes(Object):
     """asm/response-codes.
@@ -1615,7 +1521,6 @@ class ResponseCodes(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class SavedFilters(Object):
     """asm/saved-filters.
 
@@ -1624,7 +1529,6 @@ class SavedFilters(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Sections(Object):
     """asm/sections.
@@ -1635,7 +1539,6 @@ class Sections(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ServerTechnologies(Object):
     """asm/server-technologies.
 
@@ -1644,7 +1547,6 @@ class ServerTechnologies(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class SignatureSets(Object):
     """asm/signature-sets.
@@ -1655,7 +1557,6 @@ class SignatureSets(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class SignatureStatuses(Object):
     """asm/signature-statuses.
 
@@ -1664,7 +1565,6 @@ class SignatureStatuses(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class SignatureSystemGroups(Object):
     """asm/signature-system-groups.
@@ -1675,7 +1575,6 @@ class SignatureSystemGroups(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class SignatureSystems(Object):
     """asm/signature-systems.
 
@@ -1684,7 +1583,6 @@ class SignatureSystems(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Signatures(Object):
     """asm/signatures.
@@ -1695,7 +1593,6 @@ class Signatures(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class SubViolationsEvasions(Object):
     """asm/sub-violations/evasions.
 
@@ -1704,7 +1601,6 @@ class SubViolationsEvasions(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class SubViolationsHttpProtocols(Object):
     """asm/sub-violations/http-protocols.
@@ -1715,7 +1611,6 @@ class SubViolationsHttpProtocols(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class SubViolationsWebServicesSecurities(Object):
     """asm/sub-violations/web-services-securities.
 
@@ -1724,7 +1619,6 @@ class SubViolationsWebServicesSecurities(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Tags(Object):
     """asm/tags.
@@ -1735,7 +1629,6 @@ class Tags(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class TasksApiProtectionProfileConfig(Object):
     """asm/tasks/api-protection-profile-config.
 
@@ -1744,7 +1637,6 @@ class TasksApiProtectionProfileConfig(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TasksApplyPolicy(Object):
     """asm/tasks/apply-policy.
@@ -1755,7 +1647,6 @@ class TasksApplyPolicy(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class TasksApplyServerTechnologies(Object):
     """asm/tasks/apply-server-technologies.
 
@@ -1764,7 +1655,6 @@ class TasksApplyServerTechnologies(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TasksAssociateIdlFilesToGraphqlProfile(Object):
     """asm/tasks/associate-idl-files-to-graphql-profile.
@@ -1775,7 +1665,6 @@ class TasksAssociateIdlFilesToGraphqlProfile(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class TasksAssociateJsonValidationFilesToJsonProfile(Object):
     """asm/tasks/associate-json-validation-files-to-json-profile.
 
@@ -1784,7 +1673,6 @@ class TasksAssociateJsonValidationFilesToJsonProfile(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TasksAssociateXmlValidationFilesToXmlProfile(Object):
     """asm/tasks/associate-xml-validation-files-to-xml-profile.
@@ -1795,7 +1683,6 @@ class TasksAssociateXmlValidationFilesToXmlProfile(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class TasksBulk(Object):
     """asm/tasks/bulk.
 
@@ -1804,7 +1691,6 @@ class TasksBulk(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TasksCheckSignatures(Object):
     """asm/tasks/check-signatures.
@@ -1815,7 +1701,6 @@ class TasksCheckSignatures(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class TasksCheckThreatCampaigns(Object):
     """asm/tasks/check-threat-campaigns.
 
@@ -1824,7 +1709,6 @@ class TasksCheckThreatCampaigns(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TasksExportDataProtection(Object):
     """asm/tasks/export-data-protection.
@@ -1835,7 +1719,6 @@ class TasksExportDataProtection(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class TasksExportPolicy(Object):
     """asm/tasks/export-policy.
 
@@ -1844,7 +1727,6 @@ class TasksExportPolicy(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TasksExportPolicyTemplate(Object):
     """asm/tasks/export-policy-template.
@@ -1855,7 +1737,6 @@ class TasksExportPolicyTemplate(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class TasksExportRequests(Object):
     """asm/tasks/export-requests.
 
@@ -1864,7 +1745,6 @@ class TasksExportRequests(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TasksExportSignatures(Object):
     """asm/tasks/export-signatures.
@@ -1875,7 +1755,6 @@ class TasksExportSignatures(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class TasksExportSuggestions(Object):
     """asm/tasks/export-suggestions.
 
@@ -1884,7 +1763,6 @@ class TasksExportSuggestions(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TasksExportToFile(Object):
     """asm/tasks/export-to-file.
@@ -1895,7 +1773,6 @@ class TasksExportToFile(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class TasksGetVulnerabilityAssessmentSubscriptions(Object):
     """asm/tasks/get-vulnerability-assessment-subscriptions.
 
@@ -1904,7 +1781,6 @@ class TasksGetVulnerabilityAssessmentSubscriptions(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TasksImportCertificate(Object):
     """asm/tasks/import-certificate.
@@ -1915,7 +1791,6 @@ class TasksImportCertificate(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class TasksImportDataProtection(Object):
     """asm/tasks/import-data-protection.
 
@@ -1924,7 +1799,6 @@ class TasksImportDataProtection(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TasksImportOpenApi(Object):
     """asm/tasks/import-open-api.
@@ -1935,7 +1809,6 @@ class TasksImportOpenApi(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class TasksImportPolicy(Object):
     """asm/tasks/import-policy.
 
@@ -1944,7 +1817,6 @@ class TasksImportPolicy(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TasksImportPolicyTemplate(Object):
     """asm/tasks/import-policy-template.
@@ -1955,7 +1827,6 @@ class TasksImportPolicyTemplate(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class TasksImportVulnerabilities(Object):
     """asm/tasks/import-vulnerabilities.
 
@@ -1964,7 +1835,6 @@ class TasksImportVulnerabilities(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TasksInitiateVulnerabilityAssessment(Object):
     """asm/tasks/initiate-vulnerability-assessment.
@@ -1975,7 +1845,6 @@ class TasksInitiateVulnerabilityAssessment(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class TasksPolicyDiff(Object):
     """asm/tasks/policy-diff.
 
@@ -1984,7 +1853,6 @@ class TasksPolicyDiff(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TasksPolicyMerge(Object):
     """asm/tasks/policy-merge.
@@ -1995,7 +1863,6 @@ class TasksPolicyMerge(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class TasksResolveVulnerabilities(Object):
     """asm/tasks/resolve-vulnerabilities.
 
@@ -2004,7 +1871,6 @@ class TasksResolveVulnerabilities(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TasksTerminateVulnerabilityAssessment(Object):
     """asm/tasks/terminate-vulnerability-assessment.
@@ -2015,7 +1881,6 @@ class TasksTerminateVulnerabilityAssessment(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class TasksUpdateEnforcer(Object):
     """asm/tasks/update-enforcer.
 
@@ -2024,7 +1889,6 @@ class TasksUpdateEnforcer(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TasksUpdateSignatures(Object):
     """asm/tasks/update-signatures.
@@ -2035,7 +1899,6 @@ class TasksUpdateSignatures(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class TasksUpdateThreatCampaigns(Object):
     """asm/tasks/update-threat-campaigns.
 
@@ -2044,7 +1907,6 @@ class TasksUpdateThreatCampaigns(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ThreatCampaignStatuses(Object):
     """asm/threat-campaign-statuses.
@@ -2055,7 +1917,6 @@ class ThreatCampaignStatuses(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ThreatCampaigns(Object):
     """asm/threat-campaigns.
 
@@ -2064,7 +1925,6 @@ class ThreatCampaigns(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Violations(Object):
     """asm/violations.
@@ -2075,7 +1935,6 @@ class Violations(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class VirtualServerProfiles(Object):
     """asm/virtual-server-profiles.
 
@@ -2085,7 +1944,6 @@ class VirtualServerProfiles(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class WebappLanguage(Object):
     """asm/webapp-language.
 
@@ -2094,7 +1952,6 @@ class WebappLanguage(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 __all__ = [
     "ActionItems",

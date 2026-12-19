@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/rate-shaping/queue.
@@ -31,7 +32,9 @@ public final class RateShapingQueue extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public RateShapingQueue(Observation observation) { super(KIND, ACCESS, observation); }
+    public RateShapingQueue(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class RateShapingQueue extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, RateShapingQueue> allIn(View view) { return all(view, KIND, RateShapingQueue::new); }
+    public static Map<String, RateShapingQueue> allIn(View view) {
+        return all(view, KIND, RateShapingQueue::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class RateShapingQueue extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -55,7 +62,9 @@ public final class RateShapingQueue extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * pfifo-max-size. Default: <code>0</code>.
@@ -63,7 +72,9 @@ public final class RateShapingQueue extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong pfifoMaxSize() { return readInteger("pfifo-max-size"); }
+    public OptionalLong pfifoMaxSize() {
+        return readInteger("pfifo-max-size");
+    }
 
     /**
      * pfifo-min-size. Default: <code>0</code>.
@@ -71,7 +82,9 @@ public final class RateShapingQueue extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong pfifoMinSize() { return readInteger("pfifo-min-size"); }
+    public OptionalLong pfifoMinSize() {
+        return readInteger("pfifo-min-size");
+    }
 
     /**
      * sfq-bucket-count. Default: <code>0</code>.
@@ -79,7 +92,9 @@ public final class RateShapingQueue extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong sfqBucketCount() { return readInteger("sfq-bucket-count"); }
+    public OptionalLong sfqBucketCount() {
+        return readInteger("sfq-bucket-count");
+    }
 
     /**
      * sfq-bucket-size. Default: <code>0</code>.
@@ -87,7 +102,9 @@ public final class RateShapingQueue extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong sfqBucketSize() { return readInteger("sfq-bucket-size"); }
+    public OptionalLong sfqBucketSize() {
+        return readInteger("sfq-bucket-size");
+    }
 
     /**
      * sfq-perturbation. Default: <code>10</code>.
@@ -95,7 +112,9 @@ public final class RateShapingQueue extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong sfqPerturbation() { return readInteger("sfq-perturbation"); }
+    public OptionalLong sfqPerturbation() {
+        return readInteger("sfq-perturbation");
+    }
 
     /**
      * type.
@@ -103,5 +122,7 @@ public final class RateShapingQueue extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 }

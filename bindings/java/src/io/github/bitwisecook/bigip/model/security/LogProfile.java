@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * security/log/profile.
@@ -30,7 +31,9 @@ public final class LogProfile extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public LogProfile(Observation observation) { super(KIND, ACCESS, observation); }
+    public LogProfile(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class LogProfile extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, LogProfile> allIn(View view) { return all(view, KIND, LogProfile::new); }
+    public static Map<String, LogProfile> allIn(View view) {
+        return all(view, KIND, LogProfile::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class LogProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * built-in. Default: <code>disabled</code>.
@@ -54,7 +61,9 @@ public final class LogProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> builtIn() { return readText("built-in"); }
+    public Optional<String> builtIn() {
+        return readText("built-in");
+    }
 
     /**
      * description.
@@ -62,7 +71,9 @@ public final class LogProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * dos-network-publisher.
@@ -70,7 +81,9 @@ public final class LogProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dosNetworkPublisher() { return readText("dos-network-publisher"); }
+    public Optional<String> dosNetworkPublisher() {
+        return readText("dos-network-publisher");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -78,7 +91,9 @@ public final class LogProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * protocol-dns-dos-publisher.
@@ -86,7 +101,9 @@ public final class LogProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> protocolDnsDosPublisher() { return readText("protocol-dns-dos-publisher"); }
+    public Optional<String> protocolDnsDosPublisher() {
+        return readText("protocol-dns-dos-publisher");
+    }
 
     /**
      * protocol-sip-dos-publisher.
@@ -94,7 +111,9 @@ public final class LogProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> protocolSipDosPublisher() { return readText("protocol-sip-dos-publisher"); }
+    public Optional<String> protocolSipDosPublisher() {
+        return readText("protocol-sip-dos-publisher");
+    }
 
     /**
      * application.
@@ -102,7 +121,9 @@ public final class LogProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> application() { return readText("application"); }
+    public Optional<String> application() {
+        return readText("application");
+    }
 
     /**
      * network.
@@ -110,7 +131,9 @@ public final class LogProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> network() { return readText("network"); }
+    public Optional<String> network() {
+        return readText("network");
+    }
 
     /**
      * protocol-dns.
@@ -118,7 +141,9 @@ public final class LogProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> protocolDns() { return readText("protocol-dns"); }
+    public Optional<String> protocolDns() {
+        return readText("protocol-dns");
+    }
 
     /**
      * protocol-sip.
@@ -126,5 +151,7 @@ public final class LogProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> protocolSip() { return readText("protocol-sip"); }
+    public Optional<String> protocolSip() {
+        return readText("protocol-sip");
+    }
 }

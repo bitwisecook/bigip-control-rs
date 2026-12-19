@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/web-acceleration.
@@ -31,7 +32,9 @@ public final class ProfileWebAcceleration extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileWebAcceleration(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileWebAcceleration(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ProfileWebAcceleration extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileWebAcceleration> allIn(View view) { return all(view, KIND, ProfileWebAcceleration::new); }
+    public static Map<String, ProfileWebAcceleration> allIn(View view) {
+        return all(view, KIND, ProfileWebAcceleration::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class ProfileWebAcceleration extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * applications.
@@ -55,7 +62,9 @@ public final class ProfileWebAcceleration extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> applications() { return readText("applications"); }
+    public Optional<String> applications() {
+        return readText("applications");
+    }
 
     /**
      * cache-aging-rate.
@@ -63,7 +72,9 @@ public final class ProfileWebAcceleration extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong cacheAgingRate() { return readInteger("cache-aging-rate"); }
+    public OptionalLong cacheAgingRate() {
+        return readInteger("cache-aging-rate");
+    }
 
     /**
      * cache-client-cache-control-mode. Default: <code>none</code>.
@@ -71,7 +82,9 @@ public final class ProfileWebAcceleration extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cacheClientCacheControlMode() { return readText("cache-client-cache-control-mode"); }
+    public Optional<String> cacheClientCacheControlMode() {
+        return readText("cache-client-cache-control-mode");
+    }
 
     /**
      * cache-insert-age-header. Default: <code>disabled</code>.
@@ -79,7 +92,9 @@ public final class ProfileWebAcceleration extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cacheInsertAgeHeader() { return readText("cache-insert-age-header"); }
+    public Optional<String> cacheInsertAgeHeader() {
+        return readText("cache-insert-age-header");
+    }
 
     /**
      * cache-max-age.
@@ -87,7 +102,9 @@ public final class ProfileWebAcceleration extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong cacheMaxAge() { return readInteger("cache-max-age"); }
+    public OptionalLong cacheMaxAge() {
+        return readInteger("cache-max-age");
+    }
 
     /**
      * cache-max-entries.
@@ -95,7 +112,9 @@ public final class ProfileWebAcceleration extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong cacheMaxEntries() { return readInteger("cache-max-entries"); }
+    public OptionalLong cacheMaxEntries() {
+        return readInteger("cache-max-entries");
+    }
 
     /**
      * cache-object-max-size.
@@ -103,7 +122,9 @@ public final class ProfileWebAcceleration extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong cacheObjectMaxSize() { return readInteger("cache-object-max-size"); }
+    public OptionalLong cacheObjectMaxSize() {
+        return readInteger("cache-object-max-size");
+    }
 
     /**
      * cache-object-min-size.
@@ -111,7 +132,9 @@ public final class ProfileWebAcceleration extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong cacheObjectMinSize() { return readInteger("cache-object-min-size"); }
+    public OptionalLong cacheObjectMinSize() {
+        return readInteger("cache-object-min-size");
+    }
 
     /**
      * cache-size.
@@ -119,7 +142,9 @@ public final class ProfileWebAcceleration extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong cacheSize() { return readInteger("cache-size"); }
+    public OptionalLong cacheSize() {
+        return readInteger("cache-size");
+    }
 
     /**
      * cache-uri-exclude.
@@ -127,7 +152,9 @@ public final class ProfileWebAcceleration extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cacheUriExclude() { return readText("cache-uri-exclude"); }
+    public Optional<String> cacheUriExclude() {
+        return readText("cache-uri-exclude");
+    }
 
     /**
      * cache-uri-include.
@@ -135,7 +162,9 @@ public final class ProfileWebAcceleration extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cacheUriInclude() { return readText("cache-uri-include"); }
+    public Optional<String> cacheUriInclude() {
+        return readText("cache-uri-include");
+    }
 
     /**
      * cache-uri-include-override.
@@ -143,7 +172,9 @@ public final class ProfileWebAcceleration extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cacheUriIncludeOverride() { return readText("cache-uri-include-override"); }
+    public Optional<String> cacheUriIncludeOverride() {
+        return readText("cache-uri-include-override");
+    }
 
     /**
      * cache-uri-pinned.
@@ -151,7 +182,9 @@ public final class ProfileWebAcceleration extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cacheUriPinned() { return readText("cache-uri-pinned"); }
+    public Optional<String> cacheUriPinned() {
+        return readText("cache-uri-pinned");
+    }
 
     /**
      * defaults-from.
@@ -159,7 +192,9 @@ public final class ProfileWebAcceleration extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * metadata-cache-max-size. Default: <code>25</code>.
@@ -167,7 +202,9 @@ public final class ProfileWebAcceleration extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong metadataCacheMaxSize() { return readInteger("metadata-cache-max-size"); }
+    public OptionalLong metadataCacheMaxSize() {
+        return readInteger("metadata-cache-max-size");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -175,5 +212,7 @@ public final class ProfileWebAcceleration extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 }

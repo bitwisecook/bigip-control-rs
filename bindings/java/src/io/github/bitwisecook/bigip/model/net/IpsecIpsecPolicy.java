@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/ipsec/ipsec-policy.
@@ -31,7 +32,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public IpsecIpsecPolicy(Observation observation) { super(KIND, ACCESS, observation); }
+    public IpsecIpsecPolicy(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, IpsecIpsecPolicy> allIn(View view) { return all(view, KIND, IpsecIpsecPolicy::new); }
+    public static Map<String, IpsecIpsecPolicy> allIn(View view) {
+        return all(view, KIND, IpsecIpsecPolicy::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -55,7 +62,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * ike-phase2-auth-algorithm. Default: <code>aes-gcm128</code>.
@@ -63,7 +72,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ikePhase2AuthAlgorithm() { return readText("ike-phase2-auth-algorithm"); }
+    public Optional<String> ikePhase2AuthAlgorithm() {
+        return readText("ike-phase2-auth-algorithm");
+    }
 
     /**
      * ike-phase2-encrypt-algorithm. Default: <code>aes-gcm128</code>.
@@ -71,7 +82,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ikePhase2EncryptAlgorithm() { return readText("ike-phase2-encrypt-algorithm"); }
+    public Optional<String> ikePhase2EncryptAlgorithm() {
+        return readText("ike-phase2-encrypt-algorithm");
+    }
 
     /**
      * ike-phase2-lifetime. Default: <code>1440</code>.
@@ -79,7 +92,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ikePhase2Lifetime() { return readInteger("ike-phase2-lifetime"); }
+    public OptionalLong ikePhase2Lifetime() {
+        return readInteger("ike-phase2-lifetime");
+    }
 
     /**
      * ike-phase2-lifetime-kilobytes. Default: <code>0</code>.
@@ -87,7 +102,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ikePhase2LifetimeKilobytes() { return readInteger("ike-phase2-lifetime-kilobytes"); }
+    public OptionalLong ikePhase2LifetimeKilobytes() {
+        return readInteger("ike-phase2-lifetime-kilobytes");
+    }
 
     /**
      * ike-phase2-perfect-forward-secrecy. Default: <code>none</code>.
@@ -95,7 +112,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ikePhase2PerfectForwardSecrecy() { return readText("ike-phase2-perfect-forward-secrecy"); }
+    public Optional<String> ikePhase2PerfectForwardSecrecy() {
+        return readText("ike-phase2-perfect-forward-secrecy");
+    }
 
     /**
      * ipcomp. Default: <code>none</code>.
@@ -103,7 +122,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipcomp() { return readText("ipcomp"); }
+    public Optional<String> ipcomp() {
+        return readText("ipcomp");
+    }
 
     /**
      * mode. Default: <code>transport</code>.
@@ -111,7 +132,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mode() { return readText("mode"); }
+    public Optional<String> mode() {
+        return readText("mode");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -119,7 +142,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * protocol. Default: <code>esp</code>.
@@ -127,7 +152,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> protocol() { return readText("protocol"); }
+    public Optional<String> protocol() {
+        return readText("protocol");
+    }
 
     /**
      * tunnel-local-address.
@@ -135,7 +162,9 @@ public final class IpsecIpsecPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tunnelLocalAddress() { return readText("tunnel-local-address"); }
+    public Optional<String> tunnelLocalAddress() {
+        return readText("tunnel-local-address");
+    }
 
     /**
      * tunnel-remote-address.
@@ -143,5 +172,7 @@ public final class IpsecIpsecPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tunnelRemoteAddress() { return readText("tunnel-remote-address"); }
+    public Optional<String> tunnelRemoteAddress() {
+        return readText("tunnel-remote-address");
+    }
 }

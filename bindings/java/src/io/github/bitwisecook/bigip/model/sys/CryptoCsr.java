@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * sys/crypto/csr.
@@ -30,7 +31,9 @@ public final class CryptoCsr extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public CryptoCsr(Observation observation) { super(KIND, ACCESS, observation); }
+    public CryptoCsr(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class CryptoCsr extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, CryptoCsr> allIn(View view) { return all(view, KIND, CryptoCsr::new); }
+    public static Map<String, CryptoCsr> allIn(View view) {
+        return all(view, KIND, CryptoCsr::new);
+    }
 
     /**
      * admin-email-address.
@@ -46,7 +51,9 @@ public final class CryptoCsr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> adminEmailAddress() { return readText("admin-email-address"); }
+    public Optional<String> adminEmailAddress() {
+        return readText("admin-email-address");
+    }
 
     /**
      * app-service.
@@ -54,7 +61,9 @@ public final class CryptoCsr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * challenge-password.
@@ -62,7 +71,9 @@ public final class CryptoCsr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> challengePassword() { return readText("challenge-password"); }
+    public Optional<String> challengePassword() {
+        return readText("challenge-password");
+    }
 
     /**
      * city.
@@ -70,7 +81,9 @@ public final class CryptoCsr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> city() { return readText("city"); }
+    public Optional<String> city() {
+        return readText("city");
+    }
 
     /**
      * common-name.
@@ -78,7 +91,9 @@ public final class CryptoCsr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> commonName() { return readText("common-name"); }
+    public Optional<String> commonName() {
+        return readText("common-name");
+    }
 
     /**
      * consumer. Default: <code>ltm</code>.
@@ -86,7 +101,9 @@ public final class CryptoCsr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> consumer() { return readText("consumer"); }
+    public Optional<String> consumer() {
+        return readText("consumer");
+    }
 
     /**
      * country.
@@ -94,7 +111,9 @@ public final class CryptoCsr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> country() { return readText("country"); }
+    public Optional<String> country() {
+        return readText("country");
+    }
 
     /**
      * email-address.
@@ -102,7 +121,9 @@ public final class CryptoCsr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> emailAddress() { return readText("email-address"); }
+    public Optional<String> emailAddress() {
+        return readText("email-address");
+    }
 
     /**
      * key.
@@ -110,7 +131,9 @@ public final class CryptoCsr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> keyValue() { return readText("key"); }
+    public Optional<String> keyValue() {
+        return readText("key");
+    }
 
     /**
      * organization.
@@ -118,7 +141,9 @@ public final class CryptoCsr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> organization() { return readText("organization"); }
+    public Optional<String> organization() {
+        return readText("organization");
+    }
 
     /**
      * ou.
@@ -126,7 +151,9 @@ public final class CryptoCsr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ou() { return readText("ou"); }
+    public Optional<String> ou() {
+        return readText("ou");
+    }
 
     /**
      * state.
@@ -134,7 +161,9 @@ public final class CryptoCsr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> state() { return readText("state"); }
+    public Optional<String> state() {
+        return readText("state");
+    }
 
     /**
      * subject-alternative-name.
@@ -142,5 +171,7 @@ public final class CryptoCsr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> subjectAlternativeName() { return readText("subject-alternative-name"); }
+    public Optional<String> subjectAlternativeName() {
+        return readText("subject-alternative-name");
+    }
 }

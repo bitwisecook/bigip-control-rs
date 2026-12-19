@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * apm/aaa/saml.
@@ -30,7 +31,9 @@ public final class AaaSaml extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AaaSaml(Observation observation) { super(KIND, ACCESS, observation); }
+    public AaaSaml(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class AaaSaml extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, AaaSaml> allIn(View view) { return all(view, KIND, AaaSaml::new); }
+    public static Map<String, AaaSaml> allIn(View view) {
+        return all(view, KIND, AaaSaml::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * artifact-resolution-service-name.
@@ -54,7 +61,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> artifactResolutionServiceName() { return readText("artifact-resolution-service-name"); }
+    public Optional<String> artifactResolutionServiceName() {
+        return readText("artifact-resolution-service-name");
+    }
 
     /**
      * assertion-consumer-binding. Default: <code>http-post</code>.
@@ -62,7 +71,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> assertionConsumerBinding() { return readText("assertion-consumer-binding"); }
+    public Optional<String> assertionConsumerBinding() {
+        return readText("assertion-consumer-binding");
+    }
 
     /**
      * auth-context-class-list.
@@ -70,7 +81,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authContextClassList() { return readText("auth-context-class-list"); }
+    public Optional<String> authContextClassList() {
+        return readText("auth-context-class-list");
+    }
 
     /**
      * auth-context-comparison-method. Default: <code>exact</code>.
@@ -78,7 +91,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authContextComparisonMethod() { return readText("auth-context-comparison-method"); }
+    public Optional<String> authContextComparisonMethod() {
+        return readText("auth-context-comparison-method");
+    }
 
     /**
      * auth-context-methods.
@@ -86,7 +101,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authContextMethods() { return readText("auth-context-methods"); }
+    public Optional<String> authContextMethods() {
+        return readText("auth-context-methods");
+    }
 
     /**
      * description.
@@ -94,7 +111,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * entity-id.
@@ -102,7 +121,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> entityId() { return readText("entity-id"); }
+    public Optional<String> entityId() {
+        return readText("entity-id");
+    }
 
     /**
      * export-metadata.
@@ -110,7 +131,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> exportMetadata() { return readText("export-metadata"); }
+    public Optional<String> exportMetadata() {
+        return readText("export-metadata");
+    }
 
     /**
      * force-authn. Default: <code>false</code>.
@@ -118,7 +141,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> forceAuthn() { return readText("force-authn"); }
+    public Optional<String> forceAuthn() {
+        return readText("force-authn");
+    }
 
     /**
      * is-authn-request-signed. Default: <code>false</code>.
@@ -126,7 +151,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> isAuthnRequestSigned() { return readText("is-authn-request-signed"); }
+    public Optional<String> isAuthnRequestSigned() {
+        return readText("is-authn-request-signed");
+    }
 
     /**
      * location-specific. Default: <code>false</code>.
@@ -134,7 +161,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> locationSpecific() { return readText("location-specific"); }
+    public Optional<String> locationSpecific() {
+        return readText("location-specific");
+    }
 
     /**
      * metadata-cert.
@@ -142,7 +171,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> metadataCert() { return readText("metadata-cert"); }
+    public Optional<String> metadataCert() {
+        return readText("metadata-cert");
+    }
 
     /**
      * metadata-file.
@@ -150,7 +181,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> metadataFile() { return readText("metadata-file"); }
+    public Optional<String> metadataFile() {
+        return readText("metadata-file");
+    }
 
     /**
      * metadata-signkey.
@@ -158,7 +191,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> metadataSignkey() { return readText("metadata-signkey"); }
+    public Optional<String> metadataSignkey() {
+        return readText("metadata-signkey");
+    }
 
     /**
      * name-id-policy-allow-create. Default: <code>true</code>.
@@ -166,7 +201,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> nameIdPolicyAllowCreate() { return readText("name-id-policy-allow-create"); }
+    public Optional<String> nameIdPolicyAllowCreate() {
+        return readText("name-id-policy-allow-create");
+    }
 
     /**
      * name-id-policy-format.
@@ -174,7 +211,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> nameIdPolicyFormat() { return readText("name-id-policy-format"); }
+    public Optional<String> nameIdPolicyFormat() {
+        return readText("name-id-policy-format");
+    }
 
     /**
      * name-id-policy-sp-name-qualifier.
@@ -182,7 +221,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> nameIdPolicySpNameQualifier() { return readText("name-id-policy-sp-name-qualifier"); }
+    public Optional<String> nameIdPolicySpNameQualifier() {
+        return readText("name-id-policy-sp-name-qualifier");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -190,7 +231,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * relay-state.
@@ -198,7 +241,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> relayState() { return readText("relay-state"); }
+    public Optional<String> relayState() {
+        return readText("relay-state");
+    }
 
     /**
      * sp-certificate.
@@ -206,7 +251,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> spCertificate() { return readText("sp-certificate"); }
+    public Optional<String> spCertificate() {
+        return readText("sp-certificate");
+    }
 
     /**
      * sp-decryption-cert.
@@ -214,7 +261,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> spDecryptionCert() { return readText("sp-decryption-cert"); }
+    public Optional<String> spDecryptionCert() {
+        return readText("sp-decryption-cert");
+    }
 
     /**
      * sp-decryption-key.
@@ -222,7 +271,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> spDecryptionKey() { return readText("sp-decryption-key"); }
+    public Optional<String> spDecryptionKey() {
+        return readText("sp-decryption-key");
+    }
 
     /**
      * sp-host.
@@ -230,7 +281,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> spHost() { return readText("sp-host"); }
+    public Optional<String> spHost() {
+        return readText("sp-host");
+    }
 
     /**
      * sp-scheme. Default: <code>https</code>.
@@ -238,7 +291,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> spScheme() { return readText("sp-scheme"); }
+    public Optional<String> spScheme() {
+        return readText("sp-scheme");
+    }
 
     /**
      * sp-signkey.
@@ -246,7 +301,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> spSignkey() { return readText("sp-signkey"); }
+    public Optional<String> spSignkey() {
+        return readText("sp-signkey");
+    }
 
     /**
      * want-assertion-encrypted. Default: <code>false</code>.
@@ -254,7 +311,9 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> wantAssertionEncrypted() { return readText("want-assertion-encrypted"); }
+    public Optional<String> wantAssertionEncrypted() {
+        return readText("want-assertion-encrypted");
+    }
 
     /**
      * want-assertion-signed. Default: <code>true</code>.
@@ -262,5 +321,7 @@ public final class AaaSaml extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> wantAssertionSigned() { return readText("want-assertion-signed"); }
+    public Optional<String> wantAssertionSigned() {
+        return readText("want-assertion-signed");
+    }
 }

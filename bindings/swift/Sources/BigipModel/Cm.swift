@@ -134,7 +134,9 @@ extension Cm {
 
         /// certificate-key-size.
         public var certificateKeySize: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "certificate-key-size") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "certificate-key-size")
+            }
         }
 
         /// certificate-text.
@@ -164,12 +166,16 @@ extension Cm {
 
         /// expiration-date.
         public var expirationDate: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "expiration-date") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "expiration-date")
+            }
         }
 
         /// expiration-string.
         public var expirationString: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "expiration-string") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "expiration-string")
+            }
         }
 
         /// fingerprint.
@@ -239,7 +245,9 @@ extension Cm {
 
         /// subject-alternative-name.
         public var subjectAlternativeName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "subject-alternative-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "subject-alternative-name")
+            }
         }
 
         /// system-path.
@@ -402,12 +410,16 @@ extension Cm {
 
         /// mirror-secondary-ip.
         public var mirrorSecondaryIp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "mirror-secondary-ip") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "mirror-secondary-ip")
+            }
         }
 
         /// multicast-interface.
         public var multicastInterface: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "multicast-interface") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "multicast-interface")
+            }
         }
 
         /// multicast-ip.
@@ -417,7 +429,9 @@ extension Cm {
 
         /// multicast-port.
         public var multicastPort: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "multicast-port") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "multicast-port")
+            }
         }
 
         /// optional-modules.
@@ -447,7 +461,9 @@ extension Cm {
 
         /// time-limited-modules.
         public var timeLimitedModules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "time-limited-modules") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "time-limited-modules")
+            }
         }
 
         /// time-zone.
@@ -506,7 +522,9 @@ extension Cm {
 
         /// full-load-on-sync. Default: `false`.
         public var fullLoadOnSync: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "full-load-on-sync") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "full-load-on-sync")
+            }
         }
 
         /// hidden. Default: `false`.
@@ -516,7 +534,9 @@ extension Cm {
 
         /// incremental-config-sync-size-max. Default: `1024`.
         public var incrementalConfigSyncSizeMax: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "incremental-config-sync-size-max") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "incremental-config-sync-size-max")
+            }
         }
 
         /// network-failover. Default: `enabled`.
@@ -531,7 +551,9 @@ extension Cm {
 
         /// save-on-auto-sync. Default: `false`.
         public var saveOnAutoSync: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "save-on-auto-sync") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "save-on-auto-sync")
+            }
         }
 
         /// type. Default: `sync-only`.
@@ -813,12 +835,16 @@ extension Cm {
 
         /// auto-failback-enabled.
         public var autoFailbackEnabled: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "auto-failback-enabled") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "auto-failback-enabled")
+            }
         }
 
         /// auto-failback-time. Default: `60`.
         public var autoFailbackTime: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "auto-failback-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "auto-failback-time")
+            }
         }
 
         /// default-device.
@@ -843,7 +869,9 @@ extension Cm {
 
         /// ha-load-factor. Default: `1`.
         public var haLoadFactor: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ha-load-factor") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "ha-load-factor")
+            }
         }
 
         /// is-floating. Default: `true`.

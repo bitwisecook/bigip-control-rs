@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * Certificate in a bundle.
@@ -31,7 +32,9 @@ public final class FileSslCertBundleCertificates extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public FileSslCertBundleCertificates(Observation observation) { super(KIND, ACCESS, observation); }
+    public FileSslCertBundleCertificates(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class FileSslCertBundleCertificates extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, FileSslCertBundleCertificates> allIn(View view) { return all(view, KIND, FileSslCertBundleCertificates::new); }
+    public static Map<String, FileSslCertBundleCertificates> allIn(View view) {
+        return all(view, KIND, FileSslCertBundleCertificates::new);
+    }
 
     /**
      * subject. The device sets it.
@@ -47,7 +52,9 @@ public final class FileSslCertBundleCertificates extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> subject() { return readText("subject"); }
+    public Optional<String> subject() {
+        return readText("subject");
+    }
 
     /**
      * issuer. The device sets it.
@@ -55,7 +62,9 @@ public final class FileSslCertBundleCertificates extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> issuer() { return readText("issuer"); }
+    public Optional<String> issuer() {
+        return readText("issuer");
+    }
 
     /**
      * expiration-date. The device sets it.
@@ -63,7 +72,9 @@ public final class FileSslCertBundleCertificates extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong expirationDate() { return readInteger("expiration-date"); }
+    public OptionalLong expirationDate() {
+        return readInteger("expiration-date");
+    }
 
     /**
      * key-type. The device sets it.
@@ -71,7 +82,9 @@ public final class FileSslCertBundleCertificates extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> keyType() { return readText("key-type"); }
+    public Optional<String> keyType() {
+        return readText("key-type");
+    }
 
     /**
      * certificate-key-size. The device sets it.
@@ -79,7 +92,9 @@ public final class FileSslCertBundleCertificates extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong certificateKeySize() { return readInteger("certificate-key-size"); }
+    public OptionalLong certificateKeySize() {
+        return readInteger("certificate-key-size");
+    }
 
     /**
      * certificate-key-curve-name. The device sets it.
@@ -87,7 +102,9 @@ public final class FileSslCertBundleCertificates extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> certificateKeyCurveName() { return readText("certificate-key-curve-name"); }
+    public Optional<String> certificateKeyCurveName() {
+        return readText("certificate-key-curve-name");
+    }
 
     /**
      * fingerprint. The device sets it.
@@ -95,5 +112,7 @@ public final class FileSslCertBundleCertificates extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fingerprint() { return readText("fingerprint"); }
+    public Optional<String> fingerprint() {
+        return readText("fingerprint");
+    }
 }

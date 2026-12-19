@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/route.
@@ -31,7 +32,9 @@ public final class Route extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Route(Observation observation) { super(KIND, ACCESS, observation); }
+    public Route(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class Route extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Route> allIn(View view) { return all(view, KIND, Route::new); }
+    public static Map<String, Route> allIn(View view) {
+        return all(view, KIND, Route::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class Route extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * blackhole.
@@ -55,7 +62,9 @@ public final class Route extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> blackhole() { return readFlag("blackhole"); }
+    public Optional<Boolean> blackhole() {
+        return readFlag("blackhole");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class Route extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * gw.
@@ -71,7 +82,9 @@ public final class Route extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> gw() { return readText("gw"); }
+    public Optional<String> gw() {
+        return readText("gw");
+    }
 
     /**
      * tm-interface.
@@ -79,7 +92,9 @@ public final class Route extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmInterface() { return readText("tm-interface"); }
+    public Optional<String> tmInterface() {
+        return readText("tm-interface");
+    }
 
     /**
      * mtu.
@@ -87,7 +102,9 @@ public final class Route extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong mtu() { return readInteger("mtu"); }
+    public OptionalLong mtu() {
+        return readInteger("mtu");
+    }
 
     /**
      * network.
@@ -95,7 +112,9 @@ public final class Route extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> network() { return readText("network"); }
+    public Optional<String> network() {
+        return readText("network");
+    }
 
     /**
      * tm-partition.
@@ -103,7 +122,9 @@ public final class Route extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * pool.
@@ -111,5 +132,7 @@ public final class Route extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> pool() { return readText("pool"); }
+    public Optional<String> pool() {
+        return readText("pool");
+    }
 }

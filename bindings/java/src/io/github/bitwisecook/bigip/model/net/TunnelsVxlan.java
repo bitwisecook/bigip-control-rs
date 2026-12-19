@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/tunnels/vxlan.
@@ -31,7 +32,9 @@ public final class TunnelsVxlan extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public TunnelsVxlan(Observation observation) { super(KIND, ACCESS, observation); }
+    public TunnelsVxlan(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class TunnelsVxlan extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, TunnelsVxlan> allIn(View view) { return all(view, KIND, TunnelsVxlan::new); }
+    public static Map<String, TunnelsVxlan> allIn(View view) {
+        return all(view, KIND, TunnelsVxlan::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class TunnelsVxlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * defaults-from.
@@ -55,7 +62,9 @@ public final class TunnelsVxlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class TunnelsVxlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * encapsulation-type. Default: <code>vxlan</code>.
@@ -71,7 +82,9 @@ public final class TunnelsVxlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> encapsulationType() { return readText("encapsulation-type"); }
+    public Optional<String> encapsulationType() {
+        return readText("encapsulation-type");
+    }
 
     /**
      * flooding-type. Default: <code>multicast</code>.
@@ -79,7 +92,9 @@ public final class TunnelsVxlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> floodingType() { return readText("flooding-type"); }
+    public Optional<String> floodingType() {
+        return readText("flooding-type");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -87,7 +102,9 @@ public final class TunnelsVxlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * port. Default: <code>4789</code>.
@@ -95,5 +112,7 @@ public final class TunnelsVxlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong port() { return readInteger("port"); }
+    public OptionalLong port() {
+        return readInteger("port");
+    }
 }

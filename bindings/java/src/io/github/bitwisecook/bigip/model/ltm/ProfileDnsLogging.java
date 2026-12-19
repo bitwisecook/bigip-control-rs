@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/profile/dns-logging.
@@ -30,7 +31,9 @@ public final class ProfileDnsLogging extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileDnsLogging(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileDnsLogging(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class ProfileDnsLogging extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileDnsLogging> allIn(View view) { return all(view, KIND, ProfileDnsLogging::new); }
+    public static Map<String, ProfileDnsLogging> allIn(View view) {
+        return all(view, KIND, ProfileDnsLogging::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class ProfileDnsLogging extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -54,7 +61,9 @@ public final class ProfileDnsLogging extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * enable-query-logging. Default: <code>yes</code>.
@@ -62,7 +71,9 @@ public final class ProfileDnsLogging extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> enableQueryLogging() { return readText("enable-query-logging"); }
+    public Optional<String> enableQueryLogging() {
+        return readText("enable-query-logging");
+    }
 
     /**
      * enable-response-logging. Default: <code>no</code>.
@@ -70,7 +81,9 @@ public final class ProfileDnsLogging extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> enableResponseLogging() { return readText("enable-response-logging"); }
+    public Optional<String> enableResponseLogging() {
+        return readText("enable-response-logging");
+    }
 
     /**
      * include-complete-answer. Default: <code>yes</code>.
@@ -78,7 +91,9 @@ public final class ProfileDnsLogging extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> includeCompleteAnswer() { return readText("include-complete-answer"); }
+    public Optional<String> includeCompleteAnswer() {
+        return readText("include-complete-answer");
+    }
 
     /**
      * include-query-id. Default: <code>no</code>.
@@ -86,7 +101,9 @@ public final class ProfileDnsLogging extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> includeQueryId() { return readText("include-query-id"); }
+    public Optional<String> includeQueryId() {
+        return readText("include-query-id");
+    }
 
     /**
      * include-source. Default: <code>yes</code>.
@@ -94,7 +111,9 @@ public final class ProfileDnsLogging extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> includeSource() { return readText("include-source"); }
+    public Optional<String> includeSource() {
+        return readText("include-source");
+    }
 
     /**
      * include-timestamp. Default: <code>yes</code>.
@@ -102,7 +121,9 @@ public final class ProfileDnsLogging extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> includeTimestamp() { return readText("include-timestamp"); }
+    public Optional<String> includeTimestamp() {
+        return readText("include-timestamp");
+    }
 
     /**
      * include-view. Default: <code>yes</code>.
@@ -110,7 +131,9 @@ public final class ProfileDnsLogging extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> includeView() { return readText("include-view"); }
+    public Optional<String> includeView() {
+        return readText("include-view");
+    }
 
     /**
      * log-publisher.
@@ -118,7 +141,9 @@ public final class ProfileDnsLogging extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logPublisher() { return readText("log-publisher"); }
+    public Optional<String> logPublisher() {
+        return readText("log-publisher");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -126,5 +151,7 @@ public final class ProfileDnsLogging extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 }

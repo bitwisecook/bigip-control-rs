@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/rtsp.
@@ -31,7 +32,9 @@ public final class ProfileRtsp extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileRtsp(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileRtsp(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ProfileRtsp extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileRtsp> allIn(View view) { return all(view, KIND, ProfileRtsp::new); }
+    public static Map<String, ProfileRtsp> allIn(View view) {
+        return all(view, KIND, ProfileRtsp::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class ProfileRtsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * check-source. Default: <code>enabled</code>.
@@ -55,7 +62,9 @@ public final class ProfileRtsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> checkSource() { return readText("check-source"); }
+    public Optional<String> checkSource() {
+        return readText("check-source");
+    }
 
     /**
      * defaults-from.
@@ -63,7 +72,9 @@ public final class ProfileRtsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -71,7 +82,9 @@ public final class ProfileRtsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * idle-timeout. Default: <code>300</code>.
@@ -79,7 +92,9 @@ public final class ProfileRtsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> idleTimeout() { return readText("idle-timeout"); }
+    public Optional<String> idleTimeout() {
+        return readText("idle-timeout");
+    }
 
     /**
      * log-profile.
@@ -87,7 +102,9 @@ public final class ProfileRtsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logProfile() { return readText("log-profile"); }
+    public Optional<String> logProfile() {
+        return readText("log-profile");
+    }
 
     /**
      * log-publisher.
@@ -95,7 +112,9 @@ public final class ProfileRtsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logPublisher() { return readText("log-publisher"); }
+    public Optional<String> logPublisher() {
+        return readText("log-publisher");
+    }
 
     /**
      * max-header-size. Default: <code>4096</code>.
@@ -103,7 +122,9 @@ public final class ProfileRtsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxHeaderSize() { return readInteger("max-header-size"); }
+    public OptionalLong maxHeaderSize() {
+        return readInteger("max-header-size");
+    }
 
     /**
      * max-queued-data. Default: <code>32768</code>.
@@ -111,7 +132,9 @@ public final class ProfileRtsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxQueuedData() { return readInteger("max-queued-data"); }
+    public OptionalLong maxQueuedData() {
+        return readInteger("max-queued-data");
+    }
 
     /**
      * multicast-redirect. Default: <code>disabled</code>.
@@ -119,7 +142,9 @@ public final class ProfileRtsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> multicastRedirect() { return readText("multicast-redirect"); }
+    public Optional<String> multicastRedirect() {
+        return readText("multicast-redirect");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -127,7 +152,9 @@ public final class ProfileRtsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * proxy. Default: <code>none</code>.
@@ -135,7 +162,9 @@ public final class ProfileRtsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proxy() { return readText("proxy"); }
+    public Optional<String> proxy() {
+        return readText("proxy");
+    }
 
     /**
      * proxy-header.
@@ -143,7 +172,9 @@ public final class ProfileRtsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proxyHeader() { return readText("proxy-header"); }
+    public Optional<String> proxyHeader() {
+        return readText("proxy-header");
+    }
 
     /**
      * real-http-persistence. Default: <code>enabled</code>.
@@ -151,7 +182,9 @@ public final class ProfileRtsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> realHttpPersistence() { return readText("real-http-persistence"); }
+    public Optional<String> realHttpPersistence() {
+        return readText("real-http-persistence");
+    }
 
     /**
      * rtcp-port. Default: <code>0</code>.
@@ -159,7 +192,9 @@ public final class ProfileRtsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong rtcpPort() { return readInteger("rtcp-port"); }
+    public OptionalLong rtcpPort() {
+        return readInteger("rtcp-port");
+    }
 
     /**
      * rtp-port. Default: <code>0</code>.
@@ -167,7 +202,9 @@ public final class ProfileRtsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong rtpPort() { return readInteger("rtp-port"); }
+    public OptionalLong rtpPort() {
+        return readInteger("rtp-port");
+    }
 
     /**
      * session-reconnect. Default: <code>disabled</code>.
@@ -175,7 +212,9 @@ public final class ProfileRtsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sessionReconnect() { return readText("session-reconnect"); }
+    public Optional<String> sessionReconnect() {
+        return readText("session-reconnect");
+    }
 
     /**
      * unicast-redirect. Default: <code>disabled</code>.
@@ -183,5 +222,7 @@ public final class ProfileRtsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> unicastRedirect() { return readText("unicast-redirect"); }
+    public Optional<String> unicastRedirect() {
+        return readText("unicast-redirect");
+    }
 }

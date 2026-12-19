@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/resource/sandbox.
@@ -31,7 +32,9 @@ public final class ResourceSandbox extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ResourceSandbox(Observation observation) { super(KIND, ACCESS, observation); }
+    public ResourceSandbox(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ResourceSandbox extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ResourceSandbox> allIn(View view) { return all(view, KIND, ResourceSandbox::new); }
+    public static Map<String, ResourceSandbox> allIn(View view) {
+        return all(view, KIND, ResourceSandbox::new);
+    }
 
     /**
      * base-uri.
@@ -47,7 +52,9 @@ public final class ResourceSandbox extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> baseUri() { return readText("base-uri"); }
+    public Optional<String> baseUri() {
+        return readText("base-uri");
+    }
 
     /**
      * description.
@@ -55,7 +62,9 @@ public final class ResourceSandbox extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * location-specific. Default: <code>false</code>.
@@ -63,7 +72,9 @@ public final class ResourceSandbox extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> locationSpecific() { return readText("location-specific"); }
+    public Optional<String> locationSpecific() {
+        return readText("location-specific");
+    }
 
     /**
      * max-size. Default: <code>0</code>.
@@ -71,7 +82,9 @@ public final class ResourceSandbox extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxSize() { return readInteger("max-size"); }
+    public OptionalLong maxSize() {
+        return readInteger("max-size");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -79,7 +92,9 @@ public final class ResourceSandbox extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * files.
@@ -87,5 +102,7 @@ public final class ResourceSandbox extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> files() { return readText("files"); }
+    public Optional<String> files() {
+        return readText("files");
+    }
 }

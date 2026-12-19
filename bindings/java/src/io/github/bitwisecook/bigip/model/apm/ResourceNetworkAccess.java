@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/resource/network-access.
@@ -31,7 +32,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ResourceNetworkAccess(Observation observation) { super(KIND, ACCESS, observation); }
+    public ResourceNetworkAccess(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ResourceNetworkAccess> allIn(View view) { return all(view, KIND, ResourceNetworkAccess::new); }
+    public static Map<String, ResourceNetworkAccess> allIn(View view) {
+        return all(view, KIND, ResourceNetworkAccess::new);
+    }
 
     /**
      * address-space-dhcp-requests-excluded. Default: <code>true</code>.
@@ -47,7 +52,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> addressSpaceDhcpRequestsExcluded() { return readText("address-space-dhcp-requests-excluded"); }
+    public Optional<String> addressSpaceDhcpRequestsExcluded() {
+        return readText("address-space-dhcp-requests-excluded");
+    }
 
     /**
      * address-space-exclude-dns-name.
@@ -55,7 +62,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> addressSpaceExcludeDnsName() { return readText("address-space-exclude-dns-name"); }
+    public Optional<String> addressSpaceExcludeDnsName() {
+        return readText("address-space-exclude-dns-name");
+    }
 
     /**
      * address-space-exclude-subnet.
@@ -63,7 +72,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> addressSpaceExcludeSubnet() { return readText("address-space-exclude-subnet"); }
+    public Optional<String> addressSpaceExcludeSubnet() {
+        return readText("address-space-exclude-subnet");
+    }
 
     /**
      * address-space-include-dns-name.
@@ -71,7 +82,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> addressSpaceIncludeDnsName() { return readText("address-space-include-dns-name"); }
+    public Optional<String> addressSpaceIncludeDnsName() {
+        return readText("address-space-include-dns-name");
+    }
 
     /**
      * address-space-include-subnet.
@@ -79,7 +92,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> addressSpaceIncludeSubnet() { return readText("address-space-include-subnet"); }
+    public Optional<String> addressSpaceIncludeSubnet() {
+        return readText("address-space-include-subnet");
+    }
 
     /**
      * address-space-loc-dns-servers-excluded. Default: <code>false</code>.
@@ -87,7 +102,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> addressSpaceLocDnsServersExcluded() { return readText("address-space-loc-dns-servers-excluded"); }
+    public Optional<String> addressSpaceLocDnsServersExcluded() {
+        return readText("address-space-loc-dns-servers-excluded");
+    }
 
     /**
      * address-space-local-subnets-excluded. Default: <code>false</code>.
@@ -95,7 +112,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> addressSpaceLocalSubnetsExcluded() { return readText("address-space-local-subnets-excluded"); }
+    public Optional<String> addressSpaceLocalSubnetsExcluded() {
+        return readText("address-space-local-subnets-excluded");
+    }
 
     /**
      * address-space-protect. Default: <code>false</code>.
@@ -103,7 +122,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> addressSpaceProtect() { return readText("address-space-protect"); }
+    public Optional<String> addressSpaceProtect() {
+        return readText("address-space-protect");
+    }
 
     /**
      * app-service.
@@ -111,7 +132,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * application-launch.
@@ -119,7 +142,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> applicationLaunch() { return readText("application-launch"); }
+    public Optional<String> applicationLaunch() {
+        return readText("application-launch");
+    }
 
     /**
      * application-launch-warning. Default: <code>true</code>.
@@ -127,7 +152,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> applicationLaunchWarning() { return readText("application-launch-warning"); }
+    public Optional<String> applicationLaunchWarning() {
+        return readText("application-launch-warning");
+    }
 
     /**
      * auto-launch. Default: <code>false</code>.
@@ -135,7 +162,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> autoLaunch() { return readText("auto-launch"); }
+    public Optional<String> autoLaunch() {
+        return readText("auto-launch");
+    }
 
     /**
      * client-interface-speed. Default: <code>100000000</code>.
@@ -143,7 +172,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong clientInterfaceSpeed() { return readInteger("client-interface-speed"); }
+    public OptionalLong clientInterfaceSpeed() {
+        return readInteger("client-interface-speed");
+    }
 
     /**
      * client-ip-filter-engine. Default: <code>false</code>.
@@ -151,7 +182,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientIpFilterEngine() { return readText("client-ip-filter-engine"); }
+    public Optional<String> clientIpFilterEngine() {
+        return readText("client-ip-filter-engine");
+    }
 
     /**
      * client-power-management. Default: <code>ignore</code>.
@@ -159,7 +192,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientPowerManagement() { return readText("client-power-management"); }
+    public Optional<String> clientPowerManagement() {
+        return readText("client-power-management");
+    }
 
     /**
      * client-proxy. Default: <code>false</code>.
@@ -167,7 +202,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientProxy() { return readText("client-proxy"); }
+    public Optional<String> clientProxy() {
+        return readText("client-proxy");
+    }
 
     /**
      * client-proxy-address.
@@ -175,7 +212,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientProxyAddress() { return readText("client-proxy-address"); }
+    public Optional<String> clientProxyAddress() {
+        return readText("client-proxy-address");
+    }
 
     /**
      * client-proxy-enforce-subnets. Default: <code>true</code>.
@@ -183,7 +222,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientProxyEnforceSubnets() { return readText("client-proxy-enforce-subnets"); }
+    public Optional<String> clientProxyEnforceSubnets() {
+        return readText("client-proxy-enforce-subnets");
+    }
 
     /**
      * client-proxy-exclusion-list.
@@ -191,7 +232,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientProxyExclusionList() { return readText("client-proxy-exclusion-list"); }
+    public Optional<String> clientProxyExclusionList() {
+        return readText("client-proxy-exclusion-list");
+    }
 
     /**
      * client-proxy-ignore-auto-config-error. Default: <code>false</code>.
@@ -199,7 +242,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientProxyIgnoreAutoConfigError() { return readText("client-proxy-ignore-auto-config-error"); }
+    public Optional<String> clientProxyIgnoreAutoConfigError() {
+        return readText("client-proxy-ignore-auto-config-error");
+    }
 
     /**
      * client-proxy-local-bypass. Default: <code>false</code>.
@@ -207,7 +252,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientProxyLocalBypass() { return readText("client-proxy-local-bypass"); }
+    public Optional<String> clientProxyLocalBypass() {
+        return readText("client-proxy-local-bypass");
+    }
 
     /**
      * client-proxy-port.
@@ -215,7 +262,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong clientProxyPort() { return readInteger("client-proxy-port"); }
+    public OptionalLong clientProxyPort() {
+        return readInteger("client-proxy-port");
+    }
 
     /**
      * client-proxy-script.
@@ -223,7 +272,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientProxyScript() { return readText("client-proxy-script"); }
+    public Optional<String> clientProxyScript() {
+        return readText("client-proxy-script");
+    }
 
     /**
      * client-proxy-use-http-pac. Default: <code>false</code>.
@@ -231,7 +282,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientProxyUseHttpPac() { return readText("client-proxy-use-http-pac"); }
+    public Optional<String> clientProxyUseHttpPac() {
+        return readText("client-proxy-use-http-pac");
+    }
 
     /**
      * client-proxy-use-local-proxy. Default: <code>false</code>.
@@ -239,7 +292,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientProxyUseLocalProxy() { return readText("client-proxy-use-local-proxy"); }
+    public Optional<String> clientProxyUseLocalProxy() {
+        return readText("client-proxy-use-local-proxy");
+    }
 
     /**
      * client-traffic-classifier.
@@ -247,7 +302,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientTrafficClassifier() { return readText("client-traffic-classifier"); }
+    public Optional<String> clientTrafficClassifier() {
+        return readText("client-traffic-classifier");
+    }
 
     /**
      * client-tray-icon. Default: <code>true</code>.
@@ -255,7 +312,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientTrayIcon() { return readText("client-tray-icon"); }
+    public Optional<String> clientTrayIcon() {
+        return readText("client-tray-icon");
+    }
 
     /**
      * compression. Default: <code>none</code>.
@@ -263,7 +322,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> compression() { return readText("compression"); }
+    public Optional<String> compression() {
+        return readText("compression");
+    }
 
     /**
      * customization-group.
@@ -271,7 +332,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> customizationGroup() { return readText("customization-group"); }
+    public Optional<String> customizationGroup() {
+        return readText("customization-group");
+    }
 
     /**
      * description.
@@ -279,7 +342,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * dns-enforce-search-order. Default: <code>true</code>.
@@ -287,7 +352,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dnsEnforceSearchOrder() { return readText("dns-enforce-search-order"); }
+    public Optional<String> dnsEnforceSearchOrder() {
+        return readText("dns-enforce-search-order");
+    }
 
     /**
      * dns-primary.
@@ -295,7 +362,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dnsPrimary() { return readText("dns-primary"); }
+    public Optional<String> dnsPrimary() {
+        return readText("dns-primary");
+    }
 
     /**
      * dns-register-connection.
@@ -303,7 +372,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dnsRegisterConnection() { return readText("dns-register-connection"); }
+    public Optional<String> dnsRegisterConnection() {
+        return readText("dns-register-connection");
+    }
 
     /**
      * dns-secondary.
@@ -311,7 +382,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dnsSecondary() { return readText("dns-secondary"); }
+    public Optional<String> dnsSecondary() {
+        return readText("dns-secondary");
+    }
 
     /**
      * dns-suffix.
@@ -319,7 +392,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dnsSuffix() { return readText("dns-suffix"); }
+    public Optional<String> dnsSuffix() {
+        return readText("dns-suffix");
+    }
 
     /**
      * dns-use-dns-suffix-for-registration.
@@ -327,7 +402,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dnsUseDnsSuffixForRegistration() { return readText("dns-use-dns-suffix-for-registration"); }
+    public Optional<String> dnsUseDnsSuffixForRegistration() {
+        return readText("dns-use-dns-suffix-for-registration");
+    }
 
     /**
      * drive-mapping.
@@ -335,7 +412,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> driveMapping() { return readText("drive-mapping"); }
+    public Optional<String> driveMapping() {
+        return readText("drive-mapping");
+    }
 
     /**
      * dtls. Default: <code>false</code>.
@@ -343,7 +422,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dtls() { return readText("dtls"); }
+    public Optional<String> dtls() {
+        return readText("dtls");
+    }
 
     /**
      * dtls-port. Default: <code>4433</code>.
@@ -351,7 +432,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong dtlsPort() { return readInteger("dtls-port"); }
+    public OptionalLong dtlsPort() {
+        return readInteger("dtls-port");
+    }
 
     /**
      * execute-logoff-scripts. Default: <code>false</code>.
@@ -359,7 +442,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> executeLogoffScripts() { return readText("execute-logoff-scripts"); }
+    public Optional<String> executeLogoffScripts() {
+        return readText("execute-logoff-scripts");
+    }
 
     /**
      * idle-timeout-threshold. Default: <code>0</code>.
@@ -367,7 +452,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong idleTimeoutThreshold() { return readInteger("idle-timeout-threshold"); }
+    public OptionalLong idleTimeoutThreshold() {
+        return readInteger("idle-timeout-threshold");
+    }
 
     /**
      * idle-timeout-window. Default: <code>0</code>.
@@ -375,7 +462,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong idleTimeoutWindow() { return readInteger("idle-timeout-window"); }
+    public OptionalLong idleTimeoutWindow() {
+        return readInteger("idle-timeout-window");
+    }
 
     /**
      * ipv6-address-space-exclude-subnet.
@@ -383,7 +472,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipv6AddressSpaceExcludeSubnet() { return readText("ipv6-address-space-exclude-subnet"); }
+    public Optional<String> ipv6AddressSpaceExcludeSubnet() {
+        return readText("ipv6-address-space-exclude-subnet");
+    }
 
     /**
      * ipv6-address-space-include-subnet.
@@ -391,7 +482,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipv6AddressSpaceIncludeSubnet() { return readText("ipv6-address-space-include-subnet"); }
+    public Optional<String> ipv6AddressSpaceIncludeSubnet() {
+        return readText("ipv6-address-space-include-subnet");
+    }
 
     /**
      * ipv6-dns-primary.
@@ -399,7 +492,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipv6DnsPrimary() { return readText("ipv6-dns-primary"); }
+    public Optional<String> ipv6DnsPrimary() {
+        return readText("ipv6-dns-primary");
+    }
 
     /**
      * ipv6-dns-secondary.
@@ -407,7 +502,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipv6DnsSecondary() { return readText("ipv6-dns-secondary"); }
+    public Optional<String> ipv6DnsSecondary() {
+        return readText("ipv6-dns-secondary");
+    }
 
     /**
      * ipv6-leasepool-name.
@@ -415,7 +512,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipv6LeasepoolName() { return readText("ipv6-leasepool-name"); }
+    public Optional<String> ipv6LeasepoolName() {
+        return readText("ipv6-leasepool-name");
+    }
 
     /**
      * leasepool-name.
@@ -423,7 +522,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> leasepoolName() { return readText("leasepool-name"); }
+    public Optional<String> leasepoolName() {
+        return readText("leasepool-name");
+    }
 
     /**
      * location-specific. Default: <code>true</code>.
@@ -431,7 +532,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> locationSpecific() { return readText("location-specific"); }
+    public Optional<String> locationSpecific() {
+        return readText("location-specific");
+    }
 
     /**
      * microsoft-network-client. Default: <code>true</code>.
@@ -439,7 +542,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> microsoftNetworkClient() { return readText("microsoft-network-client"); }
+    public Optional<String> microsoftNetworkClient() {
+        return readText("microsoft-network-client");
+    }
 
     /**
      * microsoft-network-server. Default: <code>false</code>.
@@ -447,7 +552,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> microsoftNetworkServer() { return readText("microsoft-network-server"); }
+    public Optional<String> microsoftNetworkServer() {
+        return readText("microsoft-network-server");
+    }
 
     /**
      * network-tunnel. Default: <code>enabled</code>.
@@ -455,7 +562,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> networkTunnel() { return readText("network-tunnel"); }
+    public Optional<String> networkTunnel() {
+        return readText("network-tunnel");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -463,7 +572,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * preserve-source-port-strict. Default: <code>none</code>.
@@ -471,7 +582,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> preserveSourcePortStrict() { return readText("preserve-source-port-strict"); }
+    public Optional<String> preserveSourcePortStrict() {
+        return readText("preserve-source-port-strict");
+    }
 
     /**
      * provide-client-cert. Default: <code>true</code>.
@@ -479,7 +592,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> provideClientCert() { return readText("provide-client-cert"); }
+    public Optional<String> provideClientCert() {
+        return readText("provide-client-cert");
+    }
 
     /**
      * proxy-arp. Default: <code>false</code>.
@@ -487,7 +602,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proxyArp() { return readText("proxy-arp"); }
+    public Optional<String> proxyArp() {
+        return readText("proxy-arp");
+    }
 
     /**
      * snat. Default: <code>automap</code>.
@@ -495,7 +612,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> snat() { return readText("snat"); }
+    public Optional<String> snat() {
+        return readText("snat");
+    }
 
     /**
      * snatpool.
@@ -503,7 +622,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> snatpool() { return readText("snatpool"); }
+    public Optional<String> snatpool() {
+        return readText("snatpool");
+    }
 
     /**
      * split-tunneling. Default: <code>false</code>.
@@ -511,7 +632,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> splitTunneling() { return readText("split-tunneling"); }
+    public Optional<String> splitTunneling() {
+        return readText("split-tunneling");
+    }
 
     /**
      * static-host.
@@ -519,7 +642,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> staticHost() { return readText("static-host"); }
+    public Optional<String> staticHost() {
+        return readText("static-host");
+    }
 
     /**
      * supported-ip-version. Default: <code>ipv4</code>.
@@ -527,7 +652,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> supportedIpVersion() { return readText("supported-ip-version"); }
+    public Optional<String> supportedIpVersion() {
+        return readText("supported-ip-version");
+    }
 
     /**
      * sync-with-active-directory. Default: <code>false</code>.
@@ -535,7 +662,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> syncWithActiveDirectory() { return readText("sync-with-active-directory"); }
+    public Optional<String> syncWithActiveDirectory() {
+        return readText("sync-with-active-directory");
+    }
 
     /**
      * type. Default: <code>network-access</code>.
@@ -543,7 +672,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 
     /**
      * wins-primary.
@@ -551,7 +682,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> winsPrimary() { return readText("wins-primary"); }
+    public Optional<String> winsPrimary() {
+        return readText("wins-primary");
+    }
 
     /**
      * wins-secondary.
@@ -559,7 +692,9 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> winsSecondary() { return readText("wins-secondary"); }
+    public Optional<String> winsSecondary() {
+        return readText("wins-secondary");
+    }
 
     /**
      * optimized-app.
@@ -567,5 +702,7 @@ public final class ResourceNetworkAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> optimizedApp() { return readText("optimized-app"); }
+    public Optional<String> optimizedApp() {
+        return readText("optimized-app");
+    }
 }

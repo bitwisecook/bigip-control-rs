@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/profile/socks.
@@ -30,7 +31,9 @@ public final class ProfileSocks extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileSocks(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileSocks(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class ProfileSocks extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileSocks> allIn(View view) { return all(view, KIND, ProfileSocks::new); }
+    public static Map<String, ProfileSocks> allIn(View view) {
+        return all(view, KIND, ProfileSocks::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class ProfileSocks extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * default-connect-handling. Default: <code>deny</code>.
@@ -54,7 +61,9 @@ public final class ProfileSocks extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultConnectHandling() { return readText("default-connect-handling"); }
+    public Optional<String> defaultConnectHandling() {
+        return readText("default-connect-handling");
+    }
 
     /**
      * defaults-from.
@@ -62,7 +71,9 @@ public final class ProfileSocks extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -70,7 +81,9 @@ public final class ProfileSocks extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * dns-resolver.
@@ -78,7 +91,9 @@ public final class ProfileSocks extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dnsResolver() { return readText("dns-resolver"); }
+    public Optional<String> dnsResolver() {
+        return readText("dns-resolver");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -86,7 +101,9 @@ public final class ProfileSocks extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * protocol-versions. Default: <code>socks4 socks4a socks5</code>.
@@ -94,7 +111,9 @@ public final class ProfileSocks extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> protocolVersions() { return readText("protocol-versions"); }
+    public Optional<String> protocolVersions() {
+        return readText("protocol-versions");
+    }
 
     /**
      * route-domain.
@@ -102,7 +121,9 @@ public final class ProfileSocks extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> routeDomain() { return readText("route-domain"); }
+    public Optional<String> routeDomain() {
+        return readText("route-domain");
+    }
 
     /**
      * tunnel-name.
@@ -110,5 +131,7 @@ public final class ProfileSocks extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tunnelName() { return readText("tunnel-name"); }
+    public Optional<String> tunnelName() {
+        return readText("tunnel-name");
+    }
 }

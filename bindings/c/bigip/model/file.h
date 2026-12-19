@@ -97,19 +97,25 @@ typedef struct bigip_file_apm_resource_sandbox_file {
 /** The access to `file/apm/aaa/kerberos-keytab-file`: `refer`. */
 #define BIGIP_FILE_APM_AAA_KERBEROS_KEYTAB_FILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `file/apm/aaa/kerberos-keytab-file`. */
-static inline bool bigip_file_apm_aaa_kerberos_keytab_file_of(const bigip_observation *observation, bigip_file_apm_aaa_kerberos_keytab_file *object) {
+static inline bool
+bigip_file_apm_aaa_kerberos_keytab_file_of(const bigip_observation *observation,
+                                           bigip_file_apm_aaa_kerberos_keytab_file *object) {
     return bigip_model_of(observation, "file/apm/aaa/kerberos-keytab-file", &object->observation);
 }
 
 // file/apm/aaa/ping-access-properties-files
 
 /** The kind `file/apm/aaa/ping-access-properties-files`. */
-#define BIGIP_FILE_APM_AAA_PING_ACCESS_PROPERTIES_FILES_KIND "file/apm/aaa/ping-access-properties-files"
+#define BIGIP_FILE_APM_AAA_PING_ACCESS_PROPERTIES_FILES_KIND                                       \
+    "file/apm/aaa/ping-access-properties-files"
 /** The access to `file/apm/aaa/ping-access-properties-files`: `refer`. */
 #define BIGIP_FILE_APM_AAA_PING_ACCESS_PROPERTIES_FILES_ACCESS "refer"
-/** True, and the object, if the observation has the kind `file/apm/aaa/ping-access-properties-files`. */
-static inline bool bigip_file_apm_aaa_ping_access_properties_files_of(const bigip_observation *observation, bigip_file_apm_aaa_ping_access_properties_files *object) {
-    return bigip_model_of(observation, "file/apm/aaa/ping-access-properties-files", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `file/apm/aaa/ping-access-properties-files`. */
+static inline bool bigip_file_apm_aaa_ping_access_properties_files_of(
+    const bigip_observation *observation, bigip_file_apm_aaa_ping_access_properties_files *object) {
+    return bigip_model_of(observation, "file/apm/aaa/ping-access-properties-files",
+                          &object->observation);
 }
 
 // file/apm/aaa/securid-config-files
@@ -119,7 +125,9 @@ static inline bool bigip_file_apm_aaa_ping_access_properties_files_of(const bigi
 /** The access to `file/apm/aaa/securid-config-files`: `refer`. */
 #define BIGIP_FILE_APM_AAA_SECURID_CONFIG_FILES_ACCESS "refer"
 /** True, and the object, if the observation has the kind `file/apm/aaa/securid-config-files`. */
-static inline bool bigip_file_apm_aaa_securid_config_files_of(const bigip_observation *observation, bigip_file_apm_aaa_securid_config_files *object) {
+static inline bool
+bigip_file_apm_aaa_securid_config_files_of(const bigip_observation *observation,
+                                           bigip_file_apm_aaa_securid_config_files *object) {
     return bigip_model_of(observation, "file/apm/aaa/securid-config-files", &object->observation);
 }
 
@@ -130,7 +138,9 @@ static inline bool bigip_file_apm_aaa_securid_config_files_of(const bigip_observ
 /** The access to `file/apm/epsec/epsec-file-object`: `refer`. */
 #define BIGIP_FILE_APM_EPSEC_EPSEC_FILE_OBJECT_ACCESS "refer"
 /** True, and the object, if the observation has the kind `file/apm/epsec/epsec-file-object`. */
-static inline bool bigip_file_apm_epsec_epsec_file_object_of(const bigip_observation *observation, bigip_file_apm_epsec_epsec_file_object *object) {
+static inline bool
+bigip_file_apm_epsec_epsec_file_object_of(const bigip_observation *observation,
+                                          bigip_file_apm_epsec_epsec_file_object *object) {
     return bigip_model_of(observation, "file/apm/epsec/epsec-file-object", &object->observation);
 }
 
@@ -141,30 +151,41 @@ static inline bool bigip_file_apm_epsec_epsec_file_object_of(const bigip_observa
 /** The access to `file/apm/policy/customization-group`: `refer`. */
 #define BIGIP_FILE_APM_POLICY_CUSTOMIZATION_GROUP_ACCESS "refer"
 /** True, and the object, if the observation has the kind `file/apm/policy/customization-group`. */
-static inline bool bigip_file_apm_policy_customization_group_of(const bigip_observation *observation, bigip_file_apm_policy_customization_group *object) {
+static inline bool
+bigip_file_apm_policy_customization_group_of(const bigip_observation *observation,
+                                             bigip_file_apm_policy_customization_group *object) {
     return bigip_model_of(observation, "file/apm/policy/customization-group", &object->observation);
 }
 
 // file/apm/policy/customization-image-file
 
 /** The kind `file/apm/policy/customization-image-file`. */
-#define BIGIP_FILE_APM_POLICY_CUSTOMIZATION_IMAGE_FILE_KIND "file/apm/policy/customization-image-file"
+#define BIGIP_FILE_APM_POLICY_CUSTOMIZATION_IMAGE_FILE_KIND                                        \
+    "file/apm/policy/customization-image-file"
 /** The access to `file/apm/policy/customization-image-file`: `refer`. */
 #define BIGIP_FILE_APM_POLICY_CUSTOMIZATION_IMAGE_FILE_ACCESS "refer"
-/** True, and the object, if the observation has the kind `file/apm/policy/customization-image-file`. */
-static inline bool bigip_file_apm_policy_customization_image_file_of(const bigip_observation *observation, bigip_file_apm_policy_customization_image_file *object) {
-    return bigip_model_of(observation, "file/apm/policy/customization-image-file", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `file/apm/policy/customization-image-file`. */
+static inline bool bigip_file_apm_policy_customization_image_file_of(
+    const bigip_observation *observation, bigip_file_apm_policy_customization_image_file *object) {
+    return bigip_model_of(observation, "file/apm/policy/customization-image-file",
+                          &object->observation);
 }
 
 // file/apm/policy/customization-template-file
 
 /** The kind `file/apm/policy/customization-template-file`. */
-#define BIGIP_FILE_APM_POLICY_CUSTOMIZATION_TEMPLATE_FILE_KIND "file/apm/policy/customization-template-file"
+#define BIGIP_FILE_APM_POLICY_CUSTOMIZATION_TEMPLATE_FILE_KIND                                     \
+    "file/apm/policy/customization-template-file"
 /** The access to `file/apm/policy/customization-template-file`: `refer`. */
 #define BIGIP_FILE_APM_POLICY_CUSTOMIZATION_TEMPLATE_FILE_ACCESS "refer"
-/** True, and the object, if the observation has the kind `file/apm/policy/customization-template-file`. */
-static inline bool bigip_file_apm_policy_customization_template_file_of(const bigip_observation *observation, bigip_file_apm_policy_customization_template_file *object) {
-    return bigip_model_of(observation, "file/apm/policy/customization-template-file", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `file/apm/policy/customization-template-file`. */
+static inline bool bigip_file_apm_policy_customization_template_file_of(
+    const bigip_observation *observation,
+    bigip_file_apm_policy_customization_template_file *object) {
+    return bigip_model_of(observation, "file/apm/policy/customization-template-file",
+                          &object->observation);
 }
 
 // file/apm/resource/sandbox-file
@@ -174,7 +195,9 @@ static inline bool bigip_file_apm_policy_customization_template_file_of(const bi
 /** The access to `file/apm/resource/sandbox-file`: `refer`. */
 #define BIGIP_FILE_APM_RESOURCE_SANDBOX_FILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `file/apm/resource/sandbox-file`. */
-static inline bool bigip_file_apm_resource_sandbox_file_of(const bigip_observation *observation, bigip_file_apm_resource_sandbox_file *object) {
+static inline bool
+bigip_file_apm_resource_sandbox_file_of(const bigip_observation *observation,
+                                        bigip_file_apm_resource_sandbox_file *object) {
     return bigip_model_of(observation, "file/apm/resource/sandbox-file", &object->observation);
 }
 

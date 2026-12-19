@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class Gtm(Object):
     """gtm.
 
@@ -18,7 +17,6 @@ class Gtm(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Datacenter(Object):
     """gtm/datacenter.
@@ -56,7 +54,6 @@ class Datacenter(Object):
     def prober_preference(self) -> str | None:
         """prober-preference. Default: ``inside-datacenter``."""
 
-
 class DistributedApp(Object):
     """gtm/distributed-app.
 
@@ -89,7 +86,6 @@ class DistributedApp(Object):
     @property
     def ttl_persistence(self) -> int | None:
         """ttl-persistence. Default: ``3600``."""
-
 
 class GlobalSettingsGeneral(Object):
     """gtm/global-settings/general.
@@ -166,7 +162,6 @@ class GlobalSettingsGeneral(Object):
     def virtuals_depend_on_server_state(self) -> str | None:
         """virtuals-depend-on-server-state. Default: ``yes``."""
 
-
 class GlobalSettingsLoadBalancing(Object):
     """gtm/global-settings/load-balancing.
 
@@ -227,7 +222,6 @@ class GlobalSettingsLoadBalancing(Object):
     def verify_vs_availability(self) -> str | None:
         """verify-vs-availability. Default: ``yes``."""
 
-
 class GlobalSettingsMetrics(Object):
     """gtm/global-settings/metrics.
 
@@ -276,7 +270,6 @@ class GlobalSettingsMetrics(Object):
     def paths_retry(self) -> int | None:
         """paths-retry. Default: ``120``."""
 
-
 class GlobalSettingsMetricsExclusions(Object):
     """gtm/global-settings/metrics-exclusions.
 
@@ -289,7 +282,6 @@ class GlobalSettingsMetricsExclusions(Object):
     def addresses(self) -> str | None:
         """addresses."""
 
-
 class Iquery(Object):
     """gtm/iquery.
 
@@ -299,7 +291,6 @@ class Iquery(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class Ldns(Object):
     """gtm/ldns.
 
@@ -308,7 +299,6 @@ class Ldns(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class LinkObject(Object):
     """gtm/link.
@@ -375,7 +365,6 @@ class LinkObject(Object):
     @property
     def weighting(self) -> str | None:
         """weighting. Default: ``ratio``."""
-
 
 class Listener(Object):
     """gtm/listener.
@@ -452,7 +441,6 @@ class Listener(Object):
     def vlans(self) -> list[str] | None:
         """vlans."""
 
-
 class ListenerDohProxy(Object):
     """gtm/listener-doh-proxy.
 
@@ -461,7 +449,6 @@ class ListenerDohProxy(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ListenerDohProxyProfiles(Object):
     """gtm/listener-doh-proxy/profiles.
@@ -472,7 +459,6 @@ class ListenerDohProxyProfiles(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ListenerDohServer(Object):
     """gtm/listener-doh-server.
 
@@ -482,7 +468,6 @@ class ListenerDohServer(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ListenerDohServerProfiles(Object):
     """gtm/listener-doh-server/profiles.
 
@@ -491,7 +476,6 @@ class ListenerDohServerProfiles(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ListenerProfiles(Object):
     """gtm/listener/profiles.
@@ -504,7 +488,6 @@ class ListenerProfiles(Object):
     @property
     def context(self) -> str | None:
         """context. Default: ``all``."""
-
 
 class MonitorBigip(Object):
     """gtm/monitor/bigip.
@@ -542,7 +525,6 @@ class MonitorBigip(Object):
     def timeout(self) -> int | None:
         """timeout."""
 
-
 class MonitorBigipLink(Object):
     """gtm/monitor/bigip-link.
 
@@ -575,7 +557,6 @@ class MonitorBigipLink(Object):
     @property
     def timeout(self) -> int | None:
         """timeout."""
-
 
 class MonitorExternal(Object):
     """gtm/monitor/external.
@@ -621,7 +602,6 @@ class MonitorExternal(Object):
     @property
     def user_defined(self) -> str | None:
         """user-defined."""
-
 
 class MonitorFirepass(Object):
     """gtm/monitor/firepass.
@@ -674,7 +654,6 @@ class MonitorFirepass(Object):
     def username(self) -> str | None:
         """username."""
 
-
 class MonitorFtp(Object):
     """gtm/monitor/ftp.
 
@@ -726,7 +705,6 @@ class MonitorFtp(Object):
     def username(self) -> str | None:
         """username."""
 
-
 class MonitorGatewayIcmp(Object):
     """gtm/monitor/gateway-icmp.
 
@@ -772,7 +750,6 @@ class MonitorGatewayIcmp(Object):
     def transparent(self) -> str | None:
         """transparent."""
 
-
 class MonitorGtp(Object):
     """gtm/monitor/gtp.
 
@@ -817,7 +794,6 @@ class MonitorGtp(Object):
     @property
     def timeout(self) -> int | None:
         """timeout."""
-
 
 class MonitorHttp(Object):
     """gtm/monitor/http.
@@ -872,7 +848,6 @@ class MonitorHttp(Object):
     @property
     def username(self) -> str | None:
         """username."""
-
 
 class MonitorHttps(Object):
     """gtm/monitor/https.
@@ -940,7 +915,6 @@ class MonitorHttps(Object):
     def username(self) -> str | None:
         """username."""
 
-
 class MonitorImap(Object):
     """gtm/monitor/imap.
 
@@ -988,7 +962,6 @@ class MonitorImap(Object):
     @property
     def username(self) -> str | None:
         """username."""
-
 
 class MonitorLdap(Object):
     """gtm/monitor/ldap.
@@ -1049,7 +1022,6 @@ class MonitorLdap(Object):
     @property
     def username(self) -> str | None:
         """username."""
-
 
 class MonitorMssql(Object):
     """gtm/monitor/mssql.
@@ -1114,7 +1086,6 @@ class MonitorMssql(Object):
     def username(self) -> str | None:
         """username."""
 
-
 class MonitorMysql(Object):
     """gtm/monitor/mysql.
 
@@ -1178,7 +1149,6 @@ class MonitorMysql(Object):
     def username(self) -> str | None:
         """username."""
 
-
 class MonitorNntp(Object):
     """gtm/monitor/nntp.
 
@@ -1227,7 +1197,6 @@ class MonitorNntp(Object):
     def username(self) -> str | None:
         """username."""
 
-
 class MonitorNone(Object):
     """gtm/monitor/none.
 
@@ -1266,7 +1235,6 @@ class MonitorNone(Object):
     @property
     def up_interval(self) -> int | None:
         """up-interval."""
-
 
 class MonitorOracle(Object):
     """gtm/monitor/oracle.
@@ -1331,7 +1299,6 @@ class MonitorOracle(Object):
     def username(self) -> str | None:
         """username."""
 
-
 class MonitorPop3(Object):
     """gtm/monitor/pop3.
 
@@ -1376,7 +1343,6 @@ class MonitorPop3(Object):
     @property
     def username(self) -> str | None:
         """username."""
-
 
 class MonitorPostgresql(Object):
     """gtm/monitor/postgresql.
@@ -1441,7 +1407,6 @@ class MonitorPostgresql(Object):
     def username(self) -> str | None:
         """username."""
 
-
 class MonitorRadius(Object):
     """gtm/monitor/radius.
 
@@ -1493,7 +1458,6 @@ class MonitorRadius(Object):
     def username(self) -> str | None:
         """username."""
 
-
 class MonitorRadiusAccounting(Object):
     """gtm/monitor/radius-accounting.
 
@@ -1541,7 +1505,6 @@ class MonitorRadiusAccounting(Object):
     @property
     def username(self) -> str | None:
         """username."""
-
 
 class MonitorRealServer(Object):
     """gtm/monitor/real-server.
@@ -1591,7 +1554,6 @@ class MonitorRealServer(Object):
     def timeout(self) -> int | None:
         """timeout."""
 
-
 class MonitorScripted(Object):
     """gtm/monitor/scripted.
 
@@ -1633,7 +1595,6 @@ class MonitorScripted(Object):
     @property
     def timeout(self) -> int | None:
         """timeout."""
-
 
 class MonitorSip(Object):
     """gtm/monitor/sip.
@@ -1701,7 +1662,6 @@ class MonitorSip(Object):
     def timeout(self) -> int | None:
         """timeout."""
 
-
 class MonitorSmtp(Object):
     """gtm/monitor/smtp.
 
@@ -1743,7 +1703,6 @@ class MonitorSmtp(Object):
     @property
     def timeout(self) -> int | None:
         """timeout."""
-
 
 class MonitorSnmp(Object):
     """gtm/monitor/snmp.
@@ -1796,7 +1755,6 @@ class MonitorSnmp(Object):
     def version(self) -> str | None:
         """version."""
 
-
 class MonitorSnmpLink(Object):
     """gtm/monitor/snmp-link.
 
@@ -1847,7 +1805,6 @@ class MonitorSnmpLink(Object):
     @property
     def version(self) -> str | None:
         """version."""
-
 
 class MonitorSoap(Object):
     """gtm/monitor/soap.
@@ -1927,7 +1884,6 @@ class MonitorSoap(Object):
     def username(self) -> str | None:
         """username."""
 
-
 class MonitorTcp(Object):
     """gtm/monitor/tcp.
 
@@ -1976,7 +1932,6 @@ class MonitorTcp(Object):
     def transparent(self) -> str | None:
         """transparent."""
 
-
 class MonitorTcpHalfOpen(Object):
     """gtm/monitor/tcp-half-open.
 
@@ -2021,7 +1976,6 @@ class MonitorTcpHalfOpen(Object):
     @property
     def transparent(self) -> str | None:
         """transparent."""
-
 
 class MonitorUdp(Object):
     """gtm/monitor/udp.
@@ -2076,7 +2030,6 @@ class MonitorUdp(Object):
     @property
     def transparent(self) -> str | None:
         """transparent."""
-
 
 class MonitorWap(Object):
     """gtm/monitor/wap.
@@ -2144,7 +2097,6 @@ class MonitorWap(Object):
     def timeout(self) -> int | None:
         """timeout."""
 
-
 class MonitorWmi(Object):
     """gtm/monitor/wmi.
 
@@ -2205,7 +2157,6 @@ class MonitorWmi(Object):
     def username(self) -> str | None:
         """username."""
 
-
 class Path(Object):
     """gtm/path.
 
@@ -2214,7 +2165,6 @@ class Path(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Persist(Object):
     """gtm/persist.
@@ -2242,7 +2192,6 @@ class Persist(Object):
     @property
     def target_type(self) -> str | None:
         """target-type. Default: ``datacenter``."""
-
 
 class PoolA(Object):
     """gtm/pool/a.
@@ -2349,7 +2298,6 @@ class PoolA(Object):
     def members(self) -> str | None:
         """members."""
 
-
 class PoolAMembers(Object):
     """gtm/pool/a/members.
 
@@ -2358,7 +2306,6 @@ class PoolAMembers(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoolAaaa(Object):
     """gtm/pool/aaaa.
@@ -2465,7 +2412,6 @@ class PoolAaaa(Object):
     def members(self) -> str | None:
         """members."""
 
-
 class PoolAaaaMembers(Object):
     """gtm/pool/aaaa/members.
 
@@ -2474,7 +2420,6 @@ class PoolAaaaMembers(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoolCname(Object):
     """gtm/pool/cname.
@@ -2554,7 +2499,6 @@ class PoolCname(Object):
     def members(self) -> str | None:
         """members."""
 
-
 class PoolCnameMembers(Object):
     """gtm/pool/cname/members.
 
@@ -2563,7 +2507,6 @@ class PoolCnameMembers(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoolHttps(Object):
     """gtm/pool/https.
@@ -2574,7 +2517,6 @@ class PoolHttps(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoolHttpsMembers(Object):
     """gtm/pool/https/members.
 
@@ -2583,7 +2525,6 @@ class PoolHttpsMembers(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoolMx(Object):
     """gtm/pool/mx.
@@ -2666,7 +2607,6 @@ class PoolMx(Object):
     def members(self) -> str | None:
         """members."""
 
-
 class PoolMxMembers(Object):
     """gtm/pool/mx/members.
 
@@ -2675,7 +2615,6 @@ class PoolMxMembers(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoolNaptr(Object):
     """gtm/pool/naptr.
@@ -2758,7 +2697,6 @@ class PoolNaptr(Object):
     def members(self) -> str | None:
         """members."""
 
-
 class PoolNaptrMembers(Object):
     """gtm/pool/naptr/members.
 
@@ -2767,7 +2705,6 @@ class PoolNaptrMembers(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoolSrv(Object):
     """gtm/pool/srv.
@@ -2850,7 +2787,6 @@ class PoolSrv(Object):
     def members(self) -> str | None:
         """members."""
 
-
 class PoolSrvMembers(Object):
     """gtm/pool/srv/members.
 
@@ -2859,7 +2795,6 @@ class PoolSrvMembers(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PoolSvcb(Object):
     """gtm/pool/svcb.
@@ -2870,7 +2805,6 @@ class PoolSvcb(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PoolSvcbMembers(Object):
     """gtm/pool/svcb/members.
 
@@ -2879,7 +2813,6 @@ class PoolSvcbMembers(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProberPool(Object):
     """gtm/prober-pool.
@@ -2908,7 +2841,6 @@ class ProberPool(Object):
     def members(self) -> str | None:
         """members."""
 
-
 class ProberPoolMembers(Object):
     """gtm/prober-pool/members.
 
@@ -2933,7 +2865,6 @@ class ProberPoolMembers(Object):
     def order(self) -> int | None:
         """order."""
 
-
 class Region(Object):
     """gtm/region.
 
@@ -2951,7 +2882,6 @@ class Region(Object):
     @property
     def description(self) -> str | None:
         """description."""
-
 
 class Rule(Object):
     """GTM iRule.
@@ -2976,7 +2906,6 @@ class Rule(Object):
     @property
     def when(self) -> str | None:
         """when."""
-
 
 class RuleEdit(Edit):
     """The changes to one ``gtm/rule`` in a transaction. Assign a field to set it, and call
@@ -3019,7 +2948,6 @@ class RuleEdit(Edit):
         """when."""
     def clear_when(self) -> None:
         """Clears ``when``."""
-
 
 class Server(Object):
     """gtm/server.
@@ -3114,7 +3042,6 @@ class Server(Object):
     def virtual_servers(self) -> str | None:
         """virtual-servers."""
 
-
 class ServerDevices(Object):
     """gtm/server/devices.
 
@@ -3123,7 +3050,6 @@ class ServerDevices(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ServerVirtualServers(Object):
     """gtm/server/virtual-servers.
@@ -3182,7 +3108,6 @@ class ServerVirtualServers(Object):
     def translation_port(self) -> int | None:
         """translation-port. Default: ``0``."""
 
-
 class Topology(Object):
     """gtm/topology.
 
@@ -3204,7 +3129,6 @@ class Topology(Object):
     def score(self) -> int | None:
         """score. Default: ``1``."""
 
-
 class Traffic(Object):
     """gtm/traffic.
 
@@ -3213,7 +3137,6 @@ class Traffic(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class WideipA(Object):
     """gtm/wideip/a.
@@ -3281,7 +3204,6 @@ class WideipA(Object):
     def rules(self) -> list[str] | None:
         """rules."""
 
-
 class WideipAaaa(Object):
     """gtm/wideip/aaaa.
 
@@ -3347,7 +3269,6 @@ class WideipAaaa(Object):
     @property
     def rules(self) -> list[str] | None:
         """rules."""
-
 
 class WideipCname(Object):
     """gtm/wideip/cname.
@@ -3415,7 +3336,6 @@ class WideipCname(Object):
     def rules(self) -> list[str] | None:
         """rules."""
 
-
 class WideipHttps(Object):
     """gtm/wideip/https.
 
@@ -3424,7 +3344,6 @@ class WideipHttps(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class WideipMx(Object):
     """gtm/wideip/mx.
@@ -3492,7 +3411,6 @@ class WideipMx(Object):
     def rules(self) -> list[str] | None:
         """rules."""
 
-
 class WideipNaptr(Object):
     """gtm/wideip/naptr.
 
@@ -3558,7 +3476,6 @@ class WideipNaptr(Object):
     @property
     def rules(self) -> list[str] | None:
         """rules."""
-
 
 class WideipSrv(Object):
     """gtm/wideip/srv.
@@ -3626,7 +3543,6 @@ class WideipSrv(Object):
     def rules(self) -> list[str] | None:
         """rules."""
 
-
 class WideipSvcb(Object):
     """gtm/wideip/svcb.
 
@@ -3635,7 +3551,6 @@ class WideipSvcb(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 __all__ = [
     "Datacenter",

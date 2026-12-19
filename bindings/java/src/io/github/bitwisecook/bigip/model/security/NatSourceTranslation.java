@@ -5,14 +5,15 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * security/nat/source-translation.
@@ -32,7 +33,9 @@ public final class NatSourceTranslation extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public NatSourceTranslation(Observation observation) { super(KIND, ACCESS, observation); }
+    public NatSourceTranslation(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -40,7 +43,9 @@ public final class NatSourceTranslation extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, NatSourceTranslation> allIn(View view) { return all(view, KIND, NatSourceTranslation::new); }
+    public static Map<String, NatSourceTranslation> allIn(View view) {
+        return all(view, KIND, NatSourceTranslation::new);
+    }
 
     /**
      * app-service.
@@ -48,7 +53,9 @@ public final class NatSourceTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * client-connection-limit. Default: <code>0</code>.
@@ -56,7 +63,9 @@ public final class NatSourceTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong clientConnectionLimit() { return readInteger("client-connection-limit"); }
+    public OptionalLong clientConnectionLimit() {
+        return readInteger("client-connection-limit");
+    }
 
     /**
      * description.
@@ -64,7 +73,9 @@ public final class NatSourceTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * egress-interfaces-disabled. Default: <code>false</code>.
@@ -72,7 +83,9 @@ public final class NatSourceTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> egressInterfacesDisabled() { return readFlag("egress-interfaces-disabled"); }
+    public Optional<Boolean> egressInterfacesDisabled() {
+        return readFlag("egress-interfaces-disabled");
+    }
 
     /**
      * egress-interfaces-enabled. Default: <code>false</code>.
@@ -80,7 +93,9 @@ public final class NatSourceTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> egressInterfacesEnabled() { return readFlag("egress-interfaces-enabled"); }
+    public Optional<Boolean> egressInterfacesEnabled() {
+        return readFlag("egress-interfaces-enabled");
+    }
 
     /**
      * hairpin-mode. Default: <code>disabled</code>.
@@ -88,7 +103,9 @@ public final class NatSourceTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hairpinMode() { return readText("hairpin-mode"); }
+    public Optional<String> hairpinMode() {
+        return readText("hairpin-mode");
+    }
 
     /**
      * icmp-echo. Default: <code>disabled</code>.
@@ -96,7 +113,9 @@ public final class NatSourceTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> icmpEcho() { return readText("icmp-echo"); }
+    public Optional<String> icmpEcho() {
+        return readText("icmp-echo");
+    }
 
     /**
      * inbound-mode. Default: <code>none</code>.
@@ -104,7 +123,9 @@ public final class NatSourceTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> inboundMode() { return readText("inbound-mode"); }
+    public Optional<String> inboundMode() {
+        return readText("inbound-mode");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -112,7 +133,9 @@ public final class NatSourceTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * pat-mode. Default: <code>napt</code>.
@@ -120,7 +143,9 @@ public final class NatSourceTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> patMode() { return readText("pat-mode"); }
+    public Optional<String> patMode() {
+        return readText("pat-mode");
+    }
 
     /**
      * route-advertisement. Default: <code>disabled</code>.
@@ -128,7 +153,9 @@ public final class NatSourceTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> routeAdvertisement() { return readText("route-advertisement"); }
+    public Optional<String> routeAdvertisement() {
+        return readText("route-advertisement");
+    }
 
     /**
      * type.
@@ -136,7 +163,9 @@ public final class NatSourceTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 
     /**
      * egress-interfaces.
@@ -144,5 +173,7 @@ public final class NatSourceTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> egressInterfaces() { return readNames("egress-interfaces"); }
+    public Optional<List<String>> egressInterfaces() {
+        return readNames("egress-interfaces");
+    }
 }

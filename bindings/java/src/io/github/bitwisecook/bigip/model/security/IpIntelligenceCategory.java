@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * security/ip-intelligence/category.
@@ -30,7 +31,9 @@ public final class IpIntelligenceCategory extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public IpIntelligenceCategory(Observation observation) { super(KIND, ACCESS, observation); }
+    public IpIntelligenceCategory(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class IpIntelligenceCategory extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, IpIntelligenceCategory> allIn(View view) { return all(view, KIND, IpIntelligenceCategory::new); }
+    public static Map<String, IpIntelligenceCategory> allIn(View view) {
+        return all(view, KIND, IpIntelligenceCategory::new);
+    }
 
     /**
      * ip-ttl.
@@ -46,7 +51,9 @@ public final class IpIntelligenceCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipTtl() { return readText("ip-ttl"); }
+    public Optional<String> ipTtl() {
+        return readText("ip-ttl");
+    }
 
     /**
      * tm-name.
@@ -54,5 +61,7 @@ public final class IpIntelligenceCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmName() { return readText("tm-name"); }
+    public Optional<String> tmName() {
+        return readText("tm-name");
+    }
 }

@@ -11,8 +11,8 @@ import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
 
 /**
- * The changes to one <code>asm/policy/signature-set</code> in a transaction. A setter sets a field, and a
- * <code>clear</code> method gives it back its default. The edits do no I/O.
+ * The changes to one <code>asm/policy/signature-set</code> in a transaction. A setter sets a field,
+ * and a <code>clear</code> method gives it back its default. The edits do no I/O.
  */
 public final class PolicySignatureSetEdit extends Edit {
     /** The kind. */
@@ -25,7 +25,9 @@ public final class PolicySignatureSetEdit extends Edit {
      * @param key key of the object
      * @throws IllegalArgumentException if the key has another kind
      */
-    public PolicySignatureSetEdit(Draft tx, Key key) { super(KIND, tx, key); }
+    public PolicySignatureSetEdit(Draft tx, Key key) {
+        super(KIND, tx, key);
+    }
 
     /**
      * Edits one part of an object, such as a member of a pool.
@@ -34,53 +36,63 @@ public final class PolicySignatureSetEdit extends Edit {
      * @param field catalogue name of the parts
      * @param name name of the part
      */
-    public PolicySignatureSetEdit(Edit owner, String field, String name) { super(owner, field, name); }
+    public PolicySignatureSetEdit(Edit owner, String field, String name) {
+        super(owner, field, name);
+    }
 
     /**
      * Sets: Signature set. Only a replacement of the object changes it.
      *
      * @param value the value. Null is refused: call <code>clearSignatureSet</code>
      */
-    public void setSignatureSet(String value) { change("signature-set", value, "clearSignatureSet"); }
+    public void setSignatureSet(String value) {
+        change("signature-set", value, "clearSignatureSet");
+    }
 
-    /**
-     * Clears <code>signature-set</code>: the field takes its default.
-     */
-    public void clearSignatureSet() { clearField("signature-set"); }
+    /** Clears <code>signature-set</code>: the field takes its default. */
+    public void clearSignatureSet() {
+        clearField("signature-set");
+    }
 
     /**
      * Sets: Alarm. Default: <code>true</code>.
      *
      * @param value the value
      */
-    public void setAlarm(boolean value) { change("alarm", Value.of(value)); }
+    public void setAlarm(boolean value) {
+        change("alarm", Value.of(value));
+    }
 
-    /**
-     * Clears <code>alarm</code>: the field takes its default.
-     */
-    public void clearAlarm() { clearField("alarm"); }
+    /** Clears <code>alarm</code>: the field takes its default. */
+    public void clearAlarm() {
+        clearField("alarm");
+    }
 
     /**
      * Sets: Block. Default: <code>true</code>.
      *
      * @param value the value
      */
-    public void setBlock(boolean value) { change("block", Value.of(value)); }
+    public void setBlock(boolean value) {
+        change("block", Value.of(value));
+    }
 
-    /**
-     * Clears <code>block</code>: the field takes its default.
-     */
-    public void clearBlock() { clearField("block"); }
+    /** Clears <code>block</code>: the field takes its default. */
+    public void clearBlock() {
+        clearField("block");
+    }
 
     /**
      * Sets: Learn. Default: <code>true</code>.
      *
      * @param value the value
      */
-    public void setLearn(boolean value) { change("learn", Value.of(value)); }
+    public void setLearn(boolean value) {
+        change("learn", Value.of(value));
+    }
 
-    /**
-     * Clears <code>learn</code>: the field takes its default.
-     */
-    public void clearLearn() { clearField("learn"); }
+    /** Clears <code>learn</code>: the field takes its default. */
+    public void clearLearn() {
+        clearField("learn");
+    }
 }

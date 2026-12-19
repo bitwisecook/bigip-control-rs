@@ -5,15 +5,16 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.List;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
 
+import java.util.List;
+
 /**
- * The changes to one <code>apm/policy/policy-item</code> in a transaction. A setter sets a field, and a
- * <code>clear</code> method gives it back its default. The edits do no I/O.
+ * The changes to one <code>apm/policy/policy-item</code> in a transaction. A setter sets a field,
+ * and a <code>clear</code> method gives it back its default. The edits do no I/O.
  */
 public final class PolicyPolicyItemEdit extends Edit {
     /** The kind. */
@@ -26,7 +27,9 @@ public final class PolicyPolicyItemEdit extends Edit {
      * @param key key of the object
      * @throws IllegalArgumentException if the key has another kind
      */
-    public PolicyPolicyItemEdit(Draft tx, Key key) { super(KIND, tx, key); }
+    public PolicyPolicyItemEdit(Draft tx, Key key) {
+        super(KIND, tx, key);
+    }
 
     /**
      * Edits one part of an object, such as a member of a pool.
@@ -35,113 +38,133 @@ public final class PolicyPolicyItemEdit extends Edit {
      * @param field catalogue name of the parts
      * @param name name of the part
      */
-    public PolicyPolicyItemEdit(Edit owner, String field, String name) { super(owner, field, name); }
+    public PolicyPolicyItemEdit(Edit owner, String field, String name) {
+        super(owner, field, name);
+    }
 
     /**
      * Sets: Caption.
      *
      * @param value the value. Null is refused: call <code>clearCaption</code>
      */
-    public void setCaption(String value) { change("caption", value, "clearCaption"); }
+    public void setCaption(String value) {
+        change("caption", value, "clearCaption");
+    }
 
-    /**
-     * Clears <code>caption</code>: the field takes its default.
-     */
-    public void clearCaption() { clearField("caption"); }
+    /** Clears <code>caption</code>: the field takes its default. */
+    public void clearCaption() {
+        clearField("caption");
+    }
 
     /**
      * Sets: Colour. Default: <code>1</code>.
      *
      * @param value the value
      */
-    public void setColor(long value) { change("color", Value.of(value)); }
+    public void setColor(long value) {
+        change("color", Value.of(value));
+    }
 
-    /**
-     * Clears <code>color</code>: the field takes its default.
-     */
-    public void clearColor() { clearField("color"); }
+    /** Clears <code>color</code>: the field takes its default. */
+    public void clearColor() {
+        clearField("color");
+    }
 
     /**
      * Sets: Item type. Default: <code>action</code>.
      *
      * @param value the value. Null is refused: call <code>clearItemType</code>
      */
-    public void setItemType(String value) { change("item-type", value, "clearItemType"); }
+    public void setItemType(String value) {
+        change("item-type", value, "clearItemType");
+    }
 
-    /**
-     * Clears <code>item-type</code>: the field takes its default.
-     */
-    public void clearItemType() { clearField("item-type"); }
+    /** Clears <code>item-type</code>: the field takes its default. */
+    public void clearItemType() {
+        clearField("item-type");
+    }
 
     /**
      * Sets: Agents.
      *
      * @param value the value. Null is refused: call <code>clearAgents</code>
      */
-    public void setAgents(List<String> value) { change("agents", value, "clearAgents"); }
+    public void setAgents(List<String> value) {
+        change("agents", value, "clearAgents");
+    }
 
-    /**
-     * Clears <code>agents</code>: the field takes its default.
-     */
-    public void clearAgents() { clearField("agents"); }
+    /** Clears <code>agents</code>: the field takes its default. */
+    public void clearAgents() {
+        clearField("agents");
+    }
 
     /**
      * Sets: app-service.
      *
      * @param value the value. Null is refused: call <code>clearAppService</code>
      */
-    public void setAppService(String value) { change("app-service", value, "clearAppService"); }
+    public void setAppService(String value) {
+        change("app-service", value, "clearAppService");
+    }
 
-    /**
-     * Clears <code>app-service</code>: the field takes its default.
-     */
-    public void clearAppService() { clearField("app-service"); }
+    /** Clears <code>app-service</code>: the field takes its default. */
+    public void clearAppService() {
+        clearField("app-service");
+    }
 
     /**
      * Sets: loop. Default: <code>false</code>.
      *
      * @param value the value. Null is refused: call <code>clearLoop</code>
      */
-    public void setLoop(String value) { change("loop", value, "clearLoop"); }
+    public void setLoop(String value) {
+        change("loop", value, "clearLoop");
+    }
 
-    /**
-     * Clears <code>loop</code>: the field takes its default.
-     */
-    public void clearLoop() { clearField("loop"); }
+    /** Clears <code>loop</code>: the field takes its default. */
+    public void clearLoop() {
+        clearField("loop");
+    }
 
     /**
      * Sets: macro.
      *
      * @param value the value. Null is refused: call <code>clearMacro</code>
      */
-    public void setMacro(String value) { change("macro", value, "clearMacro"); }
+    public void setMacro(String value) {
+        change("macro", value, "clearMacro");
+    }
 
-    /**
-     * Clears <code>macro</code>: the field takes its default.
-     */
-    public void clearMacro() { clearField("macro"); }
+    /** Clears <code>macro</code>: the field takes its default. */
+    public void clearMacro() {
+        clearField("macro");
+    }
 
     /**
      * Sets: tm-partition. Default: <code>Common</code>.
      *
      * @param value the value. Null is refused: call <code>clearTmPartition</code>
      */
-    public void setTmPartition(String value) { change("tm-partition", value, "clearTmPartition"); }
+    public void setTmPartition(String value) {
+        change("tm-partition", value, "clearTmPartition");
+    }
 
-    /**
-     * Clears <code>tm-partition</code>: the field takes its default.
-     */
-    public void clearTmPartition() { clearField("tm-partition"); }
+    /** Clears <code>tm-partition</code>: the field takes its default. */
+    public void clearTmPartition() {
+        clearField("tm-partition");
+    }
 
     /**
      * Sets: rules.
      *
      * @param value the value. Null is refused: call <code>clearRules</code>
      */
-    public void setRules(String value) { change("rules", value, "clearRules"); }
+    public void setRules(String value) {
+        change("rules", value, "clearRules");
+    }
 
-    /**
-     * Clears <code>rules</code>: the field takes its default.
-     */
-    public void clearRules() { clearField("rules"); }
+    /** Clears <code>rules</code>: the field takes its default. */
+    public void clearRules() {
+        clearField("rules");
+    }
 }

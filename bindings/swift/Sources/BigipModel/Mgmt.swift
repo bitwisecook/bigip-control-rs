@@ -78,7 +78,8 @@ extension Mgmt {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Mgmt.SharedSettingsApiStatusLogResourceProperty")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Mgmt.SharedSettingsApiStatusLogResourceProperty")
             self.observation = observation
         }
 

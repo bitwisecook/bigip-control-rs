@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/profile/classification.
@@ -30,7 +31,9 @@ public final class ProfileClassification extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileClassification(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileClassification(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class ProfileClassification extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileClassification> allIn(View view) { return all(view, KIND, ProfileClassification::new); }
+    public static Map<String, ProfileClassification> allIn(View view) {
+        return all(view, KIND, ProfileClassification::new);
+    }
 
     /**
      * app-detection. Default: <code>on</code>.
@@ -46,7 +51,9 @@ public final class ProfileClassification extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appDetection() { return readText("app-detection"); }
+    public Optional<String> appDetection() {
+        return readText("app-detection");
+    }
 
     /**
      * avr-publisher.
@@ -54,7 +61,9 @@ public final class ProfileClassification extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> avrPublisher() { return readText("avr-publisher"); }
+    public Optional<String> avrPublisher() {
+        return readText("avr-publisher");
+    }
 
     /**
      * avr-stat-collect. Default: <code>off</code>.
@@ -62,7 +71,9 @@ public final class ProfileClassification extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> avrStatCollect() { return readText("avr-stat-collect"); }
+    public Optional<String> avrStatCollect() {
+        return readText("avr-stat-collect");
+    }
 
     /**
      * defaults-from.
@@ -70,7 +81,9 @@ public final class ProfileClassification extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -78,7 +91,9 @@ public final class ProfileClassification extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * irule-event. Default: <code>on</code>.
@@ -86,7 +101,9 @@ public final class ProfileClassification extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> iruleEvent() { return readText("irule-event"); }
+    public Optional<String> iruleEvent() {
+        return readText("irule-event");
+    }
 
     /**
      * log-publisher.
@@ -94,7 +111,9 @@ public final class ProfileClassification extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logPublisher() { return readText("log-publisher"); }
+    public Optional<String> logPublisher() {
+        return readText("log-publisher");
+    }
 
     /**
      * log-unclassified-domain. Default: <code>off</code>.
@@ -102,7 +121,9 @@ public final class ProfileClassification extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logUnclassifiedDomain() { return readText("log-unclassified-domain"); }
+    public Optional<String> logUnclassifiedDomain() {
+        return readText("log-unclassified-domain");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -110,7 +131,9 @@ public final class ProfileClassification extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * preset. Default: <code>/Common/ce</code>.
@@ -118,7 +141,9 @@ public final class ProfileClassification extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> preset() { return readText("preset"); }
+    public Optional<String> preset() {
+        return readText("preset");
+    }
 
     /**
      * smtp-server.
@@ -126,7 +151,9 @@ public final class ProfileClassification extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> smtpServer() { return readText("smtp-server"); }
+    public Optional<String> smtpServer() {
+        return readText("smtp-server");
+    }
 
     /**
      * urlcat. Default: <code>off</code>.
@@ -134,5 +161,7 @@ public final class ProfileClassification extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> urlcat() { return readText("urlcat"); }
+    public Optional<String> urlcat() {
+        return readText("urlcat");
+    }
 }

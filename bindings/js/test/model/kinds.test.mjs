@@ -7,7 +7,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { Adaptor, FixtureDevice, NotLoadedError, Profile } from "bigip-control";
+import { Adaptor, Connection, FixtureDevice, NotLoadedError, RestDriver } from "bigip-control";
 import * as sync from "bigip-control/sync";
 import * as ltm from "bigip-control/model/ltm";
 import { CATALOGUE, MODULES } from "../../model/_catalogue.mjs";
@@ -19,7 +19,7 @@ const WEB2 = "/P/web2:8443";
 
 async function opened() {
   const lab = FixtureDevice.withPool(POOL, [[WEB1, 2], [WEB2, 3]]);
-  const adaptor = await Adaptor.open({ "east-a": Profile.rest(lab) });
+  const adaptor = await Adaptor.open({ "east-a": new RestDriver(Connection.fixture(lab)) });
   return { lab, adaptor, device: adaptor.device("east-a") };
 }
 
@@ -104,7 +104,7 @@ test("an edit of a pool field is in the preview", async () => {
 
 test("the sync entry gives the same observations to the classes", () => {
   const lab = sync.FixtureDevice.withPool(POOL, [[WEB1, 2]]);
-  const adaptor = sync.Adaptor.open({ "east-a": sync.Profile.rest(lab) });
+  const adaptor = sync.Adaptor.open({ "east-a": new sync.RestDriver(sync.Connection.fixture(lab)) });
   const device = adaptor.device("east-a");
   const key = device.key("ltm/pool", POOL);
   const checkout = new ltm.Pool(device.load({ keys: [key] }).get(key));
@@ -135,7 +135,8 @@ test("every generated module imports and matches its types", async () => {
     assert.ok(Object.keys(found).length > 0, module);
     for (const [exported, value] of Object.entries(found)) {
       assert.equal(typeof value, "function", `${module}.${exported}`);
-      assert.ok(types.includes(`export class ${exported} extends `), `${module}.${exported}`);
+      // deno fmt can break the line before extends.
+      assert.match(types, new RegExp(`export class ${exported}\\s+extends `), `${module}.${exported}`);
     }
   }
   await assert.rejects(import("bigip-control/model/_kinds"), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });

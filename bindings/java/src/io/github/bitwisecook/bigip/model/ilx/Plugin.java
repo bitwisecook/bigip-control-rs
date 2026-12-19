@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ilx;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ilx/plugin.
@@ -31,7 +32,9 @@ public final class Plugin extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Plugin(Observation observation) { super(KIND, ACCESS, observation); }
+    public Plugin(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class Plugin extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Plugin> allIn(View view) { return all(view, KIND, Plugin::new); }
+    public static Map<String, Plugin> allIn(View view) {
+        return all(view, KIND, Plugin::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class Plugin extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * cache-path.
@@ -55,7 +62,9 @@ public final class Plugin extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cachePath() { return readText("cache-path"); }
+    public Optional<String> cachePath() {
+        return readText("cache-path");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class Plugin extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * disabled. Default: <code>enabled</code>.
@@ -71,7 +82,9 @@ public final class Plugin extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> disabled() { return readFlag("disabled"); }
+    public Optional<Boolean> disabled() {
+        return readFlag("disabled");
+    }
 
     /**
      * disk-space.
@@ -79,7 +92,9 @@ public final class Plugin extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong diskSpace() { return readInteger("disk-space"); }
+    public OptionalLong diskSpace() {
+        return readInteger("disk-space");
+    }
 
     /**
      * enabled. Default: <code>enabled</code>.
@@ -87,7 +102,9 @@ public final class Plugin extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> enabled() { return readFlag("enabled"); }
+    public Optional<Boolean> enabled() {
+        return readFlag("enabled");
+    }
 
     /**
      * from-workspace.
@@ -95,7 +112,9 @@ public final class Plugin extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fromWorkspace() { return readText("from-workspace"); }
+    public Optional<String> fromWorkspace() {
+        return readText("from-workspace");
+    }
 
     /**
      * log-publisher. Default: <code>/Common/local-db-publisher</code>.
@@ -103,7 +122,9 @@ public final class Plugin extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logPublisher() { return readText("log-publisher"); }
+    public Optional<String> logPublisher() {
+        return readText("log-publisher");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -111,7 +132,9 @@ public final class Plugin extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * plugin-id. Default: <code>0</code>.
@@ -119,7 +142,9 @@ public final class Plugin extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong pluginId() { return readInteger("plugin-id"); }
+    public OptionalLong pluginId() {
+        return readInteger("plugin-id");
+    }
 
     /**
      * revision. Default: <code>0</code>.
@@ -127,7 +152,9 @@ public final class Plugin extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong revision() { return readInteger("revision"); }
+    public OptionalLong revision() {
+        return readInteger("revision");
+    }
 
     /**
      * staged-directory.
@@ -135,7 +162,9 @@ public final class Plugin extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> stagedDirectory() { return readText("staged-directory"); }
+    public Optional<String> stagedDirectory() {
+        return readText("staged-directory");
+    }
 
     /**
      * extensions.
@@ -143,5 +172,7 @@ public final class Plugin extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> extensions() { return readText("extensions"); }
+    public Optional<String> extensions() {
+        return readText("extensions");
+    }
 }

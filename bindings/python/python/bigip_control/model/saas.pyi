@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class Saas(Object):
     """saas.
 
@@ -18,7 +17,6 @@ class Saas(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ApAiProfile(Object):
     """saas/ap-ai/profile.
@@ -29,7 +27,6 @@ class ApAiProfile(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ApAiProfileProtectedEndpoints(Object):
     """saas/ap-ai/profile/protected-endpoints.
 
@@ -38,7 +35,6 @@ class ApAiProfileProtectedEndpoints(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class AtiProfile(Object):
     """saas/ati/profile.
@@ -49,7 +45,6 @@ class AtiProfile(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class BdProfile(Object):
     """saas/bd/profile.
 
@@ -58,7 +53,6 @@ class BdProfile(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class BdProfileBlockResponses(Object):
     """saas/bd/profile/block-responses.
@@ -69,7 +63,6 @@ class BdProfileBlockResponses(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class BdProfileMobileProtectedEndpoints(Object):
     """saas/bd/profile/mobile-protected-endpoints.
 
@@ -78,7 +71,6 @@ class BdProfileMobileProtectedEndpoints(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class BdProfileProtectedEndpoints(Object):
     """saas/bd/profile/protected-endpoints.
@@ -89,7 +81,6 @@ class BdProfileProtectedEndpoints(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class BdProfileRedirectResponses(Object):
     """saas/bd/profile/redirect-responses.
 
@@ -99,7 +90,6 @@ class BdProfileRedirectResponses(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class CsdProfile(Object):
     """saas/csd/profile.
 
@@ -108,7 +98,6 @@ class CsdProfile(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 __all__ = [
     "ApAiProfile",

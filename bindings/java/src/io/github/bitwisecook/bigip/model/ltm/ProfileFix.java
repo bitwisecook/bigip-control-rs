@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/fix.
@@ -31,7 +32,9 @@ public final class ProfileFix extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileFix(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileFix(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ProfileFix extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileFix> allIn(View view) { return all(view, KIND, ProfileFix::new); }
+    public static Map<String, ProfileFix> allIn(View view) {
+        return all(view, KIND, ProfileFix::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class ProfileFix extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * defaults-from.
@@ -55,7 +62,9 @@ public final class ProfileFix extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class ProfileFix extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * error-action. Default: <code>dont-forward</code>.
@@ -71,7 +82,9 @@ public final class ProfileFix extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> errorAction() { return readText("error-action"); }
+    public Optional<String> errorAction() {
+        return readText("error-action");
+    }
 
     /**
      * full-logon-parsing. Default: <code>true</code>.
@@ -79,7 +92,9 @@ public final class ProfileFix extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fullLogonParsing() { return readText("full-logon-parsing"); }
+    public Optional<String> fullLogonParsing() {
+        return readText("full-logon-parsing");
+    }
 
     /**
      * message-log-publisher.
@@ -87,7 +102,9 @@ public final class ProfileFix extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> messageLogPublisher() { return readText("message-log-publisher"); }
+    public Optional<String> messageLogPublisher() {
+        return readText("message-log-publisher");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -95,7 +112,9 @@ public final class ProfileFix extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * quick-parsing. Default: <code>false</code>.
@@ -103,7 +122,9 @@ public final class ProfileFix extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> quickParsing() { return readText("quick-parsing"); }
+    public Optional<String> quickParsing() {
+        return readText("quick-parsing");
+    }
 
     /**
      * report-log-publisher.
@@ -111,7 +132,9 @@ public final class ProfileFix extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> reportLogPublisher() { return readText("report-log-publisher"); }
+    public Optional<String> reportLogPublisher() {
+        return readText("report-log-publisher");
+    }
 
     /**
      * response-parsing. Default: <code>false</code>.
@@ -119,7 +142,9 @@ public final class ProfileFix extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> responseParsing() { return readText("response-parsing"); }
+    public Optional<String> responseParsing() {
+        return readText("response-parsing");
+    }
 
     /**
      * sender-tag-class.
@@ -127,7 +152,9 @@ public final class ProfileFix extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> senderTagClass() { return readText("sender-tag-class"); }
+    public Optional<String> senderTagClass() {
+        return readText("sender-tag-class");
+    }
 
     /**
      * statistics-sample-interval. Default: <code>20</code>.
@@ -135,5 +162,7 @@ public final class ProfileFix extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong statisticsSampleInterval() { return readInteger("statistics-sample-interval"); }
+    public OptionalLong statisticsSampleInterval() {
+        return readInteger("statistics-sample-interval");
+    }
 }

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.wam;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * wam/policy.
@@ -31,7 +32,9 @@ public final class Policy extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Policy(Observation observation) { super(KIND, ACCESS, observation); }
+    public Policy(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class Policy extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Policy> allIn(View view) { return all(view, KIND, Policy::new); }
+    public static Map<String, Policy> allIn(View view) {
+        return all(view, KIND, Policy::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class Policy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * code.
@@ -55,7 +62,9 @@ public final class Policy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> code() { return readText("code"); }
+    public Optional<String> code() {
+        return readText("code");
+    }
 
     /**
      * copy-from.
@@ -63,7 +72,9 @@ public final class Policy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> copyFrom() { return readText("copy-from"); }
+    public Optional<String> copyFrom() {
+        return readText("copy-from");
+    }
 
     /**
      * description.
@@ -71,7 +82,9 @@ public final class Policy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * hints. Default: <code>0</code>.
@@ -79,7 +92,9 @@ public final class Policy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hints() { return readText("hints"); }
+    public Optional<String> hints() {
+        return readText("hints");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -87,7 +102,9 @@ public final class Policy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * predefined. Default: <code>no</code>.
@@ -95,7 +112,9 @@ public final class Policy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> predefined() { return readText("predefined"); }
+    public Optional<String> predefined() {
+        return readText("predefined");
+    }
 
     /**
      * publish-build.
@@ -103,7 +122,9 @@ public final class Policy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong publishBuild() { return readInteger("publish-build"); }
+    public OptionalLong publishBuild() {
+        return readInteger("publish-build");
+    }
 
     /**
      * publish-comment.
@@ -111,7 +132,9 @@ public final class Policy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> publishComment() { return readText("publish-comment"); }
+    public Optional<String> publishComment() {
+        return readText("publish-comment");
+    }
 
     /**
      * published-on.
@@ -119,7 +142,9 @@ public final class Policy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> publishedOn() { return readText("published-on"); }
+    public Optional<String> publishedOn() {
+        return readText("published-on");
+    }
 
     /**
      * state.
@@ -127,7 +152,9 @@ public final class Policy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> state() { return readText("state"); }
+    public Optional<String> state() {
+        return readText("state");
+    }
 
     /**
      * nodes.
@@ -135,5 +162,7 @@ public final class Policy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> nodes() { return readText("nodes"); }
+    public Optional<String> nodes() {
+        return readText("nodes");
+    }
 }

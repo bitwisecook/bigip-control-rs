@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.analytics;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * analytics/gui-widget.
@@ -31,7 +32,9 @@ public final class GuiWidget extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public GuiWidget(Observation observation) { super(KIND, ACCESS, observation); }
+    public GuiWidget(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class GuiWidget extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, GuiWidget> allIn(View view) { return all(view, KIND, GuiWidget::new); }
+    public static Map<String, GuiWidget> allIn(View view) {
+        return all(view, KIND, GuiWidget::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class GuiWidget extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * cent-report-destination-id.
@@ -55,7 +62,9 @@ public final class GuiWidget extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> centReportDestinationId() { return readText("cent-report-destination-id"); }
+    public Optional<String> centReportDestinationId() {
+        return readText("cent-report-destination-id");
+    }
 
     /**
      * cent-report-destination-type. Default: <code>none</code>.
@@ -63,7 +72,9 @@ public final class GuiWidget extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> centReportDestinationType() { return readText("cent-report-destination-type"); }
+    public Optional<String> centReportDestinationType() {
+        return readText("cent-report-destination-type");
+    }
 
     /**
      * drilldown-entities.
@@ -71,7 +82,9 @@ public final class GuiWidget extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> drilldownEntities() { return readText("drilldown-entities"); }
+    public Optional<String> drilldownEntities() {
+        return readText("drilldown-entities");
+    }
 
     /**
      * drilldown-values.
@@ -79,7 +92,9 @@ public final class GuiWidget extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> drilldownValues() { return readText("drilldown-values"); }
+    public Optional<String> drilldownValues() {
+        return readText("drilldown-values");
+    }
 
     /**
      * entity-show-count. Default: <code>10</code>.
@@ -87,7 +102,9 @@ public final class GuiWidget extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong entityShowCount() { return readInteger("entity-show-count"); }
+    public OptionalLong entityShowCount() {
+        return readInteger("entity-show-count");
+    }
 
     /**
      * gui-pagecode.
@@ -95,7 +112,9 @@ public final class GuiWidget extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> guiPagecode() { return readText("gui-pagecode"); }
+    public Optional<String> guiPagecode() {
+        return readText("gui-pagecode");
+    }
 
     /**
      * metrics.
@@ -103,7 +122,9 @@ public final class GuiWidget extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> metrics() { return readText("metrics"); }
+    public Optional<String> metrics() {
+        return readText("metrics");
+    }
 
     /**
      * module.
@@ -111,7 +132,9 @@ public final class GuiWidget extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> module() { return readText("module"); }
+    public Optional<String> module() {
+        return readText("module");
+    }
 
     /**
      * order-on-page.
@@ -119,7 +142,9 @@ public final class GuiWidget extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong orderOnPage() { return readInteger("order-on-page"); }
+    public OptionalLong orderOnPage() {
+        return readInteger("order-on-page");
+    }
 
     /**
      * period.
@@ -127,7 +152,9 @@ public final class GuiWidget extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong period() { return readInteger("period"); }
+    public OptionalLong period() {
+        return readInteger("period");
+    }
 
     /**
      * username.
@@ -135,7 +162,9 @@ public final class GuiWidget extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> username() { return readText("username"); }
+    public Optional<String> username() {
+        return readText("username");
+    }
 
     /**
      * view-by.
@@ -143,7 +172,9 @@ public final class GuiWidget extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> viewBy() { return readText("view-by"); }
+    public Optional<String> viewBy() {
+        return readText("view-by");
+    }
 
     /**
      * widget-type.
@@ -151,5 +182,7 @@ public final class GuiWidget extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong widgetType() { return readInteger("widget-type"); }
+    public OptionalLong widgetType() {
+        return readInteger("widget-type");
+    }
 }

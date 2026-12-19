@@ -85,12 +85,16 @@ extension Pem {
 
         /// translate-address. Default: `disabled`.
         public var translateAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "translate-address") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "translate-address")
+            }
         }
 
         /// translate-service. Default: `disabled`.
         public var translateService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "translate-service") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "translate-service")
+            }
         }
     }
 
@@ -243,7 +247,9 @@ extension Pem {
 
         /// default-rating-group.
         public var defaultRatingGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "default-rating-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "default-rating-group")
+            }
         }
 
         /// tm-name.
@@ -253,7 +259,9 @@ extension Pem {
 
         /// service-context-id. Default: `32251@3gpp.org`.
         public var serviceContextId: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "service-context-id") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "service-context-id")
+            }
         }
     }
 
@@ -277,12 +285,16 @@ extension Pem {
 
         /// clear-on-nas-reboot. Default: `disabled`.
         public var clearOnNasReboot: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "clear-on-nas-reboot") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "clear-on-nas-reboot")
+            }
         }
 
         /// flow-term-on-sess-delete.
         public var flowTermOnSessDelete: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "flow-term-on-sess-delete") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "flow-term-on-sess-delete")
+            }
         }
     }
 
@@ -316,7 +328,9 @@ extension Pem {
 
         /// static-subscriber-ids.
         public var staticSubscriberIds: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.links(observation, Self.kind, "static-subscriber-ids") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.links(observation, Self.kind, "static-subscriber-ids")
+            }
         }
     }
 
@@ -438,7 +452,9 @@ extension Pem {
 
         /// profile-subscriber-mgmt.
         public var profileSubscriberMgmt: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "profile-subscriber-mgmt") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "profile-subscriber-mgmt")
+            }
         }
 
         /// virtual-servers.
@@ -521,12 +537,16 @@ extension Pem {
 
         /// dscp-marking-downlink. Default: `64`.
         public var dscpMarkingDownlink: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "dscp-marking-downlink") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "dscp-marking-downlink")
+            }
         }
 
         /// dscp-marking-uplink. Default: `64`.
         public var dscpMarkingUplink: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "dscp-marking-uplink") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "dscp-marking-uplink")
+            }
         }
 
         /// gate-status. Default: `enabled`.
@@ -546,12 +566,16 @@ extension Pem {
 
         /// l2-marking-downlink. Default: `8`.
         public var l2MarkingDownlink: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "l2-marking-downlink") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "l2-marking-downlink")
+            }
         }
 
         /// l2-marking-uplink. Default: `8`.
         public var l2MarkingUplink: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "l2-marking-uplink") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "l2-marking-uplink")
+            }
         }
 
         /// precedence.
@@ -561,12 +585,16 @@ extension Pem {
 
         /// qos-rate-pir-downlink.
         public var qosRatePirDownlink: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "qos-rate-pir-downlink") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "qos-rate-pir-downlink")
+            }
         }
 
         /// qos-rate-pir-uplink.
         public var qosRatePirUplink: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "qos-rate-pir-uplink") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "qos-rate-pir-uplink")
+            }
         }
 
         /// service-chain.
@@ -581,22 +609,30 @@ extension Pem {
 
         /// tcp-analytics-enable. Default: `disabled`.
         public var tcpAnalyticsEnable: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tcp-analytics-enable") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "tcp-analytics-enable")
+            }
         }
 
         /// tcp-optimization-downlink.
         public var tcpOptimizationDownlink: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tcp-optimization-downlink") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "tcp-optimization-downlink")
+            }
         }
 
         /// tcp-optimization-uplink.
         public var tcpOptimizationUplink: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tcp-optimization-uplink") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "tcp-optimization-uplink")
+            }
         }
 
         /// flow-info-filters.
         public var flowInfoFilters: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "flow-info-filters") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "flow-info-filters")
+            }
         }
     }
 
@@ -704,17 +740,23 @@ extension Pem {
 
         /// destination-realm.
         public var destinationRealm: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "destination-realm") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "destination-realm")
+            }
         }
 
         /// msg-max-retransmits.
         public var msgMaxRetransmits: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "msg-max-retransmits") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "msg-max-retransmits")
+            }
         }
 
         /// msg-retransmit-delay.
         public var msgRetransmitDelay: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "msg-retransmit-delay") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "msg-retransmit-delay")
+            }
         }
 
         /// origin-host.
@@ -734,12 +776,16 @@ extension Pem {
 
         /// pem-protocol-profile-gx.
         public var pemProtocolProfileGx: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "pem-protocol-profile-gx") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "pem-protocol-profile-gx")
+            }
         }
 
         /// pem-protocol-profile-gy.
         public var pemProtocolProfileGy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "pem-protocol-profile-gy") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "pem-protocol-profile-gy")
+            }
         }
 
         /// product-name.
@@ -798,7 +844,9 @@ extension Pem {
 
         /// retransmission-timeout. Default: `5`.
         public var retransmissionTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "retransmission-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "retransmission-timeout")
+            }
         }
 
         /// shared-secret.
@@ -808,7 +856,9 @@ extension Pem {
 
         /// transaction-timeout. Default: `30`.
         public var transactionTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "transaction-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "transaction-timeout")
+            }
         }
     }
 
@@ -862,17 +912,23 @@ extension Pem {
 
         /// global-policies-high-precedence.
         public var globalPoliciesHighPrecedence: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.links(observation, Self.kind, "global-policies-high-precedence") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.links(observation, Self.kind, "global-policies-high-precedence")
+            }
         }
 
         /// global-policies-low-precedence.
         public var globalPoliciesLowPrecedence: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.links(observation, Self.kind, "global-policies-low-precedence") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.links(observation, Self.kind, "global-policies-low-precedence")
+            }
         }
 
         /// unknown-subscriber-policies.
         public var unknownSubscriberPolicies: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.links(observation, Self.kind, "unknown-subscriber-policies") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.links(observation, Self.kind, "unknown-subscriber-policies")
+            }
         }
     }
 
@@ -911,7 +967,9 @@ extension Pem {
 
         /// drop-unknown-traffic-from-server-side.
         public var dropUnknownTrafficFromServerSide: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drop-unknown-traffic-from-server-side") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "drop-unknown-traffic-from-server-side")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -921,7 +979,9 @@ extension Pem {
 
         /// sess-creation-from-server-side. Default: `enabled`.
         public var sessCreationFromServerSide: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "sess-creation-from-server-side") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "sess-creation-from-server-side")
+            }
         }
     }
 
@@ -1072,7 +1132,9 @@ extension Pem {
 
         /// subscriber-id-type. Default: `e164`.
         public var subscriberIdType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "subscriber-id-type") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "subscriber-id-type")
+            }
         }
     }
 
@@ -1165,27 +1227,37 @@ extension Pem {
 
         /// default-forwarding-endpoint.
         public var defaultForwardingEndpoint: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "default-forwarding-endpoint") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "default-forwarding-endpoint")
+            }
         }
 
         /// default-quota-breach-action. Default: `terminate`.
         public var defaultQuotaBreachAction: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "default-quota-breach-action") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "default-quota-breach-action")
+            }
         }
 
         /// default-quota-holding-time. Default: `0`.
         public var defaultQuotaHoldingTime: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "default-quota-holding-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "default-quota-holding-time")
+            }
         }
 
         /// default-threshold. Default: `0`.
         public var defaultThreshold: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "default-threshold") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "default-threshold")
+            }
         }
 
         /// default-validity-time. Default: `0`.
         public var defaultValidityTime: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "default-validity-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "default-validity-time")
+            }
         }
 
         /// description.
@@ -1200,12 +1272,16 @@ extension Pem {
 
         /// rating-group-id.
         public var ratingGroupId: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "rating-group-id") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "rating-group-id")
+            }
         }
 
         /// request-on-install. Default: `no`.
         public var requestOnInstall: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "request-on-install") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "request-on-install")
+            }
         }
     }
 
@@ -1307,12 +1383,16 @@ extension Pem {
 
         /// called-station-id.
         public var calledStationId: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "called-station-id") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "called-station-id")
+            }
         }
 
         /// calling-station-id.
         public var callingStationId: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "calling-station-id") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "calling-station-id")
+            }
         }
 
         /// columns.
@@ -1387,7 +1467,9 @@ extension Pem {
 
         /// user-location-info.
         public var userLocationInfo: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "user-location-info") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "user-location-info")
+            }
         }
 
         /// user-name.
@@ -1446,12 +1528,16 @@ extension Pem {
         }
 
         /// Sets `description`.
-        public func set(descriptionValue value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("description", .text(value)) }
+        public func set(descriptionValue value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("description", .text(value))
+        }
         /// Gives `description` back its default.
         public func clearDescription() throws(BigipErrors.BigipError) { try _target.clear("description") }
 
         /// Sets `definition`.
-        public func set(definition value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("definition", .text(value)) }
+        public func set(definition value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("definition", .text(value))
+        }
         /// Gives `definition` back its default.
         public func clearDefinition() throws(BigipErrors.BigipError) { try _target.clear("definition") }
     }
@@ -1719,7 +1805,9 @@ extension Pem {
 
         /// subscriber-id-type. Default: `imsi`.
         public var subscriberIdType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "subscriber-id-type") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "subscriber-id-type")
+            }
         }
 
         /// policies.
@@ -1773,7 +1861,9 @@ extension Pem {
 
         /// well-known-attr-id. Default: `not-defined`.
         public var wellKnownAttrId: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "well-known-attr-id") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "well-known-attr-id")
+            }
         }
     }
 

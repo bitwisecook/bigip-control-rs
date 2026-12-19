@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class Security(Object):
     """security.
 
@@ -18,7 +17,6 @@ class Security(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class AnalyticsSettings(Object):
     """security/analytics/settings.
@@ -49,7 +47,6 @@ class AnalyticsSettings(Object):
     @property
     def smtp_config(self) -> str | None:
         """smtp-config."""
-
 
 class AntiFraudEngineUpdate(Object):
     """security/anti-fraud/engine-update.
@@ -92,7 +89,6 @@ class AntiFraudEngineUpdate(Object):
     @property
     def readme(self) -> str | None:
         """readme."""
-
 
 class AntiFraudProfile(Object):
     """security/anti-fraud/profile.
@@ -178,7 +174,6 @@ class AntiFraudProfile(Object):
     def users(self) -> str | None:
         """users."""
 
-
 class AntiFraudProfileRules(Object):
     """security/anti-fraud/profile/rules.
 
@@ -188,7 +183,6 @@ class AntiFraudProfileRules(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class AntiFraudProfileUrls(Object):
     """security/anti-fraud/profile/urls.
 
@@ -197,7 +191,6 @@ class AntiFraudProfileUrls(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class AntiFraudProfileUsers(Object):
     """security/anti-fraud/profile/users.
@@ -210,7 +203,6 @@ class AntiFraudProfileUsers(Object):
     @property
     def modes(self) -> str | None:
         """modes."""
-
 
 class AntiFraudProfileUsersModes(Object):
     """security/anti-fraud/profile/users/modes.
@@ -229,7 +221,6 @@ class AntiFraudProfileUsersModes(Object):
     @property
     def first_login_time(self) -> str | None:
         """first-login-time."""
-
 
 class AntiFraudSignaturesUpdate(Object):
     """security/anti-fraud/signatures-update.
@@ -276,7 +267,6 @@ class AntiFraudSignaturesUpdate(Object):
     def update_automatically(self) -> str | None:
         """update-automatically. Default: ``disabled``."""
 
-
 class BlacklistPublisherAllBlacklistPublisher(Object):
     """security/blacklist-publisher/all-blacklist-publisher.
 
@@ -285,7 +275,6 @@ class BlacklistPublisherAllBlacklistPublisher(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class BlacklistPublisherBlacklistPublisherStats(Object):
     """security/blacklist-publisher/blacklist-publisher-stats.
@@ -302,7 +291,6 @@ class BlacklistPublisherBlacklistPublisherStats(Object):
     def profile_name(self) -> str | None:
         """profile-name."""
 
-
 class BlacklistPublisherByAddr(Object):
     """security/blacklist-publisher/by-addr.
 
@@ -312,7 +300,6 @@ class BlacklistPublisherByAddr(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class BlacklistPublisherByCategory(Object):
     """security/blacklist-publisher/by-category.
 
@@ -321,7 +308,6 @@ class BlacklistPublisherByCategory(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class BlacklistPublisherCategory(Object):
     """security/blacklist-publisher/category.
@@ -340,7 +326,6 @@ class BlacklistPublisherCategory(Object):
     @property
     def profile_names(self) -> list[str] | None:
         """profile-names."""
-
 
 class BlacklistPublisherProfile(Object):
     """security/blacklist-publisher/profile.
@@ -369,7 +354,6 @@ class BlacklistPublisherProfile(Object):
     def traffic_group(self) -> str | None:
         """traffic-group. Default: ``none``."""
 
-
 class BotDefenseAnomaly(Object):
     """security/bot-defense/anomaly.
 
@@ -379,7 +363,6 @@ class BotDefenseAnomaly(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class BotDefenseAnomalyCategory(Object):
     """security/bot-defense/anomaly-category.
 
@@ -388,7 +371,6 @@ class BotDefenseAnomalyCategory(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class BotDefenseAsmProfile(Object):
     """security/bot-defense/asm-profile.
@@ -423,7 +405,6 @@ class BotDefenseAsmProfile(Object):
     def send_javascript_fingerprint(self) -> str | None:
         """send-javascript-fingerprint. Default: ``disabled``."""
 
-
 class BotDefenseClass(Object):
     """security/bot-defense/class.
 
@@ -432,7 +413,6 @@ class BotDefenseClass(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class BotDefenseClassTemplates(Object):
     """security/bot-defense/class/templates.
@@ -443,7 +423,6 @@ class BotDefenseClassTemplates(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class BotDefenseMicroService(Object):
     """security/bot-defense/micro-service.
 
@@ -452,7 +431,6 @@ class BotDefenseMicroService(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class BotDefenseMicroServiceClasses(Object):
     """security/bot-defense/micro-service/classes.
@@ -463,7 +441,6 @@ class BotDefenseMicroServiceClasses(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class BotDefenseProfile(Object):
     """security/bot-defense/profile.
 
@@ -472,7 +449,6 @@ class BotDefenseProfile(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class BotDefenseProfileAnomalyCategoryOverrides(Object):
     """security/bot-defense/profile/anomaly-category-overrides.
@@ -483,7 +459,6 @@ class BotDefenseProfileAnomalyCategoryOverrides(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class BotDefenseProfileAnomalyOverrides(Object):
     """security/bot-defense/profile/anomaly-overrides.
 
@@ -492,7 +467,6 @@ class BotDefenseProfileAnomalyOverrides(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class BotDefenseProfileClassOverrides(Object):
     """security/bot-defense/profile/class-overrides.
@@ -503,7 +477,6 @@ class BotDefenseProfileClassOverrides(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class BotDefenseProfileExternalDomains(Object):
     """security/bot-defense/profile/external-domains.
 
@@ -512,7 +485,6 @@ class BotDefenseProfileExternalDomains(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class BotDefenseProfileMicroServices(Object):
     """security/bot-defense/profile/micro-services.
@@ -523,7 +495,6 @@ class BotDefenseProfileMicroServices(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class BotDefenseProfileMicroServicesClassOverrides(Object):
     """security/bot-defense/profile/micro-services/class-overrides.
 
@@ -532,7 +503,6 @@ class BotDefenseProfileMicroServicesClassOverrides(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class BotDefenseProfileMicroServicesUrls(Object):
     """security/bot-defense/profile/micro-services/urls.
@@ -543,7 +513,6 @@ class BotDefenseProfileMicroServicesUrls(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class BotDefenseProfileSignatureCategoryOverrides(Object):
     """security/bot-defense/profile/signature-category-overrides.
 
@@ -552,7 +521,6 @@ class BotDefenseProfileSignatureCategoryOverrides(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class BotDefenseProfileSignatureOverrides(Object):
     """security/bot-defense/profile/signature-overrides.
@@ -563,7 +531,6 @@ class BotDefenseProfileSignatureOverrides(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class BotDefenseProfileSiteDomains(Object):
     """security/bot-defense/profile/site-domains.
 
@@ -572,7 +539,6 @@ class BotDefenseProfileSiteDomains(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class BotDefenseProfileStagedSignatures(Object):
     """security/bot-defense/profile/staged-signatures.
@@ -583,7 +549,6 @@ class BotDefenseProfileStagedSignatures(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class BotDefenseProfileWhitelist(Object):
     """security/bot-defense/profile/whitelist.
 
@@ -592,7 +557,6 @@ class BotDefenseProfileWhitelist(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class BotDefenseSignature(Object):
     """security/bot-defense/signature.
@@ -603,7 +567,6 @@ class BotDefenseSignature(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class BotDefenseSignatureCategory(Object):
     """security/bot-defense/signature-category.
 
@@ -612,7 +575,6 @@ class BotDefenseSignatureCategory(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class BotDefenseTemplate(Object):
     """security/bot-defense/template.
@@ -623,7 +585,6 @@ class BotDefenseTemplate(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class CloudServicesApplication(Object):
     """security/cloud-services/application.
 
@@ -632,7 +593,6 @@ class CloudServicesApplication(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class CloudServicesApplicationStats(Object):
     """security/cloud-services/application-stats.
@@ -643,7 +603,6 @@ class CloudServicesApplicationStats(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class CloudServicesApplicationParameters(Object):
     """security/cloud-services/application/parameters.
 
@@ -652,7 +611,6 @@ class CloudServicesApplicationParameters(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class CloudServicesAsmCloudServices(Object):
     """security/cloud-services/asm-cloud-services.
@@ -663,7 +621,6 @@ class CloudServicesAsmCloudServices(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class CloudServicesCmd(Object):
     """security/cloud-services/cmd.
 
@@ -672,7 +629,6 @@ class CloudServicesCmd(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class CloudServicesConnector(Object):
     """security/cloud-services/connector.
@@ -683,7 +639,6 @@ class CloudServicesConnector(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class CloudServicesEndpoint(Object):
     """security/cloud-services/endpoint.
 
@@ -692,7 +647,6 @@ class CloudServicesEndpoint(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class CloudServicesEndpointStats(Object):
     """security/cloud-services/endpoint-stats.
@@ -703,7 +657,6 @@ class CloudServicesEndpointStats(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class CloudServicesEndpointApi(Object):
     """security/cloud-services/endpoint/api.
 
@@ -713,7 +666,6 @@ class CloudServicesEndpointApi(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class DatasyncBackgroundTasks(Object):
     """security/datasync/background-tasks.
 
@@ -722,7 +674,6 @@ class DatasyncBackgroundTasks(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class DatasyncDeviceStats(Object):
     """security/datasync/device-stats.
@@ -756,7 +707,6 @@ class DatasyncDeviceStats(Object):
     @property
     def table(self) -> str | None:
         """table. Default: ``error``."""
-
 
 class DatasyncGlobalProfile(Object):
     """security/datasync/global-profile.
@@ -824,7 +774,6 @@ class DatasyncGlobalProfile(Object):
     def table(self) -> str | None:
         """table. Default: ``error``."""
 
-
 class DatasyncLocalProfile(Object):
     """security/datasync/local-profile.
 
@@ -866,7 +815,6 @@ class DatasyncLocalProfile(Object):
     @property
     def rows_bulk(self) -> int | None:
         """rows-bulk."""
-
 
 class DatasyncUpdateFile(Object):
     """security/datasync/update-file.
@@ -919,7 +867,6 @@ class DatasyncUpdateFile(Object):
     def updated_by(self) -> str | None:
         """updated-by."""
 
-
 class DebugDropRedirectStats(Object):
     """security/debug/drop-redirect-stats.
 
@@ -928,7 +875,6 @@ class DebugDropRedirectStats(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class DebugMatcher(Object):
     """security/debug/matcher.
@@ -939,7 +885,6 @@ class DebugMatcher(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class DebugRegister(Object):
     """security/debug/register.
 
@@ -949,7 +894,6 @@ class DebugRegister(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class DeviceIdAttribute(Object):
     """security/device-id/attribute.
 
@@ -958,7 +902,6 @@ class DeviceIdAttribute(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class DeviceDeviceContext(Object):
     """security/device/device-context.
@@ -981,7 +924,6 @@ class DeviceDeviceContext(Object):
     def nat_rules(self) -> str | None:
         """nat-rules."""
 
-
 class DeviceDeviceContextNatRules(Object):
     """security/device/device-context/nat-rules.
 
@@ -993,7 +935,6 @@ class DeviceDeviceContextNatRules(Object):
     @property
     def app_service(self) -> str | None:
         """app-service."""
-
 
 class DnsProfile(Object):
     """security/dns/profile.
@@ -1019,7 +960,6 @@ class DnsProfile(Object):
     def query_type_inclusion(self) -> str | None:
         """query-type-inclusion. Default: ``no``."""
 
-
 class DosAutoThresholdsHeavyUrls(Object):
     """security/dos/auto-thresholds/heavy-urls.
 
@@ -1028,7 +968,6 @@ class DosAutoThresholdsHeavyUrls(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class DosAutoThresholdsStressBased(Object):
     """security/dos/auto-thresholds/stress-based.
@@ -1039,7 +978,6 @@ class DosAutoThresholdsStressBased(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class DosAutoThresholdsTopDeviceIds(Object):
     """security/dos/auto-thresholds/top-device-ids.
 
@@ -1048,7 +986,6 @@ class DosAutoThresholdsTopDeviceIds(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class DosAutoThresholdsTopGeolocations(Object):
     """security/dos/auto-thresholds/top-geolocations.
@@ -1059,7 +996,6 @@ class DosAutoThresholdsTopGeolocations(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class DosAutoThresholdsTopSourceIps(Object):
     """security/dos/auto-thresholds/top-source-ips.
 
@@ -1068,7 +1004,6 @@ class DosAutoThresholdsTopSourceIps(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class DosAutoThresholdsTopUrls(Object):
     """security/dos/auto-thresholds/top-urls.
@@ -1079,7 +1014,6 @@ class DosAutoThresholdsTopUrls(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class DosAutoThresholdsTpsBased(Object):
     """security/dos/auto-thresholds/tps-based.
 
@@ -1088,7 +1022,6 @@ class DosAutoThresholdsTpsBased(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class DosAutodosFileObject(Object):
     """security/dos/autodos-file-object.
@@ -1099,7 +1032,6 @@ class DosAutodosFileObject(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class DosBehavioralSignature(Object):
     """security/dos/behavioral-signature.
 
@@ -1108,7 +1040,6 @@ class DosBehavioralSignature(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class DosBotSignature(Object):
     """security/dos/bot-signature.
@@ -1143,7 +1074,6 @@ class DosBotSignature(Object):
     def user_defined(self) -> str | None:
         """user-defined. Default: ``true``."""
 
-
 class DosBotSignatureCategory(Object):
     """security/dos/bot-signature-category.
 
@@ -1164,7 +1094,6 @@ class DosBotSignatureCategory(Object):
     @property
     def user_defined(self) -> str | None:
         """user-defined. Default: ``true``."""
-
 
 class DosDeviceConfig(Object):
     """security/dos/device-config.
@@ -1187,7 +1116,6 @@ class DosDeviceConfig(Object):
     def threshold_sensitivity(self) -> str | None:
         """threshold-sensitivity. Default: ``medium``."""
 
-
 class DosDnsNxdomainStat(Object):
     """security/dos/dns-nxdomain-stat.
 
@@ -1196,7 +1124,6 @@ class DosDnsNxdomainStat(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class DosDosSignature(Object):
     """security/dos/dos-signature.
@@ -1207,7 +1134,6 @@ class DosDosSignature(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class DosDynamicSignatures(Object):
     """security/dos/dynamic-signatures.
 
@@ -1216,7 +1142,6 @@ class DosDynamicSignatures(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class DosIpUncommonProtolist(Object):
     """security/dos/ip-uncommon-protolist.
@@ -1227,7 +1152,6 @@ class DosIpUncommonProtolist(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class DosIpv6ExtHdr(Object):
     """security/dos/ipv6-ext-hdr.
 
@@ -1237,7 +1161,6 @@ class DosIpv6ExtHdr(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class DosL4bdosFileObject(Object):
     """security/dos/l4bdos-file-object.
 
@@ -1246,7 +1169,6 @@ class DosL4bdosFileObject(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class DosNetworkWhitelist(Object):
     """security/dos/network-whitelist.
@@ -1262,7 +1184,6 @@ class DosNetworkWhitelist(Object):
     @property
     def description(self) -> str | None:
         """description."""
-
 
 class DosProfile(Object):
     """security/dos/profile.
@@ -1303,7 +1224,6 @@ class DosProfile(Object):
     def protocol_sip(self) -> str | None:
         """protocol-sip."""
 
-
 class DosProfileApplication(Object):
     """security/dos/profile/application.
 
@@ -1325,7 +1245,6 @@ class DosProfileApplication(Object):
     def url_patterns(self) -> str | None:
         """url-patterns."""
 
-
 class DosProfileCustomSignatures(Object):
     """security/dos/profile/custom-signatures.
 
@@ -1334,7 +1253,6 @@ class DosProfileCustomSignatures(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class DosProfileDosNetwork(Object):
     """security/dos/profile/dos-network.
@@ -1350,7 +1268,6 @@ class DosProfileDosNetwork(Object):
     @property
     def behavioral_analysis(self) -> str | None:
         """behavioral-analysis. Default: ``disabled``."""
-
 
 class DosProfileProtocolDns(Object):
     """security/dos/profile/protocol-dns.
@@ -1376,7 +1293,6 @@ class DosProfileProtocolDns(Object):
     def prot_err_attack_detection(self) -> str | None:
         """prot-err-attack-detection. Default: ``disabled``."""
 
-
 class DosProfileProtocolSip(Object):
     """security/dos/profile/protocol-sip.
 
@@ -1401,7 +1317,6 @@ class DosProfileProtocolSip(Object):
     def prot_err_attack_detection(self) -> str | None:
         """prot-err-attack-detection. Default: ``disabled``."""
 
-
 class DosSpvaStats(Object):
     """security/dos/spva-stats.
 
@@ -1411,7 +1326,6 @@ class DosSpvaStats(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class DosStressStats(Object):
     """security/dos/stress-stats.
 
@@ -1420,7 +1334,6 @@ class DosStressStats(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class DosUdpPortlist(Object):
     """security/dos/udp-portlist.
@@ -1437,7 +1350,6 @@ class DosUdpPortlist(Object):
     def list_type(self) -> str | None:
         """list-type."""
 
-
 class DosVirtual(Object):
     """security/dos/virtual.
 
@@ -1446,7 +1358,6 @@ class DosVirtual(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class FirewallAddressList(Object):
     """security/firewall/address-list.
@@ -1466,7 +1377,6 @@ class FirewallAddressList(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class FirewallConfigChangeLog(Object):
     """security/firewall/config-change-log.
 
@@ -1482,7 +1392,6 @@ class FirewallConfigChangeLog(Object):
     def log_publisher(self) -> str | None:
         """log-publisher."""
 
-
 class FirewallConfigEntityId(Object):
     """security/firewall/config-entity-id.
 
@@ -1491,7 +1400,6 @@ class FirewallConfigEntityId(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class FirewallContainerStat(Object):
     """security/firewall/container-stat.
@@ -1502,7 +1410,6 @@ class FirewallContainerStat(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class FirewallContextStat(Object):
     """security/firewall/context-stat.
 
@@ -1512,7 +1419,6 @@ class FirewallContextStat(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class FirewallCurrentState(Object):
     """security/firewall/current-state.
 
@@ -1521,7 +1427,6 @@ class FirewallCurrentState(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class FirewallFqdnEntity(Object):
     """security/firewall/fqdn-entity.
@@ -1538,7 +1443,6 @@ class FirewallFqdnEntity(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class FirewallFqdnInfo(Object):
     """security/firewall/fqdn-info.
 
@@ -1550,7 +1454,6 @@ class FirewallFqdnInfo(Object):
     @property
     def fqdn(self) -> str | None:
         """fqdn."""
-
 
 class FirewallGlobalFqdnPolicy(Object):
     """security/firewall/global-fqdn-policy.
@@ -1572,7 +1475,6 @@ class FirewallGlobalFqdnPolicy(Object):
     @property
     def refresh_interval(self) -> int | None:
         """refresh-interval. Default: ``60``."""
-
 
 class FirewallGlobalRules(Object):
     """security/firewall/global-rules.
@@ -1607,7 +1509,6 @@ class FirewallGlobalRules(Object):
     def staged_policy_rules(self) -> str | None:
         """staged-policy-rules."""
 
-
 class FirewallGlobalRulesActive(Object):
     """security/firewall/global-rules/active.
 
@@ -1619,7 +1520,6 @@ class FirewallGlobalRulesActive(Object):
     @property
     def app_service(self) -> str | None:
         """app-service."""
-
 
 class FirewallGlobalRulesEnforcedPolicyRules(Object):
     """security/firewall/global-rules/enforced-policy-rules.
@@ -1633,7 +1533,6 @@ class FirewallGlobalRulesEnforcedPolicyRules(Object):
     def app_service(self) -> str | None:
         """app-service."""
 
-
 class FirewallGlobalRulesStagedPolicyRules(Object):
     """security/firewall/global-rules/staged-policy-rules.
 
@@ -1646,7 +1545,6 @@ class FirewallGlobalRulesStagedPolicyRules(Object):
     def app_service(self) -> str | None:
         """app-service."""
 
-
 class FirewallIpiCategoryInfo(Object):
     """security/firewall/ipi-category-info.
 
@@ -1655,7 +1553,6 @@ class FirewallIpiCategoryInfo(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class FirewallManagementIpRules(Object):
     """security/firewall/management-ip-rules.
@@ -1674,7 +1571,6 @@ class FirewallManagementIpRules(Object):
     @property
     def rules(self) -> str | None:
         """rules."""
-
 
 class FirewallManagementIpRulesRules(Object):
     """security/firewall/management-ip-rules/rules.
@@ -1718,7 +1614,6 @@ class FirewallManagementIpRulesRules(Object):
     def status(self) -> str | None:
         """status. Default: ``enabled``."""
 
-
 class FirewallMatchingRule(Object):
     """security/firewall/matching-rule.
 
@@ -1746,7 +1641,6 @@ class FirewallMatchingRule(Object):
     def vlan(self) -> str | None:
         """vlan. Default: ``unset``."""
 
-
 class FirewallOnDemandCompilation(Object):
     """security/firewall/on-demand-compilation.
 
@@ -1759,7 +1653,6 @@ class FirewallOnDemandCompilation(Object):
     def mode(self) -> str | None:
         """mode. Default: ``disabled``."""
 
-
 class FirewallOnDemandRuleDeploy(Object):
     """security/firewall/on-demand-rule-deploy.
 
@@ -1771,7 +1664,6 @@ class FirewallOnDemandRuleDeploy(Object):
     @property
     def mode(self) -> str | None:
         """mode. Default: ``disabled``."""
-
 
 class FirewallPolicy(Object):
     """security/firewall/policy.
@@ -1796,7 +1688,6 @@ class FirewallPolicy(Object):
     @property
     def rules(self) -> str | None:
         """rules."""
-
 
 class FirewallPolicyRules(Object):
     """security/firewall/policy/rules.
@@ -1849,7 +1740,6 @@ class FirewallPolicyRules(Object):
     def virtual_server(self) -> str | None:
         """virtual-server."""
 
-
 class FirewallPortList(Object):
     """security/firewall/port-list.
 
@@ -1867,7 +1757,6 @@ class FirewallPortList(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class FirewallPortMisusePolicy(Object):
     """security/firewall/port-misuse-policy.
@@ -1893,7 +1782,6 @@ class FirewallPortMisusePolicy(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class FirewallRuleList(Object):
     """security/firewall/rule-list.
 
@@ -1914,7 +1802,6 @@ class FirewallRuleList(Object):
     @property
     def rules(self) -> str | None:
         """rules."""
-
 
 class FirewallRuleListRules(Object):
     """security/firewall/rule-list/rules.
@@ -1964,7 +1851,6 @@ class FirewallRuleListRules(Object):
     def virtual_server(self) -> str | None:
         """virtual-server."""
 
-
 class FirewallRuleStat(Object):
     """security/firewall/rule-stat.
 
@@ -1973,7 +1859,6 @@ class FirewallRuleStat(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class FirewallSchedule(Object):
     """security/firewall/schedule.
@@ -2008,7 +1893,6 @@ class FirewallSchedule(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class FirewallUserDomain(Object):
     """security/firewall/user-domain.
 
@@ -2030,7 +1914,6 @@ class FirewallUserDomain(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class FirewallUserGroupEntity(Object):
     """security/firewall/user-group-entity.
 
@@ -2048,7 +1931,6 @@ class FirewallUserGroupEntity(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class FirewallUserList(Object):
     """security/firewall/user-list.
@@ -2068,7 +1950,6 @@ class FirewallUserList(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class FirewallUuidDefaultAutogenerate(Object):
     """security/firewall/uuid-default-autogenerate.
 
@@ -2077,7 +1958,6 @@ class FirewallUuidDefaultAutogenerate(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class FlowspecRouteInjectorFlowspecAdvertisedRouteInfo(Object):
     """security/flowspec-route-injector/flowspec-advertised-route-info.
@@ -2088,7 +1968,6 @@ class FlowspecRouteInjectorFlowspecAdvertisedRouteInfo(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class FlowspecRouteInjectorProfile(Object):
     """security/flowspec-route-injector/profile.
 
@@ -2097,7 +1976,6 @@ class FlowspecRouteInjectorProfile(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class FlowspecRouteInjectorProfileNeighbor(Object):
     """security/flowspec-route-injector/profile/neighbor.
@@ -2108,7 +1986,6 @@ class FlowspecRouteInjectorProfileNeighbor(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class FlowspecRouteInjectorProfileRules(Object):
     """security/flowspec-route-injector/profile/rules.
 
@@ -2117,7 +1994,6 @@ class FlowspecRouteInjectorProfileRules(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class HttpFileType(Object):
     """security/http/file-type.
@@ -2131,7 +2007,6 @@ class HttpFileType(Object):
     def app_service(self) -> str | None:
         """app-service."""
 
-
 class HttpMandatoryHeader(Object):
     """security/http/mandatory-header.
 
@@ -2143,7 +2018,6 @@ class HttpMandatoryHeader(Object):
     @property
     def app_service(self) -> str | None:
         """app-service."""
-
 
 class HttpProfile(Object):
     """security/http/profile.
@@ -2172,7 +2046,6 @@ class HttpProfile(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class IpIntelligenceBlacklistCategory(Object):
     """security/ip-intelligence/blacklist-category.
 
@@ -2194,7 +2067,6 @@ class IpIntelligenceBlacklistCategory(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class IpIntelligenceCategory(Object):
     """security/ip-intelligence/category.
 
@@ -2209,7 +2081,6 @@ class IpIntelligenceCategory(Object):
     @property
     def tm_name(self) -> str | None:
         """tm-name."""
-
 
 class IpIntelligenceFeedList(Object):
     """security/ip-intelligence/feed-list.
@@ -2229,7 +2100,6 @@ class IpIntelligenceFeedList(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class IpIntelligenceFqdnEntity(Object):
     """security/ip-intelligence/fqdn-entity.
 
@@ -2238,7 +2108,6 @@ class IpIntelligenceFqdnEntity(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class IpIntelligenceGlobalPolicy(Object):
     """security/ip-intelligence/global-policy.
@@ -2261,7 +2130,6 @@ class IpIntelligenceGlobalPolicy(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class IpIntelligenceInfo(Object):
     """security/ip-intelligence/info.
 
@@ -2279,7 +2147,6 @@ class IpIntelligenceInfo(Object):
     @property
     def virtual_server(self) -> str | None:
         """virtual-server."""
-
 
 class IpIntelligencePolicy(Object):
     """security/ip-intelligence/policy.
@@ -2311,7 +2178,6 @@ class IpIntelligencePolicy(Object):
     def feed_lists(self) -> list[str] | None:
         """feed-lists."""
 
-
 class LogAntifraudStorageField(Object):
     """security/log/antifraud-storage-field.
 
@@ -2320,7 +2186,6 @@ class LogAntifraudStorageField(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class LogNatEndInboundStorageField(Object):
     """security/log/nat-end-inbound-storage-field.
@@ -2331,7 +2196,6 @@ class LogNatEndInboundStorageField(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class LogNatEndOutboundStorageField(Object):
     """security/log/nat-end-outbound-storage-field.
 
@@ -2340,7 +2204,6 @@ class LogNatEndOutboundStorageField(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class LogNatErrorsStorageField(Object):
     """security/log/nat-errors-storage-field.
@@ -2351,7 +2214,6 @@ class LogNatErrorsStorageField(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class LogNatQuotaExStorageField(Object):
     """security/log/nat-quota-ex-storage-field.
 
@@ -2360,7 +2222,6 @@ class LogNatQuotaExStorageField(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class LogNatStartInbStorageField(Object):
     """security/log/nat-start-inb-storage-field.
@@ -2371,7 +2232,6 @@ class LogNatStartInbStorageField(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class LogNatStartOutbStorageField(Object):
     """security/log/nat-start-outb-storage-field.
 
@@ -2380,7 +2240,6 @@ class LogNatStartOutbStorageField(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class LogNetworkStorageField(Object):
     """security/log/network-storage-field.
@@ -2393,7 +2252,6 @@ class LogNetworkStorageField(Object):
     @property
     def app_service(self) -> str | None:
         """app-service."""
-
 
 class LogProfile(Object):
     """security/log/profile.
@@ -2437,7 +2295,6 @@ class LogProfile(Object):
     def protocol_sip(self) -> str | None:
         """protocol-sip."""
 
-
 class LogProfileAntifraud(Object):
     """security/log/profile/antifraud.
 
@@ -2447,7 +2304,6 @@ class LogProfileAntifraud(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class LogProfileAntifraudEvents(Object):
     """security/log/profile/antifraud/events.
 
@@ -2456,7 +2312,6 @@ class LogProfileAntifraudEvents(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class LogProfileApplication(Object):
     """security/log/profile/application.
@@ -2509,7 +2364,6 @@ class LogProfileApplication(Object):
     def response_logging(self) -> str | None:
         """response-logging. Default: ``none``."""
 
-
 class LogProfileNetwork(Object):
     """security/log/profile/network.
 
@@ -2524,7 +2378,6 @@ class LogProfileNetwork(Object):
     @property
     def publisher(self) -> str | None:
         """publisher."""
-
 
 class LogProfileProtocolDns(Object):
     """security/log/profile/protocol-dns.
@@ -2541,7 +2394,6 @@ class LogProfileProtocolDns(Object):
     def publisher(self) -> str | None:
         """publisher."""
 
-
 class LogProfileProtocolSip(Object):
     """security/log/profile/protocol-sip.
 
@@ -2557,7 +2409,6 @@ class LogProfileProtocolSip(Object):
     def publisher(self) -> str | None:
         """publisher."""
 
-
 class LogProtocolDnsStorageField(Object):
     """security/log/protocol-dns-storage-field.
 
@@ -2570,7 +2421,6 @@ class LogProtocolDnsStorageField(Object):
     def app_service(self) -> str | None:
         """app-service."""
 
-
 class LogProtocolSipStorageField(Object):
     """security/log/protocol-sip-storage-field.
 
@@ -2582,7 +2432,6 @@ class LogProtocolSipStorageField(Object):
     @property
     def app_service(self) -> str | None:
         """app-service."""
-
 
 class LogRemoteFormat(Object):
     """security/log/remote-format.
@@ -2598,7 +2447,6 @@ class LogRemoteFormat(Object):
     @property
     def format(self) -> str | None:
         """format."""
-
 
 class LogStorageField(Object):
     """security/log/storage-field.
@@ -2621,7 +2469,6 @@ class LogStorageField(Object):
     def id(self) -> int | None:
         """id."""
 
-
 class MaliciousSourcesDeviceIds(Object):
     """security/malicious-sources/device-ids.
 
@@ -2631,7 +2478,6 @@ class MaliciousSourcesDeviceIds(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class MaliciousSourcesIpAddresses(Object):
     """security/malicious-sources/ip-addresses.
 
@@ -2640,7 +2486,6 @@ class MaliciousSourcesIpAddresses(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class NatDestinationTranslation(Object):
     """security/nat/destination-translation.
@@ -2663,7 +2508,6 @@ class NatDestinationTranslation(Object):
     def type_(self) -> str | None:
         """type."""
 
-
 class NatPbaDebug(Object):
     """security/nat/pba-debug.
 
@@ -2672,7 +2516,6 @@ class NatPbaDebug(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class NatPolicy(Object):
     """security/nat/policy.
@@ -2694,7 +2537,6 @@ class NatPolicy(Object):
     @property
     def rules(self) -> str | None:
         """rules."""
-
 
 class NatPolicyRules(Object):
     """security/nat/policy/rules.
@@ -2725,7 +2567,6 @@ class NatPolicyRules(Object):
     @property
     def status(self) -> str | None:
         """status. Default: ``enabled``."""
-
 
 class NatSourceTranslation(Object):
     """security/nat/source-translation.
@@ -2775,7 +2616,6 @@ class NatSourceTranslation(Object):
     def egress_interfaces(self) -> list[str] | None:
         """egress-interfaces."""
 
-
 class PacketFilterDefaultRules(Object):
     """security/packet-filter/default-rules.
 
@@ -2784,7 +2624,6 @@ class PacketFilterDefaultRules(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PacketFilterPolicy(Object):
     """security/packet-filter/policy.
@@ -2795,7 +2634,6 @@ class PacketFilterPolicy(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PacketFilterPolicyRules(Object):
     """security/packet-filter/policy/rules.
 
@@ -2804,7 +2642,6 @@ class PacketFilterPolicyRules(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PacketFilterRuleStat(Object):
     """security/packet-filter/rule-stat.
@@ -2815,7 +2652,6 @@ class PacketFilterRuleStat(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PresentationTmuiAttacks(Object):
     """security/presentation/tmui/attacks.
 
@@ -2824,7 +2660,6 @@ class PresentationTmuiAttacks(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PresentationTmuiAutoDiscoveredProtectedObject(Object):
     """security/presentation/tmui/auto-discovered-protected-object.
@@ -2835,7 +2670,6 @@ class PresentationTmuiAutoDiscoveredProtectedObject(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PresentationTmuiNetflowDetails(Object):
     """security/presentation/tmui/netflow-details.
 
@@ -2844,7 +2678,6 @@ class PresentationTmuiNetflowDetails(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PresentationTmuiNetflowList(Object):
     """security/presentation/tmui/netflow-list.
@@ -2855,7 +2688,6 @@ class PresentationTmuiNetflowList(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PresentationTmuiProfileDetails(Object):
     """security/presentation/tmui/profile-details.
 
@@ -2864,7 +2696,6 @@ class PresentationTmuiProfileDetails(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PresentationTmuiProfileList(Object):
     """security/presentation/tmui/profile-list.
@@ -2875,7 +2706,6 @@ class PresentationTmuiProfileList(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PresentationTmuiSignatureDetails(Object):
     """security/presentation/tmui/signature-details.
 
@@ -2884,7 +2714,6 @@ class PresentationTmuiSignatureDetails(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PresentationTmuiSignatureList(Object):
     """security/presentation/tmui/signature-list.
@@ -2895,7 +2724,6 @@ class PresentationTmuiSignatureList(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PresentationTmuiVirtualDetails(Object):
     """security/presentation/tmui/virtual-details.
 
@@ -2904,7 +2732,6 @@ class PresentationTmuiVirtualDetails(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PresentationTmuiVirtualList(Object):
     """security/presentation/tmui/virtual-list.
@@ -2915,7 +2742,6 @@ class PresentationTmuiVirtualList(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ProtectedServersAutoDiscoveryProtectedServer(Object):
     """security/protected-servers/auto-discovery/protected-server.
 
@@ -2924,7 +2750,6 @@ class ProtectedServersAutoDiscoveryProtectedServer(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProtectedServersNetflowProtectedServer(Object):
     """security/protected-servers/netflow-protected-server.
@@ -2935,7 +2760,6 @@ class ProtectedServersNetflowProtectedServer(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ProtectedServersNetflowTmcStat(Object):
     """security/protected-servers/netflow-tmc-stat.
 
@@ -2944,7 +2768,6 @@ class ProtectedServersNetflowTmcStat(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProtectedServersTrafficMatchingCriteria(Object):
     """security/protected-servers/traffic-matching-criteria.
@@ -2955,7 +2778,6 @@ class ProtectedServersTrafficMatchingCriteria(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ProtectedZone(Object):
     """security/protected-zone.
 
@@ -2964,7 +2786,6 @@ class ProtectedZone(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProtocolInspectionAutoUpdateSettings(Object):
     """security/protocol-inspection/auto-update/settings.
@@ -2975,7 +2796,6 @@ class ProtocolInspectionAutoUpdateSettings(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ProtocolInspectionAutoUpdateStatus(Object):
     """security/protocol-inspection/auto-update/status.
 
@@ -2984,7 +2804,6 @@ class ProtocolInspectionAutoUpdateStatus(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProtocolInspectionCommonConfig(Object):
     """security/protocol-inspection/common-config.
@@ -2995,7 +2814,6 @@ class ProtocolInspectionCommonConfig(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ProtocolInspectionCommonConfigComplianceMeta(Object):
     """security/protocol-inspection/common-config-compliance-meta.
 
@@ -3004,7 +2822,6 @@ class ProtocolInspectionCommonConfigComplianceMeta(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProtocolInspectionCommonConfigServiceMeta(Object):
     """security/protocol-inspection/common-config-service-meta.
@@ -3015,7 +2832,6 @@ class ProtocolInspectionCommonConfigServiceMeta(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ProtocolInspectionCompliance(Object):
     """security/protocol-inspection/compliance.
 
@@ -3024,7 +2840,6 @@ class ProtocolInspectionCompliance(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProtocolInspectionComplianceEnums(Object):
     """security/protocol-inspection/compliance-enums.
@@ -3035,7 +2850,6 @@ class ProtocolInspectionComplianceEnums(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ProtocolInspectionComplianceMap(Object):
     """security/protocol-inspection/compliance-map.
 
@@ -3044,7 +2858,6 @@ class ProtocolInspectionComplianceMap(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProtocolInspectionComplianceObjects(Object):
     """security/protocol-inspection/compliance-objects.
@@ -3055,7 +2868,6 @@ class ProtocolInspectionComplianceObjects(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ProtocolInspectionLearningStats(Object):
     """security/protocol-inspection/learning-stats.
 
@@ -3064,7 +2876,6 @@ class ProtocolInspectionLearningStats(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProtocolInspectionLearningSuggestions(Object):
     """security/protocol-inspection/learning-suggestions.
@@ -3075,7 +2886,6 @@ class ProtocolInspectionLearningSuggestions(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ProtocolInspectionProfile(Object):
     """security/protocol-inspection/profile.
 
@@ -3084,7 +2894,6 @@ class ProtocolInspectionProfile(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProtocolInspectionProfileStatus(Object):
     """security/protocol-inspection/profile-status.
@@ -3095,7 +2904,6 @@ class ProtocolInspectionProfileStatus(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ProtocolInspectionService(Object):
     """security/protocol-inspection/service.
 
@@ -3104,7 +2912,6 @@ class ProtocolInspectionService(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProtocolInspectionServiceConfigEnums(Object):
     """security/protocol-inspection/service-config-enums.
@@ -3115,7 +2922,6 @@ class ProtocolInspectionServiceConfigEnums(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ProtocolInspectionServiceConfigMap(Object):
     """security/protocol-inspection/service-config-map.
 
@@ -3124,7 +2930,6 @@ class ProtocolInspectionServiceConfigMap(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProtocolInspectionServiceConfigObjects(Object):
     """security/protocol-inspection/service-config-objects.
@@ -3135,7 +2940,6 @@ class ProtocolInspectionServiceConfigObjects(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ProtocolInspectionSignature(Object):
     """security/protocol-inspection/signature.
 
@@ -3144,7 +2948,6 @@ class ProtocolInspectionSignature(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProtocolInspectionStaging(Object):
     """security/protocol-inspection/staging.
@@ -3155,7 +2958,6 @@ class ProtocolInspectionStaging(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ProtocolInspectionSystem(Object):
     """security/protocol-inspection/system.
 
@@ -3164,7 +2966,6 @@ class ProtocolInspectionSystem(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProtocolInspectionUpdates(Object):
     """security/protocol-inspection/updates.
@@ -3175,7 +2976,6 @@ class ProtocolInspectionUpdates(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ProtocolInspectionVirtualServers(Object):
     """security/protocol-inspection/virtual-servers.
 
@@ -3184,7 +2984,6 @@ class ProtocolInspectionVirtualServers(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ScrubberDwblScrubberCategoryStats(Object):
     """security/scrubber/dwbl-scrubber-category-stats.
@@ -3195,7 +2994,6 @@ class ScrubberDwblScrubberCategoryStats(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ScrubberDwblScrubberStat(Object):
     """security/scrubber/dwbl-scrubber-stat.
 
@@ -3204,7 +3002,6 @@ class ScrubberDwblScrubberStat(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ScrubberProfile(Object):
     """security/scrubber/profile.
@@ -3215,7 +3012,6 @@ class ScrubberProfile(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ScrubberProfileScrubberCategories(Object):
     """security/scrubber/profile/scrubber-categories.
 
@@ -3224,7 +3020,6 @@ class ScrubberProfileScrubberCategories(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ScrubberProfileScrubberNetflowProtectedServer(Object):
     """security/scrubber/profile/scrubber-netflow-protected-server.
@@ -3235,7 +3030,6 @@ class ScrubberProfileScrubberNetflowProtectedServer(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ScrubberProfileScrubberRtDomain(Object):
     """security/scrubber/profile/scrubber-rt-domain.
 
@@ -3244,7 +3038,6 @@ class ScrubberProfileScrubberRtDomain(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ScrubberProfileScrubberRtDomainScrubberRdNetworkPrefix(Object):
     """security/scrubber/profile/scrubber-rt-domain/scrubber-rd-network-prefix.
@@ -3255,7 +3048,6 @@ class ScrubberProfileScrubberRtDomainScrubberRdNetworkPrefix(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ScrubberProfileScrubberVirtualServer(Object):
     """security/scrubber/profile/scrubber-virtual-server.
 
@@ -3264,7 +3056,6 @@ class ScrubberProfileScrubberVirtualServer(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ScrubberUnredirect(Object):
     """security/scrubber/unredirect.
@@ -3275,7 +3066,6 @@ class ScrubberUnredirect(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class SharedObjectsAddressList(Object):
     """security/shared-objects/address-list.
 
@@ -3284,7 +3074,6 @@ class SharedObjectsAddressList(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class SharedObjectsPortList(Object):
     """security/shared-objects/port-list.
@@ -3295,7 +3084,6 @@ class SharedObjectsPortList(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class SshCiphers(Object):
     """security/ssh/ciphers.
 
@@ -3304,7 +3092,6 @@ class SshCiphers(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class SshProfile(Object):
     """security/ssh/profile.
@@ -3333,7 +3120,6 @@ class SshProfile(Object):
     def rules(self) -> str | None:
         """rules."""
 
-
 class SshProfileAuthInfo(Object):
     """security/ssh/profile/auth-info.
 
@@ -3345,7 +3131,6 @@ class SshProfileAuthInfo(Object):
     @property
     def app_service(self) -> str | None:
         """app-service."""
-
 
 class SshProfileRules(Object):
     """security/ssh/profile/rules.
@@ -3371,7 +3156,6 @@ class SshProfileRules(Object):
     def log(self) -> str | None:
         """log. Default: ``no``."""
 
-
 class SshSshpluginStats(Object):
     """security/ssh/sshplugin-stats.
 
@@ -3390,7 +3174,6 @@ class SshSshpluginStats(Object):
     def vs_name(self) -> str | None:
         """vs-name."""
 
-
 class Zone(Object):
     """security/zone.
 
@@ -3399,7 +3182,6 @@ class Zone(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 __all__ = [
     "AnalyticsSettings",

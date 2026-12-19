@@ -59,7 +59,8 @@ extension ApiProtection {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.ApiProtection.ProfileApiprotectionBlackWhiteLists")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.ApiProtection.ProfileApiprotectionBlackWhiteLists")
             self.observation = observation
         }
 
@@ -97,7 +98,8 @@ extension ApiProtection {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.ApiProtection.ProfileApiprotectionRateLimitingConfigs")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.ApiProtection.ProfileApiprotectionRateLimitingConfigs")
             self.observation = observation
         }
 
@@ -116,7 +118,8 @@ extension ApiProtection {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.ApiProtection.ProfileApiprotectionRateLimitingKeys")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.ApiProtection.ProfileApiprotectionRateLimitingKeys")
             self.observation = observation
         }
 

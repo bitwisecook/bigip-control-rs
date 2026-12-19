@@ -24,6 +24,7 @@
 use std::fmt::Write as _;
 
 use bigip_control_generator::{Access, Field, Form, Interface, Kind};
+use serde_yaml_ng::{Mapping, Value};
 
 use crate::hosts::{self, Scope};
 
@@ -245,15 +246,10 @@ pub(crate) fn files(interface: &Interface) -> Result<crate::Files, String> {
     let mut files = crate::Files::new();
     let mut index = String::new();
     for module in &options.modules {
-        let _ = writeln!(
-            index,
-            "    {}: {},",
-            quote(&module.name),
-            quote(&module.kind)
-        );
+        let _ = writeln!(index, "{}: {},", quote(&module.name), quote(&module.kind));
         files.insert(
             format!("plugins/modules/{}.py", module.name).into(),
-            render(module),
+            render(module)?,
         );
         files.insert(
             format!("plugins/action/{}.py", module.name).into(),
@@ -261,7 +257,7 @@ pub(crate) fn files(interface: &Interface) -> Result<crate::Files, String> {
              # SPDX-License-Identifier: MIT\n\
              \"\"\"The action of the module: it gives the module the key of its task.\"\"\"\n\
              \n\
-             from ansible_collections.bitwisecook.bigip_control.plugins.plugin_utils.task import ActionModule  # noqa: F401\n"
+             from ansible_collections.bitwisecook.bigip_control.plugins.plugin_utils.task import (\n    ActionModule,  # noqa: F401\n)\n"
                 .to_owned(),
         );
     }
@@ -284,47 +280,101 @@ pub(crate) fn files(interface: &Interface) -> Result<crate::Files, String> {
     Ok(files)
 }
 
-/// The text of one module.
-fn render(module: &Module) -> String {
-    let mut doc = String::new();
-    let _ = writeln!(doc, "module: {}", module.name);
-    let _ = writeln!(doc, "short_description: {}", quote(&module.short));
-    doc.push_str("description:\n");
-    for text in [
-        module.description.as_str(),
-        &format!("Manages one object of the kind C({}).", module.kind),
-        "The module manages only the options that the task gives. \
-         An option that the task does not give keeps its value on the device.",
-        "In check mode, the module gives the preview of the change and sends nothing.",
-    ] {
-        let _ = writeln!(doc, "  - {}", quote(text));
-    }
-    doc.push_str("version_added: \"0.1.0\"\n");
-    doc.push_str("author:\n  - \"bigip-control\"\n");
-    let _ = writeln!(
-        doc,
-        "extends_documentation_fragment:\n  - {COLLECTION}.connection"
+/// A YAML mapping from pairs of a key and a value.
+fn mapping<const N: usize>(pairs: [(&str, Value); N]) -> Value {
+    Value::Mapping(
+        pairs
+            .into_iter()
+            .map(|(key, value)| (Value::from(key), value))
+            .collect(),
+    )
+}
+
+/// A YAML list of texts.
+fn texts<'t>(items: impl IntoIterator<Item = &'t str>) -> Value {
+    Value::Sequence(items.into_iter().map(Value::from).collect())
+}
+
+/// The `DOCUMENTATION` of one module, as YAML.
+fn documentation(module: &Module) -> Result<String, String> {
+    let mut options = Mapping::new();
+    options.insert(
+        "name".into(),
+        mapping([
+            (
+                "description",
+                texts(["The path of the object, such as V(/Common/web)."]),
+            ),
+            ("type", "str".into()),
+            ("required", true.into()),
+        ]),
     );
-    doc.push_str(
-        "attributes:\n  check_mode:\n    support: full\n  diff_mode:\n    support: full\n",
-    );
-    doc.push_str("options:\n");
-    doc.push_str(
-        "  name:\n    description:\n      - \"The path of the object, such as V(/Common/web).\"\n    \
-         type: str\n    required: true\n",
-    );
-    doc.push_str(
-        "  state:\n    description:\n      - \"V(present) makes the object have the options that the task gives. \
-         V(absent) deletes it.\"\n    type: str\n    choices: [present, absent]\n    default: present\n",
+    options.insert(
+        "state".into(),
+        mapping([
+            (
+                "description",
+                texts([
+                    "V(present) makes the object have the options that the task gives. \
+                     V(absent) deletes it.",
+                ]),
+            ),
+            ("type", "str".into()),
+            ("choices", texts(["present", "absent"])),
+            ("default", "present".into()),
+        ]),
     );
     for opt in &module.options {
-        doc_option(&mut doc, opt, 1);
+        options.insert(opt.name.as_str().into(), doc_option(opt));
     }
+    let manages = format!("Manages one object of the kind C({}).", module.kind);
+    let documentation = mapping([
+        ("module", module.name.as_str().into()),
+        ("short_description", module.short.as_str().into()),
+        (
+            "description",
+            texts([
+                module.description.as_str(),
+                &manages,
+                "The module manages only the options that the task gives. \
+                 An option that the task does not give keeps its value on the device.",
+                "In check mode, the module gives the preview of the change and sends nothing.",
+            ]),
+        ),
+        ("version_added", "0.1.0".into()),
+        ("author", texts(["bigip-control"])),
+        (
+            "extends_documentation_fragment",
+            texts([format!("{COLLECTION}.connection").as_str()]),
+        ),
+        (
+            "attributes",
+            mapping([
+                ("check_mode", mapping([("support", "full".into())])),
+                ("diff_mode", mapping([("support", "full".into())])),
+            ]),
+        ),
+        ("options", Value::Mapping(options)),
+    ]);
+    let doc = serde_yaml_ng::to_string(&documentation)
+        .map_err(|error| format!("{}: DOCUMENTATION: {error}", module.name))?;
+    if doc.contains("\"\"\"") {
+        return Err(format!(
+            "{}: DOCUMENTATION has three quotes, which end its Python string",
+            module.name
+        ));
+    }
+    Ok(doc)
+}
+
+/// The text of one module.
+fn render(module: &Module) -> Result<String, String> {
+    let doc = documentation(module)?;
     let mut spec = String::new();
     for opt in &module.options {
-        spec_option(&mut spec, opt, 1);
+        spec_option(&mut spec, opt);
     }
-    format!(
+    Ok(format!(
         "#!/usr/bin/python\n\
          # Generated by bigip-control-generate from the catalogue. Do not edit.\n\
          # SPDX-License-Identifier: MIT\n\
@@ -366,42 +416,43 @@ fn render(module: &Module) -> String {
         name = module.name,
         kind_q = quote(&module.kind),
         version = module.version,
-    )
+    ))
 }
 
-/// One option in `DOCUMENTATION`, at a depth of indent.
-fn doc_option(out: &mut String, opt: &Opt, depth: usize) {
-    let pad = "  ".repeat(depth);
-    let _ = writeln!(out, "{pad}{}:", opt.name);
-    let _ = writeln!(out, "{pad}  description:");
-    for text in &opt.description {
-        let _ = writeln!(out, "{pad}    - {}", quote(text));
-    }
-    let _ = writeln!(out, "{pad}  type: {}", opt.ty.as_str());
+/// One option in `DOCUMENTATION`.
+fn doc_option(opt: &Opt) -> Value {
+    let mut out = Mapping::new();
+    out.insert(
+        "description".into(),
+        texts(opt.description.iter().map(String::as_str)),
+    );
+    out.insert("type".into(), opt.ty.as_str().into());
     if let Some(elements) = opt.elements {
-        let _ = writeln!(out, "{pad}  elements: {}", elements.as_str());
+        out.insert("elements".into(), elements.as_str().into());
     }
     if opt.required {
-        let _ = writeln!(out, "{pad}  required: true");
+        out.insert("required".into(), true.into());
     }
     if !opt.options.is_empty() {
-        let _ = writeln!(out, "{pad}  suboptions:");
-        for sub in &opt.options {
-            doc_option(out, sub, depth + 2);
-        }
+        let suboptions = opt
+            .options
+            .iter()
+            .map(|sub| (Value::from(sub.name.as_str()), doc_option(sub)))
+            .collect();
+        out.insert("suboptions".into(), Value::Mapping(suboptions));
     }
+    Value::Mapping(out)
 }
 
-/// One option in `OPTIONS`, at a depth of indent.
-fn spec_option(out: &mut String, opt: &Opt, depth: usize) {
-    let pad = "    ".repeat(depth);
+/// One option in `OPTIONS`. Ruff gives the dict its lines.
+fn spec_option(out: &mut String, opt: &Opt) {
     let field = opt
         .field
         .as_deref()
         .map_or_else(|| "None".to_owned(), quote);
     let _ = write!(
         out,
-        "{pad}{}: {{\"field\": {field}, \"type\": {}",
+        "{}: {{\"field\": {field}, \"type\": {}",
         quote(&opt.name),
         quote(opt.ty.as_str())
     );
@@ -425,9 +476,9 @@ fn spec_option(out: &mut String, opt: &Opt, depth: usize) {
     } else {
         out.push_str(", \"options\": {\n");
         for sub in &opt.options {
-            spec_option(out, sub, depth + 1);
+            spec_option(out, sub);
         }
-        let _ = writeln!(out, "{pad}}}}},");
+        out.push_str("}},\n");
     }
 }
 
@@ -502,7 +553,7 @@ mod tests {
         assert!(files.contains_key(std::path::Path::new("plugins/action/ltm_pool.py")));
         let catalogue = &files[std::path::Path::new("plugins/module_utils/_catalogue.py")];
         assert!(catalogue.contains(&format!("CATALOGUE = \"{}\"", interface.digest)));
-        assert!(catalogue.contains("    \"ltm_pool\": \"ltm/pool\",\n"));
+        assert!(catalogue.contains("\"ltm_pool\": \"ltm/pool\",\n"));
     }
 
     #[test]

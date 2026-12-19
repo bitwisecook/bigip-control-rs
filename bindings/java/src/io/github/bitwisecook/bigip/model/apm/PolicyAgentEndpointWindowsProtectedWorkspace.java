@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * apm/policy/agent/endpoint-windows-protected-workspace.
@@ -30,7 +31,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyAgentEndpointWindowsProtectedWorkspace(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicyAgentEndpointWindowsProtectedWorkspace(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicyAgentEndpointWindowsProtectedWorkspace> allIn(View view) { return all(view, KIND, PolicyAgentEndpointWindowsProtectedWorkspace::new); }
+    public static Map<String, PolicyAgentEndpointWindowsProtectedWorkspace> allIn(View view) {
+        return all(view, KIND, PolicyAgentEndpointWindowsProtectedWorkspace::new);
+    }
 
     /**
      * allow-burn-cid. Default: <code>false</code>.
@@ -46,7 +51,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> allowBurnCid() { return readText("allow-burn-cid"); }
+    public Optional<String> allowBurnCid() {
+        return readText("allow-burn-cid");
+    }
 
     /**
      * allow-printer-use. Default: <code>true</code>.
@@ -54,7 +61,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> allowPrinterUse() { return readText("allow-printer-use"); }
+    public Optional<String> allowPrinterUse() {
+        return readText("allow-printer-use");
+    }
 
     /**
      * allow-user-switch. Default: <code>true</code>.
@@ -62,7 +71,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> allowUserSwitch() { return readText("allow-user-switch"); }
+    public Optional<String> allowUserSwitch() {
+        return readText("allow-user-switch");
+    }
 
     /**
      * allowed-network-shares.
@@ -70,7 +81,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> allowedNetworkShares() { return readText("allowed-network-shares"); }
+    public Optional<String> allowedNetworkShares() {
+        return readText("allowed-network-shares");
+    }
 
     /**
      * app-service.
@@ -78,7 +91,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * clean-memory-on-exit. Default: <code>false</code>.
@@ -86,7 +101,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cleanMemoryOnExit() { return readText("clean-memory-on-exit"); }
+    public Optional<String> cleanMemoryOnExit() {
+        return readText("clean-memory-on-exit");
+    }
 
     /**
      * close-google-desktop-search. Default: <code>true</code>.
@@ -94,7 +111,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> closeGoogleDesktopSearch() { return readText("close-google-desktop-search"); }
+    public Optional<String> closeGoogleDesktopSearch() {
+        return readText("close-google-desktop-search");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -102,7 +121,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * server-group-name.
@@ -110,7 +131,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> serverGroupName() { return readText("server-group-name"); }
+    public Optional<String> serverGroupName() {
+        return readText("server-group-name");
+    }
 
     /**
      * storage-location-selection. Default: <code>false</code>.
@@ -118,7 +141,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> storageLocationSelection() { return readText("storage-location-selection"); }
+    public Optional<String> storageLocationSelection() {
+        return readText("storage-location-selection");
+    }
 
     /**
      * storage-password-protection. Default: <code>true</code>.
@@ -126,7 +151,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> storagePasswordProtection() { return readText("storage-password-protection"); }
+    public Optional<String> storagePasswordProtection() {
+        return readText("storage-password-protection");
+    }
 
     /**
      * storage-persistence. Default: <code>false</code>.
@@ -134,7 +161,9 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> storagePersistence() { return readText("storage-persistence"); }
+    public Optional<String> storagePersistence() {
+        return readText("storage-persistence");
+    }
 
     /**
      * usb-flash-access. Default: <code>none</code>.
@@ -142,5 +171,7 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> usbFlashAccess() { return readText("usb-flash-access"); }
+    public Optional<String> usbFlashAccess() {
+        return readText("usb-flash-access");
+    }
 }

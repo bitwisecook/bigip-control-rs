@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.cm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * cm/remove-from-trust.
@@ -30,7 +31,9 @@ public final class RemoveFromTrust extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public RemoveFromTrust(Observation observation) { super(KIND, ACCESS, observation); }
+    public RemoveFromTrust(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class RemoveFromTrust extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, RemoveFromTrust> allIn(View view) { return all(view, KIND, RemoveFromTrust::new); }
+    public static Map<String, RemoveFromTrust> allIn(View view) {
+        return all(view, KIND, RemoveFromTrust::new);
+    }
 
     /**
      * ca-device.
@@ -46,7 +51,9 @@ public final class RemoveFromTrust extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> caDevice() { return readFlag("ca-device"); }
+    public Optional<Boolean> caDevice() {
+        return readFlag("ca-device");
+    }
 
     /**
      * device-name.
@@ -54,7 +61,9 @@ public final class RemoveFromTrust extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> deviceName() { return readText("device-name"); }
+    public Optional<String> deviceName() {
+        return readText("device-name");
+    }
 
     /**
      * non-ca-device.
@@ -62,5 +71,7 @@ public final class RemoveFromTrust extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> nonCaDevice() { return readFlag("non-ca-device"); }
+    public Optional<Boolean> nonCaDevice() {
+        return readFlag("non-ca-device");
+    }
 }

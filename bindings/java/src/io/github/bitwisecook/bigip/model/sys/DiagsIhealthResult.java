@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/diags/ihealth-result.
@@ -31,7 +32,9 @@ public final class DiagsIhealthResult extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DiagsIhealthResult(Observation observation) { super(KIND, ACCESS, observation); }
+    public DiagsIhealthResult(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class DiagsIhealthResult extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DiagsIhealthResult> allIn(View view) { return all(view, KIND, DiagsIhealthResult::new); }
+    public static Map<String, DiagsIhealthResult> allIn(View view) {
+        return all(view, KIND, DiagsIhealthResult::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class DiagsIhealthResult extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * check-user.
@@ -55,7 +62,9 @@ public final class DiagsIhealthResult extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> checkUser() { return readText("check-user"); }
+    public Optional<String> checkUser() {
+        return readText("check-user");
+    }
 
     /**
      * criticals.
@@ -63,7 +72,9 @@ public final class DiagsIhealthResult extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong criticals() { return readInteger("criticals"); }
+    public OptionalLong criticals() {
+        return readInteger("criticals");
+    }
 
     /**
      * description.
@@ -71,7 +82,9 @@ public final class DiagsIhealthResult extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * id.
@@ -79,7 +92,9 @@ public final class DiagsIhealthResult extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> id() { return readText("id"); }
+    public Optional<String> id() {
+        return readText("id");
+    }
 
     /**
      * result. Default: <code>none</code>.
@@ -87,7 +102,9 @@ public final class DiagsIhealthResult extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> result() { return readText("result"); }
+    public Optional<String> result() {
+        return readText("result");
+    }
 
     /**
      * show-all. Default: <code>false</code>.
@@ -95,7 +112,9 @@ public final class DiagsIhealthResult extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> showAll() { return readFlag("show-all"); }
+    public Optional<Boolean> showAll() {
+        return readFlag("show-all");
+    }
 
     /**
      * size.
@@ -103,7 +122,9 @@ public final class DiagsIhealthResult extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong size() { return readInteger("size"); }
+    public OptionalLong size() {
+        return readInteger("size");
+    }
 
     /**
      * support-case-number.
@@ -111,7 +132,9 @@ public final class DiagsIhealthResult extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> supportCaseNumber() { return readText("support-case-number"); }
+    public Optional<String> supportCaseNumber() {
+        return readText("support-case-number");
+    }
 
     /**
      * time-checked.
@@ -119,7 +142,9 @@ public final class DiagsIhealthResult extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong timeChecked() { return readInteger("time-checked"); }
+    public OptionalLong timeChecked() {
+        return readInteger("time-checked");
+    }
 
     /**
      * warnings.
@@ -127,5 +152,7 @@ public final class DiagsIhealthResult extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong warnings() { return readInteger("warnings"); }
+    public OptionalLong warnings() {
+        return readInteger("warnings");
+    }
 }

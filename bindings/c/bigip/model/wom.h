@@ -162,35 +162,43 @@ static inline bool bigip_wom_of(const bigip_observation *observation, bigip_wom 
 /** The access to `wom/advertised-route`: `read`. */
 #define BIGIP_WOM_ADVERTISED_ROUTE_ACCESS "read"
 /** True, and the object, if the observation has the kind `wom/advertised-route`. */
-static inline bool bigip_wom_advertised_route_of(const bigip_observation *observation, bigip_wom_advertised_route *object) {
+static inline bool bigip_wom_advertised_route_of(const bigip_observation *observation,
+                                                 bigip_wom_advertised_route *object) {
     return bigip_model_of(observation, "wom/advertised-route", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_wom_advertised_route_get_app_service(bigip_wom_advertised_route object, const char **value) {
+static inline bigip_got
+bigip_wom_advertised_route_get_app_service(bigip_wom_advertised_route object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_wom_advertised_route_get_description(bigip_wom_advertised_route object, const char **value) {
+static inline bigip_got
+bigip_wom_advertised_route_get_description(bigip_wom_advertised_route object, const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** dest. */
-static inline bigip_got bigip_wom_advertised_route_get_dest(bigip_wom_advertised_route object, const char **value) {
+static inline bigip_got bigip_wom_advertised_route_get_dest(bigip_wom_advertised_route object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "dest", value);
 }
 /** include. Default: `enabled`. */
-static inline bigip_got bigip_wom_advertised_route_get_include(bigip_wom_advertised_route object, const char **value) {
+static inline bigip_got bigip_wom_advertised_route_get_include(bigip_wom_advertised_route object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "include", value);
 }
 /** label. */
-static inline bigip_got bigip_wom_advertised_route_get_label(bigip_wom_advertised_route object, const char **value) {
+static inline bigip_got bigip_wom_advertised_route_get_label(bigip_wom_advertised_route object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "label", value);
 }
 /** metric. */
-static inline bigip_got bigip_wom_advertised_route_get_metric(bigip_wom_advertised_route object, int64_t *value) {
+static inline bigip_got bigip_wom_advertised_route_get_metric(bigip_wom_advertised_route object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "metric", value);
 }
 /** origin. Default: `configured`. */
-static inline bigip_got bigip_wom_advertised_route_get_origin(bigip_wom_advertised_route object, const char **value) {
+static inline bigip_got bigip_wom_advertised_route_get_origin(bigip_wom_advertised_route object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "origin", value);
 }
 
@@ -201,39 +209,48 @@ static inline bigip_got bigip_wom_advertised_route_get_origin(bigip_wom_advertis
 /** The access to `wom/deduplication`: `read`. */
 #define BIGIP_WOM_DEDUPLICATION_ACCESS "read"
 /** True, and the object, if the observation has the kind `wom/deduplication`. */
-static inline bool bigip_wom_deduplication_of(const bigip_observation *observation, bigip_wom_deduplication *object) {
+static inline bool bigip_wom_deduplication_of(const bigip_observation *observation,
+                                              bigip_wom_deduplication *object) {
     return bigip_model_of(observation, "wom/deduplication", &object->observation);
 }
 /** active-codec. Default: `sdd-v2`. */
-static inline bigip_got bigip_wom_deduplication_get_active_codec(bigip_wom_deduplication object, const char **value) {
+static inline bigip_got bigip_wom_deduplication_get_active_codec(bigip_wom_deduplication object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "active-codec", value);
 }
 /** codec. Default: `sdd-v2`. */
-static inline bigip_got bigip_wom_deduplication_get_codec(bigip_wom_deduplication object, const char **value) {
+static inline bigip_got bigip_wom_deduplication_get_codec(bigip_wom_deduplication object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "codec", value);
 }
 /** description. */
-static inline bigip_got bigip_wom_deduplication_get_description(bigip_wom_deduplication object, const char **value) {
+static inline bigip_got bigip_wom_deduplication_get_description(bigip_wom_deduplication object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** dictionary-size. Default: `128`. */
-static inline bigip_got bigip_wom_deduplication_get_dictionary_size(bigip_wom_deduplication object, int64_t *value) {
+static inline bigip_got bigip_wom_deduplication_get_dictionary_size(bigip_wom_deduplication object,
+                                                                    int64_t *value) {
     return bigip_model_integer(object.observation, "dictionary-size", value);
 }
 /** disabled. Default: `true`. */
-static inline bigip_got bigip_wom_deduplication_get_disabled(bigip_wom_deduplication object, bool *value) {
+static inline bigip_got bigip_wom_deduplication_get_disabled(bigip_wom_deduplication object,
+                                                             bool *value) {
     return bigip_model_flag(object.observation, "disabled", value);
 }
 /** disk-cache-size. Default: `0`. */
-static inline bigip_got bigip_wom_deduplication_get_disk_cache_size(bigip_wom_deduplication object, int64_t *value) {
+static inline bigip_got bigip_wom_deduplication_get_disk_cache_size(bigip_wom_deduplication object,
+                                                                    int64_t *value) {
     return bigip_model_integer(object.observation, "disk-cache-size", value);
 }
 /** enabled. Default: `true`. */
-static inline bigip_got bigip_wom_deduplication_get_enabled(bigip_wom_deduplication object, bool *value) {
+static inline bigip_got bigip_wom_deduplication_get_enabled(bigip_wom_deduplication object,
+                                                            bool *value) {
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** max-endpoint-count. Default: `1`. */
-static inline bigip_got bigip_wom_deduplication_get_max_endpoint_count(bigip_wom_deduplication object, int64_t *value) {
+static inline bigip_got
+bigip_wom_deduplication_get_max_endpoint_count(bigip_wom_deduplication object, int64_t *value) {
     return bigip_model_integer(object.observation, "max-endpoint-count", value);
 }
 
@@ -244,7 +261,8 @@ static inline bigip_got bigip_wom_deduplication_get_max_endpoint_count(bigip_wom
 /** The access to `wom/diagnose-conn`: `refer`. */
 #define BIGIP_WOM_DIAGNOSE_CONN_ACCESS "refer"
 /** True, and the object, if the observation has the kind `wom/diagnose-conn`. */
-static inline bool bigip_wom_diagnose_conn_of(const bigip_observation *observation, bigip_wom_diagnose_conn *object) {
+static inline bool bigip_wom_diagnose_conn_of(const bigip_observation *observation,
+                                              bigip_wom_diagnose_conn *object) {
     return bigip_model_of(observation, "wom/diagnose-conn", &object->observation);
 }
 
@@ -255,43 +273,61 @@ static inline bool bigip_wom_diagnose_conn_of(const bigip_observation *observati
 /** The access to `wom/endpoint-discovery`: `read`. */
 #define BIGIP_WOM_ENDPOINT_DISCOVERY_ACCESS "read"
 /** True, and the object, if the observation has the kind `wom/endpoint-discovery`. */
-static inline bool bigip_wom_endpoint_discovery_of(const bigip_observation *observation, bigip_wom_endpoint_discovery *object) {
+static inline bool bigip_wom_endpoint_discovery_of(const bigip_observation *observation,
+                                                   bigip_wom_endpoint_discovery *object) {
     return bigip_model_of(observation, "wom/endpoint-discovery", &object->observation);
 }
 /** auto-save. Default: `enabled`. */
-static inline bigip_got bigip_wom_endpoint_discovery_get_auto_save(bigip_wom_endpoint_discovery object, const char **value) {
+static inline bigip_got
+bigip_wom_endpoint_discovery_get_auto_save(bigip_wom_endpoint_discovery object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "auto-save", value);
 }
 /** description. */
-static inline bigip_got bigip_wom_endpoint_discovery_get_description(bigip_wom_endpoint_discovery object, const char **value) {
+static inline bigip_got
+bigip_wom_endpoint_discovery_get_description(bigip_wom_endpoint_discovery object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** discoverable. Default: `enabled`. */
-static inline bigip_got bigip_wom_endpoint_discovery_get_discoverable(bigip_wom_endpoint_discovery object, const char **value) {
+static inline bigip_got
+bigip_wom_endpoint_discovery_get_discoverable(bigip_wom_endpoint_discovery object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "discoverable", value);
 }
 /** discovered-endpoint. Default: `enabled`. */
-static inline bigip_got bigip_wom_endpoint_discovery_get_discovered_endpoint(bigip_wom_endpoint_discovery object, const char **value) {
+static inline bigip_got
+bigip_wom_endpoint_discovery_get_discovered_endpoint(bigip_wom_endpoint_discovery object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "discovered-endpoint", value);
 }
 /** icmp-max-requests. Default: `1024`. */
-static inline bigip_got bigip_wom_endpoint_discovery_get_icmp_max_requests(bigip_wom_endpoint_discovery object, int64_t *value) {
+static inline bigip_got
+bigip_wom_endpoint_discovery_get_icmp_max_requests(bigip_wom_endpoint_discovery object,
+                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "icmp-max-requests", value);
 }
 /** icmp-min-backoff. Default: `5`. */
-static inline bigip_got bigip_wom_endpoint_discovery_get_icmp_min_backoff(bigip_wom_endpoint_discovery object, int64_t *value) {
+static inline bigip_got
+bigip_wom_endpoint_discovery_get_icmp_min_backoff(bigip_wom_endpoint_discovery object,
+                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "icmp-min-backoff", value);
 }
 /** icmp-num-retries. Default: `10`. */
-static inline bigip_got bigip_wom_endpoint_discovery_get_icmp_num_retries(bigip_wom_endpoint_discovery object, int64_t *value) {
+static inline bigip_got
+bigip_wom_endpoint_discovery_get_icmp_num_retries(bigip_wom_endpoint_discovery object,
+                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "icmp-num-retries", value);
 }
 /** max-endpoint-count. Default: `0`. */
-static inline bigip_got bigip_wom_endpoint_discovery_get_max_endpoint_count(bigip_wom_endpoint_discovery object, int64_t *value) {
+static inline bigip_got
+bigip_wom_endpoint_discovery_get_max_endpoint_count(bigip_wom_endpoint_discovery object,
+                                                    int64_t *value) {
     return bigip_model_integer(object.observation, "max-endpoint-count", value);
 }
 /** mode. Default: `enable-all`. */
-static inline bigip_got bigip_wom_endpoint_discovery_get_mode(bigip_wom_endpoint_discovery object, const char **value) {
+static inline bigip_got bigip_wom_endpoint_discovery_get_mode(bigip_wom_endpoint_discovery object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "mode", value);
 }
 
@@ -302,55 +338,69 @@ static inline bigip_got bigip_wom_endpoint_discovery_get_mode(bigip_wom_endpoint
 /** The access to `wom/local-endpoint`: `read`. */
 #define BIGIP_WOM_LOCAL_ENDPOINT_ACCESS "read"
 /** True, and the object, if the observation has the kind `wom/local-endpoint`. */
-static inline bool bigip_wom_local_endpoint_of(const bigip_observation *observation, bigip_wom_local_endpoint *object) {
+static inline bool bigip_wom_local_endpoint_of(const bigip_observation *observation,
+                                               bigip_wom_local_endpoint *object) {
     return bigip_model_of(observation, "wom/local-endpoint", &object->observation);
 }
 /** addresses. */
-static inline bigip_got bigip_wom_local_endpoint_get_addresses(bigip_wom_local_endpoint object, const char **value) {
+static inline bigip_got bigip_wom_local_endpoint_get_addresses(bigip_wom_local_endpoint object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "addresses", value);
 }
 /** allow-nat. Default: `enabled`. */
-static inline bigip_got bigip_wom_local_endpoint_get_allow_nat(bigip_wom_local_endpoint object, const char **value) {
+static inline bigip_got bigip_wom_local_endpoint_get_allow_nat(bigip_wom_local_endpoint object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "allow-nat", value);
 }
 /** description. */
-static inline bigip_got bigip_wom_local_endpoint_get_description(bigip_wom_local_endpoint object, const char **value) {
+static inline bigip_got bigip_wom_local_endpoint_get_description(bigip_wom_local_endpoint object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** endpoint. Default: `enabled`. */
-static inline bigip_got bigip_wom_local_endpoint_get_endpoint(bigip_wom_local_endpoint object, const char **value) {
+static inline bigip_got bigip_wom_local_endpoint_get_endpoint(bigip_wom_local_endpoint object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "endpoint", value);
 }
 /** internal-forwarding. Default: `disabled`. */
-static inline bigip_got bigip_wom_local_endpoint_get_internal_forwarding(bigip_wom_local_endpoint object, const char **value) {
+static inline bigip_got
+bigip_wom_local_endpoint_get_internal_forwarding(bigip_wom_local_endpoint object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "internal-forwarding", value);
 }
 /** ip-encap-mtu. */
-static inline bigip_got bigip_wom_local_endpoint_get_ip_encap_mtu(bigip_wom_local_endpoint object, int64_t *value) {
+static inline bigip_got bigip_wom_local_endpoint_get_ip_encap_mtu(bigip_wom_local_endpoint object,
+                                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "ip-encap-mtu", value);
 }
 /** ip-encap-profile. */
-static inline bigip_got bigip_wom_local_endpoint_get_ip_encap_profile(bigip_wom_local_endpoint object, const char **value) {
+static inline bigip_got
+bigip_wom_local_endpoint_get_ip_encap_profile(bigip_wom_local_endpoint object, const char **value) {
     return bigip_model_text(object.observation, "ip-encap-profile", value);
 }
 /** ip-encap-type. Default: `none`. */
-static inline bigip_got bigip_wom_local_endpoint_get_ip_encap_type(bigip_wom_local_endpoint object, const char **value) {
+static inline bigip_got bigip_wom_local_endpoint_get_ip_encap_type(bigip_wom_local_endpoint object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "ip-encap-type", value);
 }
 /** no-route. Default: `passthru`. */
-static inline bigip_got bigip_wom_local_endpoint_get_no_route(bigip_wom_local_endpoint object, const char **value) {
+static inline bigip_got bigip_wom_local_endpoint_get_no_route(bigip_wom_local_endpoint object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "no-route", value);
 }
 /** server-ssl. */
-static inline bigip_got bigip_wom_local_endpoint_get_server_ssl(bigip_wom_local_endpoint object, const char **value) {
+static inline bigip_got bigip_wom_local_endpoint_get_server_ssl(bigip_wom_local_endpoint object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "server-ssl", value);
 }
 /** snat. Default: `none`. */
-static inline bigip_got bigip_wom_local_endpoint_get_snat(bigip_wom_local_endpoint object, const char **value) {
+static inline bigip_got bigip_wom_local_endpoint_get_snat(bigip_wom_local_endpoint object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "snat", value);
 }
 /** tunnel-port. Default: `443`. */
-static inline bigip_got bigip_wom_local_endpoint_get_tunnel_port(bigip_wom_local_endpoint object, int64_t *value) {
+static inline bigip_got bigip_wom_local_endpoint_get_tunnel_port(bigip_wom_local_endpoint object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "tunnel-port", value);
 }
 
@@ -361,47 +411,58 @@ static inline bigip_got bigip_wom_local_endpoint_get_tunnel_port(bigip_wom_local
 /** The access to `wom/profile/cifs`: `read`. */
 #define BIGIP_WOM_PROFILE_CIFS_ACCESS "read"
 /** True, and the object, if the observation has the kind `wom/profile/cifs`. */
-static inline bool bigip_wom_profile_cifs_of(const bigip_observation *observation, bigip_wom_profile_cifs *object) {
+static inline bool bigip_wom_profile_cifs_of(const bigip_observation *observation,
+                                             bigip_wom_profile_cifs *object) {
     return bigip_model_of(observation, "wom/profile/cifs", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_wom_profile_cifs_get_app_service(bigip_wom_profile_cifs object, const char **value) {
+static inline bigip_got bigip_wom_profile_cifs_get_app_service(bigip_wom_profile_cifs object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_wom_profile_cifs_get_defaults_from(bigip_wom_profile_cifs object, const char **value) {
+static inline bigip_got bigip_wom_profile_cifs_get_defaults_from(bigip_wom_profile_cifs object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_wom_profile_cifs_get_description(bigip_wom_profile_cifs object, const char **value) {
+static inline bigip_got bigip_wom_profile_cifs_get_description(bigip_wom_profile_cifs object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** fast-close. Default: `enabled`. */
-static inline bigip_got bigip_wom_profile_cifs_get_fast_close(bigip_wom_profile_cifs object, const char **value) {
+static inline bigip_got bigip_wom_profile_cifs_get_fast_close(bigip_wom_profile_cifs object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "fast-close", value);
 }
 /** fast-set-file-info. Default: `enabled`. */
-static inline bigip_got bigip_wom_profile_cifs_get_fast_set_file_info(bigip_wom_profile_cifs object, const char **value) {
+static inline bigip_got bigip_wom_profile_cifs_get_fast_set_file_info(bigip_wom_profile_cifs object,
+                                                                      const char **value) {
     return bigip_model_text(object.observation, "fast-set-file-info", value);
 }
 /** office-2003-extended. Default: `enabled`. */
-static inline bigip_got bigip_wom_profile_cifs_get_office_2003_extended(bigip_wom_profile_cifs object, const char **value) {
+static inline bigip_got
+bigip_wom_profile_cifs_get_office_2003_extended(bigip_wom_profile_cifs object, const char **value) {
     return bigip_model_text(object.observation, "office-2003-extended", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_wom_profile_cifs_get_tm_partition(bigip_wom_profile_cifs object, const char **value) {
+static inline bigip_got bigip_wom_profile_cifs_get_tm_partition(bigip_wom_profile_cifs object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** read-ahead. Default: `enabled`. */
-static inline bigip_got bigip_wom_profile_cifs_get_read_ahead(bigip_wom_profile_cifs object, const char **value) {
+static inline bigip_got bigip_wom_profile_cifs_get_read_ahead(bigip_wom_profile_cifs object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "read-ahead", value);
 }
 /** record-replay. Default: `enabled`. */
-static inline bigip_got bigip_wom_profile_cifs_get_record_replay(bigip_wom_profile_cifs object, const char **value) {
+static inline bigip_got bigip_wom_profile_cifs_get_record_replay(bigip_wom_profile_cifs object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "record-replay", value);
 }
 /** write-behind. Default: `enabled`. */
-static inline bigip_got bigip_wom_profile_cifs_get_write_behind(bigip_wom_profile_cifs object, const char **value) {
+static inline bigip_got bigip_wom_profile_cifs_get_write_behind(bigip_wom_profile_cifs object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "write-behind", value);
 }
 
@@ -412,63 +473,87 @@ static inline bigip_got bigip_wom_profile_cifs_get_write_behind(bigip_wom_profil
 /** The access to `wom/profile/isession`: `read`. */
 #define BIGIP_WOM_PROFILE_ISESSION_ACCESS "read"
 /** True, and the object, if the observation has the kind `wom/profile/isession`. */
-static inline bool bigip_wom_profile_isession_of(const bigip_observation *observation, bigip_wom_profile_isession *object) {
+static inline bool bigip_wom_profile_isession_of(const bigip_observation *observation,
+                                                 bigip_wom_profile_isession *object) {
     return bigip_model_of(observation, "wom/profile/isession", &object->observation);
 }
 /** adaptive-compression. Default: `enabled`. */
-static inline bigip_got bigip_wom_profile_isession_get_adaptive_compression(bigip_wom_profile_isession object, const char **value) {
+static inline bigip_got
+bigip_wom_profile_isession_get_adaptive_compression(bigip_wom_profile_isession object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "adaptive-compression", value);
 }
 /** app-service. */
-static inline bigip_got bigip_wom_profile_isession_get_app_service(bigip_wom_profile_isession object, const char **value) {
+static inline bigip_got
+bigip_wom_profile_isession_get_app_service(bigip_wom_profile_isession object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** compression. Default: `enabled`. */
-static inline bigip_got bigip_wom_profile_isession_get_compression(bigip_wom_profile_isession object, const char **value) {
+static inline bigip_got
+bigip_wom_profile_isession_get_compression(bigip_wom_profile_isession object, const char **value) {
     return bigip_model_text(object.observation, "compression", value);
 }
 /** compression-codecs. */
-static inline bigip_got bigip_wom_profile_isession_get_compression_codecs(bigip_wom_profile_isession object, const char **value) {
+static inline bigip_got
+bigip_wom_profile_isession_get_compression_codecs(bigip_wom_profile_isession object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "compression-codecs", value);
 }
 /** data-encryption. Default: `disabled`. */
-static inline bigip_got bigip_wom_profile_isession_get_data_encryption(bigip_wom_profile_isession object, const char **value) {
+static inline bigip_got
+bigip_wom_profile_isession_get_data_encryption(bigip_wom_profile_isession object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "data-encryption", value);
 }
 /** deduplication. Default: `enabled`. */
-static inline bigip_got bigip_wom_profile_isession_get_deduplication(bigip_wom_profile_isession object, const char **value) {
+static inline bigip_got
+bigip_wom_profile_isession_get_deduplication(bigip_wom_profile_isession object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "deduplication", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_wom_profile_isession_get_defaults_from(bigip_wom_profile_isession object, const char **value) {
+static inline bigip_got
+bigip_wom_profile_isession_get_defaults_from(bigip_wom_profile_isession object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** deflate-compression-level. Default: `1`. */
-static inline bigip_got bigip_wom_profile_isession_get_deflate_compression_level(bigip_wom_profile_isession object, int64_t *value) {
+static inline bigip_got
+bigip_wom_profile_isession_get_deflate_compression_level(bigip_wom_profile_isession object,
+                                                         int64_t *value) {
     return bigip_model_integer(object.observation, "deflate-compression-level", value);
 }
 /** description. */
-static inline bigip_got bigip_wom_profile_isession_get_description(bigip_wom_profile_isession object, const char **value) {
+static inline bigip_got
+bigip_wom_profile_isession_get_description(bigip_wom_profile_isession object, const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** mode. Default: `enabled`. */
-static inline bigip_got bigip_wom_profile_isession_get_mode(bigip_wom_profile_isession object, const char **value) {
+static inline bigip_got bigip_wom_profile_isession_get_mode(bigip_wom_profile_isession object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "mode", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_wom_profile_isession_get_tm_partition(bigip_wom_profile_isession object, const char **value) {
+static inline bigip_got
+bigip_wom_profile_isession_get_tm_partition(bigip_wom_profile_isession object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** port-transparency. Default: `enabled`. */
-static inline bigip_got bigip_wom_profile_isession_get_port_transparency(bigip_wom_profile_isession object, const char **value) {
+static inline bigip_got
+bigip_wom_profile_isession_get_port_transparency(bigip_wom_profile_isession object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "port-transparency", value);
 }
 /** reuse-connection. Default: `enabled`. */
-static inline bigip_got bigip_wom_profile_isession_get_reuse_connection(bigip_wom_profile_isession object, const char **value) {
+static inline bigip_got
+bigip_wom_profile_isession_get_reuse_connection(bigip_wom_profile_isession object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "reuse-connection", value);
 }
 /** target-virtual. Default: `virtual-match-all`. */
-static inline bigip_got bigip_wom_profile_isession_get_target_virtual(bigip_wom_profile_isession object, const char **value) {
+static inline bigip_got
+bigip_wom_profile_isession_get_target_virtual(bigip_wom_profile_isession object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "target-virtual", value);
 }
 
@@ -479,31 +564,39 @@ static inline bigip_got bigip_wom_profile_isession_get_target_virtual(bigip_wom_
 /** The access to `wom/profile/mapi`: `read`. */
 #define BIGIP_WOM_PROFILE_MAPI_ACCESS "read"
 /** True, and the object, if the observation has the kind `wom/profile/mapi`. */
-static inline bool bigip_wom_profile_mapi_of(const bigip_observation *observation, bigip_wom_profile_mapi *object) {
+static inline bool bigip_wom_profile_mapi_of(const bigip_observation *observation,
+                                             bigip_wom_profile_mapi *object) {
     return bigip_model_of(observation, "wom/profile/mapi", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_wom_profile_mapi_get_app_service(bigip_wom_profile_mapi object, const char **value) {
+static inline bigip_got bigip_wom_profile_mapi_get_app_service(bigip_wom_profile_mapi object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_wom_profile_mapi_get_defaults_from(bigip_wom_profile_mapi object, const char **value) {
+static inline bigip_got bigip_wom_profile_mapi_get_defaults_from(bigip_wom_profile_mapi object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_wom_profile_mapi_get_description(bigip_wom_profile_mapi object, const char **value) {
+static inline bigip_got bigip_wom_profile_mapi_get_description(bigip_wom_profile_mapi object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** discover-exchange-servers. Default: `disabled`. */
-static inline bigip_got bigip_wom_profile_mapi_get_discover_exchange_servers(bigip_wom_profile_mapi object, const char **value) {
+static inline bigip_got
+bigip_wom_profile_mapi_get_discover_exchange_servers(bigip_wom_profile_mapi object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "discover-exchange-servers", value);
 }
 /** native-compression. Default: `disabled`. */
-static inline bigip_got bigip_wom_profile_mapi_get_native_compression(bigip_wom_profile_mapi object, const char **value) {
+static inline bigip_got bigip_wom_profile_mapi_get_native_compression(bigip_wom_profile_mapi object,
+                                                                      const char **value) {
     return bigip_model_text(object.observation, "native-compression", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_wom_profile_mapi_get_tm_partition(bigip_wom_profile_mapi object, const char **value) {
+static inline bigip_got bigip_wom_profile_mapi_get_tm_partition(bigip_wom_profile_mapi object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 
@@ -514,11 +607,15 @@ static inline bigip_got bigip_wom_profile_mapi_get_tm_partition(bigip_wom_profil
 /** The access to `wom/profile/passthru-woc-plugin`: `read`. */
 #define BIGIP_WOM_PROFILE_PASSTHRU_WOC_PLUGIN_ACCESS "read"
 /** True, and the object, if the observation has the kind `wom/profile/passthru-woc-plugin`. */
-static inline bool bigip_wom_profile_passthru_woc_plugin_of(const bigip_observation *observation, bigip_wom_profile_passthru_woc_plugin *object) {
+static inline bool
+bigip_wom_profile_passthru_woc_plugin_of(const bigip_observation *observation,
+                                         bigip_wom_profile_passthru_woc_plugin *object) {
     return bigip_model_of(observation, "wom/profile/passthru-woc-plugin", &object->observation);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_wom_profile_passthru_woc_plugin_get_tm_partition(bigip_wom_profile_passthru_woc_plugin object, const char **value) {
+static inline bigip_got
+bigip_wom_profile_passthru_woc_plugin_get_tm_partition(bigip_wom_profile_passthru_woc_plugin object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 
@@ -529,71 +626,90 @@ static inline bigip_got bigip_wom_profile_passthru_woc_plugin_get_tm_partition(b
 /** The access to `wom/remote-endpoint`: `read`. */
 #define BIGIP_WOM_REMOTE_ENDPOINT_ACCESS "read"
 /** True, and the object, if the observation has the kind `wom/remote-endpoint`. */
-static inline bool bigip_wom_remote_endpoint_of(const bigip_observation *observation, bigip_wom_remote_endpoint *object) {
+static inline bool bigip_wom_remote_endpoint_of(const bigip_observation *observation,
+                                                bigip_wom_remote_endpoint *object) {
     return bigip_model_of(observation, "wom/remote-endpoint", &object->observation);
 }
 /** address. */
-static inline bigip_got bigip_wom_remote_endpoint_get_address(bigip_wom_remote_endpoint object, const char **value) {
+static inline bigip_got bigip_wom_remote_endpoint_get_address(bigip_wom_remote_endpoint object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "address", value);
 }
 /** allow-routing. Default: `enabled`. */
-static inline bigip_got bigip_wom_remote_endpoint_get_allow_routing(bigip_wom_remote_endpoint object, const char **value) {
+static inline bigip_got
+bigip_wom_remote_endpoint_get_allow_routing(bigip_wom_remote_endpoint object, const char **value) {
     return bigip_model_text(object.observation, "allow-routing", value);
 }
 /** app-service. */
-static inline bigip_got bigip_wom_remote_endpoint_get_app_service(bigip_wom_remote_endpoint object, const char **value) {
+static inline bigip_got bigip_wom_remote_endpoint_get_app_service(bigip_wom_remote_endpoint object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** dedup-action. */
-static inline bigip_got bigip_wom_remote_endpoint_get_dedup_action(bigip_wom_remote_endpoint object, const char **value) {
+static inline bigip_got bigip_wom_remote_endpoint_get_dedup_action(bigip_wom_remote_endpoint object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "dedup-action", value);
 }
 /** dedup-codec. Default: `sdd-v2`. */
-static inline bigip_got bigip_wom_remote_endpoint_get_dedup_codec(bigip_wom_remote_endpoint object, const char **value) {
+static inline bigip_got bigip_wom_remote_endpoint_get_dedup_codec(bigip_wom_remote_endpoint object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "dedup-codec", value);
 }
 /** description. */
-static inline bigip_got bigip_wom_remote_endpoint_get_description(bigip_wom_remote_endpoint object, const char **value) {
+static inline bigip_got bigip_wom_remote_endpoint_get_description(bigip_wom_remote_endpoint object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** endpoint. Default: `enabled`. */
-static inline bigip_got bigip_wom_remote_endpoint_get_endpoint(bigip_wom_remote_endpoint object, const char **value) {
+static inline bigip_got bigip_wom_remote_endpoint_get_endpoint(bigip_wom_remote_endpoint object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "endpoint", value);
 }
 /** internal-forwarding. Default: `default`. */
-static inline bigip_got bigip_wom_remote_endpoint_get_internal_forwarding(bigip_wom_remote_endpoint object, const char **value) {
+static inline bigip_got
+bigip_wom_remote_endpoint_get_internal_forwarding(bigip_wom_remote_endpoint object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "internal-forwarding", value);
 }
 /** ip-encap-mtu. */
-static inline bigip_got bigip_wom_remote_endpoint_get_ip_encap_mtu(bigip_wom_remote_endpoint object, int64_t *value) {
+static inline bigip_got bigip_wom_remote_endpoint_get_ip_encap_mtu(bigip_wom_remote_endpoint object,
+                                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "ip-encap-mtu", value);
 }
 /** ip-encap-profile. */
-static inline bigip_got bigip_wom_remote_endpoint_get_ip_encap_profile(bigip_wom_remote_endpoint object, const char **value) {
+static inline bigip_got
+bigip_wom_remote_endpoint_get_ip_encap_profile(bigip_wom_remote_endpoint object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "ip-encap-profile", value);
 }
 /** ip-encap-type. Default: `default`. */
-static inline bigip_got bigip_wom_remote_endpoint_get_ip_encap_type(bigip_wom_remote_endpoint object, const char **value) {
+static inline bigip_got
+bigip_wom_remote_endpoint_get_ip_encap_type(bigip_wom_remote_endpoint object, const char **value) {
     return bigip_model_text(object.observation, "ip-encap-type", value);
 }
 /** origin. Default: `configured`. */
-static inline bigip_got bigip_wom_remote_endpoint_get_origin(bigip_wom_remote_endpoint object, const char **value) {
+static inline bigip_got bigip_wom_remote_endpoint_get_origin(bigip_wom_remote_endpoint object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "origin", value);
 }
 /** server-ssl. */
-static inline bigip_got bigip_wom_remote_endpoint_get_server_ssl(bigip_wom_remote_endpoint object, const char **value) {
+static inline bigip_got bigip_wom_remote_endpoint_get_server_ssl(bigip_wom_remote_endpoint object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "server-ssl", value);
 }
 /** snat. Default: `default`. */
-static inline bigip_got bigip_wom_remote_endpoint_get_snat(bigip_wom_remote_endpoint object, const char **value) {
+static inline bigip_got bigip_wom_remote_endpoint_get_snat(bigip_wom_remote_endpoint object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "snat", value);
 }
 /** tunnel-encrypt. Default: `enabled`. */
-static inline bigip_got bigip_wom_remote_endpoint_get_tunnel_encrypt(bigip_wom_remote_endpoint object, const char **value) {
+static inline bigip_got
+bigip_wom_remote_endpoint_get_tunnel_encrypt(bigip_wom_remote_endpoint object, const char **value) {
     return bigip_model_text(object.observation, "tunnel-encrypt", value);
 }
 /** tunnel-port. Default: `443`. */
-static inline bigip_got bigip_wom_remote_endpoint_get_tunnel_port(bigip_wom_remote_endpoint object, int64_t *value) {
+static inline bigip_got bigip_wom_remote_endpoint_get_tunnel_port(bigip_wom_remote_endpoint object,
+                                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "tunnel-port", value);
 }
 
@@ -604,7 +720,8 @@ static inline bigip_got bigip_wom_remote_endpoint_get_tunnel_port(bigip_wom_remo
 /** The access to `wom/remote-route`: `refer`. */
 #define BIGIP_WOM_REMOTE_ROUTE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `wom/remote-route`. */
-static inline bool bigip_wom_remote_route_of(const bigip_observation *observation, bigip_wom_remote_route *object) {
+static inline bool bigip_wom_remote_route_of(const bigip_observation *observation,
+                                             bigip_wom_remote_route *object) {
     return bigip_model_of(observation, "wom/remote-route", &object->observation);
 }
 
@@ -615,59 +732,76 @@ static inline bool bigip_wom_remote_route_of(const bigip_observation *observatio
 /** The access to `wom/server-discovery`: `read`. */
 #define BIGIP_WOM_SERVER_DISCOVERY_ACCESS "read"
 /** True, and the object, if the observation has the kind `wom/server-discovery`. */
-static inline bool bigip_wom_server_discovery_of(const bigip_observation *observation, bigip_wom_server_discovery *object) {
+static inline bool bigip_wom_server_discovery_of(const bigip_observation *observation,
+                                                 bigip_wom_server_discovery *object) {
     return bigip_model_of(observation, "wom/server-discovery", &object->observation);
 }
 /** auto-save. Default: `enabled`. */
-static inline bigip_got bigip_wom_server_discovery_get_auto_save(bigip_wom_server_discovery object, const char **value) {
+static inline bigip_got bigip_wom_server_discovery_get_auto_save(bigip_wom_server_discovery object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "auto-save", value);
 }
 /** description. */
-static inline bigip_got bigip_wom_server_discovery_get_description(bigip_wom_server_discovery object, const char **value) {
+static inline bigip_got
+bigip_wom_server_discovery_get_description(bigip_wom_server_discovery object, const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** filter-mode. Default: `exclude`. */
-static inline bigip_got bigip_wom_server_discovery_get_filter_mode(bigip_wom_server_discovery object, const char **value) {
+static inline bigip_got
+bigip_wom_server_discovery_get_filter_mode(bigip_wom_server_discovery object, const char **value) {
     return bigip_model_text(object.observation, "filter-mode", value);
 }
 /** idle-time-limit. Default: `0`. */
-static inline bigip_got bigip_wom_server_discovery_get_idle_time_limit(bigip_wom_server_discovery object, int64_t *value) {
+static inline bigip_got
+bigip_wom_server_discovery_get_idle_time_limit(bigip_wom_server_discovery object, int64_t *value) {
     return bigip_model_integer(object.observation, "idle-time-limit", value);
 }
 /** ip-ttl-limit. Default: `5`. */
-static inline bigip_got bigip_wom_server_discovery_get_ip_ttl_limit(bigip_wom_server_discovery object, int64_t *value) {
+static inline bigip_got
+bigip_wom_server_discovery_get_ip_ttl_limit(bigip_wom_server_discovery object, int64_t *value) {
     return bigip_model_integer(object.observation, "ip-ttl-limit", value);
 }
 /** max-server-count. Default: `50`. */
-static inline bigip_got bigip_wom_server_discovery_get_max_server_count(bigip_wom_server_discovery object, int64_t *value) {
+static inline bigip_got
+bigip_wom_server_discovery_get_max_server_count(bigip_wom_server_discovery object, int64_t *value) {
     return bigip_model_integer(object.observation, "max-server-count", value);
 }
 /** min-idle-time. Default: `0`. */
-static inline bigip_got bigip_wom_server_discovery_get_min_idle_time(bigip_wom_server_discovery object, int64_t *value) {
+static inline bigip_got
+bigip_wom_server_discovery_get_min_idle_time(bigip_wom_server_discovery object, int64_t *value) {
     return bigip_model_integer(object.observation, "min-idle-time", value);
 }
 /** min-prefix-length-ipv4. Default: `32`. */
-static inline bigip_got bigip_wom_server_discovery_get_min_prefix_length_ipv4(bigip_wom_server_discovery object, int64_t *value) {
+static inline bigip_got
+bigip_wom_server_discovery_get_min_prefix_length_ipv4(bigip_wom_server_discovery object,
+                                                      int64_t *value) {
     return bigip_model_integer(object.observation, "min-prefix-length-ipv4", value);
 }
 /** min-prefix-length-ipv6. Default: `128`. */
-static inline bigip_got bigip_wom_server_discovery_get_min_prefix_length_ipv6(bigip_wom_server_discovery object, int64_t *value) {
+static inline bigip_got
+bigip_wom_server_discovery_get_min_prefix_length_ipv6(bigip_wom_server_discovery object,
+                                                      int64_t *value) {
     return bigip_model_integer(object.observation, "min-prefix-length-ipv6", value);
 }
 /** mode. Default: `enabled`. */
-static inline bigip_got bigip_wom_server_discovery_get_mode(bigip_wom_server_discovery object, const char **value) {
+static inline bigip_got bigip_wom_server_discovery_get_mode(bigip_wom_server_discovery object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "mode", value);
 }
 /** rtt-threshold. Default: `10`. */
-static inline bigip_got bigip_wom_server_discovery_get_rtt_threshold(bigip_wom_server_discovery object, int64_t *value) {
+static inline bigip_got
+bigip_wom_server_discovery_get_rtt_threshold(bigip_wom_server_discovery object, int64_t *value) {
     return bigip_model_integer(object.observation, "rtt-threshold", value);
 }
 /** subnet-filter. */
-static inline bigip_got bigip_wom_server_discovery_get_subnet_filter(bigip_wom_server_discovery object, const char **value) {
+static inline bigip_got
+bigip_wom_server_discovery_get_subnet_filter(bigip_wom_server_discovery object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "subnet-filter", value);
 }
 /** time-unit. Default: `days`. */
-static inline bigip_got bigip_wom_server_discovery_get_time_unit(bigip_wom_server_discovery object, const char **value) {
+static inline bigip_got bigip_wom_server_discovery_get_time_unit(bigip_wom_server_discovery object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "time-unit", value);
 }
 
@@ -678,7 +812,8 @@ static inline bigip_got bigip_wom_server_discovery_get_time_unit(bigip_wom_serve
 /** The access to `wom/verify-config`: `refer`. */
 #define BIGIP_WOM_VERIFY_CONFIG_ACCESS "refer"
 /** True, and the object, if the observation has the kind `wom/verify-config`. */
-static inline bool bigip_wom_verify_config_of(const bigip_observation *observation, bigip_wom_verify_config *object) {
+static inline bool bigip_wom_verify_config_of(const bigip_observation *observation,
+                                              bigip_wom_verify_config *object) {
     return bigip_model_of(observation, "wom/verify-config", &object->observation);
 }
 

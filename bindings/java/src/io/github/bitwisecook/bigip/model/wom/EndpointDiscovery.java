@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.wom;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * wom/endpoint-discovery.
@@ -31,7 +32,9 @@ public final class EndpointDiscovery extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public EndpointDiscovery(Observation observation) { super(KIND, ACCESS, observation); }
+    public EndpointDiscovery(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class EndpointDiscovery extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, EndpointDiscovery> allIn(View view) { return all(view, KIND, EndpointDiscovery::new); }
+    public static Map<String, EndpointDiscovery> allIn(View view) {
+        return all(view, KIND, EndpointDiscovery::new);
+    }
 
     /**
      * auto-save. Default: <code>enabled</code>.
@@ -47,7 +52,9 @@ public final class EndpointDiscovery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> autoSave() { return readText("auto-save"); }
+    public Optional<String> autoSave() {
+        return readText("auto-save");
+    }
 
     /**
      * description.
@@ -55,7 +62,9 @@ public final class EndpointDiscovery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * discoverable. Default: <code>enabled</code>.
@@ -63,7 +72,9 @@ public final class EndpointDiscovery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> discoverable() { return readText("discoverable"); }
+    public Optional<String> discoverable() {
+        return readText("discoverable");
+    }
 
     /**
      * discovered-endpoint. Default: <code>enabled</code>.
@@ -71,7 +82,9 @@ public final class EndpointDiscovery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> discoveredEndpoint() { return readText("discovered-endpoint"); }
+    public Optional<String> discoveredEndpoint() {
+        return readText("discovered-endpoint");
+    }
 
     /**
      * icmp-max-requests. Default: <code>1024</code>.
@@ -79,7 +92,9 @@ public final class EndpointDiscovery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong icmpMaxRequests() { return readInteger("icmp-max-requests"); }
+    public OptionalLong icmpMaxRequests() {
+        return readInteger("icmp-max-requests");
+    }
 
     /**
      * icmp-min-backoff. Default: <code>5</code>.
@@ -87,7 +102,9 @@ public final class EndpointDiscovery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong icmpMinBackoff() { return readInteger("icmp-min-backoff"); }
+    public OptionalLong icmpMinBackoff() {
+        return readInteger("icmp-min-backoff");
+    }
 
     /**
      * icmp-num-retries. Default: <code>10</code>.
@@ -95,7 +112,9 @@ public final class EndpointDiscovery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong icmpNumRetries() { return readInteger("icmp-num-retries"); }
+    public OptionalLong icmpNumRetries() {
+        return readInteger("icmp-num-retries");
+    }
 
     /**
      * max-endpoint-count. Default: <code>0</code>.
@@ -103,7 +122,9 @@ public final class EndpointDiscovery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxEndpointCount() { return readInteger("max-endpoint-count"); }
+    public OptionalLong maxEndpointCount() {
+        return readInteger("max-endpoint-count");
+    }
 
     /**
      * mode. Default: <code>enable-all</code>.
@@ -111,5 +132,7 @@ public final class EndpointDiscovery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mode() { return readText("mode"); }
+    public Optional<String> mode() {
+        return readText("mode");
+    }
 }

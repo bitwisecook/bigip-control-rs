@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/persistence/cookie.
@@ -31,7 +32,9 @@ public final class PersistenceCookie extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PersistenceCookie(Observation observation) { super(KIND, ACCESS, observation); }
+    public PersistenceCookie(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class PersistenceCookie extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PersistenceCookie> allIn(View view) { return all(view, KIND, PersistenceCookie::new); }
+    public static Map<String, PersistenceCookie> allIn(View view) {
+        return all(view, KIND, PersistenceCookie::new);
+    }
 
     /**
      * always-send. Default: <code>disabled</code>.
@@ -47,7 +52,9 @@ public final class PersistenceCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> alwaysSend() { return readText("always-send"); }
+    public Optional<String> alwaysSend() {
+        return readText("always-send");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class PersistenceCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * cookie-encryption. Default: <code>disabled</code>.
@@ -63,7 +72,9 @@ public final class PersistenceCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cookieEncryption() { return readText("cookie-encryption"); }
+    public Optional<String> cookieEncryption() {
+        return readText("cookie-encryption");
+    }
 
     /**
      * cookie-encryption-passphrase.
@@ -71,7 +82,9 @@ public final class PersistenceCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cookieEncryptionPassphrase() { return readText("cookie-encryption-passphrase"); }
+    public Optional<String> cookieEncryptionPassphrase() {
+        return readText("cookie-encryption-passphrase");
+    }
 
     /**
      * cookie-name.
@@ -79,7 +92,9 @@ public final class PersistenceCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cookieName() { return readText("cookie-name"); }
+    public Optional<String> cookieName() {
+        return readText("cookie-name");
+    }
 
     /**
      * defaults-from.
@@ -87,7 +102,9 @@ public final class PersistenceCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -95,7 +112,9 @@ public final class PersistenceCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * expiration. Default: <code>0</code>.
@@ -103,7 +122,9 @@ public final class PersistenceCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> expiration() { return readText("expiration"); }
+    public Optional<String> expiration() {
+        return readText("expiration");
+    }
 
     /**
      * hash-length. Default: <code>0</code>.
@@ -111,7 +132,9 @@ public final class PersistenceCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong hashLength() { return readInteger("hash-length"); }
+    public OptionalLong hashLength() {
+        return readInteger("hash-length");
+    }
 
     /**
      * hash-offset. Default: <code>0</code>.
@@ -119,7 +142,9 @@ public final class PersistenceCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong hashOffset() { return readInteger("hash-offset"); }
+    public OptionalLong hashOffset() {
+        return readInteger("hash-offset");
+    }
 
     /**
      * httponly. Default: <code>enabled</code>.
@@ -127,7 +152,9 @@ public final class PersistenceCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> httponly() { return readText("httponly"); }
+    public Optional<String> httponly() {
+        return readText("httponly");
+    }
 
     /**
      * match-across-pools. Default: <code>disabled</code>.
@@ -135,7 +162,9 @@ public final class PersistenceCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> matchAcrossPools() { return readText("match-across-pools"); }
+    public Optional<String> matchAcrossPools() {
+        return readText("match-across-pools");
+    }
 
     /**
      * match-across-services. Default: <code>disabled</code>.
@@ -143,7 +172,9 @@ public final class PersistenceCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> matchAcrossServices() { return readText("match-across-services"); }
+    public Optional<String> matchAcrossServices() {
+        return readText("match-across-services");
+    }
 
     /**
      * match-across-virtuals. Default: <code>disabled</code>.
@@ -151,7 +182,9 @@ public final class PersistenceCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> matchAcrossVirtuals() { return readText("match-across-virtuals"); }
+    public Optional<String> matchAcrossVirtuals() {
+        return readText("match-across-virtuals");
+    }
 
     /**
      * method.
@@ -159,7 +192,9 @@ public final class PersistenceCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> method() { return readText("method"); }
+    public Optional<String> method() {
+        return readText("method");
+    }
 
     /**
      * mirror. Default: <code>disabled</code>.
@@ -167,7 +202,9 @@ public final class PersistenceCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mirror() { return readText("mirror"); }
+    public Optional<String> mirror() {
+        return readText("mirror");
+    }
 
     /**
      * mode.
@@ -175,7 +212,9 @@ public final class PersistenceCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mode() { return readText("mode"); }
+    public Optional<String> mode() {
+        return readText("mode");
+    }
 
     /**
      * override-connection-limit. Default: <code>disabled</code>.
@@ -183,7 +222,9 @@ public final class PersistenceCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> overrideConnectionLimit() { return readText("override-connection-limit"); }
+    public Optional<String> overrideConnectionLimit() {
+        return readText("override-connection-limit");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -191,7 +232,9 @@ public final class PersistenceCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * secure. Default: <code>enabled</code>.
@@ -199,7 +242,9 @@ public final class PersistenceCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> secure() { return readText("secure"); }
+    public Optional<String> secure() {
+        return readText("secure");
+    }
 
     /**
      * timeout. Default: <code>180</code>.
@@ -207,5 +252,7 @@ public final class PersistenceCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> timeout() { return readText("timeout"); }
+    public Optional<String> timeout() {
+        return readText("timeout");
+    }
 }

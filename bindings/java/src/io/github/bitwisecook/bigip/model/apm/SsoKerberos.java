@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/sso/kerberos.
@@ -31,7 +32,9 @@ public final class SsoKerberos extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SsoKerberos(Observation observation) { super(KIND, ACCESS, observation); }
+    public SsoKerberos(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class SsoKerberos extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, SsoKerberos> allIn(View view) { return all(view, KIND, SsoKerberos::new); }
+    public static Map<String, SsoKerberos> allIn(View view) {
+        return all(view, KIND, SsoKerberos::new);
+    }
 
     /**
      * account-name.
@@ -47,7 +52,9 @@ public final class SsoKerberos extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> accountName() { return readText("account-name"); }
+    public Optional<String> accountName() {
+        return readText("account-name");
+    }
 
     /**
      * account-password.
@@ -55,7 +62,9 @@ public final class SsoKerberos extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> accountPassword() { return readText("account-password"); }
+    public Optional<String> accountPassword() {
+        return readText("account-password");
+    }
 
     /**
      * apm-log-config.
@@ -63,7 +72,9 @@ public final class SsoKerberos extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> apmLogConfig() { return readText("apm-log-config"); }
+    public Optional<String> apmLogConfig() {
+        return readText("apm-log-config");
+    }
 
     /**
      * app-service.
@@ -71,7 +82,9 @@ public final class SsoKerberos extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * kdc.
@@ -79,7 +92,9 @@ public final class SsoKerberos extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> kdc() { return readText("kdc"); }
+    public Optional<String> kdc() {
+        return readText("kdc");
+    }
 
     /**
      * location-specific. Default: <code>false</code>.
@@ -87,7 +102,9 @@ public final class SsoKerberos extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> locationSpecific() { return readText("location-specific"); }
+    public Optional<String> locationSpecific() {
+        return readText("location-specific");
+    }
 
     /**
      * method. Default: <code>none</code>.
@@ -95,7 +112,9 @@ public final class SsoKerberos extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> method() { return readText("method"); }
+    public Optional<String> method() {
+        return readText("method");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -103,7 +122,9 @@ public final class SsoKerberos extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * realm.
@@ -111,7 +132,9 @@ public final class SsoKerberos extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> realm() { return readText("realm"); }
+    public Optional<String> realm() {
+        return readText("realm");
+    }
 
     /**
      * send-authorization. Default: <code>always</code>.
@@ -119,7 +142,9 @@ public final class SsoKerberos extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sendAuthorization() { return readText("send-authorization"); }
+    public Optional<String> sendAuthorization() {
+        return readText("send-authorization");
+    }
 
     /**
      * spn-pattern.
@@ -127,7 +152,9 @@ public final class SsoKerberos extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> spnPattern() { return readText("spn-pattern"); }
+    public Optional<String> spnPattern() {
+        return readText("spn-pattern");
+    }
 
     /**
      * ticket-lifetime. Default: <code>600</code>.
@@ -135,7 +162,9 @@ public final class SsoKerberos extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ticketLifetime() { return readInteger("ticket-lifetime"); }
+    public OptionalLong ticketLifetime() {
+        return readInteger("ticket-lifetime");
+    }
 
     /**
      * user-realm-source. Default: <code>session.logon.last.domain</code>.
@@ -143,7 +172,9 @@ public final class SsoKerberos extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> userRealmSource() { return readText("user-realm-source"); }
+    public Optional<String> userRealmSource() {
+        return readText("user-realm-source");
+    }
 
     /**
      * username-source. Default: <code>session.sso.token.last.username</code>.
@@ -151,5 +182,7 @@ public final class SsoKerberos extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> usernameSource() { return readText("username-source"); }
+    public Optional<String> usernameSource() {
+        return readText("username-source");
+    }
 }

@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * sys/aom.
@@ -30,7 +31,9 @@ public final class Aom extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Aom(Observation observation) { super(KIND, ACCESS, observation); }
+    public Aom(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class Aom extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Aom> allIn(View view) { return all(view, KIND, Aom::new); }
+    public static Map<String, Aom> allIn(View view) {
+        return all(view, KIND, Aom::new);
+    }
 
     /**
      * ipmi.
@@ -46,7 +51,9 @@ public final class Aom extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipmi() { return readText("ipmi"); }
+    public Optional<String> ipmi() {
+        return readText("ipmi");
+    }
 
     /**
      * media-redirection.
@@ -54,7 +61,9 @@ public final class Aom extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mediaRedirection() { return readText("media-redirection"); }
+    public Optional<String> mediaRedirection() {
+        return readText("media-redirection");
+    }
 
     /**
      * readonly.
@@ -62,7 +71,9 @@ public final class Aom extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> readonly() { return readText("readonly"); }
+    public Optional<String> readonly() {
+        return readText("readonly");
+    }
 
     /**
      * vkvm.
@@ -70,7 +81,9 @@ public final class Aom extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> vkvm() { return readText("vkvm"); }
+    public Optional<String> vkvm() {
+        return readText("vkvm");
+    }
 
     /**
      * webui.
@@ -78,5 +91,7 @@ public final class Aom extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> webui() { return readText("webui"); }
+    public Optional<String> webui() {
+        return readText("webui");
+    }
 }

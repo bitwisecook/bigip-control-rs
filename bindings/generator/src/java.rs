@@ -156,12 +156,11 @@ pub(crate) fn quote(text: &str) -> String {
 /// Text for HTML in a doc comment: no markup, no end of the comment, no
 /// inline tag and no Unicode escape.
 fn html(text: &str) -> String {
+    let text = html_escape::encode_text(text);
     let mut out = String::with_capacity(text.len());
+    // Javadoc reads these characters, which are not markup in HTML.
     for c in text.chars() {
         match c {
-            '&' => out.push_str("&amp;"),
-            '<' => out.push_str("&lt;"),
-            '>' => out.push_str("&gt;"),
             '@' => out.push_str("&#64;"),
             '{' => out.push_str("&#123;"),
             '}' => out.push_str("&#125;"),
@@ -187,17 +186,17 @@ fn doc_text(text: &str) -> String {
     out.trim_end().replace("\n\n", "\n\n<p>")
 }
 
-/// A doc comment, indented.
-fn comment(text: &str, indent: &str) -> String {
-    let mut out = format!("{indent}/**\n");
+/// A doc comment. google-java-format indents it and breaks its lines.
+fn comment(text: &str) -> String {
+    let mut out = String::from("/**\n");
     for line in text.lines() {
         if line.is_empty() {
-            let _ = writeln!(out, "{indent} *");
+            out.push_str(" *\n");
         } else {
-            let _ = writeln!(out, "{indent} * {line}");
+            let _ = writeln!(out, " * {line}");
         }
     }
-    let _ = writeln!(out, "{indent} */");
+    out.push_str(" */\n");
     out
 }
 
@@ -248,7 +247,7 @@ fn read_class(
     let observation = imports.adaptor("Observation");
     let view = imports.adaptor("View");
     let map = imports.name("java.util.Map");
-    let mut out = comment(&doc_text(&kind.doc()), "");
+    let mut out = comment(&doc_text(&kind.doc()));
     let _ = writeln!(out, "public final class {class} extends {base} {{");
     let _ = writeln!(
         out,
@@ -265,7 +264,6 @@ fn read_class(
         "Reads an observation of an object of this kind.\n\n\
          @param observation observation from a view\n\
          @throws IllegalArgumentException if the observation has another kind",
-        "    ",
     ));
     let _ = writeln!(
         out,
@@ -275,7 +273,6 @@ fn read_class(
         "Returns each object of this kind in a view.\n\n\
          @param view view\n\
          @return each object by its full name, in key order",
-        "    ",
     ));
     let _ = writeln!(
         out,
@@ -355,8 +352,7 @@ fn read_field(
             } else {
                 "\n@throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it"
             }
-        ),
-        "    ",
+        )
     ));
     let _ = writeln!(out, "    public {result} {name}() {{ return {read}; }}");
 }
@@ -430,14 +426,11 @@ fn edit_class(
     let base = imports.model("Edit");
     let draft = imports.adaptor("Draft");
     let key = imports.adaptor("Key");
-    let mut out = comment(
-        &format!(
-            "The changes to one <code>{}</code> in a transaction. A setter sets a field, and a\n\
+    let mut out = comment(&format!(
+        "The changes to one <code>{}</code> in a transaction. A setter sets a field, and a\n\
              <code>clear</code> method gives it back its default. The edits do no I/O.",
-            html(&kind.id)
-        ),
-        "",
-    );
+        html(&kind.id)
+    ));
     let _ = writeln!(out, "public final class {class} extends {base} {{");
     let _ = writeln!(
         out,
@@ -449,7 +442,6 @@ fn edit_class(
          @param tx transaction, sync or async\n\
          @param key key of the object\n\
          @throws IllegalArgumentException if the key has another kind",
-        "    ",
     ));
     let _ = writeln!(
         out,
@@ -460,7 +452,6 @@ fn edit_class(
          @param owner edit of the object\n\
          @param field catalogue name of the parts\n\
          @param name name of the part",
-        "    ",
     ));
     let _ = writeln!(
         out,
@@ -473,10 +464,9 @@ fn edit_class(
         if let Some(part) = part {
             let parts = imports.model("PartsEdit");
             let part = class_ref(module, part, "Edit");
-            out.push_str(&comment(
-                &format!("{doc}\n\n@return the edits of the parts, by name"),
-                "    ",
-            ));
+            out.push_str(&comment(&format!(
+                "{doc}\n\n@return the edits of the parts, by name"
+            )));
             let _ = writeln!(
                 out,
                 "    public {parts}<{part}> {}() {{ return parts({id}, {part}::new); }}",
@@ -510,17 +500,14 @@ fn setter_methods(out: &mut String, field: &Field, id: &str, doc: &str, imports:
         }
         _ => String::new(),
     };
-    out.push_str(&comment(
-        &format!(
-            "Sets: {doc}\n\n@param value the value{}",
-            if matches!(how, "integer" | "flag") {
-                String::new()
-            } else {
-                format!(". Null is refused: call <code>{clear}</code>")
-            }
-        ),
-        "    ",
-    ));
+    out.push_str(&comment(&format!(
+        "Sets: {doc}\n\n@param value the value{}",
+        if matches!(how, "integer" | "flag") {
+            String::new()
+        } else {
+            format!(". Null is refused: call <code>{clear}</code>")
+        }
+    )));
     let body = if value.is_empty() {
         format!("change({id}, value, {})", quote(&clear))
     } else {
@@ -531,26 +518,20 @@ fn setter_methods(out: &mut String, field: &Field, id: &str, doc: &str, imports:
         "    public void {}({value_type} value) {{ {body}; }}\n",
         setter(field)
     );
-    out.push_str(&comment(
-        &format!(
-            "Clears <code>{}</code>: the field takes its default.",
-            html(&field.id)
-        ),
-        "    ",
-    ));
+    out.push_str(&comment(&format!(
+        "Clears <code>{}</code>: the field takes its default.",
+        html(&field.id)
+    )));
     let _ = writeln!(out, "    public void {clear}() {{ clearField({id}); }}");
 }
 
 fn package_info(module: &Module) -> String {
     let mut out = String::from(HEADER);
-    out.push_str(&comment(
-        &format!(
-            "The kinds of the module <code>{}</code>: a class that reads each kind, and an edit class\n\
+    out.push_str(&comment(&format!(
+        "The kinds of the module <code>{}</code>: a class that reads each kind, and an edit class\n\
              for each kind that the library can manage.",
-            html(&module.name)
-        ),
-        "",
-    ));
+        html(&module.name)
+    )));
     let _ = writeln!(out, "package {MODEL}.{};", module.name(JAVA));
     out
 }
@@ -563,7 +544,6 @@ fn catalogue(interface: &Interface, kinds: &BTreeMap<String, String>) -> String 
     );
     out.push_str(&comment(
         "The catalogue that the generated classes come from. It names each class, and loads none.",
-        "",
     ));
     out.push_str("public final class Catalogue {\n    private Catalogue() {}\n\n");
     let _ = writeln!(

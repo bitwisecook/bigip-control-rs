@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/url-db/download-result.
@@ -31,7 +32,9 @@ public final class UrlDbDownloadResult extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public UrlDbDownloadResult(Observation observation) { super(KIND, ACCESS, observation); }
+    public UrlDbDownloadResult(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class UrlDbDownloadResult extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, UrlDbDownloadResult> allIn(View view) { return all(view, KIND, UrlDbDownloadResult::new); }
+    public static Map<String, UrlDbDownloadResult> allIn(View view) {
+        return all(view, KIND, UrlDbDownloadResult::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class UrlDbDownloadResult extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * db-version.
@@ -55,7 +62,9 @@ public final class UrlDbDownloadResult extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong dbVersion() { return readInteger("db-version"); }
+    public OptionalLong dbVersion() {
+        return readInteger("db-version");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class UrlDbDownloadResult extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -71,7 +82,9 @@ public final class UrlDbDownloadResult extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * ret-code.
@@ -79,5 +92,7 @@ public final class UrlDbDownloadResult extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong retCode() { return readInteger("ret-code"); }
+    public OptionalLong retCode() {
+        return readInteger("ret-code");
+    }
 }

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/resource/remote-desktop/rdp.
@@ -31,7 +32,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ResourceRemoteDesktopRdp(Observation observation) { super(KIND, ACCESS, observation); }
+    public ResourceRemoteDesktopRdp(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ResourceRemoteDesktopRdp> allIn(View view) { return all(view, KIND, ResourceRemoteDesktopRdp::new); }
+    public static Map<String, ResourceRemoteDesktopRdp> allIn(View view) {
+        return all(view, KIND, ResourceRemoteDesktopRdp::new);
+    }
 
     /**
      * acl-order. Default: <code>0</code>.
@@ -47,7 +52,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong aclOrder() { return readInteger("acl-order"); }
+    public OptionalLong aclOrder() {
+        return readInteger("acl-order");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * application.
@@ -63,7 +72,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> application() { return readText("application"); }
+    public Optional<String> application() {
+        return readText("application");
+    }
 
     /**
      * auto-logon. Default: <code>disabled</code>.
@@ -71,7 +82,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> autoLogon() { return readText("auto-logon"); }
+    public Optional<String> autoLogon() {
+        return readText("auto-logon");
+    }
 
     /**
      * color-depth. Default: <code>32-bit</code>.
@@ -79,7 +92,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> colorDepth() { return readText("color-depth"); }
+    public Optional<String> colorDepth() {
+        return readText("color-depth");
+    }
 
     /**
      * custom-parameters.
@@ -87,7 +102,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> customParameters() { return readText("custom-parameters"); }
+    public Optional<String> customParameters() {
+        return readText("custom-parameters");
+    }
 
     /**
      * customization-group.
@@ -95,7 +112,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> customizationGroup() { return readText("customization-group"); }
+    public Optional<String> customizationGroup() {
+        return readText("customization-group");
+    }
 
     /**
      * description.
@@ -103,7 +122,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * domain-source. Default: <code>session.logon.last.domain</code>.
@@ -111,7 +132,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> domainSource() { return readText("domain-source"); }
+    public Optional<String> domainSource() {
+        return readText("domain-source");
+    }
 
     /**
      * enable-serverside-ssl. Default: <code>disabled</code>.
@@ -119,7 +142,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> enableServersideSsl() { return readText("enable-serverside-ssl"); }
+    public Optional<String> enableServersideSsl() {
+        return readText("enable-serverside-ssl");
+    }
 
     /**
      * host.
@@ -127,7 +152,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> host() { return readText("host"); }
+    public Optional<String> host() {
+        return readText("host");
+    }
 
     /**
      * ip.
@@ -135,7 +162,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ip() { return readText("ip"); }
+    public Optional<String> ip() {
+        return readText("ip");
+    }
 
     /**
      * java-client. Default: <code>disabled</code>.
@@ -143,7 +172,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> javaClient() { return readText("java-client"); }
+    public Optional<String> javaClient() {
+        return readText("java-client");
+    }
 
     /**
      * location-specific. Default: <code>true</code>.
@@ -151,7 +182,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> locationSpecific() { return readText("location-specific"); }
+    public Optional<String> locationSpecific() {
+        return readText("location-specific");
+    }
 
     /**
      * log. Default: <code>none</code>.
@@ -159,7 +192,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> log() { return readText("log"); }
+    public Optional<String> log() {
+        return readText("log");
+    }
 
     /**
      * native-client. Default: <code>disabled</code>.
@@ -167,7 +202,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> nativeClient() { return readText("native-client"); }
+    public Optional<String> nativeClient() {
+        return readText("native-client");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -175,7 +212,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * password-source. Default: <code>session.logon.last.password</code>.
@@ -183,7 +222,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> passwordSource() { return readText("password-source"); }
+    public Optional<String> passwordSource() {
+        return readText("password-source");
+    }
 
     /**
      * pool.
@@ -191,7 +232,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> pool() { return readText("pool"); }
+    public Optional<String> pool() {
+        return readText("pool");
+    }
 
     /**
      * port.
@@ -199,7 +242,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong port() { return readInteger("port"); }
+    public OptionalLong port() {
+        return readInteger("port");
+    }
 
     /**
      * rdp-cache-bitmaps. Default: <code>true</code>.
@@ -207,7 +252,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rdpCacheBitmaps() { return readText("rdp-cache-bitmaps"); }
+    public Optional<String> rdpCacheBitmaps() {
+        return readText("rdp-cache-bitmaps");
+    }
 
     /**
      * rdp-plugins.
@@ -215,7 +262,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rdpPlugins() { return readText("rdp-plugins"); }
+    public Optional<String> rdpPlugins() {
+        return readText("rdp-plugins");
+    }
 
     /**
      * rdp-show-contents-while-dragging. Default: <code>false</code>.
@@ -223,7 +272,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rdpShowContentsWhileDragging() { return readText("rdp-show-contents-while-dragging"); }
+    public Optional<String> rdpShowContentsWhileDragging() {
+        return readText("rdp-show-contents-while-dragging");
+    }
 
     /**
      * rdp-show-desktop-wallpaper. Default: <code>false</code>.
@@ -231,7 +282,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rdpShowDesktopWallpaper() { return readText("rdp-show-desktop-wallpaper"); }
+    public Optional<String> rdpShowDesktopWallpaper() {
+        return readText("rdp-show-desktop-wallpaper");
+    }
 
     /**
      * rdp-show-themes. Default: <code>false</code>.
@@ -239,7 +292,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rdpShowThemes() { return readText("rdp-show-themes"); }
+    public Optional<String> rdpShowThemes() {
+        return readText("rdp-show-themes");
+    }
 
     /**
      * rdp-window-animations. Default: <code>false</code>.
@@ -247,7 +302,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rdpWindowAnimations() { return readText("rdp-window-animations"); }
+    public Optional<String> rdpWindowAnimations() {
+        return readText("rdp-window-animations");
+    }
 
     /**
      * redirect-com-ports. Default: <code>false</code>.
@@ -255,7 +312,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> redirectComPorts() { return readText("redirect-com-ports"); }
+    public Optional<String> redirectComPorts() {
+        return readText("redirect-com-ports");
+    }
 
     /**
      * redirect-drives. Default: <code>false</code>.
@@ -263,7 +322,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> redirectDrives() { return readText("redirect-drives"); }
+    public Optional<String> redirectDrives() {
+        return readText("redirect-drives");
+    }
 
     /**
      * redirect-keyboard-commands. Default: <code>in-full-screen</code>.
@@ -271,7 +332,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> redirectKeyboardCommands() { return readText("redirect-keyboard-commands"); }
+    public Optional<String> redirectKeyboardCommands() {
+        return readText("redirect-keyboard-commands");
+    }
 
     /**
      * redirect-printers. Default: <code>false</code>.
@@ -279,7 +342,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> redirectPrinters() { return readText("redirect-printers"); }
+    public Optional<String> redirectPrinters() {
+        return readText("redirect-printers");
+    }
 
     /**
      * redirect-sound. Default: <code>true</code>.
@@ -287,7 +352,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> redirectSound() { return readText("redirect-sound"); }
+    public Optional<String> redirectSound() {
+        return readText("redirect-sound");
+    }
 
     /**
      * server-type. Default: <code>rdsh</code>.
@@ -295,7 +362,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> serverType() { return readText("server-type"); }
+    public Optional<String> serverType() {
+        return readText("server-type");
+    }
 
     /**
      * sso-config-name.
@@ -303,7 +372,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ssoConfigName() { return readText("sso-config-name"); }
+    public Optional<String> ssoConfigName() {
+        return readText("sso-config-name");
+    }
 
     /**
      * terminal-type. Default: <code>none</code>.
@@ -311,7 +382,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> terminalType() { return readText("terminal-type"); }
+    public Optional<String> terminalType() {
+        return readText("terminal-type");
+    }
 
     /**
      * user-defined-dst. Default: <code>disabled</code>.
@@ -319,7 +392,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> userDefinedDst() { return readText("user-defined-dst"); }
+    public Optional<String> userDefinedDst() {
+        return readText("user-defined-dst");
+    }
 
     /**
      * username-source. Default: <code>session.logon.last.username</code>.
@@ -327,7 +402,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> usernameSource() { return readText("username-source"); }
+    public Optional<String> usernameSource() {
+        return readText("username-source");
+    }
 
     /**
      * window-height. Default: <code>600</code>.
@@ -335,7 +412,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong windowHeight() { return readInteger("window-height"); }
+    public OptionalLong windowHeight() {
+        return readInteger("window-height");
+    }
 
     /**
      * window-percent-of-desktop. Default: <code>90</code>.
@@ -343,7 +422,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong windowPercentOfDesktop() { return readInteger("window-percent-of-desktop"); }
+    public OptionalLong windowPercentOfDesktop() {
+        return readInteger("window-percent-of-desktop");
+    }
 
     /**
      * window-size. Default: <code>custom</code>.
@@ -351,7 +432,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> windowSize() { return readText("window-size"); }
+    public Optional<String> windowSize() {
+        return readText("window-size");
+    }
 
     /**
      * window-width. Default: <code>800</code>.
@@ -359,7 +442,9 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong windowWidth() { return readInteger("window-width"); }
+    public OptionalLong windowWidth() {
+        return readInteger("window-width");
+    }
 
     /**
      * workdir.
@@ -367,5 +452,7 @@ public final class ResourceRemoteDesktopRdp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> workdir() { return readText("workdir"); }
+    public Optional<String> workdir() {
+        return readText("workdir");
+    }
 }

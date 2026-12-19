@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class Pem(Object):
     """pem.
 
@@ -18,7 +17,6 @@ class Pem(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ForwardingEndpoint(Object):
     """pem/forwarding-endpoint.
@@ -56,7 +54,6 @@ class ForwardingEndpoint(Object):
     def translate_service(self) -> str | None:
         """translate-service. Default: ``disabled``."""
 
-
 class GlobalSettingsAnalytics(Object):
     """pem/global-settings/analytics.
 
@@ -72,7 +69,6 @@ class GlobalSettingsAnalytics(Object):
     def subscriber_aware(self) -> str | None:
         """subscriber-aware. Default: ``disabled``."""
 
-
 class GlobalSettingsGx(Object):
     """pem/global-settings/gx.
 
@@ -81,7 +77,6 @@ class GlobalSettingsGx(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class GlobalSettingsHslFlow(Object):
     """pem/global-settings/hsl-flow.
@@ -92,7 +87,6 @@ class GlobalSettingsHslFlow(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class GlobalSettingsHslReport(Object):
     """pem/global-settings/hsl-report.
 
@@ -101,7 +95,6 @@ class GlobalSettingsHslReport(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class GlobalSettingsInsertContent(Object):
     """pem/global-settings/insert-content.
@@ -115,7 +108,6 @@ class GlobalSettingsInsertContent(Object):
     def max_duration(self) -> int | None:
         """max-duration. Default: ``86400``."""
 
-
 class GlobalSettingsPolicy(Object):
     """pem/global-settings/policy.
 
@@ -124,7 +116,6 @@ class GlobalSettingsPolicy(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class GlobalSettingsQuotaMgmt(Object):
     """pem/global-settings/quota-mgmt.
@@ -144,7 +135,6 @@ class GlobalSettingsQuotaMgmt(Object):
     def service_context_id(self) -> str | None:
         """service-context-id. Default: ``32251@3gpp.org``."""
 
-
 class GlobalSettingsSessionMgmtAttributes(Object):
     """pem/global-settings/session-mgmt-attributes.
 
@@ -159,7 +149,6 @@ class GlobalSettingsSessionMgmtAttributes(Object):
     @property
     def flow_term_on_sess_delete(self) -> str | None:
         """flow-term-on-sess-delete."""
-
 
 class GlobalSettingsSubscriberActivityLog(Object):
     """pem/global-settings/subscriber-activity-log.
@@ -178,7 +167,6 @@ class GlobalSettingsSubscriberActivityLog(Object):
     @property
     def static_subscriber_ids(self) -> list[str] | None:
         """static-subscriber-ids."""
-
 
 class InterceptionEndpoint(Object):
     """pem/interception-endpoint.
@@ -201,7 +189,6 @@ class InterceptionEndpoint(Object):
     def pool(self) -> str | None:
         """pool."""
 
-
 class Irule(Object):
     """pem/irule.
 
@@ -222,7 +209,6 @@ class Irule(Object):
     @property
     def when(self) -> str | None:
         """when."""
-
 
 class Listener(Object):
     """pem/listener.
@@ -251,7 +237,6 @@ class Listener(Object):
     def virtual_servers(self) -> list[str] | None:
         """virtual-servers."""
 
-
 class Policy(Object):
     """pem/policy.
 
@@ -278,7 +263,6 @@ class Policy(Object):
     @property
     def rules(self) -> str | None:
         """rules."""
-
 
 class PolicyRules(Object):
     """pem/policy/rules.
@@ -340,7 +324,6 @@ class PolicyRules(Object):
     def flow_info_filters(self) -> str | None:
         """flow-info-filters."""
 
-
 class PolicyRulesFlowInfoFilters(Object):
     """pem/policy/rules/flow-info-filters.
 
@@ -382,7 +365,6 @@ class PolicyRulesFlowInfoFilters(Object):
     @property
     def src_port(self) -> int | None:
         """src-port. Default: ``0``."""
-
 
 class ProfileDiameterEndpoint(Object):
     """pem/profile/diameter-endpoint.
@@ -429,7 +411,6 @@ class ProfileDiameterEndpoint(Object):
     def supported_apps(self) -> str | None:
         """supported-apps."""
 
-
 class ProfileRadiusAaa(Object):
     """pem/profile/radius-aaa.
 
@@ -462,7 +443,6 @@ class ProfileRadiusAaa(Object):
     @property
     def transaction_timeout(self) -> int | None:
         """transaction-timeout. Default: ``30``."""
-
 
 class ProfileSpm(Object):
     """pem/profile/spm.
@@ -500,7 +480,6 @@ class ProfileSpm(Object):
     def unknown_subscriber_policies(self) -> list[str] | None:
         """unknown-subscriber-policies."""
 
-
 class ProfileSubscriberMgmt(Object):
     """pem/profile/subscriber-mgmt.
 
@@ -527,7 +506,6 @@ class ProfileSubscriberMgmt(Object):
     @property
     def sess_creation_from_server_side(self) -> str | None:
         """sess-creation-from-server-side. Default: ``enabled``."""
-
 
 class ProtocolDiameterAvp(Object):
     """pem/protocol/diameter-avp.
@@ -562,7 +540,6 @@ class ProtocolDiameterAvp(Object):
     def vendor_id(self) -> int | None:
         """vendor-id."""
 
-
 class ProtocolProfileDiameter(Object):
     """pem/protocol/profile/diameter.
 
@@ -571,7 +548,6 @@ class ProtocolProfileDiameter(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProtocolProfileGx(Object):
     """pem/protocol/profile/gx.
@@ -590,7 +566,6 @@ class ProtocolProfileGx(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class ProtocolProfileRadius(Object):
     """pem/protocol/profile/radius.
@@ -612,7 +587,6 @@ class ProtocolProfileRadius(Object):
     @property
     def subscriber_id_type(self) -> str | None:
         """subscriber-id-type. Default: ``e164``."""
-
 
 class ProtocolRadiusAvp(Object):
     """pem/protocol/radius-avp.
@@ -649,7 +623,6 @@ class ProtocolRadiusAvp(Object):
     @property
     def vendor_type(self) -> int | None:
         """vendor-type."""
-
 
 class QuotaMgmtRatingGroup(Object):
     """pem/quota-mgmt/rating-group.
@@ -690,7 +663,6 @@ class QuotaMgmtRatingGroup(Object):
     def request_on_install(self) -> str | None:
         """request-on-install. Default: ``no``."""
 
-
 class ReportingFormatScript(Object):
     """pem/reporting/format-script.
 
@@ -712,7 +684,6 @@ class ReportingFormatScript(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class ServiceChainEndpoint(Object):
     """pem/service-chain-endpoint.
 
@@ -727,7 +698,6 @@ class ServiceChainEndpoint(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class Sessiondb(Object):
     """pem/sessiondb.
@@ -801,7 +771,6 @@ class Sessiondb(Object):
     def view_mode(self) -> str | None:
         """view-mode. Default: ``extended``."""
 
-
 class SfcMetadataFormat(Object):
     """Service chain metadata format.
 
@@ -816,7 +785,6 @@ class SfcMetadataFormat(Object):
     @property
     def definition(self) -> str | None:
         """Definition of the format."""
-
 
 class SfcMetadataFormatEdit(Edit):
     """The changes to one ``pem/sfc/metadata-format`` in a transaction. Assign a field to set it, and call
@@ -839,7 +807,6 @@ class SfcMetadataFormatEdit(Edit):
     def clear_definition(self) -> None:
         """Clears ``definition``."""
 
-
 class StatsAction(Object):
     """pem/stats/action.
 
@@ -848,7 +815,6 @@ class StatsAction(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class StatsDtos(Object):
     """pem/stats/dtos.
@@ -859,7 +825,6 @@ class StatsDtos(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class StatsGx(Object):
     """pem/stats/gx.
 
@@ -868,7 +833,6 @@ class StatsGx(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class StatsGy(Object):
     """pem/stats/gy.
@@ -879,7 +843,6 @@ class StatsGy(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class StatsHsl(Object):
     """pem/stats/hsl.
 
@@ -888,7 +851,6 @@ class StatsHsl(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class StatsHudnodeOpt(Object):
     """pem/stats/hudnode-opt.
@@ -899,7 +861,6 @@ class StatsHudnodeOpt(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class StatsMultipleIp(Object):
     """pem/stats/multiple-ip.
 
@@ -908,7 +869,6 @@ class StatsMultipleIp(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class StatsPersistence(Object):
     """pem/stats/persistence.
@@ -919,7 +879,6 @@ class StatsPersistence(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class StatsRadius(Object):
     """pem/stats/radius.
 
@@ -928,7 +887,6 @@ class StatsRadius(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class StatsSd(Object):
     """pem/stats/sd.
@@ -939,7 +897,6 @@ class StatsSd(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class StatsSubscriber(Object):
     """pem/stats/subscriber.
 
@@ -949,7 +906,6 @@ class StatsSubscriber(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class StatsTethering(Object):
     """pem/stats/tethering.
 
@@ -958,7 +914,6 @@ class StatsTethering(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Subscriber(Object):
     """pem/subscriber.
@@ -983,7 +938,6 @@ class Subscriber(Object):
     @property
     def policies(self) -> list[str] | None:
         """policies."""
-
 
 class SubscriberAttribute(Object):
     """pem/subscriber-attribute.
@@ -1012,7 +966,6 @@ class SubscriberAttribute(Object):
     def well_known_attr_id(self) -> str | None:
         """well-known-attr-id. Default: ``not-defined``."""
 
-
 class Subscribers(Object):
     """pem/subscribers.
 
@@ -1021,7 +974,6 @@ class Subscribers(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 __all__ = [
     "ForwardingEndpoint",

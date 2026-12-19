@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.OptionalLong;
 
 /**
  * ltm/dns/cache/global-settings.
@@ -30,7 +31,9 @@ public final class DnsCacheGlobalSettings extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DnsCacheGlobalSettings(Observation observation) { super(KIND, ACCESS, observation); }
+    public DnsCacheGlobalSettings(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class DnsCacheGlobalSettings extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DnsCacheGlobalSettings> allIn(View view) { return all(view, KIND, DnsCacheGlobalSettings::new); }
+    public static Map<String, DnsCacheGlobalSettings> allIn(View view) {
+        return all(view, KIND, DnsCacheGlobalSettings::new);
+    }
 
     /**
      * cache-maximum-ttl. Default: <code>864000</code>.
@@ -46,7 +51,9 @@ public final class DnsCacheGlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong cacheMaximumTtl() { return readInteger("cache-maximum-ttl"); }
+    public OptionalLong cacheMaximumTtl() {
+        return readInteger("cache-maximum-ttl");
+    }
 
     /**
      * cache-minimum-ttl. Default: <code>0</code>.
@@ -54,7 +61,9 @@ public final class DnsCacheGlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong cacheMinimumTtl() { return readInteger("cache-minimum-ttl"); }
+    public OptionalLong cacheMinimumTtl() {
+        return readInteger("cache-minimum-ttl");
+    }
 
     /**
      * resolver-edns-buffer-size. Default: <code>4096</code>.
@@ -62,5 +71,7 @@ public final class DnsCacheGlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong resolverEdnsBufferSize() { return readInteger("resolver-edns-buffer-size"); }
+    public OptionalLong resolverEdnsBufferSize() {
+        return readInteger("resolver-edns-buffer-size");
+    }
 }

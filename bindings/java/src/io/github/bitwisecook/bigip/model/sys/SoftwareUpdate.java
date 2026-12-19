@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/software/update.
@@ -31,7 +32,9 @@ public final class SoftwareUpdate extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SoftwareUpdate(Observation observation) { super(KIND, ACCESS, observation); }
+    public SoftwareUpdate(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class SoftwareUpdate extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, SoftwareUpdate> allIn(View view) { return all(view, KIND, SoftwareUpdate::new); }
+    public static Map<String, SoftwareUpdate> allIn(View view) {
+        return all(view, KIND, SoftwareUpdate::new);
+    }
 
     /**
      * auto-check. Default: <code>enabled</code>.
@@ -47,7 +52,9 @@ public final class SoftwareUpdate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> autoCheck() { return readText("auto-check"); }
+    public Optional<String> autoCheck() {
+        return readText("auto-check");
+    }
 
     /**
      * auto-phonehome. Default: <code>enabled</code>.
@@ -55,7 +62,9 @@ public final class SoftwareUpdate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> autoPhonehome() { return readText("auto-phonehome"); }
+    public Optional<String> autoPhonehome() {
+        return readText("auto-phonehome");
+    }
 
     /**
      * check-status. Default: <code>none</code>.
@@ -63,7 +72,9 @@ public final class SoftwareUpdate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> checkStatus() { return readText("check-status"); }
+    public Optional<String> checkStatus() {
+        return readText("check-status");
+    }
 
     /**
      * errors. Default: <code>0</code>.
@@ -71,7 +82,9 @@ public final class SoftwareUpdate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong errors() { return readInteger("errors"); }
+    public OptionalLong errors() {
+        return readInteger("errors");
+    }
 
     /**
      * frequency. Default: <code>weekly</code>.
@@ -79,5 +92,7 @@ public final class SoftwareUpdate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> frequency() { return readText("frequency"); }
+    public Optional<String> frequency() {
+        return readText("frequency");
+    }
 }

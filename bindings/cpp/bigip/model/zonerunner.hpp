@@ -32,7 +32,7 @@ class ZoneEdit;
  * Kind `zonerunner/options`. Access: manage.
  */
 class Options : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "zonerunner/options";
     /** What a program can do with the objects of the kind. */
@@ -54,7 +54,7 @@ public:
  * to give it back its default. It borrows the transaction and the key.
  */
 class OptionsEdit : public ::bigip::model::Edit {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "zonerunner/options";
     /**
@@ -89,7 +89,7 @@ public:
  * Kind `zonerunner/record`. Access: manage.
  */
 class Record : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "zonerunner/record";
     /** What a program can do with the objects of the kind. */
@@ -98,7 +98,8 @@ public:
     explicit Record(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Record") {}
     /** TTL. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> ttl() const { return integer_("ttl"); }
-    /** Data of each record, one on each line, in sorted order. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Data of each record, one on each line, in sorted order. @throws bigip::not_loaded_error If the load did not read
+     * it. */
     ::std::optional<::std::string> data() const { return text_("data"); }
 };
 
@@ -107,7 +108,7 @@ public:
  * to give it back its default. It borrows the transaction and the key.
  */
 class RecordEdit : public ::bigip::model::Edit {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "zonerunner/record";
     /**
@@ -132,16 +133,18 @@ public:
  * Kind `zonerunner/view`. Access: manage.
  */
 class ViewObject : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "zonerunner/view";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ViewObject(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ViewObject") {}
-    /** Clients that the view matches, after its own address. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Clients that the view matches, after its own address. @throws bigip::not_loaded_error If the load did not read
+     * it. */
     ::std::optional<::std::string> match_clients() const { return text_("match-clients"); }
-    /** Loopback address of the view. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Loopback address of the view. The device sets it. @throws bigip::not_loaded_error If the load did not read it.
+     */
     ::std::optional<::bigip::AddressText> address() const { return address_("address"); }
 };
 
@@ -150,7 +153,7 @@ public:
  * to give it back its default. It borrows the transaction and the key.
  */
 class ViewObjectEdit : public ::bigip::model::Edit {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "zonerunner/view";
     /**
@@ -171,20 +174,23 @@ public:
  * Kind `zonerunner/zone`. Access: manage.
  */
 class Zone : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "zonerunner/zone";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit Zone(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Zone") {}
-    /** Zone type. Default: `master`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Zone type. Default: `master`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If
+     * the load did not read it. */
     ::std::optional<::std::string> type() const { return text_("type"); }
     /** Clients that can send a dynamic update. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> allow_update() const { return text_("allow-update"); }
-    /** SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read it. */
+    /** SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a replacement of the
+     * object changes it. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> soa() const { return text_("soa"); }
-    /** Name servers of the zone apex, with a space between them. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Name servers of the zone apex, with a space between them. Only a replacement of the object changes it. @throws
+     * bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> name_servers() const { return text_("name-servers"); }
     /** Zone file. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> file() const { return text_("file"); }
@@ -195,7 +201,7 @@ public:
  * to give it back its default. It borrows the transaction and the key.
  */
 class ZoneEdit : public ::bigip::model::Edit {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "zonerunner/zone";
     /**
@@ -222,6 +228,6 @@ public:
     void clear_name_servers() { unset_("name-servers"); }
 };
 
-}
+} // namespace bigip::model::zonerunner
 
 #endif

@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/classification/signature-version.
@@ -30,7 +31,9 @@ public final class ClassificationSignatureVersion extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ClassificationSignatureVersion(Observation observation) { super(KIND, ACCESS, observation); }
+    public ClassificationSignatureVersion(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class ClassificationSignatureVersion extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ClassificationSignatureVersion> allIn(View view) { return all(view, KIND, ClassificationSignatureVersion::new); }
+    public static Map<String, ClassificationSignatureVersion> allIn(View view) {
+        return all(view, KIND, ClassificationSignatureVersion::new);
+    }
 
     /**
      * cec-filename.
@@ -46,7 +51,9 @@ public final class ClassificationSignatureVersion extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cecFilename() { return readText("cec-filename"); }
+    public Optional<String> cecFilename() {
+        return readText("cec-filename");
+    }
 
     /**
      * cec-version.
@@ -54,7 +61,9 @@ public final class ClassificationSignatureVersion extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cecVersion() { return readText("cec-version"); }
+    public Optional<String> cecVersion() {
+        return readText("cec-version");
+    }
 
     /**
      * classification-version.
@@ -62,7 +71,9 @@ public final class ClassificationSignatureVersion extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> classificationVersion() { return readText("classification-version"); }
+    public Optional<String> classificationVersion() {
+        return readText("classification-version");
+    }
 
     /**
      * conf-filename.
@@ -70,7 +81,9 @@ public final class ClassificationSignatureVersion extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> confFilename() { return readText("conf-filename"); }
+    public Optional<String> confFilename() {
+        return readText("conf-filename");
+    }
 
     /**
      * conf-version.
@@ -78,7 +91,9 @@ public final class ClassificationSignatureVersion extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> confVersion() { return readText("conf-version"); }
+    public Optional<String> confVersion() {
+        return readText("conf-version");
+    }
 
     /**
      * im-version.
@@ -86,7 +101,9 @@ public final class ClassificationSignatureVersion extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> imVersion() { return readText("im-version"); }
+    public Optional<String> imVersion() {
+        return readText("im-version");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -94,7 +111,9 @@ public final class ClassificationSignatureVersion extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * qm-protocols-filename.
@@ -102,7 +121,9 @@ public final class ClassificationSignatureVersion extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> qmProtocolsFilename() { return readText("qm-protocols-filename"); }
+    public Optional<String> qmProtocolsFilename() {
+        return readText("qm-protocols-filename");
+    }
 
     /**
      * qm-protocols-version.
@@ -110,7 +131,9 @@ public final class ClassificationSignatureVersion extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> qmProtocolsVersion() { return readText("qm-protocols-version"); }
+    public Optional<String> qmProtocolsVersion() {
+        return readText("qm-protocols-version");
+    }
 
     /**
      * updated-time.
@@ -118,5 +141,7 @@ public final class ClassificationSignatureVersion extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> updatedTime() { return readText("updated-time"); }
+    public Optional<String> updatedTime() {
+        return readText("updated-time");
+    }
 }

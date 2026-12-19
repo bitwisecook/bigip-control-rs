@@ -1875,8 +1875,10 @@ export class MessageRoutingDiameterTransportConfig extends $kinds.KindObject {
  *
  * Kind `ltm/message-routing/diameter/transport-config/profiles`. Access: refer.
  */
-export class MessageRoutingDiameterTransportConfigProfiles extends $kinds.KindObject {
-  static readonly KIND: "ltm/message-routing/diameter/transport-config/profiles";
+export class MessageRoutingDiameterTransportConfigProfiles
+  extends $kinds.KindObject {
+  static readonly KIND:
+    "ltm/message-routing/diameter/transport-config/profiles";
   static readonly ACCESS: "refer";
 }
 
@@ -1955,7 +1957,8 @@ export class MessageRoutingGenericTransportConfig extends $kinds.KindObject {
  *
  * Kind `ltm/message-routing/generic/transport-config/profiles`. Access: refer.
  */
-export class MessageRoutingGenericTransportConfigProfiles extends $kinds.KindObject {
+export class MessageRoutingGenericTransportConfigProfiles
+  extends $kinds.KindObject {
   static readonly KIND: "ltm/message-routing/generic/transport-config/profiles";
   static readonly ACCESS: "refer";
 }
@@ -2035,7 +2038,8 @@ export class MessageRoutingMqttTransportConfig extends $kinds.KindObject {
  *
  * Kind `ltm/message-routing/mqtt/transport-config/profiles`. Access: refer.
  */
-export class MessageRoutingMqttTransportConfigProfiles extends $kinds.KindObject {
+export class MessageRoutingMqttTransportConfigProfiles
+  extends $kinds.KindObject {
   static readonly KIND: "ltm/message-routing/mqtt/transport-config/profiles";
   static readonly ACCESS: "refer";
 }
@@ -2115,7 +2119,8 @@ export class MessageRoutingSipTransportConfig extends $kinds.KindObject {
  *
  * Kind `ltm/message-routing/sip/transport-config/profiles`. Access: refer.
  */
-export class MessageRoutingSipTransportConfigProfiles extends $kinds.KindObject {
+export class MessageRoutingSipTransportConfigProfiles
+  extends $kinds.KindObject {
   static readonly KIND: "ltm/message-routing/sip/transport-config/profiles";
   static readonly ACCESS: "refer";
 }

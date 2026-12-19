@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.cm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * cm/device.
@@ -31,7 +32,9 @@ public final class DeviceObject extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DeviceObject(Observation observation) { super(KIND, ACCESS, observation); }
+    public DeviceObject(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class DeviceObject extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DeviceObject> allIn(View view) { return all(view, KIND, DeviceObject::new); }
+    public static Map<String, DeviceObject> allIn(View view) {
+        return all(view, KIND, DeviceObject::new);
+    }
 
     /**
      * active-modules.
@@ -47,7 +52,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> activeModules() { return readText("active-modules"); }
+    public Optional<String> activeModules() {
+        return readText("active-modules");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * base-mac.
@@ -63,7 +72,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> baseMac() { return readText("base-mac"); }
+    public Optional<String> baseMac() {
+        return readText("base-mac");
+    }
 
     /**
      * build.
@@ -71,7 +82,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> build() { return readText("build"); }
+    public Optional<String> build() {
+        return readText("build");
+    }
 
     /**
      * cert.
@@ -79,7 +92,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cert() { return readText("cert"); }
+    public Optional<String> cert() {
+        return readText("cert");
+    }
 
     /**
      * chassis-id.
@@ -87,7 +102,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> chassisId() { return readText("chassis-id"); }
+    public Optional<String> chassisId() {
+        return readText("chassis-id");
+    }
 
     /**
      * chassis-type. Default: <code>individual</code>.
@@ -95,7 +112,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> chassisType() { return readText("chassis-type"); }
+    public Optional<String> chassisType() {
+        return readText("chassis-type");
+    }
 
     /**
      * comment.
@@ -103,7 +122,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> comment() { return readText("comment"); }
+    public Optional<String> comment() {
+        return readText("comment");
+    }
 
     /**
      * configsync-ip.
@@ -111,7 +132,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> configsyncIp() { return readText("configsync-ip"); }
+    public Optional<String> configsyncIp() {
+        return readText("configsync-ip");
+    }
 
     /**
      * contact.
@@ -119,7 +142,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> contact() { return readText("contact"); }
+    public Optional<String> contact() {
+        return readText("contact");
+    }
 
     /**
      * description.
@@ -127,7 +152,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * edition.
@@ -135,7 +162,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> edition() { return readText("edition"); }
+    public Optional<String> edition() {
+        return readText("edition");
+    }
 
     /**
      * failover-state. Default: <code>unknown</code>.
@@ -143,7 +172,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> failoverState() { return readText("failover-state"); }
+    public Optional<String> failoverState() {
+        return readText("failover-state");
+    }
 
     /**
      * ha-capacity. Default: <code>0</code>.
@@ -151,7 +182,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong haCapacity() { return readInteger("ha-capacity"); }
+    public OptionalLong haCapacity() {
+        return readInteger("ha-capacity");
+    }
 
     /**
      * hostname.
@@ -159,7 +192,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hostname() { return readText("hostname"); }
+    public Optional<String> hostname() {
+        return readText("hostname");
+    }
 
     /**
      * inactive-modules.
@@ -167,7 +202,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> inactiveModules() { return readText("inactive-modules"); }
+    public Optional<String> inactiveModules() {
+        return readText("inactive-modules");
+    }
 
     /**
      * key.
@@ -175,7 +212,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> keyValue() { return readText("key"); }
+    public Optional<String> keyValue() {
+        return readText("key");
+    }
 
     /**
      * location.
@@ -183,7 +222,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> location() { return readText("location"); }
+    public Optional<String> location() {
+        return readText("location");
+    }
 
     /**
      * management-ip.
@@ -191,7 +232,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> managementIp() { return readText("management-ip"); }
+    public Optional<String> managementIp() {
+        return readText("management-ip");
+    }
 
     /**
      * marketing-name.
@@ -199,7 +242,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> marketingName() { return readText("marketing-name"); }
+    public Optional<String> marketingName() {
+        return readText("marketing-name");
+    }
 
     /**
      * mirror-ip.
@@ -207,7 +252,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mirrorIp() { return readText("mirror-ip"); }
+    public Optional<String> mirrorIp() {
+        return readText("mirror-ip");
+    }
 
     /**
      * mirror-secondary-ip.
@@ -215,7 +262,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mirrorSecondaryIp() { return readText("mirror-secondary-ip"); }
+    public Optional<String> mirrorSecondaryIp() {
+        return readText("mirror-secondary-ip");
+    }
 
     /**
      * multicast-interface.
@@ -223,7 +272,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> multicastInterface() { return readText("multicast-interface"); }
+    public Optional<String> multicastInterface() {
+        return readText("multicast-interface");
+    }
 
     /**
      * multicast-ip.
@@ -231,7 +282,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> multicastIp() { return readText("multicast-ip"); }
+    public Optional<String> multicastIp() {
+        return readText("multicast-ip");
+    }
 
     /**
      * multicast-port.
@@ -239,7 +292,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong multicastPort() { return readInteger("multicast-port"); }
+    public OptionalLong multicastPort() {
+        return readInteger("multicast-port");
+    }
 
     /**
      * optional-modules.
@@ -247,7 +302,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> optionalModules() { return readText("optional-modules"); }
+    public Optional<String> optionalModules() {
+        return readText("optional-modules");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -255,7 +312,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * platform-id.
@@ -263,7 +322,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> platformId() { return readText("platform-id"); }
+    public Optional<String> platformId() {
+        return readText("platform-id");
+    }
 
     /**
      * product.
@@ -271,7 +332,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> product() { return readText("product"); }
+    public Optional<String> product() {
+        return readText("product");
+    }
 
     /**
      * self-device. Default: <code>false</code>.
@@ -279,7 +342,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> selfDevice() { return readText("self-device"); }
+    public Optional<String> selfDevice() {
+        return readText("self-device");
+    }
 
     /**
      * time-limited-modules.
@@ -287,7 +352,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> timeLimitedModules() { return readText("time-limited-modules"); }
+    public Optional<String> timeLimitedModules() {
+        return readText("time-limited-modules");
+    }
 
     /**
      * time-zone.
@@ -295,7 +362,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> timeZone() { return readText("time-zone"); }
+    public Optional<String> timeZone() {
+        return readText("time-zone");
+    }
 
     /**
      * unicast-address.
@@ -303,7 +372,9 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> unicastAddress() { return readText("unicast-address"); }
+    public Optional<String> unicastAddress() {
+        return readText("unicast-address");
+    }
 
     /**
      * version.
@@ -311,5 +382,7 @@ public final class DeviceObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> version() { return readText("version"); }
+    public Optional<String> version() {
+        return readText("version");
+    }
 }

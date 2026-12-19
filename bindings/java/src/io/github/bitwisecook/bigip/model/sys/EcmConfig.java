@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/ecm/config.
@@ -31,7 +32,9 @@ public final class EcmConfig extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public EcmConfig(Observation observation) { super(KIND, ACCESS, observation); }
+    public EcmConfig(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class EcmConfig extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, EcmConfig> allIn(View view) { return all(view, KIND, EcmConfig::new); }
+    public static Map<String, EcmConfig> allIn(View view) {
+        return all(view, KIND, EcmConfig::new);
+    }
 
     /**
      * auth.
@@ -47,7 +52,9 @@ public final class EcmConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> auth() { return readText("auth"); }
+    public Optional<String> auth() {
+        return readText("auth");
+    }
 
     /**
      * cloud-provider.
@@ -55,7 +62,9 @@ public final class EcmConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cloudProvider() { return readText("cloud-provider"); }
+    public Optional<String> cloudProvider() {
+        return readText("cloud-provider");
+    }
 
     /**
      * cloud-provider-properties.
@@ -63,7 +72,9 @@ public final class EcmConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cloudProviderProperties() { return readText("cloud-provider-properties"); }
+    public Optional<String> cloudProviderProperties() {
+        return readText("cloud-provider-properties");
+    }
 
     /**
      * config.
@@ -71,7 +82,9 @@ public final class EcmConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> config() { return readText("config"); }
+    public Optional<String> config() {
+        return readText("config");
+    }
 
     /**
      * dns-resolver.
@@ -79,7 +92,9 @@ public final class EcmConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dnsResolver() { return readText("dns-resolver"); }
+    public Optional<String> dnsResolver() {
+        return readText("dns-resolver");
+    }
 
     /**
      * hosts-ip.
@@ -87,7 +102,9 @@ public final class EcmConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hostsIp() { return readText("hosts-ip"); }
+    public Optional<String> hostsIp() {
+        return readText("hosts-ip");
+    }
 
     /**
      * hosts-port.
@@ -95,7 +112,9 @@ public final class EcmConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong hostsPort() { return readInteger("hosts-port"); }
+    public OptionalLong hostsPort() {
+        return readInteger("hosts-port");
+    }
 
     /**
      * image-download-url.
@@ -103,7 +122,9 @@ public final class EcmConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> imageDownloadUrl() { return readText("image-download-url"); }
+    public Optional<String> imageDownloadUrl() {
+        return readText("image-download-url");
+    }
 
     /**
      * image-name.
@@ -111,7 +132,9 @@ public final class EcmConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> imageName() { return readText("image-name"); }
+    public Optional<String> imageName() {
+        return readText("image-name");
+    }
 
     /**
      * image-path.
@@ -119,7 +142,9 @@ public final class EcmConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> imagePath() { return readText("image-path"); }
+    public Optional<String> imagePath() {
+        return readText("image-path");
+    }
 
     /**
      * last-command.
@@ -127,7 +152,9 @@ public final class EcmConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lastCommand() { return readText("last-command"); }
+    public Optional<String> lastCommand() {
+        return readText("last-command");
+    }
 
     /**
      * max-num-nodes.
@@ -135,7 +162,9 @@ public final class EcmConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxNumNodes() { return readInteger("max-num-nodes"); }
+    public OptionalLong maxNumNodes() {
+        return readInteger("max-num-nodes");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -143,7 +172,9 @@ public final class EcmConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * password.
@@ -151,7 +182,9 @@ public final class EcmConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> password() { return readText("password"); }
+    public Optional<String> password() {
+        return readText("password");
+    }
 
     /**
      * seed-ip. Default: <code>ecm.f5aas.com</code>.
@@ -159,7 +192,9 @@ public final class EcmConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> seedIp() { return readText("seed-ip"); }
+    public Optional<String> seedIp() {
+        return readText("seed-ip");
+    }
 
     /**
      * ssl-key-pair-name. Default: <code>ecm-ssl-key</code>.
@@ -167,7 +202,9 @@ public final class EcmConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sslKeyPairName() { return readText("ssl-key-pair-name"); }
+    public Optional<String> sslKeyPairName() {
+        return readText("ssl-key-pair-name");
+    }
 
     /**
      * status.
@@ -175,7 +212,9 @@ public final class EcmConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> status() { return readText("status"); }
+    public Optional<String> status() {
+        return readText("status");
+    }
 
     /**
      * transport-manager-max-connections.
@@ -183,7 +222,9 @@ public final class EcmConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong transportManagerMaxConnections() { return readInteger("transport-manager-max-connections"); }
+    public OptionalLong transportManagerMaxConnections() {
+        return readInteger("transport-manager-max-connections");
+    }
 
     /**
      * user-name.
@@ -191,5 +232,7 @@ public final class EcmConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> userName() { return readText("user-name"); }
+    public Optional<String> userName() {
+        return readText("user-name");
+    }
 }

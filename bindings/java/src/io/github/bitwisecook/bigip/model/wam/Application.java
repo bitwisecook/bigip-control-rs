@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.wam;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * wam/application.
@@ -31,7 +32,9 @@ public final class Application extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Application(Observation observation) { super(KIND, ACCESS, observation); }
+    public Application(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class Application extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Application> allIn(View view) { return all(view, KIND, Application::new); }
+    public static Map<String, Application> allIn(View view) {
+        return all(view, KIND, Application::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class Application extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * code.
@@ -55,7 +62,9 @@ public final class Application extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> code() { return readText("code"); }
+    public Optional<String> code() {
+        return readText("code");
+    }
 
     /**
      * collect-roi-statistics. Default: <code>disabled</code>.
@@ -63,7 +72,9 @@ public final class Application extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> collectRoiStatistics() { return readText("collect-roi-statistics"); }
+    public Optional<String> collectRoiStatistics() {
+        return readText("collect-roi-statistics");
+    }
 
     /**
      * content-expiration-time.
@@ -71,7 +82,9 @@ public final class Application extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> contentExpirationTime() { return readText("content-expiration-time"); }
+    public Optional<String> contentExpirationTime() {
+        return readText("content-expiration-time");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class Application extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * hints. Default: <code>0</code>.
@@ -87,7 +102,9 @@ public final class Application extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hints() { return readText("hints"); }
+    public Optional<String> hints() {
+        return readText("hints");
+    }
 
     /**
      * ibr-adaptive-lifetime. Default: <code>864000</code>.
@@ -95,7 +112,9 @@ public final class Application extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ibrAdaptiveLifetime() { return readInteger("ibr-adaptive-lifetime"); }
+    public OptionalLong ibrAdaptiveLifetime() {
+        return readInteger("ibr-adaptive-lifetime");
+    }
 
     /**
      * ibr-default-lifetime. Default: <code>15724800</code>.
@@ -103,7 +122,9 @@ public final class Application extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ibrDefaultLifetime() { return readInteger("ibr-default-lifetime"); }
+    public OptionalLong ibrDefaultLifetime() {
+        return readInteger("ibr-default-lifetime");
+    }
 
     /**
      * ibr-prefix. Default: <code>;wa</code>.
@@ -111,7 +132,9 @@ public final class Application extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ibrPrefix() { return readText("ibr-prefix"); }
+    public Optional<String> ibrPrefix() {
+        return readText("ibr-prefix");
+    }
 
     /**
      * info-header. Default: <code>none</code>.
@@ -119,7 +142,9 @@ public final class Application extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> infoHeader() { return readText("info-header"); }
+    public Optional<String> infoHeader() {
+        return readText("info-header");
+    }
 
     /**
      * multibox. Default: <code>disabled</code>.
@@ -127,7 +152,9 @@ public final class Application extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> multibox() { return readText("multibox"); }
+    public Optional<String> multibox() {
+        return readText("multibox");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -135,7 +162,9 @@ public final class Application extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * perf-monitor.
@@ -143,7 +172,9 @@ public final class Application extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> perfMonitor() { return readText("perf-monitor"); }
+    public Optional<String> perfMonitor() {
+        return readText("perf-monitor");
+    }
 
     /**
      * perf-monitor-data-retention-period. Default: <code>30</code>.
@@ -151,7 +182,9 @@ public final class Application extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong perfMonitorDataRetentionPeriod() { return readInteger("perf-monitor-data-retention-period"); }
+    public OptionalLong perfMonitorDataRetentionPeriod() {
+        return readInteger("perf-monitor-data-retention-period");
+    }
 
     /**
      * policy.
@@ -159,7 +192,9 @@ public final class Application extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> policy() { return readText("policy"); }
+    public Optional<String> policy() {
+        return readText("policy");
+    }
 
     /**
      * predefined. Default: <code>no</code>.
@@ -167,7 +202,9 @@ public final class Application extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> predefined() { return readText("predefined"); }
+    public Optional<String> predefined() {
+        return readText("predefined");
+    }
 
     /**
      * roi-report-collect-statistics.
@@ -175,7 +212,9 @@ public final class Application extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> roiReportCollectStatistics() { return readText("roi-report-collect-statistics"); }
+    public Optional<String> roiReportCollectStatistics() {
+        return readText("roi-report-collect-statistics");
+    }
 
     /**
      * roi-report-email-addresses.
@@ -183,7 +222,9 @@ public final class Application extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> roiReportEmailAddresses() { return readText("roi-report-email-addresses"); }
+    public Optional<String> roiReportEmailAddresses() {
+        return readText("roi-report-email-addresses");
+    }
 
     /**
      * roi-report-frequency. Default: <code>every-month</code>.
@@ -191,7 +232,9 @@ public final class Application extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> roiReportFrequency() { return readText("roi-report-frequency"); }
+    public Optional<String> roiReportFrequency() {
+        return readText("roi-report-frequency");
+    }
 
     /**
      * roi-report-name. Default: <code>wam_roi_report</code>.
@@ -199,7 +242,9 @@ public final class Application extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> roiReportName() { return readText("roi-report-name"); }
+    public Optional<String> roiReportName() {
+        return readText("roi-report-name");
+    }
 
     /**
      * roi-report-next-time.
@@ -207,7 +252,9 @@ public final class Application extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> roiReportNextTime() { return readText("roi-report-next-time"); }
+    public Optional<String> roiReportNextTime() {
+        return readText("roi-report-next-time");
+    }
 
     /**
      * roi-report-smtp-config.
@@ -215,7 +262,9 @@ public final class Application extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> roiReportSmtpConfig() { return readText("roi-report-smtp-config"); }
+    public Optional<String> roiReportSmtpConfig() {
+        return readText("roi-report-smtp-config");
+    }
 
     /**
      * send-metadata. Default: <code>always</code>.
@@ -223,5 +272,7 @@ public final class Application extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sendMetadata() { return readText("send-metadata"); }
+    public Optional<String> sendMetadata() {
+        return readText("send-metadata");
+    }
 }

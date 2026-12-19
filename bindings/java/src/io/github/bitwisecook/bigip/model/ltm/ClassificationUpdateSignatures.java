@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/classification/update-signatures.
@@ -30,7 +31,9 @@ public final class ClassificationUpdateSignatures extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ClassificationUpdateSignatures(Observation observation) { super(KIND, ACCESS, observation); }
+    public ClassificationUpdateSignatures(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class ClassificationUpdateSignatures extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ClassificationUpdateSignatures> allIn(View view) { return all(view, KIND, ClassificationUpdateSignatures::new); }
+    public static Map<String, ClassificationUpdateSignatures> allIn(View view) {
+        return all(view, KIND, ClassificationUpdateSignatures::new);
+    }
 
     /**
      * file.
@@ -46,5 +51,7 @@ public final class ClassificationUpdateSignatures extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> file() { return readText("file"); }
+    public Optional<String> file() {
+        return readText("file");
+    }
 }

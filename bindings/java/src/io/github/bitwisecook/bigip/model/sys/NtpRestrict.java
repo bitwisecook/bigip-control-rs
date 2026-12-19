@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * sys/ntp/restrict.
@@ -30,7 +31,9 @@ public final class NtpRestrict extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public NtpRestrict(Observation observation) { super(KIND, ACCESS, observation); }
+    public NtpRestrict(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class NtpRestrict extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, NtpRestrict> allIn(View view) { return all(view, KIND, NtpRestrict::new); }
+    public static Map<String, NtpRestrict> allIn(View view) {
+        return all(view, KIND, NtpRestrict::new);
+    }
 
     /**
      * address.
@@ -46,7 +51,9 @@ public final class NtpRestrict extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> address() { return readText("address"); }
+    public Optional<String> address() {
+        return readText("address");
+    }
 
     /**
      * default-entry.
@@ -54,7 +61,9 @@ public final class NtpRestrict extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultEntry() { return readText("default-entry"); }
+    public Optional<String> defaultEntry() {
+        return readText("default-entry");
+    }
 
     /**
      * description.
@@ -62,7 +71,9 @@ public final class NtpRestrict extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * ignore.
@@ -70,7 +81,9 @@ public final class NtpRestrict extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ignore() { return readText("ignore"); }
+    public Optional<String> ignore() {
+        return readText("ignore");
+    }
 
     /**
      * kod.
@@ -78,7 +91,9 @@ public final class NtpRestrict extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> kod() { return readText("kod"); }
+    public Optional<String> kod() {
+        return readText("kod");
+    }
 
     /**
      * limited.
@@ -86,7 +101,9 @@ public final class NtpRestrict extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> limited() { return readText("limited"); }
+    public Optional<String> limited() {
+        return readText("limited");
+    }
 
     /**
      * low-priority-trap.
@@ -94,7 +111,9 @@ public final class NtpRestrict extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lowPriorityTrap() { return readText("low-priority-trap"); }
+    public Optional<String> lowPriorityTrap() {
+        return readText("low-priority-trap");
+    }
 
     /**
      * mask.
@@ -102,7 +121,9 @@ public final class NtpRestrict extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mask() { return readText("mask"); }
+    public Optional<String> mask() {
+        return readText("mask");
+    }
 
     /**
      * no-modify.
@@ -110,7 +131,9 @@ public final class NtpRestrict extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> noModify() { return readText("no-modify"); }
+    public Optional<String> noModify() {
+        return readText("no-modify");
+    }
 
     /**
      * no-peer.
@@ -118,7 +141,9 @@ public final class NtpRestrict extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> noPeer() { return readText("no-peer"); }
+    public Optional<String> noPeer() {
+        return readText("no-peer");
+    }
 
     /**
      * no-query.
@@ -126,7 +151,9 @@ public final class NtpRestrict extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> noQuery() { return readText("no-query"); }
+    public Optional<String> noQuery() {
+        return readText("no-query");
+    }
 
     /**
      * no-serve-packets.
@@ -134,7 +161,9 @@ public final class NtpRestrict extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> noServePackets() { return readText("no-serve-packets"); }
+    public Optional<String> noServePackets() {
+        return readText("no-serve-packets");
+    }
 
     /**
      * no-trap.
@@ -142,7 +171,9 @@ public final class NtpRestrict extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> noTrap() { return readText("no-trap"); }
+    public Optional<String> noTrap() {
+        return readText("no-trap");
+    }
 
     /**
      * no-trust.
@@ -150,7 +181,9 @@ public final class NtpRestrict extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> noTrust() { return readText("no-trust"); }
+    public Optional<String> noTrust() {
+        return readText("no-trust");
+    }
 
     /**
      * non-ntp-port.
@@ -158,7 +191,9 @@ public final class NtpRestrict extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> nonNtpPort() { return readText("non-ntp-port"); }
+    public Optional<String> nonNtpPort() {
+        return readText("non-ntp-port");
+    }
 
     /**
      * ntp-port.
@@ -166,7 +201,9 @@ public final class NtpRestrict extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ntpPort() { return readText("ntp-port"); }
+    public Optional<String> ntpPort() {
+        return readText("ntp-port");
+    }
 
     /**
      * version.
@@ -174,5 +211,7 @@ public final class NtpRestrict extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> version() { return readText("version"); }
+    public Optional<String> version() {
+        return readText("version");
+    }
 }

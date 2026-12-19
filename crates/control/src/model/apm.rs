@@ -9673,7 +9673,8 @@ impl ProfileAccessEdit<'_> {
     ///
     /// framework-installation-group.
     pub fn set_framework_installation_group(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("framework-installation-group", Value::Text(value.into()));
+        self.0
+            .set("framework-installation-group", Value::Text(value.into()));
         self
     }
 
@@ -9799,7 +9800,8 @@ impl ProfileAccessEdit<'_> {
     ///
     /// max-in-progress-sessions. Default: `128`.
     pub fn set_max_in_progress_sessions(&mut self, value: i64) -> &mut Self {
-        self.0.set("max-in-progress-sessions", Value::Integer(value));
+        self.0
+            .set("max-in-progress-sessions", Value::Integer(value));
         self
     }
 
@@ -9827,7 +9829,8 @@ impl ProfileAccessEdit<'_> {
     ///
     /// modified-since-last-policy-sync. Default: `true`.
     pub fn set_modified_since_last_policy_sync(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("modified-since-last-policy-sync", Value::Text(value.into()));
+        self.0
+            .set("modified-since-last-policy-sync", Value::Text(value.into()));
         self
     }
 
@@ -9897,7 +9900,8 @@ impl ProfileAccessEdit<'_> {
     ///
     /// primary-auth-service.
     pub fn set_primary_auth_service(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("primary-auth-service", Value::Text(value.into()));
+        self.0
+            .set("primary-auth-service", Value::Text(value.into()));
         self
     }
 
@@ -9911,7 +9915,8 @@ impl ProfileAccessEdit<'_> {
     ///
     /// restrict-to-single-client-ip. Default: `false`.
     pub fn set_restrict_to_single_client_ip(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("restrict-to-single-client-ip", Value::Text(value.into()));
+        self.0
+            .set("restrict-to-single-client-ip", Value::Text(value.into()));
         self
     }
 
@@ -9981,7 +9986,8 @@ impl ProfileAccessEdit<'_> {
     ///
     /// use-http-503-on-error. Default: `false`.
     pub fn set_use_http_503_on_error(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("use-http-503-on-error", Value::Text(value.into()));
+        self.0
+            .set("use-http-503-on-error", Value::Text(value.into()));
         self
     }
 
@@ -9995,7 +10001,8 @@ impl ProfileAccessEdit<'_> {
     ///
     /// user-identity-method. Default: `http`.
     pub fn set_user_identity_method(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("user-identity-method", Value::Text(value.into()));
+        self.0
+            .set("user-identity-method", Value::Text(value.into()));
         self
     }
 
@@ -10022,7 +10029,10 @@ impl ProfileAccessEdit<'_> {
     /// Sets `log-settings`.
     ///
     /// log-settings.
-    pub fn set_log_settings(&mut self, paths: impl IntoIterator<Item = impl AsRef<str>>) -> &mut Self {
+    pub fn set_log_settings(
+        &mut self,
+        paths: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> &mut Self {
         self.0.set("log-settings", links(paths));
         self
     }

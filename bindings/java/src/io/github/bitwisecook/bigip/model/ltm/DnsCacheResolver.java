@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/dns/cache/resolver.
@@ -31,7 +32,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DnsCacheResolver(Observation observation) { super(KIND, ACCESS, observation); }
+    public DnsCacheResolver(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DnsCacheResolver> allIn(View view) { return all(view, KIND, DnsCacheResolver::new); }
+    public static Map<String, DnsCacheResolver> allIn(View view) {
+        return all(view, KIND, DnsCacheResolver::new);
+    }
 
     /**
      * allowed-query-time. Default: <code>200</code>.
@@ -47,7 +52,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong allowedQueryTime() { return readInteger("allowed-query-time"); }
+    public OptionalLong allowedQueryTime() {
+        return readInteger("allowed-query-time");
+    }
 
     /**
      * answer-default-zones. Default: <code>no</code>.
@@ -55,7 +62,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> answerDefaultZones() { return readText("answer-default-zones"); }
+    public Optional<String> answerDefaultZones() {
+        return readText("answer-default-zones");
+    }
 
     /**
      * app-service.
@@ -63,7 +72,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -71,7 +82,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * idx. Default: <code>0</code>.
@@ -79,7 +92,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong idx() { return readInteger("idx"); }
+    public OptionalLong idx() {
+        return readInteger("idx");
+    }
 
     /**
      * local-zones.
@@ -87,7 +102,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> localZones() { return readText("local-zones"); }
+    public Optional<String> localZones() {
+        return readText("local-zones");
+    }
 
     /**
      * max-concurrent-queries. Default: <code>1024</code>.
@@ -95,7 +112,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxConcurrentQueries() { return readInteger("max-concurrent-queries"); }
+    public OptionalLong maxConcurrentQueries() {
+        return readInteger("max-concurrent-queries");
+    }
 
     /**
      * max-concurrent-tcp. Default: <code>20</code>.
@@ -103,7 +122,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxConcurrentTcp() { return readInteger("max-concurrent-tcp"); }
+    public OptionalLong maxConcurrentTcp() {
+        return readInteger("max-concurrent-tcp");
+    }
 
     /**
      * max-concurrent-udp. Default: <code>8192</code>.
@@ -111,7 +132,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxConcurrentUdp() { return readInteger("max-concurrent-udp"); }
+    public OptionalLong maxConcurrentUdp() {
+        return readInteger("max-concurrent-udp");
+    }
 
     /**
      * msg-cache-size. Default: <code>1048576</code>.
@@ -119,7 +142,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong msgCacheSize() { return readInteger("msg-cache-size"); }
+    public OptionalLong msgCacheSize() {
+        return readInteger("msg-cache-size");
+    }
 
     /**
      * nameserver-cache-count. Default: <code>16536</code>.
@@ -127,7 +152,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong nameserverCacheCount() { return readInteger("nameserver-cache-count"); }
+    public OptionalLong nameserverCacheCount() {
+        return readInteger("nameserver-cache-count");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -135,7 +162,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * randomize-query-name-case. Default: <code>yes</code>.
@@ -143,7 +172,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> randomizeQueryNameCase() { return readText("randomize-query-name-case"); }
+    public Optional<String> randomizeQueryNameCase() {
+        return readText("randomize-query-name-case");
+    }
 
     /**
      * root-hints.
@@ -151,7 +182,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rootHints() { return readText("root-hints"); }
+    public Optional<String> rootHints() {
+        return readText("root-hints");
+    }
 
     /**
      * route-domain.
@@ -159,7 +192,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> routeDomain() { return readText("route-domain"); }
+    public Optional<String> routeDomain() {
+        return readText("route-domain");
+    }
 
     /**
      * rrset-cache-size. Default: <code>10485760</code>.
@@ -167,7 +202,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong rrsetCacheSize() { return readInteger("rrset-cache-size"); }
+    public OptionalLong rrsetCacheSize() {
+        return readInteger("rrset-cache-size");
+    }
 
     /**
      * rrset-rotate. Default: <code>none</code>.
@@ -175,7 +212,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rrsetRotate() { return readText("rrset-rotate"); }
+    public Optional<String> rrsetRotate() {
+        return readText("rrset-rotate");
+    }
 
     /**
      * type. Default: <code>cache-resolver</code>.
@@ -183,7 +222,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 
     /**
      * unwanted-query-reply-threshold. Default: <code>0</code>.
@@ -191,7 +232,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong unwantedQueryReplyThreshold() { return readInteger("unwanted-query-reply-threshold"); }
+    public OptionalLong unwantedQueryReplyThreshold() {
+        return readInteger("unwanted-query-reply-threshold");
+    }
 
     /**
      * use-ipv4. Default: <code>yes</code>.
@@ -199,7 +242,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> useIpv4() { return readText("use-ipv4"); }
+    public Optional<String> useIpv4() {
+        return readText("use-ipv4");
+    }
 
     /**
      * use-ipv6. Default: <code>yes</code>.
@@ -207,7 +252,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> useIpv6() { return readText("use-ipv6"); }
+    public Optional<String> useIpv6() {
+        return readText("use-ipv6");
+    }
 
     /**
      * use-tcp. Default: <code>yes</code>.
@@ -215,7 +262,9 @@ public final class DnsCacheResolver extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> useTcp() { return readText("use-tcp"); }
+    public Optional<String> useTcp() {
+        return readText("use-tcp");
+    }
 
     /**
      * use-udp. Default: <code>yes</code>.
@@ -223,5 +272,7 @@ public final class DnsCacheResolver extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> useUdp() { return readText("use-udp"); }
+    public Optional<String> useUdp() {
+        return readText("use-udp");
+    }
 }

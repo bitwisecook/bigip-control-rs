@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * security/dos/profile/protocol-sip.
@@ -31,7 +32,9 @@ public final class DosProfileProtocolSip extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DosProfileProtocolSip(Observation observation) { super(KIND, ACCESS, observation); }
+    public DosProfileProtocolSip(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class DosProfileProtocolSip extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DosProfileProtocolSip> allIn(View view) { return all(view, KIND, DosProfileProtocolSip::new); }
+    public static Map<String, DosProfileProtocolSip> allIn(View view) {
+        return all(view, KIND, DosProfileProtocolSip::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class DosProfileProtocolSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * prot-err-atck-rate-increase. Default: <code>500</code>.
@@ -55,7 +62,9 @@ public final class DosProfileProtocolSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong protErrAtckRateIncrease() { return readInteger("prot-err-atck-rate-increase"); }
+    public OptionalLong protErrAtckRateIncrease() {
+        return readInteger("prot-err-atck-rate-increase");
+    }
 
     /**
      * prot-err-atck-rate-limit. Default: <code>10000</code>.
@@ -63,7 +72,9 @@ public final class DosProfileProtocolSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong protErrAtckRateLimit() { return readInteger("prot-err-atck-rate-limit"); }
+    public OptionalLong protErrAtckRateLimit() {
+        return readInteger("prot-err-atck-rate-limit");
+    }
 
     /**
      * prot-err-atck-rate-threshold. Default: <code>1000</code>.
@@ -71,7 +82,9 @@ public final class DosProfileProtocolSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong protErrAtckRateThreshold() { return readInteger("prot-err-atck-rate-threshold"); }
+    public OptionalLong protErrAtckRateThreshold() {
+        return readInteger("prot-err-atck-rate-threshold");
+    }
 
     /**
      * prot-err-attack-detection. Default: <code>disabled</code>.
@@ -79,5 +92,7 @@ public final class DosProfileProtocolSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> protErrAttackDetection() { return readText("prot-err-attack-detection"); }
+    public Optional<String> protErrAttackDetection() {
+        return readText("prot-err-attack-detection");
+    }
 }

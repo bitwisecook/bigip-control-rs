@@ -25,7 +25,9 @@ public final class TunnelsTunnelEdit extends Edit {
      * @param key key of the object
      * @throws IllegalArgumentException if the key has another kind
      */
-    public TunnelsTunnelEdit(Draft tx, Key key) { super(KIND, tx, key); }
+    public TunnelsTunnelEdit(Draft tx, Key key) {
+        super(KIND, tx, key);
+    }
 
     /**
      * Edits one part of an object, such as a member of a pool.
@@ -34,209 +36,245 @@ public final class TunnelsTunnelEdit extends Edit {
      * @param field catalogue name of the parts
      * @param name name of the part
      */
-    public TunnelsTunnelEdit(Edit owner, String field, String name) { super(owner, field, name); }
+    public TunnelsTunnelEdit(Edit owner, String field, String name) {
+        super(owner, field, name);
+    }
 
     /**
      * Sets: app-service.
      *
      * @param value the value. Null is refused: call <code>clearAppService</code>
      */
-    public void setAppService(String value) { change("app-service", value, "clearAppService"); }
+    public void setAppService(String value) {
+        change("app-service", value, "clearAppService");
+    }
 
-    /**
-     * Clears <code>app-service</code>: the field takes its default.
-     */
-    public void clearAppService() { clearField("app-service"); }
+    /** Clears <code>app-service</code>: the field takes its default. */
+    public void clearAppService() {
+        clearField("app-service");
+    }
 
     /**
      * Sets: auto-lasthop. Default: <code>default</code>.
      *
      * @param value the value. Null is refused: call <code>clearAutoLasthop</code>
      */
-    public void setAutoLasthop(String value) { change("auto-lasthop", value, "clearAutoLasthop"); }
+    public void setAutoLasthop(String value) {
+        change("auto-lasthop", value, "clearAutoLasthop");
+    }
 
-    /**
-     * Clears <code>auto-lasthop</code>: the field takes its default.
-     */
-    public void clearAutoLasthop() { clearField("auto-lasthop"); }
+    /** Clears <code>auto-lasthop</code>: the field takes its default. */
+    public void clearAutoLasthop() {
+        clearField("auto-lasthop");
+    }
 
     /**
      * Sets: description.
      *
      * @param value the value. Null is refused: call <code>clearDescription</code>
      */
-    public void setDescription(String value) { change("description", value, "clearDescription"); }
+    public void setDescription(String value) {
+        change("description", value, "clearDescription");
+    }
 
-    /**
-     * Clears <code>description</code>: the field takes its default.
-     */
-    public void clearDescription() { clearField("description"); }
+    /** Clears <code>description</code>: the field takes its default. */
+    public void clearDescription() {
+        clearField("description");
+    }
 
     /**
      * Sets: idle-timeout. Default: <code>300</code>.
      *
      * @param value the value
      */
-    public void setIdleTimeout(long value) { change("idle-timeout", Value.of(value)); }
+    public void setIdleTimeout(long value) {
+        change("idle-timeout", Value.of(value));
+    }
 
-    /**
-     * Clears <code>idle-timeout</code>: the field takes its default.
-     */
-    public void clearIdleTimeout() { clearField("idle-timeout"); }
+    /** Clears <code>idle-timeout</code>: the field takes its default. */
+    public void clearIdleTimeout() {
+        clearField("idle-timeout");
+    }
 
     /**
      * Sets: if-index. Default: <code>0</code>.
      *
      * @param value the value
      */
-    public void setIfIndex(long value) { change("if-index", Value.of(value)); }
+    public void setIfIndex(long value) {
+        change("if-index", Value.of(value));
+    }
 
-    /**
-     * Clears <code>if-index</code>: the field takes its default.
-     */
-    public void clearIfIndex() { clearField("if-index"); }
+    /** Clears <code>if-index</code>: the field takes its default. */
+    public void clearIfIndex() {
+        clearField("if-index");
+    }
 
     /**
      * Sets: key. Default: <code>0</code>.
      *
      * @param value the value
      */
-    public void setKeyValue(long value) { change("key", Value.of(value)); }
+    public void setKeyValue(long value) {
+        change("key", Value.of(value));
+    }
 
-    /**
-     * Clears <code>key</code>: the field takes its default.
-     */
-    public void clearKey() { clearField("key"); }
+    /** Clears <code>key</code>: the field takes its default. */
+    public void clearKey() {
+        clearField("key");
+    }
 
     /**
      * Sets: local-address.
      *
      * @param value the value. Null is refused: call <code>clearLocalAddress</code>
      */
-    public void setLocalAddress(String value) { change("local-address", value, "clearLocalAddress"); }
+    public void setLocalAddress(String value) {
+        change("local-address", value, "clearLocalAddress");
+    }
 
-    /**
-     * Clears <code>local-address</code>: the field takes its default.
-     */
-    public void clearLocalAddress() { clearField("local-address"); }
+    /** Clears <code>local-address</code>: the field takes its default. */
+    public void clearLocalAddress() {
+        clearField("local-address");
+    }
 
     /**
      * Sets: mode. Default: <code>bidirectional</code>.
      *
      * @param value the value. Null is refused: call <code>clearMode</code>
      */
-    public void setMode(String value) { change("mode", value, "clearMode"); }
+    public void setMode(String value) {
+        change("mode", value, "clearMode");
+    }
 
-    /**
-     * Clears <code>mode</code>: the field takes its default.
-     */
-    public void clearMode() { clearField("mode"); }
+    /** Clears <code>mode</code>: the field takes its default. */
+    public void clearMode() {
+        clearField("mode");
+    }
 
     /**
      * Sets: mtu. Default: <code>0</code>.
      *
      * @param value the value
      */
-    public void setMtu(long value) { change("mtu", Value.of(value)); }
+    public void setMtu(long value) {
+        change("mtu", Value.of(value));
+    }
 
-    /**
-     * Clears <code>mtu</code>: the field takes its default.
-     */
-    public void clearMtu() { clearField("mtu"); }
+    /** Clears <code>mtu</code>: the field takes its default. */
+    public void clearMtu() {
+        clearField("mtu");
+    }
 
     /**
      * Sets: tm-partition. Default: <code>Common</code>.
      *
      * @param value the value. Null is refused: call <code>clearTmPartition</code>
      */
-    public void setTmPartition(String value) { change("tm-partition", value, "clearTmPartition"); }
+    public void setTmPartition(String value) {
+        change("tm-partition", value, "clearTmPartition");
+    }
 
-    /**
-     * Clears <code>tm-partition</code>: the field takes its default.
-     */
-    public void clearTmPartition() { clearField("tm-partition"); }
+    /** Clears <code>tm-partition</code>: the field takes its default. */
+    public void clearTmPartition() {
+        clearField("tm-partition");
+    }
 
     /**
      * Sets: profile.
      *
      * @param value the value. Null is refused: call <code>clearProfile</code>
      */
-    public void setProfile(String value) { change("profile", value, "clearProfile"); }
+    public void setProfile(String value) {
+        change("profile", value, "clearProfile");
+    }
 
-    /**
-     * Clears <code>profile</code>: the field takes its default.
-     */
-    public void clearProfile() { clearField("profile"); }
+    /** Clears <code>profile</code>: the field takes its default. */
+    public void clearProfile() {
+        clearField("profile");
+    }
 
     /**
      * Sets: remote-address.
      *
      * @param value the value. Null is refused: call <code>clearRemoteAddress</code>
      */
-    public void setRemoteAddress(String value) { change("remote-address", value, "clearRemoteAddress"); }
+    public void setRemoteAddress(String value) {
+        change("remote-address", value, "clearRemoteAddress");
+    }
 
-    /**
-     * Clears <code>remote-address</code>: the field takes its default.
-     */
-    public void clearRemoteAddress() { clearField("remote-address"); }
+    /** Clears <code>remote-address</code>: the field takes its default. */
+    public void clearRemoteAddress() {
+        clearField("remote-address");
+    }
 
     /**
      * Sets: secondary-address.
      *
      * @param value the value. Null is refused: call <code>clearSecondaryAddress</code>
      */
-    public void setSecondaryAddress(String value) { change("secondary-address", value, "clearSecondaryAddress"); }
+    public void setSecondaryAddress(String value) {
+        change("secondary-address", value, "clearSecondaryAddress");
+    }
 
-    /**
-     * Clears <code>secondary-address</code>: the field takes its default.
-     */
-    public void clearSecondaryAddress() { clearField("secondary-address"); }
+    /** Clears <code>secondary-address</code>: the field takes its default. */
+    public void clearSecondaryAddress() {
+        clearField("secondary-address");
+    }
 
     /**
      * Sets: tos. Default: <code>65535</code>.
      *
      * @param value the value. Null is refused: call <code>clearTos</code>
      */
-    public void setTos(String value) { change("tos", value, "clearTos"); }
+    public void setTos(String value) {
+        change("tos", value, "clearTos");
+    }
 
-    /**
-     * Clears <code>tos</code>: the field takes its default.
-     */
-    public void clearTos() { clearField("tos"); }
+    /** Clears <code>tos</code>: the field takes its default. */
+    public void clearTos() {
+        clearField("tos");
+    }
 
     /**
      * Sets: traffic-group.
      *
      * @param value the value. Null is refused: call <code>clearTrafficGroup</code>
      */
-    public void setTrafficGroup(String value) { change("traffic-group", value, "clearTrafficGroup"); }
+    public void setTrafficGroup(String value) {
+        change("traffic-group", value, "clearTrafficGroup");
+    }
 
-    /**
-     * Clears <code>traffic-group</code>: the field takes its default.
-     */
-    public void clearTrafficGroup() { clearField("traffic-group"); }
+    /** Clears <code>traffic-group</code>: the field takes its default. */
+    public void clearTrafficGroup() {
+        clearField("traffic-group");
+    }
 
     /**
      * Sets: transparent. Default: <code>disabled</code>.
      *
      * @param value the value. Null is refused: call <code>clearTransparent</code>
      */
-    public void setTransparent(String value) { change("transparent", value, "clearTransparent"); }
+    public void setTransparent(String value) {
+        change("transparent", value, "clearTransparent");
+    }
 
-    /**
-     * Clears <code>transparent</code>: the field takes its default.
-     */
-    public void clearTransparent() { clearField("transparent"); }
+    /** Clears <code>transparent</code>: the field takes its default. */
+    public void clearTransparent() {
+        clearField("transparent");
+    }
 
     /**
      * Sets: use-pmtu. Default: <code>enabled</code>.
      *
      * @param value the value. Null is refused: call <code>clearUsePmtu</code>
      */
-    public void setUsePmtu(String value) { change("use-pmtu", value, "clearUsePmtu"); }
+    public void setUsePmtu(String value) {
+        change("use-pmtu", value, "clearUsePmtu");
+    }
 
-    /**
-     * Clears <code>use-pmtu</code>: the field takes its default.
-     */
-    public void clearUsePmtu() { clearField("use-pmtu"); }
+    /** Clears <code>use-pmtu</code>: the field takes its default. */
+    public void clearUsePmtu() {
+        clearField("use-pmtu");
+    }
 }

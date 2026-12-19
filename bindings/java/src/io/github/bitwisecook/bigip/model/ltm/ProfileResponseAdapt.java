@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/response-adapt.
@@ -31,7 +32,9 @@ public final class ProfileResponseAdapt extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileResponseAdapt(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileResponseAdapt(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ProfileResponseAdapt extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileResponseAdapt> allIn(View view) { return all(view, KIND, ProfileResponseAdapt::new); }
+    public static Map<String, ProfileResponseAdapt> allIn(View view) {
+        return all(view, KIND, ProfileResponseAdapt::new);
+    }
 
     /**
      * allow-http-10. Default: <code>no</code>.
@@ -47,7 +52,9 @@ public final class ProfileResponseAdapt extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> allowHttp10() { return readText("allow-http-10"); }
+    public Optional<String> allowHttp10() {
+        return readText("allow-http-10");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class ProfileResponseAdapt extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * defaults-from.
@@ -63,7 +72,9 @@ public final class ProfileResponseAdapt extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * enabled. Default: <code>yes</code>.
@@ -71,7 +82,9 @@ public final class ProfileResponseAdapt extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> enabled() { return readText("enabled"); }
+    public Optional<String> enabled() {
+        return readText("enabled");
+    }
 
     /**
      * internal-virtual.
@@ -79,7 +92,9 @@ public final class ProfileResponseAdapt extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> internalVirtual() { return readText("internal-virtual"); }
+    public Optional<String> internalVirtual() {
+        return readText("internal-virtual");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -87,7 +102,9 @@ public final class ProfileResponseAdapt extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * preview-size. Default: <code>1024</code>.
@@ -95,7 +112,9 @@ public final class ProfileResponseAdapt extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong previewSize() { return readInteger("preview-size"); }
+    public OptionalLong previewSize() {
+        return readInteger("preview-size");
+    }
 
     /**
      * service-down-action. Default: <code>ignore</code>.
@@ -103,7 +122,9 @@ public final class ProfileResponseAdapt extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> serviceDownAction() { return readText("service-down-action"); }
+    public Optional<String> serviceDownAction() {
+        return readText("service-down-action");
+    }
 
     /**
      * timeout. Default: <code>0</code>.
@@ -111,5 +132,7 @@ public final class ProfileResponseAdapt extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong timeout() { return readInteger("timeout"); }
+    public OptionalLong timeout() {
+        return readInteger("timeout");
+    }
 }

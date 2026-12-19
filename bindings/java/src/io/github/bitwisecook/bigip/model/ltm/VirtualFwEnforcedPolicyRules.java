@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/virtual/fw-enforced-policy-rules.
@@ -31,7 +32,9 @@ public final class VirtualFwEnforcedPolicyRules extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public VirtualFwEnforcedPolicyRules(Observation observation) { super(KIND, ACCESS, observation); }
+    public VirtualFwEnforcedPolicyRules(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class VirtualFwEnforcedPolicyRules extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, VirtualFwEnforcedPolicyRules> allIn(View view) { return all(view, KIND, VirtualFwEnforcedPolicyRules::new); }
+    public static Map<String, VirtualFwEnforcedPolicyRules> allIn(View view) {
+        return all(view, KIND, VirtualFwEnforcedPolicyRules::new);
+    }
 
     /**
      * action. Default: <code>none</code>.
@@ -47,7 +52,9 @@ public final class VirtualFwEnforcedPolicyRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> action() { return readText("action"); }
+    public Optional<String> action() {
+        return readText("action");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class VirtualFwEnforcedPolicyRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class VirtualFwEnforcedPolicyRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * ip-protocol.
@@ -71,7 +82,9 @@ public final class VirtualFwEnforcedPolicyRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipProtocol() { return readText("ip-protocol"); }
+    public Optional<String> ipProtocol() {
+        return readText("ip-protocol");
+    }
 
     /**
      * irule.
@@ -79,7 +92,9 @@ public final class VirtualFwEnforcedPolicyRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> irule() { return readText("irule"); }
+    public Optional<String> irule() {
+        return readText("irule");
+    }
 
     /**
      * irule-sample-rate. Default: <code>1</code>.
@@ -87,7 +102,9 @@ public final class VirtualFwEnforcedPolicyRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong iruleSampleRate() { return readInteger("irule-sample-rate"); }
+    public OptionalLong iruleSampleRate() {
+        return readInteger("irule-sample-rate");
+    }
 
     /**
      * log. Default: <code>no</code>.
@@ -95,7 +112,9 @@ public final class VirtualFwEnforcedPolicyRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> log() { return readText("log"); }
+    public Optional<String> log() {
+        return readText("log");
+    }
 
     /**
      * place-after.
@@ -103,7 +122,9 @@ public final class VirtualFwEnforcedPolicyRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> placeAfter() { return readText("place-after"); }
+    public Optional<String> placeAfter() {
+        return readText("place-after");
+    }
 
     /**
      * place-before.
@@ -111,7 +132,9 @@ public final class VirtualFwEnforcedPolicyRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> placeBefore() { return readText("place-before"); }
+    public Optional<String> placeBefore() {
+        return readText("place-before");
+    }
 
     /**
      * rule-list.
@@ -119,7 +142,9 @@ public final class VirtualFwEnforcedPolicyRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ruleList() { return readText("rule-list"); }
+    public Optional<String> ruleList() {
+        return readText("rule-list");
+    }
 
     /**
      * schedule.
@@ -127,7 +152,9 @@ public final class VirtualFwEnforcedPolicyRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> schedule() { return readText("schedule"); }
+    public Optional<String> schedule() {
+        return readText("schedule");
+    }
 
     /**
      * service-policy.
@@ -135,7 +162,9 @@ public final class VirtualFwEnforcedPolicyRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> servicePolicy() { return readText("service-policy"); }
+    public Optional<String> servicePolicy() {
+        return readText("service-policy");
+    }
 
     /**
      * status. Default: <code>enabled</code>.
@@ -143,7 +172,9 @@ public final class VirtualFwEnforcedPolicyRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> status() { return readText("status"); }
+    public Optional<String> status() {
+        return readText("status");
+    }
 
     /**
      * virtual-server.
@@ -151,5 +182,7 @@ public final class VirtualFwEnforcedPolicyRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> virtualServer() { return readText("virtual-server"); }
+    public Optional<String> virtualServer() {
+        return readText("virtual-server");
+    }
 }

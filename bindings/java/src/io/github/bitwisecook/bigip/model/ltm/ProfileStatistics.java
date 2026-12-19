@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/profile/statistics.
@@ -30,7 +31,9 @@ public final class ProfileStatistics extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileStatistics(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileStatistics(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class ProfileStatistics extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileStatistics> allIn(View view) { return all(view, KIND, ProfileStatistics::new); }
+    public static Map<String, ProfileStatistics> allIn(View view) {
+        return all(view, KIND, ProfileStatistics::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * defaults-from.
@@ -54,7 +61,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -62,7 +71,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * field1.
@@ -70,7 +81,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field1() { return readText("field1"); }
+    public Optional<String> field1() {
+        return readText("field1");
+    }
 
     /**
      * field10.
@@ -78,7 +91,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field10() { return readText("field10"); }
+    public Optional<String> field10() {
+        return readText("field10");
+    }
 
     /**
      * field11.
@@ -86,7 +101,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field11() { return readText("field11"); }
+    public Optional<String> field11() {
+        return readText("field11");
+    }
 
     /**
      * field12.
@@ -94,7 +111,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field12() { return readText("field12"); }
+    public Optional<String> field12() {
+        return readText("field12");
+    }
 
     /**
      * field13.
@@ -102,7 +121,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field13() { return readText("field13"); }
+    public Optional<String> field13() {
+        return readText("field13");
+    }
 
     /**
      * field14.
@@ -110,7 +131,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field14() { return readText("field14"); }
+    public Optional<String> field14() {
+        return readText("field14");
+    }
 
     /**
      * field15.
@@ -118,7 +141,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field15() { return readText("field15"); }
+    public Optional<String> field15() {
+        return readText("field15");
+    }
 
     /**
      * field16.
@@ -126,7 +151,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field16() { return readText("field16"); }
+    public Optional<String> field16() {
+        return readText("field16");
+    }
 
     /**
      * field17.
@@ -134,7 +161,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field17() { return readText("field17"); }
+    public Optional<String> field17() {
+        return readText("field17");
+    }
 
     /**
      * field18.
@@ -142,7 +171,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field18() { return readText("field18"); }
+    public Optional<String> field18() {
+        return readText("field18");
+    }
 
     /**
      * field19.
@@ -150,7 +181,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field19() { return readText("field19"); }
+    public Optional<String> field19() {
+        return readText("field19");
+    }
 
     /**
      * field2.
@@ -158,7 +191,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field2() { return readText("field2"); }
+    public Optional<String> field2() {
+        return readText("field2");
+    }
 
     /**
      * field20.
@@ -166,7 +201,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field20() { return readText("field20"); }
+    public Optional<String> field20() {
+        return readText("field20");
+    }
 
     /**
      * field21.
@@ -174,7 +211,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field21() { return readText("field21"); }
+    public Optional<String> field21() {
+        return readText("field21");
+    }
 
     /**
      * field22.
@@ -182,7 +221,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field22() { return readText("field22"); }
+    public Optional<String> field22() {
+        return readText("field22");
+    }
 
     /**
      * field23.
@@ -190,7 +231,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field23() { return readText("field23"); }
+    public Optional<String> field23() {
+        return readText("field23");
+    }
 
     /**
      * field24.
@@ -198,7 +241,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field24() { return readText("field24"); }
+    public Optional<String> field24() {
+        return readText("field24");
+    }
 
     /**
      * field25.
@@ -206,7 +251,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field25() { return readText("field25"); }
+    public Optional<String> field25() {
+        return readText("field25");
+    }
 
     /**
      * field26.
@@ -214,7 +261,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field26() { return readText("field26"); }
+    public Optional<String> field26() {
+        return readText("field26");
+    }
 
     /**
      * field27.
@@ -222,7 +271,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field27() { return readText("field27"); }
+    public Optional<String> field27() {
+        return readText("field27");
+    }
 
     /**
      * field28.
@@ -230,7 +281,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field28() { return readText("field28"); }
+    public Optional<String> field28() {
+        return readText("field28");
+    }
 
     /**
      * field29.
@@ -238,7 +291,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field29() { return readText("field29"); }
+    public Optional<String> field29() {
+        return readText("field29");
+    }
 
     /**
      * field3.
@@ -246,7 +301,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field3() { return readText("field3"); }
+    public Optional<String> field3() {
+        return readText("field3");
+    }
 
     /**
      * field30.
@@ -254,7 +311,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field30() { return readText("field30"); }
+    public Optional<String> field30() {
+        return readText("field30");
+    }
 
     /**
      * field31.
@@ -262,7 +321,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field31() { return readText("field31"); }
+    public Optional<String> field31() {
+        return readText("field31");
+    }
 
     /**
      * field32.
@@ -270,7 +331,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field32() { return readText("field32"); }
+    public Optional<String> field32() {
+        return readText("field32");
+    }
 
     /**
      * field4.
@@ -278,7 +341,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field4() { return readText("field4"); }
+    public Optional<String> field4() {
+        return readText("field4");
+    }
 
     /**
      * field5.
@@ -286,7 +351,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field5() { return readText("field5"); }
+    public Optional<String> field5() {
+        return readText("field5");
+    }
 
     /**
      * field6.
@@ -294,7 +361,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field6() { return readText("field6"); }
+    public Optional<String> field6() {
+        return readText("field6");
+    }
 
     /**
      * field7.
@@ -302,7 +371,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field7() { return readText("field7"); }
+    public Optional<String> field7() {
+        return readText("field7");
+    }
 
     /**
      * field8.
@@ -310,7 +381,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field8() { return readText("field8"); }
+    public Optional<String> field8() {
+        return readText("field8");
+    }
 
     /**
      * field9.
@@ -318,7 +391,9 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> field9() { return readText("field9"); }
+    public Optional<String> field9() {
+        return readText("field9");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -326,5 +401,7 @@ public final class ProfileStatistics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 }

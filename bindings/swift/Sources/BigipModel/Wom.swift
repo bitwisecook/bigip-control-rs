@@ -119,7 +119,9 @@ extension Wom {
 
         /// dictionary-size. Default: `128`.
         public var dictionarySize: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "dictionary-size") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "dictionary-size")
+            }
         }
 
         /// disabled. Default: `true`.
@@ -129,7 +131,9 @@ extension Wom {
 
         /// disk-cache-size. Default: `0`.
         public var diskCacheSize: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "disk-cache-size") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "disk-cache-size")
+            }
         }
 
         /// enabled. Default: `true`.
@@ -139,7 +143,9 @@ extension Wom {
 
         /// max-endpoint-count. Default: `1`.
         public var maxEndpointCount: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-endpoint-count") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-endpoint-count")
+            }
         }
     }
 
@@ -197,27 +203,37 @@ extension Wom {
 
         /// discovered-endpoint. Default: `enabled`.
         public var discoveredEndpoint: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "discovered-endpoint") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "discovered-endpoint")
+            }
         }
 
         /// icmp-max-requests. Default: `1024`.
         public var icmpMaxRequests: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "icmp-max-requests") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "icmp-max-requests")
+            }
         }
 
         /// icmp-min-backoff. Default: `5`.
         public var icmpMinBackoff: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "icmp-min-backoff") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "icmp-min-backoff")
+            }
         }
 
         /// icmp-num-retries. Default: `10`.
         public var icmpNumRetries: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "icmp-num-retries") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "icmp-num-retries")
+            }
         }
 
         /// max-endpoint-count. Default: `0`.
         public var maxEndpointCount: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-endpoint-count") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-endpoint-count")
+            }
         }
 
         /// mode. Default: `enable-all`.
@@ -266,7 +282,9 @@ extension Wom {
 
         /// internal-forwarding. Default: `disabled`.
         public var internalForwarding: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "internal-forwarding") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "internal-forwarding")
+            }
         }
 
         /// ip-encap-mtu.
@@ -345,12 +363,16 @@ extension Wom {
 
         /// fast-set-file-info. Default: `enabled`.
         public var fastSetFileInfo: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "fast-set-file-info") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "fast-set-file-info")
+            }
         }
 
         /// office-2003-extended. Default: `enabled`.
         public var office2003Extended: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "office-2003-extended") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "office-2003-extended")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -394,7 +416,9 @@ extension Wom {
 
         /// adaptive-compression. Default: `enabled`.
         public var adaptiveCompression: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "adaptive-compression") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "adaptive-compression")
+            }
         }
 
         /// app-service.
@@ -409,7 +433,9 @@ extension Wom {
 
         /// compression-codecs.
         public var compressionCodecs: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "compression-codecs") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "compression-codecs")
+            }
         }
 
         /// data-encryption. Default: `disabled`.
@@ -429,7 +455,9 @@ extension Wom {
 
         /// deflate-compression-level. Default: `1`.
         public var deflateCompressionLevel: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "deflate-compression-level") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "deflate-compression-level")
+            }
         }
 
         /// description.
@@ -449,7 +477,9 @@ extension Wom {
 
         /// port-transparency. Default: `enabled`.
         public var portTransparency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "port-transparency") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "port-transparency")
+            }
         }
 
         /// reuse-connection. Default: `enabled`.
@@ -498,12 +528,16 @@ extension Wom {
 
         /// discover-exchange-servers. Default: `disabled`.
         public var discoverExchangeServers: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "discover-exchange-servers") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "discover-exchange-servers")
+            }
         }
 
         /// native-compression. Default: `disabled`.
         public var nativeCompression: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "native-compression") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "native-compression")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -591,7 +625,9 @@ extension Wom {
 
         /// internal-forwarding. Default: `default`.
         public var internalForwarding: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "internal-forwarding") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "internal-forwarding")
+            }
         }
 
         /// ip-encap-mtu.
@@ -689,7 +725,9 @@ extension Wom {
 
         /// idle-time-limit. Default: `0`.
         public var idleTimeLimit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "idle-time-limit") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "idle-time-limit")
+            }
         }
 
         /// ip-ttl-limit. Default: `5`.
@@ -699,7 +737,9 @@ extension Wom {
 
         /// max-server-count. Default: `50`.
         public var maxServerCount: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-server-count") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-server-count")
+            }
         }
 
         /// min-idle-time. Default: `0`.
@@ -709,12 +749,16 @@ extension Wom {
 
         /// min-prefix-length-ipv4. Default: `32`.
         public var minPrefixLengthIpv4: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "min-prefix-length-ipv4") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "min-prefix-length-ipv4")
+            }
         }
 
         /// min-prefix-length-ipv6. Default: `128`.
         public var minPrefixLengthIpv6: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "min-prefix-length-ipv6") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "min-prefix-length-ipv6")
+            }
         }
 
         /// mode. Default: `enabled`.

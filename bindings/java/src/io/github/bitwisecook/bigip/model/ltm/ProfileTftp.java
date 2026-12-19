@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/profile/tftp.
@@ -30,7 +31,9 @@ public final class ProfileTftp extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileTftp(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileTftp(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class ProfileTftp extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileTftp> allIn(View view) { return all(view, KIND, ProfileTftp::new); }
+    public static Map<String, ProfileTftp> allIn(View view) {
+        return all(view, KIND, ProfileTftp::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class ProfileTftp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * defaults-from.
@@ -54,7 +61,9 @@ public final class ProfileTftp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -62,7 +71,9 @@ public final class ProfileTftp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * idle-timeout. Default: <code>30</code>.
@@ -70,7 +81,9 @@ public final class ProfileTftp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> idleTimeout() { return readText("idle-timeout"); }
+    public Optional<String> idleTimeout() {
+        return readText("idle-timeout");
+    }
 
     /**
      * log-profile.
@@ -78,7 +91,9 @@ public final class ProfileTftp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logProfile() { return readText("log-profile"); }
+    public Optional<String> logProfile() {
+        return readText("log-profile");
+    }
 
     /**
      * log-publisher.
@@ -86,7 +101,9 @@ public final class ProfileTftp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logPublisher() { return readText("log-publisher"); }
+    public Optional<String> logPublisher() {
+        return readText("log-publisher");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -94,5 +111,7 @@ public final class ProfileTftp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 }

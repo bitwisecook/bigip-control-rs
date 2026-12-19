@@ -28,13 +28,14 @@ class FileobjectSslKey;
  * Kind `adc/fileobject/ssl-cert`. Access: refer.
  */
 class FileobjectSslCert : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "adc/fileobject/ssl-cert";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FileobjectSslCert(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FileobjectSslCert") {}
+    explicit FileobjectSslCert(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FileobjectSslCert") {}
 };
 
 /**
@@ -43,13 +44,14 @@ public:
  * Kind `adc/fileobject/ssl-crl`. Access: refer.
  */
 class FileobjectSslCrl : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "adc/fileobject/ssl-crl";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FileobjectSslCrl(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FileobjectSslCrl") {}
+    explicit FileobjectSslCrl(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FileobjectSslCrl") {}
 };
 
 /**
@@ -58,13 +60,14 @@ public:
  * Kind `adc/fileobject/ssl-csr`. Access: refer.
  */
 class FileobjectSslCsr : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "adc/fileobject/ssl-csr";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FileobjectSslCsr(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FileobjectSslCsr") {}
+    explicit FileobjectSslCsr(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FileobjectSslCsr") {}
 };
 
 /**
@@ -73,15 +76,16 @@ public:
  * Kind `adc/fileobject/ssl-key`. Access: refer.
  */
 class FileobjectSslKey : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "adc/fileobject/ssl-key";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FileobjectSslKey(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FileobjectSslKey") {}
+    explicit FileobjectSslKey(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FileobjectSslKey") {}
 };
 
-}
+} // namespace bigip::model::adc
 
 #endif

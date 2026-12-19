@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.cli;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * cli/global-settings.
@@ -31,7 +32,9 @@ public final class GlobalSettings extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public GlobalSettings(Observation observation) { super(KIND, ACCESS, observation); }
+    public GlobalSettings(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class GlobalSettings extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, GlobalSettings> allIn(View view) { return all(view, KIND, GlobalSettings::new); }
+    public static Map<String, GlobalSettings> allIn(View view) {
+        return all(view, KIND, GlobalSettings::new);
+    }
 
     /**
      * audit.
@@ -47,7 +52,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> audit() { return readText("audit"); }
+    public Optional<String> audit() {
+        return readText("audit");
+    }
 
     /**
      * description.
@@ -55,7 +62,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * idle-timeout. Default: <code>0</code>.
@@ -63,7 +72,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> idleTimeout() { return readText("idle-timeout"); }
+    public Optional<String> idleTimeout() {
+        return readText("idle-timeout");
+    }
 
     /**
      * scf-backup-number.
@@ -71,7 +82,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong scfBackupNumber() { return readInteger("scf-backup-number"); }
+    public OptionalLong scfBackupNumber() {
+        return readInteger("scf-backup-number");
+    }
 
     /**
      * service.
@@ -79,5 +92,7 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> service() { return readText("service"); }
+    public Optional<String> service() {
+        return readText("service");
+    }
 }

@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * apm/profile/exchange.
@@ -30,7 +31,9 @@ public final class ProfileExchange extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileExchange(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileExchange(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class ProfileExchange extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileExchange> allIn(View view) { return all(view, KIND, ProfileExchange::new); }
+    public static Map<String, ProfileExchange> allIn(View view) {
+        return all(view, KIND, ProfileExchange::new);
+    }
 
     /**
      * active-sync-auth-type. Default: <code>basic</code>.
@@ -46,7 +51,9 @@ public final class ProfileExchange extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> activeSyncAuthType() { return readText("active-sync-auth-type"); }
+    public Optional<String> activeSyncAuthType() {
+        return readText("active-sync-auth-type");
+    }
 
     /**
      * active-sync-sso-config.
@@ -54,7 +61,9 @@ public final class ProfileExchange extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> activeSyncSsoConfig() { return readText("active-sync-sso-config"); }
+    public Optional<String> activeSyncSsoConfig() {
+        return readText("active-sync-sso-config");
+    }
 
     /**
      * null. The device sets it.
@@ -62,7 +71,9 @@ public final class ProfileExchange extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> null_() { return readText("null"); }
+    public Optional<String> null_() {
+        return readText("null");
+    }
 
     /**
      * active-sync-url.
@@ -70,7 +81,9 @@ public final class ProfileExchange extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> activeSyncUrl() { return readText("active-sync-url"); }
+    public Optional<String> activeSyncUrl() {
+        return readText("active-sync-url");
+    }
 
     /**
      * app-service.
@@ -78,7 +91,9 @@ public final class ProfileExchange extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * auto-discover-auth-type. Default: <code>basic</code>.
@@ -86,7 +101,9 @@ public final class ProfileExchange extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> autoDiscoverAuthType() { return readText("auto-discover-auth-type"); }
+    public Optional<String> autoDiscoverAuthType() {
+        return readText("auto-discover-auth-type");
+    }
 
     /**
      * auto-discover-sso-config.
@@ -94,7 +111,9 @@ public final class ProfileExchange extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> autoDiscoverSsoConfig() { return readText("auto-discover-sso-config"); }
+    public Optional<String> autoDiscoverSsoConfig() {
+        return readText("auto-discover-sso-config");
+    }
 
     /**
      * auto-discover-url.
@@ -102,7 +121,9 @@ public final class ProfileExchange extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> autoDiscoverUrl() { return readText("auto-discover-url"); }
+    public Optional<String> autoDiscoverUrl() {
+        return readText("auto-discover-url");
+    }
 
     /**
      * defaults-from.
@@ -110,7 +131,9 @@ public final class ProfileExchange extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -118,7 +141,9 @@ public final class ProfileExchange extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * ntlm-auth-name.
@@ -126,7 +151,9 @@ public final class ProfileExchange extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ntlmAuthName() { return readText("ntlm-auth-name"); }
+    public Optional<String> ntlmAuthName() {
+        return readText("ntlm-auth-name");
+    }
 
     /**
      * offline-address-book-auth-type. Default: <code>basic</code>.
@@ -134,7 +161,9 @@ public final class ProfileExchange extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> offlineAddressBookAuthType() { return readText("offline-address-book-auth-type"); }
+    public Optional<String> offlineAddressBookAuthType() {
+        return readText("offline-address-book-auth-type");
+    }
 
     /**
      * offline-address-book-sso-config.
@@ -142,7 +171,9 @@ public final class ProfileExchange extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> offlineAddressBookSsoConfig() { return readText("offline-address-book-sso-config"); }
+    public Optional<String> offlineAddressBookSsoConfig() {
+        return readText("offline-address-book-sso-config");
+    }
 
     /**
      * offline-address-book-url.
@@ -150,7 +181,9 @@ public final class ProfileExchange extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> offlineAddressBookUrl() { return readText("offline-address-book-url"); }
+    public Optional<String> offlineAddressBookUrl() {
+        return readText("offline-address-book-url");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -158,7 +191,9 @@ public final class ProfileExchange extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * rpc-over-http-auth-type. Default: <code>basic</code>.
@@ -166,7 +201,9 @@ public final class ProfileExchange extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rpcOverHttpAuthType() { return readText("rpc-over-http-auth-type"); }
+    public Optional<String> rpcOverHttpAuthType() {
+        return readText("rpc-over-http-auth-type");
+    }
 
     /**
      * rpc-over-http-sso-config.
@@ -174,7 +211,9 @@ public final class ProfileExchange extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rpcOverHttpSsoConfig() { return readText("rpc-over-http-sso-config"); }
+    public Optional<String> rpcOverHttpSsoConfig() {
+        return readText("rpc-over-http-sso-config");
+    }
 
     /**
      * rpc-over-http-url.
@@ -182,7 +221,9 @@ public final class ProfileExchange extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rpcOverHttpUrl() { return readText("rpc-over-http-url"); }
+    public Optional<String> rpcOverHttpUrl() {
+        return readText("rpc-over-http-url");
+    }
 
     /**
      * user-agent-pattern-for-utf8.
@@ -190,7 +231,9 @@ public final class ProfileExchange extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> userAgentPatternForUtf8() { return readText("user-agent-pattern-for-utf8"); }
+    public Optional<String> userAgentPatternForUtf8() {
+        return readText("user-agent-pattern-for-utf8");
+    }
 
     /**
      * web-service-auth-type. Default: <code>basic</code>.
@@ -198,7 +241,9 @@ public final class ProfileExchange extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> webServiceAuthType() { return readText("web-service-auth-type"); }
+    public Optional<String> webServiceAuthType() {
+        return readText("web-service-auth-type");
+    }
 
     /**
      * web-service-sso-config.
@@ -206,7 +251,9 @@ public final class ProfileExchange extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> webServiceSsoConfig() { return readText("web-service-sso-config"); }
+    public Optional<String> webServiceSsoConfig() {
+        return readText("web-service-sso-config");
+    }
 
     /**
      * web-service-url.
@@ -214,5 +261,7 @@ public final class ProfileExchange extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> webServiceUrl() { return readText("web-service-url"); }
+    public Optional<String> webServiceUrl() {
+        return readText("web-service-url");
+    }
 }

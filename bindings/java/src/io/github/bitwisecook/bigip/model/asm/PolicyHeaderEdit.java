@@ -25,7 +25,9 @@ public final class PolicyHeaderEdit extends Edit {
      * @param key key of the object
      * @throws IllegalArgumentException if the key has another kind
      */
-    public PolicyHeaderEdit(Draft tx, Key key) { super(KIND, tx, key); }
+    public PolicyHeaderEdit(Draft tx, Key key) {
+        super(KIND, tx, key);
+    }
 
     /**
      * Edits one part of an object, such as a member of a pool.
@@ -34,77 +36,91 @@ public final class PolicyHeaderEdit extends Edit {
      * @param field catalogue name of the parts
      * @param name name of the part
      */
-    public PolicyHeaderEdit(Edit owner, String field, String name) { super(owner, field, name); }
+    public PolicyHeaderEdit(Edit owner, String field, String name) {
+        super(owner, field, name);
+    }
 
     /**
      * Sets: Header name. Only a replacement of the object changes it.
      *
      * @param value the value. Null is refused: call <code>clearName</code>
      */
-    public void setNameValue(String value) { change("name", value, "clearName"); }
+    public void setNameValue(String value) {
+        change("name", value, "clearName");
+    }
 
-    /**
-     * Clears <code>name</code>: the field takes its default.
-     */
-    public void clearName() { clearField("name"); }
+    /** Clears <code>name</code>: the field takes its default. */
+    public void clearName() {
+        clearField("name");
+    }
 
     /**
      * Sets: Type. Default: <code>explicit</code>. Only a replacement of the object changes it.
      *
      * @param value the value. Null is refused: call <code>clearType</code>
      */
-    public void setType(String value) { change("type", value, "clearType"); }
+    public void setType(String value) {
+        change("type", value, "clearType");
+    }
 
-    /**
-     * Clears <code>type</code>: the field takes its default.
-     */
-    public void clearType() { clearField("type"); }
+    /** Clears <code>type</code>: the field takes its default. */
+    public void clearType() {
+        clearField("type");
+    }
 
     /**
      * Sets: Mandatory. Default: <code>false</code>.
      *
      * @param value the value
      */
-    public void setMandatory(boolean value) { change("mandatory", Value.of(value)); }
+    public void setMandatory(boolean value) {
+        change("mandatory", Value.of(value));
+    }
 
-    /**
-     * Clears <code>mandatory</code>: the field takes its default.
-     */
-    public void clearMandatory() { clearField("mandatory"); }
+    /** Clears <code>mandatory</code>: the field takes its default. */
+    public void clearMandatory() {
+        clearField("mandatory");
+    }
 
     /**
      * Sets: Check signatures. Default: <code>true</code>.
      *
      * @param value the value
      */
-    public void setCheckSignatures(boolean value) { change("check-signatures", Value.of(value)); }
+    public void setCheckSignatures(boolean value) {
+        change("check-signatures", Value.of(value));
+    }
 
-    /**
-     * Clears <code>check-signatures</code>: the field takes its default.
-     */
-    public void clearCheckSignatures() { clearField("check-signatures"); }
+    /** Clears <code>check-signatures</code>: the field takes its default. */
+    public void clearCheckSignatures() {
+        clearField("check-signatures");
+    }
 
     /**
      * Sets: Allow repeated occurrences.
      *
      * @param value the value
      */
-    public void setAllowRepeatedOccurrences(boolean value) { change("allow-repeated-occurrences", Value.of(value)); }
+    public void setAllowRepeatedOccurrences(boolean value) {
+        change("allow-repeated-occurrences", Value.of(value));
+    }
 
-    /**
-     * Clears <code>allow-repeated-occurrences</code>: the field takes its default.
-     */
-    public void clearAllowRepeatedOccurrences() { clearField("allow-repeated-occurrences"); }
+    /** Clears <code>allow-repeated-occurrences</code>: the field takes its default. */
+    public void clearAllowRepeatedOccurrences() {
+        clearField("allow-repeated-occurrences");
+    }
 
     /**
      * Sets: Mask value in logs. Default: <code>false</code>.
      *
      * @param value the value
      */
-    public void setMaskValueInLogs(boolean value) { change("mask-value-in-logs", Value.of(value)); }
+    public void setMaskValueInLogs(boolean value) {
+        change("mask-value-in-logs", Value.of(value));
+    }
 
-    /**
-     * Clears <code>mask-value-in-logs</code>: the field takes its default.
-     */
-    public void clearMaskValueInLogs() { clearField("mask-value-in-logs"); }
+    /** Clears <code>mask-value-in-logs</code>: the field takes its default. */
+    public void clearMaskValueInLogs() {
+        clearField("mask-value-in-logs");
+    }
 }

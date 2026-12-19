@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/classification/signature-definition.
@@ -30,7 +31,9 @@ public final class ClassificationSignatureDefinition extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ClassificationSignatureDefinition(Observation observation) { super(KIND, ACCESS, observation); }
+    public ClassificationSignatureDefinition(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class ClassificationSignatureDefinition extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ClassificationSignatureDefinition> allIn(View view) { return all(view, KIND, ClassificationSignatureDefinition::new); }
+    public static Map<String, ClassificationSignatureDefinition> allIn(View view) {
+        return all(view, KIND, ClassificationSignatureDefinition::new);
+    }
 
     /**
      * last-attempt-automatic-mode.
@@ -46,7 +51,9 @@ public final class ClassificationSignatureDefinition extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lastAttemptAutomaticMode() { return readText("last-attempt-automatic-mode"); }
+    public Optional<String> lastAttemptAutomaticMode() {
+        return readText("last-attempt-automatic-mode");
+    }
 
     /**
      * last-attempt-datetime.
@@ -54,7 +61,9 @@ public final class ClassificationSignatureDefinition extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lastAttemptDatetime() { return readText("last-attempt-datetime"); }
+    public Optional<String> lastAttemptDatetime() {
+        return readText("last-attempt-datetime");
+    }
 
     /**
      * last-attempt-user.
@@ -62,7 +71,9 @@ public final class ClassificationSignatureDefinition extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lastAttemptUser() { return readText("last-attempt-user"); }
+    public Optional<String> lastAttemptUser() {
+        return readText("last-attempt-user");
+    }
 
     /**
      * last-update-automatic-mode.
@@ -70,7 +81,9 @@ public final class ClassificationSignatureDefinition extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lastUpdateAutomaticMode() { return readText("last-update-automatic-mode"); }
+    public Optional<String> lastUpdateAutomaticMode() {
+        return readText("last-update-automatic-mode");
+    }
 
     /**
      * last-update-datetime.
@@ -78,7 +91,9 @@ public final class ClassificationSignatureDefinition extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lastUpdateDatetime() { return readText("last-update-datetime"); }
+    public Optional<String> lastUpdateDatetime() {
+        return readText("last-update-datetime");
+    }
 
     /**
      * last-update-user.
@@ -86,7 +101,9 @@ public final class ClassificationSignatureDefinition extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lastUpdateUser() { return readText("last-update-user"); }
+    public Optional<String> lastUpdateUser() {
+        return readText("last-update-user");
+    }
 
     /**
      * message.
@@ -94,7 +111,9 @@ public final class ClassificationSignatureDefinition extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> message() { return readText("message"); }
+    public Optional<String> message() {
+        return readText("message");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -102,7 +121,9 @@ public final class ClassificationSignatureDefinition extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * progress-status. Default: <code>none</code>.
@@ -110,5 +131,7 @@ public final class ClassificationSignatureDefinition extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> progressStatus() { return readText("progress-status"); }
+    public Optional<String> progressStatus() {
+        return readText("progress-status");
+    }
 }

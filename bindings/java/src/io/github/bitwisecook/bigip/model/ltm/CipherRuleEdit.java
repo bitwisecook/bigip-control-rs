@@ -24,7 +24,9 @@ public final class CipherRuleEdit extends Edit {
      * @param key key of the object
      * @throws IllegalArgumentException if the key has another kind
      */
-    public CipherRuleEdit(Draft tx, Key key) { super(KIND, tx, key); }
+    public CipherRuleEdit(Draft tx, Key key) {
+        super(KIND, tx, key);
+    }
 
     /**
      * Edits one part of an object, such as a member of a pool.
@@ -33,65 +35,77 @@ public final class CipherRuleEdit extends Edit {
      * @param field catalogue name of the parts
      * @param name name of the part
      */
-    public CipherRuleEdit(Edit owner, String field, String name) { super(owner, field, name); }
+    public CipherRuleEdit(Edit owner, String field, String name) {
+        super(owner, field, name);
+    }
 
     /**
      * Sets: Cipher suites.
      *
      * @param value the value. Null is refused: call <code>clearCipher</code>
      */
-    public void setCipher(String value) { change("cipher", value, "clearCipher"); }
+    public void setCipher(String value) {
+        change("cipher", value, "clearCipher");
+    }
 
-    /**
-     * Clears <code>cipher</code>: the field takes its default.
-     */
-    public void clearCipher() { clearField("cipher"); }
+    /** Clears <code>cipher</code>: the field takes its default. */
+    public void clearCipher() {
+        clearField("cipher");
+    }
 
     /**
      * Sets: Key exchange groups. Default: <code>DEFAULT</code>.
      *
      * @param value the value. Null is refused: call <code>clearDhGroups</code>
      */
-    public void setDhGroups(String value) { change("dh-groups", value, "clearDhGroups"); }
+    public void setDhGroups(String value) {
+        change("dh-groups", value, "clearDhGroups");
+    }
 
-    /**
-     * Clears <code>dh-groups</code>: the field takes its default.
-     */
-    public void clearDhGroups() { clearField("dh-groups"); }
+    /** Clears <code>dh-groups</code>: the field takes its default. */
+    public void clearDhGroups() {
+        clearField("dh-groups");
+    }
 
     /**
      * Sets: app-service.
      *
      * @param value the value. Null is refused: call <code>clearAppService</code>
      */
-    public void setAppService(String value) { change("app-service", value, "clearAppService"); }
+    public void setAppService(String value) {
+        change("app-service", value, "clearAppService");
+    }
 
-    /**
-     * Clears <code>app-service</code>: the field takes its default.
-     */
-    public void clearAppService() { clearField("app-service"); }
+    /** Clears <code>app-service</code>: the field takes its default. */
+    public void clearAppService() {
+        clearField("app-service");
+    }
 
     /**
      * Sets: description.
      *
      * @param value the value. Null is refused: call <code>clearDescription</code>
      */
-    public void setDescription(String value) { change("description", value, "clearDescription"); }
+    public void setDescription(String value) {
+        change("description", value, "clearDescription");
+    }
 
-    /**
-     * Clears <code>description</code>: the field takes its default.
-     */
-    public void clearDescription() { clearField("description"); }
+    /** Clears <code>description</code>: the field takes its default. */
+    public void clearDescription() {
+        clearField("description");
+    }
 
     /**
      * Sets: tm-partition. Default: <code>Common</code>.
      *
      * @param value the value. Null is refused: call <code>clearTmPartition</code>
      */
-    public void setTmPartition(String value) { change("tm-partition", value, "clearTmPartition"); }
+    public void setTmPartition(String value) {
+        change("tm-partition", value, "clearTmPartition");
+    }
 
-    /**
-     * Clears <code>tm-partition</code>: the field takes its default.
-     */
-    public void clearTmPartition() { clearField("tm-partition"); }
+    /** Clears <code>tm-partition</code>: the field takes its default. */
+    public void clearTmPartition() {
+        clearField("tm-partition");
+    }
 }

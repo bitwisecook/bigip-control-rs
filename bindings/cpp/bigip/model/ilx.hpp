@@ -30,7 +30,7 @@ class Workspace;
  * Kind `ilx`. Access: refer.
  */
 class Ilx : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ilx";
     /** What a program can do with the objects of the kind. */
@@ -45,13 +45,14 @@ public:
  * Kind `ilx/global-settings`. Access: read.
  */
 class GlobalSettings : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ilx/global-settings";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit GlobalSettings(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "GlobalSettings") {}
+    explicit GlobalSettings(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "GlobalSettings") {}
     /** debug-port-blacklist. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> debug_port_blacklist() const { return integer_("debug-port-blacklist"); }
 };
@@ -62,7 +63,7 @@ public:
  * Kind `ilx/node-version`. Access: refer.
  */
 class NodeVersion : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ilx/node-version";
     /** What a program can do with the objects of the kind. */
@@ -77,7 +78,7 @@ public:
  * Kind `ilx/plugin`. Access: read.
  */
 class Plugin : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ilx/plugin";
     /** What a program can do with the objects of the kind. */
@@ -98,7 +99,8 @@ public:
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
     /** from-workspace. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> from_workspace() const { return text_("from-workspace"); }
-    /** log-publisher. Default: `/Common/local-db-publisher`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** log-publisher. Default: `/Common/local-db-publisher`. @throws bigip::not_loaded_error If the load did not read
+     * it. */
     ::std::optional<::std::string> log_publisher() const { return text_("log-publisher"); }
     /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
@@ -118,13 +120,14 @@ public:
  * Kind `ilx/plugin/extensions`. Access: read.
  */
 class PluginExtensions : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ilx/plugin/extensions";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PluginExtensions(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PluginExtensions") {}
+    explicit PluginExtensions(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PluginExtensions") {}
     /** allowed-route-domains. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> allowed_route_domains() const { return text_("allowed-route-domains"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
@@ -167,7 +170,7 @@ public:
  * Kind `ilx/workspace`. Access: read.
  */
 class Workspace : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ilx/workspace";
     /** What a program can do with the objects of the kind. */
@@ -182,6 +185,6 @@ public:
     ::std::optional<::std::string> version() const { return text_("version"); }
 };
 
-}
+} // namespace bigip::model::ilx
 
 #endif

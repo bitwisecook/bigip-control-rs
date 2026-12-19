@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/ftp.
@@ -31,7 +32,9 @@ public final class ProfileFtp extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileFtp(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileFtp(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ProfileFtp extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileFtp> allIn(View view) { return all(view, KIND, ProfileFtp::new); }
+    public static Map<String, ProfileFtp> allIn(View view) {
+        return all(view, KIND, ProfileFtp::new);
+    }
 
     /**
      * allow-ftps. Default: <code>disabled</code>.
@@ -47,7 +52,9 @@ public final class ProfileFtp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> allowFtps() { return readText("allow-ftps"); }
+    public Optional<String> allowFtps() {
+        return readText("allow-ftps");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class ProfileFtp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * defaults-from.
@@ -63,7 +72,9 @@ public final class ProfileFtp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -71,7 +82,9 @@ public final class ProfileFtp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * inherit-parent-profile. Default: <code>disabled</code>.
@@ -79,7 +92,9 @@ public final class ProfileFtp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> inheritParentProfile() { return readText("inherit-parent-profile"); }
+    public Optional<String> inheritParentProfile() {
+        return readText("inherit-parent-profile");
+    }
 
     /**
      * inherit-vlan-list. Default: <code>disabled</code>.
@@ -87,7 +102,9 @@ public final class ProfileFtp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> inheritVlanList() { return readText("inherit-vlan-list"); }
+    public Optional<String> inheritVlanList() {
+        return readText("inherit-vlan-list");
+    }
 
     /**
      * log-profile.
@@ -95,7 +112,9 @@ public final class ProfileFtp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logProfile() { return readText("log-profile"); }
+    public Optional<String> logProfile() {
+        return readText("log-profile");
+    }
 
     /**
      * log-publisher.
@@ -103,7 +122,9 @@ public final class ProfileFtp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logPublisher() { return readText("log-publisher"); }
+    public Optional<String> logPublisher() {
+        return readText("log-publisher");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -111,7 +132,9 @@ public final class ProfileFtp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * port. Default: <code>20</code>.
@@ -119,7 +142,9 @@ public final class ProfileFtp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong port() { return readInteger("port"); }
+    public OptionalLong port() {
+        return readInteger("port");
+    }
 
     /**
      * security.
@@ -127,7 +152,9 @@ public final class ProfileFtp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> security() { return readText("security"); }
+    public Optional<String> security() {
+        return readText("security");
+    }
 
     /**
      * translate-extended. Default: <code>enabled</code>.
@@ -135,5 +162,7 @@ public final class ProfileFtp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> translateExtended() { return readText("translate-extended"); }
+    public Optional<String> translateExtended() {
+        return readText("translate-extended");
+    }
 }

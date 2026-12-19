@@ -5,11 +5,12 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
 
 /**
  * sys/turboflex/profile/all.
@@ -29,7 +30,9 @@ public final class TurboflexProfileAll extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public TurboflexProfileAll(Observation observation) { super(KIND, ACCESS, observation); }
+    public TurboflexProfileAll(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -37,5 +40,7 @@ public final class TurboflexProfileAll extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, TurboflexProfileAll> allIn(View view) { return all(view, KIND, TurboflexProfileAll::new); }
+    public static Map<String, TurboflexProfileAll> allIn(View view) {
+        return all(view, KIND, TurboflexProfileAll::new);
+    }
 }

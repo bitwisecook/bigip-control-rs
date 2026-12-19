@@ -13,7 +13,6 @@ package io.github.bitwisecook.bigip.kotlin.model.wom
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.model.wom.AdvertisedRoute
 import io.github.bitwisecook.bigip.model.wom.Deduplication
-import io.github.bitwisecook.bigip.model.wom.DiagnoseConn
 import io.github.bitwisecook.bigip.model.wom.EndpointDiscovery
 import io.github.bitwisecook.bigip.model.wom.LocalEndpoint
 import io.github.bitwisecook.bigip.model.wom.ProfileCifs
@@ -21,295 +20,388 @@ import io.github.bitwisecook.bigip.model.wom.ProfileIsession
 import io.github.bitwisecook.bigip.model.wom.ProfileMapi
 import io.github.bitwisecook.bigip.model.wom.ProfilePassthruWocPlugin
 import io.github.bitwisecook.bigip.model.wom.RemoteEndpoint
-import io.github.bitwisecook.bigip.model.wom.RemoteRoute
 import io.github.bitwisecook.bigip.model.wom.ServerDiscovery
-import io.github.bitwisecook.bigip.model.wom.VerifyConfig
-import io.github.bitwisecook.bigip.model.wom.Wom
 
 /** app-service. */
-val AdvertisedRoute.appService: String? get() = appService().orElse(null)
+val AdvertisedRoute.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val AdvertisedRoute.description: String? get() = description().orElse(null)
+val AdvertisedRoute.description: String?
+    get() = description().orElse(null)
 
 /** dest. */
-val AdvertisedRoute.dest: String? get() = dest().orElse(null)
+val AdvertisedRoute.dest: String?
+    get() = dest().orElse(null)
 
 /** include. Default: `enabled`. */
-val AdvertisedRoute.include: String? get() = include().orElse(null)
+val AdvertisedRoute.include: String?
+    get() = include().orElse(null)
 
 /** label. */
-val AdvertisedRoute.label: String? get() = label().orElse(null)
+val AdvertisedRoute.label: String?
+    get() = label().orElse(null)
 
 /** metric. */
-val AdvertisedRoute.metric: Long? get() = metric().orNull()
+val AdvertisedRoute.metric: Long?
+    get() = metric().orNull()
 
 /** origin. Default: `configured`. */
-val AdvertisedRoute.origin: String? get() = origin().orElse(null)
+val AdvertisedRoute.origin: String?
+    get() = origin().orElse(null)
 
 /** active-codec. Default: `sdd-v2`. */
-val Deduplication.activeCodec: String? get() = activeCodec().orElse(null)
+val Deduplication.activeCodec: String?
+    get() = activeCodec().orElse(null)
 
 /** codec. Default: `sdd-v2`. */
-val Deduplication.codec: String? get() = codec().orElse(null)
+val Deduplication.codec: String?
+    get() = codec().orElse(null)
 
 /** description. */
-val Deduplication.description: String? get() = description().orElse(null)
+val Deduplication.description: String?
+    get() = description().orElse(null)
 
 /** dictionary-size. Default: `128`. */
-val Deduplication.dictionarySize: Long? get() = dictionarySize().orNull()
+val Deduplication.dictionarySize: Long?
+    get() = dictionarySize().orNull()
 
 /** disabled. Default: `true`. */
-val Deduplication.disabled: Boolean? get() = disabled().orElse(null)
+val Deduplication.disabled: Boolean?
+    get() = disabled().orElse(null)
 
 /** disk-cache-size. Default: `0`. */
-val Deduplication.diskCacheSize: Long? get() = diskCacheSize().orNull()
+val Deduplication.diskCacheSize: Long?
+    get() = diskCacheSize().orNull()
 
 /** enabled. Default: `true`. */
-val Deduplication.enabled: Boolean? get() = enabled().orElse(null)
+val Deduplication.enabled: Boolean?
+    get() = enabled().orElse(null)
 
 /** max-endpoint-count. Default: `1`. */
-val Deduplication.maxEndpointCount: Long? get() = maxEndpointCount().orNull()
+val Deduplication.maxEndpointCount: Long?
+    get() = maxEndpointCount().orNull()
 
 /** auto-save. Default: `enabled`. */
-val EndpointDiscovery.autoSave: String? get() = autoSave().orElse(null)
+val EndpointDiscovery.autoSave: String?
+    get() = autoSave().orElse(null)
 
 /** description. */
-val EndpointDiscovery.description: String? get() = description().orElse(null)
+val EndpointDiscovery.description: String?
+    get() = description().orElse(null)
 
 /** discoverable. Default: `enabled`. */
-val EndpointDiscovery.discoverable: String? get() = discoverable().orElse(null)
+val EndpointDiscovery.discoverable: String?
+    get() = discoverable().orElse(null)
 
 /** discovered-endpoint. Default: `enabled`. */
-val EndpointDiscovery.discoveredEndpoint: String? get() = discoveredEndpoint().orElse(null)
+val EndpointDiscovery.discoveredEndpoint: String?
+    get() = discoveredEndpoint().orElse(null)
 
 /** icmp-max-requests. Default: `1024`. */
-val EndpointDiscovery.icmpMaxRequests: Long? get() = icmpMaxRequests().orNull()
+val EndpointDiscovery.icmpMaxRequests: Long?
+    get() = icmpMaxRequests().orNull()
 
 /** icmp-min-backoff. Default: `5`. */
-val EndpointDiscovery.icmpMinBackoff: Long? get() = icmpMinBackoff().orNull()
+val EndpointDiscovery.icmpMinBackoff: Long?
+    get() = icmpMinBackoff().orNull()
 
 /** icmp-num-retries. Default: `10`. */
-val EndpointDiscovery.icmpNumRetries: Long? get() = icmpNumRetries().orNull()
+val EndpointDiscovery.icmpNumRetries: Long?
+    get() = icmpNumRetries().orNull()
 
 /** max-endpoint-count. Default: `0`. */
-val EndpointDiscovery.maxEndpointCount: Long? get() = maxEndpointCount().orNull()
+val EndpointDiscovery.maxEndpointCount: Long?
+    get() = maxEndpointCount().orNull()
 
 /** mode. Default: `enable-all`. */
-val EndpointDiscovery.mode: String? get() = mode().orElse(null)
+val EndpointDiscovery.mode: String?
+    get() = mode().orElse(null)
 
 /** addresses. */
-val LocalEndpoint.addresses: String? get() = addresses().orElse(null)
+val LocalEndpoint.addresses: String?
+    get() = addresses().orElse(null)
 
 /** allow-nat. Default: `enabled`. */
-val LocalEndpoint.allowNat: String? get() = allowNat().orElse(null)
+val LocalEndpoint.allowNat: String?
+    get() = allowNat().orElse(null)
 
 /** description. */
-val LocalEndpoint.description: String? get() = description().orElse(null)
+val LocalEndpoint.description: String?
+    get() = description().orElse(null)
 
 /** endpoint. Default: `enabled`. */
-val LocalEndpoint.endpoint: String? get() = endpoint().orElse(null)
+val LocalEndpoint.endpoint: String?
+    get() = endpoint().orElse(null)
 
 /** internal-forwarding. Default: `disabled`. */
-val LocalEndpoint.internalForwarding: String? get() = internalForwarding().orElse(null)
+val LocalEndpoint.internalForwarding: String?
+    get() = internalForwarding().orElse(null)
 
 /** ip-encap-mtu. */
-val LocalEndpoint.ipEncapMtu: Long? get() = ipEncapMtu().orNull()
+val LocalEndpoint.ipEncapMtu: Long?
+    get() = ipEncapMtu().orNull()
 
 /** ip-encap-profile. */
-val LocalEndpoint.ipEncapProfile: String? get() = ipEncapProfile().orElse(null)
+val LocalEndpoint.ipEncapProfile: String?
+    get() = ipEncapProfile().orElse(null)
 
 /** ip-encap-type. Default: `none`. */
-val LocalEndpoint.ipEncapType: String? get() = ipEncapType().orElse(null)
+val LocalEndpoint.ipEncapType: String?
+    get() = ipEncapType().orElse(null)
 
 /** no-route. Default: `passthru`. */
-val LocalEndpoint.noRoute: String? get() = noRoute().orElse(null)
+val LocalEndpoint.noRoute: String?
+    get() = noRoute().orElse(null)
 
 /** server-ssl. */
-val LocalEndpoint.serverSsl: String? get() = serverSsl().orElse(null)
+val LocalEndpoint.serverSsl: String?
+    get() = serverSsl().orElse(null)
 
 /** snat. Default: `none`. */
-val LocalEndpoint.snat: String? get() = snat().orElse(null)
+val LocalEndpoint.snat: String?
+    get() = snat().orElse(null)
 
 /** tunnel-port. Default: `443`. */
-val LocalEndpoint.tunnelPort: Long? get() = tunnelPort().orNull()
+val LocalEndpoint.tunnelPort: Long?
+    get() = tunnelPort().orNull()
 
 /** app-service. */
-val ProfileCifs.appService: String? get() = appService().orElse(null)
+val ProfileCifs.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileCifs.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileCifs.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileCifs.description: String? get() = description().orElse(null)
+val ProfileCifs.description: String?
+    get() = description().orElse(null)
 
 /** fast-close. Default: `enabled`. */
-val ProfileCifs.fastClose: String? get() = fastClose().orElse(null)
+val ProfileCifs.fastClose: String?
+    get() = fastClose().orElse(null)
 
 /** fast-set-file-info. Default: `enabled`. */
-val ProfileCifs.fastSetFileInfo: String? get() = fastSetFileInfo().orElse(null)
+val ProfileCifs.fastSetFileInfo: String?
+    get() = fastSetFileInfo().orElse(null)
 
 /** office-2003-extended. Default: `enabled`. */
-val ProfileCifs.office2003Extended: String? get() = office2003Extended().orElse(null)
+val ProfileCifs.office2003Extended: String?
+    get() = office2003Extended().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileCifs.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileCifs.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** read-ahead. Default: `enabled`. */
-val ProfileCifs.readAhead: String? get() = readAhead().orElse(null)
+val ProfileCifs.readAhead: String?
+    get() = readAhead().orElse(null)
 
 /** record-replay. Default: `enabled`. */
-val ProfileCifs.recordReplay: String? get() = recordReplay().orElse(null)
+val ProfileCifs.recordReplay: String?
+    get() = recordReplay().orElse(null)
 
 /** write-behind. Default: `enabled`. */
-val ProfileCifs.writeBehind: String? get() = writeBehind().orElse(null)
+val ProfileCifs.writeBehind: String?
+    get() = writeBehind().orElse(null)
 
 /** adaptive-compression. Default: `enabled`. */
-val ProfileIsession.adaptiveCompression: String? get() = adaptiveCompression().orElse(null)
+val ProfileIsession.adaptiveCompression: String?
+    get() = adaptiveCompression().orElse(null)
 
 /** app-service. */
-val ProfileIsession.appService: String? get() = appService().orElse(null)
+val ProfileIsession.appService: String?
+    get() = appService().orElse(null)
 
 /** compression. Default: `enabled`. */
-val ProfileIsession.compression: String? get() = compression().orElse(null)
+val ProfileIsession.compression: String?
+    get() = compression().orElse(null)
 
 /** compression-codecs. */
-val ProfileIsession.compressionCodecs: String? get() = compressionCodecs().orElse(null)
+val ProfileIsession.compressionCodecs: String?
+    get() = compressionCodecs().orElse(null)
 
 /** data-encryption. Default: `disabled`. */
-val ProfileIsession.dataEncryption: String? get() = dataEncryption().orElse(null)
+val ProfileIsession.dataEncryption: String?
+    get() = dataEncryption().orElse(null)
 
 /** deduplication. Default: `enabled`. */
-val ProfileIsession.deduplication: String? get() = deduplication().orElse(null)
+val ProfileIsession.deduplication: String?
+    get() = deduplication().orElse(null)
 
 /** defaults-from. */
-val ProfileIsession.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileIsession.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** deflate-compression-level. Default: `1`. */
-val ProfileIsession.deflateCompressionLevel: Long? get() = deflateCompressionLevel().orNull()
+val ProfileIsession.deflateCompressionLevel: Long?
+    get() = deflateCompressionLevel().orNull()
 
 /** description. */
-val ProfileIsession.description: String? get() = description().orElse(null)
+val ProfileIsession.description: String?
+    get() = description().orElse(null)
 
 /** mode. Default: `enabled`. */
-val ProfileIsession.mode: String? get() = mode().orElse(null)
+val ProfileIsession.mode: String?
+    get() = mode().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileIsession.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileIsession.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** port-transparency. Default: `enabled`. */
-val ProfileIsession.portTransparency: String? get() = portTransparency().orElse(null)
+val ProfileIsession.portTransparency: String?
+    get() = portTransparency().orElse(null)
 
 /** reuse-connection. Default: `enabled`. */
-val ProfileIsession.reuseConnection: String? get() = reuseConnection().orElse(null)
+val ProfileIsession.reuseConnection: String?
+    get() = reuseConnection().orElse(null)
 
 /** target-virtual. Default: `virtual-match-all`. */
-val ProfileIsession.targetVirtual: String? get() = targetVirtual().orElse(null)
+val ProfileIsession.targetVirtual: String?
+    get() = targetVirtual().orElse(null)
 
 /** app-service. */
-val ProfileMapi.appService: String? get() = appService().orElse(null)
+val ProfileMapi.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileMapi.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileMapi.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileMapi.description: String? get() = description().orElse(null)
+val ProfileMapi.description: String?
+    get() = description().orElse(null)
 
 /** discover-exchange-servers. Default: `disabled`. */
-val ProfileMapi.discoverExchangeServers: String? get() = discoverExchangeServers().orElse(null)
+val ProfileMapi.discoverExchangeServers: String?
+    get() = discoverExchangeServers().orElse(null)
 
 /** native-compression. Default: `disabled`. */
-val ProfileMapi.nativeCompression: String? get() = nativeCompression().orElse(null)
+val ProfileMapi.nativeCompression: String?
+    get() = nativeCompression().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileMapi.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileMapi.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfilePassthruWocPlugin.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfilePassthruWocPlugin.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** address. */
-val RemoteEndpoint.address: String? get() = address().orElse(null)
+val RemoteEndpoint.address: String?
+    get() = address().orElse(null)
 
 /** allow-routing. Default: `enabled`. */
-val RemoteEndpoint.allowRouting: String? get() = allowRouting().orElse(null)
+val RemoteEndpoint.allowRouting: String?
+    get() = allowRouting().orElse(null)
 
 /** app-service. */
-val RemoteEndpoint.appService: String? get() = appService().orElse(null)
+val RemoteEndpoint.appService: String?
+    get() = appService().orElse(null)
 
 /** dedup-action. */
-val RemoteEndpoint.dedupAction: String? get() = dedupAction().orElse(null)
+val RemoteEndpoint.dedupAction: String?
+    get() = dedupAction().orElse(null)
 
 /** dedup-codec. Default: `sdd-v2`. */
-val RemoteEndpoint.dedupCodec: String? get() = dedupCodec().orElse(null)
+val RemoteEndpoint.dedupCodec: String?
+    get() = dedupCodec().orElse(null)
 
 /** description. */
-val RemoteEndpoint.description: String? get() = description().orElse(null)
+val RemoteEndpoint.description: String?
+    get() = description().orElse(null)
 
 /** endpoint. Default: `enabled`. */
-val RemoteEndpoint.endpoint: String? get() = endpoint().orElse(null)
+val RemoteEndpoint.endpoint: String?
+    get() = endpoint().orElse(null)
 
 /** internal-forwarding. Default: `default`. */
-val RemoteEndpoint.internalForwarding: String? get() = internalForwarding().orElse(null)
+val RemoteEndpoint.internalForwarding: String?
+    get() = internalForwarding().orElse(null)
 
 /** ip-encap-mtu. */
-val RemoteEndpoint.ipEncapMtu: Long? get() = ipEncapMtu().orNull()
+val RemoteEndpoint.ipEncapMtu: Long?
+    get() = ipEncapMtu().orNull()
 
 /** ip-encap-profile. */
-val RemoteEndpoint.ipEncapProfile: String? get() = ipEncapProfile().orElse(null)
+val RemoteEndpoint.ipEncapProfile: String?
+    get() = ipEncapProfile().orElse(null)
 
 /** ip-encap-type. Default: `default`. */
-val RemoteEndpoint.ipEncapType: String? get() = ipEncapType().orElse(null)
+val RemoteEndpoint.ipEncapType: String?
+    get() = ipEncapType().orElse(null)
 
 /** origin. Default: `configured`. */
-val RemoteEndpoint.origin: String? get() = origin().orElse(null)
+val RemoteEndpoint.origin: String?
+    get() = origin().orElse(null)
 
 /** server-ssl. */
-val RemoteEndpoint.serverSsl: String? get() = serverSsl().orElse(null)
+val RemoteEndpoint.serverSsl: String?
+    get() = serverSsl().orElse(null)
 
 /** snat. Default: `default`. */
-val RemoteEndpoint.snat: String? get() = snat().orElse(null)
+val RemoteEndpoint.snat: String?
+    get() = snat().orElse(null)
 
 /** tunnel-encrypt. Default: `enabled`. */
-val RemoteEndpoint.tunnelEncrypt: String? get() = tunnelEncrypt().orElse(null)
+val RemoteEndpoint.tunnelEncrypt: String?
+    get() = tunnelEncrypt().orElse(null)
 
 /** tunnel-port. Default: `443`. */
-val RemoteEndpoint.tunnelPort: Long? get() = tunnelPort().orNull()
+val RemoteEndpoint.tunnelPort: Long?
+    get() = tunnelPort().orNull()
 
 /** auto-save. Default: `enabled`. */
-val ServerDiscovery.autoSave: String? get() = autoSave().orElse(null)
+val ServerDiscovery.autoSave: String?
+    get() = autoSave().orElse(null)
 
 /** description. */
-val ServerDiscovery.description: String? get() = description().orElse(null)
+val ServerDiscovery.description: String?
+    get() = description().orElse(null)
 
 /** filter-mode. Default: `exclude`. */
-val ServerDiscovery.filterMode: String? get() = filterMode().orElse(null)
+val ServerDiscovery.filterMode: String?
+    get() = filterMode().orElse(null)
 
 /** idle-time-limit. Default: `0`. */
-val ServerDiscovery.idleTimeLimit: Long? get() = idleTimeLimit().orNull()
+val ServerDiscovery.idleTimeLimit: Long?
+    get() = idleTimeLimit().orNull()
 
 /** ip-ttl-limit. Default: `5`. */
-val ServerDiscovery.ipTtlLimit: Long? get() = ipTtlLimit().orNull()
+val ServerDiscovery.ipTtlLimit: Long?
+    get() = ipTtlLimit().orNull()
 
 /** max-server-count. Default: `50`. */
-val ServerDiscovery.maxServerCount: Long? get() = maxServerCount().orNull()
+val ServerDiscovery.maxServerCount: Long?
+    get() = maxServerCount().orNull()
 
 /** min-idle-time. Default: `0`. */
-val ServerDiscovery.minIdleTime: Long? get() = minIdleTime().orNull()
+val ServerDiscovery.minIdleTime: Long?
+    get() = minIdleTime().orNull()
 
 /** min-prefix-length-ipv4. Default: `32`. */
-val ServerDiscovery.minPrefixLengthIpv4: Long? get() = minPrefixLengthIpv4().orNull()
+val ServerDiscovery.minPrefixLengthIpv4: Long?
+    get() = minPrefixLengthIpv4().orNull()
 
 /** min-prefix-length-ipv6. Default: `128`. */
-val ServerDiscovery.minPrefixLengthIpv6: Long? get() = minPrefixLengthIpv6().orNull()
+val ServerDiscovery.minPrefixLengthIpv6: Long?
+    get() = minPrefixLengthIpv6().orNull()
 
 /** mode. Default: `enabled`. */
-val ServerDiscovery.mode: String? get() = mode().orElse(null)
+val ServerDiscovery.mode: String?
+    get() = mode().orElse(null)
 
 /** rtt-threshold. Default: `10`. */
-val ServerDiscovery.rttThreshold: Long? get() = rttThreshold().orNull()
+val ServerDiscovery.rttThreshold: Long?
+    get() = rttThreshold().orNull()
 
 /** subnet-filter. */
-val ServerDiscovery.subnetFilter: String? get() = subnetFilter().orElse(null)
+val ServerDiscovery.subnetFilter: String?
+    get() = subnetFilter().orElse(null)
 
 /** time-unit. Default: `days`. */
-val ServerDiscovery.timeUnit: String? get() = timeUnit().orElse(null)
+val ServerDiscovery.timeUnit: String?
+    get() = timeUnit().orElse(null)

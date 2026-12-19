@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * net/cos/global-settings.
@@ -30,7 +31,9 @@ public final class CosGlobalSettings extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public CosGlobalSettings(Observation observation) { super(KIND, ACCESS, observation); }
+    public CosGlobalSettings(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class CosGlobalSettings extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, CosGlobalSettings> allIn(View view) { return all(view, KIND, CosGlobalSettings::new); }
+    public static Map<String, CosGlobalSettings> allIn(View view) {
+        return all(view, KIND, CosGlobalSettings::new);
+    }
 
     /**
      * default-map-8021p.
@@ -46,7 +51,9 @@ public final class CosGlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultMap8021p() { return readText("default-map-8021p"); }
+    public Optional<String> defaultMap8021p() {
+        return readText("default-map-8021p");
+    }
 
     /**
      * default-map-dscp.
@@ -54,7 +61,9 @@ public final class CosGlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultMapDscp() { return readText("default-map-dscp"); }
+    public Optional<String> defaultMapDscp() {
+        return readText("default-map-dscp");
+    }
 
     /**
      * default-traffic-priority.
@@ -62,7 +71,9 @@ public final class CosGlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultTrafficPriority() { return readText("default-traffic-priority"); }
+    public Optional<String> defaultTrafficPriority() {
+        return readText("default-traffic-priority");
+    }
 
     /**
      * feature-disabled. Default: <code>false</code>.
@@ -70,7 +81,9 @@ public final class CosGlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> featureDisabled() { return readFlag("feature-disabled"); }
+    public Optional<Boolean> featureDisabled() {
+        return readFlag("feature-disabled");
+    }
 
     /**
      * feature-enabled. Default: <code>false</code>.
@@ -78,7 +91,9 @@ public final class CosGlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> featureEnabled() { return readFlag("feature-enabled"); }
+    public Optional<Boolean> featureEnabled() {
+        return readFlag("feature-enabled");
+    }
 
     /**
      * precedence. Default: <code>8021p-only</code>.
@@ -86,5 +101,7 @@ public final class CosGlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> precedence() { return readText("precedence"); }
+    public Optional<String> precedence() {
+        return readText("precedence");
+    }
 }

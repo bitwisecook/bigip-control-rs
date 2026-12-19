@@ -66,22 +66,30 @@ extension Zonerunner {
         }
 
         /// Sets `recursion`.
-        public func set(recursion value: Swift.Bool) throws(BigipErrors.BigipError) { try _target.set("recursion", .flag(value)) }
+        public func set(recursion value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("recursion", .flag(value))
+        }
         /// Gives `recursion` back its default.
         public func clearRecursion() throws(BigipErrors.BigipError) { try _target.clear("recursion") }
 
         /// Sets `version`.
-        public func set(version value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("version", .text(value)) }
+        public func set(version value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("version", .text(value))
+        }
         /// Gives `version` back its default.
         public func clearVersion() throws(BigipErrors.BigipError) { try _target.clear("version") }
 
         /// Sets `max-journal-size`.
-        public func set(maxJournalSize value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("max-journal-size", .text(value)) }
+        public func set(maxJournalSize value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("max-journal-size", .text(value))
+        }
         /// Gives `max-journal-size` back its default.
         public func clearMaxJournalSize() throws(BigipErrors.BigipError) { try _target.clear("max-journal-size") }
 
         /// Sets `check-integrity`.
-        public func set(checkIntegrity value: Swift.Bool) throws(BigipErrors.BigipError) { try _target.set("check-integrity", .flag(value)) }
+        public func set(checkIntegrity value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("check-integrity", .flag(value))
+        }
         /// Gives `check-integrity` back its default.
         public func clearCheckIntegrity() throws(BigipErrors.BigipError) { try _target.clear("check-integrity") }
     }
@@ -131,12 +139,16 @@ extension Zonerunner {
         }
 
         /// Sets `ttl`.
-        public func set(ttl value: Swift.Int64) throws(BigipErrors.BigipError) { try _target.set("ttl", .integer(value)) }
+        public func set(ttl value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("ttl", .integer(value))
+        }
         /// Gives `ttl` back its default.
         public func clearTtl() throws(BigipErrors.BigipError) { try _target.clear("ttl") }
 
         /// Sets `data`.
-        public func set(data value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("data", .text(value)) }
+        public func set(data value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("data", .text(value))
+        }
         /// Gives `data` back its default.
         public func clearData() throws(BigipErrors.BigipError) { try _target.clear("data") }
     }
@@ -186,7 +198,9 @@ extension Zonerunner {
         }
 
         /// Sets `match-clients`.
-        public func set(matchClients value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("match-clients", .text(value)) }
+        public func set(matchClients value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("match-clients", .text(value))
+        }
         /// Gives `match-clients` back its default.
         public func clearMatchClients() throws(BigipErrors.BigipError) { try _target.clear("match-clients") }
     }
@@ -251,12 +265,16 @@ extension Zonerunner {
         }
 
         /// Sets `type`.
-        public func set(type value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("type", .text(value)) }
+        public func set(type value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("type", .text(value))
+        }
         /// Gives `type` back its default.
         public func clearType() throws(BigipErrors.BigipError) { try _target.clear("type") }
 
         /// Sets `allow-update`.
-        public func set(allowUpdate value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("allow-update", .text(value)) }
+        public func set(allowUpdate value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("allow-update", .text(value))
+        }
         /// Gives `allow-update` back its default.
         public func clearAllowUpdate() throws(BigipErrors.BigipError) { try _target.clear("allow-update") }
 
@@ -266,7 +284,9 @@ extension Zonerunner {
         public func clearSoa() throws(BigipErrors.BigipError) { try _target.clear("soa") }
 
         /// Sets `name-servers`.
-        public func set(nameServers value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("name-servers", .text(value)) }
+        public func set(nameServers value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("name-servers", .text(value))
+        }
         /// Gives `name-servers` back its default.
         public func clearNameServers() throws(BigipErrors.BigipError) { try _target.clear("name-servers") }
     }

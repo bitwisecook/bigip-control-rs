@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class Analytics(Object):
     """analytics.
 
@@ -18,7 +17,6 @@ class Analytics(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class AfmSweeperReport(Object):
     """analytics/afm-sweeper/report.
@@ -71,7 +69,6 @@ class AfmSweeperReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class AfmSweeperScheduledReport(Object):
     """analytics/afm-sweeper/scheduled-report.
 
@@ -123,7 +120,6 @@ class AfmSweeperScheduledReport(Object):
     def smtp_config(self) -> str | None:
         """smtp-config."""
 
-
 class ApmApiProtectionScheduledReport(Object):
     """analytics/apm-api-protection/scheduled-report.
 
@@ -132,7 +128,6 @@ class ApmApiProtectionScheduledReport(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ApplicationSecurityAnomaliesReport(Object):
     """analytics/application-security-anomalies/report.
@@ -185,7 +180,6 @@ class ApplicationSecurityAnomaliesReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class ApplicationSecurityAnomaliesScheduledReport(Object):
     """analytics/application-security-anomalies/scheduled-report.
 
@@ -236,7 +230,6 @@ class ApplicationSecurityAnomaliesScheduledReport(Object):
     @property
     def smtp_config(self) -> str | None:
         """smtp-config."""
-
 
 class ApplicationSecurityIncidentsReport(Object):
     """analytics/application-security-incidents/report.
@@ -289,7 +282,6 @@ class ApplicationSecurityIncidentsReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class ApplicationSecurityNetworkReport(Object):
     """analytics/application-security-network/report.
 
@@ -340,7 +332,6 @@ class ApplicationSecurityNetworkReport(Object):
     @property
     def view_by(self) -> str | None:
         """view-by."""
-
 
 class ApplicationSecurityNetworkScheduledReport(Object):
     """analytics/application-security-network/scheduled-report.
@@ -393,7 +384,6 @@ class ApplicationSecurityNetworkScheduledReport(Object):
     def smtp_config(self) -> str | None:
         """smtp-config."""
 
-
 class ApplicationSecurityReport(Object):
     """analytics/application-security/report.
 
@@ -444,7 +434,6 @@ class ApplicationSecurityReport(Object):
     @property
     def view_by(self) -> str | None:
         """view-by."""
-
 
 class ApplicationSecurityScheduledReport(Object):
     """analytics/application-security/scheduled-report.
@@ -497,7 +486,6 @@ class ApplicationSecurityScheduledReport(Object):
     def smtp_config(self) -> str | None:
         """smtp-config."""
 
-
 class AsmBypassReport(Object):
     """analytics/asm-bypass/report.
 
@@ -548,7 +536,6 @@ class AsmBypassReport(Object):
     @property
     def view_by(self) -> str | None:
         """view-by."""
-
 
 class AsmBypassScheduledReport(Object):
     """analytics/asm-bypass/scheduled-report.
@@ -601,7 +588,6 @@ class AsmBypassScheduledReport(Object):
     def smtp_config(self) -> str | None:
         """smtp-config."""
 
-
 class AsmCpuReport(Object):
     """analytics/asm-cpu/report.
 
@@ -652,7 +638,6 @@ class AsmCpuReport(Object):
     @property
     def view_by(self) -> str | None:
         """view-by."""
-
 
 class AsmCpuScheduledReport(Object):
     """analytics/asm-cpu/scheduled-report.
@@ -705,7 +690,6 @@ class AsmCpuScheduledReport(Object):
     def smtp_config(self) -> str | None:
         """smtp-config."""
 
-
 class AsmEnforcedEntitiesReport(Object):
     """analytics/asm-enforced-entities/report.
 
@@ -756,7 +740,6 @@ class AsmEnforcedEntitiesReport(Object):
     @property
     def view_by(self) -> str | None:
         """view-by."""
-
 
 class AsmLearningSuggestionsReport(Object):
     """analytics/asm-learning-suggestions/report.
@@ -809,7 +792,6 @@ class AsmLearningSuggestionsReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class AsmMemoryReport(Object):
     """analytics/asm-memory/report.
 
@@ -860,7 +842,6 @@ class AsmMemoryReport(Object):
     @property
     def view_by(self) -> str | None:
         """view-by."""
-
 
 class AsmMemoryScheduledReport(Object):
     """analytics/asm-memory/scheduled-report.
@@ -913,7 +894,6 @@ class AsmMemoryScheduledReport(Object):
     def smtp_config(self) -> str | None:
         """smtp-config."""
 
-
 class AsmPolicyChangesReport(Object):
     """analytics/asm-policy-changes/report.
 
@@ -965,7 +945,6 @@ class AsmPolicyChangesReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class AsmViolationReport(Object):
     """analytics/asm-violation/report.
 
@@ -974,7 +953,6 @@ class AsmViolationReport(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class AsmViolationScheduledReport(Object):
     """analytics/asm-violation/scheduled-report.
@@ -985,7 +963,6 @@ class AsmViolationScheduledReport(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class BotDefenseEventReport(Object):
     """analytics/bot-defense-event/report.
 
@@ -995,7 +972,6 @@ class BotDefenseEventReport(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class CpuPerVipReport(Object):
     """analytics/cpu-per-vip/report.
 
@@ -1004,7 +980,6 @@ class CpuPerVipReport(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class CpuReport(Object):
     """analytics/cpu/report.
@@ -1057,7 +1032,6 @@ class CpuReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class CpuScheduledReport(Object):
     """analytics/cpu/scheduled-report.
 
@@ -1109,7 +1083,6 @@ class CpuScheduledReport(Object):
     def smtp_config(self) -> str | None:
         """smtp-config."""
 
-
 class DeviceTrafficReport(Object):
     """analytics/device-traffic/report.
 
@@ -1119,7 +1092,6 @@ class DeviceTrafficReport(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class DeviceTrafficScheduledReport(Object):
     """analytics/device-traffic/scheduled-report.
 
@@ -1128,7 +1100,6 @@ class DeviceTrafficScheduledReport(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class DiskInfoReport(Object):
     """analytics/disk-info/report.
@@ -1181,7 +1152,6 @@ class DiskInfoReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class DiskInfoScheduledReport(Object):
     """analytics/disk-info/scheduled-report.
 
@@ -1232,7 +1202,6 @@ class DiskInfoScheduledReport(Object):
     @property
     def smtp_config(self) -> str | None:
         """smtp-config."""
-
 
 class DnsCacheResolverReport(Object):
     """analytics/dns-cache-resolver/report.
@@ -1285,7 +1254,6 @@ class DnsCacheResolverReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class DnsDosReport(Object):
     """analytics/dns-dos/report.
 
@@ -1336,7 +1304,6 @@ class DnsDosReport(Object):
     @property
     def view_by(self) -> str | None:
         """view-by."""
-
 
 class DnsProfileReport(Object):
     """analytics/dns-profile/report.
@@ -1389,7 +1356,6 @@ class DnsProfileReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class DnsProtocolReport(Object):
     """analytics/dns-protocol/report.
 
@@ -1441,7 +1407,6 @@ class DnsProtocolReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class DnsProtocolScheduledReport(Object):
     """analytics/dns-protocol/scheduled-report.
 
@@ -1451,7 +1416,6 @@ class DnsProtocolScheduledReport(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class DnsRpzReport(Object):
     """analytics/dns-rpz/report.
 
@@ -1460,7 +1424,6 @@ class DnsRpzReport(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class DnsReport(Object):
     """analytics/dns/report.
@@ -1513,7 +1476,6 @@ class DnsReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class DnsScheduledReport(Object):
     """analytics/dns/scheduled-report.
 
@@ -1564,7 +1526,6 @@ class DnsScheduledReport(Object):
     @property
     def smtp_config(self) -> str | None:
         """smtp-config."""
-
 
 class DosL3Report(Object):
     """analytics/dos-l3/report.
@@ -1617,7 +1578,6 @@ class DosL3Report(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class DosL3ScheduledReport(Object):
     """analytics/dos-l3/scheduled-report.
 
@@ -1668,7 +1628,6 @@ class DosL3ScheduledReport(Object):
     @property
     def smtp_config(self) -> str | None:
         """smtp-config."""
-
 
 class DosL7Report(Object):
     """analytics/dos-l7/report.
@@ -1721,7 +1680,6 @@ class DosL7Report(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class DosVisAttacksReport(Object):
     """analytics/dos-vis-attacks/report.
 
@@ -1772,7 +1730,6 @@ class DosVisAttacksReport(Object):
     @property
     def view_by(self) -> str | None:
         """view-by."""
-
 
 class DosVisCommonReport(Object):
     """analytics/dos-vis-common/report.
@@ -1825,7 +1782,6 @@ class DosVisCommonReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class DosVisVipsReport(Object):
     """analytics/dos-vis-vips/report.
 
@@ -1877,7 +1833,6 @@ class DosVisVipsReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class FwNatReport(Object):
     """analytics/fw-nat/report.
 
@@ -1887,7 +1842,6 @@ class FwNatReport(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class FwNatScheduledReport(Object):
     """analytics/fw-nat/scheduled-report.
 
@@ -1896,7 +1850,6 @@ class FwNatScheduledReport(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class GlobalSettings(Object):
     """analytics/global-settings.
@@ -1939,7 +1892,6 @@ class GlobalSettings(Object):
     @property
     def use_offbox(self) -> str | None:
         """use-offbox. Default: ``disabled``."""
-
 
 class GtmWideipReport(Object):
     """analytics/gtm-wideip/report.
@@ -1992,7 +1944,6 @@ class GtmWideipReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class GuiWidget(Object):
     """analytics/gui-widget.
 
@@ -2043,7 +1994,6 @@ class GuiWidget(Object):
     @property
     def widget_type(self) -> int | None:
         """widget-type."""
-
 
 class HttpReport(Object):
     """analytics/http/report.
@@ -2096,7 +2046,6 @@ class HttpReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class HttpScheduledReport(Object):
     """analytics/http/scheduled-report.
 
@@ -2147,7 +2096,6 @@ class HttpScheduledReport(Object):
     @property
     def smtp_config(self) -> str | None:
         """smtp-config."""
-
 
 class IpIntelligenceReport(Object):
     """analytics/ip-intelligence/report.
@@ -2200,7 +2148,6 @@ class IpIntelligenceReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class IpIntelligenceScheduledReport(Object):
     """analytics/ip-intelligence/scheduled-report.
 
@@ -2251,7 +2198,6 @@ class IpIntelligenceScheduledReport(Object):
     @property
     def smtp_config(self) -> str | None:
         """smtp-config."""
-
 
 class IpLayerReport(Object):
     """analytics/ip-layer/report.
@@ -2304,7 +2250,6 @@ class IpLayerReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class IpLayerScheduledReport(Object):
     """analytics/ip-layer/scheduled-report.
 
@@ -2355,7 +2300,6 @@ class IpLayerScheduledReport(Object):
     @property
     def smtp_config(self) -> str | None:
         """smtp-config."""
-
 
 class LsnPoolReport(Object):
     """analytics/lsn-pool/report.
@@ -2408,7 +2352,6 @@ class LsnPoolReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class LsnPoolScheduledReport(Object):
     """analytics/lsn-pool/scheduled-report.
 
@@ -2460,7 +2403,6 @@ class LsnPoolScheduledReport(Object):
     def smtp_config(self) -> str | None:
         """smtp-config."""
 
-
 class MemoryPerProcessReport(Object):
     """analytics/memory-per-process/report.
 
@@ -2469,7 +2411,6 @@ class MemoryPerProcessReport(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class MemoryReport(Object):
     """analytics/memory/report.
@@ -2522,7 +2463,6 @@ class MemoryReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class MemoryScheduledReport(Object):
     """analytics/memory/scheduled-report.
 
@@ -2573,7 +2513,6 @@ class MemoryScheduledReport(Object):
     @property
     def smtp_config(self) -> str | None:
         """smtp-config."""
-
 
 class NetworkReport(Object):
     """analytics/network/report.
@@ -2626,7 +2565,6 @@ class NetworkReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class NetworkScheduledReport(Object):
     """analytics/network/scheduled-report.
 
@@ -2678,7 +2616,6 @@ class NetworkScheduledReport(Object):
     def smtp_config(self) -> str | None:
         """smtp-config."""
 
-
 class NetworkStaleRules(Object):
     """analytics/network/stale-rules.
 
@@ -2702,7 +2639,6 @@ class NetworkStaleRules(Object):
     @property
     def type_(self) -> str | None:
         """type. Default: ``enforced``."""
-
 
 class PemReport(Object):
     """analytics/pem/report.
@@ -2755,7 +2691,6 @@ class PemReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class PemScheduledReport(Object):
     """analytics/pem/scheduled-report.
 
@@ -2806,7 +2741,6 @@ class PemScheduledReport(Object):
     @property
     def smtp_config(self) -> str | None:
         """smtp-config."""
-
 
 class PoolTrafficReport(Object):
     """analytics/pool-traffic/report.
@@ -2859,7 +2793,6 @@ class PoolTrafficReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class PoolTrafficScheduledReport(Object):
     """analytics/pool-traffic/scheduled-report.
 
@@ -2910,7 +2843,6 @@ class PoolTrafficScheduledReport(Object):
     @property
     def smtp_config(self) -> str | None:
         """smtp-config."""
-
 
 class PredefinedReport(Object):
     """analytics/predefined-report.
@@ -2972,7 +2904,6 @@ class PredefinedReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class ProcCpuReport(Object):
     """analytics/proc-cpu/report.
 
@@ -3023,7 +2954,6 @@ class ProcCpuReport(Object):
     @property
     def view_by(self) -> str | None:
         """view-by."""
-
 
 class ProcCpuScheduledReport(Object):
     """analytics/proc-cpu/scheduled-report.
@@ -3076,7 +3006,6 @@ class ProcCpuScheduledReport(Object):
     def smtp_config(self) -> str | None:
         """smtp-config."""
 
-
 class ProtocolInspectionReport(Object):
     """analytics/protocol-inspection/report.
 
@@ -3085,7 +3014,6 @@ class ProtocolInspectionReport(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProtocolSecurityHttpReport(Object):
     """analytics/protocol-security-http/report.
@@ -3138,7 +3066,6 @@ class ProtocolSecurityHttpReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class ProtocolSecurityHttpScheduledReport(Object):
     """analytics/protocol-security-http/scheduled-report.
 
@@ -3189,7 +3116,6 @@ class ProtocolSecurityHttpScheduledReport(Object):
     @property
     def smtp_config(self) -> str | None:
         """smtp-config."""
-
 
 class ProtocolSecurityReport(Object):
     """analytics/protocol-security/report.
@@ -3242,7 +3168,6 @@ class ProtocolSecurityReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class ProtocolSecurityScheduledReport(Object):
     """analytics/protocol-security/scheduled-report.
 
@@ -3293,7 +3218,6 @@ class ProtocolSecurityScheduledReport(Object):
     @property
     def smtp_config(self) -> str | None:
         """smtp-config."""
-
 
 class Report(Object):
     """analytics/report.
@@ -3346,7 +3270,6 @@ class Report(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class SipDosReport(Object):
     """analytics/sip-dos/report.
 
@@ -3397,7 +3320,6 @@ class SipDosReport(Object):
     @property
     def view_by(self) -> str | None:
         """view-by."""
-
 
 class SipDosScheduledReport(Object):
     """analytics/sip-dos/scheduled-report.
@@ -3450,7 +3372,6 @@ class SipDosScheduledReport(Object):
     def smtp_config(self) -> str | None:
         """smtp-config."""
 
-
 class SipReport(Object):
     """analytics/sip/report.
 
@@ -3501,7 +3422,6 @@ class SipReport(Object):
     @property
     def view_by(self) -> str | None:
         """view-by."""
-
 
 class SipScheduledReport(Object):
     """analytics/sip/scheduled-report.
@@ -3554,7 +3474,6 @@ class SipScheduledReport(Object):
     def smtp_config(self) -> str | None:
         """smtp-config."""
 
-
 class SslOrchestratorServiceVirtualReport(Object):
     """analytics/ssl-orchestrator-service-virtual/report.
 
@@ -3564,7 +3483,6 @@ class SslOrchestratorServiceVirtualReport(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class SslOrchestratorServiceVirtualScheduledReport(Object):
     """analytics/ssl-orchestrator-service-virtual/scheduled-report.
 
@@ -3573,7 +3491,6 @@ class SslOrchestratorServiceVirtualScheduledReport(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class SslOrchestratorReport(Object):
     """analytics/ssl-orchestrator/report.
@@ -3626,7 +3543,6 @@ class SslOrchestratorReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class SslOrchestratorScheduledReport(Object):
     """analytics/ssl-orchestrator/scheduled-report.
 
@@ -3677,7 +3593,6 @@ class SslOrchestratorScheduledReport(Object):
     @property
     def smtp_config(self) -> str | None:
         """smtp-config."""
-
 
 class SwgBlockedReport(Object):
     """analytics/swg-blocked/report.
@@ -3730,7 +3645,6 @@ class SwgBlockedReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class SwgBlockedScheduledReport(Object):
     """analytics/swg-blocked/scheduled-report.
 
@@ -3781,7 +3695,6 @@ class SwgBlockedScheduledReport(Object):
     @property
     def smtp_config(self) -> str | None:
         """smtp-config."""
-
 
 class SwgReport(Object):
     """analytics/swg/report.
@@ -3834,7 +3747,6 @@ class SwgReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class SwgScheduledReport(Object):
     """analytics/swg/scheduled-report.
 
@@ -3885,7 +3797,6 @@ class SwgScheduledReport(Object):
     @property
     def smtp_config(self) -> str | None:
         """smtp-config."""
-
 
 class SystemMonitorReport(Object):
     """analytics/system-monitor/report.
@@ -3938,7 +3849,6 @@ class SystemMonitorReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class TcpAnalyticsReport(Object):
     """analytics/tcp-analytics/report.
 
@@ -3989,7 +3899,6 @@ class TcpAnalyticsReport(Object):
     @property
     def view_by(self) -> str | None:
         """view-by."""
-
 
 class TcpAnalyticsScheduledReport(Object):
     """analytics/tcp-analytics/scheduled-report.
@@ -4042,7 +3951,6 @@ class TcpAnalyticsScheduledReport(Object):
     def smtp_config(self) -> str | None:
         """smtp-config."""
 
-
 class TcpReport(Object):
     """analytics/tcp/report.
 
@@ -4093,7 +4001,6 @@ class TcpReport(Object):
     @property
     def view_by(self) -> str | None:
         """view-by."""
-
 
 class TcpScheduledReport(Object):
     """analytics/tcp/scheduled-report.
@@ -4146,7 +4053,6 @@ class TcpScheduledReport(Object):
     def smtp_config(self) -> str | None:
         """smtp-config."""
 
-
 class TmmDnsZoneReport(Object):
     """analytics/tmm-dns-zone/report.
 
@@ -4197,7 +4103,6 @@ class TmmDnsZoneReport(Object):
     @property
     def view_by(self) -> str | None:
         """view-by."""
-
 
 class TrafficClassificationReport(Object):
     """analytics/traffic-classification/report.
@@ -4250,7 +4155,6 @@ class TrafficClassificationReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class TrafficClassificationScheduledReport(Object):
     """analytics/traffic-classification/scheduled-report.
 
@@ -4301,7 +4205,6 @@ class TrafficClassificationScheduledReport(Object):
     @property
     def smtp_config(self) -> str | None:
         """smtp-config."""
-
 
 class UdpReport(Object):
     """analytics/udp/report.
@@ -4354,7 +4257,6 @@ class UdpReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class UdpScheduledReport(Object):
     """analytics/udp/scheduled-report.
 
@@ -4406,7 +4308,6 @@ class UdpScheduledReport(Object):
     def smtp_config(self) -> str | None:
         """smtp-config."""
 
-
 class UriType(Object):
     """analytics/uri-type.
 
@@ -4415,7 +4316,6 @@ class UriType(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class VcmpReport(Object):
     """analytics/vcmp/report.
@@ -4468,7 +4368,6 @@ class VcmpReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class VcmpScheduledReport(Object):
     """analytics/vcmp/scheduled-report.
 
@@ -4519,7 +4418,6 @@ class VcmpScheduledReport(Object):
     @property
     def smtp_config(self) -> str | None:
         """smtp-config."""
-
 
 class VirtualReport(Object):
     """analytics/virtual/report.
@@ -4572,7 +4470,6 @@ class VirtualReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-
 class VirtualScheduledReport(Object):
     """analytics/virtual/scheduled-report.
 
@@ -4623,7 +4520,6 @@ class VirtualScheduledReport(Object):
     @property
     def smtp_config(self) -> str | None:
         """smtp-config."""
-
 
 __all__ = [
     "AfmSweeperReport",

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/bwc/policy.
@@ -31,7 +32,9 @@ public final class BwcPolicy extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public BwcPolicy(Observation observation) { super(KIND, ACCESS, observation); }
+    public BwcPolicy(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class BwcPolicy extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, BwcPolicy> allIn(View view) { return all(view, KIND, BwcPolicy::new); }
+    public static Map<String, BwcPolicy> allIn(View view) {
+        return all(view, KIND, BwcPolicy::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class BwcPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -55,7 +62,9 @@ public final class BwcPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * dynamic. Default: <code>disabled</code>.
@@ -63,7 +72,9 @@ public final class BwcPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dynamic() { return readText("dynamic"); }
+    public Optional<String> dynamic() {
+        return readText("dynamic");
+    }
 
     /**
      * ip-tos. Default: <code>255</code>.
@@ -71,7 +82,9 @@ public final class BwcPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipTos() { return readText("ip-tos"); }
+    public Optional<String> ipTos() {
+        return readText("ip-tos");
+    }
 
     /**
      * link-qos. Default: <code>255</code>.
@@ -79,7 +92,9 @@ public final class BwcPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> linkQos() { return readText("link-qos"); }
+    public Optional<String> linkQos() {
+        return readText("link-qos");
+    }
 
     /**
      * log-period. Default: <code>2048</code>.
@@ -87,7 +102,9 @@ public final class BwcPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong logPeriod() { return readInteger("log-period"); }
+    public OptionalLong logPeriod() {
+        return readInteger("log-period");
+    }
 
     /**
      * log-publisher.
@@ -95,7 +112,9 @@ public final class BwcPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logPublisher() { return readText("log-publisher"); }
+    public Optional<String> logPublisher() {
+        return readText("log-publisher");
+    }
 
     /**
      * max-rate. Default: <code>0</code>.
@@ -103,7 +122,9 @@ public final class BwcPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxRate() { return readInteger("max-rate"); }
+    public OptionalLong maxRate() {
+        return readInteger("max-rate");
+    }
 
     /**
      * max-user-rate. Default: <code>0</code>.
@@ -111,7 +132,9 @@ public final class BwcPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxUserRate() { return readInteger("max-user-rate"); }
+    public OptionalLong maxUserRate() {
+        return readInteger("max-user-rate");
+    }
 
     /**
      * max-user-rate-pps. Default: <code>0</code>.
@@ -119,7 +142,9 @@ public final class BwcPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxUserRatePps() { return readInteger("max-user-rate-pps"); }
+    public OptionalLong maxUserRatePps() {
+        return readInteger("max-user-rate-pps");
+    }
 
     /**
      * measure. Default: <code>disabled</code>.
@@ -127,7 +152,9 @@ public final class BwcPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> measure() { return readText("measure"); }
+    public Optional<String> measure() {
+        return readText("measure");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -135,7 +162,9 @@ public final class BwcPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * traffic-priority-map.
@@ -143,5 +172,7 @@ public final class BwcPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trafficPriorityMap() { return readText("traffic-priority-map"); }
+    public Optional<String> trafficPriorityMap() {
+        return readText("traffic-priority-map");
+    }
 }

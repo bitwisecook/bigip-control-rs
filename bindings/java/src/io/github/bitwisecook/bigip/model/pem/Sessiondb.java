@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.pem;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * pem/sessiondb.
@@ -31,7 +32,9 @@ public final class Sessiondb extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Sessiondb(Observation observation) { super(KIND, ACCESS, observation); }
+    public Sessiondb(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class Sessiondb extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Sessiondb> allIn(View view) { return all(view, KIND, Sessiondb::new); }
+    public static Map<String, Sessiondb> allIn(View view) {
+        return all(view, KIND, Sessiondb::new);
+    }
 
     /**
      * attr.
@@ -47,7 +52,9 @@ public final class Sessiondb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> attr() { return readText("attr"); }
+    public Optional<String> attr() {
+        return readText("attr");
+    }
 
     /**
      * blade.
@@ -55,7 +62,9 @@ public final class Sessiondb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong blade() { return readInteger("blade"); }
+    public OptionalLong blade() {
+        return readInteger("blade");
+    }
 
     /**
      * called-station-id.
@@ -63,7 +72,9 @@ public final class Sessiondb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> calledStationId() { return readText("called-station-id"); }
+    public Optional<String> calledStationId() {
+        return readText("called-station-id");
+    }
 
     /**
      * calling-station-id.
@@ -71,7 +82,9 @@ public final class Sessiondb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> callingStationId() { return readText("calling-station-id"); }
+    public Optional<String> callingStationId() {
+        return readText("calling-station-id");
+    }
 
     /**
      * columns.
@@ -79,7 +92,9 @@ public final class Sessiondb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> columns() { return readText("columns"); }
+    public Optional<String> columns() {
+        return readText("columns");
+    }
 
     /**
      * device-name.
@@ -87,7 +102,9 @@ public final class Sessiondb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> deviceName() { return readText("device-name"); }
+    public Optional<String> deviceName() {
+        return readText("device-name");
+    }
 
     /**
      * device-os.
@@ -95,7 +112,9 @@ public final class Sessiondb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> deviceOs() { return readText("device-os"); }
+    public Optional<String> deviceOs() {
+        return readText("device-os");
+    }
 
     /**
      * imeisv.
@@ -103,7 +122,9 @@ public final class Sessiondb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> imeisv() { return readText("imeisv"); }
+    public Optional<String> imeisv() {
+        return readText("imeisv");
+    }
 
     /**
      * imsi.
@@ -111,7 +132,9 @@ public final class Sessiondb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> imsi() { return readText("imsi"); }
+    public Optional<String> imsi() {
+        return readText("imsi");
+    }
 
     /**
      * include-deleted. Default: <code>no</code>.
@@ -119,7 +142,9 @@ public final class Sessiondb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> includeDeleted() { return readText("include-deleted"); }
+    public Optional<String> includeDeleted() {
+        return readText("include-deleted");
+    }
 
     /**
      * max-count.
@@ -127,7 +152,9 @@ public final class Sessiondb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxCount() { return readInteger("max-count"); }
+    public OptionalLong maxCount() {
+        return readInteger("max-count");
+    }
 
     /**
      * policy.
@@ -135,7 +162,9 @@ public final class Sessiondb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> policy() { return readText("policy"); }
+    public Optional<String> policy() {
+        return readText("policy");
+    }
 
     /**
      * resume-from.
@@ -143,7 +172,9 @@ public final class Sessiondb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> resumeFrom() { return readText("resume-from"); }
+    public Optional<String> resumeFrom() {
+        return readText("resume-from");
+    }
 
     /**
      * session-ip.
@@ -151,7 +182,9 @@ public final class Sessiondb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sessionIp() { return readText("session-ip"); }
+    public Optional<String> sessionIp() {
+        return readText("session-ip");
+    }
 
     /**
      * session-origin. Default: <code>unknown</code>.
@@ -159,7 +192,9 @@ public final class Sessiondb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sessionOrigin() { return readText("session-origin"); }
+    public Optional<String> sessionOrigin() {
+        return readText("session-origin");
+    }
 
     /**
      * session-state. Default: <code>provisioning-pending</code>.
@@ -167,7 +202,9 @@ public final class Sessiondb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sessionState() { return readText("session-state"); }
+    public Optional<String> sessionState() {
+        return readText("session-state");
+    }
 
     /**
      * subscriber-id.
@@ -175,7 +212,9 @@ public final class Sessiondb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> subscriberId() { return readText("subscriber-id"); }
+    public Optional<String> subscriberId() {
+        return readText("subscriber-id");
+    }
 
     /**
      * tmm.
@@ -183,7 +222,9 @@ public final class Sessiondb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong tmm() { return readInteger("tmm"); }
+    public OptionalLong tmm() {
+        return readInteger("tmm");
+    }
 
     /**
      * user-location-info.
@@ -191,7 +232,9 @@ public final class Sessiondb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> userLocationInfo() { return readText("user-location-info"); }
+    public Optional<String> userLocationInfo() {
+        return readText("user-location-info");
+    }
 
     /**
      * user-name.
@@ -199,7 +242,9 @@ public final class Sessiondb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> userName() { return readText("user-name"); }
+    public Optional<String> userName() {
+        return readText("user-name");
+    }
 
     /**
      * view-mode. Default: <code>extended</code>.
@@ -207,5 +252,7 @@ public final class Sessiondb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> viewMode() { return readText("view-mode"); }
+    public Optional<String> viewMode() {
+        return readText("view-mode");
+    }
 }

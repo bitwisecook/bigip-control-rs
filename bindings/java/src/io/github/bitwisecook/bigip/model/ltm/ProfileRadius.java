@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/profile/radius.
@@ -30,7 +31,9 @@ public final class ProfileRadius extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileRadius(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileRadius(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class ProfileRadius extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileRadius> allIn(View view) { return all(view, KIND, ProfileRadius::new); }
+    public static Map<String, ProfileRadius> allIn(View view) {
+        return all(view, KIND, ProfileRadius::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class ProfileRadius extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * clients.
@@ -54,7 +61,9 @@ public final class ProfileRadius extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clients() { return readText("clients"); }
+    public Optional<String> clients() {
+        return readText("clients");
+    }
 
     /**
      * defaults-from.
@@ -62,7 +71,9 @@ public final class ProfileRadius extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -70,7 +81,9 @@ public final class ProfileRadius extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -78,7 +91,9 @@ public final class ProfileRadius extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * pem-protocol-profile-radius.
@@ -86,7 +101,9 @@ public final class ProfileRadius extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> pemProtocolProfileRadius() { return readText("pem-protocol-profile-radius"); }
+    public Optional<String> pemProtocolProfileRadius() {
+        return readText("pem-protocol-profile-radius");
+    }
 
     /**
      * persist-avp.
@@ -94,7 +111,9 @@ public final class ProfileRadius extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> persistAvp() { return readText("persist-avp"); }
+    public Optional<String> persistAvp() {
+        return readText("persist-avp");
+    }
 
     /**
      * subscriber-discovery. Default: <code>disabled</code>.
@@ -102,5 +121,7 @@ public final class ProfileRadius extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> subscriberDiscovery() { return readText("subscriber-discovery"); }
+    public Optional<String> subscriberDiscovery() {
+        return readText("subscriber-discovery");
+    }
 }

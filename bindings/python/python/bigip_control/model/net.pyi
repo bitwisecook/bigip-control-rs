@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class Net(Object):
     """net.
 
@@ -19,7 +18,6 @@ class Net(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class AddressList(Object):
     """net/address-list.
 
@@ -28,7 +26,6 @@ class AddressList(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Arp(Object):
     """net/arp.
@@ -53,7 +50,6 @@ class Arp(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class BwcPolicy(Object):
     """net/bwc/policy.
@@ -103,7 +99,6 @@ class BwcPolicy(Object):
     def traffic_priority_map(self) -> str | None:
         """traffic-priority-map."""
 
-
 class BwcPriorityGroup(Object):
     """net/bwc/priority-group.
 
@@ -125,7 +120,6 @@ class BwcPriorityGroup(Object):
     def priority_classes(self) -> str | None:
         """priority-classes."""
 
-
 class BwcPriorityGroupPriorityClasses(Object):
     """net/bwc/priority-group/priority-classes.
 
@@ -134,7 +128,6 @@ class BwcPriorityGroupPriorityClasses(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class BwcProbe(Object):
     """net/bwc/probe.
@@ -154,7 +147,6 @@ class BwcProbe(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class BwcTrafficGroup(Object):
     """net/bwc/traffic-group.
 
@@ -164,7 +156,6 @@ class BwcTrafficGroup(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class CloneStats(Object):
     """net/clone-stats.
 
@@ -173,7 +164,6 @@ class CloneStats(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Cmetrics(Object):
     """net/cmetrics.
@@ -208,7 +198,6 @@ class Cmetrics(Object):
     def tmm(self) -> int | None:
         """tmm."""
 
-
 class CosGlobalSettings(Object):
     """net/cos/global-settings.
 
@@ -236,7 +225,6 @@ class CosGlobalSettings(Object):
     def precedence(self) -> str | None:
         """precedence. Default: ``8021p-only``."""
 
-
 class CosMap8021p(Object):
     """net/cos/map-8021p.
 
@@ -254,7 +242,6 @@ class CosMap8021p(Object):
     @property
     def value(self) -> int | None:
         """value. Default: ``0``."""
-
 
 class CosMapDscp(Object):
     """net/cos/map-dscp.
@@ -274,7 +261,6 @@ class CosMapDscp(Object):
     def value(self) -> int | None:
         """value. Default: ``0``."""
 
-
 class CosTrafficPriority(Object):
     """net/cos/traffic-priority.
 
@@ -289,7 +275,6 @@ class CosTrafficPriority(Object):
     @property
     def weight(self) -> int | None:
         """weight."""
-
 
 class DagGlobals(Object):
     """net/dag-globals.
@@ -308,7 +293,6 @@ class DagGlobals(Object):
     @property
     def round_robin_mode(self) -> str | None:
         """round-robin-mode. Default: ``global``."""
-
 
 class DnsResolver(Object):
     """net/dns-resolver.
@@ -358,7 +342,6 @@ class DnsResolver(Object):
     def use_udp(self) -> str | None:
         """use-udp. Default: ``yes``."""
 
-
 class DnsValidatingResolver(Object):
     """net/dns-validating-resolver.
 
@@ -367,7 +350,6 @@ class DnsValidatingResolver(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class F5optics(Object):
     """net/f5optics.
@@ -383,7 +365,6 @@ class F5optics(Object):
     @property
     def slot(self) -> str | None:
         """slot."""
-
 
 class FdbTunnel(Object):
     """net/fdb/tunnel.
@@ -403,7 +384,6 @@ class FdbTunnel(Object):
     def records(self) -> str | None:
         """records."""
 
-
 class FdbTunnelRecords(Object):
     """net/fdb/tunnel/records.
 
@@ -412,7 +392,6 @@ class FdbTunnelRecords(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class FdbVlan(Object):
     """net/fdb/vlan.
@@ -429,7 +408,6 @@ class FdbVlan(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class IkeEvtStat(Object):
     """net/ike-evt-stat.
 
@@ -439,7 +417,6 @@ class IkeEvtStat(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class IkeMsgStat(Object):
     """net/ike-msg-stat.
 
@@ -448,7 +425,6 @@ class IkeMsgStat(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Interface(Object):
     """net/interface.
@@ -558,7 +534,6 @@ class Interface(Object):
     def vendor_revision(self) -> str | None:
         """vendor-revision."""
 
-
 class InterfaceCos(Object):
     """net/interface-cos.
 
@@ -567,7 +542,6 @@ class InterfaceCos(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class InterfaceDdm(Object):
     """net/interface-ddm.
@@ -578,7 +552,6 @@ class InterfaceDdm(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class IpsecStat(Object):
     """net/ipsec-stat.
 
@@ -588,7 +561,6 @@ class IpsecStat(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class IpsecAccessIpsec(Object):
     """net/ipsec/access-ipsec.
 
@@ -597,7 +569,6 @@ class IpsecAccessIpsec(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class IpsecIkeDaemon(Object):
     """net/ipsec/ike-daemon.
@@ -625,7 +596,6 @@ class IpsecIkeDaemon(Object):
     @property
     def natt_keep_alive(self) -> int | None:
         """natt-keep-alive. Default: ``0``."""
-
 
 class IpsecIkePeer(Object):
     """net/ipsec/ike-peer.
@@ -735,7 +705,6 @@ class IpsecIkePeer(Object):
     def version(self) -> str | None:
         """version. Default: ``v1``."""
 
-
 class IpsecIkeSa(Object):
     """net/ipsec/ike-sa.
 
@@ -756,7 +725,6 @@ class IpsecIkeSa(Object):
     @property
     def traffic_selector(self) -> str | None:
         """traffic-selector."""
-
 
 class IpsecIpsecPolicy(Object):
     """net/ipsec/ipsec-policy.
@@ -806,7 +774,6 @@ class IpsecIpsecPolicy(Object):
     def tunnel_remote_address(self) -> str | None:
         """tunnel-remote-address."""
 
-
 class IpsecIpsecSa(Object):
     """net/ipsec/ipsec-sa.
 
@@ -830,7 +797,6 @@ class IpsecIpsecSa(Object):
     @property
     def traffic_selector(self) -> str | None:
         """traffic-selector."""
-
 
 class IpsecManualSecurityAssociation(Object):
     """net/ipsec/manual-security-association.
@@ -880,7 +846,6 @@ class IpsecManualSecurityAssociation(Object):
     def spi(self) -> int | None:
         """spi."""
 
-
 class IpsecTrafficSelector(Object):
     """net/ipsec/traffic-selector.
 
@@ -926,7 +891,6 @@ class IpsecTrafficSelector(Object):
     def source_port(self) -> int | None:
         """source-port."""
 
-
 class Ipv6SubscriberPrefix(Object):
     """net/ipv6-subscriber-prefix.
 
@@ -935,7 +899,6 @@ class Ipv6SubscriberPrefix(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Ipv6SubscriberPrefixLength(Object):
     """net/ipv6-subscriber-prefix-length.
@@ -946,7 +909,6 @@ class Ipv6SubscriberPrefixLength(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class LacpGlobals(Object):
     """net/lacp-globals.
 
@@ -955,7 +917,6 @@ class LacpGlobals(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class LldpGlobals(Object):
     """net/lldp-globals.
@@ -987,7 +948,6 @@ class LldpGlobals(Object):
     def tx_interval(self) -> int | None:
         """tx-interval. Default: ``30``."""
 
-
 class LldpNeighbors(Object):
     """net/lldp-neighbors.
 
@@ -996,7 +956,6 @@ class LldpNeighbors(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Mroute(Object):
     """net/mroute.
@@ -1012,7 +971,6 @@ class Mroute(Object):
     @property
     def source(self) -> str | None:
         """source. The device sets it."""
-
 
 class MulticastGlobals(Object):
     """net/multicast-globals.
@@ -1034,7 +992,6 @@ class MulticastGlobals(Object):
     @property
     def route_lookup_timeout(self) -> int | None:
         """route-lookup-timeout. Default: ``2``."""
-
 
 class Ndp(Object):
     """net/ndp.
@@ -1059,7 +1016,6 @@ class Ndp(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class PacketFilter(Object):
     """net/packet-filter.
@@ -1097,7 +1053,6 @@ class PacketFilter(Object):
     def vlan(self) -> str | None:
         """vlan."""
 
-
 class PacketFilterTrusted(Object):
     """net/packet-filter-trusted.
 
@@ -1118,7 +1073,6 @@ class PacketFilterTrusted(Object):
     @property
     def vlans(self) -> str | None:
         """vlans."""
-
 
 class PacketTesterSecurity(Object):
     """net/packet-tester/security.
@@ -1174,7 +1128,6 @@ class PacketTesterSecurity(Object):
     def urg(self) -> bool | None:
         """urg. Default: ``false``."""
 
-
 class PortList(Object):
     """net/port-list.
 
@@ -1183,7 +1136,6 @@ class PortList(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PortMirror(Object):
     """net/port-mirror.
@@ -1199,7 +1151,6 @@ class PortMirror(Object):
     @property
     def interfaces(self) -> list[str] | None:
         """interfaces."""
-
 
 class RateShapingClass(Object):
     """net/rate-shaping/class.
@@ -1246,7 +1197,6 @@ class RateShapingClass(Object):
     def shaping_policy(self) -> str | None:
         """shaping-policy."""
 
-
 class RateShapingColorPolicer(Object):
     """net/rate-shaping/color-policer.
 
@@ -1273,7 +1223,6 @@ class RateShapingColorPolicer(Object):
     @property
     def excess_burst_size(self) -> int | None:
         """excess-burst-size."""
-
 
 class RateShapingDropPolicy(Object):
     """net/rate-shaping/drop-policy.
@@ -1320,7 +1269,6 @@ class RateShapingDropPolicy(Object):
     def type_(self) -> str | None:
         """type. Default: ``tail``."""
 
-
 class RateShapingQueue(Object):
     """net/rate-shaping/queue.
 
@@ -1354,7 +1302,6 @@ class RateShapingQueue(Object):
     def type_(self) -> str | None:
         """type."""
 
-
 class RateShapingShapingPolicy(Object):
     """net/rate-shaping/shaping-policy.
 
@@ -1384,7 +1331,6 @@ class RateShapingShapingPolicy(Object):
     @property
     def rate_percentage(self) -> int | None:
         """rate-percentage. Default: ``0``."""
-
 
 class Route(Object):
     """net/route.
@@ -1421,7 +1367,6 @@ class Route(Object):
     @property
     def pool(self) -> str | None:
         """pool."""
-
 
 class RouteDomain(Object):
     """net/route-domain.
@@ -1495,7 +1440,6 @@ class RouteDomain(Object):
     def vlans(self) -> list[str] | None:
         """vlans."""
 
-
 class RouteDomainFwActive(Object):
     """net/route-domain/fw-active.
 
@@ -1546,7 +1490,6 @@ class RouteDomainFwActive(Object):
     @property
     def virtual_server(self) -> str | None:
         """virtual-server."""
-
 
 class RouteDomainFwEnforcedPolicyRules(Object):
     """net/route-domain/fw-enforced-policy-rules.
@@ -1599,7 +1542,6 @@ class RouteDomainFwEnforcedPolicyRules(Object):
     def virtual_server(self) -> str | None:
         """virtual-server."""
 
-
 class RouteDomainFwStagedPolicyRules(Object):
     """net/route-domain/fw-staged-policy-rules.
 
@@ -1651,7 +1593,6 @@ class RouteDomainFwStagedPolicyRules(Object):
     def virtual_server(self) -> str | None:
         """virtual-server."""
 
-
 class RouteDomainSecurityNatRules(Object):
     """net/route-domain/security-nat-rules.
 
@@ -1681,7 +1622,6 @@ class RouteDomainSecurityNatRules(Object):
     @property
     def status(self) -> str | None:
         """status. Default: ``enabled``."""
-
 
 class RouterAdvertisement(Object):
     """net/router-advertisement.
@@ -1746,7 +1686,6 @@ class RouterAdvertisement(Object):
     def prefixes(self) -> str | None:
         """prefixes."""
 
-
 class RouterAdvertisementPrefixes(Object):
     """net/router-advertisement/prefixes.
 
@@ -1786,7 +1725,6 @@ class RouterAdvertisementPrefixes(Object):
     def valid_lifetime(self) -> int | None:
         """valid-lifetime. Default: ``2592000``."""
 
-
 class RoutingAccessList(Object):
     """net/routing/access-list.
 
@@ -1795,7 +1733,6 @@ class RoutingAccessList(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class RoutingAccessListEntries(Object):
     """net/routing/access-list/entries.
@@ -1806,7 +1743,6 @@ class RoutingAccessListEntries(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class RoutingAsPath(Object):
     """net/routing/as-path.
 
@@ -1815,7 +1751,6 @@ class RoutingAsPath(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class RoutingAsPathEntries(Object):
     """net/routing/as-path/entries.
@@ -1826,7 +1761,6 @@ class RoutingAsPathEntries(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class RoutingBfd(Object):
     """net/routing/bfd.
 
@@ -1835,7 +1769,6 @@ class RoutingBfd(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class RoutingBfdMultihopPeer(Object):
     """net/routing/bfd/multihop-peer.
@@ -1846,7 +1779,6 @@ class RoutingBfdMultihopPeer(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class RoutingBfdVlan(Object):
     """net/routing/bfd/vlan.
 
@@ -1855,7 +1787,6 @@ class RoutingBfdVlan(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class RoutingBgp(Object):
     """net/routing/bgp.
@@ -1866,7 +1797,6 @@ class RoutingBgp(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class RoutingBgpDistance(Object):
     """net/routing/bgp/distance.
 
@@ -1875,7 +1805,6 @@ class RoutingBgpDistance(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class RoutingBgpNeighbor(Object):
     """net/routing/bgp/neighbor.
@@ -1886,7 +1815,6 @@ class RoutingBgpNeighbor(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class RoutingBgpNetwork(Object):
     """net/routing/bgp/network.
 
@@ -1895,7 +1823,6 @@ class RoutingBgpNetwork(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class RoutingBgpPeerGroup(Object):
     """net/routing/bgp/peer-group.
@@ -1906,7 +1833,6 @@ class RoutingBgpPeerGroup(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class RoutingCommunityList(Object):
     """net/routing/community-list.
 
@@ -1915,7 +1841,6 @@ class RoutingCommunityList(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class RoutingCommunityListEntries(Object):
     """net/routing/community-list/entries.
@@ -1926,7 +1851,6 @@ class RoutingCommunityListEntries(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class RoutingDebug(Object):
     """net/routing/debug.
 
@@ -1935,7 +1859,6 @@ class RoutingDebug(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class RoutingExtcommunityList(Object):
     """net/routing/extcommunity-list.
@@ -1946,7 +1869,6 @@ class RoutingExtcommunityList(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class RoutingExtcommunityListEntries(Object):
     """net/routing/extcommunity-list/entries.
 
@@ -1955,7 +1877,6 @@ class RoutingExtcommunityListEntries(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class RoutingPrefixList(Object):
     """net/routing/prefix-list.
@@ -1966,7 +1887,6 @@ class RoutingPrefixList(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class RoutingPrefixListEntries(Object):
     """net/routing/prefix-list/entries.
 
@@ -1975,7 +1895,6 @@ class RoutingPrefixListEntries(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class RoutingProfileBgp(Object):
     """net/routing/profile/bgp.
@@ -1986,7 +1905,6 @@ class RoutingProfileBgp(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class RoutingRouteMap(Object):
     """net/routing/route-map.
 
@@ -1995,7 +1913,6 @@ class RoutingRouteMap(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class RoutingRouteMapEntries(Object):
     """net/routing/route-map/entries.
@@ -2006,7 +1923,6 @@ class RoutingRouteMapEntries(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class RstCause(Object):
     """net/rst-cause.
 
@@ -2015,7 +1931,6 @@ class RstCause(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Self(Object):
     """net/self.
@@ -2077,7 +1992,6 @@ class Self(Object):
     def undefined(self) -> str | None:
         """undefined."""
 
-
 class SelfAllow(Object):
     """net/self-allow.
 
@@ -2089,7 +2003,6 @@ class SelfAllow(Object):
     @property
     def defaults(self) -> str | None:
         """defaults."""
-
 
 class SelfFwActive(Object):
     """net/self/fw-active.
@@ -2142,7 +2055,6 @@ class SelfFwActive(Object):
     def virtual_server(self) -> str | None:
         """virtual-server."""
 
-
 class SelfFwEnforcedPolicyRules(Object):
     """net/self/fw-enforced-policy-rules.
 
@@ -2193,7 +2105,6 @@ class SelfFwEnforcedPolicyRules(Object):
     @property
     def virtual_server(self) -> str | None:
         """virtual-server."""
-
 
 class SelfFwStagedPolicyRules(Object):
     """net/self/fw-staged-policy-rules.
@@ -2246,7 +2157,6 @@ class SelfFwStagedPolicyRules(Object):
     def virtual_server(self) -> str | None:
         """virtual-server."""
 
-
 class ServicePolicy(Object):
     """net/service-policy.
 
@@ -2271,7 +2181,6 @@ class ServicePolicy(Object):
     def timer_policy(self) -> str | None:
         """timer-policy."""
 
-
 class SfcStats(Object):
     """net/sfc-stats.
 
@@ -2280,7 +2189,6 @@ class SfcStats(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class SfcChain(Object):
     """net/sfc/chain.
@@ -2291,7 +2199,6 @@ class SfcChain(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class SfcChainHops(Object):
     """net/sfc/chain/hops.
 
@@ -2300,7 +2207,6 @@ class SfcChainHops(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class SfcHop(Object):
     """net/sfc/hop.
@@ -2311,7 +2217,6 @@ class SfcHop(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class SfcSf(Object):
     """net/sfc/sf.
 
@@ -2320,7 +2225,6 @@ class SfcSf(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Stp(Object):
     """net/stp.
@@ -2345,7 +2249,6 @@ class Stp(Object):
     @property
     def vlans(self) -> list[str] | None:
         """vlans."""
-
 
 class StpGlobals(Object):
     """net/stp-globals.
@@ -2383,7 +2286,6 @@ class StpGlobals(Object):
     def transmit_hold(self) -> int | None:
         """transmit-hold. Default: ``6``."""
 
-
 class TimerPolicy(Object):
     """net/timer-policy.
 
@@ -2401,7 +2303,6 @@ class TimerPolicy(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class Trunk(Object):
     """net/trunk.
@@ -2466,7 +2367,6 @@ class Trunk(Object):
     def interfaces(self) -> list[str] | None:
         """interfaces."""
 
-
 class TunnelsEndpoint(Object):
     """net/tunnels/endpoint.
 
@@ -2475,7 +2375,6 @@ class TunnelsEndpoint(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TunnelsEtherip(Object):
     """net/tunnels/etherip.
@@ -2497,7 +2396,6 @@ class TunnelsEtherip(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class TunnelsFec(Object):
     """net/tunnels/fec.
@@ -2553,7 +2451,6 @@ class TunnelsFec(Object):
     def udp_port(self) -> int | None:
         """udp-port. Default: ``8288``."""
 
-
 class TunnelsFecStat(Object):
     """net/tunnels/fec-stat.
 
@@ -2562,7 +2459,6 @@ class TunnelsFecStat(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TunnelsGeneve(Object):
     """net/tunnels/geneve.
@@ -2590,7 +2486,6 @@ class TunnelsGeneve(Object):
     @property
     def port(self) -> int | None:
         """port. Default: ``6081``."""
-
 
 class TunnelsGre(Object):
     """net/tunnels/gre.
@@ -2625,7 +2520,6 @@ class TunnelsGre(Object):
     def tx_csum(self) -> str | None:
         """tx-csum."""
 
-
 class TunnelsIpip(Object):
     """net/tunnels/ipip.
 
@@ -2653,7 +2547,6 @@ class TunnelsIpip(Object):
     def proto(self) -> str | None:
         """proto. Default: ``IPv4``."""
 
-
 class TunnelsIpsec(Object):
     """net/tunnels/ipsec.
 
@@ -2677,7 +2570,6 @@ class TunnelsIpsec(Object):
     @property
     def traffic_selector(self) -> str | None:
         """traffic-selector."""
-
 
 class TunnelsLw4o6(Object):
     """net/tunnels/lw4o6.
@@ -2708,7 +2600,6 @@ class TunnelsLw4o6(Object):
     @property
     def psid_length(self) -> int | None:
         """psid-length. Default: ``0``."""
-
 
 class TunnelsMap(Object):
     """net/tunnels/map.
@@ -2742,7 +2633,6 @@ class TunnelsMap(Object):
     @property
     def port_offset(self) -> int | None:
         """port-offset. Default: ``6``."""
-
 
 class TunnelsPpp(Object):
     """net/tunnels/ppp.
@@ -2780,7 +2670,6 @@ class TunnelsPpp(Object):
     def vj(self) -> str | None:
         """vj. Default: ``disabled``."""
 
-
 class TunnelsTcpForward(Object):
     """net/tunnels/tcp-forward.
 
@@ -2801,7 +2690,6 @@ class TunnelsTcpForward(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class TunnelsTunnel(Object):
     """net/tunnels/tunnel.
@@ -2862,7 +2750,6 @@ class TunnelsTunnel(Object):
     @property
     def use_pmtu(self) -> str | None:
         """use-pmtu. Default: ``enabled``."""
-
 
 class TunnelsTunnelEdit(Edit):
     """The changes to one ``net/tunnels/tunnel`` in a transaction. Assign a field to set it, and call
@@ -2990,7 +2877,6 @@ class TunnelsTunnelEdit(Edit):
     def clear_use_pmtu(self) -> None:
         """Clears ``use-pmtu``."""
 
-
 class TunnelsV6rd(Object):
     """net/tunnels/v6rd.
 
@@ -3024,7 +2910,6 @@ class TunnelsV6rd(Object):
     def v6rdprefixlen(self) -> int | None:
         """v6rdprefixlen. Default: ``56``."""
 
-
 class TunnelsVxlan(Object):
     """net/tunnels/vxlan.
 
@@ -3055,7 +2940,6 @@ class TunnelsVxlan(Object):
     def port(self) -> int | None:
         """port. Default: ``4789``."""
 
-
 class TunnelsWccp(Object):
     """net/tunnels/wccp.
 
@@ -3085,7 +2969,6 @@ class TunnelsWccp(Object):
     @property
     def wccp_version(self) -> str | None:
         """wccp-version."""
-
 
 class Vlan(Object):
     """net/vlan.
@@ -3156,7 +3039,6 @@ class Vlan(Object):
     def interfaces(self) -> str | None:
         """interfaces."""
 
-
 class VlanAllowed(Object):
     """net/vlan-allowed.
 
@@ -3165,7 +3047,6 @@ class VlanAllowed(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class VlanGroup(Object):
     """net/vlan-group.
@@ -3209,7 +3090,6 @@ class VlanGroup(Object):
     def members(self) -> list[str] | None:
         """members."""
 
-
 class VlanInterfaces(Object):
     """net/vlan/interfaces.
 
@@ -3231,7 +3111,6 @@ class VlanInterfaces(Object):
     def untagged(self) -> bool | None:
         """untagged. Default: ``false``."""
 
-
 class Wccp(Object):
     """net/wccp.
 
@@ -3252,7 +3131,6 @@ class Wccp(Object):
     @property
     def services(self) -> str | None:
         """services."""
-
 
 class WccpServices(Object):
     """net/wccp/services.
@@ -3304,7 +3182,6 @@ class WccpServices(Object):
     @property
     def weight(self) -> int | None:
         """weight. Default: ``50``."""
-
 
 __all__ = [
     "AddressList",

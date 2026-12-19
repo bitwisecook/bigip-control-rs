@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class AsmAttackSignaturesInstallations(Object):
     """live-update/asm-attack-signatures/installations.
 
@@ -18,7 +17,6 @@ class AsmAttackSignaturesInstallations(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class AsmAttackSignaturesUpdateFiles(Object):
     """live-update/asm-attack-signatures/update-files.
@@ -29,7 +27,6 @@ class AsmAttackSignaturesUpdateFiles(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class BehavioralWafInstallations(Object):
     """live-update/behavioral-waf/installations.
 
@@ -38,7 +35,6 @@ class BehavioralWafInstallations(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class BehavioralWafUpdateFiles(Object):
     """live-update/behavioral-waf/update-files.
@@ -49,7 +45,6 @@ class BehavioralWafUpdateFiles(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class BotSignaturesInstallations(Object):
     """live-update/bot-signatures/installations.
 
@@ -58,7 +53,6 @@ class BotSignaturesInstallations(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class BotSignaturesUpdateFiles(Object):
     """live-update/bot-signatures/update-files.
@@ -69,7 +63,6 @@ class BotSignaturesUpdateFiles(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class BrowserChallengesInstallations(Object):
     """live-update/browser-challenges/installations.
 
@@ -78,7 +71,6 @@ class BrowserChallengesInstallations(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class BrowserChallengesUpdateFiles(Object):
     """live-update/browser-challenges/update-files.
@@ -89,7 +81,6 @@ class BrowserChallengesUpdateFiles(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class FileTransferDownloads(Object):
     """live-update/file-transfer/downloads.
 
@@ -98,7 +89,6 @@ class FileTransferDownloads(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class FileTransferUploads(Object):
     """live-update/file-transfer/uploads.
@@ -109,7 +99,6 @@ class FileTransferUploads(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ServerTechnologiesInstallations(Object):
     """live-update/server-technologies/installations.
 
@@ -118,7 +107,6 @@ class ServerTechnologiesInstallations(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ServerTechnologiesUpdateFiles(Object):
     """live-update/server-technologies/update-files.
@@ -129,7 +117,6 @@ class ServerTechnologiesUpdateFiles(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ThreatCampaignsInstallations(Object):
     """live-update/threat-campaigns/installations.
 
@@ -139,7 +126,6 @@ class ThreatCampaignsInstallations(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ThreatCampaignsUpdateFiles(Object):
     """live-update/threat-campaigns/update-files.
 
@@ -148,7 +134,6 @@ class ThreatCampaignsUpdateFiles(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 __all__ = [
     "AsmAttackSignaturesInstallations",

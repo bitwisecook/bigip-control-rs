@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/url-filter.
@@ -31,7 +32,9 @@ public final class UrlFilter extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public UrlFilter(Observation observation) { super(KIND, ACCESS, observation); }
+    public UrlFilter(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class UrlFilter extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, UrlFilter> allIn(View view) { return all(view, KIND, UrlFilter::new); }
+    public static Map<String, UrlFilter> allIn(View view) {
+        return all(view, KIND, UrlFilter::new);
+    }
 
     /**
      * allowed-categories.
@@ -47,7 +52,9 @@ public final class UrlFilter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> allowedCategories() { return readText("allowed-categories"); }
+    public Optional<String> allowedCategories() {
+        return readText("allowed-categories");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class UrlFilter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * blocked-categories.
@@ -63,7 +72,9 @@ public final class UrlFilter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> blockedCategories() { return readText("blocked-categories"); }
+    public Optional<String> blockedCategories() {
+        return readText("blocked-categories");
+    }
 
     /**
      * confirmed-categories.
@@ -71,7 +82,9 @@ public final class UrlFilter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> confirmedCategories() { return readText("confirmed-categories"); }
+    public Optional<String> confirmedCategories() {
+        return readText("confirmed-categories");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class UrlFilter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * int-allowed-cats.
@@ -87,7 +102,9 @@ public final class UrlFilter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong intAllowedCats() { return readInteger("int-allowed-cats"); }
+    public OptionalLong intAllowedCats() {
+        return readInteger("int-allowed-cats");
+    }
 
     /**
      * int-blocked-cats.
@@ -95,7 +112,9 @@ public final class UrlFilter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong intBlockedCats() { return readInteger("int-blocked-cats"); }
+    public OptionalLong intBlockedCats() {
+        return readInteger("int-blocked-cats");
+    }
 
     /**
      * int-confirmed-cats.
@@ -103,7 +122,9 @@ public final class UrlFilter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong intConfirmedCats() { return readInteger("int-confirmed-cats"); }
+    public OptionalLong intConfirmedCats() {
+        return readInteger("int-confirmed-cats");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -111,7 +132,9 @@ public final class UrlFilter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * url-filter-type. Default: <code>url-filter-swg</code>.
@@ -119,5 +142,7 @@ public final class UrlFilter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> urlFilterType() { return readText("url-filter-type"); }
+    public Optional<String> urlFilterType() {
+        return readText("url-filter-type");
+    }
 }

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/packet-tester/security.
@@ -31,7 +32,9 @@ public final class PacketTesterSecurity extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PacketTesterSecurity(Observation observation) { super(KIND, ACCESS, observation); }
+    public PacketTesterSecurity(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class PacketTesterSecurity extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PacketTesterSecurity> allIn(View view) { return all(view, KIND, PacketTesterSecurity::new); }
+    public static Map<String, PacketTesterSecurity> allIn(View view) {
+        return all(view, KIND, PacketTesterSecurity::new);
+    }
 
     /**
      * ack. Default: <code>false</code>.
@@ -47,7 +52,9 @@ public final class PacketTesterSecurity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> ack() { return readFlag("ack"); }
+    public Optional<Boolean> ack() {
+        return readFlag("ack");
+    }
 
     /**
      * check-staged. Default: <code>disable</code>.
@@ -55,7 +62,9 @@ public final class PacketTesterSecurity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> checkStaged() { return readText("check-staged"); }
+    public Optional<String> checkStaged() {
+        return readText("check-staged");
+    }
 
     /**
      * dst-addr.
@@ -63,7 +72,9 @@ public final class PacketTesterSecurity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dstAddr() { return readText("dst-addr"); }
+    public Optional<String> dstAddr() {
+        return readText("dst-addr");
+    }
 
     /**
      * dst-port.
@@ -71,7 +82,9 @@ public final class PacketTesterSecurity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong dstPort() { return readInteger("dst-port"); }
+    public OptionalLong dstPort() {
+        return readInteger("dst-port");
+    }
 
     /**
      * fin. Default: <code>false</code>.
@@ -79,7 +92,9 @@ public final class PacketTesterSecurity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> fin() { return readFlag("fin"); }
+    public Optional<Boolean> fin() {
+        return readFlag("fin");
+    }
 
     /**
      * protocol. Default: <code>ip</code>.
@@ -87,7 +102,9 @@ public final class PacketTesterSecurity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> protocol() { return readText("protocol"); }
+    public Optional<String> protocol() {
+        return readText("protocol");
+    }
 
     /**
      * push. Default: <code>false</code>.
@@ -95,7 +112,9 @@ public final class PacketTesterSecurity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> push() { return readFlag("push"); }
+    public Optional<Boolean> push() {
+        return readFlag("push");
+    }
 
     /**
      * rst. Default: <code>false</code>.
@@ -103,7 +122,9 @@ public final class PacketTesterSecurity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> rst() { return readFlag("rst"); }
+    public Optional<Boolean> rst() {
+        return readFlag("rst");
+    }
 
     /**
      * src-addr.
@@ -111,7 +132,9 @@ public final class PacketTesterSecurity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> srcAddr() { return readText("src-addr"); }
+    public Optional<String> srcAddr() {
+        return readText("src-addr");
+    }
 
     /**
      * src-port.
@@ -119,7 +142,9 @@ public final class PacketTesterSecurity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong srcPort() { return readInteger("src-port"); }
+    public OptionalLong srcPort() {
+        return readInteger("src-port");
+    }
 
     /**
      * src-vlan. Default: <code>unset</code>.
@@ -127,7 +152,9 @@ public final class PacketTesterSecurity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> srcVlan() { return readText("src-vlan"); }
+    public Optional<String> srcVlan() {
+        return readText("src-vlan");
+    }
 
     /**
      * syn. Default: <code>false</code>.
@@ -135,7 +162,9 @@ public final class PacketTesterSecurity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> syn() { return readFlag("syn"); }
+    public Optional<Boolean> syn() {
+        return readFlag("syn");
+    }
 
     /**
      * trigger-log. Default: <code>disable</code>.
@@ -143,7 +172,9 @@ public final class PacketTesterSecurity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> triggerLog() { return readText("trigger-log"); }
+    public Optional<String> triggerLog() {
+        return readText("trigger-log");
+    }
 
     /**
      * ttl. Default: <code>255</code>.
@@ -151,7 +182,9 @@ public final class PacketTesterSecurity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ttl() { return readInteger("ttl"); }
+    public OptionalLong ttl() {
+        return readInteger("ttl");
+    }
 
     /**
      * urg. Default: <code>false</code>.
@@ -159,5 +192,7 @@ public final class PacketTesterSecurity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> urg() { return readFlag("urg"); }
+    public Optional<Boolean> urg() {
+        return readFlag("urg");
+    }
 }

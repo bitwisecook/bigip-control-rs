@@ -5,14 +5,15 @@
 
 package io.github.bitwisecook.bigip.model.vcmp;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * vcmp/guest.
@@ -32,7 +33,9 @@ public final class Guest extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Guest(Observation observation) { super(KIND, ACCESS, observation); }
+    public Guest(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -40,7 +43,9 @@ public final class Guest extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Guest> allIn(View view) { return all(view, KIND, Guest::new); }
+    public static Map<String, Guest> allIn(View view) {
+        return all(view, KIND, Guest::new);
+    }
 
     /**
      * allowed-slots.
@@ -48,7 +53,9 @@ public final class Guest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong allowedSlots() { return readInteger("allowed-slots"); }
+    public OptionalLong allowedSlots() {
+        return readInteger("allowed-slots");
+    }
 
     /**
      * app-service.
@@ -56,7 +63,9 @@ public final class Guest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * assigned-slots.
@@ -64,7 +73,9 @@ public final class Guest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong assignedSlots() { return readInteger("assigned-slots"); }
+    public OptionalLong assignedSlots() {
+        return readInteger("assigned-slots");
+    }
 
     /**
      * boot-priority. Default: <code>65535</code>.
@@ -72,7 +83,9 @@ public final class Guest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong bootPriority() { return readInteger("boot-priority"); }
+    public OptionalLong bootPriority() {
+        return readInteger("boot-priority");
+    }
 
     /**
      * cores-per-slot. Default: <code>0</code>.
@@ -80,7 +93,9 @@ public final class Guest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong coresPerSlot() { return readInteger("cores-per-slot"); }
+    public OptionalLong coresPerSlot() {
+        return readInteger("cores-per-slot");
+    }
 
     /**
      * hostname.
@@ -88,7 +103,9 @@ public final class Guest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hostname() { return readText("hostname"); }
+    public Optional<String> hostname() {
+        return readText("hostname");
+    }
 
     /**
      * initial-hotfix.
@@ -96,7 +113,9 @@ public final class Guest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> initialHotfix() { return readText("initial-hotfix"); }
+    public Optional<String> initialHotfix() {
+        return readText("initial-hotfix");
+    }
 
     /**
      * initial-image.
@@ -104,7 +123,9 @@ public final class Guest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> initialImage() { return readText("initial-image"); }
+    public Optional<String> initialImage() {
+        return readText("initial-image");
+    }
 
     /**
      * management-gw.
@@ -112,7 +133,9 @@ public final class Guest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> managementGw() { return readText("management-gw"); }
+    public Optional<String> managementGw() {
+        return readText("management-gw");
+    }
 
     /**
      * management-ip.
@@ -120,7 +143,9 @@ public final class Guest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> managementIp() { return readText("management-ip"); }
+    public Optional<String> managementIp() {
+        return readText("management-ip");
+    }
 
     /**
      * management-network. Default: <code>bridged</code>.
@@ -128,7 +153,9 @@ public final class Guest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> managementNetwork() { return readText("management-network"); }
+    public Optional<String> managementNetwork() {
+        return readText("management-network");
+    }
 
     /**
      * min-slots. Default: <code>1</code>.
@@ -136,7 +163,9 @@ public final class Guest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong minSlots() { return readInteger("min-slots"); }
+    public OptionalLong minSlots() {
+        return readInteger("min-slots");
+    }
 
     /**
      * preferred-slots.
@@ -144,7 +173,9 @@ public final class Guest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong preferredSlots() { return readInteger("preferred-slots"); }
+    public OptionalLong preferredSlots() {
+        return readInteger("preferred-slots");
+    }
 
     /**
      * slots. Default: <code>1</code>.
@@ -152,7 +183,9 @@ public final class Guest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong slots() { return readInteger("slots"); }
+    public OptionalLong slots() {
+        return readInteger("slots");
+    }
 
     /**
      * ssl-mode. Default: <code>shared</code>.
@@ -160,7 +193,9 @@ public final class Guest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sslMode() { return readText("ssl-mode"); }
+    public Optional<String> sslMode() {
+        return readText("ssl-mode");
+    }
 
     /**
      * state. Default: <code>configured</code>.
@@ -168,7 +203,9 @@ public final class Guest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> state() { return readText("state"); }
+    public Optional<String> state() {
+        return readText("state");
+    }
 
     /**
      * sym-unit-key.
@@ -176,7 +213,9 @@ public final class Guest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> symUnitKey() { return readText("sym-unit-key"); }
+    public Optional<String> symUnitKey() {
+        return readText("sym-unit-key");
+    }
 
     /**
      * traffic-profile.
@@ -184,7 +223,9 @@ public final class Guest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trafficProfile() { return readText("traffic-profile"); }
+    public Optional<String> trafficProfile() {
+        return readText("traffic-profile");
+    }
 
     /**
      * virtual-disk.
@@ -192,7 +233,9 @@ public final class Guest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> virtualDisk() { return readText("virtual-disk"); }
+    public Optional<String> virtualDisk() {
+        return readText("virtual-disk");
+    }
 
     /**
      * vlans.
@@ -200,5 +243,7 @@ public final class Guest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> vlans() { return readNames("vlans"); }
+    public Optional<List<String>> vlans() {
+        return readNames("vlans");
+    }
 }

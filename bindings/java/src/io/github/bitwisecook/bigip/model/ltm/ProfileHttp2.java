@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/http2.
@@ -31,7 +32,9 @@ public final class ProfileHttp2 extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileHttp2(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileHttp2(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ProfileHttp2 extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileHttp2> allIn(View view) { return all(view, KIND, ProfileHttp2::new); }
+    public static Map<String, ProfileHttp2> allIn(View view) {
+        return all(view, KIND, ProfileHttp2::new);
+    }
 
     /**
      * activation-modes. Default: <code>alpn npn</code>.
@@ -47,7 +52,9 @@ public final class ProfileHttp2 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> activationModes() { return readText("activation-modes"); }
+    public Optional<String> activationModes() {
+        return readText("activation-modes");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class ProfileHttp2 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * concurrent-streams-per-connection. Default: <code>10</code>.
@@ -63,7 +72,9 @@ public final class ProfileHttp2 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong concurrentStreamsPerConnection() { return readInteger("concurrent-streams-per-connection"); }
+    public OptionalLong concurrentStreamsPerConnection() {
+        return readInteger("concurrent-streams-per-connection");
+    }
 
     /**
      * connection-idle-timeout. Default: <code>300</code>.
@@ -71,7 +82,9 @@ public final class ProfileHttp2 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong connectionIdleTimeout() { return readInteger("connection-idle-timeout"); }
+    public OptionalLong connectionIdleTimeout() {
+        return readInteger("connection-idle-timeout");
+    }
 
     /**
      * defaults-from.
@@ -79,7 +92,9 @@ public final class ProfileHttp2 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -87,7 +102,9 @@ public final class ProfileHttp2 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * enforce-tls-requirements. Default: <code>enabled</code>.
@@ -95,7 +112,9 @@ public final class ProfileHttp2 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> enforceTlsRequirements() { return readText("enforce-tls-requirements"); }
+    public Optional<String> enforceTlsRequirements() {
+        return readText("enforce-tls-requirements");
+    }
 
     /**
      * frame-size. Default: <code>2048</code>.
@@ -103,7 +122,9 @@ public final class ProfileHttp2 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong frameSize() { return readInteger("frame-size"); }
+    public OptionalLong frameSize() {
+        return readInteger("frame-size");
+    }
 
     /**
      * header-table-size. Default: <code>4096</code>.
@@ -111,7 +132,9 @@ public final class ProfileHttp2 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong headerTableSize() { return readInteger("header-table-size"); }
+    public OptionalLong headerTableSize() {
+        return readInteger("header-table-size");
+    }
 
     /**
      * insert-header. Default: <code>disabled</code>.
@@ -119,7 +142,9 @@ public final class ProfileHttp2 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> insertHeader() { return readText("insert-header"); }
+    public Optional<String> insertHeader() {
+        return readText("insert-header");
+    }
 
     /**
      * insert-header-name. Default: <code>X-HTTP2-Enabled</code>.
@@ -127,7 +152,9 @@ public final class ProfileHttp2 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> insertHeaderName() { return readText("insert-header-name"); }
+    public Optional<String> insertHeaderName() {
+        return readText("insert-header-name");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -135,7 +162,9 @@ public final class ProfileHttp2 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * receive-window. Default: <code>32</code>.
@@ -143,7 +172,9 @@ public final class ProfileHttp2 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong receiveWindow() { return readInteger("receive-window"); }
+    public OptionalLong receiveWindow() {
+        return readInteger("receive-window");
+    }
 
     /**
      * write-size. Default: <code>16384</code>.
@@ -151,5 +182,7 @@ public final class ProfileHttp2 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong writeSize() { return readInteger("write-size"); }
+    public OptionalLong writeSize() {
+        return readInteger("write-size");
+    }
 }

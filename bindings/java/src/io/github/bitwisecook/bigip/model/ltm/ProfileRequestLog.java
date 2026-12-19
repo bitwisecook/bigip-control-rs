@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/profile/request-log.
@@ -30,7 +31,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileRequestLog(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileRequestLog(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileRequestLog> allIn(View view) { return all(view, KIND, ProfileRequestLog::new); }
+    public static Map<String, ProfileRequestLog> allIn(View view) {
+        return all(view, KIND, ProfileRequestLog::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * defaults-from.
@@ -54,7 +61,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -62,7 +71,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * log-request-logging-errors. Default: <code>no</code>.
@@ -70,7 +81,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logRequestLoggingErrors() { return readText("log-request-logging-errors"); }
+    public Optional<String> logRequestLoggingErrors() {
+        return readText("log-request-logging-errors");
+    }
 
     /**
      * log-response-by-default. Default: <code>yes</code>.
@@ -78,7 +91,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logResponseByDefault() { return readText("log-response-by-default"); }
+    public Optional<String> logResponseByDefault() {
+        return readText("log-response-by-default");
+    }
 
     /**
      * log-response-logging-errors. Default: <code>disabled</code>.
@@ -86,7 +101,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logResponseLoggingErrors() { return readText("log-response-logging-errors"); }
+    public Optional<String> logResponseLoggingErrors() {
+        return readText("log-response-logging-errors");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -94,7 +111,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * proxy-close-on-error. Default: <code>no</code>.
@@ -102,7 +121,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proxyCloseOnError() { return readText("proxy-close-on-error"); }
+    public Optional<String> proxyCloseOnError() {
+        return readText("proxy-close-on-error");
+    }
 
     /**
      * proxy-respond-on-logging-error. Default: <code>no</code>.
@@ -110,7 +131,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proxyRespondOnLoggingError() { return readText("proxy-respond-on-logging-error"); }
+    public Optional<String> proxyRespondOnLoggingError() {
+        return readText("proxy-respond-on-logging-error");
+    }
 
     /**
      * proxy-response.
@@ -118,7 +141,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proxyResponse() { return readText("proxy-response"); }
+    public Optional<String> proxyResponse() {
+        return readText("proxy-response");
+    }
 
     /**
      * request-log-error-pool.
@@ -126,7 +151,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> requestLogErrorPool() { return readText("request-log-error-pool"); }
+    public Optional<String> requestLogErrorPool() {
+        return readText("request-log-error-pool");
+    }
 
     /**
      * request-log-error-protocol. Default: <code>mds-udp</code>.
@@ -134,7 +161,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> requestLogErrorProtocol() { return readText("request-log-error-protocol"); }
+    public Optional<String> requestLogErrorProtocol() {
+        return readText("request-log-error-protocol");
+    }
 
     /**
      * request-log-error-template.
@@ -142,7 +171,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> requestLogErrorTemplate() { return readText("request-log-error-template"); }
+    public Optional<String> requestLogErrorTemplate() {
+        return readText("request-log-error-template");
+    }
 
     /**
      * request-log-pool.
@@ -150,7 +181,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> requestLogPool() { return readText("request-log-pool"); }
+    public Optional<String> requestLogPool() {
+        return readText("request-log-pool");
+    }
 
     /**
      * request-log-protocol. Default: <code>mds-udp</code>.
@@ -158,7 +191,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> requestLogProtocol() { return readText("request-log-protocol"); }
+    public Optional<String> requestLogProtocol() {
+        return readText("request-log-protocol");
+    }
 
     /**
      * request-log-template.
@@ -166,7 +201,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> requestLogTemplate() { return readText("request-log-template"); }
+    public Optional<String> requestLogTemplate() {
+        return readText("request-log-template");
+    }
 
     /**
      * request-logging. Default: <code>enabled</code>.
@@ -174,7 +211,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> requestLogging() { return readText("request-logging"); }
+    public Optional<String> requestLogging() {
+        return readText("request-logging");
+    }
 
     /**
      * response-log-error-pool.
@@ -182,7 +221,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> responseLogErrorPool() { return readText("response-log-error-pool"); }
+    public Optional<String> responseLogErrorPool() {
+        return readText("response-log-error-pool");
+    }
 
     /**
      * response-log-error-protocol. Default: <code>mds-udp</code>.
@@ -190,7 +231,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> responseLogErrorProtocol() { return readText("response-log-error-protocol"); }
+    public Optional<String> responseLogErrorProtocol() {
+        return readText("response-log-error-protocol");
+    }
 
     /**
      * response-log-error-template.
@@ -198,7 +241,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> responseLogErrorTemplate() { return readText("response-log-error-template"); }
+    public Optional<String> responseLogErrorTemplate() {
+        return readText("response-log-error-template");
+    }
 
     /**
      * response-log-pool.
@@ -206,7 +251,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> responseLogPool() { return readText("response-log-pool"); }
+    public Optional<String> responseLogPool() {
+        return readText("response-log-pool");
+    }
 
     /**
      * response-log-protocol. Default: <code>mds-udp</code>.
@@ -214,7 +261,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> responseLogProtocol() { return readText("response-log-protocol"); }
+    public Optional<String> responseLogProtocol() {
+        return readText("response-log-protocol");
+    }
 
     /**
      * response-log-template.
@@ -222,7 +271,9 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> responseLogTemplate() { return readText("response-log-template"); }
+    public Optional<String> responseLogTemplate() {
+        return readText("response-log-template");
+    }
 
     /**
      * response-logging. Default: <code>enabled</code>.
@@ -230,5 +281,7 @@ public final class ProfileRequestLog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> responseLogging() { return readText("response-logging"); }
+    public Optional<String> responseLogging() {
+        return readText("response-logging");
+    }
 }

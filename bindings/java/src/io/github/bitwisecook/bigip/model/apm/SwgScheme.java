@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/swg-scheme.
@@ -31,7 +32,9 @@ public final class SwgScheme extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SwgScheme(Observation observation) { super(KIND, ACCESS, observation); }
+    public SwgScheme(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class SwgScheme extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, SwgScheme> allIn(View view) { return all(view, KIND, SwgScheme::new); }
+    public static Map<String, SwgScheme> allIn(View view) {
+        return all(view, KIND, SwgScheme::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class SwgScheme extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * content-scanning. Default: <code>recommended</code>.
@@ -55,7 +62,9 @@ public final class SwgScheme extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> contentScanning() { return readText("content-scanning"); }
+    public Optional<String> contentScanning() {
+        return readText("content-scanning");
+    }
 
     /**
      * content-scanning-max-buffer-size. Default: <code>1048576</code>.
@@ -63,7 +72,9 @@ public final class SwgScheme extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong contentScanningMaxBufferSize() { return readInteger("content-scanning-max-buffer-size"); }
+    public OptionalLong contentScanningMaxBufferSize() {
+        return readInteger("content-scanning-max-buffer-size");
+    }
 
     /**
      * content-scanning-max-buffer-time. Default: <code>30</code>.
@@ -71,7 +82,9 @@ public final class SwgScheme extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong contentScanningMaxBufferTime() { return readInteger("content-scanning-max-buffer-time"); }
+    public OptionalLong contentScanningMaxBufferTime() {
+        return readInteger("content-scanning-max-buffer-time");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class SwgScheme extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * excluded-content-types.
@@ -87,7 +102,9 @@ public final class SwgScheme extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> excludedContentTypes() { return readText("excluded-content-types"); }
+    public Optional<String> excludedContentTypes() {
+        return readText("excluded-content-types");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -95,7 +112,9 @@ public final class SwgScheme extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * safe-search. Default: <code>enable</code>.
@@ -103,7 +122,9 @@ public final class SwgScheme extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> safeSearch() { return readText("safe-search"); }
+    public Optional<String> safeSearch() {
+        return readText("safe-search");
+    }
 
     /**
      * swg-service-failure-action. Default: <code>block</code>.
@@ -111,5 +132,7 @@ public final class SwgScheme extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> swgServiceFailureAction() { return readText("swg-service-failure-action"); }
+    public Optional<String> swgServiceFailureAction() {
+        return readText("swg-service-failure-action");
+    }
 }

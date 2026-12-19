@@ -5,14 +5,15 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/route-domain.
@@ -32,7 +33,9 @@ public final class RouteDomain extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public RouteDomain(Observation observation) { super(KIND, ACCESS, observation); }
+    public RouteDomain(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -40,7 +43,9 @@ public final class RouteDomain extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, RouteDomain> allIn(View view) { return all(view, KIND, RouteDomain::new); }
+    public static Map<String, RouteDomain> allIn(View view) {
+        return all(view, KIND, RouteDomain::new);
+    }
 
     /**
      * app-service.
@@ -48,7 +53,9 @@ public final class RouteDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * bwc-policy.
@@ -56,7 +63,9 @@ public final class RouteDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> bwcPolicy() { return readText("bwc-policy"); }
+    public Optional<String> bwcPolicy() {
+        return readText("bwc-policy");
+    }
 
     /**
      * connection-limit. Default: <code>0</code>.
@@ -64,7 +73,9 @@ public final class RouteDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong connectionLimit() { return readInteger("connection-limit"); }
+    public OptionalLong connectionLimit() {
+        return readInteger("connection-limit");
+    }
 
     /**
      * description.
@@ -72,7 +83,9 @@ public final class RouteDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * flow-eviction-policy.
@@ -80,7 +93,9 @@ public final class RouteDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> flowEvictionPolicy() { return readText("flow-eviction-policy"); }
+    public Optional<String> flowEvictionPolicy() {
+        return readText("flow-eviction-policy");
+    }
 
     /**
      * fw-enforced-policy.
@@ -88,7 +103,9 @@ public final class RouteDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fwEnforcedPolicy() { return readText("fw-enforced-policy"); }
+    public Optional<String> fwEnforcedPolicy() {
+        return readText("fw-enforced-policy");
+    }
 
     /**
      * fw-staged-policy.
@@ -96,7 +113,9 @@ public final class RouteDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fwStagedPolicy() { return readText("fw-staged-policy"); }
+    public Optional<String> fwStagedPolicy() {
+        return readText("fw-staged-policy");
+    }
 
     /**
      * id.
@@ -104,7 +123,9 @@ public final class RouteDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong id() { return readInteger("id"); }
+    public OptionalLong id() {
+        return readInteger("id");
+    }
 
     /**
      * ip-intelligence-policy.
@@ -112,7 +133,9 @@ public final class RouteDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipIntelligencePolicy() { return readText("ip-intelligence-policy"); }
+    public Optional<String> ipIntelligencePolicy() {
+        return readText("ip-intelligence-policy");
+    }
 
     /**
      * parent.
@@ -120,7 +143,9 @@ public final class RouteDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> parentValue() { return readText("parent"); }
+    public Optional<String> parentValue() {
+        return readText("parent");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -128,7 +153,9 @@ public final class RouteDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * security-nat-policy.
@@ -136,7 +163,9 @@ public final class RouteDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> securityNatPolicy() { return readText("security-nat-policy"); }
+    public Optional<String> securityNatPolicy() {
+        return readText("security-nat-policy");
+    }
 
     /**
      * service-policy.
@@ -144,7 +173,9 @@ public final class RouteDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> servicePolicy() { return readText("service-policy"); }
+    public Optional<String> servicePolicy() {
+        return readText("service-policy");
+    }
 
     /**
      * strict. Default: <code>enabled</code>.
@@ -152,7 +183,9 @@ public final class RouteDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> strict() { return readText("strict"); }
+    public Optional<String> strict() {
+        return readText("strict");
+    }
 
     /**
      * throughput-capacity.
@@ -160,7 +193,9 @@ public final class RouteDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong throughputCapacity() { return readInteger("throughput-capacity"); }
+    public OptionalLong throughputCapacity() {
+        return readInteger("throughput-capacity");
+    }
 
     /**
      * fw-active. The device sets it.
@@ -168,7 +203,9 @@ public final class RouteDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fwActive() { return readText("fw-active"); }
+    public Optional<String> fwActive() {
+        return readText("fw-active");
+    }
 
     /**
      * fw-enforced-policy-rules.
@@ -176,7 +213,9 @@ public final class RouteDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fwEnforcedPolicyRules() { return readText("fw-enforced-policy-rules"); }
+    public Optional<String> fwEnforcedPolicyRules() {
+        return readText("fw-enforced-policy-rules");
+    }
 
     /**
      * fw-staged-policy-rules.
@@ -184,7 +223,9 @@ public final class RouteDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fwStagedPolicyRules() { return readText("fw-staged-policy-rules"); }
+    public Optional<String> fwStagedPolicyRules() {
+        return readText("fw-staged-policy-rules");
+    }
 
     /**
      * security-nat-rules.
@@ -192,7 +233,9 @@ public final class RouteDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> securityNatRules() { return readText("security-nat-rules"); }
+    public Optional<String> securityNatRules() {
+        return readText("security-nat-rules");
+    }
 
     /**
      * undefined.
@@ -200,7 +243,9 @@ public final class RouteDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> undefined() { return readText("undefined"); }
+    public Optional<String> undefined() {
+        return readText("undefined");
+    }
 
     /**
      * vlans.
@@ -208,5 +253,7 @@ public final class RouteDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> vlans() { return readNames("vlans"); }
+    public Optional<List<String>> vlans() {
+        return readNames("vlans");
+    }
 }

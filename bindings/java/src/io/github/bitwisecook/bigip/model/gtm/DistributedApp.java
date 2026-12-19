@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.gtm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * gtm/distributed-app.
@@ -31,7 +32,9 @@ public final class DistributedApp extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DistributedApp(Observation observation) { super(KIND, ACCESS, observation); }
+    public DistributedApp(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class DistributedApp extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DistributedApp> allIn(View view) { return all(view, KIND, DistributedApp::new); }
+    public static Map<String, DistributedApp> allIn(View view) {
+        return all(view, KIND, DistributedApp::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class DistributedApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * dependency-level. Default: <code>none</code>.
@@ -55,7 +62,9 @@ public final class DistributedApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dependencyLevel() { return readText("dependency-level"); }
+    public Optional<String> dependencyLevel() {
+        return readText("dependency-level");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class DistributedApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -71,7 +82,9 @@ public final class DistributedApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * persist-cidr-ipv4. Default: <code>32</code>.
@@ -79,7 +92,9 @@ public final class DistributedApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong persistCidrIpv4() { return readInteger("persist-cidr-ipv4"); }
+    public OptionalLong persistCidrIpv4() {
+        return readInteger("persist-cidr-ipv4");
+    }
 
     /**
      * persist-cidr-ipv6. Default: <code>128</code>.
@@ -87,7 +102,9 @@ public final class DistributedApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong persistCidrIpv6() { return readInteger("persist-cidr-ipv6"); }
+    public OptionalLong persistCidrIpv6() {
+        return readInteger("persist-cidr-ipv6");
+    }
 
     /**
      * persistence. Default: <code>disabled</code>.
@@ -95,7 +112,9 @@ public final class DistributedApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> persistence() { return readText("persistence"); }
+    public Optional<String> persistence() {
+        return readText("persistence");
+    }
 
     /**
      * ttl-persistence. Default: <code>3600</code>.
@@ -103,5 +122,7 @@ public final class DistributedApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ttlPersistence() { return readInteger("ttl-persistence"); }
+    public OptionalLong ttlPersistence() {
+        return readInteger("ttl-persistence");
+    }
 }

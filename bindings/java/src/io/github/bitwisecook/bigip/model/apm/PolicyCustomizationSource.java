@@ -5,11 +5,12 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
 
 /**
  * apm/policy/customization-source.
@@ -29,7 +30,9 @@ public final class PolicyCustomizationSource extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyCustomizationSource(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicyCustomizationSource(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -37,5 +40,7 @@ public final class PolicyCustomizationSource extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicyCustomizationSource> allIn(View view) { return all(view, KIND, PolicyCustomizationSource::new); }
+    public static Map<String, PolicyCustomizationSource> allIn(View view) {
+        return all(view, KIND, PolicyCustomizationSource::new);
+    }
 }

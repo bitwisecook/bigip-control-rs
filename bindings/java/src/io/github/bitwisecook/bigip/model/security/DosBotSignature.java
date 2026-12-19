@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * security/dos/bot-signature.
@@ -30,7 +31,9 @@ public final class DosBotSignature extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DosBotSignature(Observation observation) { super(KIND, ACCESS, observation); }
+    public DosBotSignature(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class DosBotSignature extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DosBotSignature> allIn(View view) { return all(view, KIND, DosBotSignature::new); }
+    public static Map<String, DosBotSignature> allIn(View view) {
+        return all(view, KIND, DosBotSignature::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class DosBotSignature extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * category.
@@ -54,7 +61,9 @@ public final class DosBotSignature extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> category() { return readText("category"); }
+    public Optional<String> category() {
+        return readText("category");
+    }
 
     /**
      * domains.
@@ -62,7 +71,9 @@ public final class DosBotSignature extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> domains() { return readText("domains"); }
+    public Optional<String> domains() {
+        return readText("domains");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -70,7 +81,9 @@ public final class DosBotSignature extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * risk. Default: <code>medium</code>.
@@ -78,7 +91,9 @@ public final class DosBotSignature extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> risk() { return readText("risk"); }
+    public Optional<String> risk() {
+        return readText("risk");
+    }
 
     /**
      * rule.
@@ -86,7 +101,9 @@ public final class DosBotSignature extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rule() { return readText("rule"); }
+    public Optional<String> rule() {
+        return readText("rule");
+    }
 
     /**
      * signature-references.
@@ -94,7 +111,9 @@ public final class DosBotSignature extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> signatureReferences() { return readText("signature-references"); }
+    public Optional<String> signatureReferences() {
+        return readText("signature-references");
+    }
 
     /**
      * user-defined. Default: <code>true</code>.
@@ -102,5 +121,7 @@ public final class DosBotSignature extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> userDefined() { return readText("user-defined"); }
+    public Optional<String> userDefined() {
+        return readText("user-defined");
+    }
 }

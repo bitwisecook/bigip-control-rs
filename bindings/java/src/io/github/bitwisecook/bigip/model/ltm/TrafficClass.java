@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/traffic-class.
@@ -31,7 +32,9 @@ public final class TrafficClass extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public TrafficClass(Observation observation) { super(KIND, ACCESS, observation); }
+    public TrafficClass(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class TrafficClass extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, TrafficClass> allIn(View view) { return all(view, KIND, TrafficClass::new); }
+    public static Map<String, TrafficClass> allIn(View view) {
+        return all(view, KIND, TrafficClass::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class TrafficClass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * classification.
@@ -55,7 +62,9 @@ public final class TrafficClass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> classification() { return readText("classification"); }
+    public Optional<String> classification() {
+        return readText("classification");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class TrafficClass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * destination-address.
@@ -71,7 +82,9 @@ public final class TrafficClass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> destinationAddress() { return readText("destination-address"); }
+    public Optional<String> destinationAddress() {
+        return readText("destination-address");
+    }
 
     /**
      * destination-mask.
@@ -79,7 +92,9 @@ public final class TrafficClass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> destinationMask() { return readText("destination-mask"); }
+    public Optional<String> destinationMask() {
+        return readText("destination-mask");
+    }
 
     /**
      * destination-port.
@@ -87,7 +102,9 @@ public final class TrafficClass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong destinationPort() { return readInteger("destination-port"); }
+    public OptionalLong destinationPort() {
+        return readInteger("destination-port");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -95,7 +112,9 @@ public final class TrafficClass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * protocol.
@@ -103,7 +122,9 @@ public final class TrafficClass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> protocol() { return readText("protocol"); }
+    public Optional<String> protocol() {
+        return readText("protocol");
+    }
 
     /**
      * source-address.
@@ -111,7 +132,9 @@ public final class TrafficClass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sourceAddress() { return readText("source-address"); }
+    public Optional<String> sourceAddress() {
+        return readText("source-address");
+    }
 
     /**
      * source-mask.
@@ -119,7 +142,9 @@ public final class TrafficClass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sourceMask() { return readText("source-mask"); }
+    public Optional<String> sourceMask() {
+        return readText("source-mask");
+    }
 
     /**
      * source-port.
@@ -127,5 +152,7 @@ public final class TrafficClass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong sourcePort() { return readInteger("source-port"); }
+    public OptionalLong sourcePort() {
+        return readInteger("source-port");
+    }
 }

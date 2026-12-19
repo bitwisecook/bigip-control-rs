@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.gtm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * gtm/datacenter.
@@ -30,7 +31,9 @@ public final class Datacenter extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Datacenter(Observation observation) { super(KIND, ACCESS, observation); }
+    public Datacenter(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class Datacenter extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Datacenter> allIn(View view) { return all(view, KIND, Datacenter::new); }
+    public static Map<String, Datacenter> allIn(View view) {
+        return all(view, KIND, Datacenter::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class Datacenter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * contact.
@@ -54,7 +61,9 @@ public final class Datacenter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> contact() { return readText("contact"); }
+    public Optional<String> contact() {
+        return readText("contact");
+    }
 
     /**
      * description.
@@ -62,7 +71,9 @@ public final class Datacenter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * disabled. Default: <code>true</code>.
@@ -70,7 +81,9 @@ public final class Datacenter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> disabled() { return readFlag("disabled"); }
+    public Optional<Boolean> disabled() {
+        return readFlag("disabled");
+    }
 
     /**
      * enabled. Default: <code>true</code>.
@@ -78,7 +91,9 @@ public final class Datacenter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> enabled() { return readFlag("enabled"); }
+    public Optional<Boolean> enabled() {
+        return readFlag("enabled");
+    }
 
     /**
      * location.
@@ -86,7 +101,9 @@ public final class Datacenter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> location() { return readText("location"); }
+    public Optional<String> location() {
+        return readText("location");
+    }
 
     /**
      * prober-fallback. Default: <code>any-available</code>.
@@ -94,7 +111,9 @@ public final class Datacenter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proberFallback() { return readText("prober-fallback"); }
+    public Optional<String> proberFallback() {
+        return readText("prober-fallback");
+    }
 
     /**
      * prober-pool.
@@ -102,7 +121,9 @@ public final class Datacenter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proberPool() { return readText("prober-pool"); }
+    public Optional<String> proberPool() {
+        return readText("prober-pool");
+    }
 
     /**
      * prober-preference. Default: <code>inside-datacenter</code>.
@@ -110,5 +131,7 @@ public final class Datacenter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proberPreference() { return readText("prober-preference"); }
+    public Optional<String> proberPreference() {
+        return readText("prober-preference");
+    }
 }

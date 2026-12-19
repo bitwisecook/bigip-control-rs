@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/aaa/endpoint-management-system.
@@ -31,7 +32,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AaaEndpointManagementSystem(Observation observation) { super(KIND, ACCESS, observation); }
+    public AaaEndpointManagementSystem(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, AaaEndpointManagementSystem> allIn(View view) { return all(view, KIND, AaaEndpointManagementSystem::new); }
+    public static Map<String, AaaEndpointManagementSystem> allIn(View view) {
+        return all(view, KIND, AaaEndpointManagementSystem::new);
+    }
 
     /**
      * access-key.
@@ -47,7 +52,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> accessKey() { return readText("access-key"); }
+    public Optional<String> accessKey() {
+        return readText("access-key");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * app-version.
@@ -63,7 +72,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appVersion() { return readText("app-version"); }
+    public Optional<String> appVersion() {
+        return readText("app-version");
+    }
 
     /**
      * application-id.
@@ -71,7 +82,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> applicationId() { return readText("application-id"); }
+    public Optional<String> applicationId() {
+        return readText("application-id");
+    }
 
     /**
      * billing-id.
@@ -79,7 +92,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> billingId() { return readText("billing-id"); }
+    public Optional<String> billingId() {
+        return readText("billing-id");
+    }
 
     /**
      * description.
@@ -87,7 +102,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * fqdn.
@@ -95,7 +112,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fqdn() { return readText("fqdn"); }
+    public Optional<String> fqdn() {
+        return readText("fqdn");
+    }
 
     /**
      * localdb.
@@ -103,7 +122,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> localdb() { return readText("localdb"); }
+    public Optional<String> localdb() {
+        return readText("localdb");
+    }
 
     /**
      * location-specific. Default: <code>true</code>.
@@ -111,7 +132,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> locationSpecific() { return readText("location-specific"); }
+    public Optional<String> locationSpecific() {
+        return readText("location-specific");
+    }
 
     /**
      * mdm-token.
@@ -119,7 +142,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mdmToken() { return readText("mdm-token"); }
+    public Optional<String> mdmToken() {
+        return readText("mdm-token");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -127,7 +152,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * password.
@@ -135,7 +162,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> password() { return readText("password"); }
+    public Optional<String> password() {
+        return readText("password");
+    }
 
     /**
      * platform.
@@ -143,7 +172,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> platform() { return readText("platform"); }
+    public Optional<String> platform() {
+        return readText("platform");
+    }
 
     /**
      * pool.
@@ -151,7 +182,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> pool() { return readText("pool"); }
+    public Optional<String> pool() {
+        return readText("pool");
+    }
 
     /**
      * port. Default: <code>443</code>.
@@ -159,7 +192,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong port() { return readInteger("port"); }
+    public OptionalLong port() {
+        return readInteger("port");
+    }
 
     /**
      * serverssl-profile.
@@ -167,7 +202,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> serversslProfile() { return readText("serverssl-profile"); }
+    public Optional<String> serversslProfile() {
+        return readText("serverssl-profile");
+    }
 
     /**
      * sync-interval. Default: <code>240</code>.
@@ -175,7 +212,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong syncInterval() { return readInteger("sync-interval"); }
+    public OptionalLong syncInterval() {
+        return readInteger("sync-interval");
+    }
 
     /**
      * type. Default: <code>none</code>.
@@ -183,7 +222,9 @@ public final class AaaEndpointManagementSystem extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 
     /**
      * username.
@@ -191,5 +232,7 @@ public final class AaaEndpointManagementSystem extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> username() { return readText("username"); }
+    public Optional<String> username() {
+        return readText("username");
+    }
 }

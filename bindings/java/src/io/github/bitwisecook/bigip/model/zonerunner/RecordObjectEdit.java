@@ -25,7 +25,9 @@ public final class RecordObjectEdit extends Edit {
      * @param key key of the object
      * @throws IllegalArgumentException if the key has another kind
      */
-    public RecordObjectEdit(Draft tx, Key key) { super(KIND, tx, key); }
+    public RecordObjectEdit(Draft tx, Key key) {
+        super(KIND, tx, key);
+    }
 
     /**
      * Edits one part of an object, such as a member of a pool.
@@ -34,29 +36,35 @@ public final class RecordObjectEdit extends Edit {
      * @param field catalogue name of the parts
      * @param name name of the part
      */
-    public RecordObjectEdit(Edit owner, String field, String name) { super(owner, field, name); }
+    public RecordObjectEdit(Edit owner, String field, String name) {
+        super(owner, field, name);
+    }
 
     /**
      * Sets: TTL.
      *
      * @param value the value
      */
-    public void setTtl(long value) { change("ttl", Value.of(value)); }
+    public void setTtl(long value) {
+        change("ttl", Value.of(value));
+    }
 
-    /**
-     * Clears <code>ttl</code>: the field takes its default.
-     */
-    public void clearTtl() { clearField("ttl"); }
+    /** Clears <code>ttl</code>: the field takes its default. */
+    public void clearTtl() {
+        clearField("ttl");
+    }
 
     /**
      * Sets: Data of each record, one on each line, in sorted order.
      *
      * @param value the value. Null is refused: call <code>clearData</code>
      */
-    public void setData(String value) { change("data", value, "clearData"); }
+    public void setData(String value) {
+        change("data", value, "clearData");
+    }
 
-    /**
-     * Clears <code>data</code>: the field takes its default.
-     */
-    public void clearData() { clearField("data"); }
+    /** Clears <code>data</code>: the field takes its default. */
+    public void clearData() {
+        clearField("data");
+    }
 }

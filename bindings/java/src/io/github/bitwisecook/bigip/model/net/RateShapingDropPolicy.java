@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/rate-shaping/drop-policy.
@@ -31,7 +32,9 @@ public final class RateShapingDropPolicy extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public RateShapingDropPolicy(Observation observation) { super(KIND, ACCESS, observation); }
+    public RateShapingDropPolicy(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class RateShapingDropPolicy extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, RateShapingDropPolicy> allIn(View view) { return all(view, KIND, RateShapingDropPolicy::new); }
+    public static Map<String, RateShapingDropPolicy> allIn(View view) {
+        return all(view, KIND, RateShapingDropPolicy::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class RateShapingDropPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * average-packet-size. Default: <code>0</code>.
@@ -55,7 +62,9 @@ public final class RateShapingDropPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong averagePacketSize() { return readInteger("average-packet-size"); }
+    public OptionalLong averagePacketSize() {
+        return readInteger("average-packet-size");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class RateShapingDropPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * fred-max-active. Default: <code>0</code>.
@@ -71,7 +82,9 @@ public final class RateShapingDropPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong fredMaxActive() { return readInteger("fred-max-active"); }
+    public OptionalLong fredMaxActive() {
+        return readInteger("fred-max-active");
+    }
 
     /**
      * fred-max-drop. Default: <code>0</code>.
@@ -79,7 +92,9 @@ public final class RateShapingDropPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong fredMaxDrop() { return readInteger("fred-max-drop"); }
+    public OptionalLong fredMaxDrop() {
+        return readInteger("fred-max-drop");
+    }
 
     /**
      * fred-min-drop. Default: <code>0</code>.
@@ -87,7 +102,9 @@ public final class RateShapingDropPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong fredMinDrop() { return readInteger("fred-min-drop"); }
+    public OptionalLong fredMinDrop() {
+        return readInteger("fred-min-drop");
+    }
 
     /**
      * inverse-weight. Default: <code>0</code>.
@@ -95,7 +112,9 @@ public final class RateShapingDropPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong inverseWeight() { return readInteger("inverse-weight"); }
+    public OptionalLong inverseWeight() {
+        return readInteger("inverse-weight");
+    }
 
     /**
      * max-probability. Default: <code>0</code>.
@@ -103,7 +122,9 @@ public final class RateShapingDropPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxProbability() { return readInteger("max-probability"); }
+    public OptionalLong maxProbability() {
+        return readInteger("max-probability");
+    }
 
     /**
      * max-threshold. Default: <code>0</code>.
@@ -111,7 +132,9 @@ public final class RateShapingDropPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxThreshold() { return readInteger("max-threshold"); }
+    public OptionalLong maxThreshold() {
+        return readInteger("max-threshold");
+    }
 
     /**
      * min-threshold. Default: <code>0</code>.
@@ -119,7 +142,9 @@ public final class RateShapingDropPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong minThreshold() { return readInteger("min-threshold"); }
+    public OptionalLong minThreshold() {
+        return readInteger("min-threshold");
+    }
 
     /**
      * red-hard-limit. Default: <code>0</code>.
@@ -127,7 +152,9 @@ public final class RateShapingDropPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong redHardLimit() { return readInteger("red-hard-limit"); }
+    public OptionalLong redHardLimit() {
+        return readInteger("red-hard-limit");
+    }
 
     /**
      * type. Default: <code>tail</code>.
@@ -135,5 +162,7 @@ public final class RateShapingDropPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 }

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/virtual-address.
@@ -31,7 +32,9 @@ public final class VirtualAddress extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public VirtualAddress(Observation observation) { super(KIND, ACCESS, observation); }
+    public VirtualAddress(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class VirtualAddress extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, VirtualAddress> allIn(View view) { return all(view, KIND, VirtualAddress::new); }
+    public static Map<String, VirtualAddress> allIn(View view) {
+        return all(view, KIND, VirtualAddress::new);
+    }
 
     /**
      * address.
@@ -47,7 +52,9 @@ public final class VirtualAddress extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> address() { return readText("address"); }
+    public Optional<String> address() {
+        return readText("address");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class VirtualAddress extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * arp. Default: <code>enabled</code>.
@@ -63,7 +72,9 @@ public final class VirtualAddress extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> arp() { return readText("arp"); }
+    public Optional<String> arp() {
+        return readText("arp");
+    }
 
     /**
      * auto-delete. Default: <code>true</code>.
@@ -71,7 +82,9 @@ public final class VirtualAddress extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> autoDelete() { return readText("auto-delete"); }
+    public Optional<String> autoDelete() {
+        return readText("auto-delete");
+    }
 
     /**
      * connection-limit. Default: <code>0</code>.
@@ -79,7 +92,9 @@ public final class VirtualAddress extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong connectionLimit() { return readInteger("connection-limit"); }
+    public OptionalLong connectionLimit() {
+        return readInteger("connection-limit");
+    }
 
     /**
      * description.
@@ -87,7 +102,9 @@ public final class VirtualAddress extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * enabled. Default: <code>yes</code>.
@@ -95,7 +112,9 @@ public final class VirtualAddress extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> enabled() { return readText("enabled"); }
+    public Optional<String> enabled() {
+        return readText("enabled");
+    }
 
     /**
      * floating. Default: <code>enabled</code>.
@@ -103,7 +122,9 @@ public final class VirtualAddress extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> floating() { return readText("floating"); }
+    public Optional<String> floating() {
+        return readText("floating");
+    }
 
     /**
      * icmp-echo. Default: <code>enabled</code>.
@@ -111,7 +132,9 @@ public final class VirtualAddress extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> icmpEcho() { return readText("icmp-echo"); }
+    public Optional<String> icmpEcho() {
+        return readText("icmp-echo");
+    }
 
     /**
      * inherited-traffic-group.
@@ -119,7 +142,9 @@ public final class VirtualAddress extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> inheritedTrafficGroup() { return readText("inherited-traffic-group"); }
+    public Optional<String> inheritedTrafficGroup() {
+        return readText("inherited-traffic-group");
+    }
 
     /**
      * mask. Default: <code>ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff</code>.
@@ -127,7 +152,9 @@ public final class VirtualAddress extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mask() { return readText("mask"); }
+    public Optional<String> mask() {
+        return readText("mask");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -135,7 +162,9 @@ public final class VirtualAddress extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * route-advertisement. Default: <code>disabled</code>.
@@ -143,7 +172,9 @@ public final class VirtualAddress extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> routeAdvertisement() { return readText("route-advertisement"); }
+    public Optional<String> routeAdvertisement() {
+        return readText("route-advertisement");
+    }
 
     /**
      * server-scope. Default: <code>any</code>.
@@ -151,7 +182,9 @@ public final class VirtualAddress extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> serverScope() { return readText("server-scope"); }
+    public Optional<String> serverScope() {
+        return readText("server-scope");
+    }
 
     /**
      * spanning. Default: <code>disabled</code>.
@@ -159,7 +192,9 @@ public final class VirtualAddress extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> spanning() { return readText("spanning"); }
+    public Optional<String> spanning() {
+        return readText("spanning");
+    }
 
     /**
      * traffic-group.
@@ -167,7 +202,9 @@ public final class VirtualAddress extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trafficGroup() { return readText("traffic-group"); }
+    public Optional<String> trafficGroup() {
+        return readText("traffic-group");
+    }
 
     /**
      * unit. Default: <code>1</code>.
@@ -175,5 +212,7 @@ public final class VirtualAddress extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong unit() { return readInteger("unit"); }
+    public OptionalLong unit() {
+        return readInteger("unit");
+    }
 }

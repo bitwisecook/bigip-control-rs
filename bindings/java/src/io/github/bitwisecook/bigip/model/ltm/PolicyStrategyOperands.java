@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/policy-strategy/operands.
@@ -30,7 +31,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyStrategyOperands(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicyStrategyOperands(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicyStrategyOperands> allIn(View view) { return all(view, KIND, PolicyStrategyOperands::new); }
+    public static Map<String, PolicyStrategyOperands> allIn(View view) {
+        return all(view, KIND, PolicyStrategyOperands::new);
+    }
 
     /**
      * all. Default: <code>all</code>.
@@ -46,7 +51,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> all() { return readFlag("all"); }
+    public Optional<Boolean> all() {
+        return readFlag("all");
+    }
 
     /**
      * alpn. Default: <code>all</code>.
@@ -54,7 +61,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> alpn() { return readFlag("alpn"); }
+    public Optional<Boolean> alpn() {
+        return readFlag("alpn");
+    }
 
     /**
      * app-service.
@@ -62,7 +71,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * application. Default: <code>all</code>.
@@ -70,7 +81,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> application() { return readFlag("application"); }
+    public Optional<Boolean> application() {
+        return readFlag("application");
+    }
 
     /**
      * application-id. Default: <code>all</code>.
@@ -78,7 +91,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> applicationId() { return readFlag("application-id"); }
+    public Optional<Boolean> applicationId() {
+        return readFlag("application-id");
+    }
 
     /**
      * application-risk. Default: <code>all</code>.
@@ -86,7 +101,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> applicationRisk() { return readFlag("application-risk"); }
+    public Optional<Boolean> applicationRisk() {
+        return readFlag("application-risk");
+    }
 
     /**
      * browser-type. Default: <code>all</code>.
@@ -94,7 +111,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> browserType() { return readFlag("browser-type"); }
+    public Optional<Boolean> browserType() {
+        return readFlag("browser-type");
+    }
 
     /**
      * browser-version. Default: <code>all</code>.
@@ -102,7 +121,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> browserVersion() { return readFlag("browser-version"); }
+    public Optional<Boolean> browserVersion() {
+        return readFlag("browser-version");
+    }
 
     /**
      * category. Default: <code>all</code>.
@@ -110,7 +131,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> category() { return readFlag("category"); }
+    public Optional<Boolean> category() {
+        return readFlag("category");
+    }
 
     /**
      * category-id. Default: <code>all</code>.
@@ -118,7 +141,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> categoryId() { return readFlag("category-id"); }
+    public Optional<Boolean> categoryId() {
+        return readFlag("category-id");
+    }
 
     /**
      * cipher. Default: <code>all</code>.
@@ -126,7 +151,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> cipher() { return readFlag("cipher"); }
+    public Optional<Boolean> cipher() {
+        return readFlag("cipher");
+    }
 
     /**
      * cipher-bits. Default: <code>all</code>.
@@ -134,7 +161,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> cipherBits() { return readFlag("cipher-bits"); }
+    public Optional<Boolean> cipherBits() {
+        return readFlag("cipher-bits");
+    }
 
     /**
      * classification.
@@ -142,7 +171,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> classification() { return readFlag("classification"); }
+    public Optional<Boolean> classification() {
+        return readFlag("classification");
+    }
 
     /**
      * client-ssl.
@@ -150,7 +181,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> clientSsl() { return readFlag("client-ssl"); }
+    public Optional<Boolean> clientSsl() {
+        return readFlag("client-ssl");
+    }
 
     /**
      * code. Default: <code>all</code>.
@@ -158,7 +191,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> code() { return readFlag("code"); }
+    public Optional<Boolean> code() {
+        return readFlag("code");
+    }
 
     /**
      * continent. Default: <code>all</code>.
@@ -166,7 +201,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> continent() { return readFlag("continent"); }
+    public Optional<Boolean> continent() {
+        return readFlag("continent");
+    }
 
     /**
      * country-code. Default: <code>all</code>.
@@ -174,7 +211,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> countryCode() { return readFlag("country-code"); }
+    public Optional<Boolean> countryCode() {
+        return readFlag("country-code");
+    }
 
     /**
      * country-name. Default: <code>all</code>.
@@ -182,7 +221,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> countryName() { return readFlag("country-name"); }
+    public Optional<Boolean> countryName() {
+        return readFlag("country-name");
+    }
 
     /**
      * cpu-usage.
@@ -190,7 +231,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> cpuUsage() { return readFlag("cpu-usage"); }
+    public Optional<Boolean> cpuUsage() {
+        return readFlag("cpu-usage");
+    }
 
     /**
      * device-make. Default: <code>all</code>.
@@ -198,7 +241,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> deviceMake() { return readFlag("device-make"); }
+    public Optional<Boolean> deviceMake() {
+        return readFlag("device-make");
+    }
 
     /**
      * device-model. Default: <code>all</code>.
@@ -206,7 +251,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> deviceModel() { return readFlag("device-model"); }
+    public Optional<Boolean> deviceModel() {
+        return readFlag("device-model");
+    }
 
     /**
      * domain. Default: <code>all</code>.
@@ -214,7 +261,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> domain() { return readFlag("domain"); }
+    public Optional<Boolean> domain() {
+        return readFlag("domain");
+    }
 
     /**
      * expiry. Default: <code>all</code>.
@@ -222,7 +271,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> expiry() { return readFlag("expiry"); }
+    public Optional<Boolean> expiry() {
+        return readFlag("expiry");
+    }
 
     /**
      * extension. Default: <code>all</code>.
@@ -230,7 +281,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> extension() { return readFlag("extension"); }
+    public Optional<Boolean> extension() {
+        return readFlag("extension");
+    }
 
     /**
      * geoip.
@@ -238,7 +291,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> geoip() { return readFlag("geoip"); }
+    public Optional<Boolean> geoip() {
+        return readFlag("geoip");
+    }
 
     /**
      * host. Default: <code>all</code>.
@@ -246,7 +301,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> host() { return readFlag("host"); }
+    public Optional<Boolean> host() {
+        return readFlag("host");
+    }
 
     /**
      * http-basic-auth.
@@ -254,7 +311,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> httpBasicAuth() { return readFlag("http-basic-auth"); }
+    public Optional<Boolean> httpBasicAuth() {
+        return readFlag("http-basic-auth");
+    }
 
     /**
      * http-cookie.
@@ -262,7 +321,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> httpCookie() { return readFlag("http-cookie"); }
+    public Optional<Boolean> httpCookie() {
+        return readFlag("http-cookie");
+    }
 
     /**
      * http-header.
@@ -270,7 +331,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> httpHeader() { return readFlag("http-header"); }
+    public Optional<Boolean> httpHeader() {
+        return readFlag("http-header");
+    }
 
     /**
      * http-host.
@@ -278,7 +341,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> httpHost() { return readFlag("http-host"); }
+    public Optional<Boolean> httpHost() {
+        return readFlag("http-host");
+    }
 
     /**
      * http-method.
@@ -286,7 +351,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> httpMethod() { return readFlag("http-method"); }
+    public Optional<Boolean> httpMethod() {
+        return readFlag("http-method");
+    }
 
     /**
      * http-referer.
@@ -294,7 +361,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> httpReferer() { return readFlag("http-referer"); }
+    public Optional<Boolean> httpReferer() {
+        return readFlag("http-referer");
+    }
 
     /**
      * http-set-cookie.
@@ -302,7 +371,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> httpSetCookie() { return readFlag("http-set-cookie"); }
+    public Optional<Boolean> httpSetCookie() {
+        return readFlag("http-set-cookie");
+    }
 
     /**
      * http-status.
@@ -310,7 +381,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> httpStatus() { return readFlag("http-status"); }
+    public Optional<Boolean> httpStatus() {
+        return readFlag("http-status");
+    }
 
     /**
      * http-uri.
@@ -318,7 +391,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> httpUri() { return readFlag("http-uri"); }
+    public Optional<Boolean> httpUri() {
+        return readFlag("http-uri");
+    }
 
     /**
      * http-user-agent.
@@ -326,7 +401,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> httpUserAgent() { return readFlag("http-user-agent"); }
+    public Optional<Boolean> httpUserAgent() {
+        return readFlag("http-user-agent");
+    }
 
     /**
      * http-version.
@@ -334,7 +411,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> httpVersion() { return readFlag("http-version"); }
+    public Optional<Boolean> httpVersion() {
+        return readFlag("http-version");
+    }
 
     /**
      * isp. Default: <code>all</code>.
@@ -342,7 +421,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> isp() { return readFlag("isp"); }
+    public Optional<Boolean> isp() {
+        return readFlag("isp");
+    }
 
     /**
      * key. Default: <code>all</code>.
@@ -350,7 +431,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> keyValue() { return readFlag("key"); }
+    public Optional<Boolean> keyValue() {
+        return readFlag("key");
+    }
 
     /**
      * last-15secs. Default: <code>all</code>.
@@ -358,7 +441,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> last15secs() { return readFlag("last-15secs"); }
+    public Optional<Boolean> last15secs() {
+        return readFlag("last-15secs");
+    }
 
     /**
      * last-1min. Default: <code>all</code>.
@@ -366,7 +451,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> last1min() { return readFlag("last-1min"); }
+    public Optional<Boolean> last1min() {
+        return readFlag("last-1min");
+    }
 
     /**
      * last-5mins. Default: <code>all</code>.
@@ -374,7 +461,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> last5mins() { return readFlag("last-5mins"); }
+    public Optional<Boolean> last5mins() {
+        return readFlag("last-5mins");
+    }
 
     /**
      * major. Default: <code>all</code>.
@@ -382,7 +471,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> major() { return readFlag("major"); }
+    public Optional<Boolean> major() {
+        return readFlag("major");
+    }
 
     /**
      * minor. Default: <code>all</code>.
@@ -390,7 +481,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> minor() { return readFlag("minor"); }
+    public Optional<Boolean> minor() {
+        return readFlag("minor");
+    }
 
     /**
      * mss. Default: <code>all</code>.
@@ -398,7 +491,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> mss() { return readFlag("mss"); }
+    public Optional<Boolean> mss() {
+        return readFlag("mss");
+    }
 
     /**
      * tm-name. Default: <code>all</code>.
@@ -406,7 +501,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> tmName() { return readFlag("tm-name"); }
+    public Optional<Boolean> tmName() {
+        return readFlag("tm-name");
+    }
 
     /**
      * npn. Default: <code>all</code>.
@@ -414,7 +511,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> npn() { return readFlag("npn"); }
+    public Optional<Boolean> npn() {
+        return readFlag("npn");
+    }
 
     /**
      * org. Default: <code>all</code>.
@@ -422,7 +521,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> org() { return readFlag("org"); }
+    public Optional<Boolean> org() {
+        return readFlag("org");
+    }
 
     /**
      * password. Default: <code>all</code>.
@@ -430,7 +531,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> password() { return readFlag("password"); }
+    public Optional<Boolean> password() {
+        return readFlag("password");
+    }
 
     /**
      * path. Default: <code>all</code>.
@@ -438,7 +541,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> path() { return readFlag("path"); }
+    public Optional<Boolean> path() {
+        return readFlag("path");
+    }
 
     /**
      * path-segment. Default: <code>all</code>.
@@ -446,7 +551,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> pathSegment() { return readFlag("path-segment"); }
+    public Optional<Boolean> pathSegment() {
+        return readFlag("path-segment");
+    }
 
     /**
      * port. Default: <code>all</code>.
@@ -454,7 +561,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> port() { return readFlag("port"); }
+    public Optional<Boolean> port() {
+        return readFlag("port");
+    }
 
     /**
      * protocol. Default: <code>all</code>.
@@ -462,7 +571,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> protocol() { return readFlag("protocol"); }
+    public Optional<Boolean> protocol() {
+        return readFlag("protocol");
+    }
 
     /**
      * query-parameter. Default: <code>all</code>.
@@ -470,7 +581,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> queryParameter() { return readFlag("query-parameter"); }
+    public Optional<Boolean> queryParameter() {
+        return readFlag("query-parameter");
+    }
 
     /**
      * query-string. Default: <code>all</code>.
@@ -478,7 +591,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> queryString() { return readFlag("query-string"); }
+    public Optional<Boolean> queryString() {
+        return readFlag("query-string");
+    }
 
     /**
      * region-code. Default: <code>all</code>.
@@ -486,7 +601,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> regionCode() { return readFlag("region-code"); }
+    public Optional<Boolean> regionCode() {
+        return readFlag("region-code");
+    }
 
     /**
      * region-name. Default: <code>all</code>.
@@ -494,7 +611,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> regionName() { return readFlag("region-name"); }
+    public Optional<Boolean> regionName() {
+        return readFlag("region-name");
+    }
 
     /**
      * request. Default: <code>request</code>.
@@ -502,7 +621,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> request() { return readFlag("request"); }
+    public Optional<Boolean> request() {
+        return readFlag("request");
+    }
 
     /**
      * response. Default: <code>request</code>.
@@ -510,7 +631,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> response() { return readFlag("response"); }
+    public Optional<Boolean> response() {
+        return readFlag("response");
+    }
 
     /**
      * route-domain. Default: <code>all</code>.
@@ -518,7 +641,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> routeDomain() { return readFlag("route-domain"); }
+    public Optional<Boolean> routeDomain() {
+        return readFlag("route-domain");
+    }
 
     /**
      * rtt. Default: <code>all</code>.
@@ -526,7 +651,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> rtt() { return readFlag("rtt"); }
+    public Optional<Boolean> rtt() {
+        return readFlag("rtt");
+    }
 
     /**
      * scheme. Default: <code>all</code>.
@@ -534,7 +661,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> scheme() { return readFlag("scheme"); }
+    public Optional<Boolean> scheme() {
+        return readFlag("scheme");
+    }
 
     /**
      * tcp.
@@ -542,7 +671,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> tcp() { return readFlag("tcp"); }
+    public Optional<Boolean> tcp() {
+        return readFlag("tcp");
+    }
 
     /**
      * text. Default: <code>all</code>.
@@ -550,7 +681,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> text() { return readFlag("text"); }
+    public Optional<Boolean> text() {
+        return readFlag("text");
+    }
 
     /**
      * unnamed-query-parameter. Default: <code>all</code>.
@@ -558,7 +691,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> unnamedQueryParameter() { return readFlag("unnamed-query-parameter"); }
+    public Optional<Boolean> unnamedQueryParameter() {
+        return readFlag("unnamed-query-parameter");
+    }
 
     /**
      * url-category. Default: <code>all</code>.
@@ -566,7 +701,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> urlCategory() { return readFlag("url-category"); }
+    public Optional<Boolean> urlCategory() {
+        return readFlag("url-category");
+    }
 
     /**
      * url-category-id. Default: <code>all</code>.
@@ -574,7 +711,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> urlCategoryId() { return readFlag("url-category-id"); }
+    public Optional<Boolean> urlCategoryId() {
+        return readFlag("url-category-id");
+    }
 
     /**
      * user-agent-token. Default: <code>all</code>.
@@ -582,7 +721,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> userAgentToken() { return readFlag("user-agent-token"); }
+    public Optional<Boolean> userAgentToken() {
+        return readFlag("user-agent-token");
+    }
 
     /**
      * username. Default: <code>all</code>.
@@ -590,7 +731,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> username() { return readFlag("username"); }
+    public Optional<Boolean> username() {
+        return readFlag("username");
+    }
 
     /**
      * value. Default: <code>all</code>.
@@ -598,7 +741,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> value() { return readFlag("value"); }
+    public Optional<Boolean> value() {
+        return readFlag("value");
+    }
 
     /**
      * version. Default: <code>all</code>.
@@ -606,7 +751,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> version() { return readFlag("version"); }
+    public Optional<Boolean> version() {
+        return readFlag("version");
+    }
 
     /**
      * vlan. Default: <code>all</code>.
@@ -614,7 +761,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> vlan() { return readFlag("vlan"); }
+    public Optional<Boolean> vlan() {
+        return readFlag("vlan");
+    }
 
     /**
      * vlan-id. Default: <code>all</code>.
@@ -622,7 +771,9 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> vlanId() { return readFlag("vlan-id"); }
+    public Optional<Boolean> vlanId() {
+        return readFlag("vlan-id");
+    }
 
     /**
      * websocket.
@@ -630,5 +781,7 @@ public final class PolicyStrategyOperands extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> websocket() { return readFlag("websocket"); }
+    public Optional<Boolean> websocket() {
+        return readFlag("websocket");
+    }
 }

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/monitor/inband.
@@ -31,7 +32,9 @@ public final class MonitorInband extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public MonitorInband(Observation observation) { super(KIND, ACCESS, observation); }
+    public MonitorInband(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class MonitorInband extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, MonitorInband> allIn(View view) { return all(view, KIND, MonitorInband::new); }
+    public static Map<String, MonitorInband> allIn(View view) {
+        return all(view, KIND, MonitorInband::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class MonitorInband extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * defaults-from.
@@ -55,7 +62,9 @@ public final class MonitorInband extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class MonitorInband extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * destination.
@@ -71,7 +82,9 @@ public final class MonitorInband extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> destination() { return readText("destination"); }
+    public Optional<String> destination() {
+        return readText("destination");
+    }
 
     /**
      * failure-interval.
@@ -79,7 +92,9 @@ public final class MonitorInband extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong failureInterval() { return readInteger("failure-interval"); }
+    public OptionalLong failureInterval() {
+        return readInteger("failure-interval");
+    }
 
     /**
      * failures.
@@ -87,7 +102,9 @@ public final class MonitorInband extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong failures() { return readInteger("failures"); }
+    public OptionalLong failures() {
+        return readInteger("failures");
+    }
 
     /**
      * tm-partition.
@@ -95,7 +112,9 @@ public final class MonitorInband extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * response-time.
@@ -103,7 +122,9 @@ public final class MonitorInband extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong responseTime() { return readInteger("response-time"); }
+    public OptionalLong responseTime() {
+        return readInteger("response-time");
+    }
 
     /**
      * retry-time.
@@ -111,5 +132,7 @@ public final class MonitorInband extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong retryTime() { return readInteger("retry-time"); }
+    public OptionalLong retryTime() {
+        return readInteger("retry-time");
+    }
 }

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/report/custom-report-field.
@@ -31,7 +32,9 @@ public final class ReportCustomReportField extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ReportCustomReportField(Observation observation) { super(KIND, ACCESS, observation); }
+    public ReportCustomReportField(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ReportCustomReportField extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ReportCustomReportField> allIn(View view) { return all(view, KIND, ReportCustomReportField::new); }
+    public static Map<String, ReportCustomReportField> allIn(View view) {
+        return all(view, KIND, ReportCustomReportField::new);
+    }
 
     /**
      * alias.
@@ -47,7 +52,9 @@ public final class ReportCustomReportField extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> alias() { return readText("alias"); }
+    public Optional<String> alias() {
+        return readText("alias");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class ReportCustomReportField extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * field-id.
@@ -63,7 +72,9 @@ public final class ReportCustomReportField extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong fieldId() { return readInteger("field-id"); }
+    public OptionalLong fieldId() {
+        return readInteger("field-id");
+    }
 
     /**
      * field-position.
@@ -71,7 +82,9 @@ public final class ReportCustomReportField extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong fieldPosition() { return readInteger("field-position"); }
+    public OptionalLong fieldPosition() {
+        return readInteger("field-position");
+    }
 
     /**
      * tm-name.
@@ -79,7 +92,9 @@ public final class ReportCustomReportField extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmName() { return readText("tm-name"); }
+    public Optional<String> tmName() {
+        return readText("tm-name");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -87,7 +102,9 @@ public final class ReportCustomReportField extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * report-name.
@@ -95,7 +112,9 @@ public final class ReportCustomReportField extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> reportName() { return readText("report-name"); }
+    public Optional<String> reportName() {
+        return readText("report-name");
+    }
 
     /**
      * sort-direction. Default: <code>unsorted</code>.
@@ -103,7 +122,9 @@ public final class ReportCustomReportField extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sortDirection() { return readText("sort-direction"); }
+    public Optional<String> sortDirection() {
+        return readText("sort-direction");
+    }
 
     /**
      * sort-order. Default: <code>0</code>.
@@ -111,5 +132,7 @@ public final class ReportCustomReportField extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong sortOrder() { return readInteger("sort-order"); }
+    public OptionalLong sortOrder() {
+        return readInteger("sort-order");
+    }
 }

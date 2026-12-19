@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/policy/agent/response-analytics.
@@ -31,7 +32,9 @@ public final class PolicyAgentResponseAnalytics extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyAgentResponseAnalytics(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicyAgentResponseAnalytics(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class PolicyAgentResponseAnalytics extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicyAgentResponseAnalytics> allIn(View view) { return all(view, KIND, PolicyAgentResponseAnalytics::new); }
+    public static Map<String, PolicyAgentResponseAnalytics> allIn(View view) {
+        return all(view, KIND, PolicyAgentResponseAnalytics::new);
+    }
 
     /**
      * analytics-max-buffer-size. Default: <code>1048576</code>.
@@ -47,7 +52,9 @@ public final class PolicyAgentResponseAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong analyticsMaxBufferSize() { return readInteger("analytics-max-buffer-size"); }
+    public OptionalLong analyticsMaxBufferSize() {
+        return readInteger("analytics-max-buffer-size");
+    }
 
     /**
      * analytics-max-buffer-time. Default: <code>60</code>.
@@ -55,7 +62,9 @@ public final class PolicyAgentResponseAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong analyticsMaxBufferTime() { return readInteger("analytics-max-buffer-time"); }
+    public OptionalLong analyticsMaxBufferTime() {
+        return readInteger("analytics-max-buffer-time");
+    }
 
     /**
      * app-service.
@@ -63,7 +72,9 @@ public final class PolicyAgentResponseAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * excluded-content-types.
@@ -71,7 +82,9 @@ public final class PolicyAgentResponseAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> excludedContentTypes() { return readText("excluded-content-types"); }
+    public Optional<String> excludedContentTypes() {
+        return readText("excluded-content-types");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -79,7 +92,9 @@ public final class PolicyAgentResponseAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * reset-on-failure. Default: <code>enable</code>.
@@ -87,7 +102,9 @@ public final class PolicyAgentResponseAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> resetOnFailure() { return readText("reset-on-failure"); }
+    public Optional<String> resetOnFailure() {
+        return readText("reset-on-failure");
+    }
 
     /**
      * type. Default: <code>response-analytics</code>.
@@ -95,5 +112,7 @@ public final class PolicyAgentResponseAnalytics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 }

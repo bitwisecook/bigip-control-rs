@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * apm/aaa/kerberos.
@@ -30,7 +31,9 @@ public final class AaaKerberos extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AaaKerberos(Observation observation) { super(KIND, ACCESS, observation); }
+    public AaaKerberos(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class AaaKerberos extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, AaaKerberos> allIn(View view) { return all(view, KIND, AaaKerberos::new); }
+    public static Map<String, AaaKerberos> allIn(View view) {
+        return all(view, KIND, AaaKerberos::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class AaaKerberos extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * auth-realm.
@@ -54,7 +61,9 @@ public final class AaaKerberos extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authRealm() { return readText("auth-realm"); }
+    public Optional<String> authRealm() {
+        return readText("auth-realm");
+    }
 
     /**
      * keytab-file-obj.
@@ -62,7 +71,9 @@ public final class AaaKerberos extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> keytabFileObj() { return readText("keytab-file-obj"); }
+    public Optional<String> keytabFileObj() {
+        return readText("keytab-file-obj");
+    }
 
     /**
      * location-specific. Default: <code>true</code>.
@@ -70,7 +81,9 @@ public final class AaaKerberos extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> locationSpecific() { return readText("location-specific"); }
+    public Optional<String> locationSpecific() {
+        return readText("location-specific");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -78,7 +91,9 @@ public final class AaaKerberos extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * service-name.
@@ -86,5 +101,7 @@ public final class AaaKerberos extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> serviceName() { return readText("service-name"); }
+    public Optional<String> serviceName() {
+        return readText("service-name");
+    }
 }

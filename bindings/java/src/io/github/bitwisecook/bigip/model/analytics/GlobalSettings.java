@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.analytics;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * analytics/global-settings.
@@ -31,7 +32,9 @@ public final class GlobalSettings extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public GlobalSettings(Observation observation) { super(KIND, ACCESS, observation); }
+    public GlobalSettings(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class GlobalSettings extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, GlobalSettings> allIn(View view) { return all(view, KIND, GlobalSettings::new); }
+    public static Map<String, GlobalSettings> allIn(View view) {
+        return all(view, KIND, GlobalSettings::new);
+    }
 
     /**
      * avrd-debug-mode. Default: <code>disabled</code>.
@@ -47,7 +52,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> avrdDebugMode() { return readText("avrd-debug-mode"); }
+    public Optional<String> avrdDebugMode() {
+        return readText("avrd-debug-mode");
+    }
 
     /**
      * avrd-interval. Default: <code>300</code>.
@@ -55,7 +62,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong avrdInterval() { return readInteger("avrd-interval"); }
+    public OptionalLong avrdInterval() {
+        return readInteger("avrd-interval");
+    }
 
     /**
      * disable-all-internal-logging. Default: <code>disabled</code>.
@@ -63,7 +72,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> disableAllInternalLogging() { return readText("disable-all-internal-logging"); }
+    public Optional<String> disableAllInternalLogging() {
+        return readText("disable-all-internal-logging");
+    }
 
     /**
      * ecm-address.
@@ -71,7 +82,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ecmAddress() { return readText("ecm-address"); }
+    public Optional<String> ecmAddress() {
+        return readText("ecm-address");
+    }
 
     /**
      * ecm-port.
@@ -79,7 +92,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ecmPort() { return readInteger("ecm-port"); }
+    public OptionalLong ecmPort() {
+        return readInteger("ecm-port");
+    }
 
     /**
      * external-logging-publisher.
@@ -87,7 +102,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> externalLoggingPublisher() { return readText("external-logging-publisher"); }
+    public Optional<String> externalLoggingPublisher() {
+        return readText("external-logging-publisher");
+    }
 
     /**
      * tm-name.
@@ -95,7 +112,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmName() { return readText("tm-name"); }
+    public Optional<String> tmName() {
+        return readText("tm-name");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -103,7 +122,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * use-ecm. Default: <code>disabled</code>.
@@ -111,7 +132,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> useEcm() { return readText("use-ecm"); }
+    public Optional<String> useEcm() {
+        return readText("use-ecm");
+    }
 
     /**
      * use-hsl. Default: <code>disabled</code>.
@@ -119,7 +142,9 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> useHsl() { return readText("use-hsl"); }
+    public Optional<String> useHsl() {
+        return readText("use-hsl");
+    }
 
     /**
      * use-offbox. Default: <code>disabled</code>.
@@ -127,5 +152,7 @@ public final class GlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> useOffbox() { return readText("use-offbox"); }
+    public Optional<String> useOffbox() {
+        return readText("use-offbox");
+    }
 }

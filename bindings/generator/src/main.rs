@@ -4,13 +4,16 @@
 //! Writes the generated classes of a language from the compiled catalogue.
 //!
 //! ```text
-//! bigip-control-generate <language> <folder> [--check]
-//! bigip-control-generate ansible <collection> [--check]
-//! bigip-control-generate terraform <provider> [--check]
+//! bigip-control-generate <language> <folder> [--check | --list]
+//! bigip-control-generate ansible <collection> [--check | --list]
+//! bigip-control-generate terraform <provider> [--check | --list]
 //! ```
 //!
-//! With `--check`, it writes nothing, and fails if a file in the folder is not
-//! the file that it would write.
+//! It gives each file to the formatter of its language, as
+//! `bindings/generator/formatters.toml` tells. With `--check`, it writes
+//! nothing, and fails if a file in the folder is not the file that it would
+//! write. With `--list`, it writes nothing, and gives the path of each file
+//! that it would write.
 
 use std::{
     collections::BTreeMap,
@@ -58,15 +61,20 @@ fn files(language: Language, interface: &Interface) -> Files {
 }
 
 fn run(args: &[String]) -> Result<String, String> {
-    let (language, folder, check) = match args {
-        [language, folder] => (language, folder, false),
-        [language, folder, flag] if flag == "--check" => (language, folder, true),
+    let (language, folder, flag) = match args {
+        [language, folder] => (language, folder, None),
+        [language, folder, flag] if flag == "--check" || flag == "--list" => {
+            (language, folder, Some(flag.as_str()))
+        }
         _ => {
-            return Err("usage: bigip-control-generate <language> <folder> [--check]".into());
+            return Err(
+                "usage: bigip-control-generate <language> <folder> [--check | --list]".into(),
+            );
         }
     };
+    let check = flag == Some("--check");
     let interface = Interface::built().map_err(|conflict| conflict.to_string())?;
-    let (name, files) = if language == "ansible" {
+    let (name, mut files) = if language == "ansible" {
         ("ansible", ansible::files(&interface)?)
     } else if language == "terraform" {
         ("terraform", terraform::files(&interface)?)
@@ -75,6 +83,14 @@ fn run(args: &[String]) -> Result<String, String> {
         (language.as_str(), files(language, &interface))
     };
     let folder = Path::new(folder);
+    if flag == Some("--list") {
+        let paths: Vec<String> = files
+            .keys()
+            .map(|path| folder.join(path).display().to_string())
+            .collect();
+        return Ok(paths.join("\n"));
+    }
+    bigip_control_generator::format::format(&mut files, folder)?;
     let mut stale = Vec::new();
     for (path, text) in &files {
         let target = folder.join(path);

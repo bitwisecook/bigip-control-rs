@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/monitor/firepass.
@@ -31,7 +32,9 @@ public final class MonitorFirepass extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public MonitorFirepass(Observation observation) { super(KIND, ACCESS, observation); }
+    public MonitorFirepass(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class MonitorFirepass extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, MonitorFirepass> allIn(View view) { return all(view, KIND, MonitorFirepass::new); }
+    public static Map<String, MonitorFirepass> allIn(View view) {
+        return all(view, KIND, MonitorFirepass::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class MonitorFirepass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * cipherlist.
@@ -55,7 +62,9 @@ public final class MonitorFirepass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cipherlist() { return readText("cipherlist"); }
+    public Optional<String> cipherlist() {
+        return readText("cipherlist");
+    }
 
     /**
      * concurrency-limit.
@@ -63,7 +72,9 @@ public final class MonitorFirepass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong concurrencyLimit() { return readInteger("concurrency-limit"); }
+    public OptionalLong concurrencyLimit() {
+        return readInteger("concurrency-limit");
+    }
 
     /**
      * defaults-from.
@@ -71,7 +82,9 @@ public final class MonitorFirepass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class MonitorFirepass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * destination.
@@ -87,7 +102,9 @@ public final class MonitorFirepass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> destination() { return readText("destination"); }
+    public Optional<String> destination() {
+        return readText("destination");
+    }
 
     /**
      * interval.
@@ -95,7 +112,9 @@ public final class MonitorFirepass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong interval() { return readInteger("interval"); }
+    public OptionalLong interval() {
+        return readInteger("interval");
+    }
 
     /**
      * max-load-average.
@@ -103,7 +122,9 @@ public final class MonitorFirepass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> maxLoadAverage() { return readText("max-load-average"); }
+    public Optional<String> maxLoadAverage() {
+        return readText("max-load-average");
+    }
 
     /**
      * tm-partition.
@@ -111,7 +132,9 @@ public final class MonitorFirepass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * password.
@@ -119,7 +142,9 @@ public final class MonitorFirepass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> password() { return readText("password"); }
+    public Optional<String> password() {
+        return readText("password");
+    }
 
     /**
      * time-until-up.
@@ -127,7 +152,9 @@ public final class MonitorFirepass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong timeUntilUp() { return readInteger("time-until-up"); }
+    public OptionalLong timeUntilUp() {
+        return readInteger("time-until-up");
+    }
 
     /**
      * timeout.
@@ -135,7 +162,9 @@ public final class MonitorFirepass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong timeout() { return readInteger("timeout"); }
+    public OptionalLong timeout() {
+        return readInteger("timeout");
+    }
 
     /**
      * up-interval.
@@ -143,7 +172,9 @@ public final class MonitorFirepass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong upInterval() { return readInteger("up-interval"); }
+    public OptionalLong upInterval() {
+        return readInteger("up-interval");
+    }
 
     /**
      * username.
@@ -151,5 +182,7 @@ public final class MonitorFirepass extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> username() { return readText("username"); }
+    public Optional<String> username() {
+        return readText("username");
+    }
 }

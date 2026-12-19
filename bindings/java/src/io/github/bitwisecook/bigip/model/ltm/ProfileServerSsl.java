@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * Server SSL profile.
@@ -31,7 +32,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileServerSsl(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileServerSsl(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileServerSsl> allIn(View view) { return all(view, KIND, ProfileServerSsl::new); }
+    public static Map<String, ProfileServerSsl> allIn(View view) {
+        return all(view, KIND, ProfileServerSsl::new);
+    }
 
     /**
      * Parent profile.
@@ -47,7 +52,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * Cipher group.
@@ -55,7 +62,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cipherGroup() { return readText("cipher-group"); }
+    public Optional<String> cipherGroup() {
+        return readText("cipher-group");
+    }
 
     /**
      * Ciphers.
@@ -63,7 +72,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ciphers() { return readText("ciphers"); }
+    public Optional<String> ciphers() {
+        return readText("ciphers");
+    }
 
     /**
      * Options.
@@ -71,7 +82,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> options() { return readText("options"); }
+    public Optional<String> options() {
+        return readText("options");
+    }
 
     /**
      * alert-timeout.
@@ -79,7 +92,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> alertTimeout() { return readText("alert-timeout"); }
+    public Optional<String> alertTimeout() {
+        return readText("alert-timeout");
+    }
 
     /**
      * allow-expired-crl.
@@ -87,7 +102,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> allowExpiredCrl() { return readText("allow-expired-crl"); }
+    public Optional<String> allowExpiredCrl() {
+        return readText("allow-expired-crl");
+    }
 
     /**
      * app-service.
@@ -95,7 +112,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * authenticate.
@@ -103,7 +122,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authenticate() { return readText("authenticate"); }
+    public Optional<String> authenticate() {
+        return readText("authenticate");
+    }
 
     /**
      * authenticate-depth.
@@ -111,7 +132,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong authenticateDepth() { return readInteger("authenticate-depth"); }
+    public OptionalLong authenticateDepth() {
+        return readInteger("authenticate-depth");
+    }
 
     /**
      * authenticate-name.
@@ -119,7 +142,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authenticateName() { return readText("authenticate-name"); }
+    public Optional<String> authenticateName() {
+        return readText("authenticate-name");
+    }
 
     /**
      * bypass-on-client-cert-fail. Default: <code>disabled</code>.
@@ -127,7 +152,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> bypassOnClientCertFail() { return readText("bypass-on-client-cert-fail"); }
+    public Optional<String> bypassOnClientCertFail() {
+        return readText("bypass-on-client-cert-fail");
+    }
 
     /**
      * bypass-on-handshake-alert. Default: <code>disabled</code>.
@@ -135,7 +162,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> bypassOnHandshakeAlert() { return readText("bypass-on-handshake-alert"); }
+    public Optional<String> bypassOnHandshakeAlert() {
+        return readText("bypass-on-handshake-alert");
+    }
 
     /**
      * ca-file.
@@ -143,7 +172,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> caFile() { return readText("ca-file"); }
+    public Optional<String> caFile() {
+        return readText("ca-file");
+    }
 
     /**
      * cache-size.
@@ -151,7 +182,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong cacheSize() { return readInteger("cache-size"); }
+    public OptionalLong cacheSize() {
+        return readInteger("cache-size");
+    }
 
     /**
      * cache-timeout.
@@ -159,7 +192,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong cacheTimeout() { return readInteger("cache-timeout"); }
+    public OptionalLong cacheTimeout() {
+        return readInteger("cache-timeout");
+    }
 
     /**
      * cert.
@@ -167,7 +202,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cert() { return readText("cert"); }
+    public Optional<String> cert() {
+        return readText("cert");
+    }
 
     /**
      * chain.
@@ -175,7 +212,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> chain() { return readText("chain"); }
+    public Optional<String> chain() {
+        return readText("chain");
+    }
 
     /**
      * crl-file.
@@ -183,7 +222,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> crlFile() { return readText("crl-file"); }
+    public Optional<String> crlFile() {
+        return readText("crl-file");
+    }
 
     /**
      * description.
@@ -191,7 +232,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * expire-cert-response-control. Default: <code>drop</code>.
@@ -199,7 +242,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> expireCertResponseControl() { return readText("expire-cert-response-control"); }
+    public Optional<String> expireCertResponseControl() {
+        return readText("expire-cert-response-control");
+    }
 
     /**
      * generic-alert. Default: <code>enabled</code>.
@@ -207,7 +252,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> genericAlert() { return readText("generic-alert"); }
+    public Optional<String> genericAlert() {
+        return readText("generic-alert");
+    }
 
     /**
      * handshake-timeout.
@@ -215,7 +262,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> handshakeTimeout() { return readText("handshake-timeout"); }
+    public Optional<String> handshakeTimeout() {
+        return readText("handshake-timeout");
+    }
 
     /**
      * key.
@@ -223,7 +272,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> keyValue() { return readText("key"); }
+    public Optional<String> keyValue() {
+        return readText("key");
+    }
 
     /**
      * max-active-handshakes. Default: <code>0</code>.
@@ -231,7 +282,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> maxActiveHandshakes() { return readText("max-active-handshakes"); }
+    public Optional<String> maxActiveHandshakes() {
+        return readText("max-active-handshakes");
+    }
 
     /**
      * mod-ssl-methods.
@@ -239,7 +292,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> modSslMethods() { return readText("mod-ssl-methods"); }
+    public Optional<String> modSslMethods() {
+        return readText("mod-ssl-methods");
+    }
 
     /**
      * mode. Default: <code>disabled</code>.
@@ -247,7 +302,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mode() { return readText("mode"); }
+    public Optional<String> mode() {
+        return readText("mode");
+    }
 
     /**
      * ocsp.
@@ -255,7 +312,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ocsp() { return readText("ocsp"); }
+    public Optional<String> ocsp() {
+        return readText("ocsp");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -263,7 +322,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * passphrase.
@@ -271,7 +332,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> passphrase() { return readText("passphrase"); }
+    public Optional<String> passphrase() {
+        return readText("passphrase");
+    }
 
     /**
      * peer-cert-mode. Default: <code>ignore</code>.
@@ -279,7 +342,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> peerCertMode() { return readText("peer-cert-mode"); }
+    public Optional<String> peerCertMode() {
+        return readText("peer-cert-mode");
+    }
 
     /**
      * proxy-ssl. Default: <code>disabled</code>.
@@ -287,7 +352,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proxySsl() { return readText("proxy-ssl"); }
+    public Optional<String> proxySsl() {
+        return readText("proxy-ssl");
+    }
 
     /**
      * proxy-ssl-passthrough. Default: <code>disabled</code>.
@@ -295,7 +362,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proxySslPassthrough() { return readText("proxy-ssl-passthrough"); }
+    public Optional<String> proxySslPassthrough() {
+        return readText("proxy-ssl-passthrough");
+    }
 
     /**
      * renegotiate-period.
@@ -303,7 +372,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> renegotiatePeriod() { return readText("renegotiate-period"); }
+    public Optional<String> renegotiatePeriod() {
+        return readText("renegotiate-period");
+    }
 
     /**
      * renegotiate-size.
@@ -311,7 +382,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> renegotiateSize() { return readText("renegotiate-size"); }
+    public Optional<String> renegotiateSize() {
+        return readText("renegotiate-size");
+    }
 
     /**
      * renegotiation.
@@ -319,7 +392,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> renegotiation() { return readText("renegotiation"); }
+    public Optional<String> renegotiation() {
+        return readText("renegotiation");
+    }
 
     /**
      * retain-certificate. Default: <code>true</code>.
@@ -327,7 +402,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> retainCertificate() { return readText("retain-certificate"); }
+    public Optional<String> retainCertificate() {
+        return readText("retain-certificate");
+    }
 
     /**
      * secure-renegotiation. Default: <code>request</code>.
@@ -335,7 +412,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> secureRenegotiation() { return readText("secure-renegotiation"); }
+    public Optional<String> secureRenegotiation() {
+        return readText("secure-renegotiation");
+    }
 
     /**
      * server-name.
@@ -343,7 +422,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> serverName() { return readText("server-name"); }
+    public Optional<String> serverName() {
+        return readText("server-name");
+    }
 
     /**
      * session-mirroring. Default: <code>disabled</code>.
@@ -351,7 +432,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sessionMirroring() { return readText("session-mirroring"); }
+    public Optional<String> sessionMirroring() {
+        return readText("session-mirroring");
+    }
 
     /**
      * session-ticket.
@@ -359,7 +442,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sessionTicket() { return readText("session-ticket"); }
+    public Optional<String> sessionTicket() {
+        return readText("session-ticket");
+    }
 
     /**
      * sni-default. Default: <code>false</code>.
@@ -367,7 +452,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sniDefault() { return readText("sni-default"); }
+    public Optional<String> sniDefault() {
+        return readText("sni-default");
+    }
 
     /**
      * sni-require. Default: <code>false</code>.
@@ -375,7 +462,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sniRequire() { return readText("sni-require"); }
+    public Optional<String> sniRequire() {
+        return readText("sni-require");
+    }
 
     /**
      * ssl-forward-proxy. Default: <code>disabled</code>.
@@ -383,7 +472,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sslForwardProxy() { return readText("ssl-forward-proxy"); }
+    public Optional<String> sslForwardProxy() {
+        return readText("ssl-forward-proxy");
+    }
 
     /**
      * ssl-forward-proxy-bypass. Default: <code>disabled</code>.
@@ -391,7 +482,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sslForwardProxyBypass() { return readText("ssl-forward-proxy-bypass"); }
+    public Optional<String> sslForwardProxyBypass() {
+        return readText("ssl-forward-proxy-bypass");
+    }
 
     /**
      * ssl-sign-hash. Default: <code>any</code>.
@@ -399,7 +492,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sslSignHash() { return readText("ssl-sign-hash"); }
+    public Optional<String> sslSignHash() {
+        return readText("ssl-sign-hash");
+    }
 
     /**
      * strict-resume.
@@ -407,7 +502,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> strictResume() { return readText("strict-resume"); }
+    public Optional<String> strictResume() {
+        return readText("strict-resume");
+    }
 
     /**
      * unclean-shutdown.
@@ -415,7 +512,9 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> uncleanShutdown() { return readText("unclean-shutdown"); }
+    public Optional<String> uncleanShutdown() {
+        return readText("unclean-shutdown");
+    }
 
     /**
      * untrusted-cert-response-control. Default: <code>drop</code>.
@@ -423,5 +522,7 @@ public final class ProfileServerSsl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> untrustedCertResponseControl() { return readText("untrusted-cert-response-control"); }
+    public Optional<String> untrustedCertResponseControl() {
+        return readText("untrusted-cert-response-control");
+    }
 }

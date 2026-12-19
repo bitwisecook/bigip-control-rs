@@ -1,0 +1,104 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+# The formatter of each language. The generator writes plain code and gives each file to the
+# formatter of its extension, so the files in the repository are the output of the formatter.
+# The generator refuses a formatter of another version, because another version can give other
+# text. CI installs these versions: .github/workflows/ci.yml.
+#
+# - `extensions`: the end of the name of each file that the formatter formats.
+# - `probe`: the command that gives the version, and `version`, the version that its output
+#   must contain.
+# - `command`: the command that formats. With `input = "stdin"`, the generator gives it one file
+#   on its standard input and reads the text on its standard output. `{path}` is the path of the
+#   file in the folder, so the formatter finds its configuration; `{ext}` is the last extension.
+#   With `input = "files"`, the generator writes the files to a temporary folder in the folder
+#   (or its nearest existing parent), so the formatter finds its configuration, and adds their
+#   paths to the command, which changes them in place. A formatter that starts slowly, such as a
+#   JVM, formats all the files in one run.
+# - `check`: the command that the tests run in the folder on the generated files, with their
+#   paths added. It fails, or writes to its standard output, when a file is not formatted.
+#
+# Files with no formatter: `.tcl` (Tcl has no standard formatter) and `.rbs` (no RBS formatter
+# here). The generator writes them as they are.
+
+[[formatter]]
+name = "rustfmt"
+extensions = [".rs"]
+probe = ["rustfmt", "--version"]
+version = "1.11.0"
+input = "stdin"
+command = ["rustfmt", "--edition", "2024"]
+check = ["rustfmt", "--edition", "2024", "--check"]
+
+[[formatter]]
+name = "ruff"
+extensions = [".py", ".pyi"]
+probe = ["ruff", "--version"]
+version = "0.12.9"
+input = "stdin"
+command = ["ruff", "format", "--stdin-filename", "{path}", "-"]
+check = ["ruff", "format", "--check", "--quiet"]
+
+[[formatter]]
+name = "gofmt"
+extensions = [".go"]
+probe = ["go", "version"]
+version = "go1.27.5"
+input = "stdin"
+command = ["gofmt"]
+check = ["gofmt", "-l"]
+
+[[formatter]]
+name = "deno"
+extensions = [".mjs", ".js", ".mts", ".ts"]
+probe = ["deno", "--version"]
+version = "2.9.9"
+input = "stdin"
+command = ["deno", "fmt", "--ext", "{ext}", "-"]
+check = ["deno", "fmt", "--check", "--quiet"]
+
+[[formatter]]
+name = "clang-format"
+extensions = [".h", ".c", ".hpp", ".cpp"]
+probe = ["clang-format", "--version"]
+version = "23.1.8"
+input = "stdin"
+command = ["clang-format", "--assume-filename={path}"]
+check = ["clang-format", "--dry-run", "-Werror"]
+
+[[formatter]]
+name = "swift-format"
+extensions = [".swift"]
+probe = ["xcrun", "swift-format", "--version"]
+version = "6.4.4"
+input = "stdin"
+command = ["xcrun", "swift-format", "format", "--assume-filename", "{path}", "-"]
+check = ["xcrun", "swift-format", "lint", "--strict"]
+
+[[formatter]]
+name = "ktfmt"
+extensions = [".kt"]
+probe = ["ktfmt", "--version"]
+version = "0.65.1"
+input = "files"
+command = ["ktfmt", "--kotlinlang-style"]
+check = ["ktfmt", "--kotlinlang-style", "--dry-run", "--set-exit-if-changed"]
+
+[[formatter]]
+name = "google-java-format"
+extensions = [".java"]
+probe = ["google-java-format", "--version"]
+version = "2.0.0"
+input = "files"
+command = ["google-java-format", "--aosp", "--replace"]
+check = ["google-java-format", "--aosp", "--dry-run", "--set-exit-if-changed"]
+
+[[formatter]]
+name = "rubocop"
+extensions = [".rb"]
+probe = ["rubocop", "--version"]
+version = "1.93.0"
+input = "files"
+command = ["rubocop", "--only", "Layout", "--autocorrect", "--format", "quiet"]
+check = ["rubocop", "--only", "Layout", "--format", "quiet"]

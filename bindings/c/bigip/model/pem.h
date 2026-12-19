@@ -454,43 +454,61 @@ static inline bool bigip_pem_of(const bigip_observation *observation, bigip_pem 
 /** The access to `pem/forwarding-endpoint`: `read`. */
 #define BIGIP_PEM_FORWARDING_ENDPOINT_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/forwarding-endpoint`. */
-static inline bool bigip_pem_forwarding_endpoint_of(const bigip_observation *observation, bigip_pem_forwarding_endpoint *object) {
+static inline bool bigip_pem_forwarding_endpoint_of(const bigip_observation *observation,
+                                                    bigip_pem_forwarding_endpoint *object) {
     return bigip_model_of(observation, "pem/forwarding-endpoint", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_pem_forwarding_endpoint_get_app_service(bigip_pem_forwarding_endpoint object, const char **value) {
+static inline bigip_got
+bigip_pem_forwarding_endpoint_get_app_service(bigip_pem_forwarding_endpoint object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_pem_forwarding_endpoint_get_description(bigip_pem_forwarding_endpoint object, const char **value) {
+static inline bigip_got
+bigip_pem_forwarding_endpoint_get_description(bigip_pem_forwarding_endpoint object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** endpoint-type. Default: `transparent`. */
-static inline bigip_got bigip_pem_forwarding_endpoint_get_endpoint_type(bigip_pem_forwarding_endpoint object, const char **value) {
+static inline bigip_got
+bigip_pem_forwarding_endpoint_get_endpoint_type(bigip_pem_forwarding_endpoint object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "endpoint-type", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_pem_forwarding_endpoint_get_tm_partition(bigip_pem_forwarding_endpoint object, const char **value) {
+static inline bigip_got
+bigip_pem_forwarding_endpoint_get_tm_partition(bigip_pem_forwarding_endpoint object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** pool. */
-static inline bigip_got bigip_pem_forwarding_endpoint_get_pool(bigip_pem_forwarding_endpoint object, const char **value) {
+static inline bigip_got bigip_pem_forwarding_endpoint_get_pool(bigip_pem_forwarding_endpoint object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "pool", value);
 }
 /** snat-pool. */
-static inline bigip_got bigip_pem_forwarding_endpoint_get_snat_pool(bigip_pem_forwarding_endpoint object, const char **value) {
+static inline bigip_got
+bigip_pem_forwarding_endpoint_get_snat_pool(bigip_pem_forwarding_endpoint object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "snat-pool", value);
 }
 /** source-port. Default: `preserve`. */
-static inline bigip_got bigip_pem_forwarding_endpoint_get_source_port(bigip_pem_forwarding_endpoint object, const char **value) {
+static inline bigip_got
+bigip_pem_forwarding_endpoint_get_source_port(bigip_pem_forwarding_endpoint object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "source-port", value);
 }
 /** translate-address. Default: `disabled`. */
-static inline bigip_got bigip_pem_forwarding_endpoint_get_translate_address(bigip_pem_forwarding_endpoint object, const char **value) {
+static inline bigip_got
+bigip_pem_forwarding_endpoint_get_translate_address(bigip_pem_forwarding_endpoint object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "translate-address", value);
 }
 /** translate-service. Default: `disabled`. */
-static inline bigip_got bigip_pem_forwarding_endpoint_get_translate_service(bigip_pem_forwarding_endpoint object, const char **value) {
+static inline bigip_got
+bigip_pem_forwarding_endpoint_get_translate_service(bigip_pem_forwarding_endpoint object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "translate-service", value);
 }
 
@@ -501,15 +519,21 @@ static inline bigip_got bigip_pem_forwarding_endpoint_get_translate_service(bigi
 /** The access to `pem/global-settings/analytics`: `read`. */
 #define BIGIP_PEM_GLOBAL_SETTINGS_ANALYTICS_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/global-settings/analytics`. */
-static inline bool bigip_pem_global_settings_analytics_of(const bigip_observation *observation, bigip_pem_global_settings_analytics *object) {
+static inline bool
+bigip_pem_global_settings_analytics_of(const bigip_observation *observation,
+                                       bigip_pem_global_settings_analytics *object) {
     return bigip_model_of(observation, "pem/global-settings/analytics", &object->observation);
 }
 /** mode. Default: `disabled`. */
-static inline bigip_got bigip_pem_global_settings_analytics_get_mode(bigip_pem_global_settings_analytics object, const char **value) {
+static inline bigip_got
+bigip_pem_global_settings_analytics_get_mode(bigip_pem_global_settings_analytics object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "mode", value);
 }
 /** subscriber-aware. Default: `disabled`. */
-static inline bigip_got bigip_pem_global_settings_analytics_get_subscriber_aware(bigip_pem_global_settings_analytics object, const char **value) {
+static inline bigip_got
+bigip_pem_global_settings_analytics_get_subscriber_aware(bigip_pem_global_settings_analytics object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "subscriber-aware", value);
 }
 
@@ -520,7 +544,8 @@ static inline bigip_got bigip_pem_global_settings_analytics_get_subscriber_aware
 /** The access to `pem/global-settings/gx`: `refer`. */
 #define BIGIP_PEM_GLOBAL_SETTINGS_GX_ACCESS "refer"
 /** True, and the object, if the observation has the kind `pem/global-settings/gx`. */
-static inline bool bigip_pem_global_settings_gx_of(const bigip_observation *observation, bigip_pem_global_settings_gx *object) {
+static inline bool bigip_pem_global_settings_gx_of(const bigip_observation *observation,
+                                                   bigip_pem_global_settings_gx *object) {
     return bigip_model_of(observation, "pem/global-settings/gx", &object->observation);
 }
 
@@ -531,7 +556,9 @@ static inline bool bigip_pem_global_settings_gx_of(const bigip_observation *obse
 /** The access to `pem/global-settings/hsl-flow`: `refer`. */
 #define BIGIP_PEM_GLOBAL_SETTINGS_HSL_FLOW_ACCESS "refer"
 /** True, and the object, if the observation has the kind `pem/global-settings/hsl-flow`. */
-static inline bool bigip_pem_global_settings_hsl_flow_of(const bigip_observation *observation, bigip_pem_global_settings_hsl_flow *object) {
+static inline bool
+bigip_pem_global_settings_hsl_flow_of(const bigip_observation *observation,
+                                      bigip_pem_global_settings_hsl_flow *object) {
     return bigip_model_of(observation, "pem/global-settings/hsl-flow", &object->observation);
 }
 
@@ -542,7 +569,9 @@ static inline bool bigip_pem_global_settings_hsl_flow_of(const bigip_observation
 /** The access to `pem/global-settings/hsl-report`: `refer`. */
 #define BIGIP_PEM_GLOBAL_SETTINGS_HSL_REPORT_ACCESS "refer"
 /** True, and the object, if the observation has the kind `pem/global-settings/hsl-report`. */
-static inline bool bigip_pem_global_settings_hsl_report_of(const bigip_observation *observation, bigip_pem_global_settings_hsl_report *object) {
+static inline bool
+bigip_pem_global_settings_hsl_report_of(const bigip_observation *observation,
+                                        bigip_pem_global_settings_hsl_report *object) {
     return bigip_model_of(observation, "pem/global-settings/hsl-report", &object->observation);
 }
 
@@ -553,11 +582,14 @@ static inline bool bigip_pem_global_settings_hsl_report_of(const bigip_observati
 /** The access to `pem/global-settings/insert-content`: `read`. */
 #define BIGIP_PEM_GLOBAL_SETTINGS_INSERT_CONTENT_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/global-settings/insert-content`. */
-static inline bool bigip_pem_global_settings_insert_content_of(const bigip_observation *observation, bigip_pem_global_settings_insert_content *object) {
+static inline bool
+bigip_pem_global_settings_insert_content_of(const bigip_observation *observation,
+                                            bigip_pem_global_settings_insert_content *object) {
     return bigip_model_of(observation, "pem/global-settings/insert-content", &object->observation);
 }
 /** max-duration. Default: `86400`. */
-static inline bigip_got bigip_pem_global_settings_insert_content_get_max_duration(bigip_pem_global_settings_insert_content object, int64_t *value) {
+static inline bigip_got bigip_pem_global_settings_insert_content_get_max_duration(
+    bigip_pem_global_settings_insert_content object, int64_t *value) {
     return bigip_model_integer(object.observation, "max-duration", value);
 }
 
@@ -568,7 +600,8 @@ static inline bigip_got bigip_pem_global_settings_insert_content_get_max_duratio
 /** The access to `pem/global-settings/policy`: `refer`. */
 #define BIGIP_PEM_GLOBAL_SETTINGS_POLICY_ACCESS "refer"
 /** True, and the object, if the observation has the kind `pem/global-settings/policy`. */
-static inline bool bigip_pem_global_settings_policy_of(const bigip_observation *observation, bigip_pem_global_settings_policy *object) {
+static inline bool bigip_pem_global_settings_policy_of(const bigip_observation *observation,
+                                                       bigip_pem_global_settings_policy *object) {
     return bigip_model_of(observation, "pem/global-settings/policy", &object->observation);
 }
 
@@ -579,61 +612,83 @@ static inline bool bigip_pem_global_settings_policy_of(const bigip_observation *
 /** The access to `pem/global-settings/quota-mgmt`: `read`. */
 #define BIGIP_PEM_GLOBAL_SETTINGS_QUOTA_MGMT_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/global-settings/quota-mgmt`. */
-static inline bool bigip_pem_global_settings_quota_mgmt_of(const bigip_observation *observation, bigip_pem_global_settings_quota_mgmt *object) {
+static inline bool
+bigip_pem_global_settings_quota_mgmt_of(const bigip_observation *observation,
+                                        bigip_pem_global_settings_quota_mgmt *object) {
     return bigip_model_of(observation, "pem/global-settings/quota-mgmt", &object->observation);
 }
 /** default-rating-group. */
-static inline bigip_got bigip_pem_global_settings_quota_mgmt_get_default_rating_group(bigip_pem_global_settings_quota_mgmt object, const char **value) {
+static inline bigip_got bigip_pem_global_settings_quota_mgmt_get_default_rating_group(
+    bigip_pem_global_settings_quota_mgmt object, const char **value) {
     return bigip_model_text(object.observation, "default-rating-group", value);
 }
 /** tm-name. */
-static inline bigip_got bigip_pem_global_settings_quota_mgmt_get_tm_name(bigip_pem_global_settings_quota_mgmt object, const char **value) {
+static inline bigip_got
+bigip_pem_global_settings_quota_mgmt_get_tm_name(bigip_pem_global_settings_quota_mgmt object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-name", value);
 }
 /** service-context-id. Default: `32251@3gpp.org`. */
-static inline bigip_got bigip_pem_global_settings_quota_mgmt_get_service_context_id(bigip_pem_global_settings_quota_mgmt object, const char **value) {
+static inline bigip_got bigip_pem_global_settings_quota_mgmt_get_service_context_id(
+    bigip_pem_global_settings_quota_mgmt object, const char **value) {
     return bigip_model_text(object.observation, "service-context-id", value);
 }
 
 // pem/global-settings/session-mgmt-attributes
 
 /** The kind `pem/global-settings/session-mgmt-attributes`. */
-#define BIGIP_PEM_GLOBAL_SETTINGS_SESSION_MGMT_ATTRIBUTES_KIND "pem/global-settings/session-mgmt-attributes"
+#define BIGIP_PEM_GLOBAL_SETTINGS_SESSION_MGMT_ATTRIBUTES_KIND                                     \
+    "pem/global-settings/session-mgmt-attributes"
 /** The access to `pem/global-settings/session-mgmt-attributes`: `read`. */
 #define BIGIP_PEM_GLOBAL_SETTINGS_SESSION_MGMT_ATTRIBUTES_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/global-settings/session-mgmt-attributes`. */
-static inline bool bigip_pem_global_settings_session_mgmt_attributes_of(const bigip_observation *observation, bigip_pem_global_settings_session_mgmt_attributes *object) {
-    return bigip_model_of(observation, "pem/global-settings/session-mgmt-attributes", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `pem/global-settings/session-mgmt-attributes`. */
+static inline bool bigip_pem_global_settings_session_mgmt_attributes_of(
+    const bigip_observation *observation,
+    bigip_pem_global_settings_session_mgmt_attributes *object) {
+    return bigip_model_of(observation, "pem/global-settings/session-mgmt-attributes",
+                          &object->observation);
 }
 /** clear-on-nas-reboot. Default: `disabled`. */
-static inline bigip_got bigip_pem_global_settings_session_mgmt_attributes_get_clear_on_nas_reboot(bigip_pem_global_settings_session_mgmt_attributes object, const char **value) {
+static inline bigip_got bigip_pem_global_settings_session_mgmt_attributes_get_clear_on_nas_reboot(
+    bigip_pem_global_settings_session_mgmt_attributes object, const char **value) {
     return bigip_model_text(object.observation, "clear-on-nas-reboot", value);
 }
 /** flow-term-on-sess-delete. */
-static inline bigip_got bigip_pem_global_settings_session_mgmt_attributes_get_flow_term_on_sess_delete(bigip_pem_global_settings_session_mgmt_attributes object, const char **value) {
+static inline bigip_got
+bigip_pem_global_settings_session_mgmt_attributes_get_flow_term_on_sess_delete(
+    bigip_pem_global_settings_session_mgmt_attributes object, const char **value) {
     return bigip_model_text(object.observation, "flow-term-on-sess-delete", value);
 }
 
 // pem/global-settings/subscriber-activity-log
 
 /** The kind `pem/global-settings/subscriber-activity-log`. */
-#define BIGIP_PEM_GLOBAL_SETTINGS_SUBSCRIBER_ACTIVITY_LOG_KIND "pem/global-settings/subscriber-activity-log"
+#define BIGIP_PEM_GLOBAL_SETTINGS_SUBSCRIBER_ACTIVITY_LOG_KIND                                     \
+    "pem/global-settings/subscriber-activity-log"
 /** The access to `pem/global-settings/subscriber-activity-log`: `read`. */
 #define BIGIP_PEM_GLOBAL_SETTINGS_SUBSCRIBER_ACTIVITY_LOG_ACCESS "read"
-/** True, and the object, if the observation has the kind `pem/global-settings/subscriber-activity-log`. */
-static inline bool bigip_pem_global_settings_subscriber_activity_log_of(const bigip_observation *observation, bigip_pem_global_settings_subscriber_activity_log *object) {
-    return bigip_model_of(observation, "pem/global-settings/subscriber-activity-log", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `pem/global-settings/subscriber-activity-log`. */
+static inline bool bigip_pem_global_settings_subscriber_activity_log_of(
+    const bigip_observation *observation,
+    bigip_pem_global_settings_subscriber_activity_log *object) {
+    return bigip_model_of(observation, "pem/global-settings/subscriber-activity-log",
+                          &object->observation);
 }
 /** tm-name. */
-static inline bigip_got bigip_pem_global_settings_subscriber_activity_log_get_tm_name(bigip_pem_global_settings_subscriber_activity_log object, const char **value) {
+static inline bigip_got bigip_pem_global_settings_subscriber_activity_log_get_tm_name(
+    bigip_pem_global_settings_subscriber_activity_log object, const char **value) {
     return bigip_model_text(object.observation, "tm-name", value);
 }
 /** publisher. */
-static inline bigip_got bigip_pem_global_settings_subscriber_activity_log_get_publisher(bigip_pem_global_settings_subscriber_activity_log object, const char **value) {
+static inline bigip_got bigip_pem_global_settings_subscriber_activity_log_get_publisher(
+    bigip_pem_global_settings_subscriber_activity_log object, const char **value) {
     return bigip_model_text(object.observation, "publisher", value);
 }
 /** static-subscriber-ids. */
-static inline bigip_got bigip_pem_global_settings_subscriber_activity_log_get_static_subscriber_ids(bigip_pem_global_settings_subscriber_activity_log object, bigip_links *value) {
+static inline bigip_got bigip_pem_global_settings_subscriber_activity_log_get_static_subscriber_ids(
+    bigip_pem_global_settings_subscriber_activity_log object, bigip_links *value) {
     return bigip_model_links(object.observation, "static-subscriber-ids", value);
 }
 
@@ -644,23 +699,32 @@ static inline bigip_got bigip_pem_global_settings_subscriber_activity_log_get_st
 /** The access to `pem/interception-endpoint`: `read`. */
 #define BIGIP_PEM_INTERCEPTION_ENDPOINT_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/interception-endpoint`. */
-static inline bool bigip_pem_interception_endpoint_of(const bigip_observation *observation, bigip_pem_interception_endpoint *object) {
+static inline bool bigip_pem_interception_endpoint_of(const bigip_observation *observation,
+                                                      bigip_pem_interception_endpoint *object) {
     return bigip_model_of(observation, "pem/interception-endpoint", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_pem_interception_endpoint_get_app_service(bigip_pem_interception_endpoint object, const char **value) {
+static inline bigip_got
+bigip_pem_interception_endpoint_get_app_service(bigip_pem_interception_endpoint object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_pem_interception_endpoint_get_tm_partition(bigip_pem_interception_endpoint object, const char **value) {
+static inline bigip_got
+bigip_pem_interception_endpoint_get_tm_partition(bigip_pem_interception_endpoint object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** persistence. Default: `disabled`. */
-static inline bigip_got bigip_pem_interception_endpoint_get_persistence(bigip_pem_interception_endpoint object, const char **value) {
+static inline bigip_got
+bigip_pem_interception_endpoint_get_persistence(bigip_pem_interception_endpoint object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "persistence", value);
 }
 /** pool. */
-static inline bigip_got bigip_pem_interception_endpoint_get_pool(bigip_pem_interception_endpoint object, const char **value) {
+static inline bigip_got
+bigip_pem_interception_endpoint_get_pool(bigip_pem_interception_endpoint object,
+                                         const char **value) {
     return bigip_model_text(object.observation, "pool", value);
 }
 
@@ -671,11 +735,13 @@ static inline bigip_got bigip_pem_interception_endpoint_get_pool(bigip_pem_inter
 /** The access to `pem/irule`: `read`. */
 #define BIGIP_PEM_IRULE_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/irule`. */
-static inline bool bigip_pem_irule_of(const bigip_observation *observation, bigip_pem_irule *object) {
+static inline bool bigip_pem_irule_of(const bigip_observation *observation,
+                                      bigip_pem_irule *object) {
     return bigip_model_of(observation, "pem/irule", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_pem_irule_get_app_service(bigip_pem_irule object, const char **value) {
+static inline bigip_got bigip_pem_irule_get_app_service(bigip_pem_irule object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** check. */
@@ -698,31 +764,38 @@ static inline bigip_got bigip_pem_irule_get_when(bigip_pem_irule object, const c
 /** The access to `pem/listener`: `read`. */
 #define BIGIP_PEM_LISTENER_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/listener`. */
-static inline bool bigip_pem_listener_of(const bigip_observation *observation, bigip_pem_listener *object) {
+static inline bool bigip_pem_listener_of(const bigip_observation *observation,
+                                         bigip_pem_listener *object) {
     return bigip_model_of(observation, "pem/listener", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_pem_listener_get_app_service(bigip_pem_listener object, const char **value) {
+static inline bigip_got bigip_pem_listener_get_app_service(bigip_pem_listener object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_pem_listener_get_description(bigip_pem_listener object, const char **value) {
+static inline bigip_got bigip_pem_listener_get_description(bigip_pem_listener object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_pem_listener_get_tm_partition(bigip_pem_listener object, const char **value) {
+static inline bigip_got bigip_pem_listener_get_tm_partition(bigip_pem_listener object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** profile-spm. */
-static inline bigip_got bigip_pem_listener_get_profile_spm(bigip_pem_listener object, const char **value) {
+static inline bigip_got bigip_pem_listener_get_profile_spm(bigip_pem_listener object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "profile-spm", value);
 }
 /** profile-subscriber-mgmt. */
-static inline bigip_got bigip_pem_listener_get_profile_subscriber_mgmt(bigip_pem_listener object, const char **value) {
+static inline bigip_got bigip_pem_listener_get_profile_subscriber_mgmt(bigip_pem_listener object,
+                                                                       const char **value) {
     return bigip_model_text(object.observation, "profile-subscriber-mgmt", value);
 }
 /** virtual-servers. */
-static inline bigip_got bigip_pem_listener_get_virtual_servers(bigip_pem_listener object, bigip_links *value) {
+static inline bigip_got bigip_pem_listener_get_virtual_servers(bigip_pem_listener object,
+                                                               bigip_links *value) {
     return bigip_model_links(object.observation, "virtual-servers", value);
 }
 
@@ -733,19 +806,23 @@ static inline bigip_got bigip_pem_listener_get_virtual_servers(bigip_pem_listene
 /** The access to `pem/policy`: `read`. */
 #define BIGIP_PEM_POLICY_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/policy`. */
-static inline bool bigip_pem_policy_of(const bigip_observation *observation, bigip_pem_policy *object) {
+static inline bool bigip_pem_policy_of(const bigip_observation *observation,
+                                       bigip_pem_policy *object) {
     return bigip_model_of(observation, "pem/policy", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_pem_policy_get_app_service(bigip_pem_policy object, const char **value) {
+static inline bigip_got bigip_pem_policy_get_app_service(bigip_pem_policy object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_pem_policy_get_description(bigip_pem_policy object, const char **value) {
+static inline bigip_got bigip_pem_policy_get_description(bigip_pem_policy object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_pem_policy_get_tm_partition(bigip_pem_policy object, const char **value) {
+static inline bigip_got bigip_pem_policy_get_tm_partition(bigip_pem_policy object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** status. Default: `enabled`. */
@@ -753,7 +830,8 @@ static inline bigip_got bigip_pem_policy_get_status(bigip_pem_policy object, con
     return bigip_model_text(object.observation, "status", value);
 }
 /** transactional. Default: `disabled`. */
-static inline bigip_got bigip_pem_policy_get_transactional(bigip_pem_policy object, const char **value) {
+static inline bigip_got bigip_pem_policy_get_transactional(bigip_pem_policy object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "transactional", value);
 }
 /** rules. */
@@ -768,75 +846,97 @@ static inline bigip_got bigip_pem_policy_get_rules(bigip_pem_policy object, cons
 /** The access to `pem/policy/rules`: `read`. */
 #define BIGIP_PEM_POLICY_RULES_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/policy/rules`. */
-static inline bool bigip_pem_policy_rules_of(const bigip_observation *observation, bigip_pem_policy_rules *object) {
+static inline bool bigip_pem_policy_rules_of(const bigip_observation *observation,
+                                             bigip_pem_policy_rules *object) {
     return bigip_model_of(observation, "pem/policy/rules", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_pem_policy_rules_get_app_service(bigip_pem_policy_rules object, const char **value) {
+static inline bigip_got bigip_pem_policy_rules_get_app_service(bigip_pem_policy_rules object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** dscp-marking-downlink. Default: `64`. */
-static inline bigip_got bigip_pem_policy_rules_get_dscp_marking_downlink(bigip_pem_policy_rules object, const char **value) {
+static inline bigip_got
+bigip_pem_policy_rules_get_dscp_marking_downlink(bigip_pem_policy_rules object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "dscp-marking-downlink", value);
 }
 /** dscp-marking-uplink. Default: `64`. */
-static inline bigip_got bigip_pem_policy_rules_get_dscp_marking_uplink(bigip_pem_policy_rules object, const char **value) {
+static inline bigip_got
+bigip_pem_policy_rules_get_dscp_marking_uplink(bigip_pem_policy_rules object, const char **value) {
     return bigip_model_text(object.observation, "dscp-marking-uplink", value);
 }
 /** gate-status. Default: `enabled`. */
-static inline bigip_got bigip_pem_policy_rules_get_gate_status(bigip_pem_policy_rules object, const char **value) {
+static inline bigip_got bigip_pem_policy_rules_get_gate_status(bigip_pem_policy_rules object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "gate-status", value);
 }
 /** intercept. */
-static inline bigip_got bigip_pem_policy_rules_get_intercept(bigip_pem_policy_rules object, const char **value) {
+static inline bigip_got bigip_pem_policy_rules_get_intercept(bigip_pem_policy_rules object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "intercept", value);
 }
 /** irule. */
-static inline bigip_got bigip_pem_policy_rules_get_irule(bigip_pem_policy_rules object, const char **value) {
+static inline bigip_got bigip_pem_policy_rules_get_irule(bigip_pem_policy_rules object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "irule", value);
 }
 /** l2-marking-downlink. Default: `8`. */
-static inline bigip_got bigip_pem_policy_rules_get_l2_marking_downlink(bigip_pem_policy_rules object, const char **value) {
+static inline bigip_got
+bigip_pem_policy_rules_get_l2_marking_downlink(bigip_pem_policy_rules object, const char **value) {
     return bigip_model_text(object.observation, "l2-marking-downlink", value);
 }
 /** l2-marking-uplink. Default: `8`. */
-static inline bigip_got bigip_pem_policy_rules_get_l2_marking_uplink(bigip_pem_policy_rules object, const char **value) {
+static inline bigip_got bigip_pem_policy_rules_get_l2_marking_uplink(bigip_pem_policy_rules object,
+                                                                     const char **value) {
     return bigip_model_text(object.observation, "l2-marking-uplink", value);
 }
 /** precedence. */
-static inline bigip_got bigip_pem_policy_rules_get_precedence(bigip_pem_policy_rules object, int64_t *value) {
+static inline bigip_got bigip_pem_policy_rules_get_precedence(bigip_pem_policy_rules object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "precedence", value);
 }
 /** qos-rate-pir-downlink. */
-static inline bigip_got bigip_pem_policy_rules_get_qos_rate_pir_downlink(bigip_pem_policy_rules object, const char **value) {
+static inline bigip_got
+bigip_pem_policy_rules_get_qos_rate_pir_downlink(bigip_pem_policy_rules object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "qos-rate-pir-downlink", value);
 }
 /** qos-rate-pir-uplink. */
-static inline bigip_got bigip_pem_policy_rules_get_qos_rate_pir_uplink(bigip_pem_policy_rules object, const char **value) {
+static inline bigip_got
+bigip_pem_policy_rules_get_qos_rate_pir_uplink(bigip_pem_policy_rules object, const char **value) {
     return bigip_model_text(object.observation, "qos-rate-pir-uplink", value);
 }
 /** service-chain. */
-static inline bigip_got bigip_pem_policy_rules_get_service_chain(bigip_pem_policy_rules object, const char **value) {
+static inline bigip_got bigip_pem_policy_rules_get_service_chain(bigip_pem_policy_rules object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "service-chain", value);
 }
 /** tcl-filter. */
-static inline bigip_got bigip_pem_policy_rules_get_tcl_filter(bigip_pem_policy_rules object, const char **value) {
+static inline bigip_got bigip_pem_policy_rules_get_tcl_filter(bigip_pem_policy_rules object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "tcl-filter", value);
 }
 /** tcp-analytics-enable. Default: `disabled`. */
-static inline bigip_got bigip_pem_policy_rules_get_tcp_analytics_enable(bigip_pem_policy_rules object, const char **value) {
+static inline bigip_got
+bigip_pem_policy_rules_get_tcp_analytics_enable(bigip_pem_policy_rules object, const char **value) {
     return bigip_model_text(object.observation, "tcp-analytics-enable", value);
 }
 /** tcp-optimization-downlink. */
-static inline bigip_got bigip_pem_policy_rules_get_tcp_optimization_downlink(bigip_pem_policy_rules object, const char **value) {
+static inline bigip_got
+bigip_pem_policy_rules_get_tcp_optimization_downlink(bigip_pem_policy_rules object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "tcp-optimization-downlink", value);
 }
 /** tcp-optimization-uplink. */
-static inline bigip_got bigip_pem_policy_rules_get_tcp_optimization_uplink(bigip_pem_policy_rules object, const char **value) {
+static inline bigip_got
+bigip_pem_policy_rules_get_tcp_optimization_uplink(bigip_pem_policy_rules object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "tcp-optimization-uplink", value);
 }
 /** flow-info-filters. */
-static inline bigip_got bigip_pem_policy_rules_get_flow_info_filters(bigip_pem_policy_rules object, const char **value) {
+static inline bigip_got bigip_pem_policy_rules_get_flow_info_filters(bigip_pem_policy_rules object,
+                                                                     const char **value) {
     return bigip_model_text(object.observation, "flow-info-filters", value);
 }
 
@@ -847,51 +947,65 @@ static inline bigip_got bigip_pem_policy_rules_get_flow_info_filters(bigip_pem_p
 /** The access to `pem/policy/rules/flow-info-filters`: `read`. */
 #define BIGIP_PEM_POLICY_RULES_FLOW_INFO_FILTERS_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/policy/rules/flow-info-filters`. */
-static inline bool bigip_pem_policy_rules_flow_info_filters_of(const bigip_observation *observation, bigip_pem_policy_rules_flow_info_filters *object) {
+static inline bool
+bigip_pem_policy_rules_flow_info_filters_of(const bigip_observation *observation,
+                                            bigip_pem_policy_rules_flow_info_filters *object) {
     return bigip_model_of(observation, "pem/policy/rules/flow-info-filters", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_app_service(bigip_pem_policy_rules_flow_info_filters object, const char **value) {
+static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_app_service(
+    bigip_pem_policy_rules_flow_info_filters object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** dscp-code. Default: `64`. */
-static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_dscp_code(bigip_pem_policy_rules_flow_info_filters object, const char **value) {
+static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_dscp_code(
+    bigip_pem_policy_rules_flow_info_filters object, const char **value) {
     return bigip_model_text(object.observation, "dscp-code", value);
 }
 /** dst-ip-addr. */
-static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_dst_ip_addr(bigip_pem_policy_rules_flow_info_filters object, const char **value) {
+static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_dst_ip_addr(
+    bigip_pem_policy_rules_flow_info_filters object, const char **value) {
     return bigip_model_text(object.observation, "dst-ip-addr", value);
 }
 /** dst-port. Default: `0`. */
-static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_dst_port(bigip_pem_policy_rules_flow_info_filters object, int64_t *value) {
+static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_dst_port(
+    bigip_pem_policy_rules_flow_info_filters object, int64_t *value) {
     return bigip_model_integer(object.observation, "dst-port", value);
 }
 /** from-vlan. */
-static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_from_vlan(bigip_pem_policy_rules_flow_info_filters object, const char **value) {
+static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_from_vlan(
+    bigip_pem_policy_rules_flow_info_filters object, const char **value) {
     return bigip_model_text(object.observation, "from-vlan", value);
 }
 /** ip-addr-type. Default: `any`. */
-static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_ip_addr_type(bigip_pem_policy_rules_flow_info_filters object, const char **value) {
+static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_ip_addr_type(
+    bigip_pem_policy_rules_flow_info_filters object, const char **value) {
     return bigip_model_text(object.observation, "ip-addr-type", value);
 }
 /** l2-endpoint. Default: `disabled`. */
-static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_l2_endpoint(bigip_pem_policy_rules_flow_info_filters object, const char **value) {
+static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_l2_endpoint(
+    bigip_pem_policy_rules_flow_info_filters object, const char **value) {
     return bigip_model_text(object.observation, "l2-endpoint", value);
 }
 /** operation. Default: `match`. */
-static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_operation(bigip_pem_policy_rules_flow_info_filters object, const char **value) {
+static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_operation(
+    bigip_pem_policy_rules_flow_info_filters object, const char **value) {
     return bigip_model_text(object.observation, "operation", value);
 }
 /** proto. Default: `any`. */
-static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_proto(bigip_pem_policy_rules_flow_info_filters object, const char **value) {
+static inline bigip_got
+bigip_pem_policy_rules_flow_info_filters_get_proto(bigip_pem_policy_rules_flow_info_filters object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "proto", value);
 }
 /** src-ip-addr. */
-static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_src_ip_addr(bigip_pem_policy_rules_flow_info_filters object, const char **value) {
+static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_src_ip_addr(
+    bigip_pem_policy_rules_flow_info_filters object, const char **value) {
     return bigip_model_text(object.observation, "src-ip-addr", value);
 }
 /** src-port. Default: `0`. */
-static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_src_port(bigip_pem_policy_rules_flow_info_filters object, int64_t *value) {
+static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_src_port(
+    bigip_pem_policy_rules_flow_info_filters object, int64_t *value) {
     return bigip_model_integer(object.observation, "src-port", value);
 }
 
@@ -902,55 +1016,76 @@ static inline bigip_got bigip_pem_policy_rules_flow_info_filters_get_src_port(bi
 /** The access to `pem/profile/diameter-endpoint`: `read`. */
 #define BIGIP_PEM_PROFILE_DIAMETER_ENDPOINT_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/profile/diameter-endpoint`. */
-static inline bool bigip_pem_profile_diameter_endpoint_of(const bigip_observation *observation, bigip_pem_profile_diameter_endpoint *object) {
+static inline bool
+bigip_pem_profile_diameter_endpoint_of(const bigip_observation *observation,
+                                       bigip_pem_profile_diameter_endpoint *object) {
     return bigip_model_of(observation, "pem/profile/diameter-endpoint", &object->observation);
 }
 /** defaults-from. */
-static inline bigip_got bigip_pem_profile_diameter_endpoint_get_defaults_from(bigip_pem_profile_diameter_endpoint object, const char **value) {
+static inline bigip_got
+bigip_pem_profile_diameter_endpoint_get_defaults_from(bigip_pem_profile_diameter_endpoint object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** destination-host. */
-static inline bigip_got bigip_pem_profile_diameter_endpoint_get_destination_host(bigip_pem_profile_diameter_endpoint object, const char **value) {
+static inline bigip_got
+bigip_pem_profile_diameter_endpoint_get_destination_host(bigip_pem_profile_diameter_endpoint object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "destination-host", value);
 }
 /** destination-realm. */
-static inline bigip_got bigip_pem_profile_diameter_endpoint_get_destination_realm(bigip_pem_profile_diameter_endpoint object, const char **value) {
+static inline bigip_got bigip_pem_profile_diameter_endpoint_get_destination_realm(
+    bigip_pem_profile_diameter_endpoint object, const char **value) {
     return bigip_model_text(object.observation, "destination-realm", value);
 }
 /** msg-max-retransmits. */
-static inline bigip_got bigip_pem_profile_diameter_endpoint_get_msg_max_retransmits(bigip_pem_profile_diameter_endpoint object, int64_t *value) {
+static inline bigip_got bigip_pem_profile_diameter_endpoint_get_msg_max_retransmits(
+    bigip_pem_profile_diameter_endpoint object, int64_t *value) {
     return bigip_model_integer(object.observation, "msg-max-retransmits", value);
 }
 /** msg-retransmit-delay. */
-static inline bigip_got bigip_pem_profile_diameter_endpoint_get_msg_retransmit_delay(bigip_pem_profile_diameter_endpoint object, int64_t *value) {
+static inline bigip_got bigip_pem_profile_diameter_endpoint_get_msg_retransmit_delay(
+    bigip_pem_profile_diameter_endpoint object, int64_t *value) {
     return bigip_model_integer(object.observation, "msg-retransmit-delay", value);
 }
 /** origin-host. */
-static inline bigip_got bigip_pem_profile_diameter_endpoint_get_origin_host(bigip_pem_profile_diameter_endpoint object, const char **value) {
+static inline bigip_got
+bigip_pem_profile_diameter_endpoint_get_origin_host(bigip_pem_profile_diameter_endpoint object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "origin-host", value);
 }
 /** origin-realm. */
-static inline bigip_got bigip_pem_profile_diameter_endpoint_get_origin_realm(bigip_pem_profile_diameter_endpoint object, const char **value) {
+static inline bigip_got
+bigip_pem_profile_diameter_endpoint_get_origin_realm(bigip_pem_profile_diameter_endpoint object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "origin-realm", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_pem_profile_diameter_endpoint_get_tm_partition(bigip_pem_profile_diameter_endpoint object, const char **value) {
+static inline bigip_got
+bigip_pem_profile_diameter_endpoint_get_tm_partition(bigip_pem_profile_diameter_endpoint object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** pem-protocol-profile-gx. */
-static inline bigip_got bigip_pem_profile_diameter_endpoint_get_pem_protocol_profile_gx(bigip_pem_profile_diameter_endpoint object, const char **value) {
+static inline bigip_got bigip_pem_profile_diameter_endpoint_get_pem_protocol_profile_gx(
+    bigip_pem_profile_diameter_endpoint object, const char **value) {
     return bigip_model_text(object.observation, "pem-protocol-profile-gx", value);
 }
 /** pem-protocol-profile-gy. */
-static inline bigip_got bigip_pem_profile_diameter_endpoint_get_pem_protocol_profile_gy(bigip_pem_profile_diameter_endpoint object, const char **value) {
+static inline bigip_got bigip_pem_profile_diameter_endpoint_get_pem_protocol_profile_gy(
+    bigip_pem_profile_diameter_endpoint object, const char **value) {
     return bigip_model_text(object.observation, "pem-protocol-profile-gy", value);
 }
 /** product-name. */
-static inline bigip_got bigip_pem_profile_diameter_endpoint_get_product_name(bigip_pem_profile_diameter_endpoint object, const char **value) {
+static inline bigip_got
+bigip_pem_profile_diameter_endpoint_get_product_name(bigip_pem_profile_diameter_endpoint object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "product-name", value);
 }
 /** supported-apps. */
-static inline bigip_got bigip_pem_profile_diameter_endpoint_get_supported_apps(bigip_pem_profile_diameter_endpoint object, const char **value) {
+static inline bigip_got
+bigip_pem_profile_diameter_endpoint_get_supported_apps(bigip_pem_profile_diameter_endpoint object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "supported-apps", value);
 }
 
@@ -961,39 +1096,55 @@ static inline bigip_got bigip_pem_profile_diameter_endpoint_get_supported_apps(b
 /** The access to `pem/profile/radius-aaa`: `read`. */
 #define BIGIP_PEM_PROFILE_RADIUS_AAA_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/profile/radius-aaa`. */
-static inline bool bigip_pem_profile_radius_aaa_of(const bigip_observation *observation, bigip_pem_profile_radius_aaa *object) {
+static inline bool bigip_pem_profile_radius_aaa_of(const bigip_observation *observation,
+                                                   bigip_pem_profile_radius_aaa *object) {
     return bigip_model_of(observation, "pem/profile/radius-aaa", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_pem_profile_radius_aaa_get_app_service(bigip_pem_profile_radius_aaa object, const char **value) {
+static inline bigip_got
+bigip_pem_profile_radius_aaa_get_app_service(bigip_pem_profile_radius_aaa object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_pem_profile_radius_aaa_get_defaults_from(bigip_pem_profile_radius_aaa object, const char **value) {
+static inline bigip_got
+bigip_pem_profile_radius_aaa_get_defaults_from(bigip_pem_profile_radius_aaa object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_pem_profile_radius_aaa_get_description(bigip_pem_profile_radius_aaa object, const char **value) {
+static inline bigip_got
+bigip_pem_profile_radius_aaa_get_description(bigip_pem_profile_radius_aaa object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_pem_profile_radius_aaa_get_tm_partition(bigip_pem_profile_radius_aaa object, const char **value) {
+static inline bigip_got
+bigip_pem_profile_radius_aaa_get_tm_partition(bigip_pem_profile_radius_aaa object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** password. */
-static inline bigip_got bigip_pem_profile_radius_aaa_get_password(bigip_pem_profile_radius_aaa object, const char **value) {
+static inline bigip_got
+bigip_pem_profile_radius_aaa_get_password(bigip_pem_profile_radius_aaa object, const char **value) {
     return bigip_model_text(object.observation, "password", value);
 }
 /** retransmission-timeout. Default: `5`. */
-static inline bigip_got bigip_pem_profile_radius_aaa_get_retransmission_timeout(bigip_pem_profile_radius_aaa object, int64_t *value) {
+static inline bigip_got
+bigip_pem_profile_radius_aaa_get_retransmission_timeout(bigip_pem_profile_radius_aaa object,
+                                                        int64_t *value) {
     return bigip_model_integer(object.observation, "retransmission-timeout", value);
 }
 /** shared-secret. */
-static inline bigip_got bigip_pem_profile_radius_aaa_get_shared_secret(bigip_pem_profile_radius_aaa object, const char **value) {
+static inline bigip_got
+bigip_pem_profile_radius_aaa_get_shared_secret(bigip_pem_profile_radius_aaa object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "shared-secret", value);
 }
 /** transaction-timeout. Default: `30`. */
-static inline bigip_got bigip_pem_profile_radius_aaa_get_transaction_timeout(bigip_pem_profile_radius_aaa object, int64_t *value) {
+static inline bigip_got
+bigip_pem_profile_radius_aaa_get_transaction_timeout(bigip_pem_profile_radius_aaa object,
+                                                     int64_t *value) {
     return bigip_model_integer(object.observation, "transaction-timeout", value);
 }
 
@@ -1004,43 +1155,56 @@ static inline bigip_got bigip_pem_profile_radius_aaa_get_transaction_timeout(big
 /** The access to `pem/profile/spm`: `read`. */
 #define BIGIP_PEM_PROFILE_SPM_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/profile/spm`. */
-static inline bool bigip_pem_profile_spm_of(const bigip_observation *observation, bigip_pem_profile_spm *object) {
+static inline bool bigip_pem_profile_spm_of(const bigip_observation *observation,
+                                            bigip_pem_profile_spm *object) {
     return bigip_model_of(observation, "pem/profile/spm", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_pem_profile_spm_get_app_service(bigip_pem_profile_spm object, const char **value) {
+static inline bigip_got bigip_pem_profile_spm_get_app_service(bigip_pem_profile_spm object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_pem_profile_spm_get_defaults_from(bigip_pem_profile_spm object, const char **value) {
+static inline bigip_got bigip_pem_profile_spm_get_defaults_from(bigip_pem_profile_spm object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_pem_profile_spm_get_description(bigip_pem_profile_spm object, const char **value) {
+static inline bigip_got bigip_pem_profile_spm_get_description(bigip_pem_profile_spm object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** fast-pem. Default: `enabled`. */
-static inline bigip_got bigip_pem_profile_spm_get_fast_pem(bigip_pem_profile_spm object, const char **value) {
+static inline bigip_got bigip_pem_profile_spm_get_fast_pem(bigip_pem_profile_spm object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "fast-pem", value);
 }
 /** fast-vs-name. */
-static inline bigip_got bigip_pem_profile_spm_get_fast_vs_name(bigip_pem_profile_spm object, const char **value) {
+static inline bigip_got bigip_pem_profile_spm_get_fast_vs_name(bigip_pem_profile_spm object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "fast-vs-name", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_pem_profile_spm_get_tm_partition(bigip_pem_profile_spm object, const char **value) {
+static inline bigip_got bigip_pem_profile_spm_get_tm_partition(bigip_pem_profile_spm object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** global-policies-high-precedence. */
-static inline bigip_got bigip_pem_profile_spm_get_global_policies_high_precedence(bigip_pem_profile_spm object, bigip_links *value) {
+static inline bigip_got
+bigip_pem_profile_spm_get_global_policies_high_precedence(bigip_pem_profile_spm object,
+                                                          bigip_links *value) {
     return bigip_model_links(object.observation, "global-policies-high-precedence", value);
 }
 /** global-policies-low-precedence. */
-static inline bigip_got bigip_pem_profile_spm_get_global_policies_low_precedence(bigip_pem_profile_spm object, bigip_links *value) {
+static inline bigip_got
+bigip_pem_profile_spm_get_global_policies_low_precedence(bigip_pem_profile_spm object,
+                                                         bigip_links *value) {
     return bigip_model_links(object.observation, "global-policies-low-precedence", value);
 }
 /** unknown-subscriber-policies. */
-static inline bigip_got bigip_pem_profile_spm_get_unknown_subscriber_policies(bigip_pem_profile_spm object, bigip_links *value) {
+static inline bigip_got
+bigip_pem_profile_spm_get_unknown_subscriber_policies(bigip_pem_profile_spm object,
+                                                      bigip_links *value) {
     return bigip_model_links(object.observation, "unknown-subscriber-policies", value);
 }
 
@@ -1051,31 +1215,42 @@ static inline bigip_got bigip_pem_profile_spm_get_unknown_subscriber_policies(bi
 /** The access to `pem/profile/subscriber-mgmt`: `read`. */
 #define BIGIP_PEM_PROFILE_SUBSCRIBER_MGMT_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/profile/subscriber-mgmt`. */
-static inline bool bigip_pem_profile_subscriber_mgmt_of(const bigip_observation *observation, bigip_pem_profile_subscriber_mgmt *object) {
+static inline bool bigip_pem_profile_subscriber_mgmt_of(const bigip_observation *observation,
+                                                        bigip_pem_profile_subscriber_mgmt *object) {
     return bigip_model_of(observation, "pem/profile/subscriber-mgmt", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_pem_profile_subscriber_mgmt_get_app_service(bigip_pem_profile_subscriber_mgmt object, const char **value) {
+static inline bigip_got
+bigip_pem_profile_subscriber_mgmt_get_app_service(bigip_pem_profile_subscriber_mgmt object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_pem_profile_subscriber_mgmt_get_defaults_from(bigip_pem_profile_subscriber_mgmt object, const char **value) {
+static inline bigip_got
+bigip_pem_profile_subscriber_mgmt_get_defaults_from(bigip_pem_profile_subscriber_mgmt object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_pem_profile_subscriber_mgmt_get_description(bigip_pem_profile_subscriber_mgmt object, const char **value) {
+static inline bigip_got
+bigip_pem_profile_subscriber_mgmt_get_description(bigip_pem_profile_subscriber_mgmt object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** drop-unknown-traffic-from-server-side. */
-static inline bigip_got bigip_pem_profile_subscriber_mgmt_get_drop_unknown_traffic_from_server_side(bigip_pem_profile_subscriber_mgmt object, const char **value) {
+static inline bigip_got bigip_pem_profile_subscriber_mgmt_get_drop_unknown_traffic_from_server_side(
+    bigip_pem_profile_subscriber_mgmt object, const char **value) {
     return bigip_model_text(object.observation, "drop-unknown-traffic-from-server-side", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_pem_profile_subscriber_mgmt_get_tm_partition(bigip_pem_profile_subscriber_mgmt object, const char **value) {
+static inline bigip_got
+bigip_pem_profile_subscriber_mgmt_get_tm_partition(bigip_pem_profile_subscriber_mgmt object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** sess-creation-from-server-side. Default: `enabled`. */
-static inline bigip_got bigip_pem_profile_subscriber_mgmt_get_sess_creation_from_server_side(bigip_pem_profile_subscriber_mgmt object, const char **value) {
+static inline bigip_got bigip_pem_profile_subscriber_mgmt_get_sess_creation_from_server_side(
+    bigip_pem_profile_subscriber_mgmt object, const char **value) {
     return bigip_model_text(object.observation, "sess-creation-from-server-side", value);
 }
 
@@ -1086,39 +1261,55 @@ static inline bigip_got bigip_pem_profile_subscriber_mgmt_get_sess_creation_from
 /** The access to `pem/protocol/diameter-avp`: `read`. */
 #define BIGIP_PEM_PROTOCOL_DIAMETER_AVP_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/protocol/diameter-avp`. */
-static inline bool bigip_pem_protocol_diameter_avp_of(const bigip_observation *observation, bigip_pem_protocol_diameter_avp *object) {
+static inline bool bigip_pem_protocol_diameter_avp_of(const bigip_observation *observation,
+                                                      bigip_pem_protocol_diameter_avp *object) {
     return bigip_model_of(observation, "pem/protocol/diameter-avp", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_pem_protocol_diameter_avp_get_app_service(bigip_pem_protocol_diameter_avp object, const char **value) {
+static inline bigip_got
+bigip_pem_protocol_diameter_avp_get_app_service(bigip_pem_protocol_diameter_avp object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** avp-code. Default: `1`. */
-static inline bigip_got bigip_pem_protocol_diameter_avp_get_avp_code(bigip_pem_protocol_diameter_avp object, int64_t *value) {
+static inline bigip_got
+bigip_pem_protocol_diameter_avp_get_avp_code(bigip_pem_protocol_diameter_avp object,
+                                             int64_t *value) {
     return bigip_model_integer(object.observation, "avp-code", value);
 }
 /** data-type. Default: `octetstring`. */
-static inline bigip_got bigip_pem_protocol_diameter_avp_get_data_type(bigip_pem_protocol_diameter_avp object, const char **value) {
+static inline bigip_got
+bigip_pem_protocol_diameter_avp_get_data_type(bigip_pem_protocol_diameter_avp object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "data-type", value);
 }
 /** description. */
-static inline bigip_got bigip_pem_protocol_diameter_avp_get_description(bigip_pem_protocol_diameter_avp object, const char **value) {
+static inline bigip_got
+bigip_pem_protocol_diameter_avp_get_description(bigip_pem_protocol_diameter_avp object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** length. */
-static inline bigip_got bigip_pem_protocol_diameter_avp_get_length(bigip_pem_protocol_diameter_avp object, int64_t *value) {
+static inline bigip_got
+bigip_pem_protocol_diameter_avp_get_length(bigip_pem_protocol_diameter_avp object, int64_t *value) {
     return bigip_model_integer(object.observation, "length", value);
 }
 /** parent-avp. */
-static inline bigip_got bigip_pem_protocol_diameter_avp_get_parent_avp(bigip_pem_protocol_diameter_avp object, const char **value) {
+static inline bigip_got
+bigip_pem_protocol_diameter_avp_get_parent_avp(bigip_pem_protocol_diameter_avp object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "parent-avp", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_pem_protocol_diameter_avp_get_tm_partition(bigip_pem_protocol_diameter_avp object, const char **value) {
+static inline bigip_got
+bigip_pem_protocol_diameter_avp_get_tm_partition(bigip_pem_protocol_diameter_avp object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** vendor-id. */
-static inline bigip_got bigip_pem_protocol_diameter_avp_get_vendor_id(bigip_pem_protocol_diameter_avp object, int64_t *value) {
+static inline bigip_got
+bigip_pem_protocol_diameter_avp_get_vendor_id(bigip_pem_protocol_diameter_avp object,
+                                              int64_t *value) {
     return bigip_model_integer(object.observation, "vendor-id", value);
 }
 
@@ -1129,7 +1320,9 @@ static inline bigip_got bigip_pem_protocol_diameter_avp_get_vendor_id(bigip_pem_
 /** The access to `pem/protocol/profile/diameter`: `refer`. */
 #define BIGIP_PEM_PROTOCOL_PROFILE_DIAMETER_ACCESS "refer"
 /** True, and the object, if the observation has the kind `pem/protocol/profile/diameter`. */
-static inline bool bigip_pem_protocol_profile_diameter_of(const bigip_observation *observation, bigip_pem_protocol_profile_diameter *object) {
+static inline bool
+bigip_pem_protocol_profile_diameter_of(const bigip_observation *observation,
+                                       bigip_pem_protocol_profile_diameter *object) {
     return bigip_model_of(observation, "pem/protocol/profile/diameter", &object->observation);
 }
 
@@ -1140,19 +1333,26 @@ static inline bool bigip_pem_protocol_profile_diameter_of(const bigip_observatio
 /** The access to `pem/protocol/profile/gx`: `read`. */
 #define BIGIP_PEM_PROTOCOL_PROFILE_GX_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/protocol/profile/gx`. */
-static inline bool bigip_pem_protocol_profile_gx_of(const bigip_observation *observation, bigip_pem_protocol_profile_gx *object) {
+static inline bool bigip_pem_protocol_profile_gx_of(const bigip_observation *observation,
+                                                    bigip_pem_protocol_profile_gx *object) {
     return bigip_model_of(observation, "pem/protocol/profile/gx", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_pem_protocol_profile_gx_get_app_service(bigip_pem_protocol_profile_gx object, const char **value) {
+static inline bigip_got
+bigip_pem_protocol_profile_gx_get_app_service(bigip_pem_protocol_profile_gx object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_pem_protocol_profile_gx_get_description(bigip_pem_protocol_profile_gx object, const char **value) {
+static inline bigip_got
+bigip_pem_protocol_profile_gx_get_description(bigip_pem_protocol_profile_gx object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_pem_protocol_profile_gx_get_tm_partition(bigip_pem_protocol_profile_gx object, const char **value) {
+static inline bigip_got
+bigip_pem_protocol_profile_gx_get_tm_partition(bigip_pem_protocol_profile_gx object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 
@@ -1163,23 +1363,32 @@ static inline bigip_got bigip_pem_protocol_profile_gx_get_tm_partition(bigip_pem
 /** The access to `pem/protocol/profile/radius`: `read`. */
 #define BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/protocol/profile/radius`. */
-static inline bool bigip_pem_protocol_profile_radius_of(const bigip_observation *observation, bigip_pem_protocol_profile_radius *object) {
+static inline bool bigip_pem_protocol_profile_radius_of(const bigip_observation *observation,
+                                                        bigip_pem_protocol_profile_radius *object) {
     return bigip_model_of(observation, "pem/protocol/profile/radius", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_pem_protocol_profile_radius_get_app_service(bigip_pem_protocol_profile_radius object, const char **value) {
+static inline bigip_got
+bigip_pem_protocol_profile_radius_get_app_service(bigip_pem_protocol_profile_radius object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_pem_protocol_profile_radius_get_description(bigip_pem_protocol_profile_radius object, const char **value) {
+static inline bigip_got
+bigip_pem_protocol_profile_radius_get_description(bigip_pem_protocol_profile_radius object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_pem_protocol_profile_radius_get_tm_partition(bigip_pem_protocol_profile_radius object, const char **value) {
+static inline bigip_got
+bigip_pem_protocol_profile_radius_get_tm_partition(bigip_pem_protocol_profile_radius object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** subscriber-id-type. Default: `e164`. */
-static inline bigip_got bigip_pem_protocol_profile_radius_get_subscriber_id_type(bigip_pem_protocol_profile_radius object, const char **value) {
+static inline bigip_got
+bigip_pem_protocol_profile_radius_get_subscriber_id_type(bigip_pem_protocol_profile_radius object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "subscriber-id-type", value);
 }
 
@@ -1190,43 +1399,58 @@ static inline bigip_got bigip_pem_protocol_profile_radius_get_subscriber_id_type
 /** The access to `pem/protocol/radius-avp`: `read`. */
 #define BIGIP_PEM_PROTOCOL_RADIUS_AVP_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/protocol/radius-avp`. */
-static inline bool bigip_pem_protocol_radius_avp_of(const bigip_observation *observation, bigip_pem_protocol_radius_avp *object) {
+static inline bool bigip_pem_protocol_radius_avp_of(const bigip_observation *observation,
+                                                    bigip_pem_protocol_radius_avp *object) {
     return bigip_model_of(observation, "pem/protocol/radius-avp", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_pem_protocol_radius_avp_get_app_service(bigip_pem_protocol_radius_avp object, const char **value) {
+static inline bigip_got
+bigip_pem_protocol_radius_avp_get_app_service(bigip_pem_protocol_radius_avp object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** data-type. Default: `string`. */
-static inline bigip_got bigip_pem_protocol_radius_avp_get_data_type(bigip_pem_protocol_radius_avp object, const char **value) {
+static inline bigip_got
+bigip_pem_protocol_radius_avp_get_data_type(bigip_pem_protocol_radius_avp object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "data-type", value);
 }
 /** description. */
-static inline bigip_got bigip_pem_protocol_radius_avp_get_description(bigip_pem_protocol_radius_avp object, const char **value) {
+static inline bigip_got
+bigip_pem_protocol_radius_avp_get_description(bigip_pem_protocol_radius_avp object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** max-length. Default: `253`. */
-static inline bigip_got bigip_pem_protocol_radius_avp_get_max_length(bigip_pem_protocol_radius_avp object, int64_t *value) {
+static inline bigip_got
+bigip_pem_protocol_radius_avp_get_max_length(bigip_pem_protocol_radius_avp object, int64_t *value) {
     return bigip_model_integer(object.observation, "max-length", value);
 }
 /** min-length. Default: `1`. */
-static inline bigip_got bigip_pem_protocol_radius_avp_get_min_length(bigip_pem_protocol_radius_avp object, int64_t *value) {
+static inline bigip_got
+bigip_pem_protocol_radius_avp_get_min_length(bigip_pem_protocol_radius_avp object, int64_t *value) {
     return bigip_model_integer(object.observation, "min-length", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_pem_protocol_radius_avp_get_tm_partition(bigip_pem_protocol_radius_avp object, const char **value) {
+static inline bigip_got
+bigip_pem_protocol_radius_avp_get_tm_partition(bigip_pem_protocol_radius_avp object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** type. Default: `1`. */
-static inline bigip_got bigip_pem_protocol_radius_avp_get_type(bigip_pem_protocol_radius_avp object, int64_t *value) {
+static inline bigip_got bigip_pem_protocol_radius_avp_get_type(bigip_pem_protocol_radius_avp object,
+                                                               int64_t *value) {
     return bigip_model_integer(object.observation, "type", value);
 }
 /** vendor-id. */
-static inline bigip_got bigip_pem_protocol_radius_avp_get_vendor_id(bigip_pem_protocol_radius_avp object, int64_t *value) {
+static inline bigip_got
+bigip_pem_protocol_radius_avp_get_vendor_id(bigip_pem_protocol_radius_avp object, int64_t *value) {
     return bigip_model_integer(object.observation, "vendor-id", value);
 }
 /** vendor-type. */
-static inline bigip_got bigip_pem_protocol_radius_avp_get_vendor_type(bigip_pem_protocol_radius_avp object, int64_t *value) {
+static inline bigip_got
+bigip_pem_protocol_radius_avp_get_vendor_type(bigip_pem_protocol_radius_avp object,
+                                              int64_t *value) {
     return bigip_model_integer(object.observation, "vendor-type", value);
 }
 
@@ -1237,47 +1461,64 @@ static inline bigip_got bigip_pem_protocol_radius_avp_get_vendor_type(bigip_pem_
 /** The access to `pem/quota-mgmt/rating-group`: `read`. */
 #define BIGIP_PEM_QUOTA_MGMT_RATING_GROUP_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/quota-mgmt/rating-group`. */
-static inline bool bigip_pem_quota_mgmt_rating_group_of(const bigip_observation *observation, bigip_pem_quota_mgmt_rating_group *object) {
+static inline bool bigip_pem_quota_mgmt_rating_group_of(const bigip_observation *observation,
+                                                        bigip_pem_quota_mgmt_rating_group *object) {
     return bigip_model_of(observation, "pem/quota-mgmt/rating-group", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_app_service(bigip_pem_quota_mgmt_rating_group object, const char **value) {
+static inline bigip_got
+bigip_pem_quota_mgmt_rating_group_get_app_service(bigip_pem_quota_mgmt_rating_group object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** default-forwarding-endpoint. */
-static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_default_forwarding_endpoint(bigip_pem_quota_mgmt_rating_group object, const char **value) {
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_default_forwarding_endpoint(
+    bigip_pem_quota_mgmt_rating_group object, const char **value) {
     return bigip_model_text(object.observation, "default-forwarding-endpoint", value);
 }
 /** default-quota-breach-action. Default: `terminate`. */
-static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_default_quota_breach_action(bigip_pem_quota_mgmt_rating_group object, const char **value) {
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_default_quota_breach_action(
+    bigip_pem_quota_mgmt_rating_group object, const char **value) {
     return bigip_model_text(object.observation, "default-quota-breach-action", value);
 }
 /** default-quota-holding-time. Default: `0`. */
-static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_default_quota_holding_time(bigip_pem_quota_mgmt_rating_group object, int64_t *value) {
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_default_quota_holding_time(
+    bigip_pem_quota_mgmt_rating_group object, int64_t *value) {
     return bigip_model_integer(object.observation, "default-quota-holding-time", value);
 }
 /** default-threshold. Default: `0`. */
-static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_default_threshold(bigip_pem_quota_mgmt_rating_group object, int64_t *value) {
+static inline bigip_got
+bigip_pem_quota_mgmt_rating_group_get_default_threshold(bigip_pem_quota_mgmt_rating_group object,
+                                                        int64_t *value) {
     return bigip_model_integer(object.observation, "default-threshold", value);
 }
 /** default-validity-time. Default: `0`. */
-static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_default_validity_time(bigip_pem_quota_mgmt_rating_group object, int64_t *value) {
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_default_validity_time(
+    bigip_pem_quota_mgmt_rating_group object, int64_t *value) {
     return bigip_model_integer(object.observation, "default-validity-time", value);
 }
 /** description. */
-static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_description(bigip_pem_quota_mgmt_rating_group object, const char **value) {
+static inline bigip_got
+bigip_pem_quota_mgmt_rating_group_get_description(bigip_pem_quota_mgmt_rating_group object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_tm_partition(bigip_pem_quota_mgmt_rating_group object, const char **value) {
+static inline bigip_got
+bigip_pem_quota_mgmt_rating_group_get_tm_partition(bigip_pem_quota_mgmt_rating_group object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** rating-group-id. */
-static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_rating_group_id(bigip_pem_quota_mgmt_rating_group object, int64_t *value) {
+static inline bigip_got
+bigip_pem_quota_mgmt_rating_group_get_rating_group_id(bigip_pem_quota_mgmt_rating_group object,
+                                                      int64_t *value) {
     return bigip_model_integer(object.observation, "rating-group-id", value);
 }
 /** request-on-install. Default: `no`. */
-static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_request_on_install(bigip_pem_quota_mgmt_rating_group object, const char **value) {
+static inline bigip_got
+bigip_pem_quota_mgmt_rating_group_get_request_on_install(bigip_pem_quota_mgmt_rating_group object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "request-on-install", value);
 }
 
@@ -1288,23 +1529,32 @@ static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_request_on_install
 /** The access to `pem/reporting/format-script`: `read`. */
 #define BIGIP_PEM_REPORTING_FORMAT_SCRIPT_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/reporting/format-script`. */
-static inline bool bigip_pem_reporting_format_script_of(const bigip_observation *observation, bigip_pem_reporting_format_script *object) {
+static inline bool bigip_pem_reporting_format_script_of(const bigip_observation *observation,
+                                                        bigip_pem_reporting_format_script *object) {
     return bigip_model_of(observation, "pem/reporting/format-script", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_pem_reporting_format_script_get_app_service(bigip_pem_reporting_format_script object, const char **value) {
+static inline bigip_got
+bigip_pem_reporting_format_script_get_app_service(bigip_pem_reporting_format_script object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** definition. */
-static inline bigip_got bigip_pem_reporting_format_script_get_definition(bigip_pem_reporting_format_script object, const char **value) {
+static inline bigip_got
+bigip_pem_reporting_format_script_get_definition(bigip_pem_reporting_format_script object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "definition", value);
 }
 /** description. */
-static inline bigip_got bigip_pem_reporting_format_script_get_description(bigip_pem_reporting_format_script object, const char **value) {
+static inline bigip_got
+bigip_pem_reporting_format_script_get_description(bigip_pem_reporting_format_script object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_pem_reporting_format_script_get_tm_partition(bigip_pem_reporting_format_script object, const char **value) {
+static inline bigip_got
+bigip_pem_reporting_format_script_get_tm_partition(bigip_pem_reporting_format_script object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 
@@ -1315,15 +1565,20 @@ static inline bigip_got bigip_pem_reporting_format_script_get_tm_partition(bigip
 /** The access to `pem/service-chain-endpoint`: `read`. */
 #define BIGIP_PEM_SERVICE_CHAIN_ENDPOINT_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/service-chain-endpoint`. */
-static inline bool bigip_pem_service_chain_endpoint_of(const bigip_observation *observation, bigip_pem_service_chain_endpoint *object) {
+static inline bool bigip_pem_service_chain_endpoint_of(const bigip_observation *observation,
+                                                       bigip_pem_service_chain_endpoint *object) {
     return bigip_model_of(observation, "pem/service-chain-endpoint", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_pem_service_chain_endpoint_get_app_service(bigip_pem_service_chain_endpoint object, const char **value) {
+static inline bigip_got
+bigip_pem_service_chain_endpoint_get_app_service(bigip_pem_service_chain_endpoint object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_pem_service_chain_endpoint_get_tm_partition(bigip_pem_service_chain_endpoint object, const char **value) {
+static inline bigip_got
+bigip_pem_service_chain_endpoint_get_tm_partition(bigip_pem_service_chain_endpoint object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 
@@ -1334,11 +1589,13 @@ static inline bigip_got bigip_pem_service_chain_endpoint_get_tm_partition(bigip_
 /** The access to `pem/sessiondb`: `read`. */
 #define BIGIP_PEM_SESSIONDB_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/sessiondb`. */
-static inline bool bigip_pem_sessiondb_of(const bigip_observation *observation, bigip_pem_sessiondb *object) {
+static inline bool bigip_pem_sessiondb_of(const bigip_observation *observation,
+                                          bigip_pem_sessiondb *object) {
     return bigip_model_of(observation, "pem/sessiondb", &object->observation);
 }
 /** attr. */
-static inline bigip_got bigip_pem_sessiondb_get_attr(bigip_pem_sessiondb object, const char **value) {
+static inline bigip_got bigip_pem_sessiondb_get_attr(bigip_pem_sessiondb object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "attr", value);
 }
 /** blade. */
@@ -1346,63 +1603,78 @@ static inline bigip_got bigip_pem_sessiondb_get_blade(bigip_pem_sessiondb object
     return bigip_model_integer(object.observation, "blade", value);
 }
 /** called-station-id. */
-static inline bigip_got bigip_pem_sessiondb_get_called_station_id(bigip_pem_sessiondb object, const char **value) {
+static inline bigip_got bigip_pem_sessiondb_get_called_station_id(bigip_pem_sessiondb object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "called-station-id", value);
 }
 /** calling-station-id. */
-static inline bigip_got bigip_pem_sessiondb_get_calling_station_id(bigip_pem_sessiondb object, const char **value) {
+static inline bigip_got bigip_pem_sessiondb_get_calling_station_id(bigip_pem_sessiondb object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "calling-station-id", value);
 }
 /** columns. */
-static inline bigip_got bigip_pem_sessiondb_get_columns(bigip_pem_sessiondb object, const char **value) {
+static inline bigip_got bigip_pem_sessiondb_get_columns(bigip_pem_sessiondb object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "columns", value);
 }
 /** device-name. */
-static inline bigip_got bigip_pem_sessiondb_get_device_name(bigip_pem_sessiondb object, const char **value) {
+static inline bigip_got bigip_pem_sessiondb_get_device_name(bigip_pem_sessiondb object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "device-name", value);
 }
 /** device-os. */
-static inline bigip_got bigip_pem_sessiondb_get_device_os(bigip_pem_sessiondb object, const char **value) {
+static inline bigip_got bigip_pem_sessiondb_get_device_os(bigip_pem_sessiondb object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "device-os", value);
 }
 /** imeisv. */
-static inline bigip_got bigip_pem_sessiondb_get_imeisv(bigip_pem_sessiondb object, const char **value) {
+static inline bigip_got bigip_pem_sessiondb_get_imeisv(bigip_pem_sessiondb object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "imeisv", value);
 }
 /** imsi. */
-static inline bigip_got bigip_pem_sessiondb_get_imsi(bigip_pem_sessiondb object, const char **value) {
+static inline bigip_got bigip_pem_sessiondb_get_imsi(bigip_pem_sessiondb object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "imsi", value);
 }
 /** include-deleted. Default: `no`. */
-static inline bigip_got bigip_pem_sessiondb_get_include_deleted(bigip_pem_sessiondb object, const char **value) {
+static inline bigip_got bigip_pem_sessiondb_get_include_deleted(bigip_pem_sessiondb object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "include-deleted", value);
 }
 /** max-count. */
-static inline bigip_got bigip_pem_sessiondb_get_max_count(bigip_pem_sessiondb object, int64_t *value) {
+static inline bigip_got bigip_pem_sessiondb_get_max_count(bigip_pem_sessiondb object,
+                                                          int64_t *value) {
     return bigip_model_integer(object.observation, "max-count", value);
 }
 /** policy. */
-static inline bigip_got bigip_pem_sessiondb_get_policy(bigip_pem_sessiondb object, const char **value) {
+static inline bigip_got bigip_pem_sessiondb_get_policy(bigip_pem_sessiondb object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "policy", value);
 }
 /** resume-from. */
-static inline bigip_got bigip_pem_sessiondb_get_resume_from(bigip_pem_sessiondb object, const char **value) {
+static inline bigip_got bigip_pem_sessiondb_get_resume_from(bigip_pem_sessiondb object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "resume-from", value);
 }
 /** session-ip. */
-static inline bigip_got bigip_pem_sessiondb_get_session_ip(bigip_pem_sessiondb object, const char **value) {
+static inline bigip_got bigip_pem_sessiondb_get_session_ip(bigip_pem_sessiondb object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "session-ip", value);
 }
 /** session-origin. Default: `unknown`. */
-static inline bigip_got bigip_pem_sessiondb_get_session_origin(bigip_pem_sessiondb object, const char **value) {
+static inline bigip_got bigip_pem_sessiondb_get_session_origin(bigip_pem_sessiondb object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "session-origin", value);
 }
 /** session-state. Default: `provisioning-pending`. */
-static inline bigip_got bigip_pem_sessiondb_get_session_state(bigip_pem_sessiondb object, const char **value) {
+static inline bigip_got bigip_pem_sessiondb_get_session_state(bigip_pem_sessiondb object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "session-state", value);
 }
 /** subscriber-id. */
-static inline bigip_got bigip_pem_sessiondb_get_subscriber_id(bigip_pem_sessiondb object, const char **value) {
+static inline bigip_got bigip_pem_sessiondb_get_subscriber_id(bigip_pem_sessiondb object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "subscriber-id", value);
 }
 /** tmm. */
@@ -1410,15 +1682,18 @@ static inline bigip_got bigip_pem_sessiondb_get_tmm(bigip_pem_sessiondb object, 
     return bigip_model_integer(object.observation, "tmm", value);
 }
 /** user-location-info. */
-static inline bigip_got bigip_pem_sessiondb_get_user_location_info(bigip_pem_sessiondb object, const char **value) {
+static inline bigip_got bigip_pem_sessiondb_get_user_location_info(bigip_pem_sessiondb object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "user-location-info", value);
 }
 /** user-name. */
-static inline bigip_got bigip_pem_sessiondb_get_user_name(bigip_pem_sessiondb object, const char **value) {
+static inline bigip_got bigip_pem_sessiondb_get_user_name(bigip_pem_sessiondb object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "user-name", value);
 }
 /** view-mode. Default: `extended`. */
-static inline bigip_got bigip_pem_sessiondb_get_view_mode(bigip_pem_sessiondb object, const char **value) {
+static inline bigip_got bigip_pem_sessiondb_get_view_mode(bigip_pem_sessiondb object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "view-mode", value);
 }
 
@@ -1429,36 +1704,52 @@ static inline bigip_got bigip_pem_sessiondb_get_view_mode(bigip_pem_sessiondb ob
 /** The access to `pem/sfc/metadata-format`: `manage`. */
 #define BIGIP_PEM_SFC_METADATA_FORMAT_ACCESS "manage"
 /** True, and the object, if the observation has the kind `pem/sfc/metadata-format`. */
-static inline bool bigip_pem_sfc_metadata_format_of(const bigip_observation *observation, bigip_pem_sfc_metadata_format *object) {
+static inline bool bigip_pem_sfc_metadata_format_of(const bigip_observation *observation,
+                                                    bigip_pem_sfc_metadata_format *object) {
     return bigip_model_of(observation, "pem/sfc/metadata-format", &object->observation);
 }
 /** Description. */
-static inline bigip_got bigip_pem_sfc_metadata_format_get_description(bigip_pem_sfc_metadata_format object, const char **value) {
+static inline bigip_got
+bigip_pem_sfc_metadata_format_get_description(bigip_pem_sfc_metadata_format object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** Definition of the format. */
-static inline bigip_got bigip_pem_sfc_metadata_format_get_definition(bigip_pem_sfc_metadata_format object, const char **value) {
+static inline bigip_got
+bigip_pem_sfc_metadata_format_get_definition(bigip_pem_sfc_metadata_format object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "definition", value);
 }
 
-/** True, and the edit, if the key has the kind `pem/sfc/metadata-format`. The edit borrows the transaction and the key. */
-static inline bool bigip_pem_sfc_metadata_format_edit_of(bigip_transaction *transaction, const bigip_key *key, bigip_pem_sfc_metadata_format_edit *edit) {
+/** True, and the edit, if the key has the kind `pem/sfc/metadata-format`. The edit borrows the
+ * transaction and the key. */
+static inline bool bigip_pem_sfc_metadata_format_edit_of(bigip_transaction *transaction,
+                                                         const bigip_key *key,
+                                                         bigip_pem_sfc_metadata_format_edit *edit) {
     return bigip_model_edit(transaction, key, "pem/sfc/metadata-format", &edit->edit);
 }
 /** Sets `description`. */
-static inline bigip_result bigip_pem_sfc_metadata_format_set_description(bigip_pem_sfc_metadata_format_edit edit, const char *value, bigip_error **error) {
+static inline bigip_result
+bigip_pem_sfc_metadata_format_set_description(bigip_pem_sfc_metadata_format_edit edit,
+                                              const char *value, bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "description", value, error);
 }
 /** Gives `description` back its default. */
-static inline bigip_result bigip_pem_sfc_metadata_format_clear_description(bigip_pem_sfc_metadata_format_edit edit, bigip_error **error) {
+static inline bigip_result
+bigip_pem_sfc_metadata_format_clear_description(bigip_pem_sfc_metadata_format_edit edit,
+                                                bigip_error **error) {
     return bigip_model_clear(&edit.edit, "description", error);
 }
 /** Sets `definition`. */
-static inline bigip_result bigip_pem_sfc_metadata_format_set_definition(bigip_pem_sfc_metadata_format_edit edit, const char *value, bigip_error **error) {
+static inline bigip_result
+bigip_pem_sfc_metadata_format_set_definition(bigip_pem_sfc_metadata_format_edit edit,
+                                             const char *value, bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "definition", value, error);
 }
 /** Gives `definition` back its default. */
-static inline bigip_result bigip_pem_sfc_metadata_format_clear_definition(bigip_pem_sfc_metadata_format_edit edit, bigip_error **error) {
+static inline bigip_result
+bigip_pem_sfc_metadata_format_clear_definition(bigip_pem_sfc_metadata_format_edit edit,
+                                               bigip_error **error) {
     return bigip_model_clear(&edit.edit, "definition", error);
 }
 
@@ -1469,7 +1760,8 @@ static inline bigip_result bigip_pem_sfc_metadata_format_clear_definition(bigip_
 /** The access to `pem/stats/action`: `refer`. */
 #define BIGIP_PEM_STATS_ACTION_ACCESS "refer"
 /** True, and the object, if the observation has the kind `pem/stats/action`. */
-static inline bool bigip_pem_stats_action_of(const bigip_observation *observation, bigip_pem_stats_action *object) {
+static inline bool bigip_pem_stats_action_of(const bigip_observation *observation,
+                                             bigip_pem_stats_action *object) {
     return bigip_model_of(observation, "pem/stats/action", &object->observation);
 }
 
@@ -1480,7 +1772,8 @@ static inline bool bigip_pem_stats_action_of(const bigip_observation *observatio
 /** The access to `pem/stats/dtos`: `refer`. */
 #define BIGIP_PEM_STATS_DTOS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `pem/stats/dtos`. */
-static inline bool bigip_pem_stats_dtos_of(const bigip_observation *observation, bigip_pem_stats_dtos *object) {
+static inline bool bigip_pem_stats_dtos_of(const bigip_observation *observation,
+                                           bigip_pem_stats_dtos *object) {
     return bigip_model_of(observation, "pem/stats/dtos", &object->observation);
 }
 
@@ -1491,7 +1784,8 @@ static inline bool bigip_pem_stats_dtos_of(const bigip_observation *observation,
 /** The access to `pem/stats/gx`: `refer`. */
 #define BIGIP_PEM_STATS_GX_ACCESS "refer"
 /** True, and the object, if the observation has the kind `pem/stats/gx`. */
-static inline bool bigip_pem_stats_gx_of(const bigip_observation *observation, bigip_pem_stats_gx *object) {
+static inline bool bigip_pem_stats_gx_of(const bigip_observation *observation,
+                                         bigip_pem_stats_gx *object) {
     return bigip_model_of(observation, "pem/stats/gx", &object->observation);
 }
 
@@ -1502,7 +1796,8 @@ static inline bool bigip_pem_stats_gx_of(const bigip_observation *observation, b
 /** The access to `pem/stats/gy`: `refer`. */
 #define BIGIP_PEM_STATS_GY_ACCESS "refer"
 /** True, and the object, if the observation has the kind `pem/stats/gy`. */
-static inline bool bigip_pem_stats_gy_of(const bigip_observation *observation, bigip_pem_stats_gy *object) {
+static inline bool bigip_pem_stats_gy_of(const bigip_observation *observation,
+                                         bigip_pem_stats_gy *object) {
     return bigip_model_of(observation, "pem/stats/gy", &object->observation);
 }
 
@@ -1513,7 +1808,8 @@ static inline bool bigip_pem_stats_gy_of(const bigip_observation *observation, b
 /** The access to `pem/stats/hsl`: `refer`. */
 #define BIGIP_PEM_STATS_HSL_ACCESS "refer"
 /** True, and the object, if the observation has the kind `pem/stats/hsl`. */
-static inline bool bigip_pem_stats_hsl_of(const bigip_observation *observation, bigip_pem_stats_hsl *object) {
+static inline bool bigip_pem_stats_hsl_of(const bigip_observation *observation,
+                                          bigip_pem_stats_hsl *object) {
     return bigip_model_of(observation, "pem/stats/hsl", &object->observation);
 }
 
@@ -1524,7 +1820,8 @@ static inline bool bigip_pem_stats_hsl_of(const bigip_observation *observation, 
 /** The access to `pem/stats/hudnode-opt`: `refer`. */
 #define BIGIP_PEM_STATS_HUDNODE_OPT_ACCESS "refer"
 /** True, and the object, if the observation has the kind `pem/stats/hudnode-opt`. */
-static inline bool bigip_pem_stats_hudnode_opt_of(const bigip_observation *observation, bigip_pem_stats_hudnode_opt *object) {
+static inline bool bigip_pem_stats_hudnode_opt_of(const bigip_observation *observation,
+                                                  bigip_pem_stats_hudnode_opt *object) {
     return bigip_model_of(observation, "pem/stats/hudnode-opt", &object->observation);
 }
 
@@ -1535,7 +1832,8 @@ static inline bool bigip_pem_stats_hudnode_opt_of(const bigip_observation *obser
 /** The access to `pem/stats/multiple-ip`: `refer`. */
 #define BIGIP_PEM_STATS_MULTIPLE_IP_ACCESS "refer"
 /** True, and the object, if the observation has the kind `pem/stats/multiple-ip`. */
-static inline bool bigip_pem_stats_multiple_ip_of(const bigip_observation *observation, bigip_pem_stats_multiple_ip *object) {
+static inline bool bigip_pem_stats_multiple_ip_of(const bigip_observation *observation,
+                                                  bigip_pem_stats_multiple_ip *object) {
     return bigip_model_of(observation, "pem/stats/multiple-ip", &object->observation);
 }
 
@@ -1546,7 +1844,8 @@ static inline bool bigip_pem_stats_multiple_ip_of(const bigip_observation *obser
 /** The access to `pem/stats/persistence`: `refer`. */
 #define BIGIP_PEM_STATS_PERSISTENCE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `pem/stats/persistence`. */
-static inline bool bigip_pem_stats_persistence_of(const bigip_observation *observation, bigip_pem_stats_persistence *object) {
+static inline bool bigip_pem_stats_persistence_of(const bigip_observation *observation,
+                                                  bigip_pem_stats_persistence *object) {
     return bigip_model_of(observation, "pem/stats/persistence", &object->observation);
 }
 
@@ -1557,7 +1856,8 @@ static inline bool bigip_pem_stats_persistence_of(const bigip_observation *obser
 /** The access to `pem/stats/radius`: `refer`. */
 #define BIGIP_PEM_STATS_RADIUS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `pem/stats/radius`. */
-static inline bool bigip_pem_stats_radius_of(const bigip_observation *observation, bigip_pem_stats_radius *object) {
+static inline bool bigip_pem_stats_radius_of(const bigip_observation *observation,
+                                             bigip_pem_stats_radius *object) {
     return bigip_model_of(observation, "pem/stats/radius", &object->observation);
 }
 
@@ -1568,7 +1868,8 @@ static inline bool bigip_pem_stats_radius_of(const bigip_observation *observatio
 /** The access to `pem/stats/sd`: `refer`. */
 #define BIGIP_PEM_STATS_SD_ACCESS "refer"
 /** True, and the object, if the observation has the kind `pem/stats/sd`. */
-static inline bool bigip_pem_stats_sd_of(const bigip_observation *observation, bigip_pem_stats_sd *object) {
+static inline bool bigip_pem_stats_sd_of(const bigip_observation *observation,
+                                         bigip_pem_stats_sd *object) {
     return bigip_model_of(observation, "pem/stats/sd", &object->observation);
 }
 
@@ -1579,7 +1880,8 @@ static inline bool bigip_pem_stats_sd_of(const bigip_observation *observation, b
 /** The access to `pem/stats/subscriber`: `refer`. */
 #define BIGIP_PEM_STATS_SUBSCRIBER_ACCESS "refer"
 /** True, and the object, if the observation has the kind `pem/stats/subscriber`. */
-static inline bool bigip_pem_stats_subscriber_of(const bigip_observation *observation, bigip_pem_stats_subscriber *object) {
+static inline bool bigip_pem_stats_subscriber_of(const bigip_observation *observation,
+                                                 bigip_pem_stats_subscriber *object) {
     return bigip_model_of(observation, "pem/stats/subscriber", &object->observation);
 }
 
@@ -1590,7 +1892,8 @@ static inline bool bigip_pem_stats_subscriber_of(const bigip_observation *observ
 /** The access to `pem/stats/tethering`: `refer`. */
 #define BIGIP_PEM_STATS_TETHERING_ACCESS "refer"
 /** True, and the object, if the observation has the kind `pem/stats/tethering`. */
-static inline bool bigip_pem_stats_tethering_of(const bigip_observation *observation, bigip_pem_stats_tethering *object) {
+static inline bool bigip_pem_stats_tethering_of(const bigip_observation *observation,
+                                                bigip_pem_stats_tethering *object) {
     return bigip_model_of(observation, "pem/stats/tethering", &object->observation);
 }
 
@@ -1601,27 +1904,33 @@ static inline bool bigip_pem_stats_tethering_of(const bigip_observation *observa
 /** The access to `pem/subscriber`: `read`. */
 #define BIGIP_PEM_SUBSCRIBER_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/subscriber`. */
-static inline bool bigip_pem_subscriber_of(const bigip_observation *observation, bigip_pem_subscriber *object) {
+static inline bool bigip_pem_subscriber_of(const bigip_observation *observation,
+                                           bigip_pem_subscriber *object) {
     return bigip_model_of(observation, "pem/subscriber", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_pem_subscriber_get_app_service(bigip_pem_subscriber object, const char **value) {
+static inline bigip_got bigip_pem_subscriber_get_app_service(bigip_pem_subscriber object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** ip-address-list. */
-static inline bigip_got bigip_pem_subscriber_get_ip_address_list(bigip_pem_subscriber object, const char **value) {
+static inline bigip_got bigip_pem_subscriber_get_ip_address_list(bigip_pem_subscriber object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "ip-address-list", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_pem_subscriber_get_tm_partition(bigip_pem_subscriber object, const char **value) {
+static inline bigip_got bigip_pem_subscriber_get_tm_partition(bigip_pem_subscriber object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** subscriber-id-type. Default: `imsi`. */
-static inline bigip_got bigip_pem_subscriber_get_subscriber_id_type(bigip_pem_subscriber object, const char **value) {
+static inline bigip_got bigip_pem_subscriber_get_subscriber_id_type(bigip_pem_subscriber object,
+                                                                    const char **value) {
     return bigip_model_text(object.observation, "subscriber-id-type", value);
 }
 /** policies. */
-static inline bigip_got bigip_pem_subscriber_get_policies(bigip_pem_subscriber object, bigip_links *value) {
+static inline bigip_got bigip_pem_subscriber_get_policies(bigip_pem_subscriber object,
+                                                          bigip_links *value) {
     return bigip_model_links(object.observation, "policies", value);
 }
 
@@ -1632,31 +1941,44 @@ static inline bigip_got bigip_pem_subscriber_get_policies(bigip_pem_subscriber o
 /** The access to `pem/subscriber-attribute`: `read`. */
 #define BIGIP_PEM_SUBSCRIBER_ATTRIBUTE_ACCESS "read"
 /** True, and the object, if the observation has the kind `pem/subscriber-attribute`. */
-static inline bool bigip_pem_subscriber_attribute_of(const bigip_observation *observation, bigip_pem_subscriber_attribute *object) {
+static inline bool bigip_pem_subscriber_attribute_of(const bigip_observation *observation,
+                                                     bigip_pem_subscriber_attribute *object) {
     return bigip_model_of(observation, "pem/subscriber-attribute", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_pem_subscriber_attribute_get_app_service(bigip_pem_subscriber_attribute object, const char **value) {
+static inline bigip_got
+bigip_pem_subscriber_attribute_get_app_service(bigip_pem_subscriber_attribute object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_pem_subscriber_attribute_get_description(bigip_pem_subscriber_attribute object, const char **value) {
+static inline bigip_got
+bigip_pem_subscriber_attribute_get_description(bigip_pem_subscriber_attribute object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** export. Default: `enabled`. */
-static inline bigip_got bigip_pem_subscriber_attribute_get_export(bigip_pem_subscriber_attribute object, const char **value) {
+static inline bigip_got
+bigip_pem_subscriber_attribute_get_export(bigip_pem_subscriber_attribute object,
+                                          const char **value) {
     return bigip_model_text(object.observation, "export", value);
 }
 /** tm-import. Default: `enabled`. */
-static inline bigip_got bigip_pem_subscriber_attribute_get_tm_import(bigip_pem_subscriber_attribute object, const char **value) {
+static inline bigip_got
+bigip_pem_subscriber_attribute_get_tm_import(bigip_pem_subscriber_attribute object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "tm-import", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_pem_subscriber_attribute_get_tm_partition(bigip_pem_subscriber_attribute object, const char **value) {
+static inline bigip_got
+bigip_pem_subscriber_attribute_get_tm_partition(bigip_pem_subscriber_attribute object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** well-known-attr-id. Default: `not-defined`. */
-static inline bigip_got bigip_pem_subscriber_attribute_get_well_known_attr_id(bigip_pem_subscriber_attribute object, const char **value) {
+static inline bigip_got
+bigip_pem_subscriber_attribute_get_well_known_attr_id(bigip_pem_subscriber_attribute object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "well-known-attr-id", value);
 }
 
@@ -1667,7 +1989,8 @@ static inline bigip_got bigip_pem_subscriber_attribute_get_well_known_attr_id(bi
 /** The access to `pem/subscribers`: `refer`. */
 #define BIGIP_PEM_SUBSCRIBERS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `pem/subscribers`. */
-static inline bool bigip_pem_subscribers_of(const bigip_observation *observation, bigip_pem_subscribers *object) {
+static inline bool bigip_pem_subscribers_of(const bigip_observation *observation,
+                                            bigip_pem_subscribers *object) {
     return bigip_model_of(observation, "pem/subscribers", &object->observation);
 }
 

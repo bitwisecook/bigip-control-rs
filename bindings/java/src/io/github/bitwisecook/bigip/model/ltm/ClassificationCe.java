@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/classification/ce.
@@ -31,7 +32,9 @@ public final class ClassificationCe extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ClassificationCe(Observation observation) { super(KIND, ACCESS, observation); }
+    public ClassificationCe(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ClassificationCe extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ClassificationCe> allIn(View view) { return all(view, KIND, ClassificationCe::new); }
+    public static Map<String, ClassificationCe> allIn(View view) {
+        return all(view, KIND, ClassificationCe::new);
+    }
 
     /**
      * allow-reclassification. Default: <code>on</code>.
@@ -47,7 +52,9 @@ public final class ClassificationCe extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> allowReclassification() { return readText("allow-reclassification"); }
+    public Optional<String> allowReclassification() {
+        return readText("allow-reclassification");
+    }
 
     /**
      * analyze-dns. Default: <code>off</code>.
@@ -55,7 +62,9 @@ public final class ClassificationCe extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> analyzeDns() { return readText("analyze-dns"); }
+    public Optional<String> analyzeDns() {
+        return readText("analyze-dns");
+    }
 
     /**
      * analyze-ssl-serverside. Default: <code>off</code>.
@@ -63,7 +72,9 @@ public final class ClassificationCe extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> analyzeSslServerside() { return readText("analyze-ssl-serverside"); }
+    public Optional<String> analyzeSslServerside() {
+        return readText("analyze-ssl-serverside");
+    }
 
     /**
      * app-service.
@@ -71,7 +82,9 @@ public final class ClassificationCe extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * cache-results. Default: <code>on</code>.
@@ -79,7 +92,9 @@ public final class ClassificationCe extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cacheResults() { return readText("cache-results"); }
+    public Optional<String> cacheResults() {
+        return readText("cache-results");
+    }
 
     /**
      * description.
@@ -87,7 +102,9 @@ public final class ClassificationCe extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * flow-bundling. Default: <code>on</code>.
@@ -95,7 +112,9 @@ public final class ClassificationCe extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> flowBundling() { return readText("flow-bundling"); }
+    public Optional<String> flowBundling() {
+        return readText("flow-bundling");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -103,7 +122,9 @@ public final class ClassificationCe extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * policies.
@@ -111,5 +132,7 @@ public final class ClassificationCe extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> policies() { return readNames("policies"); }
+    public Optional<List<String>> policies() {
+        return readNames("policies");
+    }
 }

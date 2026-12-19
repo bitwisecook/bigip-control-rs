@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * security/anti-fraud/engine-update.
@@ -30,7 +31,9 @@ public final class AntiFraudEngineUpdate extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AntiFraudEngineUpdate(Observation observation) { super(KIND, ACCESS, observation); }
+    public AntiFraudEngineUpdate(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class AntiFraudEngineUpdate extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, AntiFraudEngineUpdate> allIn(View view) { return all(view, KIND, AntiFraudEngineUpdate::new); }
+    public static Map<String, AntiFraudEngineUpdate> allIn(View view) {
+        return all(view, KIND, AntiFraudEngineUpdate::new);
+    }
 
     /**
      * current-version-create-datetime.
@@ -46,7 +51,9 @@ public final class AntiFraudEngineUpdate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> currentVersionCreateDatetime() { return readText("current-version-create-datetime"); }
+    public Optional<String> currentVersionCreateDatetime() {
+        return readText("current-version-create-datetime");
+    }
 
     /**
      * download-available. Default: <code>no</code>.
@@ -54,7 +61,9 @@ public final class AntiFraudEngineUpdate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> downloadAvailable() { return readText("download-available"); }
+    public Optional<String> downloadAvailable() {
+        return readText("download-available");
+    }
 
     /**
      * file.
@@ -62,7 +71,9 @@ public final class AntiFraudEngineUpdate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> file() { return readText("file"); }
+    public Optional<String> file() {
+        return readText("file");
+    }
 
     /**
      * install-datetime.
@@ -70,7 +81,9 @@ public final class AntiFraudEngineUpdate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> installDatetime() { return readText("install-datetime"); }
+    public Optional<String> installDatetime() {
+        return readText("install-datetime");
+    }
 
     /**
      * install-user.
@@ -78,7 +91,9 @@ public final class AntiFraudEngineUpdate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> installUser() { return readText("install-user"); }
+    public Optional<String> installUser() {
+        return readText("install-user");
+    }
 
     /**
      * message.
@@ -86,7 +101,9 @@ public final class AntiFraudEngineUpdate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> message() { return readText("message"); }
+    public Optional<String> message() {
+        return readText("message");
+    }
 
     /**
      * tm-name.
@@ -94,7 +111,9 @@ public final class AntiFraudEngineUpdate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmName() { return readText("tm-name"); }
+    public Optional<String> tmName() {
+        return readText("tm-name");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -102,7 +121,9 @@ public final class AntiFraudEngineUpdate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * progress-status. Default: <code>none</code>.
@@ -110,7 +131,9 @@ public final class AntiFraudEngineUpdate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> progressStatus() { return readText("progress-status"); }
+    public Optional<String> progressStatus() {
+        return readText("progress-status");
+    }
 
     /**
      * progress-status-datetime.
@@ -118,7 +141,9 @@ public final class AntiFraudEngineUpdate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> progressStatusDatetime() { return readText("progress-status-datetime"); }
+    public Optional<String> progressStatusDatetime() {
+        return readText("progress-status-datetime");
+    }
 
     /**
      * readme.
@@ -126,5 +151,7 @@ public final class AntiFraudEngineUpdate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> readme() { return readText("readme"); }
+    public Optional<String> readme() {
+        return readText("readme");
+    }
 }

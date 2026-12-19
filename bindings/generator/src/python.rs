@@ -60,15 +60,12 @@ fn quote(text: &str) -> String {
     out
 }
 
-/// A docstring, indented.
+/// A docstring at the indent of its statement. Ruff indents its other lines.
 fn docstring(text: &str, indent: &str) -> String {
     let text = text.replace('\\', "\\\\").replace("\"\"\"", "'''");
-    let text = text
-        .trim_end_matches('"')
-        .replace('\n', &format!("\n{indent}"));
-    let text = text.replace(&format!("\n{indent}\n"), "\n\n");
+    let text = text.trim_end_matches('"');
     if text.contains('\n') {
-        format!("{indent}\"\"\"{text}\n{indent}\"\"\"\n")
+        format!("{indent}\"\"\"{text}\n\"\"\"\n")
     } else {
         format!("{indent}\"\"\"{text}\"\"\"\n")
     }

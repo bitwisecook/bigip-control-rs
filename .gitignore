@@ -6,3 +6,6 @@ __pycache__/
 /bindings/go/transport/native/libbigip-control.a
 /bindings/js/native/*/
 /bindings/ruby/lib/bigip/native/
+
+# The temporary folder of a formatter that bigip-control-generate runs.
+.bigip-control-generate-*/

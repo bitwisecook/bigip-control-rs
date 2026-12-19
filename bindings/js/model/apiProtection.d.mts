@@ -36,7 +36,8 @@ export class ProfileApiprotection extends $kinds.KindObject {
  * Kind `api-protection/profile/apiprotection/black-white-lists`. Access: refer.
  */
 export class ProfileApiprotectionBlackWhiteLists extends $kinds.KindObject {
-  static readonly KIND: "api-protection/profile/apiprotection/black-white-lists";
+  static readonly KIND:
+    "api-protection/profile/apiprotection/black-white-lists";
   static readonly ACCESS: "refer";
 }
 
@@ -56,7 +57,8 @@ export class ProfileApiprotectionPaths extends $kinds.KindObject {
  * Kind `api-protection/profile/apiprotection/rate-limiting-configs`. Access: refer.
  */
 export class ProfileApiprotectionRateLimitingConfigs extends $kinds.KindObject {
-  static readonly KIND: "api-protection/profile/apiprotection/rate-limiting-configs";
+  static readonly KIND:
+    "api-protection/profile/apiprotection/rate-limiting-configs";
   static readonly ACCESS: "refer";
 }
 
@@ -66,7 +68,8 @@ export class ProfileApiprotectionRateLimitingConfigs extends $kinds.KindObject {
  * Kind `api-protection/profile/apiprotection/rate-limiting-keys`. Access: refer.
  */
 export class ProfileApiprotectionRateLimitingKeys extends $kinds.KindObject {
-  static readonly KIND: "api-protection/profile/apiprotection/rate-limiting-keys";
+  static readonly KIND:
+    "api-protection/profile/apiprotection/rate-limiting-keys";
   static readonly ACCESS: "refer";
 }
 

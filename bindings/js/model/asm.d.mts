@@ -205,8 +205,10 @@ export class MonitorsBruteForceLoginPages extends $kinds.KindObject {
  *
  * Kind `asm/monitors/policy-builder/central-configuration-addresses`. Access: refer.
  */
-export class MonitorsPolicyBuilderCentralConfigurationAddresses extends $kinds.KindObject {
-  static readonly KIND: "asm/monitors/policy-builder/central-configuration-addresses";
+export class MonitorsPolicyBuilderCentralConfigurationAddresses
+  extends $kinds.KindObject {
+  static readonly KIND:
+    "asm/monitors/policy-builder/central-configuration-addresses";
   static readonly ACCESS: "refer";
 }
 
@@ -295,8 +297,10 @@ export class PoliciesBlockingSettingsViolations extends $kinds.KindObject {
  *
  * Kind `asm/policies/blocking-settings/web-services-securities`. Access: refer.
  */
-export class PoliciesBlockingSettingsWebServicesSecurities extends $kinds.KindObject {
-  static readonly KIND: "asm/policies/blocking-settings/web-services-securities";
+export class PoliciesBlockingSettingsWebServicesSecurities
+  extends $kinds.KindObject {
+  static readonly KIND:
+    "asm/policies/blocking-settings/web-services-securities";
   static readonly ACCESS: "refer";
 }
 
@@ -635,8 +639,10 @@ export class PoliciesVulnerabilities extends $kinds.KindObject {
  *
  * Kind `asm/policies/vulnerability-assessment/scanner-sync-statuses`. Access: refer.
  */
-export class PoliciesVulnerabilityAssessmentScannerSyncStatuses extends $kinds.KindObject {
-  static readonly KIND: "asm/policies/vulnerability-assessment/scanner-sync-statuses";
+export class PoliciesVulnerabilityAssessmentScannerSyncStatuses
+  extends $kinds.KindObject {
+  static readonly KIND:
+    "asm/policies/vulnerability-assessment/scanner-sync-statuses";
   static readonly ACCESS: "refer";
 }
 
@@ -1574,8 +1580,10 @@ export class TasksAssociateIdlFilesToGraphqlProfile extends $kinds.KindObject {
  *
  * Kind `asm/tasks/associate-json-validation-files-to-json-profile`. Access: refer.
  */
-export class TasksAssociateJsonValidationFilesToJsonProfile extends $kinds.KindObject {
-  static readonly KIND: "asm/tasks/associate-json-validation-files-to-json-profile";
+export class TasksAssociateJsonValidationFilesToJsonProfile
+  extends $kinds.KindObject {
+  static readonly KIND:
+    "asm/tasks/associate-json-validation-files-to-json-profile";
   static readonly ACCESS: "refer";
 }
 
@@ -1584,8 +1592,10 @@ export class TasksAssociateJsonValidationFilesToJsonProfile extends $kinds.KindO
  *
  * Kind `asm/tasks/associate-xml-validation-files-to-xml-profile`. Access: refer.
  */
-export class TasksAssociateXmlValidationFilesToXmlProfile extends $kinds.KindObject {
-  static readonly KIND: "asm/tasks/associate-xml-validation-files-to-xml-profile";
+export class TasksAssociateXmlValidationFilesToXmlProfile
+  extends $kinds.KindObject {
+  static readonly KIND:
+    "asm/tasks/associate-xml-validation-files-to-xml-profile";
   static readonly ACCESS: "refer";
 }
 
@@ -1694,7 +1704,8 @@ export class TasksExportToFile extends $kinds.KindObject {
  *
  * Kind `asm/tasks/get-vulnerability-assessment-subscriptions`. Access: refer.
  */
-export class TasksGetVulnerabilityAssessmentSubscriptions extends $kinds.KindObject {
+export class TasksGetVulnerabilityAssessmentSubscriptions
+  extends $kinds.KindObject {
   static readonly KIND: "asm/tasks/get-vulnerability-assessment-subscriptions";
   static readonly ACCESS: "refer";
 }

@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * net/tunnels/gre.
@@ -30,7 +31,9 @@ public final class TunnelsGre extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public TunnelsGre(Observation observation) { super(KIND, ACCESS, observation); }
+    public TunnelsGre(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class TunnelsGre extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, TunnelsGre> allIn(View view) { return all(view, KIND, TunnelsGre::new); }
+    public static Map<String, TunnelsGre> allIn(View view) {
+        return all(view, KIND, TunnelsGre::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class TunnelsGre extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * defaults-from.
@@ -54,7 +61,9 @@ public final class TunnelsGre extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -62,7 +71,9 @@ public final class TunnelsGre extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * encapsulation. Default: <code>standard</code>.
@@ -70,7 +81,9 @@ public final class TunnelsGre extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> encapsulation() { return readText("encapsulation"); }
+    public Optional<String> encapsulation() {
+        return readText("encapsulation");
+    }
 
     /**
      * flooding-type. Default: <code>none</code>.
@@ -78,7 +91,9 @@ public final class TunnelsGre extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> floodingType() { return readText("flooding-type"); }
+    public Optional<String> floodingType() {
+        return readText("flooding-type");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -86,7 +101,9 @@ public final class TunnelsGre extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * rx-csum.
@@ -94,7 +111,9 @@ public final class TunnelsGre extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rxCsum() { return readText("rx-csum"); }
+    public Optional<String> rxCsum() {
+        return readText("rx-csum");
+    }
 
     /**
      * tx-csum.
@@ -102,5 +121,7 @@ public final class TunnelsGre extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> txCsum() { return readText("tx-csum"); }
+    public Optional<String> txCsum() {
+        return readText("tx-csum");
+    }
 }

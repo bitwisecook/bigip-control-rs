@@ -9,8 +9,3 @@
  */
 
 package io.github.bitwisecook.bigip.kotlin.model.adc
-
-import io.github.bitwisecook.bigip.model.adc.FileobjectSslCert
-import io.github.bitwisecook.bigip.model.adc.FileobjectSslCrl
-import io.github.bitwisecook.bigip.model.adc.FileobjectSslCsr
-import io.github.bitwisecook.bigip.model.adc.FileobjectSslKey

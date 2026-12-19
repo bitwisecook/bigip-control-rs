@@ -5,14 +5,15 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/profile/oauth.
@@ -32,7 +33,9 @@ public final class ProfileOauth extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileOauth(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileOauth(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -40,7 +43,9 @@ public final class ProfileOauth extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileOauth> allIn(View view) { return all(view, KIND, ProfileOauth::new); }
+    public static Map<String, ProfileOauth> allIn(View view) {
+        return all(view, KIND, ProfileOauth::new);
+    }
 
     /**
      * access-token-lifetime. Default: <code>5</code>.
@@ -48,7 +53,9 @@ public final class ProfileOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong accessTokenLifetime() { return readInteger("access-token-lifetime"); }
+    public OptionalLong accessTokenLifetime() {
+        return readInteger("access-token-lifetime");
+    }
 
     /**
      * app-service.
@@ -56,7 +63,9 @@ public final class ProfileOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * auth-code-lifetime. Default: <code>5</code>.
@@ -64,7 +73,9 @@ public final class ProfileOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong authCodeLifetime() { return readInteger("auth-code-lifetime"); }
+    public OptionalLong authCodeLifetime() {
+        return readInteger("auth-code-lifetime");
+    }
 
     /**
      * auth-url. Default: <code>/f5-oauth2/v1/authorize</code>.
@@ -72,7 +83,9 @@ public final class ProfileOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authUrl() { return readText("auth-url"); }
+    public Optional<String> authUrl() {
+        return readText("auth-url");
+    }
 
     /**
      * db-instance.
@@ -80,7 +93,9 @@ public final class ProfileOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dbInstance() { return readText("db-instance"); }
+    public Optional<String> dbInstance() {
+        return readText("db-instance");
+    }
 
     /**
      * defaults-from.
@@ -88,7 +103,9 @@ public final class ProfileOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * generate-refresh-token. Default: <code>true</code>.
@@ -96,7 +113,9 @@ public final class ProfileOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> generateRefreshToken() { return readText("generate-refresh-token"); }
+    public Optional<String> generateRefreshToken() {
+        return readText("generate-refresh-token");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -104,7 +123,9 @@ public final class ProfileOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * per-user-token-limit. Default: <code>255</code>.
@@ -112,7 +133,9 @@ public final class ProfileOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong perUserTokenLimit() { return readInteger("per-user-token-limit"); }
+    public OptionalLong perUserTokenLimit() {
+        return readInteger("per-user-token-limit");
+    }
 
     /**
      * refresh-token-lifetime. Default: <code>480</code>.
@@ -120,7 +143,9 @@ public final class ProfileOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong refreshTokenLifetime() { return readInteger("refresh-token-lifetime"); }
+    public OptionalLong refreshTokenLifetime() {
+        return readInteger("refresh-token-lifetime");
+    }
 
     /**
      * refresh-token-usage-limit. Default: <code>64</code>.
@@ -128,7 +153,9 @@ public final class ProfileOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong refreshTokenUsageLimit() { return readInteger("refresh-token-usage-limit"); }
+    public OptionalLong refreshTokenUsageLimit() {
+        return readInteger("refresh-token-usage-limit");
+    }
 
     /**
      * reuse-access-token. Default: <code>false</code>.
@@ -136,7 +163,9 @@ public final class ProfileOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> reuseAccessToken() { return readText("reuse-access-token"); }
+    public Optional<String> reuseAccessToken() {
+        return readText("reuse-access-token");
+    }
 
     /**
      * reuse-refresh-token. Default: <code>false</code>.
@@ -144,7 +173,9 @@ public final class ProfileOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> reuseRefreshToken() { return readText("reuse-refresh-token"); }
+    public Optional<String> reuseRefreshToken() {
+        return readText("reuse-refresh-token");
+    }
 
     /**
      * token-introspection-url. Default: <code>/f5-oauth2/v1/introspect</code>.
@@ -152,7 +183,9 @@ public final class ProfileOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tokenIntrospectionUrl() { return readText("token-introspection-url"); }
+    public Optional<String> tokenIntrospectionUrl() {
+        return readText("token-introspection-url");
+    }
 
     /**
      * token-issuance-url. Default: <code>/f5-oauth2/v1/token</code>.
@@ -160,7 +193,9 @@ public final class ProfileOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tokenIssuanceUrl() { return readText("token-issuance-url"); }
+    public Optional<String> tokenIssuanceUrl() {
+        return readText("token-issuance-url");
+    }
 
     /**
      * token-revocation-url. Default: <code>/f5-oauth2/v1/revoke</code>.
@@ -168,7 +203,9 @@ public final class ProfileOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tokenRevocationUrl() { return readText("token-revocation-url"); }
+    public Optional<String> tokenRevocationUrl() {
+        return readText("token-revocation-url");
+    }
 
     /**
      * client-apps.
@@ -176,7 +213,9 @@ public final class ProfileOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> clientApps() { return readNames("client-apps"); }
+    public Optional<List<String>> clientApps() {
+        return readNames("client-apps");
+    }
 
     /**
      * resource-servers.
@@ -184,5 +223,7 @@ public final class ProfileOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> resourceServers() { return readNames("resource-servers"); }
+    public Optional<List<String>> resourceServers() {
+        return readNames("resource-servers");
+    }
 }

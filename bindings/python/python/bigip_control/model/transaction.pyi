@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class TransactionObject(Object):
     """transaction.
 
@@ -19,7 +18,6 @@ class TransactionObject(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class Commands(Object):
     """transaction/commands.
 
@@ -28,7 +26,6 @@ class Commands(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 __all__ = [
     "Commands",

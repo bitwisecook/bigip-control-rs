@@ -241,7 +241,7 @@ class Zone;
  * Kind `security`. Access: refer.
  */
 class Security : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security";
     /** What a program can do with the objects of the kind. */
@@ -256,19 +256,25 @@ public:
  * Kind `security/analytics/settings`. Access: read.
  */
 class AnalyticsSettings : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/analytics/settings";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AnalyticsSettings(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AnalyticsSettings") {}
+    explicit AnalyticsSettings(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "AnalyticsSettings") {}
     /** collect-all-dos-statistic. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> collect_all_dos_statistic() const { return text_("collect-all-dos-statistic"); }
     /** collected-stats-external-logging. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> collected_stats_external_logging() const { return text_("collected-stats-external-logging"); }
-    /** collected-stats-internal-logging. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> collected_stats_internal_logging() const { return text_("collected-stats-internal-logging"); }
+    ::std::optional<::std::string> collected_stats_external_logging() const {
+        return text_("collected-stats-external-logging");
+    }
+    /** collected-stats-internal-logging. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read
+     * it. */
+    ::std::optional<::std::string> collected_stats_internal_logging() const {
+        return text_("collected-stats-internal-logging");
+    }
     /** tm-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_name() const { return text_("tm-name"); }
     /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -285,15 +291,18 @@ public:
  * Kind `security/anti-fraud/engine-update`. Access: read.
  */
 class AntiFraudEngineUpdate : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/anti-fraud/engine-update";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AntiFraudEngineUpdate(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AntiFraudEngineUpdate") {}
+    explicit AntiFraudEngineUpdate(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "AntiFraudEngineUpdate") {}
     /** current-version-create-datetime. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> current_version_create_datetime() const { return text_("current-version-create-datetime"); }
+    ::std::optional<::std::string> current_version_create_datetime() const {
+        return text_("current-version-create-datetime");
+    }
     /** download-available. Default: `no`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> download_available() const { return text_("download-available"); }
     /** file. @throws bigip::not_loaded_error If the load did not read it. */
@@ -322,13 +331,14 @@ public:
  * Kind `security/anti-fraud/profile`. Access: read.
  */
 class AntiFraudProfile : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/anti-fraud/profile";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AntiFraudProfile(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AntiFraudProfile") {}
+    explicit AntiFraudProfile(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "AntiFraudProfile") {}
     /** alert-client-side-caching. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> alert_client_side_caching() const { return text_("alert-client-side-caching"); }
     /** alert-identifier. @throws bigip::not_loaded_error If the load did not read it. */
@@ -371,7 +381,8 @@ public:
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** risk-engine-publisher. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> risk_engine_publisher() const { return text_("risk-engine-publisher"); }
-    /** suggested-username-header. Default: `Ajax-Username`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** suggested-username-header. Default: `Ajax-Username`. @throws bigip::not_loaded_error If the load did not read
+     * it. */
     ::std::optional<::std::string> suggested_username_header() const { return text_("suggested-username-header"); }
     /** trigger-irule. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> trigger_irule() const { return text_("trigger-irule"); }
@@ -387,13 +398,14 @@ public:
  * Kind `security/anti-fraud/profile/rules`. Access: refer.
  */
 class AntiFraudProfileRules : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/anti-fraud/profile/rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AntiFraudProfileRules(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AntiFraudProfileRules") {}
+    explicit AntiFraudProfileRules(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "AntiFraudProfileRules") {}
 };
 
 /**
@@ -402,13 +414,14 @@ public:
  * Kind `security/anti-fraud/profile/urls`. Access: refer.
  */
 class AntiFraudProfileUrls : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/anti-fraud/profile/urls";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AntiFraudProfileUrls(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AntiFraudProfileUrls") {}
+    explicit AntiFraudProfileUrls(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "AntiFraudProfileUrls") {}
 };
 
 /**
@@ -417,13 +430,14 @@ public:
  * Kind `security/anti-fraud/profile/users`. Access: read.
  */
 class AntiFraudProfileUsers : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/anti-fraud/profile/users";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AntiFraudProfileUsers(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AntiFraudProfileUsers") {}
+    explicit AntiFraudProfileUsers(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "AntiFraudProfileUsers") {}
     /** modes. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> modes() const { return text_("modes"); }
 };
@@ -434,13 +448,14 @@ public:
  * Kind `security/anti-fraud/profile/users/modes`. Access: read.
  */
 class AntiFraudProfileUsersModes : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/anti-fraud/profile/users/modes";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AntiFraudProfileUsersModes(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AntiFraudProfileUsersModes") {}
+    explicit AntiFraudProfileUsersModes(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "AntiFraudProfileUsersModes") {}
     /** duration. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> duration() const { return integer_("duration"); }
     /** enforce-policy. @throws bigip::not_loaded_error If the load did not read it. */
@@ -455,15 +470,18 @@ public:
  * Kind `security/anti-fraud/signatures-update`. Access: read.
  */
 class AntiFraudSignaturesUpdate : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/anti-fraud/signatures-update";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AntiFraudSignaturesUpdate(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AntiFraudSignaturesUpdate") {}
+    explicit AntiFraudSignaturesUpdate(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "AntiFraudSignaturesUpdate") {}
     /** current-version-create-datetime. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> current_version_create_datetime() const { return text_("current-version-create-datetime"); }
+    ::std::optional<::std::string> current_version_create_datetime() const {
+        return text_("current-version-create-datetime");
+    }
     /** download-available. Default: `no`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> download_available() const { return text_("download-available"); }
     /** file. @throws bigip::not_loaded_error If the load did not read it. */
@@ -494,13 +512,14 @@ public:
  * Kind `security/blacklist-publisher/all-blacklist-publisher`. Access: refer.
  */
 class BlacklistPublisherAllBlacklistPublisher : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/blacklist-publisher/all-blacklist-publisher";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BlacklistPublisherAllBlacklistPublisher(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BlacklistPublisherAllBlacklistPublisher") {}
+    explicit BlacklistPublisherAllBlacklistPublisher(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BlacklistPublisherAllBlacklistPublisher") {}
 };
 
 /**
@@ -509,13 +528,14 @@ public:
  * Kind `security/blacklist-publisher/blacklist-publisher-stats`. Access: read.
  */
 class BlacklistPublisherBlacklistPublisherStats : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/blacklist-publisher/blacklist-publisher-stats";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BlacklistPublisherBlacklistPublisherStats(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BlacklistPublisherBlacklistPublisherStats") {}
+    explicit BlacklistPublisherBlacklistPublisherStats(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BlacklistPublisherBlacklistPublisherStats") {}
     /** category-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> category_name() const { return text_("category-name"); }
     /** profile-name. @throws bigip::not_loaded_error If the load did not read it. */
@@ -528,13 +548,14 @@ public:
  * Kind `security/blacklist-publisher/by-addr`. Access: refer.
  */
 class BlacklistPublisherByAddr : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/blacklist-publisher/by-addr";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BlacklistPublisherByAddr(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BlacklistPublisherByAddr") {}
+    explicit BlacklistPublisherByAddr(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BlacklistPublisherByAddr") {}
 };
 
 /**
@@ -543,13 +564,14 @@ public:
  * Kind `security/blacklist-publisher/by-category`. Access: refer.
  */
 class BlacklistPublisherByCategory : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/blacklist-publisher/by-category";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BlacklistPublisherByCategory(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BlacklistPublisherByCategory") {}
+    explicit BlacklistPublisherByCategory(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BlacklistPublisherByCategory") {}
 };
 
 /**
@@ -558,13 +580,14 @@ public:
  * Kind `security/blacklist-publisher/category`. Access: read.
  */
 class BlacklistPublisherCategory : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/blacklist-publisher/category";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BlacklistPublisherCategory(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BlacklistPublisherCategory") {}
+    explicit BlacklistPublisherCategory(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BlacklistPublisherCategory") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -579,13 +602,14 @@ public:
  * Kind `security/blacklist-publisher/profile`. Access: read.
  */
 class BlacklistPublisherProfile : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/blacklist-publisher/profile";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BlacklistPublisherProfile(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BlacklistPublisherProfile") {}
+    explicit BlacklistPublisherProfile(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BlacklistPublisherProfile") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -606,13 +630,14 @@ public:
  * Kind `security/bot-defense/anomaly`. Access: refer.
  */
 class BotDefenseAnomaly : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/anomaly";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseAnomaly(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotDefenseAnomaly") {}
+    explicit BotDefenseAnomaly(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotDefenseAnomaly") {}
 };
 
 /**
@@ -621,13 +646,14 @@ public:
  * Kind `security/bot-defense/anomaly-category`. Access: refer.
  */
 class BotDefenseAnomalyCategory : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/anomaly-category";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseAnomalyCategory(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotDefenseAnomalyCategory") {}
+    explicit BotDefenseAnomalyCategory(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotDefenseAnomalyCategory") {}
 };
 
 /**
@@ -636,13 +662,14 @@ public:
  * Kind `security/bot-defense/asm-profile`. Access: read.
  */
 class BotDefenseAsmProfile : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/asm-profile";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseAsmProfile(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotDefenseAsmProfile") {}
+    explicit BotDefenseAsmProfile(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotDefenseAsmProfile") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** flags. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -657,7 +684,8 @@ public:
     ::std::optional<::std::string> send_javascript_challenge() const { return text_("send-javascript-challenge"); }
     /** send-javascript-efoxy. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> send_javascript_efoxy() const { return text_("send-javascript-efoxy"); }
-    /** send-javascript-fingerprint. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** send-javascript-fingerprint. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it.
+     */
     ::std::optional<::std::string> send_javascript_fingerprint() const { return text_("send-javascript-fingerprint"); }
 };
 
@@ -667,13 +695,14 @@ public:
  * Kind `security/bot-defense/class`. Access: refer.
  */
 class BotDefenseClass : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/class";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseClass(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotDefenseClass") {}
+    explicit BotDefenseClass(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotDefenseClass") {}
 };
 
 /**
@@ -682,13 +711,14 @@ public:
  * Kind `security/bot-defense/class/templates`. Access: refer.
  */
 class BotDefenseClassTemplates : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/class/templates";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseClassTemplates(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotDefenseClassTemplates") {}
+    explicit BotDefenseClassTemplates(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotDefenseClassTemplates") {}
 };
 
 /**
@@ -697,13 +727,14 @@ public:
  * Kind `security/bot-defense/micro-service`. Access: refer.
  */
 class BotDefenseMicroService : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/micro-service";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseMicroService(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotDefenseMicroService") {}
+    explicit BotDefenseMicroService(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotDefenseMicroService") {}
 };
 
 /**
@@ -712,13 +743,14 @@ public:
  * Kind `security/bot-defense/micro-service/classes`. Access: refer.
  */
 class BotDefenseMicroServiceClasses : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/micro-service/classes";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseMicroServiceClasses(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotDefenseMicroServiceClasses") {}
+    explicit BotDefenseMicroServiceClasses(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotDefenseMicroServiceClasses") {}
 };
 
 /**
@@ -727,13 +759,14 @@ public:
  * Kind `security/bot-defense/profile`. Access: refer.
  */
 class BotDefenseProfile : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/profile";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseProfile(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotDefenseProfile") {}
+    explicit BotDefenseProfile(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotDefenseProfile") {}
 };
 
 /**
@@ -742,13 +775,14 @@ public:
  * Kind `security/bot-defense/profile/anomaly-category-overrides`. Access: refer.
  */
 class BotDefenseProfileAnomalyCategoryOverrides : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/profile/anomaly-category-overrides";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseProfileAnomalyCategoryOverrides(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotDefenseProfileAnomalyCategoryOverrides") {}
+    explicit BotDefenseProfileAnomalyCategoryOverrides(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotDefenseProfileAnomalyCategoryOverrides") {}
 };
 
 /**
@@ -757,13 +791,14 @@ public:
  * Kind `security/bot-defense/profile/anomaly-overrides`. Access: refer.
  */
 class BotDefenseProfileAnomalyOverrides : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/profile/anomaly-overrides";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseProfileAnomalyOverrides(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotDefenseProfileAnomalyOverrides") {}
+    explicit BotDefenseProfileAnomalyOverrides(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotDefenseProfileAnomalyOverrides") {}
 };
 
 /**
@@ -772,13 +807,14 @@ public:
  * Kind `security/bot-defense/profile/class-overrides`. Access: refer.
  */
 class BotDefenseProfileClassOverrides : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/profile/class-overrides";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseProfileClassOverrides(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotDefenseProfileClassOverrides") {}
+    explicit BotDefenseProfileClassOverrides(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotDefenseProfileClassOverrides") {}
 };
 
 /**
@@ -787,13 +823,14 @@ public:
  * Kind `security/bot-defense/profile/external-domains`. Access: refer.
  */
 class BotDefenseProfileExternalDomains : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/profile/external-domains";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseProfileExternalDomains(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotDefenseProfileExternalDomains") {}
+    explicit BotDefenseProfileExternalDomains(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotDefenseProfileExternalDomains") {}
 };
 
 /**
@@ -802,13 +839,14 @@ public:
  * Kind `security/bot-defense/profile/micro-services`. Access: refer.
  */
 class BotDefenseProfileMicroServices : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/profile/micro-services";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseProfileMicroServices(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotDefenseProfileMicroServices") {}
+    explicit BotDefenseProfileMicroServices(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotDefenseProfileMicroServices") {}
 };
 
 /**
@@ -817,13 +855,14 @@ public:
  * Kind `security/bot-defense/profile/micro-services/class-overrides`. Access: refer.
  */
 class BotDefenseProfileMicroServicesClassOverrides : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/profile/micro-services/class-overrides";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseProfileMicroServicesClassOverrides(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotDefenseProfileMicroServicesClassOverrides") {}
+    explicit BotDefenseProfileMicroServicesClassOverrides(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotDefenseProfileMicroServicesClassOverrides") {}
 };
 
 /**
@@ -832,13 +871,14 @@ public:
  * Kind `security/bot-defense/profile/micro-services/urls`. Access: refer.
  */
 class BotDefenseProfileMicroServicesUrls : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/profile/micro-services/urls";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseProfileMicroServicesUrls(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotDefenseProfileMicroServicesUrls") {}
+    explicit BotDefenseProfileMicroServicesUrls(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotDefenseProfileMicroServicesUrls") {}
 };
 
 /**
@@ -847,13 +887,14 @@ public:
  * Kind `security/bot-defense/profile/signature-category-overrides`. Access: refer.
  */
 class BotDefenseProfileSignatureCategoryOverrides : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/profile/signature-category-overrides";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseProfileSignatureCategoryOverrides(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotDefenseProfileSignatureCategoryOverrides") {}
+    explicit BotDefenseProfileSignatureCategoryOverrides(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotDefenseProfileSignatureCategoryOverrides") {}
 };
 
 /**
@@ -862,13 +903,14 @@ public:
  * Kind `security/bot-defense/profile/signature-overrides`. Access: refer.
  */
 class BotDefenseProfileSignatureOverrides : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/profile/signature-overrides";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseProfileSignatureOverrides(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotDefenseProfileSignatureOverrides") {}
+    explicit BotDefenseProfileSignatureOverrides(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotDefenseProfileSignatureOverrides") {}
 };
 
 /**
@@ -877,13 +919,14 @@ public:
  * Kind `security/bot-defense/profile/site-domains`. Access: refer.
  */
 class BotDefenseProfileSiteDomains : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/profile/site-domains";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseProfileSiteDomains(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotDefenseProfileSiteDomains") {}
+    explicit BotDefenseProfileSiteDomains(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotDefenseProfileSiteDomains") {}
 };
 
 /**
@@ -892,13 +935,14 @@ public:
  * Kind `security/bot-defense/profile/staged-signatures`. Access: refer.
  */
 class BotDefenseProfileStagedSignatures : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/profile/staged-signatures";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseProfileStagedSignatures(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotDefenseProfileStagedSignatures") {}
+    explicit BotDefenseProfileStagedSignatures(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotDefenseProfileStagedSignatures") {}
 };
 
 /**
@@ -907,13 +951,14 @@ public:
  * Kind `security/bot-defense/profile/whitelist`. Access: refer.
  */
 class BotDefenseProfileWhitelist : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/profile/whitelist";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseProfileWhitelist(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotDefenseProfileWhitelist") {}
+    explicit BotDefenseProfileWhitelist(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotDefenseProfileWhitelist") {}
 };
 
 /**
@@ -922,13 +967,14 @@ public:
  * Kind `security/bot-defense/signature`. Access: refer.
  */
 class BotDefenseSignature : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/signature";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseSignature(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotDefenseSignature") {}
+    explicit BotDefenseSignature(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotDefenseSignature") {}
 };
 
 /**
@@ -937,13 +983,14 @@ public:
  * Kind `security/bot-defense/signature-category`. Access: refer.
  */
 class BotDefenseSignatureCategory : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/signature-category";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseSignatureCategory(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotDefenseSignatureCategory") {}
+    explicit BotDefenseSignatureCategory(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotDefenseSignatureCategory") {}
 };
 
 /**
@@ -952,13 +999,14 @@ public:
  * Kind `security/bot-defense/template`. Access: refer.
  */
 class BotDefenseTemplate : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/bot-defense/template";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotDefenseTemplate(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotDefenseTemplate") {}
+    explicit BotDefenseTemplate(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotDefenseTemplate") {}
 };
 
 /**
@@ -967,13 +1015,14 @@ public:
  * Kind `security/cloud-services/application`. Access: refer.
  */
 class CloudServicesApplication : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/cloud-services/application";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit CloudServicesApplication(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "CloudServicesApplication") {}
+    explicit CloudServicesApplication(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "CloudServicesApplication") {}
 };
 
 /**
@@ -982,13 +1031,14 @@ public:
  * Kind `security/cloud-services/application-stats`. Access: refer.
  */
 class CloudServicesApplicationStats : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/cloud-services/application-stats";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit CloudServicesApplicationStats(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "CloudServicesApplicationStats") {}
+    explicit CloudServicesApplicationStats(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "CloudServicesApplicationStats") {}
 };
 
 /**
@@ -997,13 +1047,14 @@ public:
  * Kind `security/cloud-services/application/parameters`. Access: refer.
  */
 class CloudServicesApplicationParameters : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/cloud-services/application/parameters";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit CloudServicesApplicationParameters(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "CloudServicesApplicationParameters") {}
+    explicit CloudServicesApplicationParameters(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "CloudServicesApplicationParameters") {}
 };
 
 /**
@@ -1012,13 +1063,14 @@ public:
  * Kind `security/cloud-services/asm-cloud-services`. Access: refer.
  */
 class CloudServicesAsmCloudServices : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/cloud-services/asm-cloud-services";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit CloudServicesAsmCloudServices(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "CloudServicesAsmCloudServices") {}
+    explicit CloudServicesAsmCloudServices(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "CloudServicesAsmCloudServices") {}
 };
 
 /**
@@ -1027,13 +1079,14 @@ public:
  * Kind `security/cloud-services/cmd`. Access: refer.
  */
 class CloudServicesCmd : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/cloud-services/cmd";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit CloudServicesCmd(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "CloudServicesCmd") {}
+    explicit CloudServicesCmd(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "CloudServicesCmd") {}
 };
 
 /**
@@ -1042,13 +1095,14 @@ public:
  * Kind `security/cloud-services/connector`. Access: refer.
  */
 class CloudServicesConnector : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/cloud-services/connector";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit CloudServicesConnector(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "CloudServicesConnector") {}
+    explicit CloudServicesConnector(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "CloudServicesConnector") {}
 };
 
 /**
@@ -1057,13 +1111,14 @@ public:
  * Kind `security/cloud-services/endpoint`. Access: refer.
  */
 class CloudServicesEndpoint : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/cloud-services/endpoint";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit CloudServicesEndpoint(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "CloudServicesEndpoint") {}
+    explicit CloudServicesEndpoint(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "CloudServicesEndpoint") {}
 };
 
 /**
@@ -1072,13 +1127,14 @@ public:
  * Kind `security/cloud-services/endpoint-stats`. Access: refer.
  */
 class CloudServicesEndpointStats : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/cloud-services/endpoint-stats";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit CloudServicesEndpointStats(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "CloudServicesEndpointStats") {}
+    explicit CloudServicesEndpointStats(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "CloudServicesEndpointStats") {}
 };
 
 /**
@@ -1087,13 +1143,14 @@ public:
  * Kind `security/cloud-services/endpoint/api`. Access: refer.
  */
 class CloudServicesEndpointApi : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/cloud-services/endpoint/api";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit CloudServicesEndpointApi(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "CloudServicesEndpointApi") {}
+    explicit CloudServicesEndpointApi(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "CloudServicesEndpointApi") {}
 };
 
 /**
@@ -1102,13 +1159,14 @@ public:
  * Kind `security/datasync/background-tasks`. Access: refer.
  */
 class DatasyncBackgroundTasks : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/datasync/background-tasks";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DatasyncBackgroundTasks(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DatasyncBackgroundTasks") {}
+    explicit DatasyncBackgroundTasks(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DatasyncBackgroundTasks") {}
 };
 
 /**
@@ -1117,13 +1175,14 @@ public:
  * Kind `security/datasync/device-stats`. Access: read.
  */
 class DatasyncDeviceStats : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/datasync/device-stats";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DatasyncDeviceStats(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DatasyncDeviceStats") {}
+    explicit DatasyncDeviceStats(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DatasyncDeviceStats") {}
     /** activation-epoch. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> activation_epoch() const { return integer_("activation-epoch"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
@@ -1148,13 +1207,14 @@ public:
  * Kind `security/datasync/global-profile`. Access: read.
  */
 class DatasyncGlobalProfile : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/datasync/global-profile";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DatasyncGlobalProfile(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DatasyncGlobalProfile") {}
+    explicit DatasyncGlobalProfile(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DatasyncGlobalProfile") {}
     /** activation-epoch. Default: `2147483647`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> activation_epoch() const { return text_("activation-epoch"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
@@ -1201,13 +1261,14 @@ public:
  * Kind `security/datasync/local-profile`. Access: read.
  */
 class DatasyncLocalProfile : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/datasync/local-profile";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DatasyncLocalProfile(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DatasyncLocalProfile") {}
+    explicit DatasyncLocalProfile(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DatasyncLocalProfile") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** buf-size. @throws bigip::not_loaded_error If the load did not read it. */
@@ -1238,13 +1299,14 @@ public:
  * Kind `security/datasync/update-file`. Access: read.
  */
 class DatasyncUpdateFile : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/datasync/update-file";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DatasyncUpdateFile(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DatasyncUpdateFile") {}
+    explicit DatasyncUpdateFile(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DatasyncUpdateFile") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** cache-path. @throws bigip::not_loaded_error If the load did not read it. */
@@ -1281,13 +1343,14 @@ public:
  * Kind `security/debug/drop-redirect-stats`. Access: refer.
  */
 class DebugDropRedirectStats : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/debug/drop-redirect-stats";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DebugDropRedirectStats(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DebugDropRedirectStats") {}
+    explicit DebugDropRedirectStats(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DebugDropRedirectStats") {}
 };
 
 /**
@@ -1296,13 +1359,14 @@ public:
  * Kind `security/debug/matcher`. Access: refer.
  */
 class DebugMatcher : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/debug/matcher";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DebugMatcher(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DebugMatcher") {}
+    explicit DebugMatcher(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DebugMatcher") {}
 };
 
 /**
@@ -1311,13 +1375,14 @@ public:
  * Kind `security/debug/register`. Access: refer.
  */
 class DebugRegister : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/debug/register";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DebugRegister(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DebugRegister") {}
+    explicit DebugRegister(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DebugRegister") {}
 };
 
 /**
@@ -1326,13 +1391,14 @@ public:
  * Kind `security/device-id/attribute`. Access: refer.
  */
 class DeviceIdAttribute : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/device-id/attribute";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DeviceIdAttribute(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DeviceIdAttribute") {}
+    explicit DeviceIdAttribute(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DeviceIdAttribute") {}
 };
 
 /**
@@ -1341,13 +1407,14 @@ public:
  * Kind `security/device/device-context`. Access: read.
  */
 class DeviceDeviceContext : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/device/device-context";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DeviceDeviceContext(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DeviceDeviceContext") {}
+    explicit DeviceDeviceContext(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DeviceDeviceContext") {}
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** tm-name. @throws bigip::not_loaded_error If the load did not read it. */
@@ -1364,13 +1431,14 @@ public:
  * Kind `security/device/device-context/nat-rules`. Access: read.
  */
 class DeviceDeviceContextNatRules : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/device/device-context/nat-rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DeviceDeviceContextNatRules(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DeviceDeviceContextNatRules") {}
+    explicit DeviceDeviceContextNatRules(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DeviceDeviceContextNatRules") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
 };
@@ -1381,7 +1449,7 @@ public:
  * Kind `security/dns/profile`. Access: read.
  */
 class DnsProfile : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dns/profile";
     /** What a program can do with the objects of the kind. */
@@ -1406,13 +1474,14 @@ public:
  * Kind `security/dos/auto-thresholds/heavy-urls`. Access: refer.
  */
 class DosAutoThresholdsHeavyUrls : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/auto-thresholds/heavy-urls";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosAutoThresholdsHeavyUrls(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosAutoThresholdsHeavyUrls") {}
+    explicit DosAutoThresholdsHeavyUrls(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosAutoThresholdsHeavyUrls") {}
 };
 
 /**
@@ -1421,13 +1490,14 @@ public:
  * Kind `security/dos/auto-thresholds/stress-based`. Access: refer.
  */
 class DosAutoThresholdsStressBased : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/auto-thresholds/stress-based";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosAutoThresholdsStressBased(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosAutoThresholdsStressBased") {}
+    explicit DosAutoThresholdsStressBased(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosAutoThresholdsStressBased") {}
 };
 
 /**
@@ -1436,13 +1506,14 @@ public:
  * Kind `security/dos/auto-thresholds/top-device-ids`. Access: refer.
  */
 class DosAutoThresholdsTopDeviceIds : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/auto-thresholds/top-device-ids";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosAutoThresholdsTopDeviceIds(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosAutoThresholdsTopDeviceIds") {}
+    explicit DosAutoThresholdsTopDeviceIds(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosAutoThresholdsTopDeviceIds") {}
 };
 
 /**
@@ -1451,13 +1522,14 @@ public:
  * Kind `security/dos/auto-thresholds/top-geolocations`. Access: refer.
  */
 class DosAutoThresholdsTopGeolocations : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/auto-thresholds/top-geolocations";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosAutoThresholdsTopGeolocations(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosAutoThresholdsTopGeolocations") {}
+    explicit DosAutoThresholdsTopGeolocations(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosAutoThresholdsTopGeolocations") {}
 };
 
 /**
@@ -1466,13 +1538,14 @@ public:
  * Kind `security/dos/auto-thresholds/top-source-ips`. Access: refer.
  */
 class DosAutoThresholdsTopSourceIps : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/auto-thresholds/top-source-ips";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosAutoThresholdsTopSourceIps(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosAutoThresholdsTopSourceIps") {}
+    explicit DosAutoThresholdsTopSourceIps(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosAutoThresholdsTopSourceIps") {}
 };
 
 /**
@@ -1481,13 +1554,14 @@ public:
  * Kind `security/dos/auto-thresholds/top-urls`. Access: refer.
  */
 class DosAutoThresholdsTopUrls : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/auto-thresholds/top-urls";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosAutoThresholdsTopUrls(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosAutoThresholdsTopUrls") {}
+    explicit DosAutoThresholdsTopUrls(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosAutoThresholdsTopUrls") {}
 };
 
 /**
@@ -1496,13 +1570,14 @@ public:
  * Kind `security/dos/auto-thresholds/tps-based`. Access: refer.
  */
 class DosAutoThresholdsTpsBased : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/auto-thresholds/tps-based";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosAutoThresholdsTpsBased(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosAutoThresholdsTpsBased") {}
+    explicit DosAutoThresholdsTpsBased(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosAutoThresholdsTpsBased") {}
 };
 
 /**
@@ -1511,13 +1586,14 @@ public:
  * Kind `security/dos/autodos-file-object`. Access: refer.
  */
 class DosAutodosFileObject : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/autodos-file-object";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosAutodosFileObject(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosAutodosFileObject") {}
+    explicit DosAutodosFileObject(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosAutodosFileObject") {}
 };
 
 /**
@@ -1526,13 +1602,14 @@ public:
  * Kind `security/dos/behavioral-signature`. Access: refer.
  */
 class DosBehavioralSignature : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/behavioral-signature";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosBehavioralSignature(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosBehavioralSignature") {}
+    explicit DosBehavioralSignature(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosBehavioralSignature") {}
 };
 
 /**
@@ -1541,13 +1618,14 @@ public:
  * Kind `security/dos/bot-signature`. Access: read.
  */
 class DosBotSignature : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/bot-signature";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosBotSignature(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosBotSignature") {}
+    explicit DosBotSignature(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosBotSignature") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** category. @throws bigip::not_loaded_error If the load did not read it. */
@@ -1572,13 +1650,14 @@ public:
  * Kind `security/dos/bot-signature-category`. Access: read.
  */
 class DosBotSignatureCategory : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/bot-signature-category";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosBotSignatureCategory(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosBotSignatureCategory") {}
+    explicit DosBotSignatureCategory(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosBotSignatureCategory") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -1595,15 +1674,18 @@ public:
  * Kind `security/dos/device-config`. Access: read.
  */
 class DosDeviceConfig : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/device-config";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosDeviceConfig(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosDeviceConfig") {}
+    explicit DosDeviceConfig(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosDeviceConfig") {}
     /** auto-threshold-sensitivity. Default: `50`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> auto_threshold_sensitivity() const { return integer_("auto-threshold-sensitivity"); }
+    ::std::optional<::std::int64_t> auto_threshold_sensitivity() const {
+        return integer_("auto-threshold-sensitivity");
+    }
     /** log-publisher. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> log_publisher() const { return text_("log-publisher"); }
     /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -1618,13 +1700,14 @@ public:
  * Kind `security/dos/dns-nxdomain-stat`. Access: refer.
  */
 class DosDnsNxdomainStat : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/dns-nxdomain-stat";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosDnsNxdomainStat(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosDnsNxdomainStat") {}
+    explicit DosDnsNxdomainStat(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosDnsNxdomainStat") {}
 };
 
 /**
@@ -1633,13 +1716,14 @@ public:
  * Kind `security/dos/dos-signature`. Access: refer.
  */
 class DosDosSignature : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/dos-signature";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosDosSignature(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosDosSignature") {}
+    explicit DosDosSignature(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosDosSignature") {}
 };
 
 /**
@@ -1648,13 +1732,14 @@ public:
  * Kind `security/dos/dynamic-signatures`. Access: refer.
  */
 class DosDynamicSignatures : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/dynamic-signatures";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosDynamicSignatures(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosDynamicSignatures") {}
+    explicit DosDynamicSignatures(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosDynamicSignatures") {}
 };
 
 /**
@@ -1663,13 +1748,14 @@ public:
  * Kind `security/dos/ip-uncommon-protolist`. Access: refer.
  */
 class DosIpUncommonProtolist : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/ip-uncommon-protolist";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosIpUncommonProtolist(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosIpUncommonProtolist") {}
+    explicit DosIpUncommonProtolist(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosIpUncommonProtolist") {}
 };
 
 /**
@@ -1678,13 +1764,14 @@ public:
  * Kind `security/dos/ipv6-ext-hdr`. Access: refer.
  */
 class DosIpv6ExtHdr : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/ipv6-ext-hdr";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosIpv6ExtHdr(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosIpv6ExtHdr") {}
+    explicit DosIpv6ExtHdr(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosIpv6ExtHdr") {}
 };
 
 /**
@@ -1693,13 +1780,14 @@ public:
  * Kind `security/dos/l4bdos-file-object`. Access: refer.
  */
 class DosL4bdosFileObject : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/l4bdos-file-object";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosL4bdosFileObject(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosL4bdosFileObject") {}
+    explicit DosL4bdosFileObject(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosL4bdosFileObject") {}
 };
 
 /**
@@ -1708,13 +1796,14 @@ public:
  * Kind `security/dos/network-whitelist`. Access: read.
  */
 class DosNetworkWhitelist : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/network-whitelist";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosNetworkWhitelist(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosNetworkWhitelist") {}
+    explicit DosNetworkWhitelist(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosNetworkWhitelist") {}
     /** address-list. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> address_list() const { return text_("address-list"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -1727,7 +1816,7 @@ public:
  * Kind `security/dos/profile`. Access: read.
  */
 class DosProfile : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/profile";
     /** What a program can do with the objects of the kind. */
@@ -1762,13 +1851,14 @@ public:
  * Kind `security/dos/profile/application`. Access: read.
  */
 class DosProfileApplication : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/profile/application";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosProfileApplication(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosProfileApplication") {}
+    explicit DosProfileApplication(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosProfileApplication") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** single-page-application. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -1785,13 +1875,14 @@ public:
  * Kind `security/dos/profile/custom-signatures`. Access: refer.
  */
 class DosProfileCustomSignatures : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/profile/custom-signatures";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosProfileCustomSignatures(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosProfileCustomSignatures") {}
+    explicit DosProfileCustomSignatures(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosProfileCustomSignatures") {}
 };
 
 /**
@@ -1800,13 +1891,14 @@ public:
  * Kind `security/dos/profile/dos-network`. Access: read.
  */
 class DosProfileDosNetwork : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/profile/dos-network";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosProfileDosNetwork(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosProfileDosNetwork") {}
+    explicit DosProfileDosNetwork(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosProfileDosNetwork") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** behavioral-analysis. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -1819,13 +1911,14 @@ public:
  * Kind `security/dos/profile/protocol-dns`. Access: read.
  */
 class DosProfileProtocolDns : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/profile/protocol-dns";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosProfileProtocolDns(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosProfileProtocolDns") {}
+    explicit DosProfileProtocolDns(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosProfileProtocolDns") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** prot-err-atck-rate-incr. Default: `500`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -1833,7 +1926,9 @@ public:
     /** prot-err-atck-rate-limit. Default: `10000`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> prot_err_atck_rate_limit() const { return integer_("prot-err-atck-rate-limit"); }
     /** prot-err-atck-rate-threshold. Default: `1000`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> prot_err_atck_rate_threshold() const { return integer_("prot-err-atck-rate-threshold"); }
+    ::std::optional<::std::int64_t> prot_err_atck_rate_threshold() const {
+        return integer_("prot-err-atck-rate-threshold");
+    }
     /** prot-err-attack-detection. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> prot_err_attack_detection() const { return text_("prot-err-attack-detection"); }
 };
@@ -1844,21 +1939,26 @@ public:
  * Kind `security/dos/profile/protocol-sip`. Access: read.
  */
 class DosProfileProtocolSip : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/profile/protocol-sip";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosProfileProtocolSip(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosProfileProtocolSip") {}
+    explicit DosProfileProtocolSip(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosProfileProtocolSip") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** prot-err-atck-rate-increase. Default: `500`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> prot_err_atck_rate_increase() const { return integer_("prot-err-atck-rate-increase"); }
+    ::std::optional<::std::int64_t> prot_err_atck_rate_increase() const {
+        return integer_("prot-err-atck-rate-increase");
+    }
     /** prot-err-atck-rate-limit. Default: `10000`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> prot_err_atck_rate_limit() const { return integer_("prot-err-atck-rate-limit"); }
     /** prot-err-atck-rate-threshold. Default: `1000`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> prot_err_atck_rate_threshold() const { return integer_("prot-err-atck-rate-threshold"); }
+    ::std::optional<::std::int64_t> prot_err_atck_rate_threshold() const {
+        return integer_("prot-err-atck-rate-threshold");
+    }
     /** prot-err-attack-detection. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> prot_err_attack_detection() const { return text_("prot-err-attack-detection"); }
 };
@@ -1869,13 +1969,14 @@ public:
  * Kind `security/dos/spva-stats`. Access: refer.
  */
 class DosSpvaStats : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/spva-stats";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosSpvaStats(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosSpvaStats") {}
+    explicit DosSpvaStats(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosSpvaStats") {}
 };
 
 /**
@@ -1884,13 +1985,14 @@ public:
  * Kind `security/dos/stress-stats`. Access: refer.
  */
 class DosStressStats : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/stress-stats";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosStressStats(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosStressStats") {}
+    explicit DosStressStats(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosStressStats") {}
 };
 
 /**
@@ -1899,13 +2001,14 @@ public:
  * Kind `security/dos/udp-portlist`. Access: read.
  */
 class DosUdpPortlist : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/udp-portlist";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DosUdpPortlist(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DosUdpPortlist") {}
+    explicit DosUdpPortlist(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DosUdpPortlist") {}
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** list-type. @throws bigip::not_loaded_error If the load did not read it. */
@@ -1918,7 +2021,7 @@ public:
  * Kind `security/dos/virtual`. Access: refer.
  */
 class DosVirtual : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/dos/virtual";
     /** What a program can do with the objects of the kind. */
@@ -1933,13 +2036,14 @@ public:
  * Kind `security/firewall/address-list`. Access: read.
  */
 class FirewallAddressList : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/address-list";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallAddressList(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallAddressList") {}
+    explicit FirewallAddressList(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallAddressList") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -1954,13 +2058,14 @@ public:
  * Kind `security/firewall/config-change-log`. Access: read.
  */
 class FirewallConfigChangeLog : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/config-change-log";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallConfigChangeLog(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallConfigChangeLog") {}
+    explicit FirewallConfigChangeLog(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallConfigChangeLog") {}
     /** log-changes. Default: `automatic`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> log_changes() const { return text_("log-changes"); }
     /** log-publisher. @throws bigip::not_loaded_error If the load did not read it. */
@@ -1973,13 +2078,14 @@ public:
  * Kind `security/firewall/config-entity-id`. Access: refer.
  */
 class FirewallConfigEntityId : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/config-entity-id";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallConfigEntityId(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallConfigEntityId") {}
+    explicit FirewallConfigEntityId(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallConfigEntityId") {}
 };
 
 /**
@@ -1988,13 +2094,14 @@ public:
  * Kind `security/firewall/container-stat`. Access: refer.
  */
 class FirewallContainerStat : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/container-stat";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallContainerStat(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallContainerStat") {}
+    explicit FirewallContainerStat(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallContainerStat") {}
 };
 
 /**
@@ -2003,13 +2110,14 @@ public:
  * Kind `security/firewall/context-stat`. Access: refer.
  */
 class FirewallContextStat : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/context-stat";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallContextStat(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallContextStat") {}
+    explicit FirewallContextStat(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallContextStat") {}
 };
 
 /**
@@ -2018,13 +2126,14 @@ public:
  * Kind `security/firewall/current-state`. Access: refer.
  */
 class FirewallCurrentState : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/current-state";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallCurrentState(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallCurrentState") {}
+    explicit FirewallCurrentState(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallCurrentState") {}
 };
 
 /**
@@ -2033,13 +2142,14 @@ public:
  * Kind `security/firewall/fqdn-entity`. Access: read.
  */
 class FirewallFqdnEntity : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/fqdn-entity";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallFqdnEntity(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallFqdnEntity") {}
+    explicit FirewallFqdnEntity(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallFqdnEntity") {}
     /** id. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> id() const { return integer_("id"); }
     /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2052,13 +2162,14 @@ public:
  * Kind `security/firewall/fqdn-info`. Access: read.
  */
 class FirewallFqdnInfo : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/fqdn-info";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallFqdnInfo(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallFqdnInfo") {}
+    explicit FirewallFqdnInfo(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallFqdnInfo") {}
     /** fqdn. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> fqdn() const { return text_("fqdn"); }
 };
@@ -2069,13 +2180,14 @@ public:
  * Kind `security/firewall/global-fqdn-policy`. Access: read.
  */
 class FirewallGlobalFqdnPolicy : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/global-fqdn-policy";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallGlobalFqdnPolicy(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallGlobalFqdnPolicy") {}
+    explicit FirewallGlobalFqdnPolicy(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallGlobalFqdnPolicy") {}
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** dns-resolver. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2092,13 +2204,14 @@ public:
  * Kind `security/firewall/global-rules`. Access: read.
  */
 class FirewallGlobalRules : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/global-rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallGlobalRules(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallGlobalRules") {}
+    explicit FirewallGlobalRules(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallGlobalRules") {}
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** enforced-policy. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2123,13 +2236,14 @@ public:
  * Kind `security/firewall/global-rules/active`. Access: read.
  */
 class FirewallGlobalRulesActive : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/global-rules/active";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallGlobalRulesActive(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallGlobalRulesActive") {}
+    explicit FirewallGlobalRulesActive(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallGlobalRulesActive") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
 };
@@ -2140,13 +2254,14 @@ public:
  * Kind `security/firewall/global-rules/enforced-policy-rules`. Access: read.
  */
 class FirewallGlobalRulesEnforcedPolicyRules : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/global-rules/enforced-policy-rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallGlobalRulesEnforcedPolicyRules(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallGlobalRulesEnforcedPolicyRules") {}
+    explicit FirewallGlobalRulesEnforcedPolicyRules(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallGlobalRulesEnforcedPolicyRules") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
 };
@@ -2157,13 +2272,14 @@ public:
  * Kind `security/firewall/global-rules/staged-policy-rules`. Access: read.
  */
 class FirewallGlobalRulesStagedPolicyRules : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/global-rules/staged-policy-rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallGlobalRulesStagedPolicyRules(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallGlobalRulesStagedPolicyRules") {}
+    explicit FirewallGlobalRulesStagedPolicyRules(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallGlobalRulesStagedPolicyRules") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
 };
@@ -2174,13 +2290,14 @@ public:
  * Kind `security/firewall/ipi-category-info`. Access: refer.
  */
 class FirewallIpiCategoryInfo : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/ipi-category-info";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallIpiCategoryInfo(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallIpiCategoryInfo") {}
+    explicit FirewallIpiCategoryInfo(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallIpiCategoryInfo") {}
 };
 
 /**
@@ -2189,13 +2306,14 @@ public:
  * Kind `security/firewall/management-ip-rules`. Access: read.
  */
 class FirewallManagementIpRules : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/management-ip-rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallManagementIpRules(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallManagementIpRules") {}
+    explicit FirewallManagementIpRules(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallManagementIpRules") {}
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** tm-name. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2210,13 +2328,14 @@ public:
  * Kind `security/firewall/management-ip-rules/rules`. Access: read.
  */
 class FirewallManagementIpRulesRules : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/management-ip-rules/rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallManagementIpRulesRules(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallManagementIpRulesRules") {}
+    explicit FirewallManagementIpRulesRules(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallManagementIpRulesRules") {}
     /** action. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> action() const { return text_("action"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2247,13 +2366,14 @@ public:
  * Kind `security/firewall/matching-rule`. Access: read.
  */
 class FirewallMatchingRule : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/matching-rule";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallMatchingRule(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallMatchingRule") {}
+    explicit FirewallMatchingRule(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallMatchingRule") {}
     /** dest-addr. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> dest_addr() const { return text_("dest-addr"); }
     /** dest-port. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2274,13 +2394,14 @@ public:
  * Kind `security/firewall/on-demand-compilation`. Access: read.
  */
 class FirewallOnDemandCompilation : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/on-demand-compilation";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallOnDemandCompilation(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallOnDemandCompilation") {}
+    explicit FirewallOnDemandCompilation(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallOnDemandCompilation") {}
     /** mode. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> mode() const { return text_("mode"); }
 };
@@ -2291,13 +2412,14 @@ public:
  * Kind `security/firewall/on-demand-rule-deploy`. Access: read.
  */
 class FirewallOnDemandRuleDeploy : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/on-demand-rule-deploy";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallOnDemandRuleDeploy(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallOnDemandRuleDeploy") {}
+    explicit FirewallOnDemandRuleDeploy(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallOnDemandRuleDeploy") {}
     /** mode. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> mode() const { return text_("mode"); }
 };
@@ -2308,13 +2430,14 @@ public:
  * Kind `security/firewall/policy`. Access: read.
  */
 class FirewallPolicy : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/policy";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallPolicy(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallPolicy") {}
+    explicit FirewallPolicy(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallPolicy") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** copy-from. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2333,13 +2456,14 @@ public:
  * Kind `security/firewall/policy/rules`. Access: read.
  */
 class FirewallPolicyRules : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/policy/rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallPolicyRules(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallPolicyRules") {}
+    explicit FirewallPolicyRules(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallPolicyRules") {}
     /** action. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> action() const { return text_("action"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2376,13 +2500,14 @@ public:
  * Kind `security/firewall/port-list`. Access: read.
  */
 class FirewallPortList : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/port-list";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallPortList(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallPortList") {}
+    explicit FirewallPortList(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallPortList") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2397,13 +2522,14 @@ public:
  * Kind `security/firewall/port-misuse-policy`. Access: read.
  */
 class FirewallPortMisusePolicy : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/port-misuse-policy";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallPortMisusePolicy(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallPortMisusePolicy") {}
+    explicit FirewallPortMisusePolicy(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallPortMisusePolicy") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2422,13 +2548,14 @@ public:
  * Kind `security/firewall/rule-list`. Access: read.
  */
 class FirewallRuleList : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/rule-list";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallRuleList(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallRuleList") {}
+    explicit FirewallRuleList(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallRuleList") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2445,13 +2572,14 @@ public:
  * Kind `security/firewall/rule-list/rules`. Access: read.
  */
 class FirewallRuleListRules : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/rule-list/rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallRuleListRules(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallRuleListRules") {}
+    explicit FirewallRuleListRules(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallRuleListRules") {}
     /** action. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> action() const { return text_("action"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2486,13 +2614,14 @@ public:
  * Kind `security/firewall/rule-stat`. Access: refer.
  */
 class FirewallRuleStat : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/rule-stat";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallRuleStat(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallRuleStat") {}
+    explicit FirewallRuleStat(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallRuleStat") {}
 };
 
 /**
@@ -2501,13 +2630,14 @@ public:
  * Kind `security/firewall/schedule`. Access: read.
  */
 class FirewallSchedule : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/schedule";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallSchedule(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallSchedule") {}
+    explicit FirewallSchedule(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallSchedule") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** daily-hour-end. Default: `86400`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2532,13 +2662,14 @@ public:
  * Kind `security/firewall/user-domain`. Access: read.
  */
 class FirewallUserDomain : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/user-domain";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallUserDomain(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallUserDomain") {}
+    explicit FirewallUserDomain(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallUserDomain") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2555,13 +2686,14 @@ public:
  * Kind `security/firewall/user-group-entity`. Access: read.
  */
 class FirewallUserGroupEntity : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/user-group-entity";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallUserGroupEntity(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallUserGroupEntity") {}
+    explicit FirewallUserGroupEntity(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallUserGroupEntity") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** id. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2576,13 +2708,14 @@ public:
  * Kind `security/firewall/user-list`. Access: read.
  */
 class FirewallUserList : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/user-list";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallUserList(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallUserList") {}
+    explicit FirewallUserList(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallUserList") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2597,13 +2730,14 @@ public:
  * Kind `security/firewall/uuid-default-autogenerate`. Access: refer.
  */
 class FirewallUuidDefaultAutogenerate : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/uuid-default-autogenerate";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FirewallUuidDefaultAutogenerate(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FirewallUuidDefaultAutogenerate") {}
+    explicit FirewallUuidDefaultAutogenerate(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FirewallUuidDefaultAutogenerate") {}
 };
 
 /**
@@ -2612,13 +2746,14 @@ public:
  * Kind `security/flowspec-route-injector/flowspec-advertised-route-info`. Access: refer.
  */
 class FlowspecRouteInjectorFlowspecAdvertisedRouteInfo : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/flowspec-route-injector/flowspec-advertised-route-info";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FlowspecRouteInjectorFlowspecAdvertisedRouteInfo(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FlowspecRouteInjectorFlowspecAdvertisedRouteInfo") {}
+    explicit FlowspecRouteInjectorFlowspecAdvertisedRouteInfo(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FlowspecRouteInjectorFlowspecAdvertisedRouteInfo") {}
 };
 
 /**
@@ -2627,13 +2762,14 @@ public:
  * Kind `security/flowspec-route-injector/profile`. Access: refer.
  */
 class FlowspecRouteInjectorProfile : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/flowspec-route-injector/profile";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FlowspecRouteInjectorProfile(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FlowspecRouteInjectorProfile") {}
+    explicit FlowspecRouteInjectorProfile(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FlowspecRouteInjectorProfile") {}
 };
 
 /**
@@ -2642,13 +2778,14 @@ public:
  * Kind `security/flowspec-route-injector/profile/neighbor`. Access: refer.
  */
 class FlowspecRouteInjectorProfileNeighbor : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/flowspec-route-injector/profile/neighbor";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FlowspecRouteInjectorProfileNeighbor(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FlowspecRouteInjectorProfileNeighbor") {}
+    explicit FlowspecRouteInjectorProfileNeighbor(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FlowspecRouteInjectorProfileNeighbor") {}
 };
 
 /**
@@ -2657,13 +2794,14 @@ public:
  * Kind `security/flowspec-route-injector/profile/rules`. Access: refer.
  */
 class FlowspecRouteInjectorProfileRules : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/flowspec-route-injector/profile/rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FlowspecRouteInjectorProfileRules(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FlowspecRouteInjectorProfileRules") {}
+    explicit FlowspecRouteInjectorProfileRules(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FlowspecRouteInjectorProfileRules") {}
 };
 
 /**
@@ -2672,13 +2810,14 @@ public:
  * Kind `security/http/file-type`. Access: read.
  */
 class HttpFileType : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/http/file-type";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit HttpFileType(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "HttpFileType") {}
+    explicit HttpFileType(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "HttpFileType") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
 };
@@ -2689,13 +2828,14 @@ public:
  * Kind `security/http/mandatory-header`. Access: read.
  */
 class HttpMandatoryHeader : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/http/mandatory-header";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit HttpMandatoryHeader(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "HttpMandatoryHeader") {}
+    explicit HttpMandatoryHeader(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "HttpMandatoryHeader") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
 };
@@ -2706,7 +2846,7 @@ public:
  * Kind `security/http/profile`. Access: read.
  */
 class HttpProfile : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/http/profile";
     /** What a program can do with the objects of the kind. */
@@ -2733,13 +2873,14 @@ public:
  * Kind `security/ip-intelligence/blacklist-category`. Access: read.
  */
 class IpIntelligenceBlacklistCategory : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/ip-intelligence/blacklist-category";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit IpIntelligenceBlacklistCategory(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "IpIntelligenceBlacklistCategory") {}
+    explicit IpIntelligenceBlacklistCategory(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "IpIntelligenceBlacklistCategory") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** bl-match-direction. Default: `source`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2756,13 +2897,14 @@ public:
  * Kind `security/ip-intelligence/category`. Access: read.
  */
 class IpIntelligenceCategory : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/ip-intelligence/category";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit IpIntelligenceCategory(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "IpIntelligenceCategory") {}
+    explicit IpIntelligenceCategory(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "IpIntelligenceCategory") {}
     /** ip-ttl. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> ip_ttl() const { return text_("ip-ttl"); }
     /** tm-name. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2775,13 +2917,14 @@ public:
  * Kind `security/ip-intelligence/feed-list`. Access: read.
  */
 class IpIntelligenceFeedList : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/ip-intelligence/feed-list";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit IpIntelligenceFeedList(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "IpIntelligenceFeedList") {}
+    explicit IpIntelligenceFeedList(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "IpIntelligenceFeedList") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2796,13 +2939,14 @@ public:
  * Kind `security/ip-intelligence/fqdn-entity`. Access: refer.
  */
 class IpIntelligenceFqdnEntity : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/ip-intelligence/fqdn-entity";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit IpIntelligenceFqdnEntity(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "IpIntelligenceFqdnEntity") {}
+    explicit IpIntelligenceFqdnEntity(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "IpIntelligenceFqdnEntity") {}
 };
 
 /**
@@ -2811,13 +2955,14 @@ public:
  * Kind `security/ip-intelligence/global-policy`. Access: read.
  */
 class IpIntelligenceGlobalPolicy : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/ip-intelligence/global-policy";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit IpIntelligenceGlobalPolicy(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "IpIntelligenceGlobalPolicy") {}
+    explicit IpIntelligenceGlobalPolicy(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "IpIntelligenceGlobalPolicy") {}
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** ip-intelligence-policy. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2834,13 +2979,14 @@ public:
  * Kind `security/ip-intelligence/info`. Access: read.
  */
 class IpIntelligenceInfo : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/ip-intelligence/info";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit IpIntelligenceInfo(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "IpIntelligenceInfo") {}
+    explicit IpIntelligenceInfo(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "IpIntelligenceInfo") {}
     /** address. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> address() const { return text_("address"); }
     /** route-domain. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2855,21 +3001,27 @@ public:
  * Kind `security/ip-intelligence/policy`. Access: read.
  */
 class IpIntelligencePolicy : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/ip-intelligence/policy";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit IpIntelligencePolicy(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "IpIntelligencePolicy") {}
+    explicit IpIntelligencePolicy(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "IpIntelligencePolicy") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** default-action. Default: `drop`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> default_action() const { return text_("default-action"); }
     /** default-log-blacklist-hit-only. Default: `no`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> default_log_blacklist_hit_only() const { return text_("default-log-blacklist-hit-only"); }
-    /** default-log-blacklist-whitelist-hit. Default: `no`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> default_log_blacklist_whitelist_hit() const { return text_("default-log-blacklist-whitelist-hit"); }
+    ::std::optional<::std::string> default_log_blacklist_hit_only() const {
+        return text_("default-log-blacklist-hit-only");
+    }
+    /** default-log-blacklist-whitelist-hit. Default: `no`. @throws bigip::not_loaded_error If the load did not read it.
+     */
+    ::std::optional<::std::string> default_log_blacklist_whitelist_hit() const {
+        return text_("default-log-blacklist-whitelist-hit");
+    }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2884,13 +3036,14 @@ public:
  * Kind `security/log/antifraud-storage-field`. Access: refer.
  */
 class LogAntifraudStorageField : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/log/antifraud-storage-field";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LogAntifraudStorageField(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LogAntifraudStorageField") {}
+    explicit LogAntifraudStorageField(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LogAntifraudStorageField") {}
 };
 
 /**
@@ -2899,13 +3052,14 @@ public:
  * Kind `security/log/nat-end-inbound-storage-field`. Access: refer.
  */
 class LogNatEndInboundStorageField : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/log/nat-end-inbound-storage-field";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LogNatEndInboundStorageField(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LogNatEndInboundStorageField") {}
+    explicit LogNatEndInboundStorageField(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LogNatEndInboundStorageField") {}
 };
 
 /**
@@ -2914,13 +3068,14 @@ public:
  * Kind `security/log/nat-end-outbound-storage-field`. Access: refer.
  */
 class LogNatEndOutboundStorageField : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/log/nat-end-outbound-storage-field";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LogNatEndOutboundStorageField(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LogNatEndOutboundStorageField") {}
+    explicit LogNatEndOutboundStorageField(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LogNatEndOutboundStorageField") {}
 };
 
 /**
@@ -2929,13 +3084,14 @@ public:
  * Kind `security/log/nat-errors-storage-field`. Access: refer.
  */
 class LogNatErrorsStorageField : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/log/nat-errors-storage-field";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LogNatErrorsStorageField(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LogNatErrorsStorageField") {}
+    explicit LogNatErrorsStorageField(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LogNatErrorsStorageField") {}
 };
 
 /**
@@ -2944,13 +3100,14 @@ public:
  * Kind `security/log/nat-quota-ex-storage-field`. Access: refer.
  */
 class LogNatQuotaExStorageField : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/log/nat-quota-ex-storage-field";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LogNatQuotaExStorageField(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LogNatQuotaExStorageField") {}
+    explicit LogNatQuotaExStorageField(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LogNatQuotaExStorageField") {}
 };
 
 /**
@@ -2959,13 +3116,14 @@ public:
  * Kind `security/log/nat-start-inb-storage-field`. Access: refer.
  */
 class LogNatStartInbStorageField : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/log/nat-start-inb-storage-field";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LogNatStartInbStorageField(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LogNatStartInbStorageField") {}
+    explicit LogNatStartInbStorageField(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LogNatStartInbStorageField") {}
 };
 
 /**
@@ -2974,13 +3132,14 @@ public:
  * Kind `security/log/nat-start-outb-storage-field`. Access: refer.
  */
 class LogNatStartOutbStorageField : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/log/nat-start-outb-storage-field";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LogNatStartOutbStorageField(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LogNatStartOutbStorageField") {}
+    explicit LogNatStartOutbStorageField(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LogNatStartOutbStorageField") {}
 };
 
 /**
@@ -2989,13 +3148,14 @@ public:
  * Kind `security/log/network-storage-field`. Access: read.
  */
 class LogNetworkStorageField : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/log/network-storage-field";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LogNetworkStorageField(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LogNetworkStorageField") {}
+    explicit LogNetworkStorageField(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LogNetworkStorageField") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
 };
@@ -3006,7 +3166,7 @@ public:
  * Kind `security/log/profile`. Access: read.
  */
 class LogProfile : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/log/profile";
     /** What a program can do with the objects of the kind. */
@@ -3043,13 +3203,14 @@ public:
  * Kind `security/log/profile/antifraud`. Access: refer.
  */
 class LogProfileAntifraud : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/log/profile/antifraud";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LogProfileAntifraud(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LogProfileAntifraud") {}
+    explicit LogProfileAntifraud(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LogProfileAntifraud") {}
 };
 
 /**
@@ -3058,13 +3219,14 @@ public:
  * Kind `security/log/profile/antifraud/events`. Access: refer.
  */
 class LogProfileAntifraudEvents : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/log/profile/antifraud/events";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LogProfileAntifraudEvents(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LogProfileAntifraudEvents") {}
+    explicit LogProfileAntifraudEvents(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LogProfileAntifraudEvents") {}
 };
 
 /**
@@ -3073,13 +3235,14 @@ public:
  * Kind `security/log/profile/application`. Access: read.
  */
 class LogProfileApplication : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/log/profile/application";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LogProfileApplication(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LogProfileApplication") {}
+    explicit LogProfileApplication(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LogProfileApplication") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** facility. Default: `local0`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -3116,13 +3279,14 @@ public:
  * Kind `security/log/profile/network`. Access: read.
  */
 class LogProfileNetwork : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/log/profile/network";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LogProfileNetwork(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LogProfileNetwork") {}
+    explicit LogProfileNetwork(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LogProfileNetwork") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** publisher. @throws bigip::not_loaded_error If the load did not read it. */
@@ -3135,13 +3299,14 @@ public:
  * Kind `security/log/profile/protocol-dns`. Access: read.
  */
 class LogProfileProtocolDns : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/log/profile/protocol-dns";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LogProfileProtocolDns(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LogProfileProtocolDns") {}
+    explicit LogProfileProtocolDns(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LogProfileProtocolDns") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** publisher. @throws bigip::not_loaded_error If the load did not read it. */
@@ -3154,13 +3319,14 @@ public:
  * Kind `security/log/profile/protocol-sip`. Access: read.
  */
 class LogProfileProtocolSip : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/log/profile/protocol-sip";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LogProfileProtocolSip(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LogProfileProtocolSip") {}
+    explicit LogProfileProtocolSip(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LogProfileProtocolSip") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** publisher. @throws bigip::not_loaded_error If the load did not read it. */
@@ -3173,13 +3339,14 @@ public:
  * Kind `security/log/protocol-dns-storage-field`. Access: read.
  */
 class LogProtocolDnsStorageField : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/log/protocol-dns-storage-field";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LogProtocolDnsStorageField(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LogProtocolDnsStorageField") {}
+    explicit LogProtocolDnsStorageField(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LogProtocolDnsStorageField") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
 };
@@ -3190,13 +3357,14 @@ public:
  * Kind `security/log/protocol-sip-storage-field`. Access: read.
  */
 class LogProtocolSipStorageField : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/log/protocol-sip-storage-field";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LogProtocolSipStorageField(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LogProtocolSipStorageField") {}
+    explicit LogProtocolSipStorageField(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LogProtocolSipStorageField") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
 };
@@ -3207,13 +3375,14 @@ public:
  * Kind `security/log/remote-format`. Access: read.
  */
 class LogRemoteFormat : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/log/remote-format";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LogRemoteFormat(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LogRemoteFormat") {}
+    explicit LogRemoteFormat(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LogRemoteFormat") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** format. @throws bigip::not_loaded_error If the load did not read it. */
@@ -3226,13 +3395,14 @@ public:
  * Kind `security/log/storage-field`. Access: read.
  */
 class LogStorageField : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/log/storage-field";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LogStorageField(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LogStorageField") {}
+    explicit LogStorageField(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LogStorageField") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** format. Default: `s`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -3249,13 +3419,14 @@ public:
  * Kind `security/malicious-sources/device-ids`. Access: refer.
  */
 class MaliciousSourcesDeviceIds : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/malicious-sources/device-ids";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MaliciousSourcesDeviceIds(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "MaliciousSourcesDeviceIds") {}
+    explicit MaliciousSourcesDeviceIds(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "MaliciousSourcesDeviceIds") {}
 };
 
 /**
@@ -3264,13 +3435,14 @@ public:
  * Kind `security/malicious-sources/ip-addresses`. Access: refer.
  */
 class MaliciousSourcesIpAddresses : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/malicious-sources/ip-addresses";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MaliciousSourcesIpAddresses(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "MaliciousSourcesIpAddresses") {}
+    explicit MaliciousSourcesIpAddresses(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "MaliciousSourcesIpAddresses") {}
 };
 
 /**
@@ -3279,13 +3451,14 @@ public:
  * Kind `security/nat/destination-translation`. Access: read.
  */
 class NatDestinationTranslation : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/nat/destination-translation";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit NatDestinationTranslation(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "NatDestinationTranslation") {}
+    explicit NatDestinationTranslation(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "NatDestinationTranslation") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -3302,7 +3475,7 @@ public:
  * Kind `security/nat/pba-debug`. Access: refer.
  */
 class NatPbaDebug : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/nat/pba-debug";
     /** What a program can do with the objects of the kind. */
@@ -3317,7 +3490,7 @@ public:
  * Kind `security/nat/policy`. Access: read.
  */
 class NatPolicy : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/nat/policy";
     /** What a program can do with the objects of the kind. */
@@ -3340,13 +3513,14 @@ public:
  * Kind `security/nat/policy/rules`. Access: read.
  */
 class NatPolicyRules : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/nat/policy/rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit NatPolicyRules(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "NatPolicyRules") {}
+    explicit NatPolicyRules(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "NatPolicyRules") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -3369,13 +3543,14 @@ public:
  * Kind `security/nat/source-translation`. Access: read.
  */
 class NatSourceTranslation : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/nat/source-translation";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit NatSourceTranslation(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "NatSourceTranslation") {}
+    explicit NatSourceTranslation(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "NatSourceTranslation") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** client-connection-limit. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -3410,13 +3585,14 @@ public:
  * Kind `security/packet-filter/default-rules`. Access: refer.
  */
 class PacketFilterDefaultRules : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/packet-filter/default-rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PacketFilterDefaultRules(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PacketFilterDefaultRules") {}
+    explicit PacketFilterDefaultRules(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PacketFilterDefaultRules") {}
 };
 
 /**
@@ -3425,13 +3601,14 @@ public:
  * Kind `security/packet-filter/policy`. Access: refer.
  */
 class PacketFilterPolicy : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/packet-filter/policy";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PacketFilterPolicy(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PacketFilterPolicy") {}
+    explicit PacketFilterPolicy(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PacketFilterPolicy") {}
 };
 
 /**
@@ -3440,13 +3617,14 @@ public:
  * Kind `security/packet-filter/policy/rules`. Access: refer.
  */
 class PacketFilterPolicyRules : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/packet-filter/policy/rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PacketFilterPolicyRules(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PacketFilterPolicyRules") {}
+    explicit PacketFilterPolicyRules(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PacketFilterPolicyRules") {}
 };
 
 /**
@@ -3455,13 +3633,14 @@ public:
  * Kind `security/packet-filter/rule-stat`. Access: refer.
  */
 class PacketFilterRuleStat : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/packet-filter/rule-stat";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PacketFilterRuleStat(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PacketFilterRuleStat") {}
+    explicit PacketFilterRuleStat(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PacketFilterRuleStat") {}
 };
 
 /**
@@ -3470,13 +3649,14 @@ public:
  * Kind `security/presentation/tmui/attacks`. Access: refer.
  */
 class PresentationTmuiAttacks : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/presentation/tmui/attacks";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PresentationTmuiAttacks(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PresentationTmuiAttacks") {}
+    explicit PresentationTmuiAttacks(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PresentationTmuiAttacks") {}
 };
 
 /**
@@ -3485,13 +3665,14 @@ public:
  * Kind `security/presentation/tmui/auto-discovered-protected-object`. Access: refer.
  */
 class PresentationTmuiAutoDiscoveredProtectedObject : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/presentation/tmui/auto-discovered-protected-object";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PresentationTmuiAutoDiscoveredProtectedObject(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PresentationTmuiAutoDiscoveredProtectedObject") {}
+    explicit PresentationTmuiAutoDiscoveredProtectedObject(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PresentationTmuiAutoDiscoveredProtectedObject") {}
 };
 
 /**
@@ -3500,13 +3681,14 @@ public:
  * Kind `security/presentation/tmui/netflow-details`. Access: refer.
  */
 class PresentationTmuiNetflowDetails : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/presentation/tmui/netflow-details";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PresentationTmuiNetflowDetails(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PresentationTmuiNetflowDetails") {}
+    explicit PresentationTmuiNetflowDetails(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PresentationTmuiNetflowDetails") {}
 };
 
 /**
@@ -3515,13 +3697,14 @@ public:
  * Kind `security/presentation/tmui/netflow-list`. Access: refer.
  */
 class PresentationTmuiNetflowList : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/presentation/tmui/netflow-list";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PresentationTmuiNetflowList(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PresentationTmuiNetflowList") {}
+    explicit PresentationTmuiNetflowList(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PresentationTmuiNetflowList") {}
 };
 
 /**
@@ -3530,13 +3713,14 @@ public:
  * Kind `security/presentation/tmui/profile-details`. Access: refer.
  */
 class PresentationTmuiProfileDetails : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/presentation/tmui/profile-details";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PresentationTmuiProfileDetails(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PresentationTmuiProfileDetails") {}
+    explicit PresentationTmuiProfileDetails(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PresentationTmuiProfileDetails") {}
 };
 
 /**
@@ -3545,13 +3729,14 @@ public:
  * Kind `security/presentation/tmui/profile-list`. Access: refer.
  */
 class PresentationTmuiProfileList : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/presentation/tmui/profile-list";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PresentationTmuiProfileList(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PresentationTmuiProfileList") {}
+    explicit PresentationTmuiProfileList(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PresentationTmuiProfileList") {}
 };
 
 /**
@@ -3560,13 +3745,14 @@ public:
  * Kind `security/presentation/tmui/signature-details`. Access: refer.
  */
 class PresentationTmuiSignatureDetails : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/presentation/tmui/signature-details";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PresentationTmuiSignatureDetails(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PresentationTmuiSignatureDetails") {}
+    explicit PresentationTmuiSignatureDetails(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PresentationTmuiSignatureDetails") {}
 };
 
 /**
@@ -3575,13 +3761,14 @@ public:
  * Kind `security/presentation/tmui/signature-list`. Access: refer.
  */
 class PresentationTmuiSignatureList : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/presentation/tmui/signature-list";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PresentationTmuiSignatureList(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PresentationTmuiSignatureList") {}
+    explicit PresentationTmuiSignatureList(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PresentationTmuiSignatureList") {}
 };
 
 /**
@@ -3590,13 +3777,14 @@ public:
  * Kind `security/presentation/tmui/virtual-details`. Access: refer.
  */
 class PresentationTmuiVirtualDetails : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/presentation/tmui/virtual-details";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PresentationTmuiVirtualDetails(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PresentationTmuiVirtualDetails") {}
+    explicit PresentationTmuiVirtualDetails(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PresentationTmuiVirtualDetails") {}
 };
 
 /**
@@ -3605,13 +3793,14 @@ public:
  * Kind `security/presentation/tmui/virtual-list`. Access: refer.
  */
 class PresentationTmuiVirtualList : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/presentation/tmui/virtual-list";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PresentationTmuiVirtualList(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PresentationTmuiVirtualList") {}
+    explicit PresentationTmuiVirtualList(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PresentationTmuiVirtualList") {}
 };
 
 /**
@@ -3620,13 +3809,14 @@ public:
  * Kind `security/protected-servers/auto-discovery/protected-server`. Access: refer.
  */
 class ProtectedServersAutoDiscoveryProtectedServer : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protected-servers/auto-discovery/protected-server";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtectedServersAutoDiscoveryProtectedServer(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtectedServersAutoDiscoveryProtectedServer") {}
+    explicit ProtectedServersAutoDiscoveryProtectedServer(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtectedServersAutoDiscoveryProtectedServer") {}
 };
 
 /**
@@ -3635,13 +3825,14 @@ public:
  * Kind `security/protected-servers/netflow-protected-server`. Access: refer.
  */
 class ProtectedServersNetflowProtectedServer : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protected-servers/netflow-protected-server";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtectedServersNetflowProtectedServer(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtectedServersNetflowProtectedServer") {}
+    explicit ProtectedServersNetflowProtectedServer(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtectedServersNetflowProtectedServer") {}
 };
 
 /**
@@ -3650,13 +3841,14 @@ public:
  * Kind `security/protected-servers/netflow-tmc-stat`. Access: refer.
  */
 class ProtectedServersNetflowTmcStat : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protected-servers/netflow-tmc-stat";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtectedServersNetflowTmcStat(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtectedServersNetflowTmcStat") {}
+    explicit ProtectedServersNetflowTmcStat(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtectedServersNetflowTmcStat") {}
 };
 
 /**
@@ -3665,13 +3857,14 @@ public:
  * Kind `security/protected-servers/traffic-matching-criteria`. Access: refer.
  */
 class ProtectedServersTrafficMatchingCriteria : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protected-servers/traffic-matching-criteria";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtectedServersTrafficMatchingCriteria(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtectedServersTrafficMatchingCriteria") {}
+    explicit ProtectedServersTrafficMatchingCriteria(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtectedServersTrafficMatchingCriteria") {}
 };
 
 /**
@@ -3680,13 +3873,14 @@ public:
  * Kind `security/protected-zone`. Access: refer.
  */
 class ProtectedZone : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protected-zone";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtectedZone(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtectedZone") {}
+    explicit ProtectedZone(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtectedZone") {}
 };
 
 /**
@@ -3695,13 +3889,14 @@ public:
  * Kind `security/protocol-inspection/auto-update/settings`. Access: refer.
  */
 class ProtocolInspectionAutoUpdateSettings : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/auto-update/settings";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolInspectionAutoUpdateSettings(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolInspectionAutoUpdateSettings") {}
+    explicit ProtocolInspectionAutoUpdateSettings(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolInspectionAutoUpdateSettings") {}
 };
 
 /**
@@ -3710,13 +3905,14 @@ public:
  * Kind `security/protocol-inspection/auto-update/status`. Access: refer.
  */
 class ProtocolInspectionAutoUpdateStatus : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/auto-update/status";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolInspectionAutoUpdateStatus(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolInspectionAutoUpdateStatus") {}
+    explicit ProtocolInspectionAutoUpdateStatus(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolInspectionAutoUpdateStatus") {}
 };
 
 /**
@@ -3725,13 +3921,14 @@ public:
  * Kind `security/protocol-inspection/common-config`. Access: refer.
  */
 class ProtocolInspectionCommonConfig : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/common-config";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolInspectionCommonConfig(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolInspectionCommonConfig") {}
+    explicit ProtocolInspectionCommonConfig(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolInspectionCommonConfig") {}
 };
 
 /**
@@ -3740,13 +3937,14 @@ public:
  * Kind `security/protocol-inspection/common-config-compliance-meta`. Access: refer.
  */
 class ProtocolInspectionCommonConfigComplianceMeta : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/common-config-compliance-meta";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolInspectionCommonConfigComplianceMeta(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolInspectionCommonConfigComplianceMeta") {}
+    explicit ProtocolInspectionCommonConfigComplianceMeta(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolInspectionCommonConfigComplianceMeta") {}
 };
 
 /**
@@ -3755,13 +3953,14 @@ public:
  * Kind `security/protocol-inspection/common-config-service-meta`. Access: refer.
  */
 class ProtocolInspectionCommonConfigServiceMeta : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/common-config-service-meta";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolInspectionCommonConfigServiceMeta(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolInspectionCommonConfigServiceMeta") {}
+    explicit ProtocolInspectionCommonConfigServiceMeta(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolInspectionCommonConfigServiceMeta") {}
 };
 
 /**
@@ -3770,13 +3969,14 @@ public:
  * Kind `security/protocol-inspection/compliance`. Access: refer.
  */
 class ProtocolInspectionCompliance : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/compliance";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolInspectionCompliance(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolInspectionCompliance") {}
+    explicit ProtocolInspectionCompliance(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolInspectionCompliance") {}
 };
 
 /**
@@ -3785,13 +3985,14 @@ public:
  * Kind `security/protocol-inspection/compliance-enums`. Access: refer.
  */
 class ProtocolInspectionComplianceEnums : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/compliance-enums";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolInspectionComplianceEnums(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolInspectionComplianceEnums") {}
+    explicit ProtocolInspectionComplianceEnums(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolInspectionComplianceEnums") {}
 };
 
 /**
@@ -3800,13 +4001,14 @@ public:
  * Kind `security/protocol-inspection/compliance-map`. Access: refer.
  */
 class ProtocolInspectionComplianceMap : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/compliance-map";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolInspectionComplianceMap(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolInspectionComplianceMap") {}
+    explicit ProtocolInspectionComplianceMap(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolInspectionComplianceMap") {}
 };
 
 /**
@@ -3815,13 +4017,14 @@ public:
  * Kind `security/protocol-inspection/compliance-objects`. Access: refer.
  */
 class ProtocolInspectionComplianceObjects : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/compliance-objects";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolInspectionComplianceObjects(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolInspectionComplianceObjects") {}
+    explicit ProtocolInspectionComplianceObjects(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolInspectionComplianceObjects") {}
 };
 
 /**
@@ -3830,13 +4033,14 @@ public:
  * Kind `security/protocol-inspection/learning-stats`. Access: refer.
  */
 class ProtocolInspectionLearningStats : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/learning-stats";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolInspectionLearningStats(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolInspectionLearningStats") {}
+    explicit ProtocolInspectionLearningStats(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolInspectionLearningStats") {}
 };
 
 /**
@@ -3845,13 +4049,14 @@ public:
  * Kind `security/protocol-inspection/learning-suggestions`. Access: refer.
  */
 class ProtocolInspectionLearningSuggestions : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/learning-suggestions";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolInspectionLearningSuggestions(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolInspectionLearningSuggestions") {}
+    explicit ProtocolInspectionLearningSuggestions(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolInspectionLearningSuggestions") {}
 };
 
 /**
@@ -3860,13 +4065,14 @@ public:
  * Kind `security/protocol-inspection/profile`. Access: refer.
  */
 class ProtocolInspectionProfile : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/profile";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolInspectionProfile(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolInspectionProfile") {}
+    explicit ProtocolInspectionProfile(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolInspectionProfile") {}
 };
 
 /**
@@ -3875,13 +4081,14 @@ public:
  * Kind `security/protocol-inspection/profile-status`. Access: refer.
  */
 class ProtocolInspectionProfileStatus : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/profile-status";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolInspectionProfileStatus(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolInspectionProfileStatus") {}
+    explicit ProtocolInspectionProfileStatus(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolInspectionProfileStatus") {}
 };
 
 /**
@@ -3890,13 +4097,14 @@ public:
  * Kind `security/protocol-inspection/service`. Access: refer.
  */
 class ProtocolInspectionService : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/service";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolInspectionService(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolInspectionService") {}
+    explicit ProtocolInspectionService(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolInspectionService") {}
 };
 
 /**
@@ -3905,13 +4113,14 @@ public:
  * Kind `security/protocol-inspection/service-config-enums`. Access: refer.
  */
 class ProtocolInspectionServiceConfigEnums : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/service-config-enums";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolInspectionServiceConfigEnums(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolInspectionServiceConfigEnums") {}
+    explicit ProtocolInspectionServiceConfigEnums(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolInspectionServiceConfigEnums") {}
 };
 
 /**
@@ -3920,13 +4129,14 @@ public:
  * Kind `security/protocol-inspection/service-config-map`. Access: refer.
  */
 class ProtocolInspectionServiceConfigMap : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/service-config-map";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolInspectionServiceConfigMap(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolInspectionServiceConfigMap") {}
+    explicit ProtocolInspectionServiceConfigMap(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolInspectionServiceConfigMap") {}
 };
 
 /**
@@ -3935,13 +4145,14 @@ public:
  * Kind `security/protocol-inspection/service-config-objects`. Access: refer.
  */
 class ProtocolInspectionServiceConfigObjects : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/service-config-objects";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolInspectionServiceConfigObjects(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolInspectionServiceConfigObjects") {}
+    explicit ProtocolInspectionServiceConfigObjects(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolInspectionServiceConfigObjects") {}
 };
 
 /**
@@ -3950,13 +4161,14 @@ public:
  * Kind `security/protocol-inspection/signature`. Access: refer.
  */
 class ProtocolInspectionSignature : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/signature";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolInspectionSignature(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolInspectionSignature") {}
+    explicit ProtocolInspectionSignature(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolInspectionSignature") {}
 };
 
 /**
@@ -3965,13 +4177,14 @@ public:
  * Kind `security/protocol-inspection/staging`. Access: refer.
  */
 class ProtocolInspectionStaging : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/staging";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolInspectionStaging(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolInspectionStaging") {}
+    explicit ProtocolInspectionStaging(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolInspectionStaging") {}
 };
 
 /**
@@ -3980,13 +4193,14 @@ public:
  * Kind `security/protocol-inspection/system`. Access: refer.
  */
 class ProtocolInspectionSystem : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/system";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolInspectionSystem(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolInspectionSystem") {}
+    explicit ProtocolInspectionSystem(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolInspectionSystem") {}
 };
 
 /**
@@ -3995,13 +4209,14 @@ public:
  * Kind `security/protocol-inspection/updates`. Access: refer.
  */
 class ProtocolInspectionUpdates : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/updates";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolInspectionUpdates(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolInspectionUpdates") {}
+    explicit ProtocolInspectionUpdates(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolInspectionUpdates") {}
 };
 
 /**
@@ -4010,13 +4225,14 @@ public:
  * Kind `security/protocol-inspection/virtual-servers`. Access: refer.
  */
 class ProtocolInspectionVirtualServers : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/protocol-inspection/virtual-servers";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolInspectionVirtualServers(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolInspectionVirtualServers") {}
+    explicit ProtocolInspectionVirtualServers(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolInspectionVirtualServers") {}
 };
 
 /**
@@ -4025,13 +4241,14 @@ public:
  * Kind `security/scrubber/dwbl-scrubber-category-stats`. Access: refer.
  */
 class ScrubberDwblScrubberCategoryStats : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/scrubber/dwbl-scrubber-category-stats";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ScrubberDwblScrubberCategoryStats(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ScrubberDwblScrubberCategoryStats") {}
+    explicit ScrubberDwblScrubberCategoryStats(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ScrubberDwblScrubberCategoryStats") {}
 };
 
 /**
@@ -4040,13 +4257,14 @@ public:
  * Kind `security/scrubber/dwbl-scrubber-stat`. Access: refer.
  */
 class ScrubberDwblScrubberStat : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/scrubber/dwbl-scrubber-stat";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ScrubberDwblScrubberStat(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ScrubberDwblScrubberStat") {}
+    explicit ScrubberDwblScrubberStat(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ScrubberDwblScrubberStat") {}
 };
 
 /**
@@ -4055,13 +4273,14 @@ public:
  * Kind `security/scrubber/profile`. Access: refer.
  */
 class ScrubberProfile : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/scrubber/profile";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ScrubberProfile(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ScrubberProfile") {}
+    explicit ScrubberProfile(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ScrubberProfile") {}
 };
 
 /**
@@ -4070,13 +4289,14 @@ public:
  * Kind `security/scrubber/profile/scrubber-categories`. Access: refer.
  */
 class ScrubberProfileScrubberCategories : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/scrubber/profile/scrubber-categories";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ScrubberProfileScrubberCategories(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ScrubberProfileScrubberCategories") {}
+    explicit ScrubberProfileScrubberCategories(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ScrubberProfileScrubberCategories") {}
 };
 
 /**
@@ -4085,13 +4305,14 @@ public:
  * Kind `security/scrubber/profile/scrubber-netflow-protected-server`. Access: refer.
  */
 class ScrubberProfileScrubberNetflowProtectedServer : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/scrubber/profile/scrubber-netflow-protected-server";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ScrubberProfileScrubberNetflowProtectedServer(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ScrubberProfileScrubberNetflowProtectedServer") {}
+    explicit ScrubberProfileScrubberNetflowProtectedServer(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ScrubberProfileScrubberNetflowProtectedServer") {}
 };
 
 /**
@@ -4100,13 +4321,14 @@ public:
  * Kind `security/scrubber/profile/scrubber-rt-domain`. Access: refer.
  */
 class ScrubberProfileScrubberRtDomain : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/scrubber/profile/scrubber-rt-domain";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ScrubberProfileScrubberRtDomain(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ScrubberProfileScrubberRtDomain") {}
+    explicit ScrubberProfileScrubberRtDomain(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ScrubberProfileScrubberRtDomain") {}
 };
 
 /**
@@ -4115,13 +4337,15 @@ public:
  * Kind `security/scrubber/profile/scrubber-rt-domain/scrubber-rd-network-prefix`. Access: refer.
  */
 class ScrubberProfileScrubberRtDomainScrubberRdNetworkPrefix : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
-    static constexpr ::std::string_view kind = "security/scrubber/profile/scrubber-rt-domain/scrubber-rd-network-prefix";
+    static constexpr ::std::string_view kind =
+        "security/scrubber/profile/scrubber-rt-domain/scrubber-rd-network-prefix";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ScrubberProfileScrubberRtDomainScrubberRdNetworkPrefix(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ScrubberProfileScrubberRtDomainScrubberRdNetworkPrefix") {}
+    explicit ScrubberProfileScrubberRtDomainScrubberRdNetworkPrefix(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ScrubberProfileScrubberRtDomainScrubberRdNetworkPrefix") {}
 };
 
 /**
@@ -4130,13 +4354,14 @@ public:
  * Kind `security/scrubber/profile/scrubber-virtual-server`. Access: refer.
  */
 class ScrubberProfileScrubberVirtualServer : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/scrubber/profile/scrubber-virtual-server";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ScrubberProfileScrubberVirtualServer(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ScrubberProfileScrubberVirtualServer") {}
+    explicit ScrubberProfileScrubberVirtualServer(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ScrubberProfileScrubberVirtualServer") {}
 };
 
 /**
@@ -4145,13 +4370,14 @@ public:
  * Kind `security/scrubber/unredirect`. Access: refer.
  */
 class ScrubberUnredirect : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/scrubber/unredirect";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ScrubberUnredirect(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ScrubberUnredirect") {}
+    explicit ScrubberUnredirect(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ScrubberUnredirect") {}
 };
 
 /**
@@ -4160,13 +4386,14 @@ public:
  * Kind `security/shared-objects/address-list`. Access: refer.
  */
 class SharedObjectsAddressList : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/shared-objects/address-list";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SharedObjectsAddressList(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "SharedObjectsAddressList") {}
+    explicit SharedObjectsAddressList(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "SharedObjectsAddressList") {}
 };
 
 /**
@@ -4175,13 +4402,14 @@ public:
  * Kind `security/shared-objects/port-list`. Access: refer.
  */
 class SharedObjectsPortList : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/shared-objects/port-list";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SharedObjectsPortList(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "SharedObjectsPortList") {}
+    explicit SharedObjectsPortList(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "SharedObjectsPortList") {}
 };
 
 /**
@@ -4190,7 +4418,7 @@ public:
  * Kind `security/ssh/ciphers`. Access: refer.
  */
 class SshCiphers : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/ssh/ciphers";
     /** What a program can do with the objects of the kind. */
@@ -4205,7 +4433,7 @@ public:
  * Kind `security/ssh/profile`. Access: read.
  */
 class SshProfile : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/ssh/profile";
     /** What a program can do with the objects of the kind. */
@@ -4232,13 +4460,14 @@ public:
  * Kind `security/ssh/profile/auth-info`. Access: read.
  */
 class SshProfileAuthInfo : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/ssh/profile/auth-info";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SshProfileAuthInfo(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "SshProfileAuthInfo") {}
+    explicit SshProfileAuthInfo(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "SshProfileAuthInfo") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
 };
@@ -4249,13 +4478,14 @@ public:
  * Kind `security/ssh/profile/rules`. Access: read.
  */
 class SshProfileRules : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/ssh/profile/rules";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SshProfileRules(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "SshProfileRules") {}
+    explicit SshProfileRules(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "SshProfileRules") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -4274,13 +4504,14 @@ public:
  * Kind `security/ssh/sshplugin-stats`. Access: read.
  */
 class SshSshpluginStats : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/ssh/sshplugin-stats";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SshSshpluginStats(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "SshSshpluginStats") {}
+    explicit SshSshpluginStats(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "SshSshpluginStats") {}
     /** profile-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> profile_name() const { return text_("profile-name"); }
     /** user-name. @throws bigip::not_loaded_error If the load did not read it. */
@@ -4295,7 +4526,7 @@ public:
  * Kind `security/zone`. Access: refer.
  */
 class Zone : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/zone";
     /** What a program can do with the objects of the kind. */
@@ -4304,6 +4535,6 @@ public:
     explicit Zone(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Zone") {}
 };
 
-}
+} // namespace bigip::model::security
 
 #endif

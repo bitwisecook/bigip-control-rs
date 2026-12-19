@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * sys/application/service.
@@ -30,7 +31,9 @@ public final class ApplicationService extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ApplicationService(Observation observation) { super(KIND, ACCESS, observation); }
+    public ApplicationService(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class ApplicationService extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ApplicationService> allIn(View view) { return all(view, KIND, ApplicationService::new); }
+    public static Map<String, ApplicationService> allIn(View view) {
+        return all(view, KIND, ApplicationService::new);
+    }
 
     /**
      * description.
@@ -46,7 +51,9 @@ public final class ApplicationService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * device-group. Default: <code>default</code>.
@@ -54,7 +61,9 @@ public final class ApplicationService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> deviceGroup() { return readText("device-group"); }
+    public Optional<String> deviceGroup() {
+        return readText("device-group");
+    }
 
     /**
      * execute-action.
@@ -62,7 +71,9 @@ public final class ApplicationService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> executeAction() { return readText("execute-action"); }
+    public Optional<String> executeAction() {
+        return readText("execute-action");
+    }
 
     /**
      * inherited-devicegroup.
@@ -70,7 +81,9 @@ public final class ApplicationService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> inheritedDevicegroup() { return readText("inherited-devicegroup"); }
+    public Optional<String> inheritedDevicegroup() {
+        return readText("inherited-devicegroup");
+    }
 
     /**
      * inherited-traffic-group.
@@ -78,7 +91,9 @@ public final class ApplicationService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> inheritedTrafficGroup() { return readText("inherited-traffic-group"); }
+    public Optional<String> inheritedTrafficGroup() {
+        return readText("inherited-traffic-group");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -86,7 +101,9 @@ public final class ApplicationService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * strict-updates. Default: <code>enabled</code>.
@@ -94,7 +111,9 @@ public final class ApplicationService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> strictUpdates() { return readText("strict-updates"); }
+    public Optional<String> strictUpdates() {
+        return readText("strict-updates");
+    }
 
     /**
      * template.
@@ -102,7 +121,9 @@ public final class ApplicationService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> template() { return readText("template"); }
+    public Optional<String> template() {
+        return readText("template");
+    }
 
     /**
      * template-modified. Default: <code>no</code>.
@@ -110,7 +131,9 @@ public final class ApplicationService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> templateModified() { return readText("template-modified"); }
+    public Optional<String> templateModified() {
+        return readText("template-modified");
+    }
 
     /**
      * template-prerequisite-errors.
@@ -118,7 +141,9 @@ public final class ApplicationService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> templatePrerequisiteErrors() { return readText("template-prerequisite-errors"); }
+    public Optional<String> templatePrerequisiteErrors() {
+        return readText("template-prerequisite-errors");
+    }
 
     /**
      * traffic-group. Default: <code>default</code>.
@@ -126,5 +151,7 @@ public final class ApplicationService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trafficGroup() { return readText("traffic-group"); }
+    public Optional<String> trafficGroup() {
+        return readText("traffic-group");
+    }
 }

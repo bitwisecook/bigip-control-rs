@@ -9,18 +9,3 @@
  */
 
 package io.github.bitwisecook.bigip.kotlin.model.apiprotection
-
-import io.github.bitwisecook.bigip.model.apiprotection.ApiProtection
-import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotection
-import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotectionBlackWhiteLists
-import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotectionPaths
-import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotectionRateLimitingConfigs
-import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotectionRateLimitingKeys
-import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotectionResponses
-import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotectionServers
-import io.github.bitwisecook.bigip.model.apiprotection.RateLimitingConfig
-import io.github.bitwisecook.bigip.model.apiprotection.RateLimitingConfigKeys
-import io.github.bitwisecook.bigip.model.apiprotection.RateLimitingKey
-import io.github.bitwisecook.bigip.model.apiprotection.Response
-import io.github.bitwisecook.bigip.model.apiprotection.ResponseHeaders
-import io.github.bitwisecook.bigip.model.apiprotection.Server

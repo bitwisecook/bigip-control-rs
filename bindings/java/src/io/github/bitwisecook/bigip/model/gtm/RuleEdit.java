@@ -10,8 +10,8 @@ import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
 
 /**
- * The changes to one <code>gtm/rule</code> in a transaction. A setter sets a field, and a
- * <code>clear</code> method gives it back its default. The edits do no I/O.
+ * The changes to one <code>gtm/rule</code> in a transaction. A setter sets a field, and a <code>
+ * clear</code> method gives it back its default. The edits do no I/O.
  */
 public final class RuleEdit extends Edit {
     /** The kind. */
@@ -24,7 +24,9 @@ public final class RuleEdit extends Edit {
      * @param key key of the object
      * @throws IllegalArgumentException if the key has another kind
      */
-    public RuleEdit(Draft tx, Key key) { super(KIND, tx, key); }
+    public RuleEdit(Draft tx, Key key) {
+        super(KIND, tx, key);
+    }
 
     /**
      * Edits one part of an object, such as a member of a pool.
@@ -33,65 +35,77 @@ public final class RuleEdit extends Edit {
      * @param field catalogue name of the parts
      * @param name name of the part
      */
-    public RuleEdit(Edit owner, String field, String name) { super(owner, field, name); }
+    public RuleEdit(Edit owner, String field, String name) {
+        super(owner, field, name);
+    }
 
     /**
      * Sets: Definition.
      *
      * @param value the value. Null is refused: call <code>clearDefinition</code>
      */
-    public void setDefinition(String value) { change("definition", value, "clearDefinition"); }
+    public void setDefinition(String value) {
+        change("definition", value, "clearDefinition");
+    }
 
-    /**
-     * Clears <code>definition</code>: the field takes its default.
-     */
-    public void clearDefinition() { clearField("definition"); }
+    /** Clears <code>definition</code>: the field takes its default. */
+    public void clearDefinition() {
+        clearField("definition");
+    }
 
     /**
      * Sets: app-service.
      *
      * @param value the value. Null is refused: call <code>clearAppService</code>
      */
-    public void setAppService(String value) { change("app-service", value, "clearAppService"); }
+    public void setAppService(String value) {
+        change("app-service", value, "clearAppService");
+    }
 
-    /**
-     * Clears <code>app-service</code>: the field takes its default.
-     */
-    public void clearAppService() { clearField("app-service"); }
+    /** Clears <code>app-service</code>: the field takes its default. */
+    public void clearAppService() {
+        clearField("app-service");
+    }
 
     /**
      * Sets: check.
      *
      * @param value the value. Null is refused: call <code>clearCheck</code>
      */
-    public void setCheck(String value) { change("check", value, "clearCheck"); }
+    public void setCheck(String value) {
+        change("check", value, "clearCheck");
+    }
 
-    /**
-     * Clears <code>check</code>: the field takes its default.
-     */
-    public void clearCheck() { clearField("check"); }
+    /** Clears <code>check</code>: the field takes its default. */
+    public void clearCheck() {
+        clearField("check");
+    }
 
     /**
      * Sets: tm-partition.
      *
      * @param value the value. Null is refused: call <code>clearTmPartition</code>
      */
-    public void setTmPartition(String value) { change("tm-partition", value, "clearTmPartition"); }
+    public void setTmPartition(String value) {
+        change("tm-partition", value, "clearTmPartition");
+    }
 
-    /**
-     * Clears <code>tm-partition</code>: the field takes its default.
-     */
-    public void clearTmPartition() { clearField("tm-partition"); }
+    /** Clears <code>tm-partition</code>: the field takes its default. */
+    public void clearTmPartition() {
+        clearField("tm-partition");
+    }
 
     /**
      * Sets: when.
      *
      * @param value the value. Null is refused: call <code>clearWhen</code>
      */
-    public void setWhen(String value) { change("when", value, "clearWhen"); }
+    public void setWhen(String value) {
+        change("when", value, "clearWhen");
+    }
 
-    /**
-     * Clears <code>when</code>: the field takes its default.
-     */
-    public void clearWhen() { clearField("when"); }
+    /** Clears <code>when</code>: the field takes its default. */
+    public void clearWhen() {
+        clearField("when");
+    }
 }

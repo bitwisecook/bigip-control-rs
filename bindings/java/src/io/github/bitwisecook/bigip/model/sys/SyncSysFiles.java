@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * sys/sync-sys-files.
@@ -30,7 +31,9 @@ public final class SyncSysFiles extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SyncSysFiles(Observation observation) { super(KIND, ACCESS, observation); }
+    public SyncSysFiles(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class SyncSysFiles extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, SyncSysFiles> allIn(View view) { return all(view, KIND, SyncSysFiles::new); }
+    public static Map<String, SyncSysFiles> allIn(View view) {
+        return all(view, KIND, SyncSysFiles::new);
+    }
 
     /**
      * from.
@@ -46,5 +51,7 @@ public final class SyncSysFiles extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> from() { return readText("from"); }
+    public Optional<String> from() {
+        return readText("from");
+    }
 }

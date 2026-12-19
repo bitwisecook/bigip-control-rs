@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class Vcmp(Object):
     """vcmp.
 
@@ -19,7 +18,6 @@ class Vcmp(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class Global(Object):
     """vcmp/global.
 
@@ -28,7 +26,6 @@ class Global(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Guest(Object):
     """vcmp/guest.
@@ -99,7 +96,6 @@ class Guest(Object):
     def vlans(self) -> list[str] | None:
         """vlans."""
 
-
 class HealthHaStatus(Object):
     """vcmp/health/ha-status.
 
@@ -108,7 +104,6 @@ class HealthHaStatus(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class HealthModuleProvision(Object):
     """vcmp/health/module-provision.
@@ -119,7 +114,6 @@ class HealthModuleProvision(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class HealthPrompt(Object):
     """vcmp/health/prompt.
 
@@ -129,7 +123,6 @@ class HealthPrompt(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class HealthSoftware(Object):
     """vcmp/health/software.
 
@@ -138,7 +131,6 @@ class HealthSoftware(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TrafficProfile(Object):
     """vcmp/traffic-profile.
@@ -155,7 +147,6 @@ class TrafficProfile(Object):
     def color_policer(self) -> str | None:
         """color-policer."""
 
-
 class VirtualDisk(Object):
     """vcmp/virtual-disk.
 
@@ -167,7 +158,6 @@ class VirtualDisk(Object):
     @property
     def operating_system(self) -> str | None:
         """operating-system. Default: ``unknown``."""
-
 
 class VirtualDiskTemplate(Object):
     """vcmp/virtual-disk-template.
@@ -183,7 +173,6 @@ class VirtualDiskTemplate(Object):
     @property
     def operating_system(self) -> str | None:
         """operating-system. Default: ``unknown``."""
-
 
 __all__ = [
     "Global",

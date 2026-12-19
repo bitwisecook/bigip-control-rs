@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * sys/software/image.
@@ -30,7 +31,9 @@ public final class SoftwareImage extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SoftwareImage(Observation observation) { super(KIND, ACCESS, observation); }
+    public SoftwareImage(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class SoftwareImage extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, SoftwareImage> allIn(View view) { return all(view, KIND, SoftwareImage::new); }
+    public static Map<String, SoftwareImage> allIn(View view) {
+        return all(view, KIND, SoftwareImage::new);
+    }
 
     /**
      * build.
@@ -46,7 +51,9 @@ public final class SoftwareImage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> build() { return readText("build"); }
+    public Optional<String> build() {
+        return readText("build");
+    }
 
     /**
      * build-date.
@@ -54,7 +61,9 @@ public final class SoftwareImage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> buildDate() { return readText("build-date"); }
+    public Optional<String> buildDate() {
+        return readText("build-date");
+    }
 
     /**
      * checksum.
@@ -62,7 +71,9 @@ public final class SoftwareImage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> checksum() { return readText("checksum"); }
+    public Optional<String> checksum() {
+        return readText("checksum");
+    }
 
     /**
      * file-size.
@@ -70,7 +81,9 @@ public final class SoftwareImage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fileSize() { return readText("file-size"); }
+    public Optional<String> fileSize() {
+        return readText("file-size");
+    }
 
     /**
      * last-modified.
@@ -78,7 +91,9 @@ public final class SoftwareImage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lastModified() { return readText("last-modified"); }
+    public Optional<String> lastModified() {
+        return readText("last-modified");
+    }
 
     /**
      * product.
@@ -86,7 +101,9 @@ public final class SoftwareImage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> product() { return readText("product"); }
+    public Optional<String> product() {
+        return readText("product");
+    }
 
     /**
      * verified.
@@ -94,7 +111,9 @@ public final class SoftwareImage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> verified() { return readText("verified"); }
+    public Optional<String> verified() {
+        return readText("verified");
+    }
 
     /**
      * version.
@@ -102,7 +121,9 @@ public final class SoftwareImage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> version() { return readText("version"); }
+    public Optional<String> version() {
+        return readText("version");
+    }
 
     /**
      * volume.
@@ -110,5 +131,7 @@ public final class SoftwareImage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> volume() { return readText("volume"); }
+    public Optional<String> volume() {
+        return readText("volume");
+    }
 }

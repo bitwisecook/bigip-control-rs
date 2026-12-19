@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/persistence/persist-records.
@@ -31,7 +32,9 @@ public final class PersistencePersistRecords extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PersistencePersistRecords(Observation observation) { super(KIND, ACCESS, observation); }
+    public PersistencePersistRecords(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class PersistencePersistRecords extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PersistencePersistRecords> allIn(View view) { return all(view, KIND, PersistencePersistRecords::new); }
+    public static Map<String, PersistencePersistRecords> allIn(View view) {
+        return all(view, KIND, PersistencePersistRecords::new);
+    }
 
     /**
      * client-addr.
@@ -47,7 +52,9 @@ public final class PersistencePersistRecords extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientAddr() { return readText("client-addr"); }
+    public Optional<String> clientAddr() {
+        return readText("client-addr");
+    }
 
     /**
      * key.
@@ -55,7 +62,9 @@ public final class PersistencePersistRecords extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> keyValue() { return readText("key"); }
+    public Optional<String> keyValue() {
+        return readText("key");
+    }
 
     /**
      * mode.
@@ -63,7 +72,9 @@ public final class PersistencePersistRecords extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mode() { return readText("mode"); }
+    public Optional<String> mode() {
+        return readText("mode");
+    }
 
     /**
      * node-addr.
@@ -71,7 +82,9 @@ public final class PersistencePersistRecords extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> nodeAddr() { return readText("node-addr"); }
+    public Optional<String> nodeAddr() {
+        return readText("node-addr");
+    }
 
     /**
      * node-port.
@@ -79,7 +92,9 @@ public final class PersistencePersistRecords extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong nodePort() { return readInteger("node-port"); }
+    public OptionalLong nodePort() {
+        return readInteger("node-port");
+    }
 
     /**
      * pool.
@@ -87,7 +102,9 @@ public final class PersistencePersistRecords extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> pool() { return readText("pool"); }
+    public Optional<String> pool() {
+        return readText("pool");
+    }
 
     /**
      * virtual.
@@ -95,5 +112,7 @@ public final class PersistencePersistRecords extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> virtual() { return readText("virtual"); }
+    public Optional<String> virtual() {
+        return readText("virtual");
+    }
 }

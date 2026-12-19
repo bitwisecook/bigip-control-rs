@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * sys/crypto/pkcs12.
@@ -30,7 +31,9 @@ public final class CryptoPkcs12 extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public CryptoPkcs12(Observation observation) { super(KIND, ACCESS, observation); }
+    public CryptoPkcs12(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class CryptoPkcs12 extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, CryptoPkcs12> allIn(View view) { return all(view, KIND, CryptoPkcs12::new); }
+    public static Map<String, CryptoPkcs12> allIn(View view) {
+        return all(view, KIND, CryptoPkcs12::new);
+    }
 
     /**
      * name.
@@ -46,7 +51,9 @@ public final class CryptoPkcs12 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> nameValue() { return readText("name"); }
+    public Optional<String> nameValue() {
+        return readText("name");
+    }
 
     /**
      * command. Default: <code>install</code>.
@@ -54,7 +61,9 @@ public final class CryptoPkcs12 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> command() { return readText("command"); }
+    public Optional<String> command() {
+        return readText("command");
+    }
 
     /**
      * app-service.
@@ -62,7 +71,9 @@ public final class CryptoPkcs12 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * consumer. Default: <code>ltm</code>.
@@ -70,7 +81,9 @@ public final class CryptoPkcs12 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> consumer() { return readText("consumer"); }
+    public Optional<String> consumer() {
+        return readText("consumer");
+    }
 
     /**
      * from-local-file.
@@ -78,7 +91,9 @@ public final class CryptoPkcs12 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fromLocalFile() { return readText("from-local-file"); }
+    public Optional<String> fromLocalFile() {
+        return readText("from-local-file");
+    }
 
     /**
      * from-url.
@@ -86,7 +101,9 @@ public final class CryptoPkcs12 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fromUrl() { return readText("from-url"); }
+    public Optional<String> fromUrl() {
+        return readText("from-url");
+    }
 
     /**
      * key-passphrase.
@@ -94,7 +111,9 @@ public final class CryptoPkcs12 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> keyPassphrase() { return readText("key-passphrase"); }
+    public Optional<String> keyPassphrase() {
+        return readText("key-passphrase");
+    }
 
     /**
      * key-security-type. Default: <code>normal</code>.
@@ -102,7 +121,9 @@ public final class CryptoPkcs12 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> keySecurityType() { return readText("key-security-type"); }
+    public Optional<String> keySecurityType() {
+        return readText("key-security-type");
+    }
 
     /**
      * passphrase.
@@ -110,5 +131,7 @@ public final class CryptoPkcs12 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> passphrase() { return readText("passphrase"); }
+    public Optional<String> passphrase() {
+        return readText("passphrase");
+    }
 }

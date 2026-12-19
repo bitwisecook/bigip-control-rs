@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * sys/log-config/destination/remote-syslog.
@@ -30,7 +31,9 @@ public final class LogConfigDestinationRemoteSyslog extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public LogConfigDestinationRemoteSyslog(Observation observation) { super(KIND, ACCESS, observation); }
+    public LogConfigDestinationRemoteSyslog(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class LogConfigDestinationRemoteSyslog extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, LogConfigDestinationRemoteSyslog> allIn(View view) { return all(view, KIND, LogConfigDestinationRemoteSyslog::new); }
+    public static Map<String, LogConfigDestinationRemoteSyslog> allIn(View view) {
+        return all(view, KIND, LogConfigDestinationRemoteSyslog::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class LogConfigDestinationRemoteSyslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * default-facility. Default: <code>local0</code>.
@@ -54,7 +61,9 @@ public final class LogConfigDestinationRemoteSyslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultFacility() { return readText("default-facility"); }
+    public Optional<String> defaultFacility() {
+        return readText("default-facility");
+    }
 
     /**
      * default-severity. Default: <code>info</code>.
@@ -62,7 +71,9 @@ public final class LogConfigDestinationRemoteSyslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultSeverity() { return readText("default-severity"); }
+    public Optional<String> defaultSeverity() {
+        return readText("default-severity");
+    }
 
     /**
      * description.
@@ -70,7 +81,9 @@ public final class LogConfigDestinationRemoteSyslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * format. Default: <code>rfc3164</code>.
@@ -78,7 +91,9 @@ public final class LogConfigDestinationRemoteSyslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> format() { return readText("format"); }
+    public Optional<String> format() {
+        return readText("format");
+    }
 
     /**
      * remote-high-speed-log.
@@ -86,5 +101,7 @@ public final class LogConfigDestinationRemoteSyslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> remoteHighSpeedLog() { return readText("remote-high-speed-log"); }
+    public Optional<String> remoteHighSpeedLog() {
+        return readText("remote-high-speed-log");
+    }
 }

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/diags/ihealth-request.
@@ -31,7 +32,9 @@ public final class DiagsIhealthRequest extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DiagsIhealthRequest(Observation observation) { super(KIND, ACCESS, observation); }
+    public DiagsIhealthRequest(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class DiagsIhealthRequest extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DiagsIhealthRequest> allIn(View view) { return all(view, KIND, DiagsIhealthRequest::new); }
+    public static Map<String, DiagsIhealthRequest> allIn(View view) {
+        return all(view, KIND, DiagsIhealthRequest::new);
+    }
 
     /**
      * error. Default: <code>none</code>.
@@ -47,7 +52,9 @@ public final class DiagsIhealthRequest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> error() { return readText("error"); }
+    public Optional<String> error() {
+        return readText("error");
+    }
 
     /**
      * error-str.
@@ -55,7 +62,9 @@ public final class DiagsIhealthRequest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> errorStr() { return readText("error-str"); }
+    public Optional<String> errorStr() {
+        return readText("error-str");
+    }
 
     /**
      * ihealth-finish-time.
@@ -63,7 +72,9 @@ public final class DiagsIhealthRequest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ihealthFinishTime() { return readInteger("ihealth-finish-time"); }
+    public OptionalLong ihealthFinishTime() {
+        return readInteger("ihealth-finish-time");
+    }
 
     /**
      * ihealth-start-time.
@@ -71,7 +82,9 @@ public final class DiagsIhealthRequest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ihealthStartTime() { return readInteger("ihealth-start-time"); }
+    public OptionalLong ihealthStartTime() {
+        return readInteger("ihealth-start-time");
+    }
 
     /**
      * progress.
@@ -79,7 +92,9 @@ public final class DiagsIhealthRequest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong progress() { return readInteger("progress"); }
+    public OptionalLong progress() {
+        return readInteger("progress");
+    }
 
     /**
      * qk-progress.
@@ -87,7 +102,9 @@ public final class DiagsIhealthRequest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong qkProgress() { return readInteger("qk-progress"); }
+    public OptionalLong qkProgress() {
+        return readInteger("qk-progress");
+    }
 
     /**
      * qkview-date.
@@ -95,7 +112,9 @@ public final class DiagsIhealthRequest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong qkviewDate() { return readInteger("qkview-date"); }
+    public OptionalLong qkviewDate() {
+        return readInteger("qkview-date");
+    }
 
     /**
      * qkview-filename.
@@ -103,7 +122,9 @@ public final class DiagsIhealthRequest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> qkviewFilename() { return readText("qkview-filename"); }
+    public Optional<String> qkviewFilename() {
+        return readText("qkview-filename");
+    }
 
     /**
      * qkview-size.
@@ -111,7 +132,9 @@ public final class DiagsIhealthRequest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong qkviewSize() { return readInteger("qkview-size"); }
+    public OptionalLong qkviewSize() {
+        return readInteger("qkview-size");
+    }
 
     /**
      * qkview-user.
@@ -119,7 +142,9 @@ public final class DiagsIhealthRequest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> qkviewUser() { return readText("qkview-user"); }
+    public Optional<String> qkviewUser() {
+        return readText("qkview-user");
+    }
 
     /**
      * status. Default: <code>none</code>.
@@ -127,7 +152,9 @@ public final class DiagsIhealthRequest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> status() { return readText("status"); }
+    public Optional<String> status() {
+        return readText("status");
+    }
 
     /**
      * tcpdump-date.
@@ -135,7 +162,9 @@ public final class DiagsIhealthRequest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong tcpdumpDate() { return readInteger("tcpdump-date"); }
+    public OptionalLong tcpdumpDate() {
+        return readInteger("tcpdump-date");
+    }
 
     /**
      * tcpdump-filename.
@@ -143,7 +172,9 @@ public final class DiagsIhealthRequest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tcpdumpFilename() { return readText("tcpdump-filename"); }
+    public Optional<String> tcpdumpFilename() {
+        return readText("tcpdump-filename");
+    }
 
     /**
      * tcpdump-size.
@@ -151,7 +182,9 @@ public final class DiagsIhealthRequest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong tcpdumpSize() { return readInteger("tcpdump-size"); }
+    public OptionalLong tcpdumpSize() {
+        return readInteger("tcpdump-size");
+    }
 
     /**
      * type. Default: <code>none</code>.
@@ -159,5 +192,7 @@ public final class DiagsIhealthRequest extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 }

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/snmp/traps.
@@ -31,7 +32,9 @@ public final class SnmpTraps extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SnmpTraps(Observation observation) { super(KIND, ACCESS, observation); }
+    public SnmpTraps(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class SnmpTraps extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, SnmpTraps> allIn(View view) { return all(view, KIND, SnmpTraps::new); }
+    public static Map<String, SnmpTraps> allIn(View view) {
+        return all(view, KIND, SnmpTraps::new);
+    }
 
     /**
      * auth-password.
@@ -47,7 +52,9 @@ public final class SnmpTraps extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authPassword() { return readText("auth-password"); }
+    public Optional<String> authPassword() {
+        return readText("auth-password");
+    }
 
     /**
      * auth-password-encrypted.
@@ -55,7 +62,9 @@ public final class SnmpTraps extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authPasswordEncrypted() { return readText("auth-password-encrypted"); }
+    public Optional<String> authPasswordEncrypted() {
+        return readText("auth-password-encrypted");
+    }
 
     /**
      * auth-protocol.
@@ -63,7 +72,9 @@ public final class SnmpTraps extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authProtocol() { return readText("auth-protocol"); }
+    public Optional<String> authProtocol() {
+        return readText("auth-protocol");
+    }
 
     /**
      * community.
@@ -71,7 +82,9 @@ public final class SnmpTraps extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> community() { return readText("community"); }
+    public Optional<String> community() {
+        return readText("community");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class SnmpTraps extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * engine-id.
@@ -87,7 +102,9 @@ public final class SnmpTraps extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> engineId() { return readText("engine-id"); }
+    public Optional<String> engineId() {
+        return readText("engine-id");
+    }
 
     /**
      * host.
@@ -95,7 +112,9 @@ public final class SnmpTraps extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> host() { return readText("host"); }
+    public Optional<String> host() {
+        return readText("host");
+    }
 
     /**
      * network.
@@ -103,7 +122,9 @@ public final class SnmpTraps extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> network() { return readText("network"); }
+    public Optional<String> network() {
+        return readText("network");
+    }
 
     /**
      * port.
@@ -111,7 +132,9 @@ public final class SnmpTraps extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong port() { return readInteger("port"); }
+    public OptionalLong port() {
+        return readInteger("port");
+    }
 
     /**
      * privacy-password.
@@ -119,7 +142,9 @@ public final class SnmpTraps extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> privacyPassword() { return readText("privacy-password"); }
+    public Optional<String> privacyPassword() {
+        return readText("privacy-password");
+    }
 
     /**
      * privacy-password-encrypted.
@@ -127,7 +152,9 @@ public final class SnmpTraps extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> privacyPasswordEncrypted() { return readText("privacy-password-encrypted"); }
+    public Optional<String> privacyPasswordEncrypted() {
+        return readText("privacy-password-encrypted");
+    }
 
     /**
      * privacy-protocol.
@@ -135,7 +162,9 @@ public final class SnmpTraps extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> privacyProtocol() { return readText("privacy-protocol"); }
+    public Optional<String> privacyProtocol() {
+        return readText("privacy-protocol");
+    }
 
     /**
      * security-level.
@@ -143,7 +172,9 @@ public final class SnmpTraps extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> securityLevel() { return readText("security-level"); }
+    public Optional<String> securityLevel() {
+        return readText("security-level");
+    }
 
     /**
      * security-name.
@@ -151,7 +182,9 @@ public final class SnmpTraps extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> securityName() { return readText("security-name"); }
+    public Optional<String> securityName() {
+        return readText("security-name");
+    }
 
     /**
      * version.
@@ -159,5 +192,7 @@ public final class SnmpTraps extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> version() { return readText("version"); }
+    public Optional<String> version() {
+        return readText("version");
+    }
 }

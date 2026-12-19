@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/diags/ihealth.
@@ -31,7 +32,9 @@ public final class DiagsIhealth extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DiagsIhealth(Observation observation) { super(KIND, ACCESS, observation); }
+    public DiagsIhealth(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class DiagsIhealth extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DiagsIhealth> allIn(View view) { return all(view, KIND, DiagsIhealth::new); }
+    public static Map<String, DiagsIhealth> allIn(View view) {
+        return all(view, KIND, DiagsIhealth::new);
+    }
 
     /**
      * expiration. Default: <code>30</code>.
@@ -47,7 +52,9 @@ public final class DiagsIhealth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong expiration() { return readInteger("expiration"); }
+    public OptionalLong expiration() {
+        return readInteger("expiration");
+    }
 
     /**
      * tm-options.
@@ -55,7 +62,9 @@ public final class DiagsIhealth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmOptions() { return readText("tm-options"); }
+    public Optional<String> tmOptions() {
+        return readText("tm-options");
+    }
 
     /**
      * password.
@@ -63,7 +72,9 @@ public final class DiagsIhealth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> password() { return readText("password"); }
+    public Optional<String> password() {
+        return readText("password");
+    }
 
     /**
      * user.
@@ -71,5 +82,7 @@ public final class DiagsIhealth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> user() { return readText("user"); }
+    public Optional<String> user() {
+        return readText("user");
+    }
 }

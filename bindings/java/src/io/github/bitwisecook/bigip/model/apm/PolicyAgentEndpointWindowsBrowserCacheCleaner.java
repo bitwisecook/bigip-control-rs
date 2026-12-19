@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/policy/agent/endpoint-windows-browser-cache-cleaner.
@@ -31,7 +32,9 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyAgentEndpointWindowsBrowserCacheCleaner(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicyAgentEndpointWindowsBrowserCacheCleaner(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicyAgentEndpointWindowsBrowserCacheCleaner> allIn(View view) { return all(view, KIND, PolicyAgentEndpointWindowsBrowserCacheCleaner::new); }
+    public static Map<String, PolicyAgentEndpointWindowsBrowserCacheCleaner> allIn(View view) {
+        return all(view, KIND, PolicyAgentEndpointWindowsBrowserCacheCleaner::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * cache-clean-type. Default: <code>all</code>.
@@ -55,7 +62,9 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cacheCleanType() { return readText("cache-clean-type"); }
+    public Optional<String> cacheCleanType() {
+        return readText("cache-clean-type");
+    }
 
     /**
      * clean-passwords. Default: <code>false</code>.
@@ -63,7 +72,9 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cleanPasswords() { return readText("clean-passwords"); }
+    public Optional<String> cleanPasswords() {
+        return readText("clean-passwords");
+    }
 
     /**
      * empty-recycle-bin. Default: <code>false</code>.
@@ -71,7 +82,9 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> emptyRecycleBin() { return readText("empty-recycle-bin"); }
+    public Optional<String> emptyRecycleBin() {
+        return readText("empty-recycle-bin");
+    }
 
     /**
      * empty-temp-folder. Default: <code>false</code>.
@@ -79,7 +92,9 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> emptyTempFolder() { return readText("empty-temp-folder"); }
+    public Optional<String> emptyTempFolder() {
+        return readText("empty-temp-folder");
+    }
 
     /**
      * idle-timeout. Default: <code>0</code>.
@@ -87,7 +102,9 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong idleTimeout() { return readInteger("idle-timeout"); }
+    public OptionalLong idleTimeout() {
+        return readInteger("idle-timeout");
+    }
 
     /**
      * idle-timeout-screen-lock. Default: <code>0</code>.
@@ -95,7 +112,9 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong idleTimeoutScreenLock() { return readInteger("idle-timeout-screen-lock"); }
+    public OptionalLong idleTimeoutScreenLock() {
+        return readInteger("idle-timeout-screen-lock");
+    }
 
     /**
      * monitor-webtop. Default: <code>false</code>.
@@ -103,7 +122,9 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> monitorWebtop() { return readText("monitor-webtop"); }
+    public Optional<String> monitorWebtop() {
+        return readText("monitor-webtop");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -111,7 +132,9 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * remove-connection-entry. Default: <code>false</code>.
@@ -119,5 +142,7 @@ public final class PolicyAgentEndpointWindowsBrowserCacheCleaner extends TypedOb
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> removeConnectionEntry() { return readText("remove-connection-entry"); }
+    public Optional<String> removeConnectionEntry() {
+        return readText("remove-connection-entry");
+    }
 }

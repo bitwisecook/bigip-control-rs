@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.cli;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * tmsh script.
@@ -30,7 +31,9 @@ public final class Script extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Script(Observation observation) { super(KIND, ACCESS, observation); }
+    public Script(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class Script extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Script> allIn(View view) { return all(view, KIND, Script::new); }
+    public static Map<String, Script> allIn(View view) {
+        return all(view, KIND, Script::new);
+    }
 
     /**
      * Definition.
@@ -46,7 +51,9 @@ public final class Script extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> definition() { return readText("definition"); }
+    public Optional<String> definition() {
+        return readText("definition");
+    }
 
     /**
      * app-service.
@@ -54,7 +61,9 @@ public final class Script extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -62,7 +71,9 @@ public final class Script extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * ignore-verification. Default: <code>false</code>.
@@ -70,7 +81,9 @@ public final class Script extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ignoreVerification() { return readText("ignore-verification"); }
+    public Optional<String> ignoreVerification() {
+        return readText("ignore-verification");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -78,7 +91,9 @@ public final class Script extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * proc.
@@ -86,7 +101,9 @@ public final class Script extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proc() { return readText("proc"); }
+    public Optional<String> proc() {
+        return readText("proc");
+    }
 
     /**
      * public-cert.
@@ -94,7 +111,9 @@ public final class Script extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> publicCert() { return readText("public-cert"); }
+    public Optional<String> publicCert() {
+        return readText("public-cert");
+    }
 
     /**
      * script-checksum.
@@ -102,7 +121,9 @@ public final class Script extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> scriptChecksum() { return readText("script-checksum"); }
+    public Optional<String> scriptChecksum() {
+        return readText("script-checksum");
+    }
 
     /**
      * script-signature.
@@ -110,7 +131,9 @@ public final class Script extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> scriptSignature() { return readText("script-signature"); }
+    public Optional<String> scriptSignature() {
+        return readText("script-signature");
+    }
 
     /**
      * signing-action. Default: <code>none</code>.
@@ -118,7 +141,9 @@ public final class Script extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> signingAction() { return readText("signing-action"); }
+    public Optional<String> signingAction() {
+        return readText("signing-action");
+    }
 
     /**
      * signing-key.
@@ -126,7 +151,9 @@ public final class Script extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> signingKey() { return readText("signing-key"); }
+    public Optional<String> signingKey() {
+        return readText("signing-key");
+    }
 
     /**
      * total-signing-status. Default: <code>init</code>. The device sets it.
@@ -134,7 +161,9 @@ public final class Script extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> totalSigningStatus() { return readText("total-signing-status"); }
+    public Optional<String> totalSigningStatus() {
+        return readText("total-signing-status");
+    }
 
     /**
      * verification-status. Default: <code>none</code>. The device sets it.
@@ -142,5 +171,7 @@ public final class Script extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> verificationStatus() { return readText("verification-status"); }
+    public Optional<String> verificationStatus() {
+        return readText("verification-status");
+    }
 }

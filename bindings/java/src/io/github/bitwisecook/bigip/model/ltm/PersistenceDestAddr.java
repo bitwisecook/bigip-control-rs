@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/persistence/dest-addr.
@@ -30,7 +31,9 @@ public final class PersistenceDestAddr extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PersistenceDestAddr(Observation observation) { super(KIND, ACCESS, observation); }
+    public PersistenceDestAddr(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class PersistenceDestAddr extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PersistenceDestAddr> allIn(View view) { return all(view, KIND, PersistenceDestAddr::new); }
+    public static Map<String, PersistenceDestAddr> allIn(View view) {
+        return all(view, KIND, PersistenceDestAddr::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class PersistenceDestAddr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * defaults-from.
@@ -54,7 +61,9 @@ public final class PersistenceDestAddr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -62,7 +71,9 @@ public final class PersistenceDestAddr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * hash-algorithm. Default: <code>default</code>.
@@ -70,7 +81,9 @@ public final class PersistenceDestAddr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hashAlgorithm() { return readText("hash-algorithm"); }
+    public Optional<String> hashAlgorithm() {
+        return readText("hash-algorithm");
+    }
 
     /**
      * mask.
@@ -78,7 +91,9 @@ public final class PersistenceDestAddr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mask() { return readText("mask"); }
+    public Optional<String> mask() {
+        return readText("mask");
+    }
 
     /**
      * match-across-pools. Default: <code>disabled</code>.
@@ -86,7 +101,9 @@ public final class PersistenceDestAddr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> matchAcrossPools() { return readText("match-across-pools"); }
+    public Optional<String> matchAcrossPools() {
+        return readText("match-across-pools");
+    }
 
     /**
      * match-across-services. Default: <code>disabled</code>.
@@ -94,7 +111,9 @@ public final class PersistenceDestAddr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> matchAcrossServices() { return readText("match-across-services"); }
+    public Optional<String> matchAcrossServices() {
+        return readText("match-across-services");
+    }
 
     /**
      * match-across-virtuals. Default: <code>disabled</code>.
@@ -102,7 +121,9 @@ public final class PersistenceDestAddr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> matchAcrossVirtuals() { return readText("match-across-virtuals"); }
+    public Optional<String> matchAcrossVirtuals() {
+        return readText("match-across-virtuals");
+    }
 
     /**
      * mirror. Default: <code>disabled</code>.
@@ -110,7 +131,9 @@ public final class PersistenceDestAddr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mirror() { return readText("mirror"); }
+    public Optional<String> mirror() {
+        return readText("mirror");
+    }
 
     /**
      * mode.
@@ -118,7 +141,9 @@ public final class PersistenceDestAddr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mode() { return readText("mode"); }
+    public Optional<String> mode() {
+        return readText("mode");
+    }
 
     /**
      * override-connection-limit. Default: <code>disabled</code>.
@@ -126,7 +151,9 @@ public final class PersistenceDestAddr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> overrideConnectionLimit() { return readText("override-connection-limit"); }
+    public Optional<String> overrideConnectionLimit() {
+        return readText("override-connection-limit");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -134,7 +161,9 @@ public final class PersistenceDestAddr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * timeout. Default: <code>180</code>.
@@ -142,5 +171,7 @@ public final class PersistenceDestAddr extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> timeout() { return readText("timeout"); }
+    public Optional<String> timeout() {
+        return readText("timeout");
+    }
 }

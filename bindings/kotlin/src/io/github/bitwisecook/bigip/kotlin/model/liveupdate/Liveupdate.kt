@@ -9,18 +9,3 @@
  */
 
 package io.github.bitwisecook.bigip.kotlin.model.liveupdate
-
-import io.github.bitwisecook.bigip.model.liveupdate.AsmAttackSignaturesInstallations
-import io.github.bitwisecook.bigip.model.liveupdate.AsmAttackSignaturesUpdateFiles
-import io.github.bitwisecook.bigip.model.liveupdate.BehavioralWafInstallations
-import io.github.bitwisecook.bigip.model.liveupdate.BehavioralWafUpdateFiles
-import io.github.bitwisecook.bigip.model.liveupdate.BotSignaturesInstallations
-import io.github.bitwisecook.bigip.model.liveupdate.BotSignaturesUpdateFiles
-import io.github.bitwisecook.bigip.model.liveupdate.BrowserChallengesInstallations
-import io.github.bitwisecook.bigip.model.liveupdate.BrowserChallengesUpdateFiles
-import io.github.bitwisecook.bigip.model.liveupdate.FileTransferDownloads
-import io.github.bitwisecook.bigip.model.liveupdate.FileTransferUploads
-import io.github.bitwisecook.bigip.model.liveupdate.ServerTechnologiesInstallations
-import io.github.bitwisecook.bigip.model.liveupdate.ServerTechnologiesUpdateFiles
-import io.github.bitwisecook.bigip.model.liveupdate.ThreatCampaignsInstallations
-import io.github.bitwisecook.bigip.model.liveupdate.ThreatCampaignsUpdateFiles

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.gtm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * gtm/global-settings/metrics.
@@ -31,7 +32,9 @@ public final class GlobalSettingsMetrics extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public GlobalSettingsMetrics(Observation observation) { super(KIND, ACCESS, observation); }
+    public GlobalSettingsMetrics(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class GlobalSettingsMetrics extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, GlobalSettingsMetrics> allIn(View view) { return all(view, KIND, GlobalSettingsMetrics::new); }
+    public static Map<String, GlobalSettingsMetrics> allIn(View view) {
+        return all(view, KIND, GlobalSettingsMetrics::new);
+    }
 
     /**
      * default-probe-limit. Default: <code>12</code>.
@@ -47,7 +52,9 @@ public final class GlobalSettingsMetrics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong defaultProbeLimit() { return readInteger("default-probe-limit"); }
+    public OptionalLong defaultProbeLimit() {
+        return readInteger("default-probe-limit");
+    }
 
     /**
      * hops-packet-length. Default: <code>64</code>.
@@ -55,7 +62,9 @@ public final class GlobalSettingsMetrics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong hopsPacketLength() { return readInteger("hops-packet-length"); }
+    public OptionalLong hopsPacketLength() {
+        return readInteger("hops-packet-length");
+    }
 
     /**
      * hops-sample-count. Default: <code>3</code>.
@@ -63,7 +72,9 @@ public final class GlobalSettingsMetrics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong hopsSampleCount() { return readInteger("hops-sample-count"); }
+    public OptionalLong hopsSampleCount() {
+        return readInteger("hops-sample-count");
+    }
 
     /**
      * hops-timeout. Default: <code>3</code>.
@@ -71,7 +82,9 @@ public final class GlobalSettingsMetrics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong hopsTimeout() { return readInteger("hops-timeout"); }
+    public OptionalLong hopsTimeout() {
+        return readInteger("hops-timeout");
+    }
 
     /**
      * hops-ttl. Default: <code>604800</code>.
@@ -79,7 +92,9 @@ public final class GlobalSettingsMetrics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong hopsTtl() { return readInteger("hops-ttl"); }
+    public OptionalLong hopsTtl() {
+        return readInteger("hops-ttl");
+    }
 
     /**
      * inactive-ldns-ttl. Default: <code>2419200</code>.
@@ -87,7 +102,9 @@ public final class GlobalSettingsMetrics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong inactiveLdnsTtl() { return readInteger("inactive-ldns-ttl"); }
+    public OptionalLong inactiveLdnsTtl() {
+        return readInteger("inactive-ldns-ttl");
+    }
 
     /**
      * inactive-paths-ttl. Default: <code>604800</code>.
@@ -95,7 +112,9 @@ public final class GlobalSettingsMetrics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong inactivePathsTtl() { return readInteger("inactive-paths-ttl"); }
+    public OptionalLong inactivePathsTtl() {
+        return readInteger("inactive-paths-ttl");
+    }
 
     /**
      * ldns-update-interval. Default: <code>20</code>.
@@ -103,7 +122,9 @@ public final class GlobalSettingsMetrics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ldnsUpdateInterval() { return readInteger("ldns-update-interval"); }
+    public OptionalLong ldnsUpdateInterval() {
+        return readInteger("ldns-update-interval");
+    }
 
     /**
      * max-synchronous-monitor-requests. Default: <code>20</code>.
@@ -111,7 +132,9 @@ public final class GlobalSettingsMetrics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxSynchronousMonitorRequests() { return readInteger("max-synchronous-monitor-requests"); }
+    public OptionalLong maxSynchronousMonitorRequests() {
+        return readInteger("max-synchronous-monitor-requests");
+    }
 
     /**
      * metrics-caching. Default: <code>3600</code>.
@@ -119,7 +142,9 @@ public final class GlobalSettingsMetrics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong metricsCaching() { return readInteger("metrics-caching"); }
+    public OptionalLong metricsCaching() {
+        return readInteger("metrics-caching");
+    }
 
     /**
      * metrics-collection-protocols. Default: <code>icmp</code>.
@@ -127,7 +152,9 @@ public final class GlobalSettingsMetrics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> metricsCollectionProtocols() { return readText("metrics-collection-protocols"); }
+    public Optional<String> metricsCollectionProtocols() {
+        return readText("metrics-collection-protocols");
+    }
 
     /**
      * path-ttl. Default: <code>2400</code>.
@@ -135,7 +162,9 @@ public final class GlobalSettingsMetrics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong pathTtl() { return readInteger("path-ttl"); }
+    public OptionalLong pathTtl() {
+        return readInteger("path-ttl");
+    }
 
     /**
      * paths-retry. Default: <code>120</code>.
@@ -143,5 +172,7 @@ public final class GlobalSettingsMetrics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong pathsRetry() { return readInteger("paths-retry"); }
+    public OptionalLong pathsRetry() {
+        return readInteger("paths-retry");
+    }
 }

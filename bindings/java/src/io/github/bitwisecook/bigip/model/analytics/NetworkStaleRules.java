@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.analytics;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * analytics/network/stale-rules.
@@ -31,7 +32,9 @@ public final class NetworkStaleRules extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public NetworkStaleRules(Observation observation) { super(KIND, ACCESS, observation); }
+    public NetworkStaleRules(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class NetworkStaleRules extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, NetworkStaleRules> allIn(View view) { return all(view, KIND, NetworkStaleRules::new); }
+    public static Map<String, NetworkStaleRules> allIn(View view) {
+        return all(view, KIND, NetworkStaleRules::new);
+    }
 
     /**
      * drilldown.
@@ -47,7 +52,9 @@ public final class NetworkStaleRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> drilldown() { return readText("drilldown"); }
+    public Optional<String> drilldown() {
+        return readText("drilldown");
+    }
 
     /**
      * first-rule-number.
@@ -55,7 +62,9 @@ public final class NetworkStaleRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong firstRuleNumber() { return readInteger("first-rule-number"); }
+    public OptionalLong firstRuleNumber() {
+        return readInteger("first-rule-number");
+    }
 
     /**
      * number-of-rules.
@@ -63,7 +72,9 @@ public final class NetworkStaleRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong numberOfRules() { return readInteger("number-of-rules"); }
+    public OptionalLong numberOfRules() {
+        return readInteger("number-of-rules");
+    }
 
     /**
      * range.
@@ -71,7 +82,9 @@ public final class NetworkStaleRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> range() { return readText("range"); }
+    public Optional<String> range() {
+        return readText("range");
+    }
 
     /**
      * type. Default: <code>enforced</code>.
@@ -79,5 +92,7 @@ public final class NetworkStaleRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 }

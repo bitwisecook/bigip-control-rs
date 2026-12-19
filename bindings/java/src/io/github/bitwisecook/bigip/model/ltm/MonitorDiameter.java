@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/monitor/diameter.
@@ -31,7 +32,9 @@ public final class MonitorDiameter extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public MonitorDiameter(Observation observation) { super(KIND, ACCESS, observation); }
+    public MonitorDiameter(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class MonitorDiameter extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, MonitorDiameter> allIn(View view) { return all(view, KIND, MonitorDiameter::new); }
+    public static Map<String, MonitorDiameter> allIn(View view) {
+        return all(view, KIND, MonitorDiameter::new);
+    }
 
     /**
      * acct-application-id.
@@ -47,7 +52,9 @@ public final class MonitorDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> acctApplicationId() { return readText("acct-application-id"); }
+    public Optional<String> acctApplicationId() {
+        return readText("acct-application-id");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class MonitorDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * auth-application-id.
@@ -63,7 +72,9 @@ public final class MonitorDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authApplicationId() { return readText("auth-application-id"); }
+    public Optional<String> authApplicationId() {
+        return readText("auth-application-id");
+    }
 
     /**
      * defaults-from.
@@ -71,7 +82,9 @@ public final class MonitorDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class MonitorDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * destination.
@@ -87,7 +102,9 @@ public final class MonitorDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> destination() { return readText("destination"); }
+    public Optional<String> destination() {
+        return readText("destination");
+    }
 
     /**
      * host-ip-address.
@@ -95,7 +112,9 @@ public final class MonitorDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hostIpAddress() { return readText("host-ip-address"); }
+    public Optional<String> hostIpAddress() {
+        return readText("host-ip-address");
+    }
 
     /**
      * interval.
@@ -103,7 +122,9 @@ public final class MonitorDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong interval() { return readInteger("interval"); }
+    public OptionalLong interval() {
+        return readInteger("interval");
+    }
 
     /**
      * manual-resume.
@@ -111,7 +132,9 @@ public final class MonitorDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> manualResume() { return readText("manual-resume"); }
+    public Optional<String> manualResume() {
+        return readText("manual-resume");
+    }
 
     /**
      * origin-host.
@@ -119,7 +142,9 @@ public final class MonitorDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> originHost() { return readText("origin-host"); }
+    public Optional<String> originHost() {
+        return readText("origin-host");
+    }
 
     /**
      * origin-realm.
@@ -127,7 +152,9 @@ public final class MonitorDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> originRealm() { return readText("origin-realm"); }
+    public Optional<String> originRealm() {
+        return readText("origin-realm");
+    }
 
     /**
      * tm-partition.
@@ -135,7 +162,9 @@ public final class MonitorDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * product-name.
@@ -143,7 +172,9 @@ public final class MonitorDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> productName() { return readText("product-name"); }
+    public Optional<String> productName() {
+        return readText("product-name");
+    }
 
     /**
      * time-until-up.
@@ -151,7 +182,9 @@ public final class MonitorDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong timeUntilUp() { return readInteger("time-until-up"); }
+    public OptionalLong timeUntilUp() {
+        return readInteger("time-until-up");
+    }
 
     /**
      * timeout.
@@ -159,7 +192,9 @@ public final class MonitorDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong timeout() { return readInteger("timeout"); }
+    public OptionalLong timeout() {
+        return readInteger("timeout");
+    }
 
     /**
      * up-interval.
@@ -167,7 +202,9 @@ public final class MonitorDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong upInterval() { return readInteger("up-interval"); }
+    public OptionalLong upInterval() {
+        return readInteger("up-interval");
+    }
 
     /**
      * vendor-id.
@@ -175,7 +212,9 @@ public final class MonitorDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> vendorId() { return readText("vendor-id"); }
+    public Optional<String> vendorId() {
+        return readText("vendor-id");
+    }
 
     /**
      * vendor-specific-acct-application-id.
@@ -183,7 +222,9 @@ public final class MonitorDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> vendorSpecificAcctApplicationId() { return readText("vendor-specific-acct-application-id"); }
+    public Optional<String> vendorSpecificAcctApplicationId() {
+        return readText("vendor-specific-acct-application-id");
+    }
 
     /**
      * vendor-specific-auth-application-id.
@@ -191,7 +232,9 @@ public final class MonitorDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> vendorSpecificAuthApplicationId() { return readText("vendor-specific-auth-application-id"); }
+    public Optional<String> vendorSpecificAuthApplicationId() {
+        return readText("vendor-specific-auth-application-id");
+    }
 
     /**
      * vendor-specific-vendor-id.
@@ -199,5 +242,7 @@ public final class MonitorDiameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> vendorSpecificVendorId() { return readText("vendor-specific-vendor-id"); }
+    public Optional<String> vendorSpecificVendorId() {
+        return readText("vendor-specific-vendor-id");
+    }
 }

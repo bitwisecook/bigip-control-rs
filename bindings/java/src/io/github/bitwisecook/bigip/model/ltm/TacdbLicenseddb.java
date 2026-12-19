@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/tacdb/licenseddb.
@@ -30,7 +31,9 @@ public final class TacdbLicenseddb extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public TacdbLicenseddb(Observation observation) { super(KIND, ACCESS, observation); }
+    public TacdbLicenseddb(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class TacdbLicenseddb extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, TacdbLicenseddb> allIn(View view) { return all(view, KIND, TacdbLicenseddb::new); }
+    public static Map<String, TacdbLicenseddb> allIn(View view) {
+        return all(view, KIND, TacdbLicenseddb::new);
+    }
 
     /**
      * last-sync-datetime.
@@ -46,7 +51,9 @@ public final class TacdbLicenseddb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lastSyncDatetime() { return readText("last-sync-datetime"); }
+    public Optional<String> lastSyncDatetime() {
+        return readText("last-sync-datetime");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -54,7 +61,9 @@ public final class TacdbLicenseddb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * poll-interval. Default: <code>0</code>.
@@ -62,7 +71,9 @@ public final class TacdbLicenseddb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> pollInterval() { return readText("poll-interval"); }
+    public Optional<String> pollInterval() {
+        return readText("poll-interval");
+    }
 
     /**
      * progress-status. Default: <code>not-loaded</code>.
@@ -70,5 +81,7 @@ public final class TacdbLicenseddb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> progressStatus() { return readText("progress-status"); }
+    public Optional<String> progressStatus() {
+        return readText("progress-status");
+    }
 }

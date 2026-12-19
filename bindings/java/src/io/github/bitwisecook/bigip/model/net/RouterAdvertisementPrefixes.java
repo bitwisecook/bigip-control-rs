@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/router-advertisement/prefixes.
@@ -31,7 +32,9 @@ public final class RouterAdvertisementPrefixes extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public RouterAdvertisementPrefixes(Observation observation) { super(KIND, ACCESS, observation); }
+    public RouterAdvertisementPrefixes(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class RouterAdvertisementPrefixes extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, RouterAdvertisementPrefixes> allIn(View view) { return all(view, KIND, RouterAdvertisementPrefixes::new); }
+    public static Map<String, RouterAdvertisementPrefixes> allIn(View view) {
+        return all(view, KIND, RouterAdvertisementPrefixes::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class RouterAdvertisementPrefixes extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * autonomous. Default: <code>true</code>.
@@ -55,7 +62,9 @@ public final class RouterAdvertisementPrefixes extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> autonomous() { return readFlag("autonomous"); }
+    public Optional<Boolean> autonomous() {
+        return readFlag("autonomous");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class RouterAdvertisementPrefixes extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * not-autonomous. Default: <code>true</code>.
@@ -71,7 +82,9 @@ public final class RouterAdvertisementPrefixes extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> notAutonomous() { return readFlag("not-autonomous"); }
+    public Optional<Boolean> notAutonomous() {
+        return readFlag("not-autonomous");
+    }
 
     /**
      * not-on-link. Default: <code>true</code>.
@@ -79,7 +92,9 @@ public final class RouterAdvertisementPrefixes extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> notOnLink() { return readFlag("not-on-link"); }
+    public Optional<Boolean> notOnLink() {
+        return readFlag("not-on-link");
+    }
 
     /**
      * on-link. Default: <code>true</code>.
@@ -87,7 +102,9 @@ public final class RouterAdvertisementPrefixes extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> onLink() { return readFlag("on-link"); }
+    public Optional<Boolean> onLink() {
+        return readFlag("on-link");
+    }
 
     /**
      * preferred-lifetime. Default: <code>604800</code>.
@@ -95,7 +112,9 @@ public final class RouterAdvertisementPrefixes extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong preferredLifetime() { return readInteger("preferred-lifetime"); }
+    public OptionalLong preferredLifetime() {
+        return readInteger("preferred-lifetime");
+    }
 
     /**
      * prefix.
@@ -103,7 +122,9 @@ public final class RouterAdvertisementPrefixes extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> prefix() { return readText("prefix"); }
+    public Optional<String> prefix() {
+        return readText("prefix");
+    }
 
     /**
      * prefix-length.
@@ -111,7 +132,9 @@ public final class RouterAdvertisementPrefixes extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong prefixLength() { return readInteger("prefix-length"); }
+    public OptionalLong prefixLength() {
+        return readInteger("prefix-length");
+    }
 
     /**
      * valid-lifetime. Default: <code>2592000</code>.
@@ -119,5 +142,7 @@ public final class RouterAdvertisementPrefixes extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong validLifetime() { return readInteger("valid-lifetime"); }
+    public OptionalLong validLifetime() {
+        return readInteger("valid-lifetime");
+    }
 }

@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * security/firewall/global-rules.
@@ -30,7 +31,9 @@ public final class FirewallGlobalRules extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public FirewallGlobalRules(Observation observation) { super(KIND, ACCESS, observation); }
+    public FirewallGlobalRules(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class FirewallGlobalRules extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, FirewallGlobalRules> allIn(View view) { return all(view, KIND, FirewallGlobalRules::new); }
+    public static Map<String, FirewallGlobalRules> allIn(View view) {
+        return all(view, KIND, FirewallGlobalRules::new);
+    }
 
     /**
      * description.
@@ -46,7 +51,9 @@ public final class FirewallGlobalRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * enforced-policy.
@@ -54,7 +61,9 @@ public final class FirewallGlobalRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> enforcedPolicy() { return readText("enforced-policy"); }
+    public Optional<String> enforcedPolicy() {
+        return readText("enforced-policy");
+    }
 
     /**
      * tm-name.
@@ -62,7 +71,9 @@ public final class FirewallGlobalRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmName() { return readText("tm-name"); }
+    public Optional<String> tmName() {
+        return readText("tm-name");
+    }
 
     /**
      * service-policy.
@@ -70,7 +81,9 @@ public final class FirewallGlobalRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> servicePolicy() { return readText("service-policy"); }
+    public Optional<String> servicePolicy() {
+        return readText("service-policy");
+    }
 
     /**
      * staged-policy.
@@ -78,7 +91,9 @@ public final class FirewallGlobalRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> stagedPolicy() { return readText("staged-policy"); }
+    public Optional<String> stagedPolicy() {
+        return readText("staged-policy");
+    }
 
     /**
      * active. The device sets it.
@@ -86,7 +101,9 @@ public final class FirewallGlobalRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> active() { return readText("active"); }
+    public Optional<String> active() {
+        return readText("active");
+    }
 
     /**
      * enforced-policy-rules.
@@ -94,7 +111,9 @@ public final class FirewallGlobalRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> enforcedPolicyRules() { return readText("enforced-policy-rules"); }
+    public Optional<String> enforcedPolicyRules() {
+        return readText("enforced-policy-rules");
+    }
 
     /**
      * staged-policy-rules.
@@ -102,5 +121,7 @@ public final class FirewallGlobalRules extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> stagedPolicyRules() { return readText("staged-policy-rules"); }
+    public Optional<String> stagedPolicyRules() {
+        return readText("staged-policy-rules");
+    }
 }

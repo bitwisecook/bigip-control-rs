@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/resource/app-tunnel.
@@ -31,7 +32,9 @@ public final class ResourceAppTunnel extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ResourceAppTunnel(Observation observation) { super(KIND, ACCESS, observation); }
+    public ResourceAppTunnel(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ResourceAppTunnel extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ResourceAppTunnel> allIn(View view) { return all(view, KIND, ResourceAppTunnel::new); }
+    public static Map<String, ResourceAppTunnel> allIn(View view) {
+        return all(view, KIND, ResourceAppTunnel::new);
+    }
 
     /**
      * acl-order. Default: <code>0</code>.
@@ -47,7 +52,9 @@ public final class ResourceAppTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong aclOrder() { return readInteger("acl-order"); }
+    public OptionalLong aclOrder() {
+        return readInteger("acl-order");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class ResourceAppTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * application-launch-warning. Default: <code>true</code>.
@@ -63,7 +72,9 @@ public final class ResourceAppTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> applicationLaunchWarning() { return readText("application-launch-warning"); }
+    public Optional<String> applicationLaunchWarning() {
+        return readText("application-launch-warning");
+    }
 
     /**
      * customization-group.
@@ -71,7 +82,9 @@ public final class ResourceAppTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> customizationGroup() { return readText("customization-group"); }
+    public Optional<String> customizationGroup() {
+        return readText("customization-group");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class ResourceAppTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * java-tunnel. Default: <code>false</code>.
@@ -87,7 +102,9 @@ public final class ResourceAppTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> javaTunnel() { return readText("java-tunnel"); }
+    public Optional<String> javaTunnel() {
+        return readText("java-tunnel");
+    }
 
     /**
      * location-specific. Default: <code>true</code>.
@@ -95,7 +112,9 @@ public final class ResourceAppTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> locationSpecific() { return readText("location-specific"); }
+    public Optional<String> locationSpecific() {
+        return readText("location-specific");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -103,7 +122,9 @@ public final class ResourceAppTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * type. Default: <code>app-tunnel</code>.
@@ -111,7 +132,9 @@ public final class ResourceAppTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 
     /**
      * apps.
@@ -119,5 +142,7 @@ public final class ResourceAppTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> apps() { return readText("apps"); }
+    public Optional<String> apps() {
+        return readText("apps");
+    }
 }

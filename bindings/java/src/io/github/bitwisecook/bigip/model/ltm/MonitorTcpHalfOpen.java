@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/monitor/tcp-half-open.
@@ -31,7 +32,9 @@ public final class MonitorTcpHalfOpen extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public MonitorTcpHalfOpen(Observation observation) { super(KIND, ACCESS, observation); }
+    public MonitorTcpHalfOpen(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class MonitorTcpHalfOpen extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, MonitorTcpHalfOpen> allIn(View view) { return all(view, KIND, MonitorTcpHalfOpen::new); }
+    public static Map<String, MonitorTcpHalfOpen> allIn(View view) {
+        return all(view, KIND, MonitorTcpHalfOpen::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class MonitorTcpHalfOpen extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * defaults-from.
@@ -55,7 +62,9 @@ public final class MonitorTcpHalfOpen extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class MonitorTcpHalfOpen extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * destination.
@@ -71,7 +82,9 @@ public final class MonitorTcpHalfOpen extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> destination() { return readText("destination"); }
+    public Optional<String> destination() {
+        return readText("destination");
+    }
 
     /**
      * interval.
@@ -79,7 +92,9 @@ public final class MonitorTcpHalfOpen extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong interval() { return readInteger("interval"); }
+    public OptionalLong interval() {
+        return readInteger("interval");
+    }
 
     /**
      * manual-resume.
@@ -87,7 +102,9 @@ public final class MonitorTcpHalfOpen extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> manualResume() { return readText("manual-resume"); }
+    public Optional<String> manualResume() {
+        return readText("manual-resume");
+    }
 
     /**
      * tm-partition.
@@ -95,7 +112,9 @@ public final class MonitorTcpHalfOpen extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * time-until-up.
@@ -103,7 +122,9 @@ public final class MonitorTcpHalfOpen extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong timeUntilUp() { return readInteger("time-until-up"); }
+    public OptionalLong timeUntilUp() {
+        return readInteger("time-until-up");
+    }
 
     /**
      * timeout.
@@ -111,7 +132,9 @@ public final class MonitorTcpHalfOpen extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong timeout() { return readInteger("timeout"); }
+    public OptionalLong timeout() {
+        return readInteger("timeout");
+    }
 
     /**
      * transparent.
@@ -119,7 +142,9 @@ public final class MonitorTcpHalfOpen extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> transparent() { return readText("transparent"); }
+    public Optional<String> transparent() {
+        return readText("transparent");
+    }
 
     /**
      * up-interval.
@@ -127,5 +152,7 @@ public final class MonitorTcpHalfOpen extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong upInterval() { return readInteger("up-interval"); }
+    public OptionalLong upInterval() {
+        return readInteger("up-interval");
+    }
 }

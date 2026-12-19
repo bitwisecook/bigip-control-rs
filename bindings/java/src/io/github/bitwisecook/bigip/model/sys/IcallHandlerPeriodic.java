@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/icall/handler/periodic.
@@ -31,7 +32,9 @@ public final class IcallHandlerPeriodic extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public IcallHandlerPeriodic(Observation observation) { super(KIND, ACCESS, observation); }
+    public IcallHandlerPeriodic(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class IcallHandlerPeriodic extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, IcallHandlerPeriodic> allIn(View view) { return all(view, KIND, IcallHandlerPeriodic::new); }
+    public static Map<String, IcallHandlerPeriodic> allIn(View view) {
+        return all(view, KIND, IcallHandlerPeriodic::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class IcallHandlerPeriodic extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * arguments.
@@ -55,7 +62,9 @@ public final class IcallHandlerPeriodic extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> arguments() { return readText("arguments"); }
+    public Optional<String> arguments() {
+        return readText("arguments");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class IcallHandlerPeriodic extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * first-occurrence. Default: <code>0</code>.
@@ -71,7 +82,9 @@ public final class IcallHandlerPeriodic extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> firstOccurrence() { return readText("first-occurrence"); }
+    public Optional<String> firstOccurrence() {
+        return readText("first-occurrence");
+    }
 
     /**
      * interval. Default: <code>1</code>.
@@ -79,7 +92,9 @@ public final class IcallHandlerPeriodic extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong interval() { return readInteger("interval"); }
+    public OptionalLong interval() {
+        return readInteger("interval");
+    }
 
     /**
      * last-occurrence. Default: <code>-1</code>.
@@ -87,7 +102,9 @@ public final class IcallHandlerPeriodic extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lastOccurrence() { return readText("last-occurrence"); }
+    public Optional<String> lastOccurrence() {
+        return readText("last-occurrence");
+    }
 
     /**
      * script.
@@ -95,7 +112,9 @@ public final class IcallHandlerPeriodic extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> script() { return readText("script"); }
+    public Optional<String> script() {
+        return readText("script");
+    }
 
     /**
      * status. Default: <code>active</code>.
@@ -103,5 +122,7 @@ public final class IcallHandlerPeriodic extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> status() { return readText("status"); }
+    public Optional<String> status() {
+        return readText("status");
+    }
 }

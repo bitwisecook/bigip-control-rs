@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.pem;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * pem/global-settings/session-mgmt-attributes.
@@ -30,7 +31,9 @@ public final class GlobalSettingsSessionMgmtAttributes extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public GlobalSettingsSessionMgmtAttributes(Observation observation) { super(KIND, ACCESS, observation); }
+    public GlobalSettingsSessionMgmtAttributes(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class GlobalSettingsSessionMgmtAttributes extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, GlobalSettingsSessionMgmtAttributes> allIn(View view) { return all(view, KIND, GlobalSettingsSessionMgmtAttributes::new); }
+    public static Map<String, GlobalSettingsSessionMgmtAttributes> allIn(View view) {
+        return all(view, KIND, GlobalSettingsSessionMgmtAttributes::new);
+    }
 
     /**
      * clear-on-nas-reboot. Default: <code>disabled</code>.
@@ -46,7 +51,9 @@ public final class GlobalSettingsSessionMgmtAttributes extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clearOnNasReboot() { return readText("clear-on-nas-reboot"); }
+    public Optional<String> clearOnNasReboot() {
+        return readText("clear-on-nas-reboot");
+    }
 
     /**
      * flow-term-on-sess-delete.
@@ -54,5 +61,7 @@ public final class GlobalSettingsSessionMgmtAttributes extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> flowTermOnSessDelete() { return readText("flow-term-on-sess-delete"); }
+    public Optional<String> flowTermOnSessDelete() {
+        return readText("flow-term-on-sess-delete");
+    }
 }

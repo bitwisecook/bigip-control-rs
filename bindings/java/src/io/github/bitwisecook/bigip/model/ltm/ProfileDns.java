@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/dns.
@@ -31,7 +32,9 @@ public final class ProfileDns extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileDns(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileDns(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ProfileDns extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileDns> allIn(View view) { return all(view, KIND, ProfileDns::new); }
+    public static Map<String, ProfileDns> allIn(View view) {
+        return all(view, KIND, ProfileDns::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * avr-dnsstat-sample-rate. Default: <code>0</code>.
@@ -55,7 +62,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong avrDnsstatSampleRate() { return readInteger("avr-dnsstat-sample-rate"); }
+    public OptionalLong avrDnsstatSampleRate() {
+        return readInteger("avr-dnsstat-sample-rate");
+    }
 
     /**
      * cache.
@@ -63,7 +72,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cache() { return readText("cache"); }
+    public Optional<String> cache() {
+        return readText("cache");
+    }
 
     /**
      * defaults-from.
@@ -71,7 +82,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * dns-security.
@@ -87,7 +102,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dnsSecurity() { return readText("dns-security"); }
+    public Optional<String> dnsSecurity() {
+        return readText("dns-security");
+    }
 
     /**
      * dns64. Default: <code>disabled</code>.
@@ -95,7 +112,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dns64() { return readText("dns64"); }
+    public Optional<String> dns64() {
+        return readText("dns64");
+    }
 
     /**
      * dns64-additional-section-rewrite. Default: <code>disabled</code>.
@@ -103,7 +122,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dns64AdditionalSectionRewrite() { return readText("dns64-additional-section-rewrite"); }
+    public Optional<String> dns64AdditionalSectionRewrite() {
+        return readText("dns64-additional-section-rewrite");
+    }
 
     /**
      * dns64-prefix.
@@ -111,7 +132,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dns64Prefix() { return readText("dns64-prefix"); }
+    public Optional<String> dns64Prefix() {
+        return readText("dns64-prefix");
+    }
 
     /**
      * enable-cache. Default: <code>no</code>.
@@ -119,7 +142,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> enableCache() { return readText("enable-cache"); }
+    public Optional<String> enableCache() {
+        return readText("enable-cache");
+    }
 
     /**
      * enable-dns-express. Default: <code>yes</code>.
@@ -127,7 +152,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> enableDnsExpress() { return readText("enable-dns-express"); }
+    public Optional<String> enableDnsExpress() {
+        return readText("enable-dns-express");
+    }
 
     /**
      * enable-dns-firewall. Default: <code>no</code>.
@@ -135,7 +162,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> enableDnsFirewall() { return readText("enable-dns-firewall"); }
+    public Optional<String> enableDnsFirewall() {
+        return readText("enable-dns-firewall");
+    }
 
     /**
      * enable-dnssec. Default: <code>yes</code>.
@@ -143,7 +172,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> enableDnssec() { return readText("enable-dnssec"); }
+    public Optional<String> enableDnssec() {
+        return readText("enable-dnssec");
+    }
 
     /**
      * enable-gtm. Default: <code>yes</code>.
@@ -151,7 +182,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> enableGtm() { return readText("enable-gtm"); }
+    public Optional<String> enableGtm() {
+        return readText("enable-gtm");
+    }
 
     /**
      * enable-hardware-query-validation. Default: <code>no</code>.
@@ -159,7 +192,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> enableHardwareQueryValidation() { return readText("enable-hardware-query-validation"); }
+    public Optional<String> enableHardwareQueryValidation() {
+        return readText("enable-hardware-query-validation");
+    }
 
     /**
      * enable-hardware-response-cache. Default: <code>no</code>.
@@ -167,7 +202,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> enableHardwareResponseCache() { return readText("enable-hardware-response-cache"); }
+    public Optional<String> enableHardwareResponseCache() {
+        return readText("enable-hardware-response-cache");
+    }
 
     /**
      * enable-logging. Default: <code>no</code>.
@@ -175,7 +212,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> enableLogging() { return readText("enable-logging"); }
+    public Optional<String> enableLogging() {
+        return readText("enable-logging");
+    }
 
     /**
      * enable-rapid-response. Default: <code>no</code>.
@@ -183,7 +222,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> enableRapidResponse() { return readText("enable-rapid-response"); }
+    public Optional<String> enableRapidResponse() {
+        return readText("enable-rapid-response");
+    }
 
     /**
      * log-profile.
@@ -191,7 +232,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logProfile() { return readText("log-profile"); }
+    public Optional<String> logProfile() {
+        return readText("log-profile");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -199,7 +242,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * process-rd. Default: <code>yes</code>.
@@ -207,7 +252,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> processRd() { return readText("process-rd"); }
+    public Optional<String> processRd() {
+        return readText("process-rd");
+    }
 
     /**
      * process-xfr. Default: <code>no</code>.
@@ -215,7 +262,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> processXfr() { return readText("process-xfr"); }
+    public Optional<String> processXfr() {
+        return readText("process-xfr");
+    }
 
     /**
      * rapid-response-last-action. Default: <code>drop</code>.
@@ -223,7 +272,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rapidResponseLastAction() { return readText("rapid-response-last-action"); }
+    public Optional<String> rapidResponseLastAction() {
+        return readText("rapid-response-last-action");
+    }
 
     /**
      * unhandled-query-action. Default: <code>allow</code>.
@@ -231,7 +282,9 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> unhandledQueryAction() { return readText("unhandled-query-action"); }
+    public Optional<String> unhandledQueryAction() {
+        return readText("unhandled-query-action");
+    }
 
     /**
      * use-local-bind. Default: <code>yes</code>.
@@ -239,5 +292,7 @@ public final class ProfileDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> useLocalBind() { return readText("use-local-bind"); }
+    public Optional<String> useLocalBind() {
+        return readText("use-local-bind");
+    }
 }

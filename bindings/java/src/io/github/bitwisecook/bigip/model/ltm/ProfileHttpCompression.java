@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/http-compression.
@@ -31,7 +32,9 @@ public final class ProfileHttpCompression extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileHttpCompression(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileHttpCompression(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ProfileHttpCompression extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileHttpCompression> allIn(View view) { return all(view, KIND, ProfileHttpCompression::new); }
+    public static Map<String, ProfileHttpCompression> allIn(View view) {
+        return all(view, KIND, ProfileHttpCompression::new);
+    }
 
     /**
      * allow-http-10.
@@ -47,7 +52,9 @@ public final class ProfileHttpCompression extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> allowHttp10() { return readText("allow-http-10"); }
+    public Optional<String> allowHttp10() {
+        return readText("allow-http-10");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class ProfileHttpCompression extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * browser-workarounds.
@@ -63,7 +72,9 @@ public final class ProfileHttpCompression extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> browserWorkarounds() { return readText("browser-workarounds"); }
+    public Optional<String> browserWorkarounds() {
+        return readText("browser-workarounds");
+    }
 
     /**
      * buffer-size.
@@ -71,7 +82,9 @@ public final class ProfileHttpCompression extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong bufferSize() { return readInteger("buffer-size"); }
+    public OptionalLong bufferSize() {
+        return readInteger("buffer-size");
+    }
 
     /**
      * content-type-exclude.
@@ -79,7 +92,9 @@ public final class ProfileHttpCompression extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> contentTypeExclude() { return readText("content-type-exclude"); }
+    public Optional<String> contentTypeExclude() {
+        return readText("content-type-exclude");
+    }
 
     /**
      * content-type-include.
@@ -87,7 +102,9 @@ public final class ProfileHttpCompression extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> contentTypeInclude() { return readText("content-type-include"); }
+    public Optional<String> contentTypeInclude() {
+        return readText("content-type-include");
+    }
 
     /**
      * cpu-saver.
@@ -95,7 +112,9 @@ public final class ProfileHttpCompression extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cpuSaver() { return readText("cpu-saver"); }
+    public Optional<String> cpuSaver() {
+        return readText("cpu-saver");
+    }
 
     /**
      * cpu-saver-high. Default: <code>90</code>.
@@ -103,7 +122,9 @@ public final class ProfileHttpCompression extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong cpuSaverHigh() { return readInteger("cpu-saver-high"); }
+    public OptionalLong cpuSaverHigh() {
+        return readInteger("cpu-saver-high");
+    }
 
     /**
      * cpu-saver-low. Default: <code>75</code>.
@@ -111,7 +132,9 @@ public final class ProfileHttpCompression extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong cpuSaverLow() { return readInteger("cpu-saver-low"); }
+    public OptionalLong cpuSaverLow() {
+        return readInteger("cpu-saver-low");
+    }
 
     /**
      * defaults-from.
@@ -119,7 +142,9 @@ public final class ProfileHttpCompression extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -127,7 +152,9 @@ public final class ProfileHttpCompression extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * gzip-level.
@@ -135,7 +162,9 @@ public final class ProfileHttpCompression extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong gzipLevel() { return readInteger("gzip-level"); }
+    public OptionalLong gzipLevel() {
+        return readInteger("gzip-level");
+    }
 
     /**
      * gzip-memory-level.
@@ -143,7 +172,9 @@ public final class ProfileHttpCompression extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong gzipMemoryLevel() { return readInteger("gzip-memory-level"); }
+    public OptionalLong gzipMemoryLevel() {
+        return readInteger("gzip-memory-level");
+    }
 
     /**
      * gzip-window-size.
@@ -151,7 +182,9 @@ public final class ProfileHttpCompression extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong gzipWindowSize() { return readInteger("gzip-window-size"); }
+    public OptionalLong gzipWindowSize() {
+        return readInteger("gzip-window-size");
+    }
 
     /**
      * keep-accept-encoding.
@@ -159,7 +192,9 @@ public final class ProfileHttpCompression extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> keepAcceptEncoding() { return readText("keep-accept-encoding"); }
+    public Optional<String> keepAcceptEncoding() {
+        return readText("keep-accept-encoding");
+    }
 
     /**
      * method-prefer. Default: <code>deflate</code>.
@@ -167,7 +202,9 @@ public final class ProfileHttpCompression extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> methodPrefer() { return readText("method-prefer"); }
+    public Optional<String> methodPrefer() {
+        return readText("method-prefer");
+    }
 
     /**
      * min-size.
@@ -175,7 +212,9 @@ public final class ProfileHttpCompression extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong minSize() { return readInteger("min-size"); }
+    public OptionalLong minSize() {
+        return readInteger("min-size");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -183,7 +222,9 @@ public final class ProfileHttpCompression extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * selective.
@@ -191,7 +232,9 @@ public final class ProfileHttpCompression extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> selective() { return readText("selective"); }
+    public Optional<String> selective() {
+        return readText("selective");
+    }
 
     /**
      * uri-exclude.
@@ -199,7 +242,9 @@ public final class ProfileHttpCompression extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> uriExclude() { return readText("uri-exclude"); }
+    public Optional<String> uriExclude() {
+        return readText("uri-exclude");
+    }
 
     /**
      * uri-include.
@@ -207,7 +252,9 @@ public final class ProfileHttpCompression extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> uriInclude() { return readText("uri-include"); }
+    public Optional<String> uriInclude() {
+        return readText("uri-include");
+    }
 
     /**
      * vary-header.
@@ -215,5 +262,7 @@ public final class ProfileHttpCompression extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> varyHeader() { return readText("vary-header"); }
+    public Optional<String> varyHeader() {
+        return readText("vary-header");
+    }
 }

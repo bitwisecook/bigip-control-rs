@@ -81,11 +81,7 @@ fn index_file(interface: &Interface) -> String {
         "pub use runtime::{Access, EditBase, EditKind, PartsEdit, ReadKind, all, get};\n\n",
     );
     out.push_str("/// The digest of the compiled catalogue that the types come from.\n");
-    let _ = writeln!(
-        out,
-        "pub const CATALOGUE: &str =\n    \"{}\";",
-        interface.digest
-    );
+    let _ = writeln!(out, "pub const CATALOGUE: &str = \"{}\";", interface.digest);
     out.push_str("\n/// The modules of the catalogue, each with the feature `model-<module>`.\n");
     out.push_str("pub const MODULES: &[&str] = &[\n");
     for module in &interface.modules {
@@ -95,7 +91,7 @@ fn index_file(interface: &Interface) -> String {
     for module in &interface.modules {
         let _ = write!(
             out,
-            "\n#[cfg(feature = \"{}\")]\n#[rustfmt::skip]\npub mod {};\n",
+            "\n#[cfg(feature = \"{}\")]\npub mod {};\n",
             feature(&module.name),
             module.name(RS)
         );

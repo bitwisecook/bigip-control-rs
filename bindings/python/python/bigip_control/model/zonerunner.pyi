@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class Options(Object):
     """ZoneRunner options.
 
@@ -30,7 +29,6 @@ class Options(Object):
     @property
     def check_integrity(self) -> bool | None:
         """Check integrity."""
-
 
 class OptionsEdit(Edit):
     """The changes to one ``zonerunner/options`` in a transaction. Assign a field to set it, and call
@@ -67,7 +65,6 @@ class OptionsEdit(Edit):
     def clear_check_integrity(self) -> None:
         """Clears ``check-integrity``."""
 
-
 class Record(Object):
     """ZoneRunner record set.
 
@@ -82,7 +79,6 @@ class Record(Object):
     @property
     def data(self) -> str | None:
         """Data of each record, one on each line, in sorted order."""
-
 
 class RecordEdit(Edit):
     """The changes to one ``zonerunner/record`` in a transaction. Assign a field to set it, and call
@@ -105,7 +101,6 @@ class RecordEdit(Edit):
     def clear_data(self) -> None:
         """Clears ``data``."""
 
-
 class ViewObject(Object):
     """ZoneRunner view.
 
@@ -121,7 +116,6 @@ class ViewObject(Object):
     def address(self) -> addresses.Address | None:
         """Loopback address of the view. The device sets it."""
 
-
 class ViewObjectEdit(Edit):
     """The changes to one ``zonerunner/view`` in a transaction. Assign a field to set it, and call
     its ``clear_`` method to clear it.
@@ -135,7 +129,6 @@ class ViewObjectEdit(Edit):
         """Clients that the view matches, after its own address."""
     def clear_match_clients(self) -> None:
         """Clears ``match-clients``."""
-
 
 class Zone(Object):
     """ZoneRunner zone.
@@ -160,7 +153,6 @@ class Zone(Object):
     @property
     def file(self) -> str | None:
         """Zone file. The device sets it."""
-
 
 class ZoneEdit(Edit):
     """The changes to one ``zonerunner/zone`` in a transaction. Assign a field to set it, and call
@@ -196,7 +188,6 @@ class ZoneEdit(Edit):
         """Name servers of the zone apex, with a space between them. Only a replacement of the object changes it."""
     def clear_name_servers(self) -> None:
         """Clears ``name-servers``."""
-
 
 __all__ = [
     "Options",

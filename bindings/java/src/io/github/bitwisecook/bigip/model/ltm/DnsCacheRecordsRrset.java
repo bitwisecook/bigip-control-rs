@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/dns/cache/records/rrset.
@@ -31,7 +32,9 @@ public final class DnsCacheRecordsRrset extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DnsCacheRecordsRrset(Observation observation) { super(KIND, ACCESS, observation); }
+    public DnsCacheRecordsRrset(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class DnsCacheRecordsRrset extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DnsCacheRecordsRrset> allIn(View view) { return all(view, KIND, DnsCacheRecordsRrset::new); }
+    public static Map<String, DnsCacheRecordsRrset> allIn(View view) {
+        return all(view, KIND, DnsCacheRecordsRrset::new);
+    }
 
     /**
      * cache.
@@ -47,7 +52,9 @@ public final class DnsCacheRecordsRrset extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cache() { return readText("cache"); }
+    public Optional<String> cache() {
+        return readText("cache");
+    }
 
     /**
      * tm-class.
@@ -55,7 +62,9 @@ public final class DnsCacheRecordsRrset extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmClass() { return readText("tm-class"); }
+    public Optional<String> tmClass() {
+        return readText("tm-class");
+    }
 
     /**
      * owner.
@@ -63,7 +72,9 @@ public final class DnsCacheRecordsRrset extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> owner() { return readText("owner"); }
+    public Optional<String> owner() {
+        return readText("owner");
+    }
 
     /**
      * slot. Default: <code>0</code>. The device sets it.
@@ -71,7 +82,9 @@ public final class DnsCacheRecordsRrset extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong slot() { return readInteger("slot"); }
+    public OptionalLong slot() {
+        return readInteger("slot");
+    }
 
     /**
      * tmm. Default: <code>-1</code>. The device sets it.
@@ -79,7 +92,9 @@ public final class DnsCacheRecordsRrset extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong tmm() { return readInteger("tmm"); }
+    public OptionalLong tmm() {
+        return readInteger("tmm");
+    }
 
     /**
      * ttl-range.
@@ -87,7 +102,9 @@ public final class DnsCacheRecordsRrset extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ttlRange() { return readText("ttl-range"); }
+    public Optional<String> ttlRange() {
+        return readText("ttl-range");
+    }
 
     /**
      * type.
@@ -95,5 +112,7 @@ public final class DnsCacheRecordsRrset extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 }

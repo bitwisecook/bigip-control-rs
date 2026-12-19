@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.gtm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * gtm/server/virtual-servers.
@@ -31,7 +32,9 @@ public final class ServerVirtualServers extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ServerVirtualServers(Observation observation) { super(KIND, ACCESS, observation); }
+    public ServerVirtualServers(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ServerVirtualServers extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ServerVirtualServers> allIn(View view) { return all(view, KIND, ServerVirtualServers::new); }
+    public static Map<String, ServerVirtualServers> allIn(View view) {
+        return all(view, KIND, ServerVirtualServers::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class ServerVirtualServers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -55,7 +62,9 @@ public final class ServerVirtualServers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * destination.
@@ -63,7 +72,9 @@ public final class ServerVirtualServers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> destination() { return readText("destination"); }
+    public Optional<String> destination() {
+        return readText("destination");
+    }
 
     /**
      * disabled. Default: <code>true</code>.
@@ -71,7 +82,9 @@ public final class ServerVirtualServers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> disabled() { return readFlag("disabled"); }
+    public Optional<Boolean> disabled() {
+        return readFlag("disabled");
+    }
 
     /**
      * enabled. Default: <code>true</code>.
@@ -79,7 +92,9 @@ public final class ServerVirtualServers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> enabled() { return readFlag("enabled"); }
+    public Optional<Boolean> enabled() {
+        return readFlag("enabled");
+    }
 
     /**
      * explicit-link-name.
@@ -87,7 +102,9 @@ public final class ServerVirtualServers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> explicitLinkName() { return readText("explicit-link-name"); }
+    public Optional<String> explicitLinkName() {
+        return readText("explicit-link-name");
+    }
 
     /**
      * limit-max-bps.
@@ -95,7 +112,9 @@ public final class ServerVirtualServers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong limitMaxBps() { return readInteger("limit-max-bps"); }
+    public OptionalLong limitMaxBps() {
+        return readInteger("limit-max-bps");
+    }
 
     /**
      * limit-max-bps-status. Default: <code>disabled</code>.
@@ -103,7 +122,9 @@ public final class ServerVirtualServers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> limitMaxBpsStatus() { return readText("limit-max-bps-status"); }
+    public Optional<String> limitMaxBpsStatus() {
+        return readText("limit-max-bps-status");
+    }
 
     /**
      * limit-max-connections.
@@ -111,7 +132,9 @@ public final class ServerVirtualServers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong limitMaxConnections() { return readInteger("limit-max-connections"); }
+    public OptionalLong limitMaxConnections() {
+        return readInteger("limit-max-connections");
+    }
 
     /**
      * limit-max-connections-status. Default: <code>disabled</code>.
@@ -119,7 +142,9 @@ public final class ServerVirtualServers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> limitMaxConnectionsStatus() { return readText("limit-max-connections-status"); }
+    public Optional<String> limitMaxConnectionsStatus() {
+        return readText("limit-max-connections-status");
+    }
 
     /**
      * limit-max-pps.
@@ -127,7 +152,9 @@ public final class ServerVirtualServers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong limitMaxPps() { return readInteger("limit-max-pps"); }
+    public OptionalLong limitMaxPps() {
+        return readInteger("limit-max-pps");
+    }
 
     /**
      * limit-max-pps-status. Default: <code>disabled</code>.
@@ -135,7 +162,9 @@ public final class ServerVirtualServers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> limitMaxPpsStatus() { return readText("limit-max-pps-status"); }
+    public Optional<String> limitMaxPpsStatus() {
+        return readText("limit-max-pps-status");
+    }
 
     /**
      * ltm-name.
@@ -143,7 +172,9 @@ public final class ServerVirtualServers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ltmName() { return readText("ltm-name"); }
+    public Optional<String> ltmName() {
+        return readText("ltm-name");
+    }
 
     /**
      * monitor.
@@ -151,7 +182,9 @@ public final class ServerVirtualServers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> monitor() { return readText("monitor"); }
+    public Optional<String> monitor() {
+        return readText("monitor");
+    }
 
     /**
      * translation-address.
@@ -159,7 +192,9 @@ public final class ServerVirtualServers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> translationAddress() { return readText("translation-address"); }
+    public Optional<String> translationAddress() {
+        return readText("translation-address");
+    }
 
     /**
      * translation-port. Default: <code>0</code>.
@@ -167,5 +202,7 @@ public final class ServerVirtualServers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong translationPort() { return readInteger("translation-port"); }
+    public OptionalLong translationPort() {
+        return readInteger("translation-port");
+    }
 }

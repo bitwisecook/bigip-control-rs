@@ -9,12 +9,3 @@
  */
 
 package io.github.bitwisecook.bigip.kotlin.model.file
-
-import io.github.bitwisecook.bigip.model.file.ApmAaaKerberosKeytabFile
-import io.github.bitwisecook.bigip.model.file.ApmAaaPingAccessPropertiesFiles
-import io.github.bitwisecook.bigip.model.file.ApmAaaSecuridConfigFiles
-import io.github.bitwisecook.bigip.model.file.ApmEpsecEpsecFileObject
-import io.github.bitwisecook.bigip.model.file.ApmPolicyCustomizationGroup
-import io.github.bitwisecook.bigip.model.file.ApmPolicyCustomizationImageFile
-import io.github.bitwisecook.bigip.model.file.ApmPolicyCustomizationTemplateFile
-import io.github.bitwisecook.bigip.model.file.ApmResourceSandboxFile

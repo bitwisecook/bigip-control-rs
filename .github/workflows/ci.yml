@@ -22,6 +22,36 @@ jobs:
           git checkout --detach "$GITHUB_SHA"
       - run: bash tools/sync-bigip-conf-tree-rs.sh
       - run: rustup show
+      # The formatters of the generated files, at the versions of
+      # bindings/generator/formatters.toml. rustfmt comes with the toolchain. The
+      # Swift test skips, as swift-format is not on this runner.
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '27'
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+        with:
+          ruby-version: '3.4'
+      - name: Install the formatters of the generated files
+        run: |
+          tools="$RUNNER_TEMP/formatters"
+          mkdir -p "$tools/bin"
+          pipx install ruff==0.12.9
+          pipx install clang-format==23.1.8
+          gem install --no-document rubocop -v 1.93.0
+          curl -fsSL -o "$tools/deno.zip" https://github.com/denoland/deno/releases/download/v2.9.9/deno-x86_64-unknown-linux-gnu.zip
+          unzip -q -d "$tools/bin" "$tools/deno.zip"
+          curl -fsSL -o "$tools/ktfmt.jar" https://github.com/Kotlin/ktfmt/releases/download/v0.65.1/ktfmt-0.65.1-with-dependencies.jar
+          curl -fsSL -o "$tools/google-java-format.jar" https://github.com/google/google-java-format/releases/download/v2.0.0/google-java-format-2.0.0-all-deps.jar
+          for tool in ktfmt google-java-format; do
+            printf '#!/bin/sh\nexec java -jar "%s/%s.jar" "$@"\n' "$tools" "$tool" > "$tools/bin/$tool"
+            chmod +x "$tools/bin/$tool"
+          done
+          echo "$tools/bin" >> "$GITHUB_PATH"
       - run: cargo fmt --all --check
       - run: python3 tools/check-layers.py
       - run: python3 tools/check-errors.py

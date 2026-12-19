@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * security/ip-intelligence/info.
@@ -30,7 +31,9 @@ public final class IpIntelligenceInfo extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public IpIntelligenceInfo(Observation observation) { super(KIND, ACCESS, observation); }
+    public IpIntelligenceInfo(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class IpIntelligenceInfo extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, IpIntelligenceInfo> allIn(View view) { return all(view, KIND, IpIntelligenceInfo::new); }
+    public static Map<String, IpIntelligenceInfo> allIn(View view) {
+        return all(view, KIND, IpIntelligenceInfo::new);
+    }
 
     /**
      * address.
@@ -46,7 +51,9 @@ public final class IpIntelligenceInfo extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> address() { return readText("address"); }
+    public Optional<String> address() {
+        return readText("address");
+    }
 
     /**
      * route-domain.
@@ -54,7 +61,9 @@ public final class IpIntelligenceInfo extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> routeDomain() { return readText("route-domain"); }
+    public Optional<String> routeDomain() {
+        return readText("route-domain");
+    }
 
     /**
      * virtual-server.
@@ -62,5 +71,7 @@ public final class IpIntelligenceInfo extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> virtualServer() { return readText("virtual-server"); }
+    public Optional<String> virtualServer() {
+        return readText("virtual-server");
+    }
 }

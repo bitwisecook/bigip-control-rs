@@ -14903,7 +14903,8 @@ impl PoolEdit<'_> {
     ///
     /// gateway-failsafe-device.
     pub fn set_gateway_failsafe_device(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("gateway-failsafe-device", Value::Text(value.into()));
+        self.0
+            .set("gateway-failsafe-device", Value::Text(value.into()));
         self
     }
 
@@ -14917,7 +14918,8 @@ impl PoolEdit<'_> {
     ///
     /// ignore-persisted-weight. Default: `disabled`.
     pub fn set_ignore_persisted_weight(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("ignore-persisted-weight", Value::Text(value.into()));
+        self.0
+            .set("ignore-persisted-weight", Value::Text(value.into()));
         self
     }
 
@@ -15015,7 +15017,8 @@ impl PoolEdit<'_> {
     ///
     /// min-up-members-action. Default: `failover`.
     pub fn set_min_up_members_action(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("min-up-members-action", Value::Text(value.into()));
+        self.0
+            .set("min-up-members-action", Value::Text(value.into()));
         self
     }
 
@@ -15029,7 +15032,8 @@ impl PoolEdit<'_> {
     ///
     /// min-up-members-checking. Default: `disabled`.
     pub fn set_min_up_members_checking(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("min-up-members-checking", Value::Text(value.into()));
+        self.0
+            .set("min-up-members-checking", Value::Text(value.into()));
         self
     }
 
@@ -15071,7 +15075,8 @@ impl PoolEdit<'_> {
     ///
     /// queue-on-connection-limit. Default: `disabled`.
     pub fn set_queue_on_connection_limit(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("queue-on-connection-limit", Value::Text(value.into()));
+        self.0
+            .set("queue-on-connection-limit", Value::Text(value.into()));
         self
     }
 
@@ -15141,7 +15146,8 @@ impl PoolEdit<'_> {
     ///
     /// traffic-acceleration-status. Default: `none`.
     pub fn set_traffic_acceleration_status(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("traffic-acceleration-status", Value::Text(value.into()));
+        self.0
+            .set("traffic-acceleration-status", Value::Text(value.into()));
         self
     }
 
@@ -15518,7 +15524,8 @@ impl PoolMembersEdit<'_> {
     ///
     /// traffic-acceleration-status. Default: `none`.
     pub fn set_traffic_acceleration_status(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("traffic-acceleration-status", Value::Text(value.into()));
+        self.0
+            .set("traffic-acceleration-status", Value::Text(value.into()));
         self
     }
 
@@ -16730,7 +16737,8 @@ impl ProfileClientSslEdit<'_> {
     ///
     /// allow-dynamic-record-sizing.
     pub fn set_allow_dynamic_record_sizing(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("allow-dynamic-record-sizing", Value::Text(value.into()));
+        self.0
+            .set("allow-dynamic-record-sizing", Value::Text(value.into()));
         self
     }
 
@@ -16814,7 +16822,8 @@ impl ProfileClientSslEdit<'_> {
     ///
     /// bypass-on-client-cert-fail. Default: `disabled`.
     pub fn set_bypass_on_client_cert_fail(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("bypass-on-client-cert-fail", Value::Text(value.into()));
+        self.0
+            .set("bypass-on-client-cert-fail", Value::Text(value.into()));
         self
     }
 
@@ -16828,7 +16837,8 @@ impl ProfileClientSslEdit<'_> {
     ///
     /// bypass-on-handshake-alert. Default: `disabled`.
     pub fn set_bypass_on_handshake_alert(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("bypass-on-handshake-alert", Value::Text(value.into()));
+        self.0
+            .set("bypass-on-handshake-alert", Value::Text(value.into()));
         self
     }
 
@@ -16898,7 +16908,8 @@ impl ProfileClientSslEdit<'_> {
     ///
     /// cert-extension-includes.
     pub fn set_cert_extension_includes(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("cert-extension-includes", Value::Text(value.into()));
+        self.0
+            .set("cert-extension-includes", Value::Text(value.into()));
         self
     }
 
@@ -16926,7 +16937,8 @@ impl ProfileClientSslEdit<'_> {
     ///
     /// cert-lookup-by-ipaddr-port. Default: `disabled`.
     pub fn set_cert_lookup_by_ipaddr_port(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("cert-lookup-by-ipaddr-port", Value::Text(value.into()));
+        self.0
+            .set("cert-lookup-by-ipaddr-port", Value::Text(value.into()));
         self
     }
 
@@ -16996,7 +17008,8 @@ impl ProfileClientSslEdit<'_> {
     ///
     /// destination-ip-blacklist.
     pub fn set_destination_ip_blacklist(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("destination-ip-blacklist", Value::Text(value.into()));
+        self.0
+            .set("destination-ip-blacklist", Value::Text(value.into()));
         self
     }
 
@@ -17010,7 +17023,8 @@ impl ProfileClientSslEdit<'_> {
     ///
     /// destination-ip-whitelist.
     pub fn set_destination_ip_whitelist(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("destination-ip-whitelist", Value::Text(value.into()));
+        self.0
+            .set("destination-ip-whitelist", Value::Text(value.into()));
         self
     }
 
@@ -17023,8 +17037,14 @@ impl ProfileClientSslEdit<'_> {
     /// Sets `forward-proxy-bypass-default-action`.
     ///
     /// forward-proxy-bypass-default-action. Default: `intercept`.
-    pub fn set_forward_proxy_bypass_default_action(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("forward-proxy-bypass-default-action", Value::Text(value.into()));
+    pub fn set_forward_proxy_bypass_default_action(
+        &mut self,
+        value: impl Into<Box<str>>,
+    ) -> &mut Self {
+        self.0.set(
+            "forward-proxy-bypass-default-action",
+            Value::Text(value.into()),
+        );
         self
     }
 
@@ -17094,7 +17114,8 @@ impl ProfileClientSslEdit<'_> {
     ///
     /// inherit-certkeychain. Default: `false`.
     pub fn set_inherit_certkeychain(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("inherit-certkeychain", Value::Text(value.into()));
+        self.0
+            .set("inherit-certkeychain", Value::Text(value.into()));
         self
     }
 
@@ -17122,7 +17143,8 @@ impl ProfileClientSslEdit<'_> {
     ///
     /// max-active-handshakes. Default: `0`.
     pub fn set_max_active_handshakes(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("max-active-handshakes", Value::Text(value.into()));
+        self.0
+            .set("max-active-handshakes", Value::Text(value.into()));
         self
     }
 
@@ -17135,8 +17157,14 @@ impl ProfileClientSslEdit<'_> {
     /// Sets `max-aggregate-renegotiation-per-minute`.
     ///
     /// max-aggregate-renegotiation-per-minute. Default: `0`.
-    pub fn set_max_aggregate_renegotiation_per_minute(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("max-aggregate-renegotiation-per-minute", Value::Text(value.into()));
+    pub fn set_max_aggregate_renegotiation_per_minute(
+        &mut self,
+        value: impl Into<Box<str>>,
+    ) -> &mut Self {
+        self.0.set(
+            "max-aggregate-renegotiation-per-minute",
+            Value::Text(value.into()),
+        );
         self
     }
 
@@ -17150,7 +17178,8 @@ impl ProfileClientSslEdit<'_> {
     ///
     /// max-renegotiations-per-minute. Default: `5`.
     pub fn set_max_renegotiations_per_minute(&mut self, value: i64) -> &mut Self {
-        self.0.set("max-renegotiations-per-minute", Value::Integer(value));
+        self.0
+            .set("max-renegotiations-per-minute", Value::Integer(value));
         self
     }
 
@@ -17205,8 +17234,14 @@ impl ProfileClientSslEdit<'_> {
     /// Sets `notify-cert-status-to-virtual-server`.
     ///
     /// notify-cert-status-to-virtual-server. Default: `disabled`.
-    pub fn set_notify_cert_status_to_virtual_server(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("notify-cert-status-to-virtual-server", Value::Text(value.into()));
+    pub fn set_notify_cert_status_to_virtual_server(
+        &mut self,
+        value: impl Into<Box<str>>,
+    ) -> &mut Self {
+        self.0.set(
+            "notify-cert-status-to-virtual-server",
+            Value::Text(value.into()),
+        );
         self
     }
 
@@ -17276,7 +17311,8 @@ impl ProfileClientSslEdit<'_> {
     ///
     /// peer-no-renegotiate-timeout. Default: `10`.
     pub fn set_peer_no_renegotiate_timeout(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("peer-no-renegotiate-timeout", Value::Text(value.into()));
+        self.0
+            .set("peer-no-renegotiate-timeout", Value::Text(value.into()));
         self
     }
 
@@ -17346,7 +17382,8 @@ impl ProfileClientSslEdit<'_> {
     ///
     /// proxy-ssl-passthrough. Default: `disabled`.
     pub fn set_proxy_ssl_passthrough(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("proxy-ssl-passthrough", Value::Text(value.into()));
+        self.0
+            .set("proxy-ssl-passthrough", Value::Text(value.into()));
         self
     }
 
@@ -17360,7 +17397,8 @@ impl ProfileClientSslEdit<'_> {
     ///
     /// renegotiate-max-record-delay.
     pub fn set_renegotiate_max_record_delay(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("renegotiate-max-record-delay", Value::Text(value.into()));
+        self.0
+            .set("renegotiate-max-record-delay", Value::Text(value.into()));
         self
     }
 
@@ -17430,7 +17468,8 @@ impl ProfileClientSslEdit<'_> {
     ///
     /// secure-renegotiation. Default: `request`.
     pub fn set_secure_renegotiation(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("secure-renegotiation", Value::Text(value.into()));
+        self.0
+            .set("secure-renegotiation", Value::Text(value.into()));
         self
     }
 
@@ -17570,7 +17609,8 @@ impl ProfileClientSslEdit<'_> {
     ///
     /// ssl-forward-proxy-bypass. Default: `disabled`.
     pub fn set_ssl_forward_proxy_bypass(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("ssl-forward-proxy-bypass", Value::Text(value.into()));
+        self.0
+            .set("ssl-forward-proxy-bypass", Value::Text(value.into()));
         self
     }
 
@@ -22724,7 +22764,8 @@ impl ProfileServerSslEdit<'_> {
     ///
     /// bypass-on-client-cert-fail. Default: `disabled`.
     pub fn set_bypass_on_client_cert_fail(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("bypass-on-client-cert-fail", Value::Text(value.into()));
+        self.0
+            .set("bypass-on-client-cert-fail", Value::Text(value.into()));
         self
     }
 
@@ -22738,7 +22779,8 @@ impl ProfileServerSslEdit<'_> {
     ///
     /// bypass-on-handshake-alert. Default: `disabled`.
     pub fn set_bypass_on_handshake_alert(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("bypass-on-handshake-alert", Value::Text(value.into()));
+        self.0
+            .set("bypass-on-handshake-alert", Value::Text(value.into()));
         self
     }
 
@@ -22850,7 +22892,8 @@ impl ProfileServerSslEdit<'_> {
     ///
     /// expire-cert-response-control. Default: `drop`.
     pub fn set_expire_cert_response_control(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("expire-cert-response-control", Value::Text(value.into()));
+        self.0
+            .set("expire-cert-response-control", Value::Text(value.into()));
         self
     }
 
@@ -22906,7 +22949,8 @@ impl ProfileServerSslEdit<'_> {
     ///
     /// max-active-handshakes. Default: `0`.
     pub fn set_max_active_handshakes(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("max-active-handshakes", Value::Text(value.into()));
+        self.0
+            .set("max-active-handshakes", Value::Text(value.into()));
         self
     }
 
@@ -23018,7 +23062,8 @@ impl ProfileServerSslEdit<'_> {
     ///
     /// proxy-ssl-passthrough. Default: `disabled`.
     pub fn set_proxy_ssl_passthrough(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("proxy-ssl-passthrough", Value::Text(value.into()));
+        self.0
+            .set("proxy-ssl-passthrough", Value::Text(value.into()));
         self
     }
 
@@ -23088,7 +23133,8 @@ impl ProfileServerSslEdit<'_> {
     ///
     /// secure-renegotiation. Default: `request`.
     pub fn set_secure_renegotiation(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("secure-renegotiation", Value::Text(value.into()));
+        self.0
+            .set("secure-renegotiation", Value::Text(value.into()));
         self
     }
 
@@ -23186,7 +23232,8 @@ impl ProfileServerSslEdit<'_> {
     ///
     /// ssl-forward-proxy-bypass. Default: `disabled`.
     pub fn set_ssl_forward_proxy_bypass(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("ssl-forward-proxy-bypass", Value::Text(value.into()));
+        self.0
+            .set("ssl-forward-proxy-bypass", Value::Text(value.into()));
         self
     }
 
@@ -23242,7 +23289,8 @@ impl ProfileServerSslEdit<'_> {
     ///
     /// untrusted-cert-response-control. Default: `drop`.
     pub fn set_untrusted_cert_response_control(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("untrusted-cert-response-control", Value::Text(value.into()));
+        self.0
+            .set("untrusted-cert-response-control", Value::Text(value.into()));
         self
     }
 
@@ -25693,7 +25741,8 @@ impl RuleEdit<'_> {
     ///
     /// definition-signature.
     pub fn set_definition_signature(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("definition-signature", Value::Text(value.into()));
+        self.0
+            .set("definition-signature", Value::Text(value.into()));
         self
     }
 
@@ -27451,7 +27500,8 @@ impl VirtualEdit<'_> {
     ///
     /// fallback-persistence. Persistence profile used when the default persistence profile is unavailable.
     pub fn set_fallback_persistence(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("fallback-persistence", Value::Text(value.into()));
+        self.0
+            .set("fallback-persistence", Value::Text(value.into()));
         self
     }
 
@@ -27465,7 +27515,8 @@ impl VirtualEdit<'_> {
     ///
     /// flow-eviction-policy. Policy for evicting flows as connection usage approaches its limit.
     pub fn set_flow_eviction_policy(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("flow-eviction-policy", Value::Text(value.into()));
+        self.0
+            .set("flow-eviction-policy", Value::Text(value.into()));
         self
     }
 
@@ -27549,7 +27600,8 @@ impl VirtualEdit<'_> {
     ///
     /// ip-intelligence-policy. Attached IP Intelligence policy.
     pub fn set_ip_intelligence_policy(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("ip-intelligence-policy", Value::Text(value.into()));
+        self.0
+            .set("ip-intelligence-policy", Value::Text(value.into()));
         self
     }
 
@@ -27661,7 +27713,8 @@ impl VirtualEdit<'_> {
     ///
     /// per-flow-request-access-policy. Per-flow request access policy reference.
     pub fn set_per_flow_request_access_policy(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("per-flow-request-access-policy", Value::Text(value.into()));
+        self.0
+            .set("per-flow-request-access-policy", Value::Text(value.into()));
         self
     }
 
@@ -27759,7 +27812,8 @@ impl VirtualEdit<'_> {
     ///
     /// service-down-immediate-action. Action on a new client SYN while the virtual is unavailable. Default: `none`.
     pub fn set_service_down_immediate_action(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("service-down-immediate-action", Value::Text(value.into()));
+        self.0
+            .set("service-down-immediate-action", Value::Text(value.into()));
         self
     }
 
@@ -27871,7 +27925,8 @@ impl VirtualEdit<'_> {
     ///
     /// traffic-acceleration-status. Shows whether the virtual uses a traffic acceleration profile. The system sets this value. Default: `none`.
     pub fn set_traffic_acceleration_status(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("traffic-acceleration-status", Value::Text(value.into()));
+        self.0
+            .set("traffic-acceleration-status", Value::Text(value.into()));
         self
     }
 
@@ -27969,7 +28024,8 @@ impl VirtualEdit<'_> {
     ///
     /// fw-enforced-policy-rules.
     pub fn set_fw_enforced_policy_rules(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("fw-enforced-policy-rules", Value::Text(value.into()));
+        self.0
+            .set("fw-enforced-policy-rules", Value::Text(value.into()));
         self
     }
 
@@ -27983,7 +28039,8 @@ impl VirtualEdit<'_> {
     ///
     /// fw-staged-policy-rules.
     pub fn set_fw_staged_policy_rules(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("fw-staged-policy-rules", Value::Text(value.into()));
+        self.0
+            .set("fw-staged-policy-rules", Value::Text(value.into()));
         self
     }
 
@@ -28052,7 +28109,10 @@ impl VirtualEdit<'_> {
     /// Sets `related-rules`.
     ///
     /// related-rules.
-    pub fn set_related_rules(&mut self, paths: impl IntoIterator<Item = impl AsRef<str>>) -> &mut Self {
+    pub fn set_related_rules(
+        &mut self,
+        paths: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> &mut Self {
         self.0.set("related-rules", links(paths));
         self
     }
@@ -28066,7 +28126,10 @@ impl VirtualEdit<'_> {
     /// Sets `security-log-profiles`.
     ///
     /// security-log-profiles.
-    pub fn set_security_log_profiles(&mut self, paths: impl IntoIterator<Item = impl AsRef<str>>) -> &mut Self {
+    pub fn set_security_log_profiles(
+        &mut self,
+        paths: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> &mut Self {
         self.0.set("security-log-profiles", links(paths));
         self
     }
@@ -28080,7 +28143,10 @@ impl VirtualEdit<'_> {
     /// Sets `traffic-classes`.
     ///
     /// traffic-classes.
-    pub fn set_traffic_classes(&mut self, paths: impl IntoIterator<Item = impl AsRef<str>>) -> &mut Self {
+    pub fn set_traffic_classes(
+        &mut self,
+        paths: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> &mut Self {
         self.0.set("traffic-classes", links(paths));
         self
     }

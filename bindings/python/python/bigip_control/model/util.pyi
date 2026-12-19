@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class Util(Object):
     """util.
 
@@ -18,7 +17,6 @@ class Util(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Ccmode(Object):
     """util/ccmode.
@@ -29,7 +27,6 @@ class Ccmode(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ClientsslCiphers(Object):
     """util/clientssl-ciphers.
 
@@ -38,7 +35,6 @@ class ClientsslCiphers(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Diadb(Object):
     """util/diadb.
@@ -49,7 +45,6 @@ class Diadb(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class Dnatutil(Object):
     """util/dnatutil.
 
@@ -58,7 +53,6 @@ class Dnatutil(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class EstablishAdfsTrust(Object):
     """util/establish/adfs/trust.
@@ -69,7 +63,6 @@ class EstablishAdfsTrust(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class FinalizeCustomAmi(Object):
     """util/finalize/custom/ami.
 
@@ -78,7 +71,6 @@ class FinalizeCustomAmi(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Geodb(Object):
     """util/geodb.
@@ -89,7 +81,6 @@ class Geodb(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class Geoutil(Object):
     """util/geoutil.
 
@@ -98,7 +89,6 @@ class Geoutil(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Ihealth(Object):
     """util/ihealth.
@@ -109,7 +99,6 @@ class Ihealth(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class Ipsecalgdb(Object):
     """util/ipsecalgdb.
 
@@ -118,7 +107,6 @@ class Ipsecalgdb(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Lsndb(Object):
     """util/lsndb.
@@ -129,7 +117,6 @@ class Lsndb(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PlatformCheck(Object):
     """util/platform/check.
 
@@ -138,7 +125,6 @@ class PlatformCheck(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PlatformDiag(Object):
     """util/platform/diag.
@@ -149,7 +135,6 @@ class PlatformDiag(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class Qkcloud(Object):
     """util/qkcloud.
 
@@ -158,7 +143,6 @@ class Qkcloud(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ServersslCiphers(Object):
     """util/serverssl-ciphers.
@@ -169,7 +153,6 @@ class ServersslCiphers(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class Sipdb(Object):
     """util/sipdb.
 
@@ -179,7 +162,6 @@ class Sipdb(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class SshKeyswap(Object):
     """util/ssh/keyswap.
 
@@ -188,7 +170,6 @@ class SshKeyswap(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TestMonitor(Object):
     """util/test-monitor.
@@ -205,7 +186,6 @@ class TestMonitor(Object):
     def port(self) -> str | None:
         """port."""
 
-
 class VerifyEncryption(Object):
     """util/verify/encryption.
 
@@ -214,7 +194,6 @@ class VerifyEncryption(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 __all__ = [
     "Ccmode",

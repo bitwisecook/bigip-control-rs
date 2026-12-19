@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/aaa/http.
@@ -31,7 +32,9 @@ public final class AaaHttp extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AaaHttp(Observation observation) { super(KIND, ACCESS, observation); }
+    public AaaHttp(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class AaaHttp extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, AaaHttp> allIn(View view) { return all(view, KIND, AaaHttp::new); }
+    public static Map<String, AaaHttp> allIn(View view) {
+        return all(view, KIND, AaaHttp::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class AaaHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * auth-type. Default: <code>last</code>.
@@ -55,7 +62,9 @@ public final class AaaHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authType() { return readText("auth-type"); }
+    public Optional<String> authType() {
+        return readText("auth-type");
+    }
 
     /**
      * content-type. Default: <code>last</code>.
@@ -63,7 +72,9 @@ public final class AaaHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> contentType() { return readText("content-type"); }
+    public Optional<String> contentType() {
+        return readText("content-type");
+    }
 
     /**
      * custom-body.
@@ -71,7 +82,9 @@ public final class AaaHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> customBody() { return readText("custom-body"); }
+    public Optional<String> customBody() {
+        return readText("custom-body");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class AaaHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * follow-redirect. Default: <code>0</code>.
@@ -87,7 +102,9 @@ public final class AaaHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong followRedirect() { return readInteger("follow-redirect"); }
+    public OptionalLong followRedirect() {
+        return readInteger("follow-redirect");
+    }
 
     /**
      * form-action.
@@ -95,7 +112,9 @@ public final class AaaHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> formAction() { return readText("form-action"); }
+    public Optional<String> formAction() {
+        return readText("form-action");
+    }
 
     /**
      * form-fields.
@@ -103,7 +122,9 @@ public final class AaaHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> formFields() { return readText("form-fields"); }
+    public Optional<String> formFields() {
+        return readText("form-fields");
+    }
 
     /**
      * form-method. Default: <code>post</code>.
@@ -111,7 +132,9 @@ public final class AaaHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> formMethod() { return readText("form-method"); }
+    public Optional<String> formMethod() {
+        return readText("form-method");
+    }
 
     /**
      * form-password.
@@ -119,7 +142,9 @@ public final class AaaHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> formPassword() { return readText("form-password"); }
+    public Optional<String> formPassword() {
+        return readText("form-password");
+    }
 
     /**
      * form-username.
@@ -127,7 +152,9 @@ public final class AaaHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> formUsername() { return readText("form-username"); }
+    public Optional<String> formUsername() {
+        return readText("form-username");
+    }
 
     /**
      * location-specific. Default: <code>true</code>.
@@ -135,7 +162,9 @@ public final class AaaHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> locationSpecific() { return readText("location-specific"); }
+    public Optional<String> locationSpecific() {
+        return readText("location-specific");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -143,7 +172,9 @@ public final class AaaHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * start-uri.
@@ -151,7 +182,9 @@ public final class AaaHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> startUri() { return readText("start-uri"); }
+    public Optional<String> startUri() {
+        return readText("start-uri");
+    }
 
     /**
      * success-match-type. Default: <code>url</code>.
@@ -159,7 +192,9 @@ public final class AaaHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> successMatchType() { return readText("success-match-type"); }
+    public Optional<String> successMatchType() {
+        return readText("success-match-type");
+    }
 
     /**
      * success-match-value.
@@ -167,5 +202,7 @@ public final class AaaHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> successMatchValue() { return readText("success-match-value"); }
+    public Optional<String> successMatchValue() {
+        return readText("success-match-value");
+    }
 }

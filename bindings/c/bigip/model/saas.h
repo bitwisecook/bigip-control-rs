@@ -126,7 +126,8 @@ static inline bool bigip_saas_of(const bigip_observation *observation, bigip_saa
 /** The access to `saas/ap-ai/profile`: `refer`. */
 #define BIGIP_SAAS_AP_AI_PROFILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `saas/ap-ai/profile`. */
-static inline bool bigip_saas_ap_ai_profile_of(const bigip_observation *observation, bigip_saas_ap_ai_profile *object) {
+static inline bool bigip_saas_ap_ai_profile_of(const bigip_observation *observation,
+                                               bigip_saas_ap_ai_profile *object) {
     return bigip_model_of(observation, "saas/ap-ai/profile", &object->observation);
 }
 
@@ -136,9 +137,12 @@ static inline bool bigip_saas_ap_ai_profile_of(const bigip_observation *observat
 #define BIGIP_SAAS_AP_AI_PROFILE_PROTECTED_ENDPOINTS_KIND "saas/ap-ai/profile/protected-endpoints"
 /** The access to `saas/ap-ai/profile/protected-endpoints`: `refer`. */
 #define BIGIP_SAAS_AP_AI_PROFILE_PROTECTED_ENDPOINTS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `saas/ap-ai/profile/protected-endpoints`. */
-static inline bool bigip_saas_ap_ai_profile_protected_endpoints_of(const bigip_observation *observation, bigip_saas_ap_ai_profile_protected_endpoints *object) {
-    return bigip_model_of(observation, "saas/ap-ai/profile/protected-endpoints", &object->observation);
+/** True, and the object, if the observation has the kind `saas/ap-ai/profile/protected-endpoints`.
+ */
+static inline bool bigip_saas_ap_ai_profile_protected_endpoints_of(
+    const bigip_observation *observation, bigip_saas_ap_ai_profile_protected_endpoints *object) {
+    return bigip_model_of(observation, "saas/ap-ai/profile/protected-endpoints",
+                          &object->observation);
 }
 
 // saas/ati/profile
@@ -148,7 +152,8 @@ static inline bool bigip_saas_ap_ai_profile_protected_endpoints_of(const bigip_o
 /** The access to `saas/ati/profile`: `refer`. */
 #define BIGIP_SAAS_ATI_PROFILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `saas/ati/profile`. */
-static inline bool bigip_saas_ati_profile_of(const bigip_observation *observation, bigip_saas_ati_profile *object) {
+static inline bool bigip_saas_ati_profile_of(const bigip_observation *observation,
+                                             bigip_saas_ati_profile *object) {
     return bigip_model_of(observation, "saas/ati/profile", &object->observation);
 }
 
@@ -159,7 +164,8 @@ static inline bool bigip_saas_ati_profile_of(const bigip_observation *observatio
 /** The access to `saas/bd/profile`: `refer`. */
 #define BIGIP_SAAS_BD_PROFILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `saas/bd/profile`. */
-static inline bool bigip_saas_bd_profile_of(const bigip_observation *observation, bigip_saas_bd_profile *object) {
+static inline bool bigip_saas_bd_profile_of(const bigip_observation *observation,
+                                            bigip_saas_bd_profile *object) {
     return bigip_model_of(observation, "saas/bd/profile", &object->observation);
 }
 
@@ -170,19 +176,26 @@ static inline bool bigip_saas_bd_profile_of(const bigip_observation *observation
 /** The access to `saas/bd/profile/block-responses`: `refer`. */
 #define BIGIP_SAAS_BD_PROFILE_BLOCK_RESPONSES_ACCESS "refer"
 /** True, and the object, if the observation has the kind `saas/bd/profile/block-responses`. */
-static inline bool bigip_saas_bd_profile_block_responses_of(const bigip_observation *observation, bigip_saas_bd_profile_block_responses *object) {
+static inline bool
+bigip_saas_bd_profile_block_responses_of(const bigip_observation *observation,
+                                         bigip_saas_bd_profile_block_responses *object) {
     return bigip_model_of(observation, "saas/bd/profile/block-responses", &object->observation);
 }
 
 // saas/bd/profile/mobile-protected-endpoints
 
 /** The kind `saas/bd/profile/mobile-protected-endpoints`. */
-#define BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINTS_KIND "saas/bd/profile/mobile-protected-endpoints"
+#define BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINTS_KIND                                      \
+    "saas/bd/profile/mobile-protected-endpoints"
 /** The access to `saas/bd/profile/mobile-protected-endpoints`: `refer`. */
 #define BIGIP_SAAS_BD_PROFILE_MOBILE_PROTECTED_ENDPOINTS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `saas/bd/profile/mobile-protected-endpoints`. */
-static inline bool bigip_saas_bd_profile_mobile_protected_endpoints_of(const bigip_observation *observation, bigip_saas_bd_profile_mobile_protected_endpoints *object) {
-    return bigip_model_of(observation, "saas/bd/profile/mobile-protected-endpoints", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `saas/bd/profile/mobile-protected-endpoints`. */
+static inline bool bigip_saas_bd_profile_mobile_protected_endpoints_of(
+    const bigip_observation *observation,
+    bigip_saas_bd_profile_mobile_protected_endpoints *object) {
+    return bigip_model_of(observation, "saas/bd/profile/mobile-protected-endpoints",
+                          &object->observation);
 }
 
 // saas/bd/profile/protected-endpoints
@@ -192,7 +205,9 @@ static inline bool bigip_saas_bd_profile_mobile_protected_endpoints_of(const big
 /** The access to `saas/bd/profile/protected-endpoints`: `refer`. */
 #define BIGIP_SAAS_BD_PROFILE_PROTECTED_ENDPOINTS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `saas/bd/profile/protected-endpoints`. */
-static inline bool bigip_saas_bd_profile_protected_endpoints_of(const bigip_observation *observation, bigip_saas_bd_profile_protected_endpoints *object) {
+static inline bool
+bigip_saas_bd_profile_protected_endpoints_of(const bigip_observation *observation,
+                                             bigip_saas_bd_profile_protected_endpoints *object) {
     return bigip_model_of(observation, "saas/bd/profile/protected-endpoints", &object->observation);
 }
 
@@ -203,7 +218,9 @@ static inline bool bigip_saas_bd_profile_protected_endpoints_of(const bigip_obse
 /** The access to `saas/bd/profile/redirect-responses`: `refer`. */
 #define BIGIP_SAAS_BD_PROFILE_REDIRECT_RESPONSES_ACCESS "refer"
 /** True, and the object, if the observation has the kind `saas/bd/profile/redirect-responses`. */
-static inline bool bigip_saas_bd_profile_redirect_responses_of(const bigip_observation *observation, bigip_saas_bd_profile_redirect_responses *object) {
+static inline bool
+bigip_saas_bd_profile_redirect_responses_of(const bigip_observation *observation,
+                                            bigip_saas_bd_profile_redirect_responses *object) {
     return bigip_model_of(observation, "saas/bd/profile/redirect-responses", &object->observation);
 }
 
@@ -214,7 +231,8 @@ static inline bool bigip_saas_bd_profile_redirect_responses_of(const bigip_obser
 /** The access to `saas/csd/profile`: `refer`. */
 #define BIGIP_SAAS_CSD_PROFILE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `saas/csd/profile`. */
-static inline bool bigip_saas_csd_profile_of(const bigip_observation *observation, bigip_saas_csd_profile *object) {
+static inline bool bigip_saas_csd_profile_of(const bigip_observation *observation,
+                                             bigip_saas_csd_profile *object) {
     return bigip_model_of(observation, "saas/csd/profile", &object->observation);
 }
 

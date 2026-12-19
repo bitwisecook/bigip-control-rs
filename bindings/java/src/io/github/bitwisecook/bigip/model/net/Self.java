@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/self.
@@ -31,7 +32,9 @@ public final class Self extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Self(Observation observation) { super(KIND, ACCESS, observation); }
+    public Self(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class Self extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Self> allIn(View view) { return all(view, KIND, Self::new); }
+    public static Map<String, Self> allIn(View view) {
+        return all(view, KIND, Self::new);
+    }
 
     /**
      * address.
@@ -47,7 +52,9 @@ public final class Self extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> address() { return readText("address"); }
+    public Optional<String> address() {
+        return readText("address");
+    }
 
     /**
      * address-source. Default: <code>from-user</code>.
@@ -55,7 +62,9 @@ public final class Self extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> addressSource() { return readText("address-source"); }
+    public Optional<String> addressSource() {
+        return readText("address-source");
+    }
 
     /**
      * app-service.
@@ -63,7 +72,9 @@ public final class Self extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -71,7 +82,9 @@ public final class Self extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * floating.
@@ -79,7 +92,9 @@ public final class Self extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> floating() { return readText("floating"); }
+    public Optional<String> floating() {
+        return readText("floating");
+    }
 
     /**
      * fw-enforced-policy.
@@ -87,7 +102,9 @@ public final class Self extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fwEnforcedPolicy() { return readText("fw-enforced-policy"); }
+    public Optional<String> fwEnforcedPolicy() {
+        return readText("fw-enforced-policy");
+    }
 
     /**
      * fw-staged-policy.
@@ -95,7 +112,9 @@ public final class Self extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fwStagedPolicy() { return readText("fw-staged-policy"); }
+    public Optional<String> fwStagedPolicy() {
+        return readText("fw-staged-policy");
+    }
 
     /**
      * inherited-traffic-group.
@@ -103,7 +122,9 @@ public final class Self extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> inheritedTrafficGroup() { return readText("inherited-traffic-group"); }
+    public Optional<String> inheritedTrafficGroup() {
+        return readText("inherited-traffic-group");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -111,7 +132,9 @@ public final class Self extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * service-policy.
@@ -119,7 +142,9 @@ public final class Self extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> servicePolicy() { return readText("service-policy"); }
+    public Optional<String> servicePolicy() {
+        return readText("service-policy");
+    }
 
     /**
      * traffic-group.
@@ -127,7 +152,9 @@ public final class Self extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trafficGroup() { return readText("traffic-group"); }
+    public Optional<String> trafficGroup() {
+        return readText("traffic-group");
+    }
 
     /**
      * unit.
@@ -135,7 +162,9 @@ public final class Self extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong unit() { return readInteger("unit"); }
+    public OptionalLong unit() {
+        return readInteger("unit");
+    }
 
     /**
      * vlan.
@@ -143,7 +172,9 @@ public final class Self extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> vlan() { return readText("vlan"); }
+    public Optional<String> vlan() {
+        return readText("vlan");
+    }
 
     /**
      * fw-active. The device sets it.
@@ -151,7 +182,9 @@ public final class Self extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fwActive() { return readText("fw-active"); }
+    public Optional<String> fwActive() {
+        return readText("fw-active");
+    }
 
     /**
      * fw-enforced-policy-rules.
@@ -159,7 +192,9 @@ public final class Self extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fwEnforcedPolicyRules() { return readText("fw-enforced-policy-rules"); }
+    public Optional<String> fwEnforcedPolicyRules() {
+        return readText("fw-enforced-policy-rules");
+    }
 
     /**
      * fw-staged-policy-rules.
@@ -167,7 +202,9 @@ public final class Self extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fwStagedPolicyRules() { return readText("fw-staged-policy-rules"); }
+    public Optional<String> fwStagedPolicyRules() {
+        return readText("fw-staged-policy-rules");
+    }
 
     /**
      * undefined.
@@ -175,5 +212,7 @@ public final class Self extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> undefined() { return readText("undefined"); }
+    public Optional<String> undefined() {
+        return readText("undefined");
+    }
 }

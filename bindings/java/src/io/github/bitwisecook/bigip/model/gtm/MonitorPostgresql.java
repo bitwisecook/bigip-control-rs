@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.gtm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * gtm/monitor/postgresql.
@@ -31,7 +32,9 @@ public final class MonitorPostgresql extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public MonitorPostgresql(Observation observation) { super(KIND, ACCESS, observation); }
+    public MonitorPostgresql(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class MonitorPostgresql extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, MonitorPostgresql> allIn(View view) { return all(view, KIND, MonitorPostgresql::new); }
+    public static Map<String, MonitorPostgresql> allIn(View view) {
+        return all(view, KIND, MonitorPostgresql::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class MonitorPostgresql extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * count.
@@ -55,7 +62,9 @@ public final class MonitorPostgresql extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> count() { return readText("count"); }
+    public Optional<String> count() {
+        return readText("count");
+    }
 
     /**
      * database.
@@ -63,7 +72,9 @@ public final class MonitorPostgresql extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> database() { return readText("database"); }
+    public Optional<String> database() {
+        return readText("database");
+    }
 
     /**
      * debug.
@@ -71,7 +82,9 @@ public final class MonitorPostgresql extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> debug() { return readText("debug"); }
+    public Optional<String> debug() {
+        return readText("debug");
+    }
 
     /**
      * defaults-from.
@@ -79,7 +92,9 @@ public final class MonitorPostgresql extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -87,7 +102,9 @@ public final class MonitorPostgresql extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * destination.
@@ -95,7 +112,9 @@ public final class MonitorPostgresql extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> destination() { return readText("destination"); }
+    public Optional<String> destination() {
+        return readText("destination");
+    }
 
     /**
      * ignore-down-response.
@@ -103,7 +122,9 @@ public final class MonitorPostgresql extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ignoreDownResponse() { return readText("ignore-down-response"); }
+    public Optional<String> ignoreDownResponse() {
+        return readText("ignore-down-response");
+    }
 
     /**
      * interval.
@@ -111,7 +132,9 @@ public final class MonitorPostgresql extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong interval() { return readInteger("interval"); }
+    public OptionalLong interval() {
+        return readInteger("interval");
+    }
 
     /**
      * tm-partition.
@@ -119,7 +142,9 @@ public final class MonitorPostgresql extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * password.
@@ -127,7 +152,9 @@ public final class MonitorPostgresql extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> password() { return readText("password"); }
+    public Optional<String> password() {
+        return readText("password");
+    }
 
     /**
      * probe-timeout.
@@ -135,7 +162,9 @@ public final class MonitorPostgresql extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong probeTimeout() { return readInteger("probe-timeout"); }
+    public OptionalLong probeTimeout() {
+        return readInteger("probe-timeout");
+    }
 
     /**
      * recv.
@@ -143,7 +172,9 @@ public final class MonitorPostgresql extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> recv() { return readText("recv"); }
+    public Optional<String> recv() {
+        return readText("recv");
+    }
 
     /**
      * recv-column.
@@ -151,7 +182,9 @@ public final class MonitorPostgresql extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> recvColumn() { return readText("recv-column"); }
+    public Optional<String> recvColumn() {
+        return readText("recv-column");
+    }
 
     /**
      * recv-row.
@@ -159,7 +192,9 @@ public final class MonitorPostgresql extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> recvRow() { return readText("recv-row"); }
+    public Optional<String> recvRow() {
+        return readText("recv-row");
+    }
 
     /**
      * send.
@@ -167,7 +202,9 @@ public final class MonitorPostgresql extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> send() { return readText("send"); }
+    public Optional<String> send() {
+        return readText("send");
+    }
 
     /**
      * timeout.
@@ -175,7 +212,9 @@ public final class MonitorPostgresql extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong timeout() { return readInteger("timeout"); }
+    public OptionalLong timeout() {
+        return readInteger("timeout");
+    }
 
     /**
      * username.
@@ -183,5 +222,7 @@ public final class MonitorPostgresql extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> username() { return readText("username"); }
+    public Optional<String> username() {
+        return readText("username");
+    }
 }

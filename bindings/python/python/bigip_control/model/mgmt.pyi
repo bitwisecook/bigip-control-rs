@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class Mgmt(Object):
     """mgmt.
 
@@ -18,7 +17,6 @@ class Mgmt(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class SharedSettingsApiStatusAvailability(Object):
     """mgmt/shared/settings/api-status/availability.
@@ -29,7 +27,6 @@ class SharedSettingsApiStatusAvailability(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class SharedSettingsApiStatusLogResource(Object):
     """mgmt/shared/settings/api-status/log/resource.
 
@@ -39,7 +36,6 @@ class SharedSettingsApiStatusLogResource(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class SharedSettingsApiStatusLogResourceProperty(Object):
     """mgmt/shared/settings/api-status/log/resource-property.
 
@@ -48,7 +44,6 @@ class SharedSettingsApiStatusLogResourceProperty(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 __all__ = [
     "Mgmt",

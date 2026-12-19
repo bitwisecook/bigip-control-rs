@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.asm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * Header.
@@ -30,7 +31,9 @@ public final class PolicyHeader extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyHeader(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicyHeader(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class PolicyHeader extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicyHeader> allIn(View view) { return all(view, KIND, PolicyHeader::new); }
+    public static Map<String, PolicyHeader> allIn(View view) {
+        return all(view, KIND, PolicyHeader::new);
+    }
 
     /**
      * Header name. Only a replacement of the object changes it.
@@ -46,7 +51,9 @@ public final class PolicyHeader extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> nameValue() { return readText("name"); }
+    public Optional<String> nameValue() {
+        return readText("name");
+    }
 
     /**
      * Type. Default: <code>explicit</code>. Only a replacement of the object changes it.
@@ -54,7 +61,9 @@ public final class PolicyHeader extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 
     /**
      * Mandatory. Default: <code>false</code>.
@@ -62,7 +71,9 @@ public final class PolicyHeader extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> mandatory() { return readFlag("mandatory"); }
+    public Optional<Boolean> mandatory() {
+        return readFlag("mandatory");
+    }
 
     /**
      * Check signatures. Default: <code>true</code>.
@@ -70,7 +81,9 @@ public final class PolicyHeader extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> checkSignatures() { return readFlag("check-signatures"); }
+    public Optional<Boolean> checkSignatures() {
+        return readFlag("check-signatures");
+    }
 
     /**
      * Allow repeated occurrences.
@@ -78,7 +91,9 @@ public final class PolicyHeader extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> allowRepeatedOccurrences() { return readFlag("allow-repeated-occurrences"); }
+    public Optional<Boolean> allowRepeatedOccurrences() {
+        return readFlag("allow-repeated-occurrences");
+    }
 
     /**
      * Mask value in logs. Default: <code>false</code>.
@@ -86,5 +101,7 @@ public final class PolicyHeader extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> maskValueInLogs() { return readFlag("mask-value-in-logs"); }
+    public Optional<Boolean> maskValueInLogs() {
+        return readFlag("mask-value-in-logs");
+    }
 }

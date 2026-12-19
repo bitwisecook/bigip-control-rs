@@ -4526,7 +4526,8 @@ impl FileSslCertEdit<'_> {
     ///
     /// cert-validation-options. Default: `0`.
     pub fn set_cert_validation_options(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("cert-validation-options", Value::Text(value.into()));
+        self.0
+            .set("cert-validation-options", Value::Text(value.into()));
         self
     }
 
@@ -4750,7 +4751,8 @@ impl FileSslCertEdit<'_> {
     ///
     /// subject-alternative-name.
     pub fn set_subject_alternative_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("subject-alternative-name", Value::Text(value.into()));
+        self.0
+            .set("subject-alternative-name", Value::Text(value.into()));
         self
     }
 
@@ -4791,7 +4793,10 @@ impl FileSslCertEdit<'_> {
     /// Sets `cert-validators`.
     ///
     /// cert-validators.
-    pub fn set_cert_validators(&mut self, paths: impl IntoIterator<Item = impl AsRef<str>>) -> &mut Self {
+    pub fn set_cert_validators(
+        &mut self,
+        paths: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> &mut Self {
         self.0.set("cert-validators", links(paths));
         self
     }

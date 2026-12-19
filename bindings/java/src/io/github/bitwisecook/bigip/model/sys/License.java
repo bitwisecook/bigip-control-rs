@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/license.
@@ -31,7 +32,9 @@ public final class License extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public License(Observation observation) { super(KIND, ACCESS, observation); }
+    public License(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class License extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, License> allIn(View view) { return all(view, KIND, License::new); }
+    public static Map<String, License> allIn(View view) {
+        return all(view, KIND, License::new);
+    }
 
     /**
      * command. Default: <code>install</code>.
@@ -47,7 +52,9 @@ public final class License extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> command() { return readText("command"); }
+    public Optional<String> command() {
+        return readText("command");
+    }
 
     /**
      * add-on-keys.
@@ -55,7 +62,9 @@ public final class License extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> addOnKeys() { return readText("add-on-keys"); }
+    public Optional<String> addOnKeys() {
+        return readText("add-on-keys");
+    }
 
     /**
      * license-server.
@@ -63,7 +72,9 @@ public final class License extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> licenseServer() { return readText("license-server"); }
+    public Optional<String> licenseServer() {
+        return readText("license-server");
+    }
 
     /**
      * license-server-port.
@@ -71,7 +82,9 @@ public final class License extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong licenseServerPort() { return readInteger("license-server-port"); }
+    public OptionalLong licenseServerPort() {
+        return readInteger("license-server-port");
+    }
 
     /**
      * registration-key.
@@ -79,7 +92,9 @@ public final class License extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> registrationKey() { return readText("registration-key"); }
+    public Optional<String> registrationKey() {
+        return readText("registration-key");
+    }
 
     /**
      * verbose.
@@ -87,5 +102,7 @@ public final class License extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> verbose() { return readFlag("verbose"); }
+    public Optional<Boolean> verbose() {
+        return readFlag("verbose");
+    }
 }

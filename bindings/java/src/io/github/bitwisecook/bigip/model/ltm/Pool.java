@@ -5,14 +5,15 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * Pool.
@@ -32,7 +33,9 @@ public final class Pool extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Pool(Observation observation) { super(KIND, ACCESS, observation); }
+    public Pool(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -40,7 +43,9 @@ public final class Pool extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Pool> allIn(View view) { return all(view, KIND, Pool::new); }
+    public static Map<String, Pool> allIn(View view) {
+        return all(view, KIND, Pool::new);
+    }
 
     /**
      * Description.
@@ -48,7 +53,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * Load balancing method. Default: <code>round-robin</code>.
@@ -56,7 +63,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> loadBalancingMode() { return readText("load-balancing-mode"); }
+    public Optional<String> loadBalancingMode() {
+        return readText("load-balancing-mode");
+    }
 
     /**
      * Health monitors.
@@ -64,14 +73,18 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> monitor() { return readText("monitor"); }
+    public Optional<String> monitor() {
+        return readText("monitor");
+    }
 
     /**
      * Members.
      *
      * @return each part by its name, in order
      */
-    public Map<String, PoolMembers> members() { return readParts(PoolMembers.KIND, PoolMembers::new); }
+    public Map<String, PoolMembers> members() {
+        return readParts(PoolMembers.KIND, PoolMembers::new);
+    }
 
     /**
      * allow-nat. Default: <code>yes</code>.
@@ -79,7 +92,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> allowNat() { return readText("allow-nat"); }
+    public Optional<String> allowNat() {
+        return readText("allow-nat");
+    }
 
     /**
      * allow-snat. Default: <code>yes</code>.
@@ -87,7 +102,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> allowSnat() { return readText("allow-snat"); }
+    public Optional<String> allowSnat() {
+        return readText("allow-snat");
+    }
 
     /**
      * app-service.
@@ -95,7 +112,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * autoscale-group-id.
@@ -103,7 +122,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> autoscaleGroupId() { return readText("autoscale-group-id"); }
+    public Optional<String> autoscaleGroupId() {
+        return readText("autoscale-group-id");
+    }
 
     /**
      * gateway-failsafe-device.
@@ -111,7 +132,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> gatewayFailsafeDevice() { return readText("gateway-failsafe-device"); }
+    public Optional<String> gatewayFailsafeDevice() {
+        return readText("gateway-failsafe-device");
+    }
 
     /**
      * ignore-persisted-weight. Default: <code>disabled</code>.
@@ -119,7 +142,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ignorePersistedWeight() { return readText("ignore-persisted-weight"); }
+    public Optional<String> ignorePersistedWeight() {
+        return readText("ignore-persisted-weight");
+    }
 
     /**
      * ip-tos-to-client. Default: <code>65535</code>.
@@ -127,7 +152,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipTosToClient() { return readText("ip-tos-to-client"); }
+    public Optional<String> ipTosToClient() {
+        return readText("ip-tos-to-client");
+    }
 
     /**
      * ip-tos-to-server. Default: <code>65535</code>.
@@ -135,7 +162,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipTosToServer() { return readText("ip-tos-to-server"); }
+    public Optional<String> ipTosToServer() {
+        return readText("ip-tos-to-server");
+    }
 
     /**
      * link-qos-to-client. Default: <code>65535</code>.
@@ -143,7 +172,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> linkQosToClient() { return readText("link-qos-to-client"); }
+    public Optional<String> linkQosToClient() {
+        return readText("link-qos-to-client");
+    }
 
     /**
      * link-qos-to-server. Default: <code>65535</code>.
@@ -151,7 +182,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> linkQosToServer() { return readText("link-qos-to-server"); }
+    public Optional<String> linkQosToServer() {
+        return readText("link-qos-to-server");
+    }
 
     /**
      * min-active-members. Default: <code>0</code>.
@@ -159,7 +192,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong minActiveMembers() { return readInteger("min-active-members"); }
+    public OptionalLong minActiveMembers() {
+        return readInteger("min-active-members");
+    }
 
     /**
      * min-up-members. Default: <code>0</code>.
@@ -167,7 +202,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong minUpMembers() { return readInteger("min-up-members"); }
+    public OptionalLong minUpMembers() {
+        return readInteger("min-up-members");
+    }
 
     /**
      * min-up-members-action. Default: <code>failover</code>.
@@ -175,7 +212,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> minUpMembersAction() { return readText("min-up-members-action"); }
+    public Optional<String> minUpMembersAction() {
+        return readText("min-up-members-action");
+    }
 
     /**
      * min-up-members-checking. Default: <code>disabled</code>.
@@ -183,7 +222,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> minUpMembersChecking() { return readText("min-up-members-checking"); }
+    public Optional<String> minUpMembersChecking() {
+        return readText("min-up-members-checking");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -191,7 +232,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * queue-depth-limit. Default: <code>0</code>.
@@ -199,7 +242,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong queueDepthLimit() { return readInteger("queue-depth-limit"); }
+    public OptionalLong queueDepthLimit() {
+        return readInteger("queue-depth-limit");
+    }
 
     /**
      * queue-on-connection-limit. Default: <code>disabled</code>.
@@ -207,7 +252,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> queueOnConnectionLimit() { return readText("queue-on-connection-limit"); }
+    public Optional<String> queueOnConnectionLimit() {
+        return readText("queue-on-connection-limit");
+    }
 
     /**
      * queue-time-limit. Default: <code>0</code>.
@@ -215,7 +262,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong queueTimeLimit() { return readInteger("queue-time-limit"); }
+    public OptionalLong queueTimeLimit() {
+        return readInteger("queue-time-limit");
+    }
 
     /**
      * reselect-tries. Default: <code>0</code>.
@@ -223,7 +272,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong reselectTries() { return readInteger("reselect-tries"); }
+    public OptionalLong reselectTries() {
+        return readInteger("reselect-tries");
+    }
 
     /**
      * service-down-action. Default: <code>none</code>.
@@ -231,7 +282,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> serviceDownAction() { return readText("service-down-action"); }
+    public Optional<String> serviceDownAction() {
+        return readText("service-down-action");
+    }
 
     /**
      * slow-ramp-time. Default: <code>10</code>.
@@ -239,7 +292,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong slowRampTime() { return readInteger("slow-ramp-time"); }
+    public OptionalLong slowRampTime() {
+        return readInteger("slow-ramp-time");
+    }
 
     /**
      * traffic-acceleration-status. Default: <code>none</code>.
@@ -247,7 +302,9 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trafficAccelerationStatus() { return readText("traffic-acceleration-status"); }
+    public Optional<String> trafficAccelerationStatus() {
+        return readText("traffic-acceleration-status");
+    }
 
     /**
      * profiles.
@@ -255,5 +312,7 @@ public final class Pool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> profiles() { return readNames("profiles"); }
+    public Optional<List<String>> profiles() {
+        return readNames("profiles");
+    }
 }

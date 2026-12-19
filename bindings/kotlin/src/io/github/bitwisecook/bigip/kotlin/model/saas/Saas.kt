@@ -9,14 +9,3 @@
  */
 
 package io.github.bitwisecook.bigip.kotlin.model.saas
-
-import io.github.bitwisecook.bigip.model.saas.ApAiProfile
-import io.github.bitwisecook.bigip.model.saas.ApAiProfileProtectedEndpoints
-import io.github.bitwisecook.bigip.model.saas.AtiProfile
-import io.github.bitwisecook.bigip.model.saas.BdProfile
-import io.github.bitwisecook.bigip.model.saas.BdProfileBlockResponses
-import io.github.bitwisecook.bigip.model.saas.BdProfileMobileProtectedEndpoints
-import io.github.bitwisecook.bigip.model.saas.BdProfileProtectedEndpoints
-import io.github.bitwisecook.bigip.model.saas.BdProfileRedirectResponses
-import io.github.bitwisecook.bigip.model.saas.CsdProfile
-import io.github.bitwisecook.bigip.model.saas.Saas

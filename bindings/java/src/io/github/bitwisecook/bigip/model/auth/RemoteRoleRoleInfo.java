@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.auth;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * auth/remote-role/role-info.
@@ -31,7 +32,9 @@ public final class RemoteRoleRoleInfo extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public RemoteRoleRoleInfo(Observation observation) { super(KIND, ACCESS, observation); }
+    public RemoteRoleRoleInfo(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class RemoteRoleRoleInfo extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, RemoteRoleRoleInfo> allIn(View view) { return all(view, KIND, RemoteRoleRoleInfo::new); }
+    public static Map<String, RemoteRoleRoleInfo> allIn(View view) {
+        return all(view, KIND, RemoteRoleRoleInfo::new);
+    }
 
     /**
      * attribute.
@@ -47,7 +52,9 @@ public final class RemoteRoleRoleInfo extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> attribute() { return readText("attribute"); }
+    public Optional<String> attribute() {
+        return readText("attribute");
+    }
 
     /**
      * console.
@@ -55,7 +62,9 @@ public final class RemoteRoleRoleInfo extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> console() { return readText("console"); }
+    public Optional<String> console() {
+        return readText("console");
+    }
 
     /**
      * deny.
@@ -63,7 +72,9 @@ public final class RemoteRoleRoleInfo extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> deny() { return readText("deny"); }
+    public Optional<String> deny() {
+        return readText("deny");
+    }
 
     /**
      * description.
@@ -71,7 +82,9 @@ public final class RemoteRoleRoleInfo extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * line-order.
@@ -79,7 +92,9 @@ public final class RemoteRoleRoleInfo extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong lineOrder() { return readInteger("line-order"); }
+    public OptionalLong lineOrder() {
+        return readInteger("line-order");
+    }
 
     /**
      * role.
@@ -87,7 +102,9 @@ public final class RemoteRoleRoleInfo extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> role() { return readText("role"); }
+    public Optional<String> role() {
+        return readText("role");
+    }
 
     /**
      * user-partition.
@@ -95,5 +112,7 @@ public final class RemoteRoleRoleInfo extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> userPartition() { return readText("user-partition"); }
+    public Optional<String> userPartition() {
+        return readText("user-partition");
+    }
 }

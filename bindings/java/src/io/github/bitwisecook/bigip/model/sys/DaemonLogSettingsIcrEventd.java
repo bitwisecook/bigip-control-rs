@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * sys/daemon-log-settings/icr-eventd.
@@ -30,7 +31,9 @@ public final class DaemonLogSettingsIcrEventd extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DaemonLogSettingsIcrEventd(Observation observation) { super(KIND, ACCESS, observation); }
+    public DaemonLogSettingsIcrEventd(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class DaemonLogSettingsIcrEventd extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DaemonLogSettingsIcrEventd> allIn(View view) { return all(view, KIND, DaemonLogSettingsIcrEventd::new); }
+    public static Map<String, DaemonLogSettingsIcrEventd> allIn(View view) {
+        return all(view, KIND, DaemonLogSettingsIcrEventd::new);
+    }
 
     /**
      * log-level.
@@ -46,5 +51,7 @@ public final class DaemonLogSettingsIcrEventd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logLevel() { return readText("log-level"); }
+    public Optional<String> logLevel() {
+        return readText("log-level");
+    }
 }

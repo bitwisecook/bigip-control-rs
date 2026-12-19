@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.gtm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * gtm/link.
@@ -31,7 +32,9 @@ public final class LinkObject extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public LinkObject(Observation observation) { super(KIND, ACCESS, observation); }
+    public LinkObject(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class LinkObject extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, LinkObject> allIn(View view) { return all(view, KIND, LinkObject::new); }
+    public static Map<String, LinkObject> allIn(View view) {
+        return all(view, KIND, LinkObject::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class LinkObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * cost-segments.
@@ -55,7 +62,9 @@ public final class LinkObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> costSegments() { return readText("cost-segments"); }
+    public Optional<String> costSegments() {
+        return readText("cost-segments");
+    }
 
     /**
      * datacenter.
@@ -63,7 +72,9 @@ public final class LinkObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> datacenter() { return readText("datacenter"); }
+    public Optional<String> datacenter() {
+        return readText("datacenter");
+    }
 
     /**
      * description.
@@ -71,7 +82,9 @@ public final class LinkObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * disabled. Default: <code>true</code>.
@@ -79,7 +92,9 @@ public final class LinkObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> disabled() { return readFlag("disabled"); }
+    public Optional<Boolean> disabled() {
+        return readFlag("disabled");
+    }
 
     /**
      * duplex-billing. Default: <code>enabled</code>.
@@ -87,7 +102,9 @@ public final class LinkObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> duplexBilling() { return readText("duplex-billing"); }
+    public Optional<String> duplexBilling() {
+        return readText("duplex-billing");
+    }
 
     /**
      * enabled. Default: <code>true</code>.
@@ -95,7 +112,9 @@ public final class LinkObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> enabled() { return readFlag("enabled"); }
+    public Optional<Boolean> enabled() {
+        return readFlag("enabled");
+    }
 
     /**
      * limit-max-inbound-bps.
@@ -103,7 +122,9 @@ public final class LinkObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong limitMaxInboundBps() { return readInteger("limit-max-inbound-bps"); }
+    public OptionalLong limitMaxInboundBps() {
+        return readInteger("limit-max-inbound-bps");
+    }
 
     /**
      * limit-max-inbound-bps-status. Default: <code>disabled</code>.
@@ -111,7 +132,9 @@ public final class LinkObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> limitMaxInboundBpsStatus() { return readText("limit-max-inbound-bps-status"); }
+    public Optional<String> limitMaxInboundBpsStatus() {
+        return readText("limit-max-inbound-bps-status");
+    }
 
     /**
      * limit-max-outbound-bps.
@@ -119,7 +142,9 @@ public final class LinkObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong limitMaxOutboundBps() { return readInteger("limit-max-outbound-bps"); }
+    public OptionalLong limitMaxOutboundBps() {
+        return readInteger("limit-max-outbound-bps");
+    }
 
     /**
      * limit-max-outbound-bps-status. Default: <code>disabled</code>.
@@ -127,7 +152,9 @@ public final class LinkObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> limitMaxOutboundBpsStatus() { return readText("limit-max-outbound-bps-status"); }
+    public Optional<String> limitMaxOutboundBpsStatus() {
+        return readText("limit-max-outbound-bps-status");
+    }
 
     /**
      * limit-max-total-bps.
@@ -135,7 +162,9 @@ public final class LinkObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong limitMaxTotalBps() { return readInteger("limit-max-total-bps"); }
+    public OptionalLong limitMaxTotalBps() {
+        return readInteger("limit-max-total-bps");
+    }
 
     /**
      * limit-max-total-bps-status. Default: <code>disabled</code>.
@@ -143,7 +172,9 @@ public final class LinkObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> limitMaxTotalBpsStatus() { return readText("limit-max-total-bps-status"); }
+    public Optional<String> limitMaxTotalBpsStatus() {
+        return readText("limit-max-total-bps-status");
+    }
 
     /**
      * link-ratio. Default: <code>1</code>.
@@ -151,7 +182,9 @@ public final class LinkObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong linkRatio() { return readInteger("link-ratio"); }
+    public OptionalLong linkRatio() {
+        return readInteger("link-ratio");
+    }
 
     /**
      * monitor.
@@ -159,7 +192,9 @@ public final class LinkObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> monitor() { return readText("monitor"); }
+    public Optional<String> monitor() {
+        return readText("monitor");
+    }
 
     /**
      * prepaid-segment.
@@ -167,7 +202,9 @@ public final class LinkObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong prepaidSegment() { return readInteger("prepaid-segment"); }
+    public OptionalLong prepaidSegment() {
+        return readInteger("prepaid-segment");
+    }
 
     /**
      * service-provider.
@@ -175,7 +212,9 @@ public final class LinkObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> serviceProvider() { return readText("service-provider"); }
+    public Optional<String> serviceProvider() {
+        return readText("service-provider");
+    }
 
     /**
      * uplink-address.
@@ -183,7 +222,9 @@ public final class LinkObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> uplinkAddress() { return readText("uplink-address"); }
+    public Optional<String> uplinkAddress() {
+        return readText("uplink-address");
+    }
 
     /**
      * weighting. Default: <code>ratio</code>.
@@ -191,5 +232,7 @@ public final class LinkObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> weighting() { return readText("weighting"); }
+    public Optional<String> weighting() {
+        return readText("weighting");
+    }
 }

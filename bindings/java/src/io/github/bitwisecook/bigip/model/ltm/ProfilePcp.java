@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/pcp.
@@ -31,7 +32,9 @@ public final class ProfilePcp extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfilePcp(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfilePcp(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ProfilePcp extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfilePcp> allIn(View view) { return all(view, KIND, ProfilePcp::new); }
+    public static Map<String, ProfilePcp> allIn(View view) {
+        return all(view, KIND, ProfilePcp::new);
+    }
 
     /**
      * announce-after-failover. Default: <code>disabled</code>.
@@ -47,7 +52,9 @@ public final class ProfilePcp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> announceAfterFailover() { return readText("announce-after-failover"); }
+    public Optional<String> announceAfterFailover() {
+        return readText("announce-after-failover");
+    }
 
     /**
      * announce-multicast. Default: <code>10</code>.
@@ -55,7 +62,9 @@ public final class ProfilePcp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong announceMulticast() { return readInteger("announce-multicast"); }
+    public OptionalLong announceMulticast() {
+        return readInteger("announce-multicast");
+    }
 
     /**
      * app-service.
@@ -63,7 +72,9 @@ public final class ProfilePcp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * defaults-from.
@@ -71,7 +82,9 @@ public final class ProfilePcp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class ProfilePcp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * listening-port. Default: <code>5351</code>.
@@ -87,7 +102,9 @@ public final class ProfilePcp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong listeningPort() { return readInteger("listening-port"); }
+    public OptionalLong listeningPort() {
+        return readInteger("listening-port");
+    }
 
     /**
      * map-filter-limit. Default: <code>1</code>.
@@ -95,7 +112,9 @@ public final class ProfilePcp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong mapFilterLimit() { return readInteger("map-filter-limit"); }
+    public OptionalLong mapFilterLimit() {
+        return readInteger("map-filter-limit");
+    }
 
     /**
      * map-limit-per-client. Default: <code>65535</code>.
@@ -103,7 +122,9 @@ public final class ProfilePcp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong mapLimitPerClient() { return readInteger("map-limit-per-client"); }
+    public OptionalLong mapLimitPerClient() {
+        return readInteger("map-limit-per-client");
+    }
 
     /**
      * map-recycle-delay. Default: <code>60</code>.
@@ -111,7 +132,9 @@ public final class ProfilePcp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong mapRecycleDelay() { return readInteger("map-recycle-delay"); }
+    public OptionalLong mapRecycleDelay() {
+        return readInteger("map-recycle-delay");
+    }
 
     /**
      * max-mapping-lifetime. Default: <code>86400</code>.
@@ -119,7 +142,9 @@ public final class ProfilePcp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxMappingLifetime() { return readInteger("max-mapping-lifetime"); }
+    public OptionalLong maxMappingLifetime() {
+        return readInteger("max-mapping-lifetime");
+    }
 
     /**
      * min-mapping-lifetime. Default: <code>600</code>.
@@ -127,7 +152,9 @@ public final class ProfilePcp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong minMappingLifetime() { return readInteger("min-mapping-lifetime"); }
+    public OptionalLong minMappingLifetime() {
+        return readInteger("min-mapping-lifetime");
+    }
 
     /**
      * multicast-port. Default: <code>5350</code>.
@@ -135,7 +162,9 @@ public final class ProfilePcp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong multicastPort() { return readInteger("multicast-port"); }
+    public OptionalLong multicastPort() {
+        return readInteger("multicast-port");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -143,7 +172,9 @@ public final class ProfilePcp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * peer-oper-allowed. Default: <code>disabled</code>.
@@ -151,7 +182,9 @@ public final class ProfilePcp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> peerOperAllowed() { return readText("peer-oper-allowed"); }
+    public Optional<String> peerOperAllowed() {
+        return readText("peer-oper-allowed");
+    }
 
     /**
      * rule.
@@ -159,7 +192,9 @@ public final class ProfilePcp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rule() { return readText("rule"); }
+    public Optional<String> rule() {
+        return readText("rule");
+    }
 
     /**
      * third-party-option. Default: <code>disabled</code>.
@@ -167,7 +202,9 @@ public final class ProfilePcp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> thirdPartyOption() { return readText("third-party-option"); }
+    public Optional<String> thirdPartyOption() {
+        return readText("third-party-option");
+    }
 
     /**
      * undefined.
@@ -175,5 +212,7 @@ public final class ProfilePcp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> undefined() { return readText("undefined"); }
+    public Optional<String> undefined() {
+        return readText("undefined");
+    }
 }

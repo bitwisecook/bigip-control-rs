@@ -13,7 +13,6 @@ package io.github.bitwisecook.bigip.kotlin.model.wam
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.model.wam.AdPolicy
 import io.github.bitwisecook.bigip.model.wam.Application
-import io.github.bitwisecook.bigip.model.wam.DomainList
 import io.github.bitwisecook.bigip.model.wam.ObjectType
 import io.github.bitwisecook.bigip.model.wam.Policy
 import io.github.bitwisecook.bigip.model.wam.PolicyNodes
@@ -29,412 +28,547 @@ import io.github.bitwisecook.bigip.model.wam.ResourceConcatSet
 import io.github.bitwisecook.bigip.model.wam.ResourceDomainList
 import io.github.bitwisecook.bigip.model.wam.ResourceUrl
 import io.github.bitwisecook.bigip.model.wam.RoiStatistics
-import io.github.bitwisecook.bigip.model.wam.Wam
 
 /** ad-insertion-order. Default: `sequential`. */
-val AdPolicy.adInsertionOrder: String? get() = adInsertionOrder().orElse(null)
+val AdPolicy.adInsertionOrder: String?
+    get() = adInsertionOrder().orElse(null)
 
 /** app-service. */
-val AdPolicy.appService: String? get() = appService().orElse(null)
+val AdPolicy.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val AdPolicy.description: String? get() = description().orElse(null)
+val AdPolicy.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val AdPolicy.tmPartition: String? get() = tmPartition().orElse(null)
+val AdPolicy.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val Application.appService: String? get() = appService().orElse(null)
+val Application.appService: String?
+    get() = appService().orElse(null)
 
 /** code. */
-val Application.code: String? get() = code().orElse(null)
+val Application.code: String?
+    get() = code().orElse(null)
 
 /** collect-roi-statistics. Default: `disabled`. */
-val Application.collectRoiStatistics: String? get() = collectRoiStatistics().orElse(null)
+val Application.collectRoiStatistics: String?
+    get() = collectRoiStatistics().orElse(null)
 
 /** content-expiration-time. */
-val Application.contentExpirationTime: String? get() = contentExpirationTime().orElse(null)
+val Application.contentExpirationTime: String?
+    get() = contentExpirationTime().orElse(null)
 
 /** description. */
-val Application.description: String? get() = description().orElse(null)
+val Application.description: String?
+    get() = description().orElse(null)
 
 /** hints. Default: `0`. */
-val Application.hints: String? get() = hints().orElse(null)
+val Application.hints: String?
+    get() = hints().orElse(null)
 
 /** ibr-adaptive-lifetime. Default: `864000`. */
-val Application.ibrAdaptiveLifetime: Long? get() = ibrAdaptiveLifetime().orNull()
+val Application.ibrAdaptiveLifetime: Long?
+    get() = ibrAdaptiveLifetime().orNull()
 
 /** ibr-default-lifetime. Default: `15724800`. */
-val Application.ibrDefaultLifetime: Long? get() = ibrDefaultLifetime().orNull()
+val Application.ibrDefaultLifetime: Long?
+    get() = ibrDefaultLifetime().orNull()
 
 /** ibr-prefix. Default: `;wa`. */
-val Application.ibrPrefix: String? get() = ibrPrefix().orElse(null)
+val Application.ibrPrefix: String?
+    get() = ibrPrefix().orElse(null)
 
 /** info-header. Default: `none`. */
-val Application.infoHeader: String? get() = infoHeader().orElse(null)
+val Application.infoHeader: String?
+    get() = infoHeader().orElse(null)
 
 /** multibox. Default: `disabled`. */
-val Application.multibox: String? get() = multibox().orElse(null)
+val Application.multibox: String?
+    get() = multibox().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val Application.tmPartition: String? get() = tmPartition().orElse(null)
+val Application.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** perf-monitor. */
-val Application.perfMonitor: String? get() = perfMonitor().orElse(null)
+val Application.perfMonitor: String?
+    get() = perfMonitor().orElse(null)
 
 /** perf-monitor-data-retention-period. Default: `30`. */
-val Application.perfMonitorDataRetentionPeriod: Long? get() = perfMonitorDataRetentionPeriod().orNull()
+val Application.perfMonitorDataRetentionPeriod: Long?
+    get() = perfMonitorDataRetentionPeriod().orNull()
 
 /** policy. */
-val Application.policy: String? get() = policy().orElse(null)
+val Application.policy: String?
+    get() = policy().orElse(null)
 
 /** predefined. Default: `no`. */
-val Application.predefined: String? get() = predefined().orElse(null)
+val Application.predefined: String?
+    get() = predefined().orElse(null)
 
 /** roi-report-collect-statistics. */
-val Application.roiReportCollectStatistics: String? get() = roiReportCollectStatistics().orElse(null)
+val Application.roiReportCollectStatistics: String?
+    get() = roiReportCollectStatistics().orElse(null)
 
 /** roi-report-email-addresses. */
-val Application.roiReportEmailAddresses: String? get() = roiReportEmailAddresses().orElse(null)
+val Application.roiReportEmailAddresses: String?
+    get() = roiReportEmailAddresses().orElse(null)
 
 /** roi-report-frequency. Default: `every-month`. */
-val Application.roiReportFrequency: String? get() = roiReportFrequency().orElse(null)
+val Application.roiReportFrequency: String?
+    get() = roiReportFrequency().orElse(null)
 
 /** roi-report-name. Default: `wam_roi_report`. */
-val Application.roiReportName: String? get() = roiReportName().orElse(null)
+val Application.roiReportName: String?
+    get() = roiReportName().orElse(null)
 
 /** roi-report-next-time. */
-val Application.roiReportNextTime: String? get() = roiReportNextTime().orElse(null)
+val Application.roiReportNextTime: String?
+    get() = roiReportNextTime().orElse(null)
 
 /** roi-report-smtp-config. */
-val Application.roiReportSmtpConfig: String? get() = roiReportSmtpConfig().orElse(null)
+val Application.roiReportSmtpConfig: String?
+    get() = roiReportSmtpConfig().orElse(null)
 
 /** send-metadata. Default: `always`. */
-val Application.sendMetadata: String? get() = sendMetadata().orElse(null)
+val Application.sendMetadata: String?
+    get() = sendMetadata().orElse(null)
 
 /** app-service. */
-val ObjectType.appService: String? get() = appService().orElse(null)
+val ObjectType.appService: String?
+    get() = appService().orElse(null)
 
 /** code. */
-val ObjectType.code: String? get() = code().orElse(null)
+val ObjectType.code: String?
+    get() = code().orElse(null)
 
 /** compression. */
-val ObjectType.compression: String? get() = compression().orElse(null)
+val ObjectType.compression: String?
+    get() = compression().orElse(null)
 
 /** description. */
-val ObjectType.description: String? get() = description().orElse(null)
+val ObjectType.description: String?
+    get() = description().orElse(null)
 
 /** group. */
-val ObjectType.group: String? get() = group().orElse(null)
+val ObjectType.group: String?
+    get() = group().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ObjectType.tmPartition: String? get() = tmPartition().orElse(null)
+val ObjectType.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined. Default: `no`. */
-val ObjectType.predefined: String? get() = predefined().orElse(null)
+val ObjectType.predefined: String?
+    get() = predefined().orElse(null)
 
 /** symmetric-compression. */
-val ObjectType.symmetricCompression: String? get() = symmetricCompression().orElse(null)
+val ObjectType.symmetricCompression: String?
+    get() = symmetricCompression().orElse(null)
 
 /** app-service. */
-val Policy.appService: String? get() = appService().orElse(null)
+val Policy.appService: String?
+    get() = appService().orElse(null)
 
 /** code. */
-val Policy.code: String? get() = code().orElse(null)
+val Policy.code: String?
+    get() = code().orElse(null)
 
 /** copy-from. */
-val Policy.copyFrom: String? get() = copyFrom().orElse(null)
+val Policy.copyFrom: String?
+    get() = copyFrom().orElse(null)
 
 /** description. */
-val Policy.description: String? get() = description().orElse(null)
+val Policy.description: String?
+    get() = description().orElse(null)
 
 /** hints. Default: `0`. */
-val Policy.hints: String? get() = hints().orElse(null)
+val Policy.hints: String?
+    get() = hints().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val Policy.tmPartition: String? get() = tmPartition().orElse(null)
+val Policy.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined. Default: `no`. */
-val Policy.predefined: String? get() = predefined().orElse(null)
+val Policy.predefined: String?
+    get() = predefined().orElse(null)
 
 /** publish-build. */
-val Policy.publishBuild: Long? get() = publishBuild().orNull()
+val Policy.publishBuild: Long?
+    get() = publishBuild().orNull()
 
 /** publish-comment. */
-val Policy.publishComment: String? get() = publishComment().orElse(null)
+val Policy.publishComment: String?
+    get() = publishComment().orElse(null)
 
 /** published-on. */
-val Policy.publishedOn: String? get() = publishedOn().orElse(null)
+val Policy.publishedOn: String?
+    get() = publishedOn().orElse(null)
 
 /** state. */
-val Policy.state: String? get() = state().orElse(null)
+val Policy.state: String?
+    get() = state().orElse(null)
 
 /** nodes. */
-val Policy.nodes: String? get() = nodes().orElse(null)
+val Policy.nodes: String?
+    get() = nodes().orElse(null)
 
 /** invalidations. */
-val PolicyNodes.invalidations: String? get() = invalidations().orElse(null)
+val PolicyNodes.invalidations: String?
+    get() = invalidations().orElse(null)
 
 /** matching. */
-val PolicyNodes.matching: String? get() = matching().orElse(null)
+val PolicyNodes.matching: String?
+    get() = matching().orElse(null)
 
 /** proxy. */
-val PolicyNodes.proxy: String? get() = proxy().orElse(null)
+val PolicyNodes.proxy: String?
+    get() = proxy().orElse(null)
 
 /** proxy-override. */
-val PolicyNodes.proxyOverride: String? get() = proxyOverride().orElse(null)
+val PolicyNodes.proxyOverride: String?
+    get() = proxyOverride().orElse(null)
 
 /** substitutions. */
-val PolicyNodes.substitutions: String? get() = substitutions().orElse(null)
+val PolicyNodes.substitutions: String?
+    get() = substitutions().orElse(null)
 
 /** variation. */
-val PolicyNodes.variation: String? get() = variation().orElse(null)
+val PolicyNodes.variation: String?
+    get() = variation().orElse(null)
 
 /** active. */
-val PolicyNodesInvalidations.active: String? get() = active().orElse(null)
+val PolicyNodesInvalidations.active: String?
+    get() = active().orElse(null)
 
 /** app-service. */
-val PolicyNodesInvalidations.appService: String? get() = appService().orElse(null)
+val PolicyNodesInvalidations.appService: String?
+    get() = appService().orElse(null)
 
 /** broadcast. */
-val PolicyNodesInvalidations.broadcast: String? get() = broadcast().orElse(null)
+val PolicyNodesInvalidations.broadcast: String?
+    get() = broadcast().orElse(null)
 
 /** description. */
-val PolicyNodesInvalidations.description: String? get() = description().orElse(null)
+val PolicyNodesInvalidations.description: String?
+    get() = description().orElse(null)
 
 /** cache-content. */
-val PolicyNodesInvalidations.cacheContent: String? get() = cacheContent().orElse(null)
+val PolicyNodesInvalidations.cacheContent: String?
+    get() = cacheContent().orElse(null)
 
 /** request. */
-val PolicyNodesInvalidations.request: String? get() = request().orElse(null)
+val PolicyNodesInvalidations.request: String?
+    get() = request().orElse(null)
 
 /** app-service. */
-val PolicyNodesInvalidationsCacheContent.appService: String? get() = appService().orElse(null)
+val PolicyNodesInvalidationsCacheContent.appService: String?
+    get() = appService().orElse(null)
 
 /** arg-alias. */
-val PolicyNodesInvalidationsCacheContent.argAlias: String? get() = argAlias().orElse(null)
+val PolicyNodesInvalidationsCacheContent.argAlias: String?
+    get() = argAlias().orElse(null)
 
 /** arg-direction. Default: `left-to-right`. */
-val PolicyNodesInvalidationsCacheContent.argDirection: String? get() = argDirection().orElse(null)
+val PolicyNodesInvalidationsCacheContent.argDirection: String?
+    get() = argDirection().orElse(null)
 
 /** arg-name. */
-val PolicyNodesInvalidationsCacheContent.argName: String? get() = argName().orElse(null)
+val PolicyNodesInvalidationsCacheContent.argName: String?
+    get() = argName().orElse(null)
 
 /** arg-ordinal. Default: `0`. */
-val PolicyNodesInvalidationsCacheContent.argOrdinal: Long? get() = argOrdinal().orNull()
+val PolicyNodesInvalidationsCacheContent.argOrdinal: Long?
+    get() = argOrdinal().orNull()
 
 /** description. */
-val PolicyNodesInvalidationsCacheContent.description: String? get() = description().orElse(null)
+val PolicyNodesInvalidationsCacheContent.description: String?
+    get() = description().orElse(null)
 
 /** request-data-alias. */
-val PolicyNodesInvalidationsCacheContent.requestDataAlias: String? get() = requestDataAlias().orElse(null)
+val PolicyNodesInvalidationsCacheContent.requestDataAlias: String?
+    get() = requestDataAlias().orElse(null)
 
 /** request-data-direction. Default: `left-to-right`. */
-val PolicyNodesInvalidationsCacheContent.requestDataDirection: String? get() = requestDataDirection().orElse(null)
+val PolicyNodesInvalidationsCacheContent.requestDataDirection: String?
+    get() = requestDataDirection().orElse(null)
 
 /** request-data-name. */
-val PolicyNodesInvalidationsCacheContent.requestDataName: String? get() = requestDataName().orElse(null)
+val PolicyNodesInvalidationsCacheContent.requestDataName: String?
+    get() = requestDataName().orElse(null)
 
 /** request-data-ordinal. Default: `0`. */
-val PolicyNodesInvalidationsCacheContent.requestDataOrdinal: Long? get() = requestDataOrdinal().orNull()
+val PolicyNodesInvalidationsCacheContent.requestDataOrdinal: Long?
+    get() = requestDataOrdinal().orNull()
 
 /** request-data-type. Default: `undefined`. */
-val PolicyNodesInvalidationsCacheContent.requestDataType: String? get() = requestDataType().orElse(null)
+val PolicyNodesInvalidationsCacheContent.requestDataType: String?
+    get() = requestDataType().orElse(null)
 
 /** value-case-sensitive. Default: `no`. */
-val PolicyNodesInvalidationsCacheContent.valueCaseSensitive: String? get() = valueCaseSensitive().orElse(null)
+val PolicyNodesInvalidationsCacheContent.valueCaseSensitive: String?
+    get() = valueCaseSensitive().orElse(null)
 
 /** app-service. */
-val PolicyNodesInvalidationsRequest.appService: String? get() = appService().orElse(null)
+val PolicyNodesInvalidationsRequest.appService: String?
+    get() = appService().orElse(null)
 
 /** arg-alias. */
-val PolicyNodesInvalidationsRequest.argAlias: String? get() = argAlias().orElse(null)
+val PolicyNodesInvalidationsRequest.argAlias: String?
+    get() = argAlias().orElse(null)
 
 /** arg-direction. Default: `left-to-right`. */
-val PolicyNodesInvalidationsRequest.argDirection: String? get() = argDirection().orElse(null)
+val PolicyNodesInvalidationsRequest.argDirection: String?
+    get() = argDirection().orElse(null)
 
 /** arg-name. */
-val PolicyNodesInvalidationsRequest.argName: String? get() = argName().orElse(null)
+val PolicyNodesInvalidationsRequest.argName: String?
+    get() = argName().orElse(null)
 
 /** arg-ordinal. Default: `0`. */
-val PolicyNodesInvalidationsRequest.argOrdinal: Long? get() = argOrdinal().orNull()
+val PolicyNodesInvalidationsRequest.argOrdinal: Long?
+    get() = argOrdinal().orNull()
 
 /** description. */
-val PolicyNodesInvalidationsRequest.description: String? get() = description().orElse(null)
+val PolicyNodesInvalidationsRequest.description: String?
+    get() = description().orElse(null)
 
 /** value-case-sensitive. Default: `no`. */
-val PolicyNodesInvalidationsRequest.valueCaseSensitive: String? get() = valueCaseSensitive().orElse(null)
+val PolicyNodesInvalidationsRequest.valueCaseSensitive: String?
+    get() = valueCaseSensitive().orElse(null)
 
 /** app-service. */
-val PolicyNodesMatching.appService: String? get() = appService().orElse(null)
+val PolicyNodesMatching.appService: String?
+    get() = appService().orElse(null)
 
 /** arg-alias. */
-val PolicyNodesMatching.argAlias: String? get() = argAlias().orElse(null)
+val PolicyNodesMatching.argAlias: String?
+    get() = argAlias().orElse(null)
 
 /** arg-direction. Default: `left-to-right`. */
-val PolicyNodesMatching.argDirection: String? get() = argDirection().orElse(null)
+val PolicyNodesMatching.argDirection: String?
+    get() = argDirection().orElse(null)
 
 /** arg-name. */
-val PolicyNodesMatching.argName: String? get() = argName().orElse(null)
+val PolicyNodesMatching.argName: String?
+    get() = argName().orElse(null)
 
 /** arg-ordinal. Default: `0`. */
-val PolicyNodesMatching.argOrdinal: Long? get() = argOrdinal().orNull()
+val PolicyNodesMatching.argOrdinal: Long?
+    get() = argOrdinal().orNull()
 
 /** description. */
-val PolicyNodesMatching.description: String? get() = description().orElse(null)
+val PolicyNodesMatching.description: String?
+    get() = description().orElse(null)
 
 /** value-case-sensitive. Default: `no`. */
-val PolicyNodesMatching.valueCaseSensitive: String? get() = valueCaseSensitive().orElse(null)
+val PolicyNodesMatching.valueCaseSensitive: String?
+    get() = valueCaseSensitive().orElse(null)
 
 /** app-service. */
-val PolicyNodesProxy.appService: String? get() = appService().orElse(null)
+val PolicyNodesProxy.appService: String?
+    get() = appService().orElse(null)
 
 /** arg-alias. */
-val PolicyNodesProxy.argAlias: String? get() = argAlias().orElse(null)
+val PolicyNodesProxy.argAlias: String?
+    get() = argAlias().orElse(null)
 
 /** arg-direction. Default: `left-to-right`. */
-val PolicyNodesProxy.argDirection: String? get() = argDirection().orElse(null)
+val PolicyNodesProxy.argDirection: String?
+    get() = argDirection().orElse(null)
 
 /** arg-name. */
-val PolicyNodesProxy.argName: String? get() = argName().orElse(null)
+val PolicyNodesProxy.argName: String?
+    get() = argName().orElse(null)
 
 /** arg-ordinal. Default: `0`. */
-val PolicyNodesProxy.argOrdinal: Long? get() = argOrdinal().orNull()
+val PolicyNodesProxy.argOrdinal: Long?
+    get() = argOrdinal().orNull()
 
 /** description. */
-val PolicyNodesProxy.description: String? get() = description().orElse(null)
+val PolicyNodesProxy.description: String?
+    get() = description().orElse(null)
 
 /** value-case-sensitive. Default: `no`. */
-val PolicyNodesProxy.valueCaseSensitive: String? get() = valueCaseSensitive().orElse(null)
+val PolicyNodesProxy.valueCaseSensitive: String?
+    get() = valueCaseSensitive().orElse(null)
 
 /** app-service. */
-val PolicyNodesProxyOverride.appService: String? get() = appService().orElse(null)
+val PolicyNodesProxyOverride.appService: String?
+    get() = appService().orElse(null)
 
 /** arg-alias. */
-val PolicyNodesProxyOverride.argAlias: String? get() = argAlias().orElse(null)
+val PolicyNodesProxyOverride.argAlias: String?
+    get() = argAlias().orElse(null)
 
 /** arg-direction. Default: `left-to-right`. */
-val PolicyNodesProxyOverride.argDirection: String? get() = argDirection().orElse(null)
+val PolicyNodesProxyOverride.argDirection: String?
+    get() = argDirection().orElse(null)
 
 /** arg-name. */
-val PolicyNodesProxyOverride.argName: String? get() = argName().orElse(null)
+val PolicyNodesProxyOverride.argName: String?
+    get() = argName().orElse(null)
 
 /** arg-ordinal. Default: `0`. */
-val PolicyNodesProxyOverride.argOrdinal: Long? get() = argOrdinal().orNull()
+val PolicyNodesProxyOverride.argOrdinal: Long?
+    get() = argOrdinal().orNull()
 
 /** description. */
-val PolicyNodesProxyOverride.description: String? get() = description().orElse(null)
+val PolicyNodesProxyOverride.description: String?
+    get() = description().orElse(null)
 
 /** value-case-sensitive. Default: `no`. */
-val PolicyNodesProxyOverride.valueCaseSensitive: String? get() = valueCaseSensitive().orElse(null)
+val PolicyNodesProxyOverride.valueCaseSensitive: String?
+    get() = valueCaseSensitive().orElse(null)
 
 /** app-service. */
-val PolicyNodesSubstitutions.appService: String? get() = appService().orElse(null)
+val PolicyNodesSubstitutions.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val PolicyNodesSubstitutions.description: String? get() = description().orElse(null)
+val PolicyNodesSubstitutions.description: String?
+    get() = description().orElse(null)
 
 /** dst-alias. */
-val PolicyNodesSubstitutions.dstAlias: String? get() = dstAlias().orElse(null)
+val PolicyNodesSubstitutions.dstAlias: String?
+    get() = dstAlias().orElse(null)
 
 /** dst-direction. Default: `left-to-right`. */
-val PolicyNodesSubstitutions.dstDirection: String? get() = dstDirection().orElse(null)
+val PolicyNodesSubstitutions.dstDirection: String?
+    get() = dstDirection().orElse(null)
 
 /** dst-name. */
-val PolicyNodesSubstitutions.dstName: String? get() = dstName().orElse(null)
+val PolicyNodesSubstitutions.dstName: String?
+    get() = dstName().orElse(null)
 
 /** dst-ordinal. Default: `0`. */
-val PolicyNodesSubstitutions.dstOrdinal: Long? get() = dstOrdinal().orNull()
+val PolicyNodesSubstitutions.dstOrdinal: Long?
+    get() = dstOrdinal().orNull()
 
 /** dst-type. */
-val PolicyNodesSubstitutions.dstType: String? get() = dstType().orElse(null)
+val PolicyNodesSubstitutions.dstType: String?
+    get() = dstType().orElse(null)
 
 /** dst-urls. */
-val PolicyNodesSubstitutions.dstUrls: String? get() = dstUrls().orElse(null)
+val PolicyNodesSubstitutions.dstUrls: String?
+    get() = dstUrls().orElse(null)
 
 /** src-alias. */
-val PolicyNodesSubstitutions.srcAlias: String? get() = srcAlias().orElse(null)
+val PolicyNodesSubstitutions.srcAlias: String?
+    get() = srcAlias().orElse(null)
 
 /** src-direction. Default: `left-to-right`. */
-val PolicyNodesSubstitutions.srcDirection: String? get() = srcDirection().orElse(null)
+val PolicyNodesSubstitutions.srcDirection: String?
+    get() = srcDirection().orElse(null)
 
 /** src-name. */
-val PolicyNodesSubstitutions.srcName: String? get() = srcName().orElse(null)
+val PolicyNodesSubstitutions.srcName: String?
+    get() = srcName().orElse(null)
 
 /** src-ordinal. Default: `0`. */
-val PolicyNodesSubstitutions.srcOrdinal: Long? get() = srcOrdinal().orNull()
+val PolicyNodesSubstitutions.srcOrdinal: Long?
+    get() = srcOrdinal().orNull()
 
 /** src-type. */
-val PolicyNodesSubstitutions.srcType: String? get() = srcType().orElse(null)
+val PolicyNodesSubstitutions.srcType: String?
+    get() = srcType().orElse(null)
 
 /** src-url. Default: `absolute`. */
-val PolicyNodesSubstitutions.srcUrl: String? get() = srcUrl().orElse(null)
+val PolicyNodesSubstitutions.srcUrl: String?
+    get() = srcUrl().orElse(null)
 
 /** app-service. */
-val PolicyNodesVariation.appService: String? get() = appService().orElse(null)
+val PolicyNodesVariation.appService: String?
+    get() = appService().orElse(null)
 
 /** arg-alias. */
-val PolicyNodesVariation.argAlias: String? get() = argAlias().orElse(null)
+val PolicyNodesVariation.argAlias: String?
+    get() = argAlias().orElse(null)
 
 /** arg-all. Default: `no`. */
-val PolicyNodesVariation.argAll: String? get() = argAll().orElse(null)
+val PolicyNodesVariation.argAll: String?
+    get() = argAll().orElse(null)
 
 /** arg-ambiguous-as-unnamed. Default: `no`. */
-val PolicyNodesVariation.argAmbiguousAsUnnamed: String? get() = argAmbiguousAsUnnamed().orElse(null)
+val PolicyNodesVariation.argAmbiguousAsUnnamed: String?
+    get() = argAmbiguousAsUnnamed().orElse(null)
 
 /** arg-direction. Default: `left-to-right`. */
-val PolicyNodesVariation.argDirection: String? get() = argDirection().orElse(null)
+val PolicyNodesVariation.argDirection: String?
+    get() = argDirection().orElse(null)
 
 /** arg-name. */
-val PolicyNodesVariation.argName: String? get() = argName().orElse(null)
+val PolicyNodesVariation.argName: String?
+    get() = argName().orElse(null)
 
 /** arg-ordinal. Default: `0`. */
-val PolicyNodesVariation.argOrdinal: Long? get() = argOrdinal().orNull()
+val PolicyNodesVariation.argOrdinal: Long?
+    get() = argOrdinal().orNull()
 
 /** description. */
-val PolicyNodesVariation.description: String? get() = description().orElse(null)
+val PolicyNodesVariation.description: String?
+    get() = description().orElse(null)
 
 /** value-case-sensitive. Default: `no`. */
-val PolicyNodesVariation.valueCaseSensitive: String? get() = valueCaseSensitive().orElse(null)
+val PolicyNodesVariation.valueCaseSensitive: String?
+    get() = valueCaseSensitive().orElse(null)
 
 /** app-service. */
-val ResourceConcatSet.appService: String? get() = appService().orElse(null)
+val ResourceConcatSet.appService: String?
+    get() = appService().orElse(null)
 
 /** members. */
-val ResourceConcatSet.members: String? get() = members().orElse(null)
+val ResourceConcatSet.members: String?
+    get() = members().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ResourceConcatSet.tmPartition: String? get() = tmPartition().orElse(null)
+val ResourceConcatSet.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** type. */
-val ResourceConcatSet.type: String? get() = type().orElse(null)
+val ResourceConcatSet.type: String?
+    get() = type().orElse(null)
 
 /** url. */
-val ResourceConcatSet.url: String? get() = url().orElse(null)
+val ResourceConcatSet.url: String?
+    get() = url().orElse(null)
 
 /** app-service. */
-val ResourceDomainList.appService: String? get() = appService().orElse(null)
+val ResourceDomainList.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val ResourceDomainList.description: String? get() = description().orElse(null)
+val ResourceDomainList.description: String?
+    get() = description().orElse(null)
 
 /** domains. */
-val ResourceDomainList.domains: String? get() = domains().orElse(null)
+val ResourceDomainList.domains: String?
+    get() = domains().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ResourceDomainList.tmPartition: String? get() = tmPartition().orElse(null)
+val ResourceDomainList.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val ResourceUrl.appService: String? get() = appService().orElse(null)
+val ResourceUrl.appService: String?
+    get() = appService().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ResourceUrl.tmPartition: String? get() = tmPartition().orElse(null)
+val ResourceUrl.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** type. */
-val ResourceUrl.type: String? get() = type().orElse(null)
+val ResourceUrl.type: String?
+    get() = type().orElse(null)
 
 /** url. */
-val ResourceUrl.url: String? get() = url().orElse(null)
+val ResourceUrl.url: String?
+    get() = url().orElse(null)
 
 /** app-service. */
-val RoiStatistics.appService: String? get() = appService().orElse(null)
+val RoiStatistics.appService: String?
+    get() = appService().orElse(null)

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/aaa/tacacsplus.
@@ -31,7 +32,9 @@ public final class AaaTacacsplus extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AaaTacacsplus(Observation observation) { super(KIND, ACCESS, observation); }
+    public AaaTacacsplus(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class AaaTacacsplus extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, AaaTacacsplus> allIn(View view) { return all(view, KIND, AaaTacacsplus::new); }
+    public static Map<String, AaaTacacsplus> allIn(View view) {
+        return all(view, KIND, AaaTacacsplus::new);
+    }
 
     /**
      * address.
@@ -47,7 +52,9 @@ public final class AaaTacacsplus extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> address() { return readText("address"); }
+    public Optional<String> address() {
+        return readText("address");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class AaaTacacsplus extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * auth-service. Default: <code>ppp</code>.
@@ -63,7 +72,9 @@ public final class AaaTacacsplus extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authService() { return readText("auth-service"); }
+    public Optional<String> authService() {
+        return readText("auth-service");
+    }
 
     /**
      * auth-type. Default: <code>pap</code>.
@@ -71,7 +82,9 @@ public final class AaaTacacsplus extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authType() { return readText("auth-type"); }
+    public Optional<String> authType() {
+        return readText("auth-type");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class AaaTacacsplus extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * encrypt. Default: <code>enabled</code>.
@@ -87,7 +102,9 @@ public final class AaaTacacsplus extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> encrypt() { return readText("encrypt"); }
+    public Optional<String> encrypt() {
+        return readText("encrypt");
+    }
 
     /**
      * location-specific. Default: <code>true</code>.
@@ -95,7 +112,9 @@ public final class AaaTacacsplus extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> locationSpecific() { return readText("location-specific"); }
+    public Optional<String> locationSpecific() {
+        return readText("location-specific");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -103,7 +122,9 @@ public final class AaaTacacsplus extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * pool.
@@ -111,7 +132,9 @@ public final class AaaTacacsplus extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> pool() { return readText("pool"); }
+    public Optional<String> pool() {
+        return readText("pool");
+    }
 
     /**
      * port. Default: <code>49</code>.
@@ -119,7 +142,9 @@ public final class AaaTacacsplus extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong port() { return readInteger("port"); }
+    public OptionalLong port() {
+        return readInteger("port");
+    }
 
     /**
      * priv-lvl. Default: <code>min</code>.
@@ -127,7 +152,9 @@ public final class AaaTacacsplus extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> privLvl() { return readText("priv-lvl"); }
+    public Optional<String> privLvl() {
+        return readText("priv-lvl");
+    }
 
     /**
      * protocol. Default: <code>unknown</code>.
@@ -135,7 +162,9 @@ public final class AaaTacacsplus extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> protocol() { return readText("protocol"); }
+    public Optional<String> protocol() {
+        return readText("protocol");
+    }
 
     /**
      * secret.
@@ -143,7 +172,9 @@ public final class AaaTacacsplus extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> secret() { return readText("secret"); }
+    public Optional<String> secret() {
+        return readText("secret");
+    }
 
     /**
      * service. Default: <code>none</code>.
@@ -151,7 +182,9 @@ public final class AaaTacacsplus extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> service() { return readText("service"); }
+    public Optional<String> service() {
+        return readText("service");
+    }
 
     /**
      * use-pool. Default: <code>enabled</code>.
@@ -159,5 +192,7 @@ public final class AaaTacacsplus extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> usePool() { return readText("use-pool"); }
+    public Optional<String> usePool() {
+        return readText("use-pool");
+    }
 }

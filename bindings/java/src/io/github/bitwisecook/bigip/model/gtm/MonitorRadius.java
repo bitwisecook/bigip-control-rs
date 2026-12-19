@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.gtm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * gtm/monitor/radius.
@@ -31,7 +32,9 @@ public final class MonitorRadius extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public MonitorRadius(Observation observation) { super(KIND, ACCESS, observation); }
+    public MonitorRadius(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class MonitorRadius extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, MonitorRadius> allIn(View view) { return all(view, KIND, MonitorRadius::new); }
+    public static Map<String, MonitorRadius> allIn(View view) {
+        return all(view, KIND, MonitorRadius::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class MonitorRadius extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * debug.
@@ -55,7 +62,9 @@ public final class MonitorRadius extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> debug() { return readText("debug"); }
+    public Optional<String> debug() {
+        return readText("debug");
+    }
 
     /**
      * defaults-from.
@@ -63,7 +72,9 @@ public final class MonitorRadius extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -71,7 +82,9 @@ public final class MonitorRadius extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * destination.
@@ -79,7 +92,9 @@ public final class MonitorRadius extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> destination() { return readText("destination"); }
+    public Optional<String> destination() {
+        return readText("destination");
+    }
 
     /**
      * ignore-down-response.
@@ -87,7 +102,9 @@ public final class MonitorRadius extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ignoreDownResponse() { return readText("ignore-down-response"); }
+    public Optional<String> ignoreDownResponse() {
+        return readText("ignore-down-response");
+    }
 
     /**
      * interval.
@@ -95,7 +112,9 @@ public final class MonitorRadius extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong interval() { return readInteger("interval"); }
+    public OptionalLong interval() {
+        return readInteger("interval");
+    }
 
     /**
      * nas-ip-address.
@@ -103,7 +122,9 @@ public final class MonitorRadius extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> nasIpAddress() { return readText("nas-ip-address"); }
+    public Optional<String> nasIpAddress() {
+        return readText("nas-ip-address");
+    }
 
     /**
      * tm-partition.
@@ -111,7 +132,9 @@ public final class MonitorRadius extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * password.
@@ -119,7 +142,9 @@ public final class MonitorRadius extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> password() { return readText("password"); }
+    public Optional<String> password() {
+        return readText("password");
+    }
 
     /**
      * probe-timeout.
@@ -127,7 +152,9 @@ public final class MonitorRadius extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong probeTimeout() { return readInteger("probe-timeout"); }
+    public OptionalLong probeTimeout() {
+        return readInteger("probe-timeout");
+    }
 
     /**
      * secret.
@@ -135,7 +162,9 @@ public final class MonitorRadius extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> secret() { return readText("secret"); }
+    public Optional<String> secret() {
+        return readText("secret");
+    }
 
     /**
      * timeout.
@@ -143,7 +172,9 @@ public final class MonitorRadius extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong timeout() { return readInteger("timeout"); }
+    public OptionalLong timeout() {
+        return readInteger("timeout");
+    }
 
     /**
      * username.
@@ -151,5 +182,7 @@ public final class MonitorRadius extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> username() { return readText("username"); }
+    public Optional<String> username() {
+        return readText("username");
+    }
 }

@@ -80,113 +80,85 @@ pub const MODULES: &[&str] = &[
 ];
 
 #[cfg(feature = "model-access")]
-#[rustfmt::skip]
 pub mod access;
 
 #[cfg(feature = "model-adc")]
-#[rustfmt::skip]
 pub mod adc;
 
 #[cfg(feature = "model-analytics")]
-#[rustfmt::skip]
 pub mod analytics;
 
 #[cfg(feature = "model-api-protection")]
-#[rustfmt::skip]
 pub mod api_protection;
 
 #[cfg(feature = "model-apm")]
-#[rustfmt::skip]
 pub mod apm;
 
 #[cfg(feature = "model-asm")]
-#[rustfmt::skip]
 pub mod asm;
 
 #[cfg(feature = "model-auth")]
-#[rustfmt::skip]
 pub mod auth;
 
 #[cfg(feature = "model-cli")]
-#[rustfmt::skip]
 pub mod cli;
 
 #[cfg(feature = "model-cloud")]
-#[rustfmt::skip]
 pub mod cloud;
 
 #[cfg(feature = "model-cm")]
-#[rustfmt::skip]
 pub mod cm;
 
 #[cfg(feature = "model-file")]
-#[rustfmt::skip]
 pub mod file;
 
 #[cfg(feature = "model-gtm")]
-#[rustfmt::skip]
 pub mod gtm;
 
 #[cfg(feature = "model-ilx")]
-#[rustfmt::skip]
 pub mod ilx;
 
 #[cfg(feature = "model-live-update")]
-#[rustfmt::skip]
 pub mod live_update;
 
 #[cfg(feature = "model-ltm")]
-#[rustfmt::skip]
 pub mod ltm;
 
 #[cfg(feature = "model-mgmt")]
-#[rustfmt::skip]
 pub mod mgmt;
 
 #[cfg(feature = "model-net")]
-#[rustfmt::skip]
 pub mod net;
 
 #[cfg(feature = "model-pem")]
-#[rustfmt::skip]
 pub mod pem;
 
 #[cfg(feature = "model-saas")]
-#[rustfmt::skip]
 pub mod saas;
 
 #[cfg(feature = "model-security")]
-#[rustfmt::skip]
 pub mod security;
 
 #[cfg(feature = "model-sys")]
-#[rustfmt::skip]
 pub mod sys;
 
 #[cfg(feature = "model-task")]
-#[rustfmt::skip]
 pub mod task;
 
 #[cfg(feature = "model-transaction")]
-#[rustfmt::skip]
 pub mod transaction;
 
 #[cfg(feature = "model-util")]
-#[rustfmt::skip]
 pub mod util;
 
 #[cfg(feature = "model-vcmp")]
-#[rustfmt::skip]
 pub mod vcmp;
 
 #[cfg(feature = "model-wam")]
-#[rustfmt::skip]
 pub mod wam;
 
 #[cfg(feature = "model-wom")]
-#[rustfmt::skip]
 pub mod wom;
 
 #[cfg(feature = "model-zonerunner")]
-#[rustfmt::skip]
 pub mod zonerunner;

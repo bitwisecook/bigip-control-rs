@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.zonerunner;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ZoneRunner record set.
@@ -31,7 +32,9 @@ public final class RecordObject extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public RecordObject(Observation observation) { super(KIND, ACCESS, observation); }
+    public RecordObject(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class RecordObject extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, RecordObject> allIn(View view) { return all(view, KIND, RecordObject::new); }
+    public static Map<String, RecordObject> allIn(View view) {
+        return all(view, KIND, RecordObject::new);
+    }
 
     /**
      * TTL.
@@ -47,7 +52,9 @@ public final class RecordObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ttl() { return readInteger("ttl"); }
+    public OptionalLong ttl() {
+        return readInteger("ttl");
+    }
 
     /**
      * Data of each record, one on each line, in sorted order.
@@ -55,5 +62,7 @@ public final class RecordObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> data() { return readText("data"); }
+    public Optional<String> data() {
+        return readText("data");
+    }
 }

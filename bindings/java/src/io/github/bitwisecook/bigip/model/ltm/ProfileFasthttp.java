@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/fasthttp.
@@ -31,7 +32,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileFasthttp(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileFasthttp(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileFasthttp> allIn(View view) { return all(view, KIND, ProfileFasthttp::new); }
+    public static Map<String, ProfileFasthttp> allIn(View view) {
+        return all(view, KIND, ProfileFasthttp::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * client-close-timeout. Default: <code>5</code>.
@@ -55,7 +62,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong clientCloseTimeout() { return readInteger("client-close-timeout"); }
+    public OptionalLong clientCloseTimeout() {
+        return readInteger("client-close-timeout");
+    }
 
     /**
      * connpool-idle-timeout-override. Default: <code>0</code>.
@@ -63,7 +72,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong connpoolIdleTimeoutOverride() { return readInteger("connpool-idle-timeout-override"); }
+    public OptionalLong connpoolIdleTimeoutOverride() {
+        return readInteger("connpool-idle-timeout-override");
+    }
 
     /**
      * connpool-max-reuse. Default: <code>0</code>.
@@ -71,7 +82,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong connpoolMaxReuse() { return readInteger("connpool-max-reuse"); }
+    public OptionalLong connpoolMaxReuse() {
+        return readInteger("connpool-max-reuse");
+    }
 
     /**
      * connpool-max-size. Default: <code>2048</code>.
@@ -79,7 +92,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong connpoolMaxSize() { return readInteger("connpool-max-size"); }
+    public OptionalLong connpoolMaxSize() {
+        return readInteger("connpool-max-size");
+    }
 
     /**
      * connpool-min-size. Default: <code>4</code>.
@@ -87,7 +102,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong connpoolMinSize() { return readInteger("connpool-min-size"); }
+    public OptionalLong connpoolMinSize() {
+        return readInteger("connpool-min-size");
+    }
 
     /**
      * connpool-replenish. Default: <code>enabled</code>.
@@ -95,7 +112,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> connpoolReplenish() { return readText("connpool-replenish"); }
+    public Optional<String> connpoolReplenish() {
+        return readText("connpool-replenish");
+    }
 
     /**
      * connpool-step. Default: <code>4</code>.
@@ -103,7 +122,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong connpoolStep() { return readInteger("connpool-step"); }
+    public OptionalLong connpoolStep() {
+        return readInteger("connpool-step");
+    }
 
     /**
      * defaults-from.
@@ -111,7 +132,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -119,7 +142,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * force-http-10-response. Default: <code>disabled</code>.
@@ -127,7 +152,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> forceHttp10Response() { return readText("force-http-10-response"); }
+    public Optional<String> forceHttp10Response() {
+        return readText("force-http-10-response");
+    }
 
     /**
      * hardware-syn-cookie. Default: <code>disabled</code>.
@@ -135,7 +162,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hardwareSynCookie() { return readText("hardware-syn-cookie"); }
+    public Optional<String> hardwareSynCookie() {
+        return readText("hardware-syn-cookie");
+    }
 
     /**
      * header-insert.
@@ -143,7 +172,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> headerInsert() { return readText("header-insert"); }
+    public Optional<String> headerInsert() {
+        return readText("header-insert");
+    }
 
     /**
      * http-11-close-workarounds. Default: <code>disabled</code>.
@@ -151,7 +182,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> http11CloseWorkarounds() { return readText("http-11-close-workarounds"); }
+    public Optional<String> http11CloseWorkarounds() {
+        return readText("http-11-close-workarounds");
+    }
 
     /**
      * idle-timeout. Default: <code>300</code>.
@@ -159,7 +192,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong idleTimeout() { return readInteger("idle-timeout"); }
+    public OptionalLong idleTimeout() {
+        return readInteger("idle-timeout");
+    }
 
     /**
      * insert-xforwarded-for. Default: <code>disabled</code>.
@@ -167,7 +202,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> insertXforwardedFor() { return readText("insert-xforwarded-for"); }
+    public Optional<String> insertXforwardedFor() {
+        return readText("insert-xforwarded-for");
+    }
 
     /**
      * layer-7. Default: <code>enabled</code>.
@@ -175,7 +212,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> layer7() { return readText("layer-7"); }
+    public Optional<String> layer7() {
+        return readText("layer-7");
+    }
 
     /**
      * max-header-size. Default: <code>32768</code>.
@@ -183,7 +222,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxHeaderSize() { return readInteger("max-header-size"); }
+    public OptionalLong maxHeaderSize() {
+        return readInteger("max-header-size");
+    }
 
     /**
      * max-requests. Default: <code>0</code>.
@@ -191,7 +232,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxRequests() { return readInteger("max-requests"); }
+    public OptionalLong maxRequests() {
+        return readInteger("max-requests");
+    }
 
     /**
      * mss-override. Default: <code>0</code>.
@@ -199,7 +242,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong mssOverride() { return readInteger("mss-override"); }
+    public OptionalLong mssOverride() {
+        return readInteger("mss-override");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -207,7 +252,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * receive-window-size.
@@ -215,7 +262,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong receiveWindowSize() { return readInteger("receive-window-size"); }
+    public OptionalLong receiveWindowSize() {
+        return readInteger("receive-window-size");
+    }
 
     /**
      * reset-on-timeout. Default: <code>enabled</code>.
@@ -223,7 +272,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> resetOnTimeout() { return readText("reset-on-timeout"); }
+    public Optional<String> resetOnTimeout() {
+        return readText("reset-on-timeout");
+    }
 
     /**
      * server-close-timeout. Default: <code>5</code>.
@@ -231,7 +282,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong serverCloseTimeout() { return readInteger("server-close-timeout"); }
+    public OptionalLong serverCloseTimeout() {
+        return readInteger("server-close-timeout");
+    }
 
     /**
      * server-sack. Default: <code>disabled</code>.
@@ -239,7 +292,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> serverSack() { return readText("server-sack"); }
+    public Optional<String> serverSack() {
+        return readText("server-sack");
+    }
 
     /**
      * server-timestamp. Default: <code>disabled</code>.
@@ -247,7 +302,9 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> serverTimestamp() { return readText("server-timestamp"); }
+    public Optional<String> serverTimestamp() {
+        return readText("server-timestamp");
+    }
 
     /**
      * unclean-shutdown. Default: <code>disabled</code>.
@@ -255,5 +312,7 @@ public final class ProfileFasthttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> uncleanShutdown() { return readText("unclean-shutdown"); }
+    public Optional<String> uncleanShutdown() {
+        return readText("unclean-shutdown");
+    }
 }

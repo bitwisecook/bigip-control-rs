@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.analytics;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * analytics/dos-l7/report.
@@ -31,7 +32,9 @@ public final class DosL7Report extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DosL7Report(Observation observation) { super(KIND, ACCESS, observation); }
+    public DosL7Report(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class DosL7Report extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DosL7Report> allIn(View view) { return all(view, KIND, DosL7Report::new); }
+    public static Map<String, DosL7Report> allIn(View view) {
+        return all(view, KIND, DosL7Report::new);
+    }
 
     /**
      * device.
@@ -47,7 +52,9 @@ public final class DosL7Report extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> device() { return readText("device"); }
+    public Optional<String> device() {
+        return readText("device");
+    }
 
     /**
      * device-group.
@@ -55,7 +62,9 @@ public final class DosL7Report extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> deviceGroup() { return readText("device-group"); }
+    public Optional<String> deviceGroup() {
+        return readText("device-group");
+    }
 
     /**
      * device-list.
@@ -63,7 +72,9 @@ public final class DosL7Report extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> deviceList() { return readText("device-list"); }
+    public Optional<String> deviceList() {
+        return readText("device-list");
+    }
 
     /**
      * displayed-measure.
@@ -71,7 +82,9 @@ public final class DosL7Report extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> displayedMeasure() { return readText("displayed-measure"); }
+    public Optional<String> displayedMeasure() {
+        return readText("displayed-measure");
+    }
 
     /**
      * drilldown.
@@ -79,7 +92,9 @@ public final class DosL7Report extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> drilldown() { return readText("drilldown"); }
+    public Optional<String> drilldown() {
+        return readText("drilldown");
+    }
 
     /**
      * email-addresses.
@@ -87,7 +102,9 @@ public final class DosL7Report extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> emailAddresses() { return readText("email-addresses"); }
+    public Optional<String> emailAddresses() {
+        return readText("email-addresses");
+    }
 
     /**
      * file.
@@ -95,7 +112,9 @@ public final class DosL7Report extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> file() { return readText("file"); }
+    public Optional<String> file() {
+        return readText("file");
+    }
 
     /**
      * format. Default: <code>csv-aggregated</code>.
@@ -103,7 +122,9 @@ public final class DosL7Report extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> format() { return readText("format"); }
+    public Optional<String> format() {
+        return readText("format");
+    }
 
     /**
      * limit.
@@ -111,7 +132,9 @@ public final class DosL7Report extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong limit() { return readInteger("limit"); }
+    public OptionalLong limit() {
+        return readInteger("limit");
+    }
 
     /**
      * measures.
@@ -119,7 +142,9 @@ public final class DosL7Report extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> measures() { return readText("measures"); }
+    public Optional<String> measures() {
+        return readText("measures");
+    }
 
     /**
      * order-by.
@@ -127,7 +152,9 @@ public final class DosL7Report extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> orderBy() { return readText("order-by"); }
+    public Optional<String> orderBy() {
+        return readText("order-by");
+    }
 
     /**
      * range.
@@ -135,7 +162,9 @@ public final class DosL7Report extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> range() { return readText("range"); }
+    public Optional<String> range() {
+        return readText("range");
+    }
 
     /**
      * smtp-config-override.
@@ -143,7 +172,9 @@ public final class DosL7Report extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> smtpConfigOverride() { return readText("smtp-config-override"); }
+    public Optional<String> smtpConfigOverride() {
+        return readText("smtp-config-override");
+    }
 
     /**
      * view-by.
@@ -151,5 +182,7 @@ public final class DosL7Report extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> viewBy() { return readText("view-by"); }
+    public Optional<String> viewBy() {
+        return readText("view-by");
+    }
 }

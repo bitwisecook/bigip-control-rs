@@ -661,7 +661,8 @@ impl PolicyEdit<'_> {
     ///
     /// Application language. Only a replacement of the object changes it.
     pub fn set_application_language(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("application-language", Value::Text(value.into()));
+        self.0
+            .set("application-language", Value::Text(value.into()));
         self
     }
 
@@ -950,7 +951,8 @@ impl PolicyCookieEdit<'_> {
     ///
     /// Insert SameSite attribute.
     pub fn set_insert_same_site_attribute(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("insert-same-site-attribute", Value::Text(value.into()));
+        self.0
+            .set("insert-same-site-attribute", Value::Text(value.into()));
         self
     }
 
@@ -964,7 +966,8 @@ impl PolicyCookieEdit<'_> {
     ///
     /// Secure.
     pub fn set_secured_over_https_connection(&mut self, value: bool) -> &mut Self {
-        self.0.set("secured-over-https-connection", Value::Flag(value));
+        self.0
+            .set("secured-over-https-connection", Value::Flag(value));
         self
     }
 
@@ -978,7 +981,10 @@ impl PolicyCookieEdit<'_> {
     ///
     /// HttpOnly. Default: `false`.
     pub fn set_accessible_only_through_the_http_protocol(&mut self, value: bool) -> &mut Self {
-        self.0.set("accessible-only-through-the-http-protocol", Value::Flag(value));
+        self.0.set(
+            "accessible-only-through-the-http-protocol",
+            Value::Flag(value),
+        );
         self
     }
 
@@ -1791,7 +1797,8 @@ impl PolicyParameterEdit<'_> {
     ///
     /// Allow repeated occurrences. Default: `false`.
     pub fn set_allow_repeated_parameter_name(&mut self, value: bool) -> &mut Self {
-        self.0.set("allow-repeated-parameter-name", Value::Flag(value));
+        self.0
+            .set("allow-repeated-parameter-name", Value::Flag(value));
         self
     }
 

@@ -50,7 +50,9 @@ extension Apm {
 
         /// admin-encrypted-password.
         public var adminEncryptedPassword: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "admin-encrypted-password") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "admin-encrypted-password")
+            }
         }
 
         /// admin-name.
@@ -80,22 +82,30 @@ extension Apm {
 
         /// domain-controller.
         public var domainController: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "domain-controller") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "domain-controller")
+            }
         }
 
         /// group-cache-ttl. Default: `30`.
         public var groupCacheTtl: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "group-cache-ttl") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "group-cache-ttl")
+            }
         }
 
         /// kdc-lockout-duration. Default: `0`.
         public var kdcLockoutDuration: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "kdc-lockout-duration") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "kdc-lockout-duration")
+            }
         }
 
         /// location-specific. Default: `true`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// padata. Default: `none`.
@@ -218,7 +228,9 @@ extension Apm {
 
         /// connection-timeout. Default: `15`.
         public var connectionTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "connection-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "connection-timeout")
+            }
         }
 
         /// description.
@@ -228,7 +240,9 @@ extension Apm {
 
         /// location-specific. Default: `true`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -253,7 +267,9 @@ extension Apm {
 
         /// update-interval. Default: `0`.
         public var updateInterval: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "update-interval") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "update-interval")
+            }
         }
 
         /// use-issuer. Default: `false`.
@@ -332,7 +348,9 @@ extension Apm {
 
         /// location-specific. Default: `true`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// mdm-token.
@@ -367,7 +385,9 @@ extension Apm {
 
         /// serverssl-profile.
         public var serversslProfile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "serverssl-profile") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "serverssl-profile")
+            }
         }
 
         /// sync-interval. Default: `240`.
@@ -469,7 +489,9 @@ extension Apm {
 
         /// follow-redirect. Default: `0`.
         public var followRedirect: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "follow-redirect") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "follow-redirect")
+            }
         }
 
         /// form-action.
@@ -499,7 +521,9 @@ extension Apm {
 
         /// location-specific. Default: `true`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -514,12 +538,16 @@ extension Apm {
 
         /// success-match-type. Default: `url`.
         public var successMatchType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "success-match-type") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "success-match-type")
+            }
         }
 
         /// success-match-value.
         public var successMatchValue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "success-match-value") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "success-match-value")
+            }
         }
     }
 
@@ -596,7 +624,9 @@ extension Apm {
 
         /// location-specific. Default: `true`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -729,7 +759,9 @@ extension Apm {
 
         /// admin-encrypted-password.
         public var adminEncryptedPassword: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "admin-encrypted-password") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "admin-encrypted-password")
+            }
         }
 
         /// app-service.
@@ -754,7 +786,9 @@ extension Apm {
 
         /// group-cache-ttl. Default: `30`.
         public var groupCacheTtl: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "group-cache-ttl") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "group-cache-ttl")
+            }
         }
 
         /// is-ldaps. Default: `false`.
@@ -764,7 +798,9 @@ extension Apm {
 
         /// location-specific. Default: `true`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -784,7 +820,9 @@ extension Apm {
 
         /// serverssl-profile.
         public var serversslProfile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "serverssl-profile") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "serverssl-profile")
+            }
         }
 
         /// timeout. Default: `15`.
@@ -823,17 +861,23 @@ extension Apm {
 
         /// auto-dynamic-remove-interval. Default: `1800`.
         public var autoDynamicRemoveInterval: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "auto-dynamic-remove-interval") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "auto-dynamic-remove-interval")
+            }
         }
 
         /// auto-unlock-interval. Default: `600`.
         public var autoUnlockInterval: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "auto-unlock-interval") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "auto-unlock-interval")
+            }
         }
 
         /// lockout-threshold. Default: `3`.
         public var lockoutThreshold: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "lockout-threshold") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "lockout-threshold")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -862,27 +906,37 @@ extension Apm {
 
         /// access-server-hostname.
         public var accessServerHostname: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "access-server-hostname") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "access-server-hostname")
+            }
         }
 
         /// access-server-name.
         public var accessServerName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "access-server-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "access-server-name")
+            }
         }
 
         /// access-server-port. Default: `6021`.
         public var accessServerPort: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "access-server-port") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "access-server-port")
+            }
         }
 
         /// access-server-retries. Default: `0`.
         public var accessServerRetries: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "access-server-retries") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "access-server-retries")
+            }
         }
 
         /// accessgate-encrypted-password.
         public var accessgateEncryptedPassword: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "accessgate-encrypted-password") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "accessgate-encrypted-password")
+            }
         }
 
         /// accessgate-name.
@@ -922,12 +976,16 @@ extension Apm {
 
         /// global-access-protocol-passphrase.
         public var globalAccessProtocolPassphrase: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "global-access-protocol-passphrase") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "global-access-protocol-passphrase")
+            }
         }
 
         /// location-specific. Default: `true`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -937,7 +995,9 @@ extension Apm {
 
         /// transport-security-mode. Default: `open`.
         public var transportSecurityMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "transport-security-mode") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "transport-security-mode")
+            }
         }
 
         /// accessgates.
@@ -990,7 +1050,9 @@ extension Apm {
 
         /// authentication-uri.
         public var authenticationUri: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "authentication-uri") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "authentication-uri")
+            }
         }
 
         /// description.
@@ -1010,7 +1072,9 @@ extension Apm {
 
         /// token-validation-scope-uri.
         public var tokenValidationScopeUri: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "token-validation-scope-uri") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "token-validation-scope-uri")
+            }
         }
 
         /// type. Default: `f5`.
@@ -1103,12 +1167,16 @@ extension Apm {
 
         /// client-serverssl-profile-name.
         public var clientServersslProfileName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "client-serverssl-profile-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "client-serverssl-profile-name")
+            }
         }
 
         /// dns-resolver-name.
         public var dnsResolverName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "dns-resolver-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "dns-resolver-name")
+            }
         }
 
         /// mode. Default: `client`.
@@ -1128,22 +1196,30 @@ extension Apm {
 
         /// resource-server-id.
         public var resourceServerId: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "resource-server-id") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "resource-server-id")
+            }
         }
 
         /// resource-server-secret.
         public var resourceServerSecret: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "resource-server-secret") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "resource-server-secret")
+            }
         }
 
         /// resource-serverssl-profile-name.
         public var resourceServersslProfileName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "resource-serverssl-profile-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "resource-serverssl-profile-name")
+            }
         }
 
         /// token-validation-interval. Default: `60`.
         public var tokenValidationInterval: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "token-validation-interval") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "token-validation-interval")
+            }
         }
 
         /// rules.
@@ -1227,7 +1303,9 @@ extension Apm {
 
         /// location-specific. Default: `true`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// nonce. Default: `true`.
@@ -1252,7 +1330,9 @@ extension Apm {
 
         /// sign-key-passphrase.
         public var signKeyPassphrase: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "sign-key-passphrase") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "sign-key-passphrase")
+            }
         }
 
         /// sign-other.
@@ -1287,7 +1367,9 @@ extension Apm {
 
         /// validity-period. Default: `300`.
         public var validityPeriod: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "validity-period") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "validity-period")
+            }
         }
 
         /// verify. Default: `true`.
@@ -1464,7 +1546,9 @@ extension Apm {
 
         /// location-specific. Default: `true`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// mode. Default: `auth`.
@@ -1578,7 +1662,9 @@ extension Apm {
 
         /// soap-endpoint-url.
         public var soapEndpointUrl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "soap-endpoint-url") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "soap-endpoint-url")
+            }
         }
     }
 
@@ -1607,27 +1693,37 @@ extension Apm {
 
         /// artifact-resolution-service-name.
         public var artifactResolutionServiceName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "artifact-resolution-service-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "artifact-resolution-service-name")
+            }
         }
 
         /// assertion-consumer-binding. Default: `http-post`.
         public var assertionConsumerBinding: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "assertion-consumer-binding") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "assertion-consumer-binding")
+            }
         }
 
         /// auth-context-class-list.
         public var authContextClassList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "auth-context-class-list") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "auth-context-class-list")
+            }
         }
 
         /// auth-context-comparison-method. Default: `exact`.
         public var authContextComparisonMethod: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "auth-context-comparison-method") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "auth-context-comparison-method")
+            }
         }
 
         /// auth-context-methods.
         public var authContextMethods: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "auth-context-methods") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "auth-context-methods")
+            }
         }
 
         /// description.
@@ -1652,12 +1748,16 @@ extension Apm {
 
         /// is-authn-request-signed. Default: `false`.
         public var isAuthnRequestSigned: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "is-authn-request-signed") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "is-authn-request-signed")
+            }
         }
 
         /// location-specific. Default: `false`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// metadata-cert.
@@ -1677,17 +1777,23 @@ extension Apm {
 
         /// name-id-policy-allow-create. Default: `true`.
         public var nameIdPolicyAllowCreate: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "name-id-policy-allow-create") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "name-id-policy-allow-create")
+            }
         }
 
         /// name-id-policy-format.
         public var nameIdPolicyFormat: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "name-id-policy-format") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "name-id-policy-format")
+            }
         }
 
         /// name-id-policy-sp-name-qualifier.
         public var nameIdPolicySpNameQualifier: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "name-id-policy-sp-name-qualifier") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "name-id-policy-sp-name-qualifier")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -1707,12 +1813,16 @@ extension Apm {
 
         /// sp-decryption-cert.
         public var spDecryptionCert: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "sp-decryption-cert") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "sp-decryption-cert")
+            }
         }
 
         /// sp-decryption-key.
         public var spDecryptionKey: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "sp-decryption-key") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "sp-decryption-key")
+            }
         }
 
         /// sp-host.
@@ -1732,12 +1842,16 @@ extension Apm {
 
         /// want-assertion-encrypted. Default: `false`.
         public var wantAssertionEncrypted: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "want-assertion-encrypted") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "want-assertion-encrypted")
+            }
         }
 
         /// want-assertion-signed. Default: `true`.
         public var wantAssertionSigned: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "want-assertion-signed") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "want-assertion-signed")
+            }
         }
     }
 
@@ -1781,7 +1895,9 @@ extension Apm {
 
         /// idp-matching-source.
         public var idpMatchingSource: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "idp-matching-source") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "idp-matching-source")
+            }
         }
 
         /// idp-obj-name-tag.
@@ -1791,7 +1907,9 @@ extension Apm {
 
         /// metadata-matching-tag.
         public var metadataMatchingTag: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "metadata-matching-tag") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "metadata-matching-tag")
+            }
         }
 
         /// metadata-urls.
@@ -1830,32 +1948,44 @@ extension Apm {
 
         /// artifact-resolution-service-addr.
         public var artifactResolutionServiceAddr: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "artifact-resolution-service-addr") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "artifact-resolution-service-addr")
+            }
         }
 
         /// artifact-resolution-service-port.
         public var artifactResolutionServicePort: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "artifact-resolution-service-port") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "artifact-resolution-service-port")
+            }
         }
 
         /// artifact-resolution-service-url.
         public var artifactResolutionServiceUrl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "artifact-resolution-service-url") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "artifact-resolution-service-url")
+            }
         }
 
         /// automation-object.
         public var automationObject: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "automation-object") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "automation-object")
+            }
         }
 
         /// basic-auth-password.
         public var basicAuthPassword: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "basic-auth-password") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "basic-auth-password")
+            }
         }
 
         /// basic-auth-username.
         public var basicAuthUsername: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "basic-auth-username") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "basic-auth-username")
+            }
         }
 
         /// description.
@@ -1865,7 +1995,9 @@ extension Apm {
 
         /// encrypt-artifact-resolution-rq. Default: `false`.
         public var encryptArtifactResolutionRq: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "encrypt-artifact-resolution-rq") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "encrypt-artifact-resolution-rq")
+            }
         }
 
         /// entity-id.
@@ -1875,12 +2007,16 @@ extension Apm {
 
         /// identity-location. Default: `subject`.
         public var identityLocation: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "identity-location") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "identity-location")
+            }
         }
 
         /// identity-location-attribute.
         public var identityLocationAttribute: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "identity-location-attribute") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "identity-location-attribute")
+            }
         }
 
         /// idp-certificate.
@@ -1895,7 +2031,9 @@ extension Apm {
 
         /// location-specific. Default: `false`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// metadata-cert.
@@ -1910,17 +2048,23 @@ extension Apm {
 
         /// secondary-idp-certificate.
         public var secondaryIdpCertificate: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "secondary-idp-certificate") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "secondary-idp-certificate")
+            }
         }
 
         /// serverssl-profile-name.
         public var serversslProfileName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "serverssl-profile-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "serverssl-profile-name")
+            }
         }
 
         /// sign-artifact-resolution-rq. Default: `false`.
         public var signArtifactResolutionRq: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "sign-artifact-resolution-rq") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "sign-artifact-resolution-rq")
+            }
         }
 
         /// signature-type. Default: `rsa-sha1`.
@@ -1930,17 +2074,23 @@ extension Apm {
 
         /// single-logout-binding. Default: `http-post`.
         public var singleLogoutBinding: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "single-logout-binding") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "single-logout-binding")
+            }
         }
 
         /// single-logout-response-uri.
         public var singleLogoutResponseUri: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "single-logout-response-uri") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "single-logout-response-uri")
+            }
         }
 
         /// single-logout-uri.
         public var singleLogoutUri: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "single-logout-uri") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "single-logout-uri")
+            }
         }
 
         /// sso-binding. Default: `http-post`.
@@ -1955,12 +2105,16 @@ extension Apm {
 
         /// want-authn-request-signed. Default: `false`.
         public var wantAuthnRequestSigned: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "want-authn-request-signed") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "want-authn-request-signed")
+            }
         }
 
         /// want-detached-signature. Default: `false`.
         public var wantDetachedSignature: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "want-detached-signature") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "want-detached-signature")
+            }
         }
     }
 
@@ -1994,7 +2148,9 @@ extension Apm {
 
         /// location-specific. Default: `true`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -2082,7 +2238,9 @@ extension Apm {
 
         /// location-specific. Default: `true`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -2195,7 +2353,9 @@ extension Apm {
 
         /// location-specific. Default: `true`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -2366,7 +2526,9 @@ extension Apm {
 
         /// allowed-applications.
         public var allowedApplications: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "allowed-applications") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "allowed-applications")
+            }
         }
 
         /// app-service.
@@ -2376,7 +2538,9 @@ extension Apm {
 
         /// blocked-applications.
         public var blockedApplications: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "blocked-applications") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "blocked-applications")
+            }
         }
 
         /// description.
@@ -2386,12 +2550,16 @@ extension Apm {
 
         /// int-allowed-applications.
         public var intAllowedApplications: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "int-allowed-applications") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "int-allowed-applications")
+            }
         }
 
         /// int-blocked-applications.
         public var intBlockedApplications: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "int-blocked-applications") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "int-blocked-applications")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -2473,17 +2641,23 @@ extension Apm {
 
         /// captcha-data-size. Default: `data-size-normal`.
         public var captchaDataSize: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "captcha-data-size") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "captcha-data-size")
+            }
         }
 
         /// captcha-data-theme. Default: `data-theme-light`.
         public var captchaDataTheme: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "captcha-data-theme") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "captcha-data-theme")
+            }
         }
 
         /// captcha-data-type. Default: `data-type-image`.
         public var captchaDataType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "captcha-data-type") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "captcha-data-type")
+            }
         }
 
         /// captcha-theme. Default: `theme-red`.
@@ -2503,7 +2677,9 @@ extension Apm {
 
         /// exposition-threshold. Default: `0`.
         public var expositionThreshold: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "exposition-threshold") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "exposition-threshold")
+            }
         }
 
         /// noscript-url. Default: `www.google.com/recaptcha/api/fallback`.
@@ -2523,7 +2699,9 @@ extension Apm {
 
         /// proceed-on-verification-error. Default: `true`.
         public var proceedOnVerificationError: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "proceed-on-verification-error") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "proceed-on-verification-error")
+            }
         }
 
         /// public-key.
@@ -2548,7 +2726,9 @@ extension Apm {
 
         /// track-by-username. Default: `true`.
         public var trackByUsername: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "track-by-username") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "track-by-username")
+            }
         }
 
         /// verification-url. Default: `www.google.com/recaptcha/api/siteverify`.
@@ -2929,12 +3109,16 @@ extension Apm {
 
         /// administrator-name.
         public var administratorName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "administrator-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "administrator-name")
+            }
         }
 
         /// administrator-password.
         public var administratorPassword: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "administrator-password") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "administrator-password")
+            }
         }
 
         /// app-service.
@@ -2944,7 +3128,9 @@ extension Apm {
 
         /// domain-controller-fqdn.
         public var domainControllerFqdn: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "domain-controller-fqdn") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "domain-controller-fqdn")
+            }
         }
 
         /// domain-fqdn.
@@ -2954,22 +3140,30 @@ extension Apm {
 
         /// last-password-update-time.
         public var lastPasswordUpdateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-password-update-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-password-update-time")
+            }
         }
 
         /// machine-account-name.
         public var machineAccountName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "machine-account-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "machine-account-name")
+            }
         }
 
         /// machine-account-password.
         public var machineAccountPassword: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "machine-account-password") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "machine-account-password")
+            }
         }
 
         /// netbios-domain-name.
         public var netbiosDomainName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "netbios-domain-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "netbios-domain-name")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -3008,7 +3202,9 @@ extension Apm {
 
         /// machine-account-name.
         public var machineAccountName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "machine-account-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "machine-account-name")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -3224,7 +3420,9 @@ extension Apm {
 
         /// access-token-lifetime. Default: `5`.
         public var accessTokenLifetime: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "access-token-lifetime") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "access-token-lifetime")
+            }
         }
 
         /// app-description.
@@ -3244,7 +3442,9 @@ extension Apm {
 
         /// auth-code-lifetime. Default: `5`.
         public var authCodeLifetime: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "auth-code-lifetime") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "auth-code-lifetime")
+            }
         }
 
         /// auth-type. Default: `secret`.
@@ -3274,12 +3474,16 @@ extension Apm {
 
         /// customization-group.
         public var customizationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "customization-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "customization-group")
+            }
         }
 
         /// generate-refresh-token. Default: `true`.
         public var generateRefreshToken: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "generate-refresh-token") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "generate-refresh-token")
+            }
         }
 
         /// grant-code. Default: `disabled`.
@@ -3314,27 +3518,37 @@ extension Apm {
 
         /// refresh-token-lifetime. Default: `480`.
         public var refreshTokenLifetime: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "refresh-token-lifetime") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "refresh-token-lifetime")
+            }
         }
 
         /// refresh-token-usage-limit. Default: `64`.
         public var refreshTokenUsageLimit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "refresh-token-usage-limit") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "refresh-token-usage-limit")
+            }
         }
 
         /// regenerate-client-secret.
         public var regenerateClientSecret: Swift.Bool? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "regenerate-client-secret") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "regenerate-client-secret")
+            }
         }
 
         /// reuse-access-token. Default: `false`.
         public var reuseAccessToken: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "reuse-access-token") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "reuse-access-token")
+            }
         }
 
         /// reuse-refresh-token. Default: `false`.
         public var reuseRefreshToken: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "reuse-refresh-token") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "reuse-refresh-token")
+            }
         }
 
         /// shadow-client-id.
@@ -3344,12 +3558,16 @@ extension Apm {
 
         /// shadow-client-secret.
         public var shadowClientSecret: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "shadow-client-secret") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "shadow-client-secret")
+            }
         }
 
         /// use-profile-token-mgmt-settings. Default: `true`.
         public var useProfileTokenMgmtSettings: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "use-profile-token-mgmt-settings") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "use-profile-token-mgmt-settings")
+            }
         }
 
         /// website-url.
@@ -3479,32 +3697,44 @@ extension Apm {
 
         /// regenerate-resource-server-secret.
         public var regenerateResourceServerSecret: Swift.Bool? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "regenerate-resource-server-secret") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "regenerate-resource-server-secret")
+            }
         }
 
         /// resource-server-cert-dn.
         public var resourceServerCertDn: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "resource-server-cert-dn") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "resource-server-cert-dn")
+            }
         }
 
         /// resource-server-id.
         public var resourceServerId: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "resource-server-id") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "resource-server-id")
+            }
         }
 
         /// resource-server-secret.
         public var resourceServerSecret: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "resource-server-secret") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "resource-server-secret")
+            }
         }
 
         /// shadow-resource-server-id.
         public var shadowResourceServerId: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "shadow-resource-server-id") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "shadow-resource-server-id")
+            }
         }
 
         /// shadow-resource-server-secret.
         public var shadowResourceServerSecret: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "shadow-resource-server-secret") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "shadow-resource-server-secret")
+            }
         }
     }
 
@@ -3533,7 +3763,9 @@ extension Apm {
 
         /// customization-group.
         public var customizationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "customization-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "customization-group")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -3543,7 +3775,9 @@ extension Apm {
 
         /// scope-description.
         public var scopeDescription: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "scope-description") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "scope-description")
+            }
         }
 
         /// scope-name.
@@ -3601,17 +3835,23 @@ extension Apm {
 
         /// access-token-expires-at.
         public var accessTokenExpiresAt: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "access-token-expires-at") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "access-token-expires-at")
+            }
         }
 
         /// access-token-issued-at.
         public var accessTokenIssuedAt: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "access-token-issued-at") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "access-token-issued-at")
+            }
         }
 
         /// access-token-status.
         public var accessTokenStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "access-token-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "access-token-status")
+            }
         }
 
         /// app-name. The device sets it.
@@ -3641,17 +3881,23 @@ extension Apm {
 
         /// refresh-token-expires-at.
         public var refreshTokenExpiresAt: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "refresh-token-expires-at") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "refresh-token-expires-at")
+            }
         }
 
         /// refresh-token-issued-at.
         public var refreshTokenIssuedAt: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "refresh-token-issued-at") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "refresh-token-issued-at")
+            }
         }
 
         /// refresh-token-status.
         public var refreshTokenStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "refresh-token-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "refresh-token-status")
+            }
         }
 
         /// user-agent.
@@ -3715,7 +3961,9 @@ extension Apm {
 
         /// max-macro-loop-count. Default: `1`.
         public var maxMacroLoopCount: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-macro-loop-count") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-macro-loop-count")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -3745,47 +3993,67 @@ extension Apm {
         }
 
         /// Sets `items`.
-        public func set(items value: [Swift.String]) throws(BigipErrors.BigipError) { try _target.set("items", .list(value.map { .text($0) })) }
+        public func set(items value: [Swift.String]) throws(BigipErrors.BigipError) {
+            try _target.set("items", .list(value.map { .text($0) }))
+        }
         /// Gives `items` back its default.
         public func clearItems() throws(BigipErrors.BigipError) { try _target.clear("items") }
 
         /// Sets `start-item`.
-        public func set(startItem value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("start-item", .text(value)) }
+        public func set(startItem value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("start-item", .text(value))
+        }
         /// Gives `start-item` back its default.
         public func clearStartItem() throws(BigipErrors.BigipError) { try _target.clear("start-item") }
 
         /// Sets `default-ending`.
-        public func set(defaultEnding value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("default-ending", .text(value)) }
+        public func set(defaultEnding value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("default-ending", .text(value))
+        }
         /// Gives `default-ending` back its default.
         public func clearDefaultEnding() throws(BigipErrors.BigipError) { try _target.clear("default-ending") }
 
         /// Sets `caption`.
-        public func set(caption value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("caption", .text(value)) }
+        public func set(caption value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("caption", .text(value))
+        }
         /// Gives `caption` back its default.
         public func clearCaption() throws(BigipErrors.BigipError) { try _target.clear("caption") }
 
         /// Sets `app-service`.
-        public func set(appService value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("app-service", .text(value)) }
+        public func set(appService value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("app-service", .text(value))
+        }
         /// Gives `app-service` back its default.
         public func clearAppService() throws(BigipErrors.BigipError) { try _target.clear("app-service") }
 
         /// Sets `macros`.
-        public func set(macros value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("macros", .text(value)) }
+        public func set(macros value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("macros", .text(value))
+        }
         /// Gives `macros` back its default.
         public func clearMacros() throws(BigipErrors.BigipError) { try _target.clear("macros") }
 
         /// Sets `max-macro-loop-count`.
-        public func set(maxMacroLoopCount value: Swift.Int64) throws(BigipErrors.BigipError) { try _target.set("max-macro-loop-count", .integer(value)) }
+        public func set(maxMacroLoopCount value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("max-macro-loop-count", .integer(value))
+        }
         /// Gives `max-macro-loop-count` back its default.
-        public func clearMaxMacroLoopCount() throws(BigipErrors.BigipError) { try _target.clear("max-macro-loop-count") }
+        public func clearMaxMacroLoopCount() throws(BigipErrors.BigipError) {
+            try _target.clear("max-macro-loop-count")
+        }
 
         /// Sets `tm-partition`.
-        public func set(tmPartition value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("tm-partition", .text(value)) }
+        public func set(tmPartition value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("tm-partition", .text(value))
+        }
         /// Gives `tm-partition` back its default.
         public func clearTmPartition() throws(BigipErrors.BigipError) { try _target.clear("tm-partition") }
 
         /// Sets `type`.
-        public func set(type value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("type", .text(value)) }
+        public func set(type value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("type", .text(value))
+        }
         /// Gives `type` back its default.
         public func clearType() throws(BigipErrors.BigipError) { try _target.clear("type") }
     }
@@ -3815,17 +4083,23 @@ extension Apm {
 
         /// auth-max-logon-attempt. Default: `3`.
         public var authMaxLogonAttempt: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "auth-max-logon-attempt") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "auth-max-logon-attempt")
+            }
         }
 
         /// fetch-nested-groups. Default: `false`.
         public var fetchNestedGroups: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "fetch-nested-groups") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "fetch-nested-groups")
+            }
         }
 
         /// fetch-primary-group. Default: `false`.
         public var fetchPrimaryGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "fetch-primary-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "fetch-primary-group")
+            }
         }
 
         /// hints. Default: `false`.
@@ -3835,7 +4109,9 @@ extension Apm {
 
         /// max-pwd-reset-attempt. Default: `3`.
         public var maxPwdResetAttempt: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-pwd-reset-attempt") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-pwd-reset-attempt")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -3845,12 +4121,16 @@ extension Apm {
 
         /// pwd-complexity-check. Default: `false`.
         public var pwdComplexityCheck: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "pwd-complexity-check") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "pwd-complexity-check")
+            }
         }
 
         /// pwd-expiry-warn-days. Default: `0`.
         public var pwdExpiryWarnDays: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "pwd-expiry-warn-days") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "pwd-expiry-warn-days")
+            }
         }
 
         /// query-attrname.
@@ -3870,7 +4150,9 @@ extension Apm {
 
         /// show-extended-error. Default: `false`.
         public var showExtendedError: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "show-extended-error") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "show-extended-error")
+            }
         }
 
         /// trusted-domains.
@@ -4020,7 +4302,9 @@ extension Apm {
 
         /// max-logon-attempt. Default: `3`.
         public var maxLogonAttempt: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-logon-attempt") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-logon-attempt")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -4098,22 +4382,30 @@ extension Apm {
 
         /// group-member-scope. Default: `none`.
         public var groupMemberScope: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "group-member-scope") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "group-member-scope")
+            }
         }
 
         /// group-membership-scope. Default: `none`.
         public var groupMembershipScope: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "group-membership-scope") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "group-membership-scope")
+            }
         }
 
         /// max-logon-attempt. Default: `3`.
         public var maxLogonAttempt: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-logon-attempt") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-logon-attempt")
+            }
         }
 
         /// max-pwd-reset-attempt. Default: `3`.
         public var maxPwdResetAttempt: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-pwd-reset-attempt") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-pwd-reset-attempt")
+            }
         }
 
         /// modify-type. Default: `add`.
@@ -4128,7 +4420,9 @@ extension Apm {
 
         /// pwd-complexity-check. Default: `false`.
         public var pwdComplexityCheck: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "pwd-complexity-check") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "pwd-complexity-check")
+            }
         }
 
         /// search-dn.
@@ -4143,7 +4437,9 @@ extension Apm {
 
         /// show-extended-error. Default: `false`.
         public var showExtendedError: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "show-extended-error") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "show-extended-error")
+            }
         }
 
         /// type. Default: `last`.
@@ -4187,7 +4483,9 @@ extension Apm {
 
         /// max-logon-attempt. Default: `3`.
         public var maxLogonAttempt: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-logon-attempt") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-logon-attempt")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -4240,7 +4538,8 @@ extension Apm {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.PolicyAgentAaaManagedEndpointNotification")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Apm.PolicyAgentAaaManagedEndpointNotification")
             self.observation = observation
         }
 
@@ -4392,7 +4691,9 @@ extension Apm {
 
         /// auth-redirect-request.
         public var authRedirectRequest: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "auth-redirect-request") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "auth-redirect-request")
+            }
         }
 
         /// grant-type. Default: `authorization-code`.
@@ -4422,7 +4723,9 @@ extension Apm {
 
         /// token-refresh-request.
         public var tokenRefreshRequest: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "token-refresh-request") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "token-refresh-request")
+            }
         }
 
         /// token-request.
@@ -4437,7 +4740,9 @@ extension Apm {
 
         /// validation-scopes-request.
         public var validationScopesRequest: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "validation-scopes-request") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "validation-scopes-request")
+            }
         }
     }
 
@@ -4505,7 +4810,9 @@ extension Apm {
 
         /// max-logon-attempt. Default: `3`.
         public var maxLogonAttempt: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-logon-attempt") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-logon-attempt")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -4520,7 +4827,9 @@ extension Apm {
 
         /// show-extended-error. Default: `false`.
         public var showExtendedError: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "show-extended-error") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "show-extended-error")
+            }
         }
     }
 
@@ -4544,7 +4853,9 @@ extension Apm {
 
         /// answer-complexity-check. Default: `true`.
         public var answerComplexityCheck: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "answer-complexity-check") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "answer-complexity-check")
+            }
         }
 
         /// app-service.
@@ -4554,12 +4865,16 @@ extension Apm {
 
         /// device-auth-option. Default: `nobind`.
         public var deviceAuthOption: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-auth-option") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "device-auth-option")
+            }
         }
 
         /// device-auth-option-remember-me. Default: `false`.
         public var deviceAuthOptionRememberMe: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "device-auth-option-remember-me") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "device-auth-option-remember-me")
+            }
         }
 
         /// enroll-action. Default: `collect`.
@@ -4569,52 +4884,72 @@ extension Apm {
 
         /// enrollment-max-risk-score. Default: `1000`.
         public var enrollmentMaxRiskScore: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "enrollment-max-risk-score") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "enrollment-max-risk-score")
+            }
         }
 
         /// max-logon-attempt. Default: `3`.
         public var maxLogonAttempt: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-logon-attempt") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-logon-attempt")
+            }
         }
 
         /// noresponse-challenge-action. Default: `deny`.
         public var noresponseChallengeAction: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "noresponse-challenge-action") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "noresponse-challenge-action")
+            }
         }
 
         /// noresponse-enroll-action. Default: `allow`.
         public var noresponseEnrollAction: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "noresponse-enroll-action") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "noresponse-enroll-action")
+            }
         }
 
         /// noresponse-logon-action. Default: `deny`.
         public var noresponseLogonAction: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "noresponse-logon-action") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "noresponse-logon-action")
+            }
         }
 
         /// out-of-band-phone. Default: `false`.
         public var outOfBandPhone: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "out-of-band-phone") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "out-of-band-phone")
+            }
         }
 
         /// out-of-band-phone-delay. Default: `5`.
         public var outOfBandPhoneDelay: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "out-of-band-phone-delay") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "out-of-band-phone-delay")
+            }
         }
 
         /// out-of-band-phone-max-phone-num. Default: `2`.
         public var outOfBandPhoneMaxPhoneNum: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "out-of-band-phone-max-phone-num") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "out-of-band-phone-max-phone-num")
+            }
         }
 
         /// out-of-band-phone-max-retries. Default: `60`.
         public var outOfBandPhoneMaxRetries: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "out-of-band-phone-max-retries") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "out-of-band-phone-max-retries")
+            }
         }
 
         /// out-of-band-phone-min-phone-num. Default: `1`.
         public var outOfBandPhoneMinPhoneNum: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "out-of-band-phone-min-phone-num") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "out-of-band-phone-min-phone-num")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -4624,37 +4959,51 @@ extension Apm {
 
         /// security-question. Default: `true`.
         public var securityQuestion: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "security-question") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "security-question")
+            }
         }
 
         /// security-question-challenge-num. Default: `1`.
         public var securityQuestionChallengeNum: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "security-question-challenge-num") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "security-question-challenge-num")
+            }
         }
 
         /// security-question-collect-num. Default: `3`.
         public var securityQuestionCollectNum: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "security-question-collect-num") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "security-question-collect-num")
+            }
         }
 
         /// security-question-dropdown-display-num. Default: `10`.
         public var securityQuestionDropdownDisplayNum: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "security-question-dropdown-display-num") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "security-question-dropdown-display-num")
+            }
         }
 
         /// security-question-max-answer-len. Default: `30`.
         public var securityQuestionMaxAnswerLen: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "security-question-max-answer-len") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "security-question-max-answer-len")
+            }
         }
 
         /// security-question-min-answer-len. Default: `2`.
         public var securityQuestionMinAnswerLen: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "security-question-min-answer-len") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "security-question-min-answer-len")
+            }
         }
 
         /// security-question-rotate-on-error. Default: `true`.
         public var securityQuestionRotateOnError: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "security-question-rotate-on-error") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "security-question-rotate-on-error")
+            }
         }
 
         /// server.
@@ -4664,7 +5013,9 @@ extension Apm {
 
         /// show-extended-error. Default: `false`.
         public var showExtendedError: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "show-extended-error") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "show-extended-error")
+            }
         }
 
         /// user-enrollment. Default: `false`.
@@ -4674,7 +5025,9 @@ extension Apm {
 
         /// username-case-senstive. Default: `false`.
         public var usernameCaseSenstive: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "username-case-senstive") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "username-case-senstive")
+            }
         }
     }
 
@@ -4737,7 +5090,9 @@ extension Apm {
 
         /// max-logon-attempt. Default: `3`.
         public var maxLogonAttempt: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-logon-attempt") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-logon-attempt")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -4752,7 +5107,9 @@ extension Apm {
 
         /// show-extended-error. Default: `false`.
         public var showExtendedError: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "show-extended-error") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "show-extended-error")
+            }
         }
     }
 
@@ -5037,7 +5394,9 @@ extension Apm {
 
         /// customization-group.
         public var customizationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "customization-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "customization-group")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -5212,7 +5571,9 @@ extension Apm {
 
         /// customization-group.
         public var customizationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "customization-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "customization-group")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -5329,7 +5690,9 @@ extension Apm {
 
         /// ocsp-responder-name.
         public var ocspResponderName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ocsp-responder-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ocsp-responder-name")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -5364,7 +5727,9 @@ extension Apm {
 
         /// subject-match-fqdn. Default: `false`.
         public var subjectMatchFqdn: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "subject-match-fqdn") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "subject-match-fqdn")
+            }
         }
     }
 
@@ -5636,7 +6001,8 @@ extension Apm {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.PolicyAgentEndpointWindowsBrowserCacheCleaner")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Apm.PolicyAgentEndpointWindowsBrowserCacheCleaner")
             self.observation = observation
         }
 
@@ -5661,12 +6027,16 @@ extension Apm {
 
         /// empty-recycle-bin. Default: `false`.
         public var emptyRecycleBin: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "empty-recycle-bin") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "empty-recycle-bin")
+            }
         }
 
         /// empty-temp-folder. Default: `false`.
         public var emptyTempFolder: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "empty-temp-folder") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "empty-temp-folder")
+            }
         }
 
         /// idle-timeout. Default: `0`.
@@ -5676,7 +6046,9 @@ extension Apm {
 
         /// idle-timeout-screen-lock. Default: `0`.
         public var idleTimeoutScreenLock: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "idle-timeout-screen-lock") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "idle-timeout-screen-lock")
+            }
         }
 
         /// monitor-webtop. Default: `false`.
@@ -5691,7 +6063,9 @@ extension Apm {
 
         /// remove-connection-entry. Default: `false`.
         public var removeConnectionEntry: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "remove-connection-entry") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "remove-connection-entry")
+            }
         }
     }
 
@@ -5870,7 +6244,8 @@ extension Apm {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.PolicyAgentEndpointWindowsProtectedWorkspace")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Apm.PolicyAgentEndpointWindowsProtectedWorkspace")
             self.observation = observation
         }
 
@@ -5885,17 +6260,23 @@ extension Apm {
 
         /// allow-printer-use. Default: `true`.
         public var allowPrinterUse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "allow-printer-use") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "allow-printer-use")
+            }
         }
 
         /// allow-user-switch. Default: `true`.
         public var allowUserSwitch: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "allow-user-switch") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "allow-user-switch")
+            }
         }
 
         /// allowed-network-shares.
         public var allowedNetworkShares: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "allowed-network-shares") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "allowed-network-shares")
+            }
         }
 
         /// app-service.
@@ -5905,12 +6286,16 @@ extension Apm {
 
         /// clean-memory-on-exit. Default: `false`.
         public var cleanMemoryOnExit: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "clean-memory-on-exit") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "clean-memory-on-exit")
+            }
         }
 
         /// close-google-desktop-search. Default: `true`.
         public var closeGoogleDesktopSearch: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "close-google-desktop-search") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "close-google-desktop-search")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -5920,22 +6305,30 @@ extension Apm {
 
         /// server-group-name.
         public var serverGroupName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "server-group-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "server-group-name")
+            }
         }
 
         /// storage-location-selection. Default: `false`.
         public var storageLocationSelection: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "storage-location-selection") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "storage-location-selection")
+            }
         }
 
         /// storage-password-protection. Default: `true`.
         public var storagePasswordProtection: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "storage-password-protection") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "storage-password-protection")
+            }
         }
 
         /// storage-persistence. Default: `false`.
         public var storagePersistence: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "storage-persistence") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "storage-persistence")
+            }
         }
 
         /// usb-flash-access. Default: `none`.
@@ -6147,7 +6540,9 @@ extension Apm {
 
         /// max-logon-attempt. Default: `3`.
         public var maxLogonAttempt: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-logon-attempt") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-logon-attempt")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -6157,7 +6552,9 @@ extension Apm {
 
         /// request-based-auth. Default: `true`.
         public var requestBasedAuth: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "request-based-auth") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "request-based-auth")
+            }
         }
 
         /// server.
@@ -6205,7 +6602,9 @@ extension Apm {
 
         /// allow-create-user. Default: `false`.
         public var allowCreateUser: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "allow-create-user") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "allow-create-user")
+            }
         }
 
         /// app-service.
@@ -6288,7 +6687,9 @@ extension Apm {
 
         /// aaa-captcha-configuration.
         public var aaaCaptchaConfiguration: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "aaa-captcha-configuration") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "aaa-captcha-configuration")
+            }
         }
 
         /// app-service.
@@ -6303,7 +6704,9 @@ extension Apm {
 
         /// citrix-client-auth-type. Default: `domain-only`.
         public var citrixClientAuthType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "citrix-client-auth-type") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "citrix-client-auth-type")
+            }
         }
 
         /// clean-sess-var1. Default: `false`.
@@ -6333,32 +6736,44 @@ extension Apm {
 
         /// customization-group.
         public var customizationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "customization-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "customization-group")
+            }
         }
 
         /// field-modifiable1. Default: `true`.
         public var fieldModifiable1: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "field-modifiable1") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "field-modifiable1")
+            }
         }
 
         /// field-modifiable2. Default: `true`.
         public var fieldModifiable2: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "field-modifiable2") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "field-modifiable2")
+            }
         }
 
         /// field-modifiable3. Default: `true`.
         public var fieldModifiable3: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "field-modifiable3") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "field-modifiable3")
+            }
         }
 
         /// field-modifiable4. Default: `true`.
         public var fieldModifiable4: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "field-modifiable4") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "field-modifiable4")
+            }
         }
 
         /// field-modifiable5. Default: `true`.
         public var fieldModifiable5: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "field-modifiable5") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "field-modifiable5")
+            }
         }
 
         /// field-type2. Default: `password`.
@@ -6388,7 +6803,9 @@ extension Apm {
 
         /// http-401-auth-level. Default: `none`.
         public var http401AuthLevel: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "http-401-auth-level") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "http-401-auth-level")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -6483,17 +6900,23 @@ extension Apm {
 
         /// vmware-view-auth-label.
         public var vmwareViewAuthLabel: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "vmware-view-auth-label") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "vmware-view-auth-label")
+            }
         }
 
         /// vmware-view-domains.
         public var vmwareViewDomains: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "vmware-view-domains") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "vmware-view-domains")
+            }
         }
 
         /// vmware-view-logon-screen. Default: `windows-password`.
         public var vmwareViewLogonScreen: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "vmware-view-logon-screen") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "vmware-view-logon-screen")
+            }
         }
     }
 
@@ -6522,7 +6945,9 @@ extension Apm {
 
         /// customization-group.
         public var customizationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "customization-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "customization-group")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -6561,7 +6986,9 @@ extension Apm {
 
         /// max-logon-attempt. Default: `3`.
         public var maxLogonAttempt: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-logon-attempt") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-logon-attempt")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -6576,7 +7003,9 @@ extension Apm {
 
         /// show-extended-error. Default: `false`.
         public var showExtendedError: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "show-extended-error") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "show-extended-error")
+            }
         }
 
         /// url.
@@ -6610,7 +7039,9 @@ extension Apm {
 
         /// customization-group.
         public var customizationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "customization-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "customization-group")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -6620,7 +7051,9 @@ extension Apm {
 
         /// prompt-for-authorization. Default: `true`.
         public var promptForAuthorization: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "prompt-for-authorization") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "prompt-for-authorization")
+            }
         }
     }
 
@@ -6707,7 +7140,9 @@ extension Apm {
 
         /// max-logon-attempt. Default: `3`.
         public var maxLogonAttempt: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-logon-attempt") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-logon-attempt")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -6785,7 +7220,9 @@ extension Apm {
 
         /// upstream-proxy-mode. Default: `explicit`.
         public var upstreamProxyMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "upstream-proxy-mode") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "upstream-proxy-mode")
+            }
         }
 
         /// username.
@@ -6872,12 +7309,16 @@ extension Apm {
 
         /// analytics-max-buffer-size. Default: `1048576`.
         public var analyticsMaxBufferSize: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "analytics-max-buffer-size") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "analytics-max-buffer-size")
+            }
         }
 
         /// analytics-max-buffer-time. Default: `60`.
         public var analyticsMaxBufferTime: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "analytics-max-buffer-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "analytics-max-buffer-time")
+            }
         }
 
         /// app-service.
@@ -6887,7 +7328,9 @@ extension Apm {
 
         /// excluded-content-types.
         public var excludedContentTypes: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "excluded-content-types") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "excluded-content-types")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -6950,7 +7393,9 @@ extension Apm {
 
         /// location-specific. Default: `true`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -7196,7 +7641,9 @@ extension Apm {
 
         /// max-logon-attempt. Default: `3`.
         public var maxLogonAttempt: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-logon-attempt") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-logon-attempt")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -7632,47 +8079,65 @@ extension Apm {
         }
 
         /// Sets `caption`.
-        public func set(caption value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("caption", .text(value)) }
+        public func set(caption value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("caption", .text(value))
+        }
         /// Gives `caption` back its default.
         public func clearCaption() throws(BigipErrors.BigipError) { try _target.clear("caption") }
 
         /// Sets `color`.
-        public func set(color value: Swift.Int64) throws(BigipErrors.BigipError) { try _target.set("color", .integer(value)) }
+        public func set(color value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("color", .integer(value))
+        }
         /// Gives `color` back its default.
         public func clearColor() throws(BigipErrors.BigipError) { try _target.clear("color") }
 
         /// Sets `item-type`.
-        public func set(itemType value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("item-type", .text(value)) }
+        public func set(itemType value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("item-type", .text(value))
+        }
         /// Gives `item-type` back its default.
         public func clearItemType() throws(BigipErrors.BigipError) { try _target.clear("item-type") }
 
         /// Sets `agents`.
-        public func set(agents value: [Swift.String]) throws(BigipErrors.BigipError) { try _target.set("agents", .list(value.map { .text($0) })) }
+        public func set(agents value: [Swift.String]) throws(BigipErrors.BigipError) {
+            try _target.set("agents", .list(value.map { .text($0) }))
+        }
         /// Gives `agents` back its default.
         public func clearAgents() throws(BigipErrors.BigipError) { try _target.clear("agents") }
 
         /// Sets `app-service`.
-        public func set(appService value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("app-service", .text(value)) }
+        public func set(appService value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("app-service", .text(value))
+        }
         /// Gives `app-service` back its default.
         public func clearAppService() throws(BigipErrors.BigipError) { try _target.clear("app-service") }
 
         /// Sets `loop`.
-        public func set(loop value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("loop", .text(value)) }
+        public func set(loop value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("loop", .text(value))
+        }
         /// Gives `loop` back its default.
         public func clearLoop() throws(BigipErrors.BigipError) { try _target.clear("loop") }
 
         /// Sets `macro`.
-        public func set(macro value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("macro", .text(value)) }
+        public func set(macro value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("macro", .text(value))
+        }
         /// Gives `macro` back its default.
         public func clearMacro() throws(BigipErrors.BigipError) { try _target.clear("macro") }
 
         /// Sets `tm-partition`.
-        public func set(tmPartition value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("tm-partition", .text(value)) }
+        public func set(tmPartition value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("tm-partition", .text(value))
+        }
         /// Gives `tm-partition` back its default.
         public func clearTmPartition() throws(BigipErrors.BigipError) { try _target.clear("tm-partition") }
 
         /// Sets `rules`.
-        public func set(rules value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("rules", .text(value)) }
+        public func set(rules value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("rules", .text(value))
+        }
         /// Gives `rules` back its default.
         public func clearRules() throws(BigipErrors.BigipError) { try _target.clear("rules") }
     }
@@ -7702,7 +8167,9 @@ extension Apm {
 
         /// created-by-psync-mgr.
         public var createdByPsyncMgr: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "created-by-psync-mgr") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "created-by-psync-mgr")
+            }
         }
 
         /// device-group.
@@ -7712,7 +8179,9 @@ extension Apm {
 
         /// has-location-specific.
         public var hasLocationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "has-location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "has-location-specific")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -7727,12 +8196,16 @@ extension Apm {
 
         /// psync-objdef-file.
         public var psyncObjdefFile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "psync-objdef-file") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "psync-objdef-file")
+            }
         }
 
         /// psync-objlist-file.
         public var psyncObjlistFile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "psync-objlist-file") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "psync-objlist-file")
+            }
         }
 
         /// source-device.
@@ -7899,7 +8372,9 @@ extension Apm {
 
         /// lso-def-false-obj-list.
         public var lsoDefFalseObjList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "lso-def-false-obj-list") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "lso-def-false-obj-list")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -7914,12 +8389,16 @@ extension Apm {
 
         /// psync-objdef-file.
         public var psyncObjdefFile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "psync-objdef-file") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "psync-objdef-file")
+            }
         }
 
         /// psync-objlist-file.
         public var psyncObjlistFile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "psync-objlist-file") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "psync-objlist-file")
+            }
         }
 
         /// source-device.
@@ -8056,17 +8535,23 @@ extension Apm {
 
         /// Inactivity timeout. Default: `900`.
         public var inactivityTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "inactivity-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "inactivity-timeout")
+            }
         }
 
         /// Access policy timeout. Default: `300`.
         public var accessPolicyTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "access-policy-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "access-policy-timeout")
+            }
         }
 
         /// Maximum session timeout. Default: `604800`.
         public var maxSessionTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-session-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-session-timeout")
+            }
         }
 
         /// accept-languages.
@@ -8081,7 +8566,9 @@ extension Apm {
 
         /// customization-group.
         public var customizationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "customization-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "customization-group")
+            }
         }
 
         /// default-language.
@@ -8121,7 +8608,9 @@ extension Apm {
 
         /// framework-installation-group.
         public var frameworkInstallationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "framework-installation-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "framework-installation-group")
+            }
         }
 
         /// general-ui-group.
@@ -8131,7 +8620,9 @@ extension Apm {
 
         /// generation-action. Default: `noop`.
         public var generationAction: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "generation-action") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "generation-action")
+            }
         }
 
         /// httponly-cookie. Default: `false`.
@@ -8141,42 +8632,58 @@ extension Apm {
 
         /// logout-uri-include.
         public var logoutUriInclude: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "logout-uri-include") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "logout-uri-include")
+            }
         }
 
         /// logout-uri-timeout. Default: `5`.
         public var logoutUriTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "logout-uri-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "logout-uri-timeout")
+            }
         }
 
         /// max-concurrent-sessions. Default: `0`.
         public var maxConcurrentSessions: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-concurrent-sessions") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-concurrent-sessions")
+            }
         }
 
         /// max-concurrent-users. Default: `0`.
         public var maxConcurrentUsers: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-concurrent-users") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-concurrent-users")
+            }
         }
 
         /// max-failure-delay. Default: `5`.
         public var maxFailureDelay: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-failure-delay") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-failure-delay")
+            }
         }
 
         /// max-in-progress-sessions. Default: `128`.
         public var maxInProgressSessions: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-in-progress-sessions") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-in-progress-sessions")
+            }
         }
 
         /// min-failure-delay. Default: `2`.
         public var minFailureDelay: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "min-failure-delay") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "min-failure-delay")
+            }
         }
 
         /// modified-since-last-policy-sync. Default: `true`.
         public var modifiedSinceLastPolicySync: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "modified-since-last-policy-sync") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "modified-since-last-policy-sync")
+            }
         }
 
         /// ntlm-auth-name.
@@ -8196,17 +8703,23 @@ extension Apm {
 
         /// persistent-cookie. Default: `false`.
         public var persistentCookie: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "persistent-cookie") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "persistent-cookie")
+            }
         }
 
         /// primary-auth-service.
         public var primaryAuthService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "primary-auth-service") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "primary-auth-service")
+            }
         }
 
         /// restrict-to-single-client-ip. Default: `false`.
         public var restrictToSingleClientIp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "restrict-to-single-client-ip") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "restrict-to-single-client-ip")
+            }
         }
 
         /// scope. Default: `profile`.
@@ -8236,12 +8749,16 @@ extension Apm {
 
         /// use-http-503-on-error. Default: `false`.
         public var useHttp503OnError: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "use-http-503-on-error") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "use-http-503-on-error")
+            }
         }
 
         /// user-identity-method. Default: `http`.
         public var userIdentityMethod: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "user-identity-method") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "user-identity-method")
+            }
         }
 
         /// domain-groups.
@@ -8271,202 +8788,304 @@ extension Apm {
         }
 
         /// Sets `access-policy`.
-        public func set(accessPolicy value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("access-policy", .text(value)) }
+        public func set(accessPolicy value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("access-policy", .text(value))
+        }
         /// Gives `access-policy` back its default.
         public func clearAccessPolicy() throws(BigipErrors.BigipError) { try _target.clear("access-policy") }
 
         /// Sets `inactivity-timeout`.
-        public func set(inactivityTimeout value: Swift.Int64) throws(BigipErrors.BigipError) { try _target.set("inactivity-timeout", .integer(value)) }
+        public func set(inactivityTimeout value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("inactivity-timeout", .integer(value))
+        }
         /// Gives `inactivity-timeout` back its default.
         public func clearInactivityTimeout() throws(BigipErrors.BigipError) { try _target.clear("inactivity-timeout") }
 
         /// Sets `access-policy-timeout`.
-        public func set(accessPolicyTimeout value: Swift.Int64) throws(BigipErrors.BigipError) { try _target.set("access-policy-timeout", .integer(value)) }
+        public func set(accessPolicyTimeout value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("access-policy-timeout", .integer(value))
+        }
         /// Gives `access-policy-timeout` back its default.
-        public func clearAccessPolicyTimeout() throws(BigipErrors.BigipError) { try _target.clear("access-policy-timeout") }
+        public func clearAccessPolicyTimeout() throws(BigipErrors.BigipError) {
+            try _target.clear("access-policy-timeout")
+        }
 
         /// Sets `max-session-timeout`.
-        public func set(maxSessionTimeout value: Swift.Int64) throws(BigipErrors.BigipError) { try _target.set("max-session-timeout", .integer(value)) }
+        public func set(maxSessionTimeout value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("max-session-timeout", .integer(value))
+        }
         /// Gives `max-session-timeout` back its default.
         public func clearMaxSessionTimeout() throws(BigipErrors.BigipError) { try _target.clear("max-session-timeout") }
 
         /// Sets `accept-languages`.
-        public func set(acceptLanguages value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("accept-languages", .text(value)) }
+        public func set(acceptLanguages value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("accept-languages", .text(value))
+        }
         /// Gives `accept-languages` back its default.
         public func clearAcceptLanguages() throws(BigipErrors.BigipError) { try _target.clear("accept-languages") }
 
         /// Sets `app-service`.
-        public func set(appService value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("app-service", .text(value)) }
+        public func set(appService value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("app-service", .text(value))
+        }
         /// Gives `app-service` back its default.
         public func clearAppService() throws(BigipErrors.BigipError) { try _target.clear("app-service") }
 
         /// Sets `customization-group`.
-        public func set(customizationGroup value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("customization-group", .text(value)) }
+        public func set(customizationGroup value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("customization-group", .text(value))
+        }
         /// Gives `customization-group` back its default.
-        public func clearCustomizationGroup() throws(BigipErrors.BigipError) { try _target.clear("customization-group") }
+        public func clearCustomizationGroup() throws(BigipErrors.BigipError) {
+            try _target.clear("customization-group")
+        }
 
         /// Sets `default-language`.
-        public func set(defaultLanguage value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("default-language", .text(value)) }
+        public func set(defaultLanguage value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("default-language", .text(value))
+        }
         /// Gives `default-language` back its default.
         public func clearDefaultLanguage() throws(BigipErrors.BigipError) { try _target.clear("default-language") }
 
         /// Sets `defaults-from`.
-        public func set(defaultsFrom value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("defaults-from", .text(value)) }
+        public func set(defaultsFrom value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("defaults-from", .text(value))
+        }
         /// Gives `defaults-from` back its default.
         public func clearDefaultsFrom() throws(BigipErrors.BigipError) { try _target.clear("defaults-from") }
 
         /// Sets `domain-cookie`.
-        public func set(domainCookie value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("domain-cookie", .text(value)) }
+        public func set(domainCookie value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("domain-cookie", .text(value))
+        }
         /// Gives `domain-cookie` back its default.
         public func clearDomainCookie() throws(BigipErrors.BigipError) { try _target.clear("domain-cookie") }
 
         /// Sets `domain-mode`.
-        public func set(domainMode value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("domain-mode", .text(value)) }
+        public func set(domainMode value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("domain-mode", .text(value))
+        }
         /// Gives `domain-mode` back its default.
         public func clearDomainMode() throws(BigipErrors.BigipError) { try _target.clear("domain-mode") }
 
         /// Sets `eps-group`.
-        public func set(epsGroup value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("eps-group", .text(value)) }
+        public func set(epsGroup value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("eps-group", .text(value))
+        }
         /// Gives `eps-group` back its default.
         public func clearEpsGroup() throws(BigipErrors.BigipError) { try _target.clear("eps-group") }
 
         /// Sets `errormap-group`.
-        public func set(errormapGroup value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("errormap-group", .text(value)) }
+        public func set(errormapGroup value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("errormap-group", .text(value))
+        }
         /// Gives `errormap-group` back its default.
         public func clearErrormapGroup() throws(BigipErrors.BigipError) { try _target.clear("errormap-group") }
 
         /// Sets `exchange-profile`.
-        public func set(exchangeProfile value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("exchange-profile", .text(value)) }
+        public func set(exchangeProfile value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("exchange-profile", .text(value))
+        }
         /// Gives `exchange-profile` back its default.
         public func clearExchangeProfile() throws(BigipErrors.BigipError) { try _target.clear("exchange-profile") }
 
         /// Sets `framework-installation-group`.
-        public func set(frameworkInstallationGroup value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("framework-installation-group", .text(value)) }
+        public func set(frameworkInstallationGroup value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("framework-installation-group", .text(value))
+        }
         /// Gives `framework-installation-group` back its default.
-        public func clearFrameworkInstallationGroup() throws(BigipErrors.BigipError) { try _target.clear("framework-installation-group") }
+        public func clearFrameworkInstallationGroup() throws(BigipErrors.BigipError) {
+            try _target.clear("framework-installation-group")
+        }
 
         /// Sets `general-ui-group`.
-        public func set(generalUiGroup value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("general-ui-group", .text(value)) }
+        public func set(generalUiGroup value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("general-ui-group", .text(value))
+        }
         /// Gives `general-ui-group` back its default.
         public func clearGeneralUiGroup() throws(BigipErrors.BigipError) { try _target.clear("general-ui-group") }
 
         /// Sets `generation-action`.
-        public func set(generationAction value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("generation-action", .text(value)) }
+        public func set(generationAction value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("generation-action", .text(value))
+        }
         /// Gives `generation-action` back its default.
         public func clearGenerationAction() throws(BigipErrors.BigipError) { try _target.clear("generation-action") }
 
         /// Sets `httponly-cookie`.
-        public func set(httponlyCookie value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("httponly-cookie", .text(value)) }
+        public func set(httponlyCookie value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("httponly-cookie", .text(value))
+        }
         /// Gives `httponly-cookie` back its default.
         public func clearHttponlyCookie() throws(BigipErrors.BigipError) { try _target.clear("httponly-cookie") }
 
         /// Sets `logout-uri-include`.
-        public func set(logoutUriInclude value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("logout-uri-include", .text(value)) }
+        public func set(logoutUriInclude value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("logout-uri-include", .text(value))
+        }
         /// Gives `logout-uri-include` back its default.
         public func clearLogoutUriInclude() throws(BigipErrors.BigipError) { try _target.clear("logout-uri-include") }
 
         /// Sets `logout-uri-timeout`.
-        public func set(logoutUriTimeout value: Swift.Int64) throws(BigipErrors.BigipError) { try _target.set("logout-uri-timeout", .integer(value)) }
+        public func set(logoutUriTimeout value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("logout-uri-timeout", .integer(value))
+        }
         /// Gives `logout-uri-timeout` back its default.
         public func clearLogoutUriTimeout() throws(BigipErrors.BigipError) { try _target.clear("logout-uri-timeout") }
 
         /// Sets `max-concurrent-sessions`.
-        public func set(maxConcurrentSessions value: Swift.Int64) throws(BigipErrors.BigipError) { try _target.set("max-concurrent-sessions", .integer(value)) }
+        public func set(maxConcurrentSessions value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("max-concurrent-sessions", .integer(value))
+        }
         /// Gives `max-concurrent-sessions` back its default.
-        public func clearMaxConcurrentSessions() throws(BigipErrors.BigipError) { try _target.clear("max-concurrent-sessions") }
+        public func clearMaxConcurrentSessions() throws(BigipErrors.BigipError) {
+            try _target.clear("max-concurrent-sessions")
+        }
 
         /// Sets `max-concurrent-users`.
-        public func set(maxConcurrentUsers value: Swift.Int64) throws(BigipErrors.BigipError) { try _target.set("max-concurrent-users", .integer(value)) }
+        public func set(maxConcurrentUsers value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("max-concurrent-users", .integer(value))
+        }
         /// Gives `max-concurrent-users` back its default.
-        public func clearMaxConcurrentUsers() throws(BigipErrors.BigipError) { try _target.clear("max-concurrent-users") }
+        public func clearMaxConcurrentUsers() throws(BigipErrors.BigipError) {
+            try _target.clear("max-concurrent-users")
+        }
 
         /// Sets `max-failure-delay`.
-        public func set(maxFailureDelay value: Swift.Int64) throws(BigipErrors.BigipError) { try _target.set("max-failure-delay", .integer(value)) }
+        public func set(maxFailureDelay value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("max-failure-delay", .integer(value))
+        }
         /// Gives `max-failure-delay` back its default.
         public func clearMaxFailureDelay() throws(BigipErrors.BigipError) { try _target.clear("max-failure-delay") }
 
         /// Sets `max-in-progress-sessions`.
-        public func set(maxInProgressSessions value: Swift.Int64) throws(BigipErrors.BigipError) { try _target.set("max-in-progress-sessions", .integer(value)) }
+        public func set(maxInProgressSessions value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("max-in-progress-sessions", .integer(value))
+        }
         /// Gives `max-in-progress-sessions` back its default.
-        public func clearMaxInProgressSessions() throws(BigipErrors.BigipError) { try _target.clear("max-in-progress-sessions") }
+        public func clearMaxInProgressSessions() throws(BigipErrors.BigipError) {
+            try _target.clear("max-in-progress-sessions")
+        }
 
         /// Sets `min-failure-delay`.
-        public func set(minFailureDelay value: Swift.Int64) throws(BigipErrors.BigipError) { try _target.set("min-failure-delay", .integer(value)) }
+        public func set(minFailureDelay value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("min-failure-delay", .integer(value))
+        }
         /// Gives `min-failure-delay` back its default.
         public func clearMinFailureDelay() throws(BigipErrors.BigipError) { try _target.clear("min-failure-delay") }
 
         /// Sets `modified-since-last-policy-sync`.
-        public func set(modifiedSinceLastPolicySync value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("modified-since-last-policy-sync", .text(value)) }
+        public func set(modifiedSinceLastPolicySync value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("modified-since-last-policy-sync", .text(value))
+        }
         /// Gives `modified-since-last-policy-sync` back its default.
-        public func clearModifiedSinceLastPolicySync() throws(BigipErrors.BigipError) { try _target.clear("modified-since-last-policy-sync") }
+        public func clearModifiedSinceLastPolicySync() throws(BigipErrors.BigipError) {
+            try _target.clear("modified-since-last-policy-sync")
+        }
 
         /// Sets `ntlm-auth-name`.
-        public func set(ntlmAuthName value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("ntlm-auth-name", .text(value)) }
+        public func set(ntlmAuthName value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("ntlm-auth-name", .text(value))
+        }
         /// Gives `ntlm-auth-name` back its default.
         public func clearNtlmAuthName() throws(BigipErrors.BigipError) { try _target.clear("ntlm-auth-name") }
 
         /// Sets `oauth-profile`.
-        public func set(oauthProfile value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("oauth-profile", .text(value)) }
+        public func set(oauthProfile value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("oauth-profile", .text(value))
+        }
         /// Gives `oauth-profile` back its default.
         public func clearOauthProfile() throws(BigipErrors.BigipError) { try _target.clear("oauth-profile") }
 
         /// Sets `tm-partition`.
-        public func set(tmPartition value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("tm-partition", .text(value)) }
+        public func set(tmPartition value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("tm-partition", .text(value))
+        }
         /// Gives `tm-partition` back its default.
         public func clearTmPartition() throws(BigipErrors.BigipError) { try _target.clear("tm-partition") }
 
         /// Sets `persistent-cookie`.
-        public func set(persistentCookie value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("persistent-cookie", .text(value)) }
+        public func set(persistentCookie value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("persistent-cookie", .text(value))
+        }
         /// Gives `persistent-cookie` back its default.
         public func clearPersistentCookie() throws(BigipErrors.BigipError) { try _target.clear("persistent-cookie") }
 
         /// Sets `primary-auth-service`.
-        public func set(primaryAuthService value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("primary-auth-service", .text(value)) }
+        public func set(primaryAuthService value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("primary-auth-service", .text(value))
+        }
         /// Gives `primary-auth-service` back its default.
-        public func clearPrimaryAuthService() throws(BigipErrors.BigipError) { try _target.clear("primary-auth-service") }
+        public func clearPrimaryAuthService() throws(BigipErrors.BigipError) {
+            try _target.clear("primary-auth-service")
+        }
 
         /// Sets `restrict-to-single-client-ip`.
-        public func set(restrictToSingleClientIp value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("restrict-to-single-client-ip", .text(value)) }
+        public func set(restrictToSingleClientIp value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("restrict-to-single-client-ip", .text(value))
+        }
         /// Gives `restrict-to-single-client-ip` back its default.
-        public func clearRestrictToSingleClientIp() throws(BigipErrors.BigipError) { try _target.clear("restrict-to-single-client-ip") }
+        public func clearRestrictToSingleClientIp() throws(BigipErrors.BigipError) {
+            try _target.clear("restrict-to-single-client-ip")
+        }
 
         /// Sets `scope`.
-        public func set(scope value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("scope", .text(value)) }
+        public func set(scope value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("scope", .text(value))
+        }
         /// Gives `scope` back its default.
         public func clearScope() throws(BigipErrors.BigipError) { try _target.clear("scope") }
 
         /// Sets `secure-cookie`.
-        public func set(secureCookie value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("secure-cookie", .text(value)) }
+        public func set(secureCookie value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("secure-cookie", .text(value))
+        }
         /// Gives `secure-cookie` back its default.
         public func clearSecureCookie() throws(BigipErrors.BigipError) { try _target.clear("secure-cookie") }
 
         /// Sets `sso-name`.
-        public func set(ssoName value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("sso-name", .text(value)) }
+        public func set(ssoName value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("sso-name", .text(value))
+        }
         /// Gives `sso-name` back its default.
         public func clearSsoName() throws(BigipErrors.BigipError) { try _target.clear("sso-name") }
 
         /// Sets `type`.
-        public func set(type value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("type", .text(value)) }
+        public func set(type value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("type", .text(value))
+        }
         /// Gives `type` back its default.
         public func clearType() throws(BigipErrors.BigipError) { try _target.clear("type") }
 
         /// Sets `use-http-503-on-error`.
-        public func set(useHttp503OnError value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("use-http-503-on-error", .text(value)) }
+        public func set(useHttp503OnError value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("use-http-503-on-error", .text(value))
+        }
         /// Gives `use-http-503-on-error` back its default.
-        public func clearUseHttp503OnError() throws(BigipErrors.BigipError) { try _target.clear("use-http-503-on-error") }
+        public func clearUseHttp503OnError() throws(BigipErrors.BigipError) {
+            try _target.clear("use-http-503-on-error")
+        }
 
         /// Sets `user-identity-method`.
-        public func set(userIdentityMethod value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("user-identity-method", .text(value)) }
+        public func set(userIdentityMethod value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("user-identity-method", .text(value))
+        }
         /// Gives `user-identity-method` back its default.
-        public func clearUserIdentityMethod() throws(BigipErrors.BigipError) { try _target.clear("user-identity-method") }
+        public func clearUserIdentityMethod() throws(BigipErrors.BigipError) {
+            try _target.clear("user-identity-method")
+        }
 
         /// Sets `domain-groups`.
-        public func set(domainGroups value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("domain-groups", .text(value)) }
+        public func set(domainGroups value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("domain-groups", .text(value))
+        }
         /// Gives `domain-groups` back its default.
         public func clearDomainGroups() throws(BigipErrors.BigipError) { try _target.clear("domain-groups") }
 
         /// Sets `log-settings`.
-        public func set(logSettings value: [Swift.String]) throws(BigipErrors.BigipError) { try _target.set("log-settings", .list(value.map { .text($0) })) }
+        public func set(logSettings value: [Swift.String]) throws(BigipErrors.BigipError) {
+            try _target.set("log-settings", .list(value.map { .text($0) }))
+        }
         /// Gives `log-settings` back its default.
         public func clearLogSettings() throws(BigipErrors.BigipError) { try _target.clear("log-settings") }
     }
@@ -8510,7 +9129,9 @@ extension Apm {
 
         /// adaptive-compression. Default: `enabled`.
         public var adaptiveCompression: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "adaptive-compression") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "adaptive-compression")
+            }
         }
 
         /// app-service.
@@ -8520,42 +9141,58 @@ extension Apm {
 
         /// citrix-client-bundle. Default: `default-citrix-client-bundle`.
         public var citrixClientBundle: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "citrix-client-bundle") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "citrix-client-bundle")
+            }
         }
 
         /// compress-buffer-size. Default: `4096`.
         public var compressBufferSize: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "compress-buffer-size") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "compress-buffer-size")
+            }
         }
 
         /// compress-cpu-saver. Default: `true`.
         public var compressCpuSaver: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "compress-cpu-saver") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "compress-cpu-saver")
+            }
         }
 
         /// compress-cpu-saver-high. Default: `90`.
         public var compressCpuSaverHigh: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "compress-cpu-saver-high") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "compress-cpu-saver-high")
+            }
         }
 
         /// compress-cpu-saver-low. Default: `75`.
         public var compressCpuSaverLow: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "compress-cpu-saver-low") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "compress-cpu-saver-low")
+            }
         }
 
         /// compress-gzip-level. Default: `6`.
         public var compressGzipLevel: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "compress-gzip-level") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "compress-gzip-level")
+            }
         }
 
         /// compress-gzip-memlevel. Default: `8192`.
         public var compressGzipMemlevel: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "compress-gzip-memlevel") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "compress-gzip-memlevel")
+            }
         }
 
         /// compress-gzip-window-size. Default: `16384`.
         public var compressGzipWindowSize: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "compress-gzip-window-size") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "compress-gzip-window-size")
+            }
         }
 
         /// compress-ingress. Default: `false`.
@@ -8565,7 +9202,9 @@ extension Apm {
 
         /// compress-preferred-method. Default: `zlib`.
         public var compressPreferredMethod: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "compress-preferred-method") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "compress-preferred-method")
+            }
         }
 
         /// compression. Default: `enabled`.
@@ -8575,12 +9214,16 @@ extension Apm {
 
         /// compression-codecs.
         public var compressionCodecs: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "compression-codecs") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "compression-codecs")
+            }
         }
 
         /// customization-group.
         public var customizationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "customization-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "customization-group")
+            }
         }
 
         /// defaults-from.
@@ -8590,7 +9233,9 @@ extension Apm {
 
         /// deflate-compression-level. Default: `1`.
         public var deflateCompressionLevel: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "deflate-compression-level") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "deflate-compression-level")
+            }
         }
 
         /// description.
@@ -8605,7 +9250,9 @@ extension Apm {
 
         /// location-specific. Default: `false`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -8692,12 +9339,16 @@ extension Apm {
 
         /// active-sync-auth-type. Default: `basic`.
         public var activeSyncAuthType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "active-sync-auth-type") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "active-sync-auth-type")
+            }
         }
 
         /// active-sync-sso-config.
         public var activeSyncSsoConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "active-sync-sso-config") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "active-sync-sso-config")
+            }
         }
 
         /// null. The device sets it.
@@ -8717,17 +9368,23 @@ extension Apm {
 
         /// auto-discover-auth-type. Default: `basic`.
         public var autoDiscoverAuthType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "auto-discover-auth-type") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "auto-discover-auth-type")
+            }
         }
 
         /// auto-discover-sso-config.
         public var autoDiscoverSsoConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "auto-discover-sso-config") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "auto-discover-sso-config")
+            }
         }
 
         /// auto-discover-url.
         public var autoDiscoverUrl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "auto-discover-url") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "auto-discover-url")
+            }
         }
 
         /// defaults-from.
@@ -8747,17 +9404,23 @@ extension Apm {
 
         /// offline-address-book-auth-type. Default: `basic`.
         public var offlineAddressBookAuthType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "offline-address-book-auth-type") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "offline-address-book-auth-type")
+            }
         }
 
         /// offline-address-book-sso-config.
         public var offlineAddressBookSsoConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "offline-address-book-sso-config") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "offline-address-book-sso-config")
+            }
         }
 
         /// offline-address-book-url.
         public var offlineAddressBookUrl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "offline-address-book-url") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "offline-address-book-url")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -8767,32 +9430,44 @@ extension Apm {
 
         /// rpc-over-http-auth-type. Default: `basic`.
         public var rpcOverHttpAuthType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "rpc-over-http-auth-type") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "rpc-over-http-auth-type")
+            }
         }
 
         /// rpc-over-http-sso-config.
         public var rpcOverHttpSsoConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "rpc-over-http-sso-config") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "rpc-over-http-sso-config")
+            }
         }
 
         /// rpc-over-http-url.
         public var rpcOverHttpUrl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "rpc-over-http-url") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "rpc-over-http-url")
+            }
         }
 
         /// user-agent-pattern-for-utf8.
         public var userAgentPatternForUtf8: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "user-agent-pattern-for-utf8") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "user-agent-pattern-for-utf8")
+            }
         }
 
         /// web-service-auth-type. Default: `basic`.
         public var webServiceAuthType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "web-service-auth-type") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "web-service-auth-type")
+            }
         }
 
         /// web-service-sso-config.
         public var webServiceSsoConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "web-service-sso-config") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "web-service-sso-config")
+            }
         }
 
         /// web-service-url.
@@ -8821,7 +9496,9 @@ extension Apm {
 
         /// access-token-lifetime. Default: `5`.
         public var accessTokenLifetime: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "access-token-lifetime") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "access-token-lifetime")
+            }
         }
 
         /// app-service.
@@ -8831,7 +9508,9 @@ extension Apm {
 
         /// auth-code-lifetime. Default: `5`.
         public var authCodeLifetime: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "auth-code-lifetime") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "auth-code-lifetime")
+            }
         }
 
         /// auth-url. Default: `/f5-oauth2/v1/authorize`.
@@ -8851,7 +9530,9 @@ extension Apm {
 
         /// generate-refresh-token. Default: `true`.
         public var generateRefreshToken: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "generate-refresh-token") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "generate-refresh-token")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -8861,42 +9542,58 @@ extension Apm {
 
         /// per-user-token-limit. Default: `255`.
         public var perUserTokenLimit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "per-user-token-limit") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "per-user-token-limit")
+            }
         }
 
         /// refresh-token-lifetime. Default: `480`.
         public var refreshTokenLifetime: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "refresh-token-lifetime") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "refresh-token-lifetime")
+            }
         }
 
         /// refresh-token-usage-limit. Default: `64`.
         public var refreshTokenUsageLimit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "refresh-token-usage-limit") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "refresh-token-usage-limit")
+            }
         }
 
         /// reuse-access-token. Default: `false`.
         public var reuseAccessToken: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "reuse-access-token") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "reuse-access-token")
+            }
         }
 
         /// reuse-refresh-token. Default: `false`.
         public var reuseRefreshToken: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "reuse-refresh-token") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "reuse-refresh-token")
+            }
         }
 
         /// token-introspection-url. Default: `/f5-oauth2/v1/introspect`.
         public var tokenIntrospectionUrl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "token-introspection-url") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "token-introspection-url")
+            }
         }
 
         /// token-issuance-url. Default: `/f5-oauth2/v1/token`.
         public var tokenIssuanceUrl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "token-issuance-url") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "token-issuance-url")
+            }
         }
 
         /// token-revocation-url. Default: `/f5-oauth2/v1/revoke`.
         public var tokenRevocationUrl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "token-revocation-url") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "token-revocation-url")
+            }
         }
 
         /// client-apps.
@@ -8906,7 +9603,9 @@ extension Apm {
 
         /// resource-servers.
         public var resourceServers: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.links(observation, Self.kind, "resource-servers") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.links(observation, Self.kind, "resource-servers")
+            }
         }
     }
 
@@ -9121,7 +9820,9 @@ extension Apm {
 
         /// ping-access-properties.
         public var pingAccessProperties: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ping-access-properties") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ping-access-properties")
+            }
         }
 
         /// pool.
@@ -9131,7 +9832,9 @@ extension Apm {
 
         /// serverssl-profile.
         public var serversslProfile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "serverssl-profile") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "serverssl-profile")
+            }
         }
 
         /// use-https. Default: `true`.
@@ -9170,7 +9873,9 @@ extension Apm {
 
         /// location-specific. Default: `false`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -9204,7 +9909,9 @@ extension Apm {
 
         /// citrix-storefront-replacement. Default: `disabled`.
         public var citrixStorefrontReplacement: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "citrix-storefront-replacement") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "citrix-storefront-replacement")
+            }
         }
 
         /// defaults-from.
@@ -9219,7 +9926,9 @@ extension Apm {
 
         /// msrdp-ntlm-auth-name.
         public var msrdpNtlmAuthName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "msrdp-ntlm-auth-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "msrdp-ntlm-auth-name")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -9345,7 +10054,9 @@ extension Apm {
 
         /// field-position.
         public var fieldPosition: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "field-position") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "field-position")
+            }
         }
 
         /// tm-name.
@@ -9511,12 +10222,16 @@ extension Apm {
 
         /// application-launch-warning. Default: `true`.
         public var applicationLaunchWarning: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "application-launch-warning") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "application-launch-warning")
+            }
         }
 
         /// customization-group.
         public var customizationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "customization-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "customization-group")
+            }
         }
 
         /// description.
@@ -9531,7 +10246,9 @@ extension Apm {
 
         /// location-specific. Default: `true`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -9614,7 +10331,9 @@ extension Apm {
 
         /// location-specific. Default: `false`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// mode. Default: `borrow`.
@@ -9663,7 +10382,9 @@ extension Apm {
 
         /// location-specific. Default: `true`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -9726,7 +10447,9 @@ extension Apm {
 
         /// location-specific. Default: `true`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -9765,7 +10488,9 @@ extension Apm {
 
         /// location-specific. Default: `true`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -9794,42 +10519,58 @@ extension Apm {
 
         /// address-space-dhcp-requests-excluded. Default: `true`.
         public var addressSpaceDhcpRequestsExcluded: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "address-space-dhcp-requests-excluded") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "address-space-dhcp-requests-excluded")
+            }
         }
 
         /// address-space-exclude-dns-name.
         public var addressSpaceExcludeDnsName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "address-space-exclude-dns-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "address-space-exclude-dns-name")
+            }
         }
 
         /// address-space-exclude-subnet.
         public var addressSpaceExcludeSubnet: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "address-space-exclude-subnet") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "address-space-exclude-subnet")
+            }
         }
 
         /// address-space-include-dns-name.
         public var addressSpaceIncludeDnsName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "address-space-include-dns-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "address-space-include-dns-name")
+            }
         }
 
         /// address-space-include-subnet.
         public var addressSpaceIncludeSubnet: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "address-space-include-subnet") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "address-space-include-subnet")
+            }
         }
 
         /// address-space-loc-dns-servers-excluded. Default: `false`.
         public var addressSpaceLocDnsServersExcluded: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "address-space-loc-dns-servers-excluded") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "address-space-loc-dns-servers-excluded")
+            }
         }
 
         /// address-space-local-subnets-excluded. Default: `false`.
         public var addressSpaceLocalSubnetsExcluded: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "address-space-local-subnets-excluded") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "address-space-local-subnets-excluded")
+            }
         }
 
         /// address-space-protect. Default: `false`.
         public var addressSpaceProtect: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "address-space-protect") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "address-space-protect")
+            }
         }
 
         /// app-service.
@@ -9839,12 +10580,16 @@ extension Apm {
 
         /// application-launch.
         public var applicationLaunch: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "application-launch") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "application-launch")
+            }
         }
 
         /// application-launch-warning. Default: `true`.
         public var applicationLaunchWarning: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "application-launch-warning") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "application-launch-warning")
+            }
         }
 
         /// auto-launch. Default: `false`.
@@ -9854,17 +10599,23 @@ extension Apm {
 
         /// client-interface-speed. Default: `100000000`.
         public var clientInterfaceSpeed: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "client-interface-speed") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "client-interface-speed")
+            }
         }
 
         /// client-ip-filter-engine. Default: `false`.
         public var clientIpFilterEngine: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "client-ip-filter-engine") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "client-ip-filter-engine")
+            }
         }
 
         /// client-power-management. Default: `ignore`.
         public var clientPowerManagement: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "client-power-management") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "client-power-management")
+            }
         }
 
         /// client-proxy. Default: `false`.
@@ -9874,52 +10625,72 @@ extension Apm {
 
         /// client-proxy-address.
         public var clientProxyAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "client-proxy-address") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "client-proxy-address")
+            }
         }
 
         /// client-proxy-enforce-subnets. Default: `true`.
         public var clientProxyEnforceSubnets: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "client-proxy-enforce-subnets") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "client-proxy-enforce-subnets")
+            }
         }
 
         /// client-proxy-exclusion-list.
         public var clientProxyExclusionList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "client-proxy-exclusion-list") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "client-proxy-exclusion-list")
+            }
         }
 
         /// client-proxy-ignore-auto-config-error. Default: `false`.
         public var clientProxyIgnoreAutoConfigError: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "client-proxy-ignore-auto-config-error") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "client-proxy-ignore-auto-config-error")
+            }
         }
 
         /// client-proxy-local-bypass. Default: `false`.
         public var clientProxyLocalBypass: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "client-proxy-local-bypass") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "client-proxy-local-bypass")
+            }
         }
 
         /// client-proxy-port.
         public var clientProxyPort: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "client-proxy-port") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "client-proxy-port")
+            }
         }
 
         /// client-proxy-script.
         public var clientProxyScript: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "client-proxy-script") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "client-proxy-script")
+            }
         }
 
         /// client-proxy-use-http-pac. Default: `false`.
         public var clientProxyUseHttpPac: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "client-proxy-use-http-pac") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "client-proxy-use-http-pac")
+            }
         }
 
         /// client-proxy-use-local-proxy. Default: `false`.
         public var clientProxyUseLocalProxy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "client-proxy-use-local-proxy") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "client-proxy-use-local-proxy")
+            }
         }
 
         /// client-traffic-classifier.
         public var clientTrafficClassifier: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "client-traffic-classifier") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "client-traffic-classifier")
+            }
         }
 
         /// client-tray-icon. Default: `true`.
@@ -9934,7 +10705,9 @@ extension Apm {
 
         /// customization-group.
         public var customizationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "customization-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "customization-group")
+            }
         }
 
         /// description.
@@ -9944,7 +10717,9 @@ extension Apm {
 
         /// dns-enforce-search-order. Default: `true`.
         public var dnsEnforceSearchOrder: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "dns-enforce-search-order") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "dns-enforce-search-order")
+            }
         }
 
         /// dns-primary.
@@ -9954,7 +10729,9 @@ extension Apm {
 
         /// dns-register-connection.
         public var dnsRegisterConnection: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "dns-register-connection") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "dns-register-connection")
+            }
         }
 
         /// dns-secondary.
@@ -9969,7 +10746,9 @@ extension Apm {
 
         /// dns-use-dns-suffix-for-registration.
         public var dnsUseDnsSuffixForRegistration: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "dns-use-dns-suffix-for-registration") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "dns-use-dns-suffix-for-registration")
+            }
         }
 
         /// drive-mapping.
@@ -9989,27 +10768,37 @@ extension Apm {
 
         /// execute-logoff-scripts. Default: `false`.
         public var executeLogoffScripts: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "execute-logoff-scripts") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "execute-logoff-scripts")
+            }
         }
 
         /// idle-timeout-threshold. Default: `0`.
         public var idleTimeoutThreshold: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "idle-timeout-threshold") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "idle-timeout-threshold")
+            }
         }
 
         /// idle-timeout-window. Default: `0`.
         public var idleTimeoutWindow: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "idle-timeout-window") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "idle-timeout-window")
+            }
         }
 
         /// ipv6-address-space-exclude-subnet.
         public var ipv6AddressSpaceExcludeSubnet: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ipv6-address-space-exclude-subnet") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ipv6-address-space-exclude-subnet")
+            }
         }
 
         /// ipv6-address-space-include-subnet.
         public var ipv6AddressSpaceIncludeSubnet: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ipv6-address-space-include-subnet") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ipv6-address-space-include-subnet")
+            }
         }
 
         /// ipv6-dns-primary.
@@ -10019,12 +10808,16 @@ extension Apm {
 
         /// ipv6-dns-secondary.
         public var ipv6DnsSecondary: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ipv6-dns-secondary") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ipv6-dns-secondary")
+            }
         }
 
         /// ipv6-leasepool-name.
         public var ipv6LeasepoolName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ipv6-leasepool-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ipv6-leasepool-name")
+            }
         }
 
         /// leasepool-name.
@@ -10034,17 +10827,23 @@ extension Apm {
 
         /// location-specific. Default: `true`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// microsoft-network-client. Default: `true`.
         public var microsoftNetworkClient: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "microsoft-network-client") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "microsoft-network-client")
+            }
         }
 
         /// microsoft-network-server. Default: `false`.
         public var microsoftNetworkServer: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "microsoft-network-server") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "microsoft-network-server")
+            }
         }
 
         /// network-tunnel. Default: `enabled`.
@@ -10059,12 +10858,16 @@ extension Apm {
 
         /// preserve-source-port-strict. Default: `none`.
         public var preserveSourcePortStrict: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "preserve-source-port-strict") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "preserve-source-port-strict")
+            }
         }
 
         /// provide-client-cert. Default: `true`.
         public var provideClientCert: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "provide-client-cert") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "provide-client-cert")
+            }
         }
 
         /// proxy-arp. Default: `false`.
@@ -10094,12 +10897,16 @@ extension Apm {
 
         /// supported-ip-version. Default: `ipv4`.
         public var supportedIpVersion: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "supported-ip-version") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "supported-ip-version")
+            }
         }
 
         /// sync-with-active-directory. Default: `false`.
         public var syncWithActiveDirectory: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "sync-with-active-directory") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "sync-with-active-directory")
+            }
         }
 
         /// type. Default: `network-access`.
@@ -10133,7 +10940,8 @@ extension Apm {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ResourceNetworkAccessAddressSpaceExclude")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Apm.ResourceNetworkAccessAddressSpaceExclude")
             self.observation = observation
         }
 
@@ -10152,7 +10960,8 @@ extension Apm {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ResourceNetworkAccessAddressSpaceInclude")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Apm.ResourceNetworkAccessAddressSpaceInclude")
             self.observation = observation
         }
 
@@ -10220,7 +11029,9 @@ extension Apm {
 
         /// customization-group.
         public var customizationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "customization-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "customization-group")
+            }
         }
 
         /// description.
@@ -10235,12 +11046,16 @@ extension Apm {
 
         /// host-replace-string.
         public var hostReplaceString: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "host-replace-string") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "host-replace-string")
+            }
         }
 
         /// host-search-strings.
         public var hostSearchStrings: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "host-search-strings") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "host-search-strings")
+            }
         }
 
         /// html-patching. Default: `true`.
@@ -10255,7 +11070,9 @@ extension Apm {
 
         /// javascript-patching. Default: `true`.
         public var javascriptPatching: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "javascript-patching") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "javascript-patching")
+            }
         }
 
         /// link-type. Default: `uri`.
@@ -10265,7 +11082,9 @@ extension Apm {
 
         /// location-specific. Default: `true`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -10295,7 +11114,9 @@ extension Apm {
 
         /// publish-on-webtop. Default: `false`.
         public var publishOnWebtop: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "publish-on-webtop") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "publish-on-webtop")
+            }
         }
 
         /// sandbox-file.
@@ -10378,12 +11199,16 @@ extension Apm {
 
         /// custom-parameters.
         public var customParameters: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "custom-parameters") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "custom-parameters")
+            }
         }
 
         /// customization-group.
         public var customizationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "customization-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "customization-group")
+            }
         }
 
         /// description.
@@ -10398,7 +11223,9 @@ extension Apm {
 
         /// enable-serverside-ssl. Default: `disabled`.
         public var enableServersideSsl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "enable-serverside-ssl") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "enable-serverside-ssl")
+            }
         }
 
         /// host.
@@ -10413,7 +11240,9 @@ extension Apm {
 
         /// location-specific. Default: `true`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// log. Default: `none`.
@@ -10492,17 +11321,23 @@ extension Apm {
 
         /// sb-windows-package.
         public var sbWindowsPackage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "sb-windows-package") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "sb-windows-package")
+            }
         }
 
         /// windows-download-url.
         public var windowsDownloadUrl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "windows-download-url") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "windows-download-url")
+            }
         }
 
         /// windows-min-version.
         public var windowsMinVersion: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "windows-min-version") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "windows-min-version")
+            }
         }
     }
 
@@ -10516,7 +11351,8 @@ extension Apm {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Apm.ResourceRemoteDesktopCitrixClientPackageFile")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Apm.ResourceRemoteDesktopCitrixClientPackageFile")
             self.observation = observation
         }
 
@@ -10589,12 +11425,16 @@ extension Apm {
 
         /// custom-parameters.
         public var customParameters: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "custom-parameters") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "custom-parameters")
+            }
         }
 
         /// customization-group.
         public var customizationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "customization-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "customization-group")
+            }
         }
 
         /// description.
@@ -10609,7 +11449,9 @@ extension Apm {
 
         /// enable-serverside-ssl. Default: `disabled`.
         public var enableServersideSsl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "enable-serverside-ssl") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "enable-serverside-ssl")
+            }
         }
 
         /// host.
@@ -10629,7 +11471,9 @@ extension Apm {
 
         /// location-specific. Default: `true`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// log. Default: `none`.
@@ -10664,7 +11508,9 @@ extension Apm {
 
         /// rdp-cache-bitmaps. Default: `true`.
         public var rdpCacheBitmaps: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "rdp-cache-bitmaps") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "rdp-cache-bitmaps")
+            }
         }
 
         /// rdp-plugins.
@@ -10674,12 +11520,16 @@ extension Apm {
 
         /// rdp-show-contents-while-dragging. Default: `false`.
         public var rdpShowContentsWhileDragging: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "rdp-show-contents-while-dragging") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "rdp-show-contents-while-dragging")
+            }
         }
 
         /// rdp-show-desktop-wallpaper. Default: `false`.
         public var rdpShowDesktopWallpaper: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "rdp-show-desktop-wallpaper") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "rdp-show-desktop-wallpaper")
+            }
         }
 
         /// rdp-show-themes. Default: `false`.
@@ -10689,12 +11539,16 @@ extension Apm {
 
         /// rdp-window-animations. Default: `false`.
         public var rdpWindowAnimations: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "rdp-window-animations") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "rdp-window-animations")
+            }
         }
 
         /// redirect-com-ports. Default: `false`.
         public var redirectComPorts: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "redirect-com-ports") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "redirect-com-ports")
+            }
         }
 
         /// redirect-drives. Default: `false`.
@@ -10704,12 +11558,16 @@ extension Apm {
 
         /// redirect-keyboard-commands. Default: `in-full-screen`.
         public var redirectKeyboardCommands: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "redirect-keyboard-commands") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "redirect-keyboard-commands")
+            }
         }
 
         /// redirect-printers. Default: `false`.
         public var redirectPrinters: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "redirect-printers") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "redirect-printers")
+            }
         }
 
         /// redirect-sound. Default: `true`.
@@ -10749,7 +11607,9 @@ extension Apm {
 
         /// window-percent-of-desktop. Default: `90`.
         public var windowPercentOfDesktop: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "window-percent-of-desktop") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "window-percent-of-desktop")
+            }
         }
 
         /// window-size. Default: `custom`.
@@ -10808,7 +11668,9 @@ extension Apm {
 
         /// customization-group.
         public var customizationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "customization-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "customization-group")
+            }
         }
 
         /// description.
@@ -10823,7 +11685,9 @@ extension Apm {
 
         /// enable-serverside-ssl. Default: `disabled`.
         public var enableServersideSsl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "enable-serverside-ssl") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "enable-serverside-ssl")
+            }
         }
 
         /// host.
@@ -10838,7 +11702,9 @@ extension Apm {
 
         /// location-specific. Default: `true`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// log. Default: `none`.
@@ -10873,7 +11739,9 @@ extension Apm {
 
         /// sso-saml-resource.
         public var ssoSamlResource: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "sso-saml-resource") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "sso-saml-resource")
+            }
         }
 
         /// terminal-type. Default: `none`.
@@ -10917,7 +11785,9 @@ extension Apm {
 
         /// location-specific. Default: `false`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// max-size. Default: `0`.
@@ -10999,7 +11869,9 @@ extension Apm {
 
         /// customization-group.
         public var customizationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "customization-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "customization-group")
+            }
         }
 
         /// description.
@@ -11009,7 +11881,9 @@ extension Apm {
 
         /// fallback-section-initial-state. Default: `expanded`.
         public var fallbackSectionInitialState: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "fallback-section-initial-state") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "fallback-section-initial-state")
+            }
         }
 
         /// link-type. Default: `uri`.
@@ -11019,7 +11893,9 @@ extension Apm {
 
         /// location-specific. Default: `false`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// minimize-to-tray. Default: `true`.
@@ -11034,7 +11910,9 @@ extension Apm {
 
         /// portal-access-start-uri.
         public var portalAccessStartUri: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "portal-access-start-uri") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "portal-access-start-uri")
+            }
         }
 
         /// sandbox-file.
@@ -11049,7 +11927,9 @@ extension Apm {
 
         /// show-url-entry-field. Default: `true`.
         public var showUrlEntryField: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "show-url-entry-field") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "show-url-entry-field")
+            }
         }
 
         /// warn-when-closed. Default: `true`.
@@ -11093,7 +11973,9 @@ extension Apm {
 
         /// customization-group.
         public var customizationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "customization-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "customization-group")
+            }
         }
 
         /// description.
@@ -11108,7 +11990,9 @@ extension Apm {
 
         /// location-specific. Default: `false`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -11147,7 +12031,9 @@ extension Apm {
 
         /// customization-group.
         public var customizationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "customization-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "customization-group")
+            }
         }
 
         /// description.
@@ -11240,32 +12126,44 @@ extension Apm {
 
         /// artifact-resolution-service-host.
         public var artifactResolutionServiceHost: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "artifact-resolution-service-host") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "artifact-resolution-service-host")
+            }
         }
 
         /// artifact-resolution-service-port. Default: `443`.
         public var artifactResolutionServicePort: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "artifact-resolution-service-port") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "artifact-resolution-service-port")
+            }
         }
 
         /// artifact-send-method. Default: `http-redirect`.
         public var artifactSendMethod: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "artifact-send-method") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "artifact-send-method")
+            }
         }
 
         /// artifact-validity. Default: `60`.
         public var artifactValidity: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "artifact-validity") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "artifact-validity")
+            }
         }
 
         /// basic-auth-password.
         public var basicAuthPassword: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "basic-auth-password") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "basic-auth-password")
+            }
         }
 
         /// basic-auth-username.
         public var basicAuthUsername: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "basic-auth-username") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "basic-auth-username")
+            }
         }
 
         /// description.
@@ -11275,7 +12173,9 @@ extension Apm {
 
         /// location-specific. Default: `true`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -11285,17 +12185,23 @@ extension Apm {
 
         /// virtual-server-name.
         public var virtualServerName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "virtual-server-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "virtual-server-name")
+            }
         }
 
         /// want-artifact-resolution-rq-encrypted. Default: `false`.
         public var wantArtifactResolutionRqEncrypted: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "want-artifact-resolution-rq-encrypted") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "want-artifact-resolution-rq-encrypted")
+            }
         }
 
         /// want-artifact-resolution-rq-signed. Default: `true`.
         public var wantArtifactResolutionRqSigned: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "want-artifact-resolution-rq-signed") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "want-artifact-resolution-rq-signed")
+            }
         }
     }
 
@@ -11420,12 +12326,16 @@ extension Apm {
 
         /// external-access-management. Default: `none`.
         public var externalAccessManagement: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "external-access-management") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "external-access-management")
+            }
         }
 
         /// location-specific. Default: `false`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// method. Default: `none`.
@@ -11450,7 +12360,9 @@ extension Apm {
 
         /// username-conversion. Default: `disabled`.
         public var usernameConversion: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "username-conversion") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "username-conversion")
+            }
         }
 
         /// username-source. Default: `session.sso.token.last.username`.
@@ -11544,12 +12456,16 @@ extension Apm {
 
         /// success-match-type. Default: `none`.
         public var successMatchType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "success-match-type") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "success-match-type")
+            }
         }
 
         /// success-match-value.
         public var successMatchValue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "success-match-value") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "success-match-value")
+            }
         }
 
         /// username-source. Default: `session.sso.token.last.username`.
@@ -11676,7 +12592,9 @@ extension Apm {
 
         /// location-specific. Default: `false`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// method. Default: `none`.
@@ -11696,7 +12614,9 @@ extension Apm {
 
         /// send-authorization. Default: `always`.
         public var sendAuthorization: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "send-authorization") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "send-authorization")
+            }
         }
 
         /// spn-pattern.
@@ -11706,12 +12626,16 @@ extension Apm {
 
         /// ticket-lifetime. Default: `600`.
         public var ticketLifetime: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ticket-lifetime") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "ticket-lifetime")
+            }
         }
 
         /// user-realm-source. Default: `session.logon.last.domain`.
         public var userRealmSource: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "user-realm-source") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "user-realm-source")
+            }
         }
 
         /// username-source. Default: `session.sso.token.last.username`.
@@ -11755,12 +12679,16 @@ extension Apm {
 
         /// external-access-management. Default: `none`.
         public var externalAccessManagement: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "external-access-management") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "external-access-management")
+            }
         }
 
         /// location-specific. Default: `false`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// method. Default: `none`.
@@ -11790,7 +12718,9 @@ extension Apm {
 
         /// username-conversion. Default: `disabled`.
         public var usernameConversion: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "username-conversion") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "username-conversion")
+            }
         }
 
         /// username-source. Default: `session.sso.token.last.username`.
@@ -11834,12 +12764,16 @@ extension Apm {
 
         /// external-access-management. Default: `none`.
         public var externalAccessManagement: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "external-access-management") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "external-access-management")
+            }
         }
 
         /// location-specific. Default: `false`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// method. Default: `none`.
@@ -11869,7 +12803,9 @@ extension Apm {
 
         /// username-conversion. Default: `disabled`.
         public var usernameConversion: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "username-conversion") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "username-conversion")
+            }
         }
 
         /// username-source. Default: `session.sso.token.last.username`.
@@ -11903,7 +12839,9 @@ extension Apm {
 
         /// location-specific. Default: `false`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// method. Default: `none`.
@@ -11971,12 +12909,16 @@ extension Apm {
 
         /// artifact-resolution-service-name.
         public var artifactResolutionServiceName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "artifact-resolution-service-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "artifact-resolution-service-name")
+            }
         }
 
         /// assertion-validity. Default: `600`.
         public var assertionValidity: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "assertion-validity") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "assertion-validity")
+            }
         }
 
         /// attributes.
@@ -11986,12 +12928,16 @@ extension Apm {
 
         /// auth-context-class-list.
         public var authContextClassList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "auth-context-class-list") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "auth-context-class-list")
+            }
         }
 
         /// auth-context-method. Default: `urn:oasis:names:tc:SAML:2.0:ac:classes:PasswordProtectedTransport`.
         public var authContextMethod: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "auth-context-method") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "auth-context-method")
+            }
         }
 
         /// description.
@@ -12006,7 +12952,9 @@ extension Apm {
 
         /// encryption-type-subject. Default: `aes128`.
         public var encryptionTypeSubject: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "encryption-type-subject") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "encryption-type-subject")
+            }
         }
 
         /// entity-id.
@@ -12041,12 +12989,16 @@ extension Apm {
 
         /// key-transport-algorithm. Default: `rsa-oaep`.
         public var keyTransportAlgorithm: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "key-transport-algorithm") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "key-transport-algorithm")
+            }
         }
 
         /// location-specific. Default: `false`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// log-level. Default: `notice`.
@@ -12081,7 +13033,9 @@ extension Apm {
 
         /// sso-service-binding. Default: `http-post`.
         public var ssoServiceBinding: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "sso-service-binding") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "sso-service-binding")
+            }
         }
 
         /// subject-type. Default: `email-address`.
@@ -12125,7 +13079,9 @@ extension Apm {
 
         /// customization-group.
         public var customizationGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "customization-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "customization-group")
+            }
         }
 
         /// description.
@@ -12135,7 +13091,9 @@ extension Apm {
 
         /// location-specific. Default: `false`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -12145,7 +13103,9 @@ extension Apm {
 
         /// publish-on-webtop. Default: `true`.
         public var publishOnWebtop: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "publish-on-webtop") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "publish-on-webtop")
+            }
         }
 
         /// sso-config-saml.
@@ -12217,42 +13177,58 @@ extension Apm {
 
         /// artifact-resolution-service-addr.
         public var artifactResolutionServiceAddr: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "artifact-resolution-service-addr") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "artifact-resolution-service-addr")
+            }
         }
 
         /// artifact-resolution-service-port.
         public var artifactResolutionServicePort: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "artifact-resolution-service-port") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "artifact-resolution-service-port")
+            }
         }
 
         /// artifact-resolution-service-url.
         public var artifactResolutionServiceUrl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "artifact-resolution-service-url") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "artifact-resolution-service-url")
+            }
         }
 
         /// assertion-consumer-binding. Default: `http-post`.
         public var assertionConsumerBinding: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "assertion-consumer-binding") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "assertion-consumer-binding")
+            }
         }
 
         /// assertion-consumer-services.
         public var assertionConsumerServices: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "assertion-consumer-services") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "assertion-consumer-services")
+            }
         }
 
         /// assertion-consumer-uri.
         public var assertionConsumerUri: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "assertion-consumer-uri") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "assertion-consumer-uri")
+            }
         }
 
         /// basic-auth-password.
         public var basicAuthPassword: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "basic-auth-password") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "basic-auth-password")
+            }
         }
 
         /// basic-auth-username.
         public var basicAuthUsername: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "basic-auth-username") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "basic-auth-username")
+            }
         }
 
         /// description.
@@ -12262,7 +13238,9 @@ extension Apm {
 
         /// encrypt-artifact-resolution-rq. Default: `false`.
         public var encryptArtifactResolutionRq: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "encrypt-artifact-resolution-rq") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "encrypt-artifact-resolution-rq")
+            }
         }
 
         /// encryption-type. Default: `aes128`.
@@ -12282,12 +13260,16 @@ extension Apm {
 
         /// is-authn-request-signed. Default: `false`.
         public var isAuthnRequestSigned: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "is-authn-request-signed") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "is-authn-request-signed")
+            }
         }
 
         /// location-specific. Default: `false`.
         public var locationSpecific: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "location-specific") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "location-specific")
+            }
         }
 
         /// metadata-cert.
@@ -12307,12 +13289,16 @@ extension Apm {
 
         /// serverssl-profile-name.
         public var serversslProfileName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "serverssl-profile-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "serverssl-profile-name")
+            }
         }
 
         /// sign-artifact-resolution-rq. Default: `false`.
         public var signArtifactResolutionRq: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "sign-artifact-resolution-rq") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "sign-artifact-resolution-rq")
+            }
         }
 
         /// signature-type. Default: `rsa-sha1`.
@@ -12322,17 +13308,23 @@ extension Apm {
 
         /// single-logout-binding. Default: `http-post`.
         public var singleLogoutBinding: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "single-logout-binding") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "single-logout-binding")
+            }
         }
 
         /// single-logout-response-uri.
         public var singleLogoutResponseUri: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "single-logout-response-uri") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "single-logout-response-uri")
+            }
         }
 
         /// single-logout-uri.
         public var singleLogoutUri: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "single-logout-uri") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "single-logout-uri")
+            }
         }
 
         /// sp-certificate.
@@ -12342,22 +13334,30 @@ extension Apm {
 
         /// sp-encryption-certificate.
         public var spEncryptionCertificate: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "sp-encryption-certificate") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "sp-encryption-certificate")
+            }
         }
 
         /// want-assertion-encrypted. Default: `false`.
         public var wantAssertionEncrypted: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "want-assertion-encrypted") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "want-assertion-encrypted")
+            }
         }
 
         /// want-assertion-signed. Default: `true`.
         public var wantAssertionSigned: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "want-assertion-signed") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "want-assertion-signed")
+            }
         }
 
         /// want-response-signed. Default: `false`.
         public var wantResponseSigned: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "want-response-signed") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "want-response-signed")
+            }
         }
     }
 
@@ -12420,12 +13420,16 @@ extension Apm {
 
         /// content-scanning-max-buffer-size. Default: `1048576`.
         public var contentScanningMaxBufferSize: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "content-scanning-max-buffer-size") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "content-scanning-max-buffer-size")
+            }
         }
 
         /// content-scanning-max-buffer-time. Default: `30`.
         public var contentScanningMaxBufferTime: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "content-scanning-max-buffer-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "content-scanning-max-buffer-time")
+            }
         }
 
         /// description.
@@ -12435,7 +13439,9 @@ extension Apm {
 
         /// excluded-content-types.
         public var excludedContentTypes: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "excluded-content-types") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "excluded-content-types")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -12450,7 +13456,9 @@ extension Apm {
 
         /// swg-service-failure-action. Default: `block`.
         public var swgServiceFailureAction: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "swg-service-failure-action") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "swg-service-failure-action")
+            }
         }
     }
 
@@ -12474,7 +13482,9 @@ extension Apm {
 
         /// allowed-categories.
         public var allowedCategories: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "allowed-categories") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "allowed-categories")
+            }
         }
 
         /// app-service.
@@ -12484,12 +13494,16 @@ extension Apm {
 
         /// blocked-categories.
         public var blockedCategories: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "blocked-categories") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "blocked-categories")
+            }
         }
 
         /// confirmed-categories.
         public var confirmedCategories: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "confirmed-categories") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "confirmed-categories")
+            }
         }
 
         /// description.
@@ -12499,17 +13513,23 @@ extension Apm {
 
         /// int-allowed-cats.
         public var intAllowedCats: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "int-allowed-cats") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "int-allowed-cats")
+            }
         }
 
         /// int-blocked-cats.
         public var intBlockedCats: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "int-blocked-cats") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "int-blocked-cats")
+            }
         }
 
         /// int-confirmed-cats.
         public var intConfirmedCats: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "int-confirmed-cats") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "int-confirmed-cats")
+            }
         }
 
         /// tm-partition. Default: `Common`.

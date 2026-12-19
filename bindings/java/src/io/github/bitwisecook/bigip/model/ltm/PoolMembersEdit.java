@@ -5,11 +5,12 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.List;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+
+import java.util.List;
 
 /**
  * The changes to one <code>ltm/pool/members</code> in a transaction. A setter sets a field, and a
@@ -26,7 +27,9 @@ public final class PoolMembersEdit extends Edit {
      * @param key key of the object
      * @throws IllegalArgumentException if the key has another kind
      */
-    public PoolMembersEdit(Draft tx, Key key) { super(KIND, tx, key); }
+    public PoolMembersEdit(Draft tx, Key key) {
+        super(KIND, tx, key);
+    }
 
     /**
      * Edits one part of an object, such as a member of a pool.
@@ -35,197 +38,235 @@ public final class PoolMembersEdit extends Edit {
      * @param field catalogue name of the parts
      * @param name name of the part
      */
-    public PoolMembersEdit(Edit owner, String field, String name) { super(owner, field, name); }
+    public PoolMembersEdit(Edit owner, String field, String name) {
+        super(owner, field, name);
+    }
 
     /**
      * Sets: Node.
      *
      * @param value the value. Null is refused: call <code>clearNode</code>
      */
-    public void setNode(String value) { change("node", value, "clearNode"); }
+    public void setNode(String value) {
+        change("node", value, "clearNode");
+    }
 
-    /**
-     * Clears <code>node</code>: the field takes its default.
-     */
-    public void clearNode() { clearField("node"); }
+    /** Clears <code>node</code>: the field takes its default. */
+    public void clearNode() {
+        clearField("node");
+    }
 
     /**
      * Sets: Address. Only a replacement of the object changes it.
      *
      * @param value the value. Null is refused: call <code>clearAddress</code>
      */
-    public void setAddress(String value) { change("address", new Value.Address(java.util.Objects.requireNonNull(value, "address: null is not a value; call clearAddress"))); }
+    public void setAddress(String value) {
+        change(
+                "address",
+                new Value.Address(
+                        java.util.Objects.requireNonNull(
+                                value, "address: null is not a value; call clearAddress")));
+    }
 
-    /**
-     * Clears <code>address</code>: the field takes its default.
-     */
-    public void clearAddress() { clearField("address"); }
+    /** Clears <code>address</code>: the field takes its default. */
+    public void clearAddress() {
+        clearField("address");
+    }
 
     /**
      * Sets: Description.
      *
      * @param value the value. Null is refused: call <code>clearDescription</code>
      */
-    public void setDescription(String value) { change("description", value, "clearDescription"); }
+    public void setDescription(String value) {
+        change("description", value, "clearDescription");
+    }
 
-    /**
-     * Clears <code>description</code>: the field takes its default.
-     */
-    public void clearDescription() { clearField("description"); }
+    /** Clears <code>description</code>: the field takes its default. */
+    public void clearDescription() {
+        clearField("description");
+    }
 
     /**
      * Sets: Priority group. Default: <code>0</code>.
      *
      * @param value the value
      */
-    public void setPriorityGroup(long value) { change("priority-group", Value.of(value)); }
+    public void setPriorityGroup(long value) {
+        change("priority-group", Value.of(value));
+    }
 
-    /**
-     * Clears <code>priority-group</code>: the field takes its default.
-     */
-    public void clearPriorityGroup() { clearField("priority-group"); }
+    /** Clears <code>priority-group</code>: the field takes its default. */
+    public void clearPriorityGroup() {
+        clearField("priority-group");
+    }
 
     /**
      * Sets: Ratio. Default: <code>1</code>.
      *
      * @param value the value
      */
-    public void setRatio(long value) { change("ratio", Value.of(value)); }
+    public void setRatio(long value) {
+        change("ratio", Value.of(value));
+    }
 
-    /**
-     * Clears <code>ratio</code>: the field takes its default.
-     */
-    public void clearRatio() { clearField("ratio"); }
+    /** Clears <code>ratio</code>: the field takes its default. */
+    public void clearRatio() {
+        clearField("ratio");
+    }
 
     /**
      * Sets: Health monitors. Default: <code>default</code>.
      *
      * @param value the value. Null is refused: call <code>clearMonitor</code>
      */
-    public void setMonitor(String value) { change("monitor", value, "clearMonitor"); }
+    public void setMonitor(String value) {
+        change("monitor", value, "clearMonitor");
+    }
 
-    /**
-     * Clears <code>monitor</code>: the field takes its default.
-     */
-    public void clearMonitor() { clearField("monitor"); }
+    /** Clears <code>monitor</code>: the field takes its default. */
+    public void clearMonitor() {
+        clearField("monitor");
+    }
 
     /**
      * Sets: Session. Default: <code>user-enabled</code>.
      *
      * @param value the value. Null is refused: call <code>clearSession</code>
      */
-    public void setSession(String value) { change("session", value, "clearSession"); }
+    public void setSession(String value) {
+        change("session", value, "clearSession");
+    }
 
-    /**
-     * Clears <code>session</code>: the field takes its default.
-     */
-    public void clearSession() { clearField("session"); }
+    /** Clears <code>session</code>: the field takes its default. */
+    public void clearSession() {
+        clearField("session");
+    }
 
     /**
      * Sets: app-service.
      *
      * @param value the value. Null is refused: call <code>clearAppService</code>
      */
-    public void setAppService(String value) { change("app-service", value, "clearAppService"); }
+    public void setAppService(String value) {
+        change("app-service", value, "clearAppService");
+    }
 
-    /**
-     * Clears <code>app-service</code>: the field takes its default.
-     */
-    public void clearAppService() { clearField("app-service"); }
+    /** Clears <code>app-service</code>: the field takes its default. */
+    public void clearAppService() {
+        clearField("app-service");
+    }
 
     /**
      * Sets: connection-limit. Default: <code>0</code>.
      *
      * @param value the value
      */
-    public void setConnectionLimit(long value) { change("connection-limit", Value.of(value)); }
+    public void setConnectionLimit(long value) {
+        change("connection-limit", Value.of(value));
+    }
 
-    /**
-     * Clears <code>connection-limit</code>: the field takes its default.
-     */
-    public void clearConnectionLimit() { clearField("connection-limit"); }
+    /** Clears <code>connection-limit</code>: the field takes its default. */
+    public void clearConnectionLimit() {
+        clearField("connection-limit");
+    }
 
     /**
      * Sets: dynamic-ratio. Default: <code>1</code>.
      *
      * @param value the value
      */
-    public void setDynamicRatio(long value) { change("dynamic-ratio", Value.of(value)); }
+    public void setDynamicRatio(long value) {
+        change("dynamic-ratio", Value.of(value));
+    }
 
-    /**
-     * Clears <code>dynamic-ratio</code>: the field takes its default.
-     */
-    public void clearDynamicRatio() { clearField("dynamic-ratio"); }
+    /** Clears <code>dynamic-ratio</code>: the field takes its default. */
+    public void clearDynamicRatio() {
+        clearField("dynamic-ratio");
+    }
 
     /**
      * Sets: inherit-profile. Default: <code>enabled</code>.
      *
      * @param value the value. Null is refused: call <code>clearInheritProfile</code>
      */
-    public void setInheritProfile(String value) { change("inherit-profile", value, "clearInheritProfile"); }
+    public void setInheritProfile(String value) {
+        change("inherit-profile", value, "clearInheritProfile");
+    }
 
-    /**
-     * Clears <code>inherit-profile</code>: the field takes its default.
-     */
-    public void clearInheritProfile() { clearField("inherit-profile"); }
+    /** Clears <code>inherit-profile</code>: the field takes its default. */
+    public void clearInheritProfile() {
+        clearField("inherit-profile");
+    }
 
     /**
      * Sets: logging. Default: <code>disabled</code>.
      *
      * @param value the value. Null is refused: call <code>clearLogging</code>
      */
-    public void setLogging(String value) { change("logging", value, "clearLogging"); }
+    public void setLogging(String value) {
+        change("logging", value, "clearLogging");
+    }
 
-    /**
-     * Clears <code>logging</code>: the field takes its default.
-     */
-    public void clearLogging() { clearField("logging"); }
+    /** Clears <code>logging</code>: the field takes its default. */
+    public void clearLogging() {
+        clearField("logging");
+    }
 
     /**
      * Sets: rate-limit. Default: <code>0</code>.
      *
      * @param value the value. Null is refused: call <code>clearRateLimit</code>
      */
-    public void setRateLimit(String value) { change("rate-limit", value, "clearRateLimit"); }
+    public void setRateLimit(String value) {
+        change("rate-limit", value, "clearRateLimit");
+    }
 
-    /**
-     * Clears <code>rate-limit</code>: the field takes its default.
-     */
-    public void clearRateLimit() { clearField("rate-limit"); }
+    /** Clears <code>rate-limit</code>: the field takes its default. */
+    public void clearRateLimit() {
+        clearField("rate-limit");
+    }
 
     /**
      * Sets: state.
      *
      * @param value the value. Null is refused: call <code>clearState</code>
      */
-    public void setState(String value) { change("state", value, "clearState"); }
+    public void setState(String value) {
+        change("state", value, "clearState");
+    }
 
-    /**
-     * Clears <code>state</code>: the field takes its default.
-     */
-    public void clearState() { clearField("state"); }
+    /** Clears <code>state</code>: the field takes its default. */
+    public void clearState() {
+        clearField("state");
+    }
 
     /**
      * Sets: traffic-acceleration-status. Default: <code>none</code>.
      *
      * @param value the value. Null is refused: call <code>clearTrafficAccelerationStatus</code>
      */
-    public void setTrafficAccelerationStatus(String value) { change("traffic-acceleration-status", value, "clearTrafficAccelerationStatus"); }
+    public void setTrafficAccelerationStatus(String value) {
+        change("traffic-acceleration-status", value, "clearTrafficAccelerationStatus");
+    }
 
-    /**
-     * Clears <code>traffic-acceleration-status</code>: the field takes its default.
-     */
-    public void clearTrafficAccelerationStatus() { clearField("traffic-acceleration-status"); }
+    /** Clears <code>traffic-acceleration-status</code>: the field takes its default. */
+    public void clearTrafficAccelerationStatus() {
+        clearField("traffic-acceleration-status");
+    }
 
     /**
      * Sets: profiles.
      *
      * @param value the value. Null is refused: call <code>clearProfiles</code>
      */
-    public void setProfiles(List<String> value) { change("profiles", value, "clearProfiles"); }
+    public void setProfiles(List<String> value) {
+        change("profiles", value, "clearProfiles");
+    }
 
-    /**
-     * Clears <code>profiles</code>: the field takes its default.
-     */
-    public void clearProfiles() { clearField("profiles"); }
+    /** Clears <code>profiles</code>: the field takes its default. */
+    public void clearProfiles() {
+        clearField("profiles");
+    }
 }

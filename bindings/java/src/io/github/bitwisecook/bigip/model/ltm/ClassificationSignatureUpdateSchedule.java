@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/classification/signature-update-schedule.
@@ -30,7 +31,9 @@ public final class ClassificationSignatureUpdateSchedule extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ClassificationSignatureUpdateSchedule(Observation observation) { super(KIND, ACCESS, observation); }
+    public ClassificationSignatureUpdateSchedule(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class ClassificationSignatureUpdateSchedule extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ClassificationSignatureUpdateSchedule> allIn(View view) { return all(view, KIND, ClassificationSignatureUpdateSchedule::new); }
+    public static Map<String, ClassificationSignatureUpdateSchedule> allIn(View view) {
+        return all(view, KIND, ClassificationSignatureUpdateSchedule::new);
+    }
 
     /**
      * auto-update-disabled. Default: <code>false</code>.
@@ -46,7 +51,9 @@ public final class ClassificationSignatureUpdateSchedule extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> autoUpdateDisabled() { return readFlag("auto-update-disabled"); }
+    public Optional<Boolean> autoUpdateDisabled() {
+        return readFlag("auto-update-disabled");
+    }
 
     /**
      * auto-update-enabled. Default: <code>false</code>.
@@ -54,7 +61,9 @@ public final class ClassificationSignatureUpdateSchedule extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> autoUpdateEnabled() { return readFlag("auto-update-enabled"); }
+    public Optional<Boolean> autoUpdateEnabled() {
+        return readFlag("auto-update-enabled");
+    }
 
     /**
      * auto-update-interval. Default: <code>weekly</code>.
@@ -62,7 +71,9 @@ public final class ClassificationSignatureUpdateSchedule extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> autoUpdateInterval() { return readText("auto-update-interval"); }
+    public Optional<String> autoUpdateInterval() {
+        return readText("auto-update-interval");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -70,5 +81,7 @@ public final class ClassificationSignatureUpdateSchedule extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 }

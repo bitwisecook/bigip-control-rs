@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * sys/snmp/users.
@@ -30,7 +31,9 @@ public final class SnmpUsers extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SnmpUsers(Observation observation) { super(KIND, ACCESS, observation); }
+    public SnmpUsers(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class SnmpUsers extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, SnmpUsers> allIn(View view) { return all(view, KIND, SnmpUsers::new); }
+    public static Map<String, SnmpUsers> allIn(View view) {
+        return all(view, KIND, SnmpUsers::new);
+    }
 
     /**
      * access.
@@ -46,7 +51,9 @@ public final class SnmpUsers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> accessValue() { return readText("access"); }
+    public Optional<String> accessValue() {
+        return readText("access");
+    }
 
     /**
      * auth-password.
@@ -54,7 +61,9 @@ public final class SnmpUsers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authPassword() { return readText("auth-password"); }
+    public Optional<String> authPassword() {
+        return readText("auth-password");
+    }
 
     /**
      * auth-password-encrypted.
@@ -62,7 +71,9 @@ public final class SnmpUsers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authPasswordEncrypted() { return readText("auth-password-encrypted"); }
+    public Optional<String> authPasswordEncrypted() {
+        return readText("auth-password-encrypted");
+    }
 
     /**
      * auth-protocol.
@@ -70,7 +81,9 @@ public final class SnmpUsers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authProtocol() { return readText("auth-protocol"); }
+    public Optional<String> authProtocol() {
+        return readText("auth-protocol");
+    }
 
     /**
      * description.
@@ -78,7 +91,9 @@ public final class SnmpUsers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * oid-subset.
@@ -86,7 +101,9 @@ public final class SnmpUsers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> oidSubset() { return readText("oid-subset"); }
+    public Optional<String> oidSubset() {
+        return readText("oid-subset");
+    }
 
     /**
      * privacy-password.
@@ -94,7 +111,9 @@ public final class SnmpUsers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> privacyPassword() { return readText("privacy-password"); }
+    public Optional<String> privacyPassword() {
+        return readText("privacy-password");
+    }
 
     /**
      * privacy-password-encrypted.
@@ -102,7 +121,9 @@ public final class SnmpUsers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> privacyPasswordEncrypted() { return readText("privacy-password-encrypted"); }
+    public Optional<String> privacyPasswordEncrypted() {
+        return readText("privacy-password-encrypted");
+    }
 
     /**
      * privacy-protocol.
@@ -110,7 +131,9 @@ public final class SnmpUsers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> privacyProtocol() { return readText("privacy-protocol"); }
+    public Optional<String> privacyProtocol() {
+        return readText("privacy-protocol");
+    }
 
     /**
      * security-level.
@@ -118,7 +141,9 @@ public final class SnmpUsers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> securityLevel() { return readText("security-level"); }
+    public Optional<String> securityLevel() {
+        return readText("security-level");
+    }
 
     /**
      * username.
@@ -126,5 +151,7 @@ public final class SnmpUsers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> username() { return readText("username"); }
+    public Optional<String> username() {
+        return readText("username");
+    }
 }

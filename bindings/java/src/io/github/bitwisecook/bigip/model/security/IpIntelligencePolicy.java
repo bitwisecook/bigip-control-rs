@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * security/ip-intelligence/policy.
@@ -31,7 +32,9 @@ public final class IpIntelligencePolicy extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public IpIntelligencePolicy(Observation observation) { super(KIND, ACCESS, observation); }
+    public IpIntelligencePolicy(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class IpIntelligencePolicy extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, IpIntelligencePolicy> allIn(View view) { return all(view, KIND, IpIntelligencePolicy::new); }
+    public static Map<String, IpIntelligencePolicy> allIn(View view) {
+        return all(view, KIND, IpIntelligencePolicy::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class IpIntelligencePolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * default-action. Default: <code>drop</code>.
@@ -55,7 +62,9 @@ public final class IpIntelligencePolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultAction() { return readText("default-action"); }
+    public Optional<String> defaultAction() {
+        return readText("default-action");
+    }
 
     /**
      * default-log-blacklist-hit-only. Default: <code>no</code>.
@@ -63,7 +72,9 @@ public final class IpIntelligencePolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultLogBlacklistHitOnly() { return readText("default-log-blacklist-hit-only"); }
+    public Optional<String> defaultLogBlacklistHitOnly() {
+        return readText("default-log-blacklist-hit-only");
+    }
 
     /**
      * default-log-blacklist-whitelist-hit. Default: <code>no</code>.
@@ -71,7 +82,9 @@ public final class IpIntelligencePolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultLogBlacklistWhitelistHit() { return readText("default-log-blacklist-whitelist-hit"); }
+    public Optional<String> defaultLogBlacklistWhitelistHit() {
+        return readText("default-log-blacklist-whitelist-hit");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class IpIntelligencePolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -87,7 +102,9 @@ public final class IpIntelligencePolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * feed-lists.
@@ -95,5 +112,7 @@ public final class IpIntelligencePolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> feedLists() { return readNames("feed-lists"); }
+    public Optional<List<String>> feedLists() {
+        return readNames("feed-lists");
+    }
 }

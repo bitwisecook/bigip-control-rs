@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/dns/dnssec/key.
@@ -31,7 +32,9 @@ public final class DnsDnssecKey extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DnsDnssecKey(Observation observation) { super(KIND, ACCESS, observation); }
+    public DnsDnssecKey(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class DnsDnssecKey extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DnsDnssecKey> allIn(View view) { return all(view, KIND, DnsDnssecKey::new); }
+    public static Map<String, DnsDnssecKey> allIn(View view) {
+        return all(view, KIND, DnsDnssecKey::new);
+    }
 
     /**
      * algorithm. Default: <code>rsasha1</code>.
@@ -47,7 +52,9 @@ public final class DnsDnssecKey extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> algorithm() { return readText("algorithm"); }
+    public Optional<String> algorithm() {
+        return readText("algorithm");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class DnsDnssecKey extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * bit-width. Default: <code>1024</code>.
@@ -63,7 +72,9 @@ public final class DnsDnssecKey extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong bitWidth() { return readInteger("bit-width"); }
+    public OptionalLong bitWidth() {
+        return readInteger("bit-width");
+    }
 
     /**
      * certificate-file.
@@ -71,7 +82,9 @@ public final class DnsDnssecKey extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> certificateFile() { return readText("certificate-file"); }
+    public Optional<String> certificateFile() {
+        return readText("certificate-file");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class DnsDnssecKey extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * disabled. Default: <code>true</code>.
@@ -87,7 +102,9 @@ public final class DnsDnssecKey extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> disabled() { return readFlag("disabled"); }
+    public Optional<Boolean> disabled() {
+        return readFlag("disabled");
+    }
 
     /**
      * enabled. Default: <code>true</code>.
@@ -95,7 +112,9 @@ public final class DnsDnssecKey extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> enabled() { return readFlag("enabled"); }
+    public Optional<Boolean> enabled() {
+        return readFlag("enabled");
+    }
 
     /**
      * expiration-period. Default: <code>0</code>.
@@ -103,7 +122,9 @@ public final class DnsDnssecKey extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> expirationPeriod() { return readText("expiration-period"); }
+    public Optional<String> expirationPeriod() {
+        return readText("expiration-period");
+    }
 
     /**
      * key-file.
@@ -111,7 +132,9 @@ public final class DnsDnssecKey extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> keyFile() { return readText("key-file"); }
+    public Optional<String> keyFile() {
+        return readText("key-file");
+    }
 
     /**
      * key-type. Default: <code>zsk</code>.
@@ -119,7 +142,9 @@ public final class DnsDnssecKey extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> keyType() { return readText("key-type"); }
+    public Optional<String> keyType() {
+        return readText("key-type");
+    }
 
     /**
      * rollover-period. Default: <code>0</code>.
@@ -127,7 +152,9 @@ public final class DnsDnssecKey extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rolloverPeriod() { return readText("rollover-period"); }
+    public Optional<String> rolloverPeriod() {
+        return readText("rollover-period");
+    }
 
     /**
      * signature-pub-period. Default: <code>403200</code>.
@@ -135,7 +162,9 @@ public final class DnsDnssecKey extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> signaturePubPeriod() { return readText("signature-pub-period"); }
+    public Optional<String> signaturePubPeriod() {
+        return readText("signature-pub-period");
+    }
 
     /**
      * signature-valid-period. Default: <code>604800</code>.
@@ -143,7 +172,9 @@ public final class DnsDnssecKey extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> signatureValidPeriod() { return readText("signature-valid-period"); }
+    public Optional<String> signatureValidPeriod() {
+        return readText("signature-valid-period");
+    }
 
     /**
      * ttl. Default: <code>86400</code>.
@@ -151,7 +182,9 @@ public final class DnsDnssecKey extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ttl() { return readInteger("ttl"); }
+    public OptionalLong ttl() {
+        return readInteger("ttl");
+    }
 
     /**
      * use-fips. Default: <code>none</code>.
@@ -159,7 +192,9 @@ public final class DnsDnssecKey extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> useFips() { return readText("use-fips"); }
+    public Optional<String> useFips() {
+        return readText("use-fips");
+    }
 
     /**
      * tm-generation.
@@ -167,5 +202,7 @@ public final class DnsDnssecKey extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmGeneration() { return readText("tm-generation"); }
+    public Optional<String> tmGeneration() {
+        return readText("tm-generation");
+    }
 }

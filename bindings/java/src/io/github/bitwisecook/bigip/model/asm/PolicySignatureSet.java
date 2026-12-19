@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.asm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * Signature set of a policy.
@@ -30,7 +31,9 @@ public final class PolicySignatureSet extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicySignatureSet(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicySignatureSet(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class PolicySignatureSet extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicySignatureSet> allIn(View view) { return all(view, KIND, PolicySignatureSet::new); }
+    public static Map<String, PolicySignatureSet> allIn(View view) {
+        return all(view, KIND, PolicySignatureSet::new);
+    }
 
     /**
      * Signature set. Only a replacement of the object changes it.
@@ -46,7 +51,9 @@ public final class PolicySignatureSet extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> signatureSet() { return readText("signature-set"); }
+    public Optional<String> signatureSet() {
+        return readText("signature-set");
+    }
 
     /**
      * Alarm. Default: <code>true</code>.
@@ -54,7 +61,9 @@ public final class PolicySignatureSet extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> alarm() { return readFlag("alarm"); }
+    public Optional<Boolean> alarm() {
+        return readFlag("alarm");
+    }
 
     /**
      * Block. Default: <code>true</code>.
@@ -62,7 +71,9 @@ public final class PolicySignatureSet extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> block() { return readFlag("block"); }
+    public Optional<Boolean> block() {
+        return readFlag("block");
+    }
 
     /**
      * Learn. Default: <code>true</code>.
@@ -70,5 +81,7 @@ public final class PolicySignatureSet extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> learn() { return readFlag("learn"); }
+    public Optional<Boolean> learn() {
+        return readFlag("learn");
+    }
 }

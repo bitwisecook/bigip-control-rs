@@ -147,34 +147,48 @@ typedef struct bigip_live_update_threat_campaigns_update_files {
 // live-update/asm-attack-signatures/installations
 
 /** The kind `live-update/asm-attack-signatures/installations`. */
-#define BIGIP_LIVE_UPDATE_ASM_ATTACK_SIGNATURES_INSTALLATIONS_KIND "live-update/asm-attack-signatures/installations"
+#define BIGIP_LIVE_UPDATE_ASM_ATTACK_SIGNATURES_INSTALLATIONS_KIND                                 \
+    "live-update/asm-attack-signatures/installations"
 /** The access to `live-update/asm-attack-signatures/installations`: `refer`. */
 #define BIGIP_LIVE_UPDATE_ASM_ATTACK_SIGNATURES_INSTALLATIONS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `live-update/asm-attack-signatures/installations`. */
-static inline bool bigip_live_update_asm_attack_signatures_installations_of(const bigip_observation *observation, bigip_live_update_asm_attack_signatures_installations *object) {
-    return bigip_model_of(observation, "live-update/asm-attack-signatures/installations", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `live-update/asm-attack-signatures/installations`. */
+static inline bool bigip_live_update_asm_attack_signatures_installations_of(
+    const bigip_observation *observation,
+    bigip_live_update_asm_attack_signatures_installations *object) {
+    return bigip_model_of(observation, "live-update/asm-attack-signatures/installations",
+                          &object->observation);
 }
 
 // live-update/asm-attack-signatures/update-files
 
 /** The kind `live-update/asm-attack-signatures/update-files`. */
-#define BIGIP_LIVE_UPDATE_ASM_ATTACK_SIGNATURES_UPDATE_FILES_KIND "live-update/asm-attack-signatures/update-files"
+#define BIGIP_LIVE_UPDATE_ASM_ATTACK_SIGNATURES_UPDATE_FILES_KIND                                  \
+    "live-update/asm-attack-signatures/update-files"
 /** The access to `live-update/asm-attack-signatures/update-files`: `refer`. */
 #define BIGIP_LIVE_UPDATE_ASM_ATTACK_SIGNATURES_UPDATE_FILES_ACCESS "refer"
-/** True, and the object, if the observation has the kind `live-update/asm-attack-signatures/update-files`. */
-static inline bool bigip_live_update_asm_attack_signatures_update_files_of(const bigip_observation *observation, bigip_live_update_asm_attack_signatures_update_files *object) {
-    return bigip_model_of(observation, "live-update/asm-attack-signatures/update-files", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `live-update/asm-attack-signatures/update-files`. */
+static inline bool bigip_live_update_asm_attack_signatures_update_files_of(
+    const bigip_observation *observation,
+    bigip_live_update_asm_attack_signatures_update_files *object) {
+    return bigip_model_of(observation, "live-update/asm-attack-signatures/update-files",
+                          &object->observation);
 }
 
 // live-update/behavioral-waf/installations
 
 /** The kind `live-update/behavioral-waf/installations`. */
-#define BIGIP_LIVE_UPDATE_BEHAVIORAL_WAF_INSTALLATIONS_KIND "live-update/behavioral-waf/installations"
+#define BIGIP_LIVE_UPDATE_BEHAVIORAL_WAF_INSTALLATIONS_KIND                                        \
+    "live-update/behavioral-waf/installations"
 /** The access to `live-update/behavioral-waf/installations`: `refer`. */
 #define BIGIP_LIVE_UPDATE_BEHAVIORAL_WAF_INSTALLATIONS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `live-update/behavioral-waf/installations`. */
-static inline bool bigip_live_update_behavioral_waf_installations_of(const bigip_observation *observation, bigip_live_update_behavioral_waf_installations *object) {
-    return bigip_model_of(observation, "live-update/behavioral-waf/installations", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `live-update/behavioral-waf/installations`. */
+static inline bool bigip_live_update_behavioral_waf_installations_of(
+    const bigip_observation *observation, bigip_live_update_behavioral_waf_installations *object) {
+    return bigip_model_of(observation, "live-update/behavioral-waf/installations",
+                          &object->observation);
 }
 
 // live-update/behavioral-waf/update-files
@@ -183,20 +197,27 @@ static inline bool bigip_live_update_behavioral_waf_installations_of(const bigip
 #define BIGIP_LIVE_UPDATE_BEHAVIORAL_WAF_UPDATE_FILES_KIND "live-update/behavioral-waf/update-files"
 /** The access to `live-update/behavioral-waf/update-files`: `refer`. */
 #define BIGIP_LIVE_UPDATE_BEHAVIORAL_WAF_UPDATE_FILES_ACCESS "refer"
-/** True, and the object, if the observation has the kind `live-update/behavioral-waf/update-files`. */
-static inline bool bigip_live_update_behavioral_waf_update_files_of(const bigip_observation *observation, bigip_live_update_behavioral_waf_update_files *object) {
-    return bigip_model_of(observation, "live-update/behavioral-waf/update-files", &object->observation);
+/** True, and the object, if the observation has the kind `live-update/behavioral-waf/update-files`.
+ */
+static inline bool bigip_live_update_behavioral_waf_update_files_of(
+    const bigip_observation *observation, bigip_live_update_behavioral_waf_update_files *object) {
+    return bigip_model_of(observation, "live-update/behavioral-waf/update-files",
+                          &object->observation);
 }
 
 // live-update/bot-signatures/installations
 
 /** The kind `live-update/bot-signatures/installations`. */
-#define BIGIP_LIVE_UPDATE_BOT_SIGNATURES_INSTALLATIONS_KIND "live-update/bot-signatures/installations"
+#define BIGIP_LIVE_UPDATE_BOT_SIGNATURES_INSTALLATIONS_KIND                                        \
+    "live-update/bot-signatures/installations"
 /** The access to `live-update/bot-signatures/installations`: `refer`. */
 #define BIGIP_LIVE_UPDATE_BOT_SIGNATURES_INSTALLATIONS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `live-update/bot-signatures/installations`. */
-static inline bool bigip_live_update_bot_signatures_installations_of(const bigip_observation *observation, bigip_live_update_bot_signatures_installations *object) {
-    return bigip_model_of(observation, "live-update/bot-signatures/installations", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `live-update/bot-signatures/installations`. */
+static inline bool bigip_live_update_bot_signatures_installations_of(
+    const bigip_observation *observation, bigip_live_update_bot_signatures_installations *object) {
+    return bigip_model_of(observation, "live-update/bot-signatures/installations",
+                          &object->observation);
 }
 
 // live-update/bot-signatures/update-files
@@ -205,31 +226,44 @@ static inline bool bigip_live_update_bot_signatures_installations_of(const bigip
 #define BIGIP_LIVE_UPDATE_BOT_SIGNATURES_UPDATE_FILES_KIND "live-update/bot-signatures/update-files"
 /** The access to `live-update/bot-signatures/update-files`: `refer`. */
 #define BIGIP_LIVE_UPDATE_BOT_SIGNATURES_UPDATE_FILES_ACCESS "refer"
-/** True, and the object, if the observation has the kind `live-update/bot-signatures/update-files`. */
-static inline bool bigip_live_update_bot_signatures_update_files_of(const bigip_observation *observation, bigip_live_update_bot_signatures_update_files *object) {
-    return bigip_model_of(observation, "live-update/bot-signatures/update-files", &object->observation);
+/** True, and the object, if the observation has the kind `live-update/bot-signatures/update-files`.
+ */
+static inline bool bigip_live_update_bot_signatures_update_files_of(
+    const bigip_observation *observation, bigip_live_update_bot_signatures_update_files *object) {
+    return bigip_model_of(observation, "live-update/bot-signatures/update-files",
+                          &object->observation);
 }
 
 // live-update/browser-challenges/installations
 
 /** The kind `live-update/browser-challenges/installations`. */
-#define BIGIP_LIVE_UPDATE_BROWSER_CHALLENGES_INSTALLATIONS_KIND "live-update/browser-challenges/installations"
+#define BIGIP_LIVE_UPDATE_BROWSER_CHALLENGES_INSTALLATIONS_KIND                                    \
+    "live-update/browser-challenges/installations"
 /** The access to `live-update/browser-challenges/installations`: `refer`. */
 #define BIGIP_LIVE_UPDATE_BROWSER_CHALLENGES_INSTALLATIONS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `live-update/browser-challenges/installations`. */
-static inline bool bigip_live_update_browser_challenges_installations_of(const bigip_observation *observation, bigip_live_update_browser_challenges_installations *object) {
-    return bigip_model_of(observation, "live-update/browser-challenges/installations", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `live-update/browser-challenges/installations`. */
+static inline bool bigip_live_update_browser_challenges_installations_of(
+    const bigip_observation *observation,
+    bigip_live_update_browser_challenges_installations *object) {
+    return bigip_model_of(observation, "live-update/browser-challenges/installations",
+                          &object->observation);
 }
 
 // live-update/browser-challenges/update-files
 
 /** The kind `live-update/browser-challenges/update-files`. */
-#define BIGIP_LIVE_UPDATE_BROWSER_CHALLENGES_UPDATE_FILES_KIND "live-update/browser-challenges/update-files"
+#define BIGIP_LIVE_UPDATE_BROWSER_CHALLENGES_UPDATE_FILES_KIND                                     \
+    "live-update/browser-challenges/update-files"
 /** The access to `live-update/browser-challenges/update-files`: `refer`. */
 #define BIGIP_LIVE_UPDATE_BROWSER_CHALLENGES_UPDATE_FILES_ACCESS "refer"
-/** True, and the object, if the observation has the kind `live-update/browser-challenges/update-files`. */
-static inline bool bigip_live_update_browser_challenges_update_files_of(const bigip_observation *observation, bigip_live_update_browser_challenges_update_files *object) {
-    return bigip_model_of(observation, "live-update/browser-challenges/update-files", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `live-update/browser-challenges/update-files`. */
+static inline bool bigip_live_update_browser_challenges_update_files_of(
+    const bigip_observation *observation,
+    bigip_live_update_browser_challenges_update_files *object) {
+    return bigip_model_of(observation, "live-update/browser-challenges/update-files",
+                          &object->observation);
 }
 
 // live-update/file-transfer/downloads
@@ -239,7 +273,9 @@ static inline bool bigip_live_update_browser_challenges_update_files_of(const bi
 /** The access to `live-update/file-transfer/downloads`: `refer`. */
 #define BIGIP_LIVE_UPDATE_FILE_TRANSFER_DOWNLOADS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `live-update/file-transfer/downloads`. */
-static inline bool bigip_live_update_file_transfer_downloads_of(const bigip_observation *observation, bigip_live_update_file_transfer_downloads *object) {
+static inline bool
+bigip_live_update_file_transfer_downloads_of(const bigip_observation *observation,
+                                             bigip_live_update_file_transfer_downloads *object) {
     return bigip_model_of(observation, "live-update/file-transfer/downloads", &object->observation);
 }
 
@@ -250,52 +286,73 @@ static inline bool bigip_live_update_file_transfer_downloads_of(const bigip_obse
 /** The access to `live-update/file-transfer/uploads`: `refer`. */
 #define BIGIP_LIVE_UPDATE_FILE_TRANSFER_UPLOADS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `live-update/file-transfer/uploads`. */
-static inline bool bigip_live_update_file_transfer_uploads_of(const bigip_observation *observation, bigip_live_update_file_transfer_uploads *object) {
+static inline bool
+bigip_live_update_file_transfer_uploads_of(const bigip_observation *observation,
+                                           bigip_live_update_file_transfer_uploads *object) {
     return bigip_model_of(observation, "live-update/file-transfer/uploads", &object->observation);
 }
 
 // live-update/server-technologies/installations
 
 /** The kind `live-update/server-technologies/installations`. */
-#define BIGIP_LIVE_UPDATE_SERVER_TECHNOLOGIES_INSTALLATIONS_KIND "live-update/server-technologies/installations"
+#define BIGIP_LIVE_UPDATE_SERVER_TECHNOLOGIES_INSTALLATIONS_KIND                                   \
+    "live-update/server-technologies/installations"
 /** The access to `live-update/server-technologies/installations`: `refer`. */
 #define BIGIP_LIVE_UPDATE_SERVER_TECHNOLOGIES_INSTALLATIONS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `live-update/server-technologies/installations`. */
-static inline bool bigip_live_update_server_technologies_installations_of(const bigip_observation *observation, bigip_live_update_server_technologies_installations *object) {
-    return bigip_model_of(observation, "live-update/server-technologies/installations", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `live-update/server-technologies/installations`. */
+static inline bool bigip_live_update_server_technologies_installations_of(
+    const bigip_observation *observation,
+    bigip_live_update_server_technologies_installations *object) {
+    return bigip_model_of(observation, "live-update/server-technologies/installations",
+                          &object->observation);
 }
 
 // live-update/server-technologies/update-files
 
 /** The kind `live-update/server-technologies/update-files`. */
-#define BIGIP_LIVE_UPDATE_SERVER_TECHNOLOGIES_UPDATE_FILES_KIND "live-update/server-technologies/update-files"
+#define BIGIP_LIVE_UPDATE_SERVER_TECHNOLOGIES_UPDATE_FILES_KIND                                    \
+    "live-update/server-technologies/update-files"
 /** The access to `live-update/server-technologies/update-files`: `refer`. */
 #define BIGIP_LIVE_UPDATE_SERVER_TECHNOLOGIES_UPDATE_FILES_ACCESS "refer"
-/** True, and the object, if the observation has the kind `live-update/server-technologies/update-files`. */
-static inline bool bigip_live_update_server_technologies_update_files_of(const bigip_observation *observation, bigip_live_update_server_technologies_update_files *object) {
-    return bigip_model_of(observation, "live-update/server-technologies/update-files", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `live-update/server-technologies/update-files`. */
+static inline bool bigip_live_update_server_technologies_update_files_of(
+    const bigip_observation *observation,
+    bigip_live_update_server_technologies_update_files *object) {
+    return bigip_model_of(observation, "live-update/server-technologies/update-files",
+                          &object->observation);
 }
 
 // live-update/threat-campaigns/installations
 
 /** The kind `live-update/threat-campaigns/installations`. */
-#define BIGIP_LIVE_UPDATE_THREAT_CAMPAIGNS_INSTALLATIONS_KIND "live-update/threat-campaigns/installations"
+#define BIGIP_LIVE_UPDATE_THREAT_CAMPAIGNS_INSTALLATIONS_KIND                                      \
+    "live-update/threat-campaigns/installations"
 /** The access to `live-update/threat-campaigns/installations`: `refer`. */
 #define BIGIP_LIVE_UPDATE_THREAT_CAMPAIGNS_INSTALLATIONS_ACCESS "refer"
-/** True, and the object, if the observation has the kind `live-update/threat-campaigns/installations`. */
-static inline bool bigip_live_update_threat_campaigns_installations_of(const bigip_observation *observation, bigip_live_update_threat_campaigns_installations *object) {
-    return bigip_model_of(observation, "live-update/threat-campaigns/installations", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `live-update/threat-campaigns/installations`. */
+static inline bool bigip_live_update_threat_campaigns_installations_of(
+    const bigip_observation *observation,
+    bigip_live_update_threat_campaigns_installations *object) {
+    return bigip_model_of(observation, "live-update/threat-campaigns/installations",
+                          &object->observation);
 }
 
 // live-update/threat-campaigns/update-files
 
 /** The kind `live-update/threat-campaigns/update-files`. */
-#define BIGIP_LIVE_UPDATE_THREAT_CAMPAIGNS_UPDATE_FILES_KIND "live-update/threat-campaigns/update-files"
+#define BIGIP_LIVE_UPDATE_THREAT_CAMPAIGNS_UPDATE_FILES_KIND                                       \
+    "live-update/threat-campaigns/update-files"
 /** The access to `live-update/threat-campaigns/update-files`: `refer`. */
 #define BIGIP_LIVE_UPDATE_THREAT_CAMPAIGNS_UPDATE_FILES_ACCESS "refer"
-/** True, and the object, if the observation has the kind `live-update/threat-campaigns/update-files`. */
-static inline bool bigip_live_update_threat_campaigns_update_files_of(const bigip_observation *observation, bigip_live_update_threat_campaigns_update_files *object) {
-    return bigip_model_of(observation, "live-update/threat-campaigns/update-files", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `live-update/threat-campaigns/update-files`. */
+static inline bool bigip_live_update_threat_campaigns_update_files_of(
+    const bigip_observation *observation, bigip_live_update_threat_campaigns_update_files *object) {
+    return bigip_model_of(observation, "live-update/threat-campaigns/update-files",
+                          &object->observation);
 }
 
 #ifdef __cplusplus

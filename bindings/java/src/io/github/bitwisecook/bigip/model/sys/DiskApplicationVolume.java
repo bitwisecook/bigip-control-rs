@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/disk/application-volume.
@@ -31,7 +32,9 @@ public final class DiskApplicationVolume extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DiskApplicationVolume(Observation observation) { super(KIND, ACCESS, observation); }
+    public DiskApplicationVolume(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class DiskApplicationVolume extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DiskApplicationVolume> allIn(View view) { return all(view, KIND, DiskApplicationVolume::new); }
+    public static Map<String, DiskApplicationVolume> allIn(View view) {
+        return all(view, KIND, DiskApplicationVolume::new);
+    }
 
     /**
      * logical-disk.
@@ -47,7 +52,9 @@ public final class DiskApplicationVolume extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logicalDisk() { return readText("logical-disk"); }
+    public Optional<String> logicalDisk() {
+        return readText("logical-disk");
+    }
 
     /**
      * owner. Default: <code>unassigned</code>.
@@ -55,7 +62,9 @@ public final class DiskApplicationVolume extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> owner() { return readText("owner"); }
+    public Optional<String> owner() {
+        return readText("owner");
+    }
 
     /**
      * preservability. Default: <code>discardable</code>.
@@ -63,7 +72,9 @@ public final class DiskApplicationVolume extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> preservability() { return readText("preservability"); }
+    public Optional<String> preservability() {
+        return readText("preservability");
+    }
 
     /**
      * resizeable. Default: <code>false</code>.
@@ -71,7 +82,9 @@ public final class DiskApplicationVolume extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> resizeable() { return readText("resizeable"); }
+    public Optional<String> resizeable() {
+        return readText("resizeable");
+    }
 
     /**
      * size.
@@ -79,7 +92,9 @@ public final class DiskApplicationVolume extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong size() { return readInteger("size"); }
+    public OptionalLong size() {
+        return readInteger("size");
+    }
 
     /**
      * volume-set-visibility-restraint.
@@ -87,5 +102,7 @@ public final class DiskApplicationVolume extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> volumeSetVisibilityRestraint() { return readText("volume-set-visibility-restraint"); }
+    public Optional<String> volumeSetVisibilityRestraint() {
+        return readText("volume-set-visibility-restraint");
+    }
 }

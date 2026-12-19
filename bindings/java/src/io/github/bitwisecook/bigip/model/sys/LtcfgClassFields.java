@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * sys/ltcfg-class/fields.
@@ -30,7 +31,9 @@ public final class LtcfgClassFields extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public LtcfgClassFields(Observation observation) { super(KIND, ACCESS, observation); }
+    public LtcfgClassFields(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class LtcfgClassFields extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, LtcfgClassFields> allIn(View view) { return all(view, KIND, LtcfgClassFields::new); }
+    public static Map<String, LtcfgClassFields> allIn(View view) {
+        return all(view, KIND, LtcfgClassFields::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class LtcfgClassFields extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * appdata.
@@ -54,7 +61,9 @@ public final class LtcfgClassFields extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appdata() { return readText("appdata"); }
+    public Optional<String> appdata() {
+        return readText("appdata");
+    }
 
     /**
      * class-name.
@@ -62,7 +71,9 @@ public final class LtcfgClassFields extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> className() { return readText("class-name"); }
+    public Optional<String> className() {
+        return readText("class-name");
+    }
 
     /**
      * cli-hints.
@@ -70,7 +81,9 @@ public final class LtcfgClassFields extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cliHints() { return readText("cli-hints"); }
+    public Optional<String> cliHints() {
+        return readText("cli-hints");
+    }
 
     /**
      * clustered. Default: <code>yes</code>.
@@ -78,7 +91,9 @@ public final class LtcfgClassFields extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clustered() { return readText("clustered"); }
+    public Optional<String> clustered() {
+        return readText("clustered");
+    }
 
     /**
      * config-level. Default: <code>low</code>.
@@ -86,7 +101,9 @@ public final class LtcfgClassFields extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> configLevel() { return readText("config-level"); }
+    public Optional<String> configLevel() {
+        return readText("config-level");
+    }
 
     /**
      * configsyncd.
@@ -94,7 +111,9 @@ public final class LtcfgClassFields extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> configsyncd() { return readText("configsyncd"); }
+    public Optional<String> configsyncd() {
+        return readText("configsyncd");
+    }
 
     /**
      * dbvar.
@@ -102,7 +121,9 @@ public final class LtcfgClassFields extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dbvar() { return readText("dbvar"); }
+    public Optional<String> dbvar() {
+        return readText("dbvar");
+    }
 
     /**
      * tm-default.
@@ -110,7 +131,9 @@ public final class LtcfgClassFields extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmDefault() { return readText("tm-default"); }
+    public Optional<String> tmDefault() {
+        return readText("tm-default");
+    }
 
     /**
      * display-name.
@@ -118,7 +141,9 @@ public final class LtcfgClassFields extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> displayName() { return readText("display-name"); }
+    public Optional<String> displayName() {
+        return readText("display-name");
+    }
 
     /**
      * gui-hints.
@@ -126,7 +151,9 @@ public final class LtcfgClassFields extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> guiHints() { return readText("gui-hints"); }
+    public Optional<String> guiHints() {
+        return readText("gui-hints");
+    }
 
     /**
      * hidden.
@@ -134,7 +161,9 @@ public final class LtcfgClassFields extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hidden() { return readText("hidden"); }
+    public Optional<String> hidden() {
+        return readText("hidden");
+    }
 
     /**
      * icontrol-hints.
@@ -142,7 +171,9 @@ public final class LtcfgClassFields extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> icontrolHints() { return readText("icontrol-hints"); }
+    public Optional<String> icontrolHints() {
+        return readText("icontrol-hints");
+    }
 
     /**
      * required.
@@ -150,7 +181,9 @@ public final class LtcfgClassFields extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> required() { return readText("required"); }
+    public Optional<String> required() {
+        return readText("required");
+    }
 
     /**
      * sweep. Default: <code>yes</code>.
@@ -158,7 +191,9 @@ public final class LtcfgClassFields extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sweep() { return readText("sweep"); }
+    public Optional<String> sweep() {
+        return readText("sweep");
+    }
 
     /**
      * type. Default: <code>bool</code>.
@@ -166,7 +201,9 @@ public final class LtcfgClassFields extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 
     /**
      * type-info.
@@ -174,5 +211,7 @@ public final class LtcfgClassFields extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> typeInfo() { return readText("type-info"); }
+    public Optional<String> typeInfo() {
+        return readText("type-info");
+    }
 }

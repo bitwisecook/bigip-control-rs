@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/profile/connectivity.
@@ -31,7 +32,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileConnectivity(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileConnectivity(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileConnectivity> allIn(View view) { return all(view, KIND, ProfileConnectivity::new); }
+    public static Map<String, ProfileConnectivity> allIn(View view) {
+        return all(view, KIND, ProfileConnectivity::new);
+    }
 
     /**
      * adaptive-compression. Default: <code>enabled</code>.
@@ -47,7 +52,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> adaptiveCompression() { return readText("adaptive-compression"); }
+    public Optional<String> adaptiveCompression() {
+        return readText("adaptive-compression");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * citrix-client-bundle. Default: <code>default-citrix-client-bundle</code>.
@@ -63,7 +72,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> citrixClientBundle() { return readText("citrix-client-bundle"); }
+    public Optional<String> citrixClientBundle() {
+        return readText("citrix-client-bundle");
+    }
 
     /**
      * compress-buffer-size. Default: <code>4096</code>.
@@ -71,7 +82,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong compressBufferSize() { return readInteger("compress-buffer-size"); }
+    public OptionalLong compressBufferSize() {
+        return readInteger("compress-buffer-size");
+    }
 
     /**
      * compress-cpu-saver. Default: <code>true</code>.
@@ -79,7 +92,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> compressCpuSaver() { return readText("compress-cpu-saver"); }
+    public Optional<String> compressCpuSaver() {
+        return readText("compress-cpu-saver");
+    }
 
     /**
      * compress-cpu-saver-high. Default: <code>90</code>.
@@ -87,7 +102,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong compressCpuSaverHigh() { return readInteger("compress-cpu-saver-high"); }
+    public OptionalLong compressCpuSaverHigh() {
+        return readInteger("compress-cpu-saver-high");
+    }
 
     /**
      * compress-cpu-saver-low. Default: <code>75</code>.
@@ -95,7 +112,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong compressCpuSaverLow() { return readInteger("compress-cpu-saver-low"); }
+    public OptionalLong compressCpuSaverLow() {
+        return readInteger("compress-cpu-saver-low");
+    }
 
     /**
      * compress-gzip-level. Default: <code>6</code>.
@@ -103,7 +122,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong compressGzipLevel() { return readInteger("compress-gzip-level"); }
+    public OptionalLong compressGzipLevel() {
+        return readInteger("compress-gzip-level");
+    }
 
     /**
      * compress-gzip-memlevel. Default: <code>8192</code>.
@@ -111,7 +132,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong compressGzipMemlevel() { return readInteger("compress-gzip-memlevel"); }
+    public OptionalLong compressGzipMemlevel() {
+        return readInteger("compress-gzip-memlevel");
+    }
 
     /**
      * compress-gzip-window-size. Default: <code>16384</code>.
@@ -119,7 +142,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong compressGzipWindowSize() { return readInteger("compress-gzip-window-size"); }
+    public OptionalLong compressGzipWindowSize() {
+        return readInteger("compress-gzip-window-size");
+    }
 
     /**
      * compress-ingress. Default: <code>false</code>.
@@ -127,7 +152,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> compressIngress() { return readText("compress-ingress"); }
+    public Optional<String> compressIngress() {
+        return readText("compress-ingress");
+    }
 
     /**
      * compress-preferred-method. Default: <code>zlib</code>.
@@ -135,7 +162,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> compressPreferredMethod() { return readText("compress-preferred-method"); }
+    public Optional<String> compressPreferredMethod() {
+        return readText("compress-preferred-method");
+    }
 
     /**
      * compression. Default: <code>enabled</code>.
@@ -143,7 +172,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> compression() { return readText("compression"); }
+    public Optional<String> compression() {
+        return readText("compression");
+    }
 
     /**
      * compression-codecs.
@@ -151,7 +182,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> compressionCodecs() { return readText("compression-codecs"); }
+    public Optional<String> compressionCodecs() {
+        return readText("compression-codecs");
+    }
 
     /**
      * customization-group.
@@ -159,7 +192,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> customizationGroup() { return readText("customization-group"); }
+    public Optional<String> customizationGroup() {
+        return readText("customization-group");
+    }
 
     /**
      * defaults-from.
@@ -167,7 +202,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * deflate-compression-level. Default: <code>1</code>.
@@ -175,7 +212,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong deflateCompressionLevel() { return readInteger("deflate-compression-level"); }
+    public OptionalLong deflateCompressionLevel() {
+        return readInteger("deflate-compression-level");
+    }
 
     /**
      * description.
@@ -183,7 +222,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * fec-name.
@@ -191,7 +232,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fecName() { return readText("fec-name"); }
+    public Optional<String> fecName() {
+        return readText("fec-name");
+    }
 
     /**
      * location-specific. Default: <code>false</code>.
@@ -199,7 +242,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> locationSpecific() { return readText("location-specific"); }
+    public Optional<String> locationSpecific() {
+        return readText("location-specific");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -207,7 +252,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * tunnel-name.
@@ -215,7 +262,9 @@ public final class ProfileConnectivity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tunnelName() { return readText("tunnel-name"); }
+    public Optional<String> tunnelName() {
+        return readText("tunnel-name");
+    }
 
     /**
      * client-policy.
@@ -223,5 +272,7 @@ public final class ProfileConnectivity extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientPolicy() { return readText("client-policy"); }
+    public Optional<String> clientPolicy() {
+        return readText("client-policy");
+    }
 }

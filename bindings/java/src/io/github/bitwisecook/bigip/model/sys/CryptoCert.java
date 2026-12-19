@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/crypto/cert.
@@ -31,7 +32,9 @@ public final class CryptoCert extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public CryptoCert(Observation observation) { super(KIND, ACCESS, observation); }
+    public CryptoCert(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class CryptoCert extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, CryptoCert> allIn(View view) { return all(view, KIND, CryptoCert::new); }
+    public static Map<String, CryptoCert> allIn(View view) {
+        return all(view, KIND, CryptoCert::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class CryptoCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * cert-validation-options.
@@ -55,7 +62,9 @@ public final class CryptoCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> certValidationOptions() { return readText("cert-validation-options"); }
+    public Optional<String> certValidationOptions() {
+        return readText("cert-validation-options");
+    }
 
     /**
      * city.
@@ -63,7 +72,9 @@ public final class CryptoCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> city() { return readText("city"); }
+    public Optional<String> city() {
+        return readText("city");
+    }
 
     /**
      * common-name.
@@ -71,7 +82,9 @@ public final class CryptoCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> commonName() { return readText("common-name"); }
+    public Optional<String> commonName() {
+        return readText("common-name");
+    }
 
     /**
      * consumer. Default: <code>ltm</code>.
@@ -79,7 +92,9 @@ public final class CryptoCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> consumer() { return readText("consumer"); }
+    public Optional<String> consumer() {
+        return readText("consumer");
+    }
 
     /**
      * country.
@@ -87,7 +102,9 @@ public final class CryptoCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> country() { return readText("country"); }
+    public Optional<String> country() {
+        return readText("country");
+    }
 
     /**
      * email-address.
@@ -95,7 +112,9 @@ public final class CryptoCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> emailAddress() { return readText("email-address"); }
+    public Optional<String> emailAddress() {
+        return readText("email-address");
+    }
 
     /**
      * from-local-file.
@@ -103,7 +122,9 @@ public final class CryptoCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fromLocalFile() { return readText("from-local-file"); }
+    public Optional<String> fromLocalFile() {
+        return readText("from-local-file");
+    }
 
     /**
      * from-url.
@@ -111,7 +132,9 @@ public final class CryptoCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fromUrl() { return readText("from-url"); }
+    public Optional<String> fromUrl() {
+        return readText("from-url");
+    }
 
     /**
      * issuer-cert.
@@ -119,7 +142,9 @@ public final class CryptoCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> issuerCert() { return readText("issuer-cert"); }
+    public Optional<String> issuerCert() {
+        return readText("issuer-cert");
+    }
 
     /**
      * key.
@@ -127,7 +152,9 @@ public final class CryptoCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> keyValue() { return readText("key"); }
+    public Optional<String> keyValue() {
+        return readText("key");
+    }
 
     /**
      * lifetime.
@@ -135,7 +162,9 @@ public final class CryptoCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong lifetime() { return readInteger("lifetime"); }
+    public OptionalLong lifetime() {
+        return readInteger("lifetime");
+    }
 
     /**
      * organization.
@@ -143,7 +172,9 @@ public final class CryptoCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> organization() { return readText("organization"); }
+    public Optional<String> organization() {
+        return readText("organization");
+    }
 
     /**
      * ou.
@@ -151,7 +182,9 @@ public final class CryptoCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ou() { return readText("ou"); }
+    public Optional<String> ou() {
+        return readText("ou");
+    }
 
     /**
      * state.
@@ -159,7 +192,9 @@ public final class CryptoCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> state() { return readText("state"); }
+    public Optional<String> state() {
+        return readText("state");
+    }
 
     /**
      * subject-alternative-name.
@@ -167,7 +202,9 @@ public final class CryptoCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> subjectAlternativeName() { return readText("subject-alternative-name"); }
+    public Optional<String> subjectAlternativeName() {
+        return readText("subject-alternative-name");
+    }
 
     /**
      * cert-validators.
@@ -175,5 +212,7 @@ public final class CryptoCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> certValidators() { return readText("cert-validators"); }
+    public Optional<String> certValidators() {
+        return readText("cert-validators");
+    }
 }

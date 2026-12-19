@@ -98,7 +98,9 @@ extension Sys {
 
         /// media-redirection.
         public var mediaRedirection: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "media-redirection") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "media-redirection")
+            }
         }
 
         /// readonly.
@@ -157,7 +159,9 @@ extension Sys {
         }
 
         /// Sets `declaration`.
-        public func set(declaration value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("declaration", .text(value)) }
+        public func set(declaration value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("declaration", .text(value))
+        }
         /// Gives `declaration` back its default.
         public func clearDeclaration() throws(BigipErrors.BigipError) { try _target.clear("declaration") }
     }
@@ -226,7 +230,9 @@ extension Sys {
 
         /// ignore-verification. Default: `false`.
         public var ignoreVerification: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-verification") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-verification")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -256,12 +262,16 @@ extension Sys {
 
         /// total-signing-status. Default: `init`. The device sets it.
         public var totalSigningStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "total-signing-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "total-signing-status")
+            }
         }
 
         /// verification-status. Default: `none`. The device sets it.
         public var verificationStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "verification-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "verification-status")
+            }
         }
     }
 
@@ -339,12 +349,16 @@ extension Sys {
 
         /// inherited-devicegroup.
         public var inheritedDevicegroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "inherited-devicegroup") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "inherited-devicegroup")
+            }
         }
 
         /// inherited-traffic-group.
         public var inheritedTrafficGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "inherited-traffic-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "inherited-traffic-group")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -364,12 +378,16 @@ extension Sys {
 
         /// template-modified. Default: `no`.
         public var templateModified: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "template-modified") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "template-modified")
+            }
         }
 
         /// template-prerequisite-errors.
         public var templatePrerequisiteErrors: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "template-prerequisite-errors") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "template-prerequisite-errors")
+            }
         }
 
         /// traffic-group. Default: `default`.
@@ -403,7 +421,9 @@ extension Sys {
 
         /// ignore-verification. Default: `false`.
         public var ignoreVerification: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-verification") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-verification")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -413,7 +433,9 @@ extension Sys {
 
         /// prerequisite-errors.
         public var prerequisiteErrors: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "prerequisite-errors") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "prerequisite-errors")
+            }
         }
 
         /// public-cert.
@@ -423,12 +445,16 @@ extension Sys {
 
         /// requires-bigip-version-max.
         public var requiresBigipVersionMax: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "requires-bigip-version-max") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "requires-bigip-version-max")
+            }
         }
 
         /// requires-bigip-version-min.
         public var requiresBigipVersionMin: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "requires-bigip-version-min") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "requires-bigip-version-min")
+            }
         }
 
         /// requires-modules.
@@ -458,12 +484,16 @@ extension Sys {
 
         /// total-signing-status. Default: `init`. The device sets it.
         public var totalSigningStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "total-signing-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "total-signing-status")
+            }
         }
 
         /// verification-status. Default: `none`. The device sets it.
         public var verificationStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "verification-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "verification-status")
+            }
         }
 
         /// actions.
@@ -511,7 +541,9 @@ extension Sys {
 
         /// autoscale-group-id.
         public var autoscaleGroupId: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "autoscale-group-id") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "autoscale-group-id")
+            }
         }
 
         /// description.
@@ -622,12 +654,16 @@ extension Sys {
 
         /// min-up-members. Default: `0`.
         public var minUpMembers: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "min-up-members") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "min-up-members")
+            }
         }
 
         /// min-up-members-enabled. Default: `no`.
         public var minUpMembersEnabled: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "min-up-members-enabled") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "min-up-members-enabled")
+            }
         }
     }
 
@@ -704,7 +740,9 @@ extension Sys {
 
         /// cs-client-port.
         public var csClientPort: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "cs-client-port") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "cs-client-port")
+            }
         }
 
         /// cs-server-addr.
@@ -714,7 +752,9 @@ extension Sys {
 
         /// cs-server-port.
         public var csServerPort: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "cs-server-port") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "cs-server-port")
+            }
         }
 
         /// idle-timeout.
@@ -734,7 +774,9 @@ extension Sys {
 
         /// ss-client-port.
         public var ssClientPort: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ss-client-port") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "ss-client-port")
+            }
         }
 
         /// ss-server-addr.
@@ -744,7 +786,9 @@ extension Sys {
 
         /// ss-server-port.
         public var ssServerPort: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ss-server-port") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "ss-server-port")
+            }
         }
 
         /// type. Default: `any`.
@@ -927,12 +971,16 @@ extension Sys {
 
         /// trusted-ca-bundle.
         public var trustedCaBundle: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "trusted-ca-bundle") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "trusted-ca-bundle")
+            }
         }
 
         /// update-interval. Default: `0`.
         public var updateInterval: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "update-interval") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "update-interval")
+            }
         }
 
         /// update-now. Default: `no`.
@@ -981,7 +1029,9 @@ extension Sys {
 
         /// cert-validation-options.
         public var certValidationOptions: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "cert-validation-options") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "cert-validation-options")
+            }
         }
 
         /// city.
@@ -1051,7 +1101,9 @@ extension Sys {
 
         /// subject-alternative-name.
         public var subjectAlternativeName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "subject-alternative-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "subject-alternative-name")
+            }
         }
 
         /// cert-validators.
@@ -1147,7 +1199,9 @@ extension Sys {
 
         /// cache-error-timeout. Default: `3600`.
         public var cacheErrorTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "cache-error-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "cache-error-timeout")
+            }
         }
 
         /// cache-timeout. Default: `-1`.
@@ -1162,7 +1216,9 @@ extension Sys {
 
         /// concurrent-connections-limit. Default: `50`.
         public var concurrentConnectionsLimit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "concurrent-connections-limit") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "concurrent-connections-limit")
+            }
         }
 
         /// description.
@@ -1182,7 +1238,9 @@ extension Sys {
 
         /// proxy-server-pool.
         public var proxyServerPool: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "proxy-server-pool") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "proxy-server-pool")
+            }
         }
 
         /// responder-url.
@@ -1212,7 +1270,9 @@ extension Sys {
 
         /// signer-key-passphrase.
         public var signerKeyPassphrase: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "signer-key-passphrase") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "signer-key-passphrase")
+            }
         }
 
         /// status-age. Default: `0`.
@@ -1222,7 +1282,9 @@ extension Sys {
 
         /// strict-resp-cert-check. Default: `disabled`.
         public var strictRespCertCheck: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "strict-resp-cert-check") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "strict-resp-cert-check")
+            }
         }
 
         /// timeout. Default: `8`.
@@ -1232,7 +1294,9 @@ extension Sys {
 
         /// trusted-responders.
         public var trustedResponders: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "trusted-responders") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "trusted-responders")
+            }
         }
     }
 
@@ -1275,7 +1339,9 @@ extension Sys {
 
         /// ignore-large-cert-bundles. Default: `disabled`.
         public var ignoreLargeCertBundles: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-large-cert-bundles") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-large-cert-bundles")
+            }
         }
 
         /// log. Default: `enabled`.
@@ -1359,7 +1425,9 @@ extension Sys {
 
         /// retry-interval. Default: `10`.
         public var retryInterval: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "retry-interval") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "retry-interval")
+            }
         }
 
         /// profiles.
@@ -1427,7 +1495,9 @@ extension Sys {
 
         /// admin-email-address.
         public var adminEmailAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "admin-email-address") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "admin-email-address")
+            }
         }
 
         /// app-service.
@@ -1437,7 +1507,9 @@ extension Sys {
 
         /// challenge-password.
         public var challengePassword: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "challenge-password") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "challenge-password")
+            }
         }
 
         /// city.
@@ -1487,7 +1559,9 @@ extension Sys {
 
         /// subject-alternative-name.
         public var subjectAlternativeName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "subject-alternative-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "subject-alternative-name")
+            }
         }
     }
 
@@ -1621,7 +1695,9 @@ extension Sys {
 
         /// admin-email-address.
         public var adminEmailAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "admin-email-address") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "admin-email-address")
+            }
         }
 
         /// app-service.
@@ -1631,7 +1707,9 @@ extension Sys {
 
         /// challenge-password.
         public var challengePassword: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "challenge-password") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "challenge-password")
+            }
         }
 
         /// city.
@@ -1716,7 +1794,9 @@ extension Sys {
 
         /// subject-alternative-name.
         public var subjectAlternativeName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "subject-alternative-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "subject-alternative-name")
+            }
         }
     }
 
@@ -1832,7 +1912,9 @@ extension Sys {
 
         /// key-security-type. Default: `normal`.
         public var keySecurityType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "key-security-type") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "key-security-type")
+            }
         }
 
         /// passphrase.
@@ -1930,7 +2012,9 @@ extension Sys {
 
         /// not-running-action. Default: `go-offline-downlinks`.
         public var notRunningAction: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "not-running-action") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "not-running-action")
+            }
         }
 
         /// running. Default: `disabled`.
@@ -1940,7 +2024,9 @@ extension Sys {
 
         /// running-timeout. Default: `10`.
         public var runningTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "running-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "running-timeout")
+            }
         }
     }
 
@@ -2118,7 +2204,9 @@ extension Sys {
 
         /// http-compression-log-level.
         public var httpCompressionLogLevel: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "http-compression-log-level") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "http-compression-log-level")
+            }
         }
 
         /// http-log-level.
@@ -2187,7 +2275,9 @@ extension Sys {
 
         /// dedup-cache-weight. Default: `10`.
         public var dedupCacheWeight: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "dedup-cache-weight") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "dedup-cache-weight")
+            }
         }
 
         /// description.
@@ -2202,12 +2292,16 @@ extension Sys {
 
         /// high-water-mark. Default: `90`.
         public var highWaterMark: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "high-water-mark") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "high-water-mark")
+            }
         }
 
         /// low-water-mark. Default: `80`.
         public var lowWaterMark: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "low-water-mark") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "low-water-mark")
+            }
         }
 
         /// store-size. Default: `0`.
@@ -2217,7 +2311,9 @@ extension Sys {
 
         /// web-cache-weight. Default: `10`.
         public var webCacheWeight: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "web-cache-weight") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "web-cache-weight")
+            }
         }
     }
 
@@ -2348,12 +2444,16 @@ extension Sys {
 
         /// ihealth-finish-time.
         public var ihealthFinishTime: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ihealth-finish-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "ihealth-finish-time")
+            }
         }
 
         /// ihealth-start-time.
         public var ihealthStartTime: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ihealth-start-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "ihealth-start-time")
+            }
         }
 
         /// progress.
@@ -2472,7 +2572,9 @@ extension Sys {
 
         /// support-case-number.
         public var supportCaseNumber: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "support-case-number") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "support-case-number")
+            }
         }
 
         /// time-checked.
@@ -2531,7 +2633,9 @@ extension Sys {
 
         /// volume-set-visibility-restraint.
         public var volumeSetVisibilityRestraint: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "volume-set-visibility-restraint") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "volume-set-visibility-restraint")
+            }
         }
     }
 
@@ -2638,7 +2742,9 @@ extension Sys {
 
         /// number-of-dots.
         public var numberOfDots: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "number-of-dots") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "number-of-dots")
+            }
         }
 
         /// search.
@@ -2806,7 +2912,9 @@ extension Sys {
 
         /// cloud-provider-properties.
         public var cloudProviderProperties: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "cloud-provider-properties") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "cloud-provider-properties")
+            }
         }
 
         /// config.
@@ -2831,7 +2939,9 @@ extension Sys {
 
         /// image-download-url.
         public var imageDownloadUrl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "image-download-url") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "image-download-url")
+            }
         }
 
         /// image-name.
@@ -2871,7 +2981,9 @@ extension Sys {
 
         /// ssl-key-pair-name. Default: `ecm-ssl-key`.
         public var sslKeyPairName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ssl-key-pair-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ssl-key-pair-name")
+            }
         }
 
         /// status.
@@ -2881,7 +2993,9 @@ extension Sys {
 
         /// transport-manager-max-connections.
         public var transportManagerMaxConnections: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "transport-manager-max-connections") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "transport-manager-max-connections")
+            }
         }
 
         /// user-name.
@@ -3027,12 +3141,16 @@ extension Sys {
 
         /// certificate-key-curve-name. Default: `none`.
         public var certificateKeyCurveName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "certificate-key-curve-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "certificate-key-curve-name")
+            }
         }
 
         /// certificate-key-size.
         public var certificateKeySize: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "certificate-key-size") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "certificate-key-size")
+            }
         }
 
         /// checksum.
@@ -3057,12 +3175,16 @@ extension Sys {
 
         /// expiration-date.
         public var expirationDate: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "expiration-date") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "expiration-date")
+            }
         }
 
         /// expiration-string.
         public var expirationString: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "expiration-string") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "expiration-string")
+            }
         }
 
         /// fingerprint.
@@ -3132,7 +3254,9 @@ extension Sys {
 
         /// subject-alternative-name.
         public var subjectAlternativeName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "subject-alternative-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "subject-alternative-name")
+            }
         }
 
         /// system-path.
@@ -3152,7 +3276,9 @@ extension Sys {
 
         /// bundle-certificates. The device sets it.
         public var bundleCertificates: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "bundle-certificates") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "bundle-certificates")
+            }
         }
     }
 
@@ -3857,7 +3983,9 @@ extension Sys {
 
         /// Expires. Unit: seconds since 1970. The device sets it.
         public var expirationDate: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "expiration-date") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "expiration-date")
+            }
         }
 
         /// Key type. Default: `rsa-private`. The device sets it.
@@ -3867,12 +3995,16 @@ extension Sys {
 
         /// Key size. Unit: bits. The device sets it.
         public var certificateKeySize: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "certificate-key-size") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "certificate-key-size")
+            }
         }
 
         /// Curve. Default: `none`. The device sets it.
         public var certificateKeyCurveName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "certificate-key-curve-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "certificate-key-curve-name")
+            }
         }
 
         /// Fingerprint. The device sets it.
@@ -3892,7 +4024,9 @@ extension Sys {
 
         /// Certificates in the bundle. The device sets it.
         public var bundleCertificates: [Swift.String: BigipModel.Sys.FileSslCertBundleCertificates] {
-            BigipModel._Read.parts(observation, BigipModel.Sys.FileSslCertBundleCertificates.kind, BigipModel.Sys.FileSslCertBundleCertificates.init(unchecked:))
+            BigipModel._Read.parts(
+                observation, BigipModel.Sys.FileSslCertBundleCertificates.kind,
+                BigipModel.Sys.FileSslCertBundleCertificates.init(unchecked:))
         }
 
         /// app-service.
@@ -3902,7 +4036,9 @@ extension Sys {
 
         /// cert-validation-options. Default: `0`.
         public var certValidationOptions: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "cert-validation-options") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "cert-validation-options")
+            }
         }
 
         /// checksum.
@@ -3927,7 +4063,9 @@ extension Sys {
 
         /// expiration-string.
         public var expirationString: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "expiration-string") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "expiration-string")
+            }
         }
 
         /// is-bundle. Default: `false`.
@@ -3982,7 +4120,9 @@ extension Sys {
 
         /// subject-alternative-name.
         public var subjectAlternativeName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "subject-alternative-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "subject-alternative-name")
+            }
         }
 
         /// updated-by.
@@ -4017,112 +4157,160 @@ extension Sys {
         }
 
         /// Sets `cache-path`.
-        public func set(cachePath value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("cache-path", .text(value)) }
+        public func set(cachePath value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("cache-path", .text(value))
+        }
         /// Gives `cache-path` back its default.
         public func clearCachePath() throws(BigipErrors.BigipError) { try _target.clear("cache-path") }
 
         /// Sets `app-service`.
-        public func set(appService value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("app-service", .text(value)) }
+        public func set(appService value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("app-service", .text(value))
+        }
         /// Gives `app-service` back its default.
         public func clearAppService() throws(BigipErrors.BigipError) { try _target.clear("app-service") }
 
         /// Sets `cert-validation-options`.
-        public func set(certValidationOptions value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("cert-validation-options", .text(value)) }
+        public func set(certValidationOptions value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("cert-validation-options", .text(value))
+        }
         /// Gives `cert-validation-options` back its default.
-        public func clearCertValidationOptions() throws(BigipErrors.BigipError) { try _target.clear("cert-validation-options") }
+        public func clearCertValidationOptions() throws(BigipErrors.BigipError) {
+            try _target.clear("cert-validation-options")
+        }
 
         /// Sets `checksum`.
-        public func set(checksum value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("checksum", .text(value)) }
+        public func set(checksum value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("checksum", .text(value))
+        }
         /// Gives `checksum` back its default.
         public func clearChecksum() throws(BigipErrors.BigipError) { try _target.clear("checksum") }
 
         /// Sets `create-time`.
-        public func set(createTime value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("create-time", .text(value)) }
+        public func set(createTime value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("create-time", .text(value))
+        }
         /// Gives `create-time` back its default.
         public func clearCreateTime() throws(BigipErrors.BigipError) { try _target.clear("create-time") }
 
         /// Sets `created-by`.
-        public func set(createdBy value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("created-by", .text(value)) }
+        public func set(createdBy value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("created-by", .text(value))
+        }
         /// Gives `created-by` back its default.
         public func clearCreatedBy() throws(BigipErrors.BigipError) { try _target.clear("created-by") }
 
         /// Sets `email`.
-        public func set(email value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("email", .text(value)) }
+        public func set(email value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("email", .text(value))
+        }
         /// Gives `email` back its default.
         public func clearEmail() throws(BigipErrors.BigipError) { try _target.clear("email") }
 
         /// Sets `expiration-string`.
-        public func set(expirationString value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("expiration-string", .text(value)) }
+        public func set(expirationString value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("expiration-string", .text(value))
+        }
         /// Gives `expiration-string` back its default.
         public func clearExpirationString() throws(BigipErrors.BigipError) { try _target.clear("expiration-string") }
 
         /// Sets `is-bundle`.
-        public func set(isBundle value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("is-bundle", .text(value)) }
+        public func set(isBundle value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("is-bundle", .text(value))
+        }
         /// Gives `is-bundle` back its default.
         public func clearIsBundle() throws(BigipErrors.BigipError) { try _target.clear("is-bundle") }
 
         /// Sets `is-dynamic`.
-        public func set(isDynamic value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("is-dynamic", .text(value)) }
+        public func set(isDynamic value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("is-dynamic", .text(value))
+        }
         /// Gives `is-dynamic` back its default.
         public func clearIsDynamic() throws(BigipErrors.BigipError) { try _target.clear("is-dynamic") }
 
         /// Sets `issuer-cert`.
-        public func set(issuerCert value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("issuer-cert", .text(value)) }
+        public func set(issuerCert value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("issuer-cert", .text(value))
+        }
         /// Gives `issuer-cert` back its default.
         public func clearIssuerCert() throws(BigipErrors.BigipError) { try _target.clear("issuer-cert") }
 
         /// Sets `last-update-time`.
-        public func set(lastUpdateTime value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("last-update-time", .text(value)) }
+        public func set(lastUpdateTime value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("last-update-time", .text(value))
+        }
         /// Gives `last-update-time` back its default.
         public func clearLastUpdateTime() throws(BigipErrors.BigipError) { try _target.clear("last-update-time") }
 
         /// Sets `mode`.
-        public func set(mode value: Swift.Int64) throws(BigipErrors.BigipError) { try _target.set("mode", .integer(value)) }
+        public func set(mode value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("mode", .integer(value))
+        }
         /// Gives `mode` back its default.
         public func clearMode() throws(BigipErrors.BigipError) { try _target.clear("mode") }
 
         /// Sets `tm-partition`.
-        public func set(tmPartition value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("tm-partition", .text(value)) }
+        public func set(tmPartition value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("tm-partition", .text(value))
+        }
         /// Gives `tm-partition` back its default.
         public func clearTmPartition() throws(BigipErrors.BigipError) { try _target.clear("tm-partition") }
 
         /// Sets `revision`.
-        public func set(revision value: Swift.Int64) throws(BigipErrors.BigipError) { try _target.set("revision", .integer(value)) }
+        public func set(revision value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("revision", .integer(value))
+        }
         /// Gives `revision` back its default.
         public func clearRevision() throws(BigipErrors.BigipError) { try _target.clear("revision") }
 
         /// Sets `serial-number`.
-        public func set(serialNumber value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("serial-number", .text(value)) }
+        public func set(serialNumber value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("serial-number", .text(value))
+        }
         /// Gives `serial-number` back its default.
         public func clearSerialNumber() throws(BigipErrors.BigipError) { try _target.clear("serial-number") }
 
         /// Sets `size`.
-        public func set(size value: Swift.Int64) throws(BigipErrors.BigipError) { try _target.set("size", .integer(value)) }
+        public func set(size value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("size", .integer(value))
+        }
         /// Gives `size` back its default.
         public func clearSize() throws(BigipErrors.BigipError) { try _target.clear("size") }
 
         /// Sets `source-path`.
-        public func set(sourcePath value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("source-path", .text(value)) }
+        public func set(sourcePath value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("source-path", .text(value))
+        }
         /// Gives `source-path` back its default.
         public func clearSourcePath() throws(BigipErrors.BigipError) { try _target.clear("source-path") }
 
         /// Sets `subject-alternative-name`.
-        public func set(subjectAlternativeName value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("subject-alternative-name", .text(value)) }
+        public func set(subjectAlternativeName value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("subject-alternative-name", .text(value))
+        }
         /// Gives `subject-alternative-name` back its default.
-        public func clearSubjectAlternativeName() throws(BigipErrors.BigipError) { try _target.clear("subject-alternative-name") }
+        public func clearSubjectAlternativeName() throws(BigipErrors.BigipError) {
+            try _target.clear("subject-alternative-name")
+        }
 
         /// Sets `updated-by`.
-        public func set(updatedBy value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("updated-by", .text(value)) }
+        public func set(updatedBy value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("updated-by", .text(value))
+        }
         /// Gives `updated-by` back its default.
         public func clearUpdatedBy() throws(BigipErrors.BigipError) { try _target.clear("updated-by") }
 
         /// Sets `version`.
-        public func set(version value: Swift.Int64) throws(BigipErrors.BigipError) { try _target.set("version", .integer(value)) }
+        public func set(version value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("version", .integer(value))
+        }
         /// Gives `version` back its default.
         public func clearVersion() throws(BigipErrors.BigipError) { try _target.clear("version") }
 
         /// Sets `cert-validators`.
-        public func set(certValidators value: [Swift.String]) throws(BigipErrors.BigipError) { try _target.set("cert-validators", .list(value.map { .text($0) })) }
+        public func set(certValidators value: [Swift.String]) throws(BigipErrors.BigipError) {
+            try _target.set("cert-validators", .list(value.map { .text($0) }))
+        }
         /// Gives `cert-validators` back its default.
         public func clearCertValidators() throws(BigipErrors.BigipError) { try _target.clear("cert-validators") }
     }
@@ -4157,7 +4345,9 @@ extension Sys {
 
         /// expiration-date. The device sets it.
         public var expirationDate: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "expiration-date") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "expiration-date")
+            }
         }
 
         /// key-type. The device sets it.
@@ -4167,12 +4357,16 @@ extension Sys {
 
         /// certificate-key-size. The device sets it.
         public var certificateKeySize: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "certificate-key-size") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "certificate-key-size")
+            }
         }
 
         /// certificate-key-curve-name. The device sets it.
         public var certificateKeyCurveName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "certificate-key-curve-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "certificate-key-curve-name")
+            }
         }
 
         /// fingerprint. The device sets it.
@@ -4189,7 +4383,8 @@ extension Sys {
 
         /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
         public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
-            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Sys.FileSslCertBundleCertificatesEdit")
+            _target = try BigipModel.EditTarget(
+                transaction, key, Self.kind, "BigipModel.Sys.FileSslCertBundleCertificatesEdit")
         }
 
         public init(_target: BigipModel.EditTarget) {
@@ -4340,7 +4535,9 @@ extension Sys {
 
         /// challenge-password.
         public var challengePassword: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "challenge-password") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "challenge-password")
+            }
         }
 
         /// checksum.
@@ -4420,7 +4617,9 @@ extension Sys {
 
         /// subject-alternative-name.
         public var subjectAlternativeName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "subject-alternative-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "subject-alternative-name")
+            }
         }
 
         /// system-path.
@@ -4621,12 +4820,16 @@ extension Sys {
 
         /// certificate-key-curve-name. Default: `none`.
         public var certificateKeyCurveName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "certificate-key-curve-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "certificate-key-curve-name")
+            }
         }
 
         /// certificate-key-size.
         public var certificateKeySize: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "certificate-key-size") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "certificate-key-size")
+            }
         }
 
         /// checksum.
@@ -4651,12 +4854,16 @@ extension Sys {
 
         /// expiration-date.
         public var expirationDate: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "expiration-date") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "expiration-date")
+            }
         }
 
         /// expiration-string.
         public var expirationString: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "expiration-string") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "expiration-string")
+            }
         }
 
         /// fingerprint.
@@ -4726,7 +4933,9 @@ extension Sys {
 
         /// subject-alternative-name.
         public var subjectAlternativeName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "subject-alternative-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "subject-alternative-name")
+            }
         }
 
         /// system-path.
@@ -4746,7 +4955,9 @@ extension Sys {
 
         /// bundle-certificates. The device sets it.
         public var bundleCertificates: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "bundle-certificates") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "bundle-certificates")
+            }
         }
     }
 
@@ -4908,7 +5119,9 @@ extension Sys {
 
         /// cs-client-port.
         public var csClientPort: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "cs-client-port") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "cs-client-port")
+            }
         }
 
         /// cs-server-addr.
@@ -4918,7 +5131,9 @@ extension Sys {
 
         /// cs-server-port.
         public var csServerPort: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "cs-server-port") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "cs-server-port")
+            }
         }
 
         /// protocol.
@@ -4933,7 +5148,9 @@ extension Sys {
 
         /// ss-client-port.
         public var ssClientPort: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ss-client-port") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "ss-client-port")
+            }
         }
 
         /// ss-server-addr.
@@ -4943,7 +5160,9 @@ extension Sys {
 
         /// ss-server-port.
         public var ssServerPort: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ss-server-port") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "ss-server-port")
+            }
         }
 
         /// type. Default: `any`.
@@ -4992,12 +5211,16 @@ extension Sys {
 
         /// inherited-devicegroup. Default: `false`.
         public var inheritedDevicegroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "inherited-devicegroup") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "inherited-devicegroup")
+            }
         }
 
         /// inherited-traffic-group. Default: `false`.
         public var inheritedTrafficGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "inherited-traffic-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "inherited-traffic-group")
+            }
         }
 
         /// no-ref-check.
@@ -5122,7 +5345,9 @@ extension Sys {
 
         /// aws-api-max-concurrency. Default: `1`.
         public var awsApiMaxConcurrency: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "aws-api-max-concurrency") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "aws-api-max-concurrency")
+            }
         }
 
         /// aws-secret-key.
@@ -5132,7 +5357,9 @@ extension Sys {
 
         /// console-inactivity-timeout.
         public var consoleInactivityTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "console-inactivity-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "console-inactivity-timeout")
+            }
         }
 
         /// custom-addr.
@@ -5152,32 +5379,44 @@ extension Sys {
 
         /// file-blacklist-path-prefix.
         public var fileBlacklistPathPrefix: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file-blacklist-path-prefix") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "file-blacklist-path-prefix")
+            }
         }
 
         /// file-blacklist-read-only-path-prefix.
         public var fileBlacklistReadOnlyPathPrefix: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file-blacklist-read-only-path-prefix") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "file-blacklist-read-only-path-prefix")
+            }
         }
 
         /// file-local-path-prefix.
         public var fileLocalPathPrefix: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file-local-path-prefix") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "file-local-path-prefix")
+            }
         }
 
         /// file-whitelist-path-prefix.
         public var fileWhitelistPathPrefix: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file-whitelist-path-prefix") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "file-whitelist-path-prefix")
+            }
         }
 
         /// gui-security-banner.
         public var guiSecurityBanner: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "gui-security-banner") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "gui-security-banner")
+            }
         }
 
         /// gui-security-banner-text.
         public var guiSecurityBannerText: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "gui-security-banner-text") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "gui-security-banner-text")
+            }
         }
 
         /// gui-setup.
@@ -5197,7 +5436,9 @@ extension Sys {
 
         /// hosts-allow-include.
         public var hostsAllowInclude: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "hosts-allow-include") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "hosts-allow-include")
+            }
         }
 
         /// lcd-display.
@@ -5367,17 +5608,23 @@ extension Sys {
 
         /// auth-pam-dashboard-timeout.
         public var authPamDashboardTimeout: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "auth-pam-dashboard-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "auth-pam-dashboard-timeout")
+            }
         }
 
         /// auth-pam-idle-timeout.
         public var authPamIdleTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "auth-pam-idle-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "auth-pam-idle-timeout")
+            }
         }
 
         /// auth-pam-validate-ip.
         public var authPamValidateIp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "auth-pam-validate-ip") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "auth-pam-validate-ip")
+            }
         }
 
         /// description.
@@ -5387,12 +5634,16 @@ extension Sys {
 
         /// fastcgi-timeout.
         public var fastcgiTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "fastcgi-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "fastcgi-timeout")
+            }
         }
 
         /// fips-cipher-version.
         public var fipsCipherVersion: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "fips-cipher-version") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "fips-cipher-version")
+            }
         }
 
         /// hostname-lookup.
@@ -5417,37 +5668,51 @@ extension Sys {
 
         /// redirect-http-to-https.
         public var redirectHttpToHttps: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "redirect-http-to-https") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "redirect-http-to-https")
+            }
         }
 
         /// request-body-max-timeout.
         public var requestBodyMaxTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "request-body-max-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "request-body-max-timeout")
+            }
         }
 
         /// request-body-min-rate.
         public var requestBodyMinRate: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "request-body-min-rate") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "request-body-min-rate")
+            }
         }
 
         /// request-body-timeout.
         public var requestBodyTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "request-body-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "request-body-timeout")
+            }
         }
 
         /// request-header-max-timeout.
         public var requestHeaderMaxTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "request-header-max-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "request-header-max-timeout")
+            }
         }
 
         /// request-header-min-rate.
         public var requestHeaderMinRate: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "request-header-min-rate") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "request-header-min-rate")
+            }
         }
 
         /// request-header-timeout.
         public var requestHeaderTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "request-header-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "request-header-timeout")
+            }
         }
 
         /// ssl-ca-cert-file.
@@ -5457,7 +5722,9 @@ extension Sys {
 
         /// ssl-certchainfile.
         public var sslCertchainfile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ssl-certchainfile") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ssl-certchainfile")
+            }
         }
 
         /// ssl-certfile.
@@ -5482,7 +5749,9 @@ extension Sys {
 
         /// ssl-ocsp-default-responder.
         public var sslOcspDefaultResponder: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ssl-ocsp-default-responder") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ssl-ocsp-default-responder")
+            }
         }
 
         /// ssl-ocsp-enable.
@@ -5492,22 +5761,30 @@ extension Sys {
 
         /// ssl-ocsp-override-responder.
         public var sslOcspOverrideResponder: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ssl-ocsp-override-responder") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ssl-ocsp-override-responder")
+            }
         }
 
         /// ssl-ocsp-responder-timeout.
         public var sslOcspResponderTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ssl-ocsp-responder-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "ssl-ocsp-responder-timeout")
+            }
         }
 
         /// ssl-ocsp-response-max-age.
         public var sslOcspResponseMaxAge: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ssl-ocsp-response-max-age") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "ssl-ocsp-response-max-age")
+            }
         }
 
         /// ssl-ocsp-response-time-skew.
         public var sslOcspResponseTimeSkew: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ssl-ocsp-response-time-skew") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "ssl-ocsp-response-time-skew")
+            }
         }
 
         /// ssl-port.
@@ -5522,12 +5799,16 @@ extension Sys {
 
         /// ssl-verify-client.
         public var sslVerifyClient: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ssl-verify-client") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ssl-verify-client")
+            }
         }
 
         /// ssl-verify-depth.
         public var sslVerifyDepth: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ssl-verify-depth") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "ssl-verify-depth")
+            }
         }
     }
 
@@ -6160,7 +6441,9 @@ extension Sys {
 
         /// license-server-port.
         public var licenseServerPort: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "license-server-port") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "license-server-port")
+            }
         }
 
         /// registration-key.
@@ -6306,22 +6589,30 @@ extension Sys {
 
         /// serverssl-profile.
         public var serversslProfile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "serverssl-profile") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "serverssl-profile")
+            }
         }
 
         /// template-delete-delay. Default: `5`.
         public var templateDeleteDelay: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "template-delete-delay") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "template-delete-delay")
+            }
         }
 
         /// template-retransmit-interval. Default: `30`.
         public var templateRetransmitInterval: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "template-retransmit-interval") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "template-retransmit-interval")
+            }
         }
 
         /// transport-profile. Default: `udp`.
         public var transportProfile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "transport-profile") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "transport-profile")
+            }
         }
     }
 
@@ -6516,7 +6807,9 @@ extension Sys {
 
         /// remote-high-speed-log.
         public var remoteHighSpeedLog: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "remote-high-speed-log") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "remote-high-speed-log")
+            }
         }
     }
 
@@ -6652,7 +6945,9 @@ extension Sys {
 
         /// common-backlogs.
         public var commonBacklogs: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "common-backlogs") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "common-backlogs")
+            }
         }
 
         /// common-include.
@@ -7039,7 +7334,9 @@ extension Sys {
 
         /// controller-addresses.
         public var controllerAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "controller-addresses") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "controller-addresses")
+            }
         }
 
         /// description.
@@ -7069,7 +7366,9 @@ extension Sys {
 
         /// logical-routing-type. Default: `none`.
         public var logicalRoutingType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "logical-routing-type") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "logical-routing-type")
+            }
         }
 
         /// port. Default: `6640`.
@@ -7079,17 +7378,23 @@ extension Sys {
 
         /// tunnel-floating-addresses.
         public var tunnelFloatingAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tunnel-floating-addresses") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "tunnel-floating-addresses")
+            }
         }
 
         /// tunnel-local-address.
         public var tunnelLocalAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tunnel-local-address") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "tunnel-local-address")
+            }
         }
 
         /// tunnel-maintenance-mode. Default: `active`.
         public var tunnelMaintenanceMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tunnel-maintenance-mode") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "tunnel-maintenance-mode")
+            }
         }
     }
 
@@ -7375,7 +7680,9 @@ extension Sys {
 
         /// low-priority-trap.
         public var lowPriorityTrap: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "low-priority-trap") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "low-priority-trap")
+            }
         }
 
         /// mask.
@@ -7454,7 +7761,9 @@ extension Sys {
 
         /// from-line-override.
         public var fromLineOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "from-line-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "from-line-override")
+            }
         }
 
         /// mailhub.
@@ -7713,7 +8022,9 @@ extension Sys {
 
         /// client-call-id.
         public var clientCallId: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "client-call-id") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "client-call-id")
+            }
         }
 
         /// client-ip.
@@ -7723,7 +8034,9 @@ extension Sys {
 
         /// server-call-id.
         public var serverCallId: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "server-call-id") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "server-call-id")
+            }
         }
 
         /// server-ip.
@@ -7954,7 +8267,9 @@ extension Sys {
 
         /// max-script-run-time. Default: `300`.
         public var maxScriptRunTime: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-script-run-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-script-run-time")
+            }
         }
     }
 
@@ -8284,7 +8599,9 @@ extension Sys {
 
         /// max-datagram-size. Default: `1400`.
         public var maxDatagramSize: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-datagram-size") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-datagram-size")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -8328,17 +8645,23 @@ extension Sys {
 
         /// authentication-disabled. Default: `false`.
         public var authenticationDisabled: Swift.Bool? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "authentication-disabled") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "authentication-disabled")
+            }
         }
 
         /// authentication-enabled. Default: `false`.
         public var authenticationEnabled: Swift.Bool? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "authentication-enabled") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "authentication-enabled")
+            }
         }
 
         /// encrypted-connection. Default: `none`.
         public var encryptedConnection: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "encrypted-connection") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "encrypted-connection")
+            }
         }
 
         /// from-address.
@@ -8363,17 +8686,23 @@ extension Sys {
 
         /// password-encrypted.
         public var passwordEncrypted: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "password-encrypted") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "password-encrypted")
+            }
         }
 
         /// smtp-server-host-name.
         public var smtpServerHostName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-server-host-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-server-host-name")
+            }
         }
 
         /// smtp-server-port. Default: `25`.
         public var smtpServerPort: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "smtp-server-port") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "smtp-server-port")
+            }
         }
 
         /// username.
@@ -8412,7 +8741,9 @@ extension Sys {
 
         /// allowed-addresses.
         public var allowedAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "allowed-addresses") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "allowed-addresses")
+            }
         }
 
         /// auth-trap.
@@ -8580,7 +8911,9 @@ extension Sys {
 
         /// auth-password-encrypted.
         public var authPasswordEncrypted: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "auth-password-encrypted") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "auth-password-encrypted")
+            }
         }
 
         /// auth-protocol.
@@ -8625,7 +8958,9 @@ extension Sys {
 
         /// privacy-password-encrypted.
         public var privacyPasswordEncrypted: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "privacy-password-encrypted") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "privacy-password-encrypted")
+            }
         }
 
         /// privacy-protocol.
@@ -8679,7 +9014,9 @@ extension Sys {
 
         /// auth-password-encrypted.
         public var authPasswordEncrypted: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "auth-password-encrypted") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "auth-password-encrypted")
+            }
         }
 
         /// auth-protocol.
@@ -8704,7 +9041,9 @@ extension Sys {
 
         /// privacy-password-encrypted.
         public var privacyPasswordEncrypted: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "privacy-password-encrypted") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "privacy-password-encrypted")
+            }
         }
 
         /// privacy-protocol.
@@ -9164,12 +9503,16 @@ extension Sys {
 
         /// last-checked-auto-mode.
         public var lastCheckedAutoMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-checked-auto-mode") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-checked-auto-mode")
+            }
         }
 
         /// last-checked-version.
         public var lastCheckedVersion: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-checked-version") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-checked-version")
+            }
         }
 
         /// priority. Default: `optional`.
@@ -9292,12 +9635,16 @@ extension Sys {
 
         /// fips-cipher-version.
         public var fipsCipherVersion: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "fips-cipher-version") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "fips-cipher-version")
+            }
         }
 
         /// inactivity-timeout.
         public var inactivityTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "inactivity-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "inactivity-timeout")
+            }
         }
 
         /// include.
@@ -9356,7 +9703,9 @@ extension Sys {
 
         /// secondary-peer-addr.
         public var secondaryPeerAddr: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "secondary-peer-addr") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "secondary-peer-addr")
+            }
         }
 
         /// state.
@@ -9419,12 +9768,16 @@ extension Sys {
 
         /// clustered-host-slot.
         public var clusteredHostSlot: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "clustered-host-slot") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "clustered-host-slot")
+            }
         }
 
         /// clustered-message-slot.
         public var clusteredMessageSlot: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "clustered-message-slot") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "clustered-message-slot")
+            }
         }
 
         /// console-log.
@@ -9847,7 +10200,9 @@ extension Sys {
 
         /// initial-disposition.
         public var initialDisposition: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "initial-disposition") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "initial-disposition")
+            }
         }
 
         /// is-custom. Default: `false`.
@@ -9862,12 +10217,16 @@ extension Sys {
 
         /// is-security-category.
         public var isSecurityCategory: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "is-security-category") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "is-security-category")
+            }
         }
 
         /// parent-cat-number.
         public var parentCatNumber: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "parent-cat-number") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "parent-cat-number")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -9877,7 +10236,9 @@ extension Sys {
 
         /// severity-level.
         public var severityLevel: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "severity-level") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "severity-level")
+            }
         }
     }
 

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * security/datasync/global-profile.
@@ -31,7 +32,9 @@ public final class DatasyncGlobalProfile extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DatasyncGlobalProfile(Observation observation) { super(KIND, ACCESS, observation); }
+    public DatasyncGlobalProfile(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class DatasyncGlobalProfile extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DatasyncGlobalProfile> allIn(View view) { return all(view, KIND, DatasyncGlobalProfile::new); }
+    public static Map<String, DatasyncGlobalProfile> allIn(View view) {
+        return all(view, KIND, DatasyncGlobalProfile::new);
+    }
 
     /**
      * activation-epoch. Default: <code>2147483647</code>.
@@ -47,7 +52,9 @@ public final class DatasyncGlobalProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> activationEpoch() { return readText("activation-epoch"); }
+    public Optional<String> activationEpoch() {
+        return readText("activation-epoch");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class DatasyncGlobalProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * create-timestamp. Default: <code>0</code>.
@@ -63,7 +72,9 @@ public final class DatasyncGlobalProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong createTimestamp() { return readInteger("create-timestamp"); }
+    public OptionalLong createTimestamp() {
+        return readInteger("create-timestamp");
+    }
 
     /**
      * deactivation-epoch. Default: <code>2147483647</code>.
@@ -71,7 +82,9 @@ public final class DatasyncGlobalProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> deactivationEpoch() { return readText("deactivation-epoch"); }
+    public Optional<String> deactivationEpoch() {
+        return readText("deactivation-epoch");
+    }
 
     /**
      * grace-time. Default: <code>2147483647</code>.
@@ -79,7 +92,9 @@ public final class DatasyncGlobalProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> graceTime() { return readText("grace-time"); }
+    public Optional<String> graceTime() {
+        return readText("grace-time");
+    }
 
     /**
      * hash-alg. Default: <code>default</code>.
@@ -87,7 +102,9 @@ public final class DatasyncGlobalProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hashAlg() { return readText("hash-alg"); }
+    public Optional<String> hashAlg() {
+        return readText("hash-alg");
+    }
 
     /**
      * mac-alg. Default: <code>default</code>.
@@ -95,7 +112,9 @@ public final class DatasyncGlobalProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> macAlg() { return readText("mac-alg"); }
+    public Optional<String> macAlg() {
+        return readText("mac-alg");
+    }
 
     /**
      * master-key. Default: <code>auto</code>.
@@ -103,7 +122,9 @@ public final class DatasyncGlobalProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> masterKey() { return readText("master-key"); }
+    public Optional<String> masterKey() {
+        return readText("master-key");
+    }
 
     /**
      * max-rows. Default: <code>2147483647</code>.
@@ -111,7 +132,9 @@ public final class DatasyncGlobalProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> maxRows() { return readText("max-rows"); }
+    public Optional<String> maxRows() {
+        return readText("max-rows");
+    }
 
     /**
      * min-rows. Default: <code>2147483647</code>.
@@ -119,7 +142,9 @@ public final class DatasyncGlobalProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> minRows() { return readText("min-rows"); }
+    public Optional<String> minRows() {
+        return readText("min-rows");
+    }
 
     /**
      * mode-of-op. Default: <code>default</code>.
@@ -127,7 +152,9 @@ public final class DatasyncGlobalProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> modeOfOp() { return readText("mode-of-op"); }
+    public Optional<String> modeOfOp() {
+        return readText("mode-of-op");
+    }
 
     /**
      * params.
@@ -135,7 +162,9 @@ public final class DatasyncGlobalProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> params() { return readText("params"); }
+    public Optional<String> params() {
+        return readText("params");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -143,7 +172,9 @@ public final class DatasyncGlobalProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * regen-interval. Default: <code>2147483647</code>.
@@ -151,7 +182,9 @@ public final class DatasyncGlobalProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> regenInterval() { return readText("regen-interval"); }
+    public Optional<String> regenInterval() {
+        return readText("regen-interval");
+    }
 
     /**
      * regen-time-offset. Default: <code>2147483647</code>.
@@ -159,7 +192,9 @@ public final class DatasyncGlobalProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> regenTimeOffset() { return readText("regen-time-offset"); }
+    public Optional<String> regenTimeOffset() {
+        return readText("regen-time-offset");
+    }
 
     /**
      * rsa-bits. Default: <code>2147483647</code>.
@@ -167,7 +202,9 @@ public final class DatasyncGlobalProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rsaBits() { return readText("rsa-bits"); }
+    public Optional<String> rsaBits() {
+        return readText("rsa-bits");
+    }
 
     /**
      * rsa-exp. Default: <code>default</code>.
@@ -175,7 +212,9 @@ public final class DatasyncGlobalProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rsaExp() { return readText("rsa-exp"); }
+    public Optional<String> rsaExp() {
+        return readText("rsa-exp");
+    }
 
     /**
      * scramble-alg. Default: <code>default</code>.
@@ -183,7 +222,9 @@ public final class DatasyncGlobalProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> scrambleAlg() { return readText("scramble-alg"); }
+    public Optional<String> scrambleAlg() {
+        return readText("scramble-alg");
+    }
 
     /**
      * table. Default: <code>error</code>.
@@ -191,5 +232,7 @@ public final class DatasyncGlobalProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> table() { return readText("table"); }
+    public Optional<String> table() {
+        return readText("table");
+    }
 }

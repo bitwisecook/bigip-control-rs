@@ -5,14 +5,15 @@
 
 package io.github.bitwisecook.bigip.model.gtm;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * gtm/wideip/mx.
@@ -32,7 +33,9 @@ public final class WideipMx extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public WideipMx(Observation observation) { super(KIND, ACCESS, observation); }
+    public WideipMx(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -40,7 +43,9 @@ public final class WideipMx extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, WideipMx> allIn(View view) { return all(view, KIND, WideipMx::new); }
+    public static Map<String, WideipMx> allIn(View view) {
+        return all(view, KIND, WideipMx::new);
+    }
 
     /**
      * app-service.
@@ -48,7 +53,9 @@ public final class WideipMx extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -56,7 +63,9 @@ public final class WideipMx extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * disabled. Default: <code>true</code>.
@@ -64,7 +73,9 @@ public final class WideipMx extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> disabled() { return readFlag("disabled"); }
+    public Optional<Boolean> disabled() {
+        return readFlag("disabled");
+    }
 
     /**
      * enabled. Default: <code>true</code>.
@@ -72,7 +83,9 @@ public final class WideipMx extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> enabled() { return readFlag("enabled"); }
+    public Optional<Boolean> enabled() {
+        return readFlag("enabled");
+    }
 
     /**
      * failure-rcode. Default: <code>noerror</code>.
@@ -80,7 +93,9 @@ public final class WideipMx extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> failureRcode() { return readText("failure-rcode"); }
+    public Optional<String> failureRcode() {
+        return readText("failure-rcode");
+    }
 
     /**
      * failure-rcode-response. Default: <code>disabled</code>.
@@ -88,7 +103,9 @@ public final class WideipMx extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> failureRcodeResponse() { return readText("failure-rcode-response"); }
+    public Optional<String> failureRcodeResponse() {
+        return readText("failure-rcode-response");
+    }
 
     /**
      * failure-rcode-ttl. Default: <code>0</code>.
@@ -96,7 +113,9 @@ public final class WideipMx extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong failureRcodeTtl() { return readInteger("failure-rcode-ttl"); }
+    public OptionalLong failureRcodeTtl() {
+        return readInteger("failure-rcode-ttl");
+    }
 
     /**
      * last-resort-pool.
@@ -104,7 +123,9 @@ public final class WideipMx extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lastResortPool() { return readText("last-resort-pool"); }
+    public Optional<String> lastResortPool() {
+        return readText("last-resort-pool");
+    }
 
     /**
      * load-balancing-decision-log-verbosity. Default: <code>0</code>.
@@ -112,7 +133,9 @@ public final class WideipMx extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> loadBalancingDecisionLogVerbosity() { return readText("load-balancing-decision-log-verbosity"); }
+    public Optional<String> loadBalancingDecisionLogVerbosity() {
+        return readText("load-balancing-decision-log-verbosity");
+    }
 
     /**
      * minimal-response. Default: <code>enabled</code>.
@@ -120,7 +143,9 @@ public final class WideipMx extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> minimalResponse() { return readText("minimal-response"); }
+    public Optional<String> minimalResponse() {
+        return readText("minimal-response");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -128,7 +153,9 @@ public final class WideipMx extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * persist-cidr-ipv4. Default: <code>32</code>.
@@ -136,7 +163,9 @@ public final class WideipMx extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong persistCidrIpv4() { return readInteger("persist-cidr-ipv4"); }
+    public OptionalLong persistCidrIpv4() {
+        return readInteger("persist-cidr-ipv4");
+    }
 
     /**
      * persist-cidr-ipv6. Default: <code>128</code>.
@@ -144,7 +173,9 @@ public final class WideipMx extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong persistCidrIpv6() { return readInteger("persist-cidr-ipv6"); }
+    public OptionalLong persistCidrIpv6() {
+        return readInteger("persist-cidr-ipv6");
+    }
 
     /**
      * persistence. Default: <code>disabled</code>.
@@ -152,7 +183,9 @@ public final class WideipMx extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> persistence() { return readText("persistence"); }
+    public Optional<String> persistence() {
+        return readText("persistence");
+    }
 
     /**
      * pool-lb-mode. Default: <code>round-robin</code>.
@@ -160,7 +193,9 @@ public final class WideipMx extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> poolLbMode() { return readText("pool-lb-mode"); }
+    public Optional<String> poolLbMode() {
+        return readText("pool-lb-mode");
+    }
 
     /**
      * ttl-persistence. Default: <code>3600</code>.
@@ -168,7 +203,9 @@ public final class WideipMx extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ttlPersistence() { return readInteger("ttl-persistence"); }
+    public OptionalLong ttlPersistence() {
+        return readInteger("ttl-persistence");
+    }
 
     /**
      * type.
@@ -176,7 +213,9 @@ public final class WideipMx extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 
     /**
      * undefined.
@@ -184,7 +223,9 @@ public final class WideipMx extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> undefined() { return readText("undefined"); }
+    public Optional<String> undefined() {
+        return readText("undefined");
+    }
 
     /**
      * rules.
@@ -192,5 +233,7 @@ public final class WideipMx extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> rules() { return readNames("rules"); }
+    public Optional<List<String>> rules() {
+        return readNames("rules");
+    }
 }

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.gtm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * gtm/monitor/real-server.
@@ -31,7 +32,9 @@ public final class MonitorRealServer extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public MonitorRealServer(Observation observation) { super(KIND, ACCESS, observation); }
+    public MonitorRealServer(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class MonitorRealServer extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, MonitorRealServer> allIn(View view) { return all(view, KIND, MonitorRealServer::new); }
+    public static Map<String, MonitorRealServer> allIn(View view) {
+        return all(view, KIND, MonitorRealServer::new);
+    }
 
     /**
      * agent.
@@ -47,7 +52,9 @@ public final class MonitorRealServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> agent() { return readText("agent"); }
+    public Optional<String> agent() {
+        return readText("agent");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class MonitorRealServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * tm-command.
@@ -63,7 +72,9 @@ public final class MonitorRealServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmCommand() { return readText("tm-command"); }
+    public Optional<String> tmCommand() {
+        return readText("tm-command");
+    }
 
     /**
      * defaults-from.
@@ -71,7 +82,9 @@ public final class MonitorRealServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class MonitorRealServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * destination.
@@ -87,7 +102,9 @@ public final class MonitorRealServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> destination() { return readText("destination"); }
+    public Optional<String> destination() {
+        return readText("destination");
+    }
 
     /**
      * ignore-down-response.
@@ -95,7 +112,9 @@ public final class MonitorRealServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ignoreDownResponse() { return readText("ignore-down-response"); }
+    public Optional<String> ignoreDownResponse() {
+        return readText("ignore-down-response");
+    }
 
     /**
      * interval.
@@ -103,7 +122,9 @@ public final class MonitorRealServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong interval() { return readInteger("interval"); }
+    public OptionalLong interval() {
+        return readInteger("interval");
+    }
 
     /**
      * method.
@@ -111,7 +132,9 @@ public final class MonitorRealServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> method() { return readText("method"); }
+    public Optional<String> method() {
+        return readText("method");
+    }
 
     /**
      * metrics.
@@ -119,7 +142,9 @@ public final class MonitorRealServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> metrics() { return readText("metrics"); }
+    public Optional<String> metrics() {
+        return readText("metrics");
+    }
 
     /**
      * tm-partition.
@@ -127,7 +152,9 @@ public final class MonitorRealServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * probe-timeout.
@@ -135,7 +162,9 @@ public final class MonitorRealServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong probeTimeout() { return readInteger("probe-timeout"); }
+    public OptionalLong probeTimeout() {
+        return readInteger("probe-timeout");
+    }
 
     /**
      * timeout.
@@ -143,5 +172,7 @@ public final class MonitorRealServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong timeout() { return readInteger("timeout"); }
+    public OptionalLong timeout() {
+        return readInteger("timeout");
+    }
 }

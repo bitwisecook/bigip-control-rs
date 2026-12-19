@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class Cm(Object):
     """cm.
 
@@ -18,7 +17,6 @@ class Cm(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class AddToTrust(Object):
     """cm/add-to-trust.
@@ -61,7 +59,6 @@ class AddToTrust(Object):
     @property
     def username(self) -> str | None:
         """username."""
-
 
 class Cert(Object):
     """cm/cert.
@@ -153,7 +150,6 @@ class Cert(Object):
     def version(self) -> int | None:
         """version."""
 
-
 class ConfigSync(Object):
     """cm/config-sync.
 
@@ -162,7 +158,6 @@ class ConfigSync(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class DeviceObject(Object):
     """cm/device.
@@ -275,7 +270,6 @@ class DeviceObject(Object):
     def version(self) -> str | None:
         """version."""
 
-
 class DeviceGroup(Object):
     """cm/device-group.
 
@@ -321,7 +315,6 @@ class DeviceGroup(Object):
     def devices(self) -> str | None:
         """devices."""
 
-
 class DeviceGroupDevices(Object):
     """cm/device-group/devices.
 
@@ -334,7 +327,6 @@ class DeviceGroupDevices(Object):
     def set_sync_leader(self) -> bool | None:
         """set-sync-leader. Default: ``false``."""
 
-
 class FailoverStatus(Object):
     """cm/failover-status.
 
@@ -343,7 +335,6 @@ class FailoverStatus(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class KeyObject(Object):
     """cm/key.
@@ -408,7 +399,6 @@ class KeyObject(Object):
     def updated_by(self) -> str | None:
         """updated-by."""
 
-
 class RemoveFromTrust(Object):
     """cm/remove-from-trust.
 
@@ -427,7 +417,6 @@ class RemoveFromTrust(Object):
     def non_ca_device(self) -> bool | None:
         """non-ca-device."""
 
-
 class Sha1Fingerprint(Object):
     """cm/sha1-fingerprint.
 
@@ -436,7 +425,6 @@ class Sha1Fingerprint(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class SniffUpdates(Object):
     """cm/sniff-updates.
@@ -447,7 +435,6 @@ class SniffUpdates(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class SyncStatus(Object):
     """cm/sync-status.
 
@@ -456,7 +443,6 @@ class SyncStatus(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TrafficGroup(Object):
     """cm/traffic-group.
@@ -505,7 +491,6 @@ class TrafficGroup(Object):
     @property
     def ha_order(self) -> list[str] | None:
         """ha-order."""
-
 
 class TrustDomain(Object):
     """cm/trust-domain.
@@ -573,7 +558,6 @@ class TrustDomain(Object):
     def username(self) -> str | None:
         """username."""
 
-
 class WatchDevicegroupDevice(Object):
     """cm/watch-devicegroup-device.
 
@@ -582,7 +566,6 @@ class WatchDevicegroupDevice(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class WatchSysDevice(Object):
     """cm/watch-sys-device.
@@ -593,7 +576,6 @@ class WatchSysDevice(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class WatchTrafficgroupDevice(Object):
     """cm/watch-trafficgroup-device.
 
@@ -602,7 +584,6 @@ class WatchTrafficgroupDevice(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 __all__ = [
     "AddToTrust",

@@ -50,17 +50,23 @@ extension Security {
 
         /// collect-all-dos-statistic. Default: `disabled`.
         public var collectAllDosStatistic: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "collect-all-dos-statistic") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "collect-all-dos-statistic")
+            }
         }
 
         /// collected-stats-external-logging.
         public var collectedStatsExternalLogging: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "collected-stats-external-logging") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "collected-stats-external-logging")
+            }
         }
 
         /// collected-stats-internal-logging. Default: `enabled`.
         public var collectedStatsInternalLogging: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "collected-stats-internal-logging") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "collected-stats-internal-logging")
+            }
         }
 
         /// tm-name.
@@ -104,12 +110,16 @@ extension Security {
 
         /// current-version-create-datetime.
         public var currentVersionCreateDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "current-version-create-datetime") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "current-version-create-datetime")
+            }
         }
 
         /// download-available. Default: `no`.
         public var downloadAvailable: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "download-available") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "download-available")
+            }
         }
 
         /// file.
@@ -149,7 +159,9 @@ extension Security {
 
         /// progress-status-datetime.
         public var progressStatusDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "progress-status-datetime") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "progress-status-datetime")
+            }
         }
 
         /// readme.
@@ -178,7 +190,9 @@ extension Security {
 
         /// alert-client-side-caching. Default: `enabled`.
         public var alertClientSideCaching: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "alert-client-side-caching") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "alert-client-side-caching")
+            }
         }
 
         /// alert-identifier.
@@ -203,7 +217,9 @@ extension Security {
 
         /// alert-token-header. Default: `Alert-Token`.
         public var alertTokenHeader: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "alert-token-header") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "alert-token-header")
+            }
         }
 
         /// app-service.
@@ -213,7 +229,9 @@ extension Security {
 
         /// before-load-function.
         public var beforeLoadFunction: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "before-load-function") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "before-load-function")
+            }
         }
 
         /// case-insensitive. Default: `false`.
@@ -233,7 +251,9 @@ extension Security {
 
         /// cloud-service-pool.
         public var cloudServicePool: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "cloud-service-pool") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "cloud-service-pool")
+            }
         }
 
         /// config-location. Default: `/UGZKSAIVUD/`.
@@ -253,12 +273,16 @@ extension Security {
 
         /// encryption-staging-mode. Default: `disabled`.
         public var encryptionStagingMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "encryption-staging-mode") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "encryption-staging-mode")
+            }
         }
 
         /// gui-type-bitmask. Default: `30`.
         public var guiTypeBitmask: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "gui-type-bitmask") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "gui-type-bitmask")
+            }
         }
 
         /// inspected-users.
@@ -268,7 +292,9 @@ extension Security {
 
         /// javascript-location. Default: `/NJIUYTGHN/`.
         public var javascriptLocation: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "javascript-location") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "javascript-location")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -278,12 +304,16 @@ extension Security {
 
         /// risk-engine-publisher.
         public var riskEnginePublisher: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "risk-engine-publisher") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "risk-engine-publisher")
+            }
         }
 
         /// suggested-username-header. Default: `Ajax-Username`.
         public var suggestedUsernameHeader: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "suggested-username-header") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "suggested-username-header")
+            }
         }
 
         /// trigger-irule. Default: `disabled`.
@@ -293,7 +323,9 @@ extension Security {
 
         /// whitelist-custom-alerts.
         public var whitelistCustomAlerts: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "whitelist-custom-alerts") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "whitelist-custom-alerts")
+            }
         }
 
         /// users.
@@ -418,12 +450,16 @@ extension Security {
 
         /// current-version-create-datetime.
         public var currentVersionCreateDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "current-version-create-datetime") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "current-version-create-datetime")
+            }
         }
 
         /// download-available. Default: `no`.
         public var downloadAvailable: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "download-available") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "download-available")
+            }
         }
 
         /// file.
@@ -463,7 +499,9 @@ extension Security {
 
         /// progress-status-datetime.
         public var progressStatusDatetime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "progress-status-datetime") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "progress-status-datetime")
+            }
         }
 
         /// readme.
@@ -473,7 +511,9 @@ extension Security {
 
         /// update-automatically. Default: `disabled`.
         public var updateAutomatically: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "update-automatically") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "update-automatically")
+            }
         }
     }
 
@@ -487,7 +527,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.BlacklistPublisherAllBlacklistPublisher")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.BlacklistPublisherAllBlacklistPublisher")
             self.observation = observation
         }
 
@@ -506,7 +547,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.BlacklistPublisherBlacklistPublisherStats")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.BlacklistPublisherBlacklistPublisherStats")
             self.observation = observation
         }
 
@@ -632,7 +674,9 @@ extension Security {
 
         /// route-advertisement-nexthop.
         public var routeAdvertisementNexthop: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "route-advertisement-nexthop") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "route-advertisement-nexthop")
+            }
         }
 
         /// route-domain.
@@ -714,7 +758,9 @@ extension Security {
 
         /// inject-javascript. Default: `disabled`.
         public var injectJavascript: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "inject-javascript") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "inject-javascript")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -724,22 +770,30 @@ extension Security {
 
         /// send-brute-force-challenge. Default: `disabled`.
         public var sendBruteForceChallenge: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "send-brute-force-challenge") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "send-brute-force-challenge")
+            }
         }
 
         /// send-javascript-challenge. Default: `disabled`.
         public var sendJavascriptChallenge: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "send-javascript-challenge") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "send-javascript-challenge")
+            }
         }
 
         /// send-javascript-efoxy. Default: `disabled`.
         public var sendJavascriptEfoxy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "send-javascript-efoxy") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "send-javascript-efoxy")
+            }
         }
 
         /// send-javascript-fingerprint. Default: `disabled`.
         public var sendJavascriptFingerprint: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "send-javascript-fingerprint") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "send-javascript-fingerprint")
+            }
         }
     }
 
@@ -848,7 +902,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.BotDefenseProfileAnomalyCategoryOverrides")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.BotDefenseProfileAnomalyCategoryOverrides")
             self.observation = observation
         }
 
@@ -943,7 +998,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.BotDefenseProfileMicroServicesClassOverrides")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.BotDefenseProfileMicroServicesClassOverrides")
             self.observation = observation
         }
 
@@ -981,7 +1037,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.BotDefenseProfileSignatureCategoryOverrides")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.BotDefenseProfileSignatureCategoryOverrides")
             self.observation = observation
         }
 
@@ -1000,7 +1057,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.BotDefenseProfileSignatureOverrides")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.BotDefenseProfileSignatureOverrides")
             self.observation = observation
         }
 
@@ -1333,7 +1391,9 @@ extension Security {
 
         /// activation-epoch.
         public var activationEpoch: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "activation-epoch") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "activation-epoch")
+            }
         }
 
         /// app-service.
@@ -1353,12 +1413,16 @@ extension Security {
 
         /// profile-chksum.
         public var profileChksum: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "profile-chksum") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "profile-chksum")
+            }
         }
 
         /// rows-available.
         public var rowsAvailable: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "rows-available") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "rows-available")
+            }
         }
 
         /// rows-in-use.
@@ -1402,12 +1466,16 @@ extension Security {
 
         /// create-timestamp. Default: `0`.
         public var createTimestamp: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "create-timestamp") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "create-timestamp")
+            }
         }
 
         /// deactivation-epoch. Default: `2147483647`.
         public var deactivationEpoch: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "deactivation-epoch") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "deactivation-epoch")
+            }
         }
 
         /// grace-time. Default: `2147483647`.
@@ -1462,7 +1530,9 @@ extension Security {
 
         /// regen-time-offset. Default: `2147483647`.
         public var regenTimeOffset: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "regen-time-offset") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "regen-time-offset")
+            }
         }
 
         /// rsa-bits. Default: `2147483647`.
@@ -1526,12 +1596,16 @@ extension Security {
 
         /// gen-timeout-sec.
         public var genTimeoutSec: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "gen-timeout-sec") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "gen-timeout-sec")
+            }
         }
 
         /// keep-conf-files.
         public var keepConfFiles: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "keep-conf-files") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "keep-conf-files")
+            }
         }
 
         /// max-gen-rows.
@@ -1541,7 +1615,9 @@ extension Security {
 
         /// min-cpu-percent.
         public var minCpuPercent: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "min-cpu-percent") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "min-cpu-percent")
+            }
         }
 
         /// min-mem-mb.
@@ -1551,7 +1627,9 @@ extension Security {
 
         /// offline-until-gen.
         public var offlineUntilGen: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "offline-until-gen") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "offline-until-gen")
+            }
         }
 
         /// rows-bulk.
@@ -1610,17 +1688,23 @@ extension Security {
 
         /// original-create-comment.
         public var originalCreateComment: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "original-create-comment") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "original-create-comment")
+            }
         }
 
         /// original-create-device.
         public var originalCreateDevice: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "original-create-device") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "original-create-device")
+            }
         }
 
         /// original-create-time.
         public var originalCreateTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "original-create-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "original-create-time")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -1813,7 +1897,9 @@ extension Security {
 
         /// header-opcode-exclusion.
         public var headerOpcodeExclusion: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "header-opcode-exclusion") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "header-opcode-exclusion")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -1823,12 +1909,16 @@ extension Security {
 
         /// query-type-filter.
         public var queryTypeFilter: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "query-type-filter") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "query-type-filter")
+            }
         }
 
         /// query-type-inclusion. Default: `no`.
         public var queryTypeInclusion: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "query-type-inclusion") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "query-type-inclusion")
+            }
         }
     }
 
@@ -2053,7 +2143,9 @@ extension Security {
 
         /// signature-references.
         public var signatureReferences: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "signature-references") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "signature-references")
+            }
         }
 
         /// user-defined. Default: `true`.
@@ -2121,7 +2213,9 @@ extension Security {
 
         /// auto-threshold-sensitivity. Default: `50`.
         public var autoThresholdSensitivity: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "auto-threshold-sensitivity") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "auto-threshold-sensitivity")
+            }
         }
 
         /// log-publisher.
@@ -2136,7 +2230,9 @@ extension Security {
 
         /// threshold-sensitivity. Default: `medium`.
         public var thresholdSensitivity: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "threshold-sensitivity") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "threshold-sensitivity")
+            }
         }
     }
 
@@ -2323,7 +2419,9 @@ extension Security {
 
         /// threshold-sensitivity. Default: `medium`.
         public var thresholdSensitivity: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "threshold-sensitivity") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "threshold-sensitivity")
+            }
         }
 
         /// whitelist.
@@ -2377,7 +2475,9 @@ extension Security {
 
         /// single-page-application. Default: `disabled`.
         public var singlePageApplication: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "single-page-application") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "single-page-application")
+            }
         }
 
         /// trigger-irule.
@@ -2435,7 +2535,9 @@ extension Security {
 
         /// behavioral-analysis. Default: `disabled`.
         public var behavioralAnalysis: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "behavioral-analysis") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "behavioral-analysis")
+            }
         }
     }
 
@@ -2464,22 +2566,30 @@ extension Security {
 
         /// prot-err-atck-rate-incr. Default: `500`.
         public var protErrAtckRateIncr: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "prot-err-atck-rate-incr") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "prot-err-atck-rate-incr")
+            }
         }
 
         /// prot-err-atck-rate-limit. Default: `10000`.
         public var protErrAtckRateLimit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "prot-err-atck-rate-limit") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "prot-err-atck-rate-limit")
+            }
         }
 
         /// prot-err-atck-rate-threshold. Default: `1000`.
         public var protErrAtckRateThreshold: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "prot-err-atck-rate-threshold") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "prot-err-atck-rate-threshold")
+            }
         }
 
         /// prot-err-attack-detection. Default: `disabled`.
         public var protErrAttackDetection: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "prot-err-attack-detection") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "prot-err-attack-detection")
+            }
         }
     }
 
@@ -2508,22 +2618,30 @@ extension Security {
 
         /// prot-err-atck-rate-increase. Default: `500`.
         public var protErrAtckRateIncrease: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "prot-err-atck-rate-increase") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "prot-err-atck-rate-increase")
+            }
         }
 
         /// prot-err-atck-rate-limit. Default: `10000`.
         public var protErrAtckRateLimit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "prot-err-atck-rate-limit") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "prot-err-atck-rate-limit")
+            }
         }
 
         /// prot-err-atck-rate-threshold. Default: `1000`.
         public var protErrAtckRateThreshold: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "prot-err-atck-rate-threshold") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "prot-err-atck-rate-threshold")
+            }
         }
 
         /// prot-err-attack-detection. Default: `disabled`.
         public var protErrAttackDetection: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "prot-err-attack-detection") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "prot-err-attack-detection")
+            }
         }
     }
 
@@ -2840,7 +2958,9 @@ extension Security {
 
         /// refresh-interval. Default: `60`.
         public var refreshInterval: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "refresh-interval") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "refresh-interval")
+            }
         }
     }
 
@@ -2894,12 +3014,16 @@ extension Security {
 
         /// enforced-policy-rules.
         public var enforcedPolicyRules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "enforced-policy-rules") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "enforced-policy-rules")
+            }
         }
 
         /// staged-policy-rules.
         public var stagedPolicyRules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "staged-policy-rules") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "staged-policy-rules")
+            }
         }
     }
 
@@ -2937,7 +3061,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.FirewallGlobalRulesEnforcedPolicyRules")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.FirewallGlobalRulesEnforcedPolicyRules")
             self.observation = observation
         }
 
@@ -2961,7 +3086,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.FirewallGlobalRulesStagedPolicyRules")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.FirewallGlobalRulesStagedPolicyRules")
             self.observation = observation
         }
 
@@ -3288,7 +3414,9 @@ extension Security {
 
         /// irule-sample-rate. Default: `1`.
         public var iruleSampleRate: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "irule-sample-rate") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "irule-sample-rate")
+            }
         }
 
         /// log. Default: `no`.
@@ -3396,12 +3524,16 @@ extension Security {
 
         /// drop-on-l7-mismatch. Default: `yes`.
         public var dropOnL7Mismatch: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drop-on-l7-mismatch") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "drop-on-l7-mismatch")
+            }
         }
 
         /// log-on-l7-mismatch. Default: `no`.
         public var logOnL7Mismatch: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "log-on-l7-mismatch") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "log-on-l7-mismatch")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -3494,7 +3626,9 @@ extension Security {
 
         /// irule-sample-rate. Default: `1`.
         public var iruleSampleRate: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "irule-sample-rate") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "irule-sample-rate")
+            }
         }
 
         /// log. Default: `no`.
@@ -3747,7 +3881,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.FlowspecRouteInjectorFlowspecAdvertisedRouteInfo")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.FlowspecRouteInjectorFlowspecAdvertisedRouteInfo")
             self.observation = observation
         }
 
@@ -3785,7 +3920,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.FlowspecRouteInjectorProfileNeighbor")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.FlowspecRouteInjectorProfileNeighbor")
             self.observation = observation
         }
 
@@ -3935,7 +4071,9 @@ extension Security {
 
         /// bl-match-direction. Default: `source`.
         public var blMatchDirection: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "bl-match-direction") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "bl-match-direction")
+            }
         }
 
         /// description.
@@ -4056,7 +4194,9 @@ extension Security {
 
         /// ip-intelligence-policy.
         public var ipIntelligencePolicy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ip-intelligence-policy") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ip-intelligence-policy")
+            }
         }
 
         /// tm-name.
@@ -4134,12 +4274,16 @@ extension Security {
 
         /// default-log-blacklist-hit-only. Default: `no`.
         public var defaultLogBlacklistHitOnly: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "default-log-blacklist-hit-only") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "default-log-blacklist-hit-only")
+            }
         }
 
         /// default-log-blacklist-whitelist-hit. Default: `no`.
         public var defaultLogBlacklistWhitelistHit: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "default-log-blacklist-whitelist-hit") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "default-log-blacklist-whitelist-hit")
+            }
         }
 
         /// description.
@@ -4350,7 +4494,9 @@ extension Security {
 
         /// dos-network-publisher.
         public var dosNetworkPublisher: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "dos-network-publisher") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "dos-network-publisher")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -4360,12 +4506,16 @@ extension Security {
 
         /// protocol-dns-dos-publisher.
         public var protocolDnsDosPublisher: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "protocol-dns-dos-publisher") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "protocol-dns-dos-publisher")
+            }
         }
 
         /// protocol-sip-dos-publisher.
         public var protocolSipDosPublisher: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "protocol-sip-dos-publisher") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "protocol-sip-dos-publisher")
+            }
         }
 
         /// application.
@@ -4457,12 +4607,16 @@ extension Security {
 
         /// guarantee-logging. Default: `disabled`.
         public var guaranteeLogging: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "guarantee-logging") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "guarantee-logging")
+            }
         }
 
         /// guarantee-response-logging. Default: `disabled`.
         public var guaranteeResponseLogging: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "guarantee-response-logging") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "guarantee-response-logging")
+            }
         }
 
         /// local-storage. Default: `enabled`.
@@ -4477,22 +4631,30 @@ extension Security {
 
         /// maximum-entry-length. Default: `2k`.
         public var maximumEntryLength: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "maximum-entry-length") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "maximum-entry-length")
+            }
         }
 
         /// maximum-header-size. Default: `0`.
         public var maximumHeaderSize: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "maximum-header-size") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "maximum-header-size")
+            }
         }
 
         /// maximum-query-size. Default: `0`.
         public var maximumQuerySize: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "maximum-query-size") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "maximum-query-size")
+            }
         }
 
         /// maximum-request-size. Default: `0`.
         public var maximumRequestSize: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "maximum-request-size") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "maximum-request-size")
+            }
         }
 
         /// protocol. Default: `tcp`.
@@ -4933,7 +5095,9 @@ extension Security {
 
         /// client-connection-limit. Default: `0`.
         public var clientConnectionLimit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "client-connection-limit") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "client-connection-limit")
+            }
         }
 
         /// description.
@@ -4943,12 +5107,16 @@ extension Security {
 
         /// egress-interfaces-disabled. Default: `false`.
         public var egressInterfacesDisabled: Swift.Bool? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "egress-interfaces-disabled") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "egress-interfaces-disabled")
+            }
         }
 
         /// egress-interfaces-enabled. Default: `false`.
         public var egressInterfacesEnabled: Swift.Bool? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "egress-interfaces-enabled") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "egress-interfaces-enabled")
+            }
         }
 
         /// hairpin-mode. Default: `disabled`.
@@ -4978,7 +5146,9 @@ extension Security {
 
         /// route-advertisement. Default: `disabled`.
         public var routeAdvertisement: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "route-advertisement") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "route-advertisement")
+            }
         }
 
         /// type.
@@ -4988,7 +5158,9 @@ extension Security {
 
         /// egress-interfaces.
         public var egressInterfaces: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.links(observation, Self.kind, "egress-interfaces") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.links(observation, Self.kind, "egress-interfaces")
+            }
         }
     }
 
@@ -5097,7 +5269,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.PresentationTmuiAutoDiscoveredProtectedObject")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.PresentationTmuiAutoDiscoveredProtectedObject")
             self.observation = observation
         }
 
@@ -5268,7 +5441,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.ProtectedServersAutoDiscoveryProtectedServer")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.ProtectedServersAutoDiscoveryProtectedServer")
             self.observation = observation
         }
 
@@ -5287,7 +5461,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.ProtectedServersNetflowProtectedServer")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.ProtectedServersNetflowProtectedServer")
             self.observation = observation
         }
 
@@ -5325,7 +5500,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.ProtectedServersTrafficMatchingCriteria")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.ProtectedServersTrafficMatchingCriteria")
             self.observation = observation
         }
 
@@ -5363,7 +5539,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.ProtocolInspectionAutoUpdateSettings")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.ProtocolInspectionAutoUpdateSettings")
             self.observation = observation
         }
 
@@ -5420,7 +5597,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.ProtocolInspectionCommonConfigComplianceMeta")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.ProtocolInspectionCommonConfigComplianceMeta")
             self.observation = observation
         }
 
@@ -5439,7 +5617,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.ProtocolInspectionCommonConfigServiceMeta")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.ProtocolInspectionCommonConfigServiceMeta")
             self.observation = observation
         }
 
@@ -5515,7 +5694,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.ProtocolInspectionComplianceObjects")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.ProtocolInspectionComplianceObjects")
             self.observation = observation
         }
 
@@ -5553,7 +5733,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.ProtocolInspectionLearningSuggestions")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.ProtocolInspectionLearningSuggestions")
             self.observation = observation
         }
 
@@ -5629,7 +5810,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.ProtocolInspectionServiceConfigEnums")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.ProtocolInspectionServiceConfigEnums")
             self.observation = observation
         }
 
@@ -5667,7 +5849,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.ProtocolInspectionServiceConfigObjects")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.ProtocolInspectionServiceConfigObjects")
             self.observation = observation
         }
 
@@ -5857,7 +6040,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.ScrubberProfileScrubberNetflowProtectedServer")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.ScrubberProfileScrubberNetflowProtectedServer")
             self.observation = observation
         }
 
@@ -5895,7 +6079,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.ScrubberProfileScrubberRtDomainScrubberRdNetworkPrefix")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.ScrubberProfileScrubberRtDomainScrubberRdNetworkPrefix")
             self.observation = observation
         }
 
@@ -5914,7 +6099,8 @@ extension Security {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Security.ScrubberProfileScrubberVirtualServer")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Security.ScrubberProfileScrubberVirtualServer")
             self.observation = observation
         }
 

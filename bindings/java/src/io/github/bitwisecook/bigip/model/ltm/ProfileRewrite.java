@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/profile/rewrite.
@@ -30,7 +31,9 @@ public final class ProfileRewrite extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileRewrite(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileRewrite(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class ProfileRewrite extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileRewrite> allIn(View view) { return all(view, KIND, ProfileRewrite::new); }
+    public static Map<String, ProfileRewrite> allIn(View view) {
+        return all(view, KIND, ProfileRewrite::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class ProfileRewrite extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * bypass-list.
@@ -54,7 +61,9 @@ public final class ProfileRewrite extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> bypassList() { return readText("bypass-list"); }
+    public Optional<String> bypassList() {
+        return readText("bypass-list");
+    }
 
     /**
      * client-caching-type. Default: <code>cache-css-js</code>.
@@ -62,7 +71,9 @@ public final class ProfileRewrite extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientCachingType() { return readText("client-caching-type"); }
+    public Optional<String> clientCachingType() {
+        return readText("client-caching-type");
+    }
 
     /**
      * defaults-from.
@@ -70,7 +81,9 @@ public final class ProfileRewrite extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * java-ca-file.
@@ -78,7 +91,9 @@ public final class ProfileRewrite extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> javaCaFile() { return readText("java-ca-file"); }
+    public Optional<String> javaCaFile() {
+        return readText("java-ca-file");
+    }
 
     /**
      * java-crl.
@@ -86,7 +101,9 @@ public final class ProfileRewrite extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> javaCrl() { return readText("java-crl"); }
+    public Optional<String> javaCrl() {
+        return readText("java-crl");
+    }
 
     /**
      * java-sign-key.
@@ -94,7 +111,9 @@ public final class ProfileRewrite extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> javaSignKey() { return readText("java-sign-key"); }
+    public Optional<String> javaSignKey() {
+        return readText("java-sign-key");
+    }
 
     /**
      * java-sign-key-passphrase.
@@ -102,7 +121,9 @@ public final class ProfileRewrite extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> javaSignKeyPassphrase() { return readText("java-sign-key-passphrase"); }
+    public Optional<String> javaSignKeyPassphrase() {
+        return readText("java-sign-key-passphrase");
+    }
 
     /**
      * java-sign-key-passphrase-encrypted.
@@ -110,7 +131,9 @@ public final class ProfileRewrite extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> javaSignKeyPassphraseEncrypted() { return readText("java-sign-key-passphrase-encrypted"); }
+    public Optional<String> javaSignKeyPassphraseEncrypted() {
+        return readText("java-sign-key-passphrase-encrypted");
+    }
 
     /**
      * java-signer.
@@ -118,7 +141,9 @@ public final class ProfileRewrite extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> javaSigner() { return readText("java-signer"); }
+    public Optional<String> javaSigner() {
+        return readText("java-signer");
+    }
 
     /**
      * location-specific. Default: <code>false</code>.
@@ -126,7 +151,9 @@ public final class ProfileRewrite extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> locationSpecific() { return readText("location-specific"); }
+    public Optional<String> locationSpecific() {
+        return readText("location-specific");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -134,7 +161,9 @@ public final class ProfileRewrite extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * rewrite-list.
@@ -142,7 +171,9 @@ public final class ProfileRewrite extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rewriteList() { return readText("rewrite-list"); }
+    public Optional<String> rewriteList() {
+        return readText("rewrite-list");
+    }
 
     /**
      * rewrite-mode. Default: <code>portal</code>.
@@ -150,7 +181,9 @@ public final class ProfileRewrite extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rewriteMode() { return readText("rewrite-mode"); }
+    public Optional<String> rewriteMode() {
+        return readText("rewrite-mode");
+    }
 
     /**
      * split-tunneling. Default: <code>false</code>.
@@ -158,7 +191,9 @@ public final class ProfileRewrite extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> splitTunneling() { return readText("split-tunneling"); }
+    public Optional<String> splitTunneling() {
+        return readText("split-tunneling");
+    }
 
     /**
      * uri-rules.
@@ -166,5 +201,7 @@ public final class ProfileRewrite extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> uriRules() { return readText("uri-rules"); }
+    public Optional<String> uriRules() {
+        return readText("uri-rules");
+    }
 }

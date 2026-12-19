@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.asm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * WAF policy.
@@ -30,7 +31,9 @@ public final class Policy extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Policy(Observation observation) { super(KIND, ACCESS, observation); }
+    public Policy(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class Policy extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Policy> allIn(View view) { return all(view, KIND, Policy::new); }
+    public static Map<String, Policy> allIn(View view) {
+        return all(view, KIND, Policy::new);
+    }
 
     /**
      * Description.
@@ -46,7 +51,9 @@ public final class Policy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * Enforcement mode.
@@ -54,7 +61,9 @@ public final class Policy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> enforcementMode() { return readText("enforcement-mode"); }
+    public Optional<String> enforcementMode() {
+        return readText("enforcement-mode");
+    }
 
     /**
      * Application language. Only a replacement of the object changes it.
@@ -62,7 +71,9 @@ public final class Policy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> applicationLanguage() { return readText("application-language"); }
+    public Optional<String> applicationLanguage() {
+        return readText("application-language");
+    }
 
     /**
      * Case-insensitive. Default: <code>false</code>. Only a replacement of the object changes it.
@@ -70,7 +81,9 @@ public final class Policy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> caseInsensitive() { return readFlag("case-insensitive"); }
+    public Optional<Boolean> caseInsensitive() {
+        return readFlag("case-insensitive");
+    }
 
     /**
      * Differentiate between HTTP/WS and HTTPS/WSS URLs. Default: <code>false</code>.
@@ -78,7 +91,9 @@ public final class Policy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> protocolIndependent() { return readFlag("protocol-independent"); }
+    public Optional<Boolean> protocolIndependent() {
+        return readFlag("protocol-independent");
+    }
 
     /**
      * Passive mode. Default: <code>false</code>.
@@ -86,7 +101,9 @@ public final class Policy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> enablePassiveMode() { return readFlag("enable-passive-mode"); }
+    public Optional<Boolean> enablePassiveMode() {
+        return readFlag("enable-passive-mode");
+    }
 
     /**
      * Policy type. Default: <code>security</code>. Only a replacement of the object changes it.
@@ -94,7 +111,9 @@ public final class Policy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 
     /**
      * Active. The device sets it.
@@ -102,7 +121,9 @@ public final class Policy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> active() { return readFlag("active"); }
+    public Optional<Boolean> active() {
+        return readFlag("active");
+    }
 
     /**
      * Changes not applied. The device sets it.
@@ -110,61 +131,79 @@ public final class Policy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> isModified() { return readFlag("is-modified"); }
+    public Optional<Boolean> isModified() {
+        return readFlag("is-modified");
+    }
 
     /**
      * URLs.
      *
      * @return each part by its name, in order
      */
-    public Map<String, PolicyUrl> urls() { return readParts(PolicyUrl.KIND, PolicyUrl::new); }
+    public Map<String, PolicyUrl> urls() {
+        return readParts(PolicyUrl.KIND, PolicyUrl::new);
+    }
 
     /**
      * Parameters.
      *
      * @return each part by its name, in order
      */
-    public Map<String, PolicyParameter> parameters() { return readParts(PolicyParameter.KIND, PolicyParameter::new); }
+    public Map<String, PolicyParameter> parameters() {
+        return readParts(PolicyParameter.KIND, PolicyParameter::new);
+    }
 
     /**
      * Headers.
      *
      * @return each part by its name, in order
      */
-    public Map<String, PolicyHeader> headers() { return readParts(PolicyHeader.KIND, PolicyHeader::new); }
+    public Map<String, PolicyHeader> headers() {
+        return readParts(PolicyHeader.KIND, PolicyHeader::new);
+    }
 
     /**
      * Cookies.
      *
      * @return each part by its name, in order
      */
-    public Map<String, PolicyCookie> cookies() { return readParts(PolicyCookie.KIND, PolicyCookie::new); }
+    public Map<String, PolicyCookie> cookies() {
+        return readParts(PolicyCookie.KIND, PolicyCookie::new);
+    }
 
     /**
      * File types.
      *
      * @return each part by its name, in order
      */
-    public Map<String, PolicyFiletype> filetypes() { return readParts(PolicyFiletype.KIND, PolicyFiletype::new); }
+    public Map<String, PolicyFiletype> filetypes() {
+        return readParts(PolicyFiletype.KIND, PolicyFiletype::new);
+    }
 
     /**
      * Methods.
      *
      * @return each part by its name, in order
      */
-    public Map<String, PolicyMethod> methods() { return readParts(PolicyMethod.KIND, PolicyMethod::new); }
+    public Map<String, PolicyMethod> methods() {
+        return readParts(PolicyMethod.KIND, PolicyMethod::new);
+    }
 
     /**
      * Signature sets.
      *
      * @return each part by its name, in order
      */
-    public Map<String, PolicySignatureSet> signatureSets() { return readParts(PolicySignatureSet.KIND, PolicySignatureSet::new); }
+    public Map<String, PolicySignatureSet> signatureSets() {
+        return readParts(PolicySignatureSet.KIND, PolicySignatureSet::new);
+    }
 
     /**
      * Host names.
      *
      * @return each part by its name, in order
      */
-    public Map<String, PolicyHostName> hostNames() { return readParts(PolicyHostName.KIND, PolicyHostName::new); }
+    public Map<String, PolicyHostName> hostNames() {
+        return readParts(PolicyHostName.KIND, PolicyHostName::new);
+    }
 }

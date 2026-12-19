@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.analytics;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * analytics/swg/scheduled-report.
@@ -30,7 +31,9 @@ public final class SwgScheduledReport extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SwgScheduledReport(Observation observation) { super(KIND, ACCESS, observation); }
+    public SwgScheduledReport(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class SwgScheduledReport extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, SwgScheduledReport> allIn(View view) { return all(view, KIND, SwgScheduledReport::new); }
+    public static Map<String, SwgScheduledReport> allIn(View view) {
+        return all(view, KIND, SwgScheduledReport::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class SwgScheduledReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * email-addresses.
@@ -54,7 +61,9 @@ public final class SwgScheduledReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> emailAddresses() { return readText("email-addresses"); }
+    public Optional<String> emailAddresses() {
+        return readText("email-addresses");
+    }
 
     /**
      * first-time.
@@ -62,7 +71,9 @@ public final class SwgScheduledReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> firstTime() { return readText("first-time"); }
+    public Optional<String> firstTime() {
+        return readText("first-time");
+    }
 
     /**
      * frequency.
@@ -70,7 +81,9 @@ public final class SwgScheduledReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> frequency() { return readText("frequency"); }
+    public Optional<String> frequency() {
+        return readText("frequency");
+    }
 
     /**
      * include-total. Default: <code>disabled</code>.
@@ -78,7 +91,9 @@ public final class SwgScheduledReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> includeTotal() { return readText("include-total"); }
+    public Optional<String> includeTotal() {
+        return readText("include-total");
+    }
 
     /**
      * last-failure-time. Default: <code>0</code>.
@@ -86,7 +101,9 @@ public final class SwgScheduledReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lastFailureTime() { return readText("last-failure-time"); }
+    public Optional<String> lastFailureTime() {
+        return readText("last-failure-time");
+    }
 
     /**
      * last-run-error-message.
@@ -94,7 +111,9 @@ public final class SwgScheduledReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lastRunErrorMessage() { return readText("last-run-error-message"); }
+    public Optional<String> lastRunErrorMessage() {
+        return readText("last-run-error-message");
+    }
 
     /**
      * last-run-status. Default: <code>none</code>.
@@ -102,7 +121,9 @@ public final class SwgScheduledReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lastRunStatus() { return readText("last-run-status"); }
+    public Optional<String> lastRunStatus() {
+        return readText("last-run-status");
+    }
 
     /**
      * last-sent-time. Default: <code>0</code>.
@@ -110,7 +131,9 @@ public final class SwgScheduledReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lastSentTime() { return readText("last-sent-time"); }
+    public Optional<String> lastSentTime() {
+        return readText("last-sent-time");
+    }
 
     /**
      * module-name.
@@ -118,7 +141,9 @@ public final class SwgScheduledReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> moduleName() { return readText("module-name"); }
+    public Optional<String> moduleName() {
+        return readText("module-name");
+    }
 
     /**
      * next-time.
@@ -126,7 +151,9 @@ public final class SwgScheduledReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> nextTime() { return readText("next-time"); }
+    public Optional<String> nextTime() {
+        return readText("next-time");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -134,7 +161,9 @@ public final class SwgScheduledReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * predefined-report-name.
@@ -142,7 +171,9 @@ public final class SwgScheduledReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> predefinedReportName() { return readText("predefined-report-name"); }
+    public Optional<String> predefinedReportName() {
+        return readText("predefined-report-name");
+    }
 
     /**
      * smtp-config.
@@ -150,5 +181,7 @@ public final class SwgScheduledReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> smtpConfig() { return readText("smtp-config"); }
+    public Optional<String> smtpConfig() {
+        return readText("smtp-config");
+    }
 }

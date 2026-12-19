@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.zonerunner;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ZoneRunner zone.
@@ -30,7 +31,9 @@ public final class Zone extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Zone(Observation observation) { super(KIND, ACCESS, observation); }
+    public Zone(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class Zone extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Zone> allIn(View view) { return all(view, KIND, Zone::new); }
+    public static Map<String, Zone> allIn(View view) {
+        return all(view, KIND, Zone::new);
+    }
 
     /**
      * Zone type. Default: <code>master</code>. Only a replacement of the object changes it.
@@ -46,7 +51,9 @@ public final class Zone extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 
     /**
      * Clients that can send a dynamic update.
@@ -54,23 +61,31 @@ public final class Zone extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> allowUpdate() { return readText("allow-update"); }
+    public Optional<String> allowUpdate() {
+        return readText("allow-update");
+    }
 
     /**
-     * SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a replacement of the object changes it.
+     * SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a
+     * replacement of the object changes it.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> soa() { return readText("soa"); }
+    public Optional<String> soa() {
+        return readText("soa");
+    }
 
     /**
-     * Name servers of the zone apex, with a space between them. Only a replacement of the object changes it.
+     * Name servers of the zone apex, with a space between them. Only a replacement of the object
+     * changes it.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> nameServers() { return readText("name-servers"); }
+    public Optional<String> nameServers() {
+        return readText("name-servers");
+    }
 
     /**
      * Zone file. The device sets it.
@@ -78,5 +93,7 @@ public final class Zone extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> file() { return readText("file"); }
+    public Optional<String> file() {
+        return readText("file");
+    }
 }

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/tunnels/tunnel.
@@ -31,7 +32,9 @@ public final class TunnelsTunnel extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public TunnelsTunnel(Observation observation) { super(KIND, ACCESS, observation); }
+    public TunnelsTunnel(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class TunnelsTunnel extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, TunnelsTunnel> allIn(View view) { return all(view, KIND, TunnelsTunnel::new); }
+    public static Map<String, TunnelsTunnel> allIn(View view) {
+        return all(view, KIND, TunnelsTunnel::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class TunnelsTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * auto-lasthop. Default: <code>default</code>.
@@ -55,7 +62,9 @@ public final class TunnelsTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> autoLasthop() { return readText("auto-lasthop"); }
+    public Optional<String> autoLasthop() {
+        return readText("auto-lasthop");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class TunnelsTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * idle-timeout. Default: <code>300</code>.
@@ -71,7 +82,9 @@ public final class TunnelsTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong idleTimeout() { return readInteger("idle-timeout"); }
+    public OptionalLong idleTimeout() {
+        return readInteger("idle-timeout");
+    }
 
     /**
      * if-index. Default: <code>0</code>.
@@ -79,7 +92,9 @@ public final class TunnelsTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ifIndex() { return readInteger("if-index"); }
+    public OptionalLong ifIndex() {
+        return readInteger("if-index");
+    }
 
     /**
      * key. Default: <code>0</code>.
@@ -87,7 +102,9 @@ public final class TunnelsTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong keyValue() { return readInteger("key"); }
+    public OptionalLong keyValue() {
+        return readInteger("key");
+    }
 
     /**
      * local-address.
@@ -95,7 +112,9 @@ public final class TunnelsTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> localAddress() { return readText("local-address"); }
+    public Optional<String> localAddress() {
+        return readText("local-address");
+    }
 
     /**
      * mode. Default: <code>bidirectional</code>.
@@ -103,7 +122,9 @@ public final class TunnelsTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mode() { return readText("mode"); }
+    public Optional<String> mode() {
+        return readText("mode");
+    }
 
     /**
      * mtu. Default: <code>0</code>.
@@ -111,7 +132,9 @@ public final class TunnelsTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong mtu() { return readInteger("mtu"); }
+    public OptionalLong mtu() {
+        return readInteger("mtu");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -119,7 +142,9 @@ public final class TunnelsTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * profile.
@@ -127,7 +152,9 @@ public final class TunnelsTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> profile() { return readText("profile"); }
+    public Optional<String> profile() {
+        return readText("profile");
+    }
 
     /**
      * remote-address.
@@ -135,7 +162,9 @@ public final class TunnelsTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> remoteAddress() { return readText("remote-address"); }
+    public Optional<String> remoteAddress() {
+        return readText("remote-address");
+    }
 
     /**
      * secondary-address.
@@ -143,7 +172,9 @@ public final class TunnelsTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> secondaryAddress() { return readText("secondary-address"); }
+    public Optional<String> secondaryAddress() {
+        return readText("secondary-address");
+    }
 
     /**
      * tos. Default: <code>65535</code>.
@@ -151,7 +182,9 @@ public final class TunnelsTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tos() { return readText("tos"); }
+    public Optional<String> tos() {
+        return readText("tos");
+    }
 
     /**
      * traffic-group.
@@ -159,7 +192,9 @@ public final class TunnelsTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trafficGroup() { return readText("traffic-group"); }
+    public Optional<String> trafficGroup() {
+        return readText("traffic-group");
+    }
 
     /**
      * transparent. Default: <code>disabled</code>.
@@ -167,7 +202,9 @@ public final class TunnelsTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> transparent() { return readText("transparent"); }
+    public Optional<String> transparent() {
+        return readText("transparent");
+    }
 
     /**
      * use-pmtu. Default: <code>enabled</code>.
@@ -175,5 +212,7 @@ public final class TunnelsTunnel extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> usePmtu() { return readText("use-pmtu"); }
+    public Optional<String> usePmtu() {
+        return readText("use-pmtu");
+    }
 }

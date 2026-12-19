@@ -87,22 +87,22 @@ fn quote(text: &str) -> String {
     out
 }
 
-/// A comment of `JSDoc`, indented. The text uses Markdown.
-fn comment(text: &str, indent: &str) -> String {
+/// A comment of `JSDoc`. The text uses Markdown. deno fmt indents it.
+fn comment(text: &str) -> String {
     let text = text.replace("*/", "*\\/").replace("``", "`");
     let lines: Vec<&str> = text.lines().collect();
     if let [line] = lines.as_slice() {
-        return format!("{indent}/** {line} */\n");
+        return format!("/** {line} */\n");
     }
-    let mut out = format!("{indent}/**\n");
+    let mut out = String::from("/**\n");
     for line in lines {
         if line.is_empty() {
-            let _ = writeln!(out, "{indent} *");
+            out.push_str(" *\n");
         } else {
-            let _ = writeln!(out, "{indent} * {line}");
+            let _ = writeln!(out, " * {line}");
         }
     }
-    let _ = writeln!(out, "{indent} */");
+    out.push_str(" */\n");
     out
 }
 
@@ -130,8 +130,7 @@ fn module_file(module: &Module) -> String {
             module.name,
             module.name(JS),
             module.name(JS)
-        ),
-        "",
+        )
     ));
     out.push_str("\nimport { classesOf } from \"./_kinds.mjs\";\n\nexport const {\n");
     for name in exports(module) {
@@ -213,14 +212,11 @@ fn types_file(interface: &Interface, module: &Module) -> String {
         }
     }
     let mut out = String::from(HEADER);
-    out.push_str(&comment(
-        &format!(
-            "The types of the kinds of the module `{}`.\n@module bigip-control/model/{}",
-            module.name,
-            module.name(JS)
-        ),
-        "",
-    ));
+    out.push_str(&comment(&format!(
+        "The types of the kinds of the module `{}`.\n@module bigip-control/model/{}",
+        module.name,
+        module.name(JS)
+    )));
     out.push_str("\nimport * as $kinds from \"./_kinds.mjs\";\n");
     for import in &imports {
         let name = bigip_control_generator::module_name(JS, import);
@@ -237,7 +233,7 @@ fn read_types(
     kind: &Kind,
     imports: &mut BTreeSet<String>,
 ) {
-    out.push_str(&comment(&kind.doc(), ""));
+    out.push_str(&comment(&kind.doc()));
     let _ = writeln!(
         out,
         "export class {} extends $kinds.KindObject {{\n  static readonly KIND: {};\n  static readonly ACCESS: {};",
@@ -254,7 +250,7 @@ fn read_types(
         } else {
             format!("{} | null", read_type(field.form))
         };
-        out.push_str(&comment(&field.doc(), "  "));
+        out.push_str(&comment(&field.doc()));
         let _ = writeln!(out, "  get {}(): {result};", field.name(JS));
     }
     out.push_str("}\n");
@@ -272,8 +268,7 @@ fn edit_types(
             "The changes to one `{}` in a transaction. Set a field to set it, and call its `clear` method to\n\
              clear it.",
             kind.id
-        ),
-        "",
+        )
     ));
     let _ = writeln!(
         out,
@@ -288,11 +283,11 @@ fn edit_types(
                 continue;
             };
             let class = reference(module, part, "Edit", imports);
-            out.push_str(&comment(&field.doc(), "  "));
+            out.push_str(&comment(&field.doc()));
             let _ = writeln!(out, "  get {name}(): $kinds.PartsEdit<{class}>;");
             continue;
         }
-        out.push_str(&comment(&field.doc(), "  "));
+        out.push_str(&comment(&field.doc()));
         let _ = writeln!(
             out,
             "  get {name}(): never;\n  set {name}(value: {});",

@@ -40,7 +40,7 @@ class User;
  * Kind `auth`. Access: refer.
  */
 class Auth : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth";
     /** What a program can do with the objects of the kind. */
@@ -55,7 +55,7 @@ public:
  * Kind `auth/apm-auth`. Access: read.
  */
 class ApmAuth : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/apm-auth";
     /** What a program can do with the objects of the kind. */
@@ -80,7 +80,7 @@ public:
  * Kind `auth/cert-ldap`. Access: read.
  */
 class CertLdap : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/cert-ldap";
     /** What a program can do with the objects of the kind. */
@@ -159,7 +159,7 @@ public:
  * Kind `auth/ldap`. Access: read.
  */
 class Ldap : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/ldap";
     /** What a program can do with the objects of the kind. */
@@ -234,13 +234,14 @@ public:
  * Kind `auth/login-failures`. Access: read.
  */
 class LoginFailures : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/login-failures";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LoginFailures(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LoginFailures") {}
+    explicit LoginFailures(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LoginFailures") {}
     /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
@@ -251,7 +252,7 @@ public:
  * Kind `auth/partition`. Access: read.
  */
 class Partition : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/partition";
     /** What a program can do with the objects of the kind. */
@@ -270,7 +271,7 @@ public:
  * Kind `auth/password`. Access: read.
  */
 class Password : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/password";
     /** What a program can do with the objects of the kind. */
@@ -287,13 +288,14 @@ public:
  * Kind `auth/password-policy`. Access: read.
  */
 class PasswordPolicy : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/password-policy";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PasswordPolicy(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PasswordPolicy") {}
+    explicit PasswordPolicy(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PasswordPolicy") {}
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** expiration-warning. @throws bigip::not_loaded_error If the load did not read it. */
@@ -326,7 +328,7 @@ public:
  * Kind `auth/radius`. Access: read.
  */
 class Radius : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/radius";
     /** What a program can do with the objects of the kind. */
@@ -359,13 +361,14 @@ public:
  * Kind `auth/radius-server`. Access: read.
  */
 class RadiusServer : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/radius-server";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RadiusServer(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "RadiusServer") {}
+    explicit RadiusServer(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "RadiusServer") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -388,7 +391,7 @@ public:
  * Kind `auth/remote-role`. Access: read.
  */
 class RemoteRole : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/remote-role";
     /** What a program can do with the objects of the kind. */
@@ -407,13 +410,14 @@ public:
  * Kind `auth/remote-role/role-info`. Access: read.
  */
 class RemoteRoleRoleInfo : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/remote-role/role-info";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RemoteRoleRoleInfo(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "RemoteRoleRoleInfo") {}
+    explicit RemoteRoleRoleInfo(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "RemoteRoleRoleInfo") {}
     /** attribute. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> attribute() const { return text_("attribute"); }
     /** console. @throws bigip::not_loaded_error If the load did not read it. */
@@ -436,7 +440,7 @@ public:
  * Kind `auth/remote-user`. Access: read.
  */
 class RemoteUser : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/remote-user";
     /** What a program can do with the objects of the kind. */
@@ -459,7 +463,7 @@ public:
  * Kind `auth/source`. Access: read.
  */
 class Source : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/source";
     /** What a program can do with the objects of the kind. */
@@ -480,7 +484,7 @@ public:
  * Kind `auth/tacacs`. Access: read.
  */
 class Tacacs : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/tacacs";
     /** What a program can do with the objects of the kind. */
@@ -519,7 +523,7 @@ public:
  * Kind `auth/user`. Access: read.
  */
 class User : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/user";
     /** What a program can do with the objects of the kind. */
@@ -540,6 +544,6 @@ public:
     ::std::optional<::std::string> shell() const { return text_("shell"); }
 };
 
-}
+} // namespace bigip::model::auth
 
 #endif

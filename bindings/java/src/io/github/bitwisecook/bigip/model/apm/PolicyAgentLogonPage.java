@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * apm/policy/agent/logon-page.
@@ -30,7 +31,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyAgentLogonPage(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicyAgentLogonPage(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicyAgentLogonPage> allIn(View view) { return all(view, KIND, PolicyAgentLogonPage::new); }
+    public static Map<String, PolicyAgentLogonPage> allIn(View view) {
+        return all(view, KIND, PolicyAgentLogonPage::new);
+    }
 
     /**
      * aaa-captcha-configuration.
@@ -46,7 +51,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> aaaCaptchaConfiguration() { return readText("aaa-captcha-configuration"); }
+    public Optional<String> aaaCaptchaConfiguration() {
+        return readText("aaa-captcha-configuration");
+    }
 
     /**
      * app-service.
@@ -54,7 +61,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * basic-auth-realm.
@@ -62,7 +71,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> basicAuthRealm() { return readText("basic-auth-realm"); }
+    public Optional<String> basicAuthRealm() {
+        return readText("basic-auth-realm");
+    }
 
     /**
      * citrix-client-auth-type. Default: <code>domain-only</code>.
@@ -70,7 +81,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> citrixClientAuthType() { return readText("citrix-client-auth-type"); }
+    public Optional<String> citrixClientAuthType() {
+        return readText("citrix-client-auth-type");
+    }
 
     /**
      * clean-sess-var1. Default: <code>false</code>.
@@ -78,7 +91,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cleanSessVar1() { return readText("clean-sess-var1"); }
+    public Optional<String> cleanSessVar1() {
+        return readText("clean-sess-var1");
+    }
 
     /**
      * clean-sess-var2. Default: <code>false</code>.
@@ -86,7 +101,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cleanSessVar2() { return readText("clean-sess-var2"); }
+    public Optional<String> cleanSessVar2() {
+        return readText("clean-sess-var2");
+    }
 
     /**
      * clean-sess-var3. Default: <code>false</code>.
@@ -94,7 +111,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cleanSessVar3() { return readText("clean-sess-var3"); }
+    public Optional<String> cleanSessVar3() {
+        return readText("clean-sess-var3");
+    }
 
     /**
      * clean-sess-var4. Default: <code>false</code>.
@@ -102,7 +121,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cleanSessVar4() { return readText("clean-sess-var4"); }
+    public Optional<String> cleanSessVar4() {
+        return readText("clean-sess-var4");
+    }
 
     /**
      * clean-sess-var5. Default: <code>false</code>.
@@ -110,7 +131,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cleanSessVar5() { return readText("clean-sess-var5"); }
+    public Optional<String> cleanSessVar5() {
+        return readText("clean-sess-var5");
+    }
 
     /**
      * customization-group.
@@ -118,7 +141,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> customizationGroup() { return readText("customization-group"); }
+    public Optional<String> customizationGroup() {
+        return readText("customization-group");
+    }
 
     /**
      * field-modifiable1. Default: <code>true</code>.
@@ -126,7 +151,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fieldModifiable1() { return readText("field-modifiable1"); }
+    public Optional<String> fieldModifiable1() {
+        return readText("field-modifiable1");
+    }
 
     /**
      * field-modifiable2. Default: <code>true</code>.
@@ -134,7 +161,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fieldModifiable2() { return readText("field-modifiable2"); }
+    public Optional<String> fieldModifiable2() {
+        return readText("field-modifiable2");
+    }
 
     /**
      * field-modifiable3. Default: <code>true</code>.
@@ -142,7 +171,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fieldModifiable3() { return readText("field-modifiable3"); }
+    public Optional<String> fieldModifiable3() {
+        return readText("field-modifiable3");
+    }
 
     /**
      * field-modifiable4. Default: <code>true</code>.
@@ -150,7 +181,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fieldModifiable4() { return readText("field-modifiable4"); }
+    public Optional<String> fieldModifiable4() {
+        return readText("field-modifiable4");
+    }
 
     /**
      * field-modifiable5. Default: <code>true</code>.
@@ -158,7 +191,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fieldModifiable5() { return readText("field-modifiable5"); }
+    public Optional<String> fieldModifiable5() {
+        return readText("field-modifiable5");
+    }
 
     /**
      * field-type2. Default: <code>password</code>.
@@ -166,7 +201,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fieldType2() { return readText("field-type2"); }
+    public Optional<String> fieldType2() {
+        return readText("field-type2");
+    }
 
     /**
      * field-type3. Default: <code>none</code>.
@@ -174,7 +211,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fieldType3() { return readText("field-type3"); }
+    public Optional<String> fieldType3() {
+        return readText("field-type3");
+    }
 
     /**
      * field-type4. Default: <code>none</code>.
@@ -182,7 +221,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fieldType4() { return readText("field-type4"); }
+    public Optional<String> fieldType4() {
+        return readText("field-type4");
+    }
 
     /**
      * field-type5. Default: <code>none</code>.
@@ -190,7 +231,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fieldType5() { return readText("field-type5"); }
+    public Optional<String> fieldType5() {
+        return readText("field-type5");
+    }
 
     /**
      * fieldtype1. Default: <code>text</code>.
@@ -198,7 +241,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fieldtype1() { return readText("fieldtype1"); }
+    public Optional<String> fieldtype1() {
+        return readText("fieldtype1");
+    }
 
     /**
      * http-401-auth-level. Default: <code>none</code>.
@@ -206,7 +251,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> http401AuthLevel() { return readText("http-401-auth-level"); }
+    public Optional<String> http401AuthLevel() {
+        return readText("http-401-auth-level");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -214,7 +261,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * post-var-name1. Default: <code>username</code>.
@@ -222,7 +271,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> postVarName1() { return readText("post-var-name1"); }
+    public Optional<String> postVarName1() {
+        return readText("post-var-name1");
+    }
 
     /**
      * post-var-name2. Default: <code>password</code>.
@@ -230,7 +281,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> postVarName2() { return readText("post-var-name2"); }
+    public Optional<String> postVarName2() {
+        return readText("post-var-name2");
+    }
 
     /**
      * post-var-name3. Default: <code>field3</code>.
@@ -238,7 +291,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> postVarName3() { return readText("post-var-name3"); }
+    public Optional<String> postVarName3() {
+        return readText("post-var-name3");
+    }
 
     /**
      * post-var-name4. Default: <code>field4</code>.
@@ -246,7 +301,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> postVarName4() { return readText("post-var-name4"); }
+    public Optional<String> postVarName4() {
+        return readText("post-var-name4");
+    }
 
     /**
      * post-var-name5. Default: <code>field5</code>.
@@ -254,7 +311,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> postVarName5() { return readText("post-var-name5"); }
+    public Optional<String> postVarName5() {
+        return readText("post-var-name5");
+    }
 
     /**
      * selectvalues1.
@@ -262,7 +321,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> selectvalues1() { return readText("selectvalues1"); }
+    public Optional<String> selectvalues1() {
+        return readText("selectvalues1");
+    }
 
     /**
      * selectvalues2.
@@ -270,7 +331,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> selectvalues2() { return readText("selectvalues2"); }
+    public Optional<String> selectvalues2() {
+        return readText("selectvalues2");
+    }
 
     /**
      * selectvalues3.
@@ -278,7 +341,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> selectvalues3() { return readText("selectvalues3"); }
+    public Optional<String> selectvalues3() {
+        return readText("selectvalues3");
+    }
 
     /**
      * selectvalues4.
@@ -286,7 +351,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> selectvalues4() { return readText("selectvalues4"); }
+    public Optional<String> selectvalues4() {
+        return readText("selectvalues4");
+    }
 
     /**
      * selectvalues5.
@@ -294,7 +361,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> selectvalues5() { return readText("selectvalues5"); }
+    public Optional<String> selectvalues5() {
+        return readText("selectvalues5");
+    }
 
     /**
      * sess-var-name1. Default: <code>username</code>.
@@ -302,7 +371,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sessVarName1() { return readText("sess-var-name1"); }
+    public Optional<String> sessVarName1() {
+        return readText("sess-var-name1");
+    }
 
     /**
      * sess-var-name2. Default: <code>password</code>.
@@ -310,7 +381,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sessVarName2() { return readText("sess-var-name2"); }
+    public Optional<String> sessVarName2() {
+        return readText("sess-var-name2");
+    }
 
     /**
      * sess-var-name3. Default: <code>field3</code>.
@@ -318,7 +391,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sessVarName3() { return readText("sess-var-name3"); }
+    public Optional<String> sessVarName3() {
+        return readText("sess-var-name3");
+    }
 
     /**
      * sess-var-name4. Default: <code>field4</code>.
@@ -326,7 +401,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sessVarName4() { return readText("sess-var-name4"); }
+    public Optional<String> sessVarName4() {
+        return readText("sess-var-name4");
+    }
 
     /**
      * sess-var-name5. Default: <code>field5</code>.
@@ -334,7 +411,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sessVarName5() { return readText("sess-var-name5"); }
+    public Optional<String> sessVarName5() {
+        return readText("sess-var-name5");
+    }
 
     /**
      * split-username. Default: <code>false</code>.
@@ -342,7 +421,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> splitUsername() { return readText("split-username"); }
+    public Optional<String> splitUsername() {
+        return readText("split-username");
+    }
 
     /**
      * type. Default: <code>form-based</code>.
@@ -350,7 +431,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 
     /**
      * vmware-view-auth-label.
@@ -358,7 +441,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> vmwareViewAuthLabel() { return readText("vmware-view-auth-label"); }
+    public Optional<String> vmwareViewAuthLabel() {
+        return readText("vmware-view-auth-label");
+    }
 
     /**
      * vmware-view-domains.
@@ -366,7 +451,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> vmwareViewDomains() { return readText("vmware-view-domains"); }
+    public Optional<String> vmwareViewDomains() {
+        return readText("vmware-view-domains");
+    }
 
     /**
      * vmware-view-logon-screen. Default: <code>windows-password</code>.
@@ -374,5 +461,7 @@ public final class PolicyAgentLogonPage extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> vmwareViewLogonScreen() { return readText("vmware-view-logon-screen"); }
+    public Optional<String> vmwareViewLogonScreen() {
+        return readText("vmware-view-logon-screen");
+    }
 }

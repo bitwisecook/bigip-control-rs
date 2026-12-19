@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/vlan.
@@ -31,7 +32,9 @@ public final class Vlan extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Vlan(Observation observation) { super(KIND, ACCESS, observation); }
+    public Vlan(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class Vlan extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Vlan> allIn(View view) { return all(view, KIND, Vlan::new); }
+    public static Map<String, Vlan> allIn(View view) {
+        return all(view, KIND, Vlan::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class Vlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * auto-lasthop. Default: <code>default</code>.
@@ -55,7 +62,9 @@ public final class Vlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> autoLasthop() { return readText("auto-lasthop"); }
+    public Optional<String> autoLasthop() {
+        return readText("auto-lasthop");
+    }
 
     /**
      * cmp-hash. Default: <code>default</code>.
@@ -63,7 +72,9 @@ public final class Vlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cmpHash() { return readText("cmp-hash"); }
+    public Optional<String> cmpHash() {
+        return readText("cmp-hash");
+    }
 
     /**
      * customer-tag.
@@ -71,7 +82,9 @@ public final class Vlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> customerTag() { return readText("customer-tag"); }
+    public Optional<String> customerTag() {
+        return readText("customer-tag");
+    }
 
     /**
      * dag-round-robin. Default: <code>disabled</code>.
@@ -79,7 +92,9 @@ public final class Vlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dagRoundRobin() { return readText("dag-round-robin"); }
+    public Optional<String> dagRoundRobin() {
+        return readText("dag-round-robin");
+    }
 
     /**
      * dag-tunnel. Default: <code>outer</code>.
@@ -87,7 +102,9 @@ public final class Vlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dagTunnel() { return readText("dag-tunnel"); }
+    public Optional<String> dagTunnel() {
+        return readText("dag-tunnel");
+    }
 
     /**
      * description.
@@ -95,7 +112,9 @@ public final class Vlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * failsafe. Default: <code>disabled</code>.
@@ -103,7 +122,9 @@ public final class Vlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> failsafe() { return readText("failsafe"); }
+    public Optional<String> failsafe() {
+        return readText("failsafe");
+    }
 
     /**
      * failsafe-action. Default: <code>failover-restart-tm</code>.
@@ -111,7 +132,9 @@ public final class Vlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> failsafeAction() { return readText("failsafe-action"); }
+    public Optional<String> failsafeAction() {
+        return readText("failsafe-action");
+    }
 
     /**
      * failsafe-timeout. Default: <code>90</code>.
@@ -119,7 +142,9 @@ public final class Vlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong failsafeTimeout() { return readInteger("failsafe-timeout"); }
+    public OptionalLong failsafeTimeout() {
+        return readInteger("failsafe-timeout");
+    }
 
     /**
      * hardware-syncookie. Default: <code>disabled</code>.
@@ -127,7 +152,9 @@ public final class Vlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hardwareSyncookie() { return readText("hardware-syncookie"); }
+    public Optional<String> hardwareSyncookie() {
+        return readText("hardware-syncookie");
+    }
 
     /**
      * if-index. Default: <code>0</code>.
@@ -135,7 +162,9 @@ public final class Vlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ifIndex() { return readInteger("if-index"); }
+    public OptionalLong ifIndex() {
+        return readInteger("if-index");
+    }
 
     /**
      * learning. Default: <code>enable-forward</code>.
@@ -143,7 +172,9 @@ public final class Vlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> learning() { return readText("learning"); }
+    public Optional<String> learning() {
+        return readText("learning");
+    }
 
     /**
      * mtu. Default: <code>1500</code>.
@@ -151,7 +182,9 @@ public final class Vlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong mtu() { return readInteger("mtu"); }
+    public OptionalLong mtu() {
+        return readInteger("mtu");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -159,7 +192,9 @@ public final class Vlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * source-checking. Default: <code>disabled</code>.
@@ -167,7 +202,9 @@ public final class Vlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sourceChecking() { return readText("source-checking"); }
+    public Optional<String> sourceChecking() {
+        return readText("source-checking");
+    }
 
     /**
      * syn-flood-rate-limit. Default: <code>1000</code>.
@@ -175,7 +212,9 @@ public final class Vlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong synFloodRateLimit() { return readInteger("syn-flood-rate-limit"); }
+    public OptionalLong synFloodRateLimit() {
+        return readInteger("syn-flood-rate-limit");
+    }
 
     /**
      * syncache-threshold. Default: <code>6000</code>.
@@ -183,7 +222,9 @@ public final class Vlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong syncacheThreshold() { return readInteger("syncache-threshold"); }
+    public OptionalLong syncacheThreshold() {
+        return readInteger("syncache-threshold");
+    }
 
     /**
      * tag. Default: <code>0</code>.
@@ -191,7 +232,9 @@ public final class Vlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong tag() { return readInteger("tag"); }
+    public OptionalLong tag() {
+        return readInteger("tag");
+    }
 
     /**
      * interfaces.
@@ -199,5 +242,7 @@ public final class Vlan extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> interfaces() { return readText("interfaces"); }
+    public Optional<String> interfaces() {
+        return readText("interfaces");
+    }
 }

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.pem;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * pem/quota-mgmt/rating-group.
@@ -31,7 +32,9 @@ public final class QuotaMgmtRatingGroup extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public QuotaMgmtRatingGroup(Observation observation) { super(KIND, ACCESS, observation); }
+    public QuotaMgmtRatingGroup(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class QuotaMgmtRatingGroup extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, QuotaMgmtRatingGroup> allIn(View view) { return all(view, KIND, QuotaMgmtRatingGroup::new); }
+    public static Map<String, QuotaMgmtRatingGroup> allIn(View view) {
+        return all(view, KIND, QuotaMgmtRatingGroup::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class QuotaMgmtRatingGroup extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * default-forwarding-endpoint.
@@ -55,7 +62,9 @@ public final class QuotaMgmtRatingGroup extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultForwardingEndpoint() { return readText("default-forwarding-endpoint"); }
+    public Optional<String> defaultForwardingEndpoint() {
+        return readText("default-forwarding-endpoint");
+    }
 
     /**
      * default-quota-breach-action. Default: <code>terminate</code>.
@@ -63,7 +72,9 @@ public final class QuotaMgmtRatingGroup extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultQuotaBreachAction() { return readText("default-quota-breach-action"); }
+    public Optional<String> defaultQuotaBreachAction() {
+        return readText("default-quota-breach-action");
+    }
 
     /**
      * default-quota-holding-time. Default: <code>0</code>.
@@ -71,7 +82,9 @@ public final class QuotaMgmtRatingGroup extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong defaultQuotaHoldingTime() { return readInteger("default-quota-holding-time"); }
+    public OptionalLong defaultQuotaHoldingTime() {
+        return readInteger("default-quota-holding-time");
+    }
 
     /**
      * default-threshold. Default: <code>0</code>.
@@ -79,7 +92,9 @@ public final class QuotaMgmtRatingGroup extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong defaultThreshold() { return readInteger("default-threshold"); }
+    public OptionalLong defaultThreshold() {
+        return readInteger("default-threshold");
+    }
 
     /**
      * default-validity-time. Default: <code>0</code>.
@@ -87,7 +102,9 @@ public final class QuotaMgmtRatingGroup extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong defaultValidityTime() { return readInteger("default-validity-time"); }
+    public OptionalLong defaultValidityTime() {
+        return readInteger("default-validity-time");
+    }
 
     /**
      * description.
@@ -95,7 +112,9 @@ public final class QuotaMgmtRatingGroup extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -103,7 +122,9 @@ public final class QuotaMgmtRatingGroup extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * rating-group-id.
@@ -111,7 +132,9 @@ public final class QuotaMgmtRatingGroup extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ratingGroupId() { return readInteger("rating-group-id"); }
+    public OptionalLong ratingGroupId() {
+        return readInteger("rating-group-id");
+    }
 
     /**
      * request-on-install. Default: <code>no</code>.
@@ -119,5 +142,7 @@ public final class QuotaMgmtRatingGroup extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> requestOnInstall() { return readText("request-on-install"); }
+    public Optional<String> requestOnInstall() {
+        return readText("request-on-install");
+    }
 }

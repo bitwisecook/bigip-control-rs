@@ -43,7 +43,8 @@ typedef struct bigip_transaction_commands {
 /** The access to `transaction`: `refer`. */
 #define BIGIP_TRANSACTION_ACCESS "refer"
 /** True, and the object, if the observation has the kind `transaction`. */
-static inline bool bigip_transaction_of(const bigip_observation *observation, bigip_transaction *object) {
+static inline bool bigip_transaction_of(const bigip_observation *observation,
+                                        bigip_transaction *object) {
     return bigip_model_of(observation, "transaction", &object->observation);
 }
 
@@ -54,7 +55,8 @@ static inline bool bigip_transaction_of(const bigip_observation *observation, bi
 /** The access to `transaction/commands`: `refer`. */
 #define BIGIP_TRANSACTION_COMMANDS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `transaction/commands`. */
-static inline bool bigip_transaction_commands_of(const bigip_observation *observation, bigip_transaction_commands *object) {
+static inline bool bigip_transaction_commands_of(const bigip_observation *observation,
+                                                 bigip_transaction_commands *object) {
     return bigip_model_of(observation, "transaction/commands", &object->observation);
 }
 

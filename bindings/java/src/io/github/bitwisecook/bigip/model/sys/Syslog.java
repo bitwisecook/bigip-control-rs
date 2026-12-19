@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * sys/syslog.
@@ -30,7 +31,9 @@ public final class Syslog extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Syslog(Observation observation) { super(KIND, ACCESS, observation); }
+    public Syslog(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class Syslog extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Syslog> allIn(View view) { return all(view, KIND, Syslog::new); }
+    public static Map<String, Syslog> allIn(View view) {
+        return all(view, KIND, Syslog::new);
+    }
 
     /**
      * auth-priv-from.
@@ -46,7 +51,9 @@ public final class Syslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authPrivFrom() { return readText("auth-priv-from"); }
+    public Optional<String> authPrivFrom() {
+        return readText("auth-priv-from");
+    }
 
     /**
      * auth-priv-to.
@@ -54,7 +61,9 @@ public final class Syslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authPrivTo() { return readText("auth-priv-to"); }
+    public Optional<String> authPrivTo() {
+        return readText("auth-priv-to");
+    }
 
     /**
      * clustered-host-slot.
@@ -62,7 +71,9 @@ public final class Syslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clusteredHostSlot() { return readText("clustered-host-slot"); }
+    public Optional<String> clusteredHostSlot() {
+        return readText("clustered-host-slot");
+    }
 
     /**
      * clustered-message-slot.
@@ -70,7 +81,9 @@ public final class Syslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clusteredMessageSlot() { return readText("clustered-message-slot"); }
+    public Optional<String> clusteredMessageSlot() {
+        return readText("clustered-message-slot");
+    }
 
     /**
      * console-log.
@@ -78,7 +91,9 @@ public final class Syslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> consoleLog() { return readText("console-log"); }
+    public Optional<String> consoleLog() {
+        return readText("console-log");
+    }
 
     /**
      * cron-from.
@@ -86,7 +101,9 @@ public final class Syslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cronFrom() { return readText("cron-from"); }
+    public Optional<String> cronFrom() {
+        return readText("cron-from");
+    }
 
     /**
      * cron-to.
@@ -94,7 +111,9 @@ public final class Syslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cronTo() { return readText("cron-to"); }
+    public Optional<String> cronTo() {
+        return readText("cron-to");
+    }
 
     /**
      * daemon-from.
@@ -102,7 +121,9 @@ public final class Syslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> daemonFrom() { return readText("daemon-from"); }
+    public Optional<String> daemonFrom() {
+        return readText("daemon-from");
+    }
 
     /**
      * daemon-to.
@@ -110,7 +131,9 @@ public final class Syslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> daemonTo() { return readText("daemon-to"); }
+    public Optional<String> daemonTo() {
+        return readText("daemon-to");
+    }
 
     /**
      * description.
@@ -118,7 +141,9 @@ public final class Syslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * include.
@@ -126,7 +151,9 @@ public final class Syslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> include() { return readText("include"); }
+    public Optional<String> include() {
+        return readText("include");
+    }
 
     /**
      * iso-date.
@@ -134,7 +161,9 @@ public final class Syslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> isoDate() { return readText("iso-date"); }
+    public Optional<String> isoDate() {
+        return readText("iso-date");
+    }
 
     /**
      * kern-from.
@@ -142,7 +171,9 @@ public final class Syslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> kernFrom() { return readText("kern-from"); }
+    public Optional<String> kernFrom() {
+        return readText("kern-from");
+    }
 
     /**
      * kern-to.
@@ -150,7 +181,9 @@ public final class Syslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> kernTo() { return readText("kern-to"); }
+    public Optional<String> kernTo() {
+        return readText("kern-to");
+    }
 
     /**
      * local6-from.
@@ -158,7 +191,9 @@ public final class Syslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> local6From() { return readText("local6-from"); }
+    public Optional<String> local6From() {
+        return readText("local6-from");
+    }
 
     /**
      * local6-to.
@@ -166,7 +201,9 @@ public final class Syslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> local6To() { return readText("local6-to"); }
+    public Optional<String> local6To() {
+        return readText("local6-to");
+    }
 
     /**
      * mail-from.
@@ -174,7 +211,9 @@ public final class Syslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mailFrom() { return readText("mail-from"); }
+    public Optional<String> mailFrom() {
+        return readText("mail-from");
+    }
 
     /**
      * mail-to.
@@ -182,7 +221,9 @@ public final class Syslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mailTo() { return readText("mail-to"); }
+    public Optional<String> mailTo() {
+        return readText("mail-to");
+    }
 
     /**
      * messages-from.
@@ -190,7 +231,9 @@ public final class Syslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> messagesFrom() { return readText("messages-from"); }
+    public Optional<String> messagesFrom() {
+        return readText("messages-from");
+    }
 
     /**
      * messages-to.
@@ -198,7 +241,9 @@ public final class Syslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> messagesTo() { return readText("messages-to"); }
+    public Optional<String> messagesTo() {
+        return readText("messages-to");
+    }
 
     /**
      * user-log-from.
@@ -206,7 +251,9 @@ public final class Syslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> userLogFrom() { return readText("user-log-from"); }
+    public Optional<String> userLogFrom() {
+        return readText("user-log-from");
+    }
 
     /**
      * user-log-to.
@@ -214,5 +261,7 @@ public final class Syslog extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> userLogTo() { return readText("user-log-to"); }
+    public Optional<String> userLogTo() {
+        return readText("user-log-to");
+    }
 }

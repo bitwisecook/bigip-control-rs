@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/sshd.
@@ -31,7 +32,9 @@ public final class Sshd extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Sshd(Observation observation) { super(KIND, ACCESS, observation); }
+    public Sshd(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class Sshd extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Sshd> allIn(View view) { return all(view, KIND, Sshd::new); }
+    public static Map<String, Sshd> allIn(View view) {
+        return all(view, KIND, Sshd::new);
+    }
 
     /**
      * allow.
@@ -47,7 +52,9 @@ public final class Sshd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> allow() { return readText("allow"); }
+    public Optional<String> allow() {
+        return readText("allow");
+    }
 
     /**
      * banner.
@@ -55,7 +62,9 @@ public final class Sshd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> banner() { return readText("banner"); }
+    public Optional<String> banner() {
+        return readText("banner");
+    }
 
     /**
      * banner-text.
@@ -63,7 +72,9 @@ public final class Sshd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> bannerText() { return readText("banner-text"); }
+    public Optional<String> bannerText() {
+        return readText("banner-text");
+    }
 
     /**
      * description.
@@ -71,7 +82,9 @@ public final class Sshd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * fips-cipher-version.
@@ -79,7 +92,9 @@ public final class Sshd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong fipsCipherVersion() { return readInteger("fips-cipher-version"); }
+    public OptionalLong fipsCipherVersion() {
+        return readInteger("fips-cipher-version");
+    }
 
     /**
      * inactivity-timeout.
@@ -87,7 +102,9 @@ public final class Sshd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong inactivityTimeout() { return readInteger("inactivity-timeout"); }
+    public OptionalLong inactivityTimeout() {
+        return readInteger("inactivity-timeout");
+    }
 
     /**
      * include.
@@ -95,7 +112,9 @@ public final class Sshd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> include() { return readText("include"); }
+    public Optional<String> include() {
+        return readText("include");
+    }
 
     /**
      * log-level.
@@ -103,7 +122,9 @@ public final class Sshd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logLevel() { return readText("log-level"); }
+    public Optional<String> logLevel() {
+        return readText("log-level");
+    }
 
     /**
      * login.
@@ -111,7 +132,9 @@ public final class Sshd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> login() { return readText("login"); }
+    public Optional<String> login() {
+        return readText("login");
+    }
 
     /**
      * port.
@@ -119,5 +142,7 @@ public final class Sshd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong port() { return readInteger("port"); }
+    public OptionalLong port() {
+        return readInteger("port");
+    }
 }

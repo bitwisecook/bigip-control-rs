@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * security/datasync/update-file.
@@ -31,7 +32,9 @@ public final class DatasyncUpdateFile extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DatasyncUpdateFile(Observation observation) { super(KIND, ACCESS, observation); }
+    public DatasyncUpdateFile(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class DatasyncUpdateFile extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DatasyncUpdateFile> allIn(View view) { return all(view, KIND, DatasyncUpdateFile::new); }
+    public static Map<String, DatasyncUpdateFile> allIn(View view) {
+        return all(view, KIND, DatasyncUpdateFile::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class DatasyncUpdateFile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * cache-path.
@@ -55,7 +62,9 @@ public final class DatasyncUpdateFile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cachePath() { return readText("cache-path"); }
+    public Optional<String> cachePath() {
+        return readText("cache-path");
+    }
 
     /**
      * create-time.
@@ -63,7 +72,9 @@ public final class DatasyncUpdateFile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> createTime() { return readText("create-time"); }
+    public Optional<String> createTime() {
+        return readText("create-time");
+    }
 
     /**
      * created-by.
@@ -71,7 +82,9 @@ public final class DatasyncUpdateFile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> createdBy() { return readText("created-by"); }
+    public Optional<String> createdBy() {
+        return readText("created-by");
+    }
 
     /**
      * last-update-time.
@@ -79,7 +92,9 @@ public final class DatasyncUpdateFile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lastUpdateTime() { return readText("last-update-time"); }
+    public Optional<String> lastUpdateTime() {
+        return readText("last-update-time");
+    }
 
     /**
      * mode. Default: <code>0</code>.
@@ -87,7 +102,9 @@ public final class DatasyncUpdateFile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong mode() { return readInteger("mode"); }
+    public OptionalLong mode() {
+        return readInteger("mode");
+    }
 
     /**
      * original-create-comment.
@@ -95,7 +112,9 @@ public final class DatasyncUpdateFile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> originalCreateComment() { return readText("original-create-comment"); }
+    public Optional<String> originalCreateComment() {
+        return readText("original-create-comment");
+    }
 
     /**
      * original-create-device.
@@ -103,7 +122,9 @@ public final class DatasyncUpdateFile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> originalCreateDevice() { return readText("original-create-device"); }
+    public Optional<String> originalCreateDevice() {
+        return readText("original-create-device");
+    }
 
     /**
      * original-create-time.
@@ -111,7 +132,9 @@ public final class DatasyncUpdateFile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> originalCreateTime() { return readText("original-create-time"); }
+    public Optional<String> originalCreateTime() {
+        return readText("original-create-time");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -119,7 +142,9 @@ public final class DatasyncUpdateFile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * revision. Default: <code>0</code>.
@@ -127,7 +152,9 @@ public final class DatasyncUpdateFile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong revision() { return readInteger("revision"); }
+    public OptionalLong revision() {
+        return readInteger("revision");
+    }
 
     /**
      * size.
@@ -135,7 +162,9 @@ public final class DatasyncUpdateFile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong size() { return readInteger("size"); }
+    public OptionalLong size() {
+        return readInteger("size");
+    }
 
     /**
      * source-path.
@@ -143,7 +172,9 @@ public final class DatasyncUpdateFile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sourcePath() { return readText("source-path"); }
+    public Optional<String> sourcePath() {
+        return readText("source-path");
+    }
 
     /**
      * updated-by.
@@ -151,5 +182,7 @@ public final class DatasyncUpdateFile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> updatedBy() { return readText("updated-by"); }
+    public Optional<String> updatedBy() {
+        return readText("updated-by");
+    }
 }

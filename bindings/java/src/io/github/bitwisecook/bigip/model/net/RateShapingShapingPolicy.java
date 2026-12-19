@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/rate-shaping/shaping-policy.
@@ -31,7 +32,9 @@ public final class RateShapingShapingPolicy extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public RateShapingShapingPolicy(Observation observation) { super(KIND, ACCESS, observation); }
+    public RateShapingShapingPolicy(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class RateShapingShapingPolicy extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, RateShapingShapingPolicy> allIn(View view) { return all(view, KIND, RateShapingShapingPolicy::new); }
+    public static Map<String, RateShapingShapingPolicy> allIn(View view) {
+        return all(view, KIND, RateShapingShapingPolicy::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class RateShapingShapingPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * ceiling-percentage. Default: <code>0</code>.
@@ -55,7 +62,9 @@ public final class RateShapingShapingPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ceilingPercentage() { return readInteger("ceiling-percentage"); }
+    public OptionalLong ceilingPercentage() {
+        return readInteger("ceiling-percentage");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class RateShapingShapingPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * drop-policy.
@@ -71,7 +82,9 @@ public final class RateShapingShapingPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dropPolicy() { return readText("drop-policy"); }
+    public Optional<String> dropPolicy() {
+        return readText("drop-policy");
+    }
 
     /**
      * max-burst. Default: <code>0</code>.
@@ -79,7 +92,9 @@ public final class RateShapingShapingPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxBurst() { return readInteger("max-burst"); }
+    public OptionalLong maxBurst() {
+        return readInteger("max-burst");
+    }
 
     /**
      * queue.
@@ -87,7 +102,9 @@ public final class RateShapingShapingPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> queue() { return readText("queue"); }
+    public Optional<String> queue() {
+        return readText("queue");
+    }
 
     /**
      * rate-percentage. Default: <code>0</code>.
@@ -95,5 +112,7 @@ public final class RateShapingShapingPolicy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ratePercentage() { return readInteger("rate-percentage"); }
+    public OptionalLong ratePercentage() {
+        return readInteger("rate-percentage");
+    }
 }

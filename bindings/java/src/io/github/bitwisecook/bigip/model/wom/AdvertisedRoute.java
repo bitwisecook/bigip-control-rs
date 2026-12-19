@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.wom;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * wom/advertised-route.
@@ -31,7 +32,9 @@ public final class AdvertisedRoute extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AdvertisedRoute(Observation observation) { super(KIND, ACCESS, observation); }
+    public AdvertisedRoute(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class AdvertisedRoute extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, AdvertisedRoute> allIn(View view) { return all(view, KIND, AdvertisedRoute::new); }
+    public static Map<String, AdvertisedRoute> allIn(View view) {
+        return all(view, KIND, AdvertisedRoute::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class AdvertisedRoute extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -55,7 +62,9 @@ public final class AdvertisedRoute extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * dest.
@@ -63,7 +72,9 @@ public final class AdvertisedRoute extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dest() { return readText("dest"); }
+    public Optional<String> dest() {
+        return readText("dest");
+    }
 
     /**
      * include. Default: <code>enabled</code>.
@@ -71,7 +82,9 @@ public final class AdvertisedRoute extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> include() { return readText("include"); }
+    public Optional<String> include() {
+        return readText("include");
+    }
 
     /**
      * label.
@@ -79,7 +92,9 @@ public final class AdvertisedRoute extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> label() { return readText("label"); }
+    public Optional<String> label() {
+        return readText("label");
+    }
 
     /**
      * metric.
@@ -87,7 +102,9 @@ public final class AdvertisedRoute extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong metric() { return readInteger("metric"); }
+    public OptionalLong metric() {
+        return readInteger("metric");
+    }
 
     /**
      * origin. Default: <code>configured</code>.
@@ -95,5 +112,7 @@ public final class AdvertisedRoute extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> origin() { return readText("origin"); }
+    public Optional<String> origin() {
+        return readText("origin");
+    }
 }

@@ -5,14 +5,15 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/crypto/client.
@@ -32,7 +33,9 @@ public final class CryptoClient extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public CryptoClient(Observation observation) { super(KIND, ACCESS, observation); }
+    public CryptoClient(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -40,7 +43,9 @@ public final class CryptoClient extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, CryptoClient> allIn(View view) { return all(view, KIND, CryptoClient::new); }
+    public static Map<String, CryptoClient> allIn(View view) {
+        return all(view, KIND, CryptoClient::new);
+    }
 
     /**
      * addr.
@@ -48,7 +53,9 @@ public final class CryptoClient extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> addr() { return readText("addr"); }
+    public Optional<String> addr() {
+        return readText("addr");
+    }
 
     /**
      * connection-reset. Default: <code>false</code>.
@@ -56,7 +63,9 @@ public final class CryptoClient extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> connectionReset() { return readFlag("connection-reset"); }
+    public Optional<Boolean> connectionReset() {
+        return readFlag("connection-reset");
+    }
 
     /**
      * disabled. Default: <code>true</code>.
@@ -64,7 +73,9 @@ public final class CryptoClient extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> disabled() { return readFlag("disabled"); }
+    public Optional<Boolean> disabled() {
+        return readFlag("disabled");
+    }
 
     /**
      * enabled. Default: <code>true</code>.
@@ -72,7 +83,9 @@ public final class CryptoClient extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> enabled() { return readFlag("enabled"); }
+    public Optional<Boolean> enabled() {
+        return readFlag("enabled");
+    }
 
     /**
      * heartbeat. Default: <code>30</code>.
@@ -80,7 +93,9 @@ public final class CryptoClient extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong heartbeat() { return readInteger("heartbeat"); }
+    public OptionalLong heartbeat() {
+        return readInteger("heartbeat");
+    }
 
     /**
      * max-retries. Default: <code>65535</code>.
@@ -88,7 +103,9 @@ public final class CryptoClient extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> maxRetries() { return readText("max-retries"); }
+    public Optional<String> maxRetries() {
+        return readText("max-retries");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -96,7 +113,9 @@ public final class CryptoClient extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * port. Default: <code>0</code>.
@@ -104,7 +123,9 @@ public final class CryptoClient extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong port() { return readInteger("port"); }
+    public OptionalLong port() {
+        return readInteger("port");
+    }
 
     /**
      * req-timeout. Default: <code>5000</code>.
@@ -112,7 +133,9 @@ public final class CryptoClient extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong reqTimeout() { return readInteger("req-timeout"); }
+    public OptionalLong reqTimeout() {
+        return readInteger("req-timeout");
+    }
 
     /**
      * retry-interval. Default: <code>10</code>.
@@ -120,7 +143,9 @@ public final class CryptoClient extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong retryInterval() { return readInteger("retry-interval"); }
+    public OptionalLong retryInterval() {
+        return readInteger("retry-interval");
+    }
 
     /**
      * profiles.
@@ -128,5 +153,7 @@ public final class CryptoClient extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> profiles() { return readNames("profiles"); }
+    public Optional<List<String>> profiles() {
+        return readNames("profiles");
+    }
 }

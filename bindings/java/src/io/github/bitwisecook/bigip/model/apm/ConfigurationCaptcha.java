@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/configuration/captcha.
@@ -31,7 +32,9 @@ public final class ConfigurationCaptcha extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ConfigurationCaptcha(Observation observation) { super(KIND, ACCESS, observation); }
+    public ConfigurationCaptcha(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ConfigurationCaptcha extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ConfigurationCaptcha> allIn(View view) { return all(view, KIND, ConfigurationCaptcha::new); }
+    public static Map<String, ConfigurationCaptcha> allIn(View view) {
+        return all(view, KIND, ConfigurationCaptcha::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class ConfigurationCaptcha extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * captcha-data-size. Default: <code>data-size-normal</code>.
@@ -55,7 +62,9 @@ public final class ConfigurationCaptcha extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> captchaDataSize() { return readText("captcha-data-size"); }
+    public Optional<String> captchaDataSize() {
+        return readText("captcha-data-size");
+    }
 
     /**
      * captcha-data-theme. Default: <code>data-theme-light</code>.
@@ -63,7 +72,9 @@ public final class ConfigurationCaptcha extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> captchaDataTheme() { return readText("captcha-data-theme"); }
+    public Optional<String> captchaDataTheme() {
+        return readText("captcha-data-theme");
+    }
 
     /**
      * captcha-data-type. Default: <code>data-type-image</code>.
@@ -71,7 +82,9 @@ public final class ConfigurationCaptcha extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> captchaDataType() { return readText("captcha-data-type"); }
+    public Optional<String> captchaDataType() {
+        return readText("captcha-data-type");
+    }
 
     /**
      * captcha-theme. Default: <code>theme-red</code>.
@@ -79,7 +92,9 @@ public final class ConfigurationCaptcha extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> captchaTheme() { return readText("captcha-theme"); }
+    public Optional<String> captchaTheme() {
+        return readText("captcha-theme");
+    }
 
     /**
      * challenge-url. Default: <code>www.google.com/recaptcha/api.js</code>.
@@ -87,7 +102,9 @@ public final class ConfigurationCaptcha extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> challengeUrl() { return readText("challenge-url"); }
+    public Optional<String> challengeUrl() {
+        return readText("challenge-url");
+    }
 
     /**
      * description.
@@ -95,7 +112,9 @@ public final class ConfigurationCaptcha extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * exposition-threshold. Default: <code>0</code>.
@@ -103,7 +122,9 @@ public final class ConfigurationCaptcha extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong expositionThreshold() { return readInteger("exposition-threshold"); }
+    public OptionalLong expositionThreshold() {
+        return readInteger("exposition-threshold");
+    }
 
     /**
      * noscript-url. Default: <code>www.google.com/recaptcha/api/fallback</code>.
@@ -111,7 +132,9 @@ public final class ConfigurationCaptcha extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> noscriptUrl() { return readText("noscript-url"); }
+    public Optional<String> noscriptUrl() {
+        return readText("noscript-url");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -119,7 +142,9 @@ public final class ConfigurationCaptcha extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * private-key.
@@ -127,7 +152,9 @@ public final class ConfigurationCaptcha extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> privateKey() { return readText("private-key"); }
+    public Optional<String> privateKey() {
+        return readText("private-key");
+    }
 
     /**
      * proceed-on-verification-error. Default: <code>true</code>.
@@ -135,7 +162,9 @@ public final class ConfigurationCaptcha extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proceedOnVerificationError() { return readText("proceed-on-verification-error"); }
+    public Optional<String> proceedOnVerificationError() {
+        return readText("proceed-on-verification-error");
+    }
 
     /**
      * public-key.
@@ -143,7 +172,9 @@ public final class ConfigurationCaptcha extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> publicKey() { return readText("public-key"); }
+    public Optional<String> publicKey() {
+        return readText("public-key");
+    }
 
     /**
      * secret.
@@ -151,7 +182,9 @@ public final class ConfigurationCaptcha extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> secret() { return readText("secret"); }
+    public Optional<String> secret() {
+        return readText("secret");
+    }
 
     /**
      * site-key.
@@ -159,7 +192,9 @@ public final class ConfigurationCaptcha extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> siteKey() { return readText("site-key"); }
+    public Optional<String> siteKey() {
+        return readText("site-key");
+    }
 
     /**
      * track-by-ip. Default: <code>true</code>.
@@ -167,7 +202,9 @@ public final class ConfigurationCaptcha extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trackByIp() { return readText("track-by-ip"); }
+    public Optional<String> trackByIp() {
+        return readText("track-by-ip");
+    }
 
     /**
      * track-by-username. Default: <code>true</code>.
@@ -175,7 +212,9 @@ public final class ConfigurationCaptcha extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trackByUsername() { return readText("track-by-username"); }
+    public Optional<String> trackByUsername() {
+        return readText("track-by-username");
+    }
 
     /**
      * verification-url. Default: <code>www.google.com/recaptcha/api/siteverify</code>.
@@ -183,5 +222,7 @@ public final class ConfigurationCaptcha extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> verificationUrl() { return readText("verification-url"); }
+    public Optional<String> verificationUrl() {
+        return readText("verification-url");
+    }
 }

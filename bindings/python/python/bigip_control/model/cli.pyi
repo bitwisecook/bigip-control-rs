@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class Cli(Object):
     """cli.
 
@@ -18,7 +17,6 @@ class Cli(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class AdminPartitions(Object):
     """cli/admin-partitions.
@@ -31,7 +29,6 @@ class AdminPartitions(Object):
     @property
     def update_partition(self) -> str | None:
         """update-partition."""
-
 
 class AliasPrivate(Object):
     """cli/alias/private.
@@ -54,7 +51,6 @@ class AliasPrivate(Object):
     def user(self) -> str | None:
         """user."""
 
-
 class AliasShared(Object):
     """cli/alias/shared.
 
@@ -72,7 +68,6 @@ class AliasShared(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class GlobalSettings(Object):
     """cli/global-settings.
@@ -98,7 +93,6 @@ class GlobalSettings(Object):
     def service(self) -> str | None:
         """service."""
 
-
 class History(Object):
     """cli/history.
 
@@ -107,7 +101,6 @@ class History(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Preference(Object):
     """cli/preference.
@@ -181,7 +174,6 @@ class Preference(Object):
     def warn(self) -> str | None:
         """warn. Default: ``bell``."""
 
-
 class Script(Object):
     """tmsh script.
 
@@ -229,7 +221,6 @@ class Script(Object):
     @property
     def verification_status(self) -> str | None:
         """verification-status. Default: ``none``. The device sets it."""
-
 
 class ScriptEdit(Edit):
     """The changes to one ``cli/script`` in a transaction. Assign a field to set it, and call
@@ -315,7 +306,6 @@ class ScriptEdit(Edit):
     def clear_signing_key(self) -> None:
         """Clears ``signing-key``."""
 
-
 class TransactionObject(Object):
     """cli/transaction.
 
@@ -324,7 +314,6 @@ class TransactionObject(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Version(Object):
     """cli/version.
@@ -346,7 +335,6 @@ class Version(Object):
     @property
     def supported(self) -> str | None:
         """supported."""
-
 
 __all__ = [
     "AdminPartitions",

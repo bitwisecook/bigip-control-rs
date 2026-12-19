@@ -130,11 +130,14 @@ static inline bool bigip_cli_of(const bigip_observation *observation, bigip_cli 
 /** The access to `cli/admin-partitions`: `read`. */
 #define BIGIP_CLI_ADMIN_PARTITIONS_ACCESS "read"
 /** True, and the object, if the observation has the kind `cli/admin-partitions`. */
-static inline bool bigip_cli_admin_partitions_of(const bigip_observation *observation, bigip_cli_admin_partitions *object) {
+static inline bool bigip_cli_admin_partitions_of(const bigip_observation *observation,
+                                                 bigip_cli_admin_partitions *object) {
     return bigip_model_of(observation, "cli/admin-partitions", &object->observation);
 }
 /** update-partition. */
-static inline bigip_got bigip_cli_admin_partitions_get_update_partition(bigip_cli_admin_partitions object, const char **value) {
+static inline bigip_got
+bigip_cli_admin_partitions_get_update_partition(bigip_cli_admin_partitions object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "update-partition", value);
 }
 
@@ -145,23 +148,28 @@ static inline bigip_got bigip_cli_admin_partitions_get_update_partition(bigip_cl
 /** The access to `cli/alias/private`: `read`. */
 #define BIGIP_CLI_ALIAS_PRIVATE_ACCESS "read"
 /** True, and the object, if the observation has the kind `cli/alias/private`. */
-static inline bool bigip_cli_alias_private_of(const bigip_observation *observation, bigip_cli_alias_private *object) {
+static inline bool bigip_cli_alias_private_of(const bigip_observation *observation,
+                                              bigip_cli_alias_private *object) {
     return bigip_model_of(observation, "cli/alias/private", &object->observation);
 }
 /** tm-command. */
-static inline bigip_got bigip_cli_alias_private_get_tm_command(bigip_cli_alias_private object, const char **value) {
+static inline bigip_got bigip_cli_alias_private_get_tm_command(bigip_cli_alias_private object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "tm-command", value);
 }
 /** description. */
-static inline bigip_got bigip_cli_alias_private_get_description(bigip_cli_alias_private object, const char **value) {
+static inline bigip_got bigip_cli_alias_private_get_description(bigip_cli_alias_private object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_cli_alias_private_get_tm_partition(bigip_cli_alias_private object, const char **value) {
+static inline bigip_got bigip_cli_alias_private_get_tm_partition(bigip_cli_alias_private object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** user. */
-static inline bigip_got bigip_cli_alias_private_get_user(bigip_cli_alias_private object, const char **value) {
+static inline bigip_got bigip_cli_alias_private_get_user(bigip_cli_alias_private object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "user", value);
 }
 
@@ -172,19 +180,23 @@ static inline bigip_got bigip_cli_alias_private_get_user(bigip_cli_alias_private
 /** The access to `cli/alias/shared`: `read`. */
 #define BIGIP_CLI_ALIAS_SHARED_ACCESS "read"
 /** True, and the object, if the observation has the kind `cli/alias/shared`. */
-static inline bool bigip_cli_alias_shared_of(const bigip_observation *observation, bigip_cli_alias_shared *object) {
+static inline bool bigip_cli_alias_shared_of(const bigip_observation *observation,
+                                             bigip_cli_alias_shared *object) {
     return bigip_model_of(observation, "cli/alias/shared", &object->observation);
 }
 /** tm-command. */
-static inline bigip_got bigip_cli_alias_shared_get_tm_command(bigip_cli_alias_shared object, const char **value) {
+static inline bigip_got bigip_cli_alias_shared_get_tm_command(bigip_cli_alias_shared object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "tm-command", value);
 }
 /** description. */
-static inline bigip_got bigip_cli_alias_shared_get_description(bigip_cli_alias_shared object, const char **value) {
+static inline bigip_got bigip_cli_alias_shared_get_description(bigip_cli_alias_shared object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_cli_alias_shared_get_tm_partition(bigip_cli_alias_shared object, const char **value) {
+static inline bigip_got bigip_cli_alias_shared_get_tm_partition(bigip_cli_alias_shared object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 
@@ -195,27 +207,33 @@ static inline bigip_got bigip_cli_alias_shared_get_tm_partition(bigip_cli_alias_
 /** The access to `cli/global-settings`: `read`. */
 #define BIGIP_CLI_GLOBAL_SETTINGS_ACCESS "read"
 /** True, and the object, if the observation has the kind `cli/global-settings`. */
-static inline bool bigip_cli_global_settings_of(const bigip_observation *observation, bigip_cli_global_settings *object) {
+static inline bool bigip_cli_global_settings_of(const bigip_observation *observation,
+                                                bigip_cli_global_settings *object) {
     return bigip_model_of(observation, "cli/global-settings", &object->observation);
 }
 /** audit. */
-static inline bigip_got bigip_cli_global_settings_get_audit(bigip_cli_global_settings object, const char **value) {
+static inline bigip_got bigip_cli_global_settings_get_audit(bigip_cli_global_settings object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "audit", value);
 }
 /** description. */
-static inline bigip_got bigip_cli_global_settings_get_description(bigip_cli_global_settings object, const char **value) {
+static inline bigip_got bigip_cli_global_settings_get_description(bigip_cli_global_settings object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** idle-timeout. Default: `0`. */
-static inline bigip_got bigip_cli_global_settings_get_idle_timeout(bigip_cli_global_settings object, const char **value) {
+static inline bigip_got bigip_cli_global_settings_get_idle_timeout(bigip_cli_global_settings object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "idle-timeout", value);
 }
 /** scf-backup-number. */
-static inline bigip_got bigip_cli_global_settings_get_scf_backup_number(bigip_cli_global_settings object, int64_t *value) {
+static inline bigip_got
+bigip_cli_global_settings_get_scf_backup_number(bigip_cli_global_settings object, int64_t *value) {
     return bigip_model_integer(object.observation, "scf-backup-number", value);
 }
 /** service. */
-static inline bigip_got bigip_cli_global_settings_get_service(bigip_cli_global_settings object, const char **value) {
+static inline bigip_got bigip_cli_global_settings_get_service(bigip_cli_global_settings object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "service", value);
 }
 
@@ -226,7 +244,8 @@ static inline bigip_got bigip_cli_global_settings_get_service(bigip_cli_global_s
 /** The access to `cli/history`: `refer`. */
 #define BIGIP_CLI_HISTORY_ACCESS "refer"
 /** True, and the object, if the observation has the kind `cli/history`. */
-static inline bool bigip_cli_history_of(const bigip_observation *observation, bigip_cli_history *object) {
+static inline bool bigip_cli_history_of(const bigip_observation *observation,
+                                        bigip_cli_history *object) {
     return bigip_model_of(observation, "cli/history", &object->observation);
 }
 
@@ -237,91 +256,113 @@ static inline bool bigip_cli_history_of(const bigip_observation *observation, bi
 /** The access to `cli/preference`: `read`. */
 #define BIGIP_CLI_PREFERENCE_ACCESS "read"
 /** True, and the object, if the observation has the kind `cli/preference`. */
-static inline bool bigip_cli_preference_of(const bigip_observation *observation, bigip_cli_preference *object) {
+static inline bool bigip_cli_preference_of(const bigip_observation *observation,
+                                           bigip_cli_preference *object) {
     return bigip_model_of(observation, "cli/preference", &object->observation);
 }
 /** alias-path. */
-static inline bigip_got bigip_cli_preference_get_alias_path(bigip_cli_preference object, const char **value) {
+static inline bigip_got bigip_cli_preference_get_alias_path(bigip_cli_preference object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "alias-path", value);
 }
 /** confirm-edit. Default: `enabled`. */
-static inline bigip_got bigip_cli_preference_get_confirm_edit(bigip_cli_preference object, const char **value) {
+static inline bigip_got bigip_cli_preference_get_confirm_edit(bigip_cli_preference object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "confirm-edit", value);
 }
 /** display-threshold. Default: `100`. */
-static inline bigip_got bigip_cli_preference_get_display_threshold(bigip_cli_preference object, int64_t *value) {
+static inline bigip_got bigip_cli_preference_get_display_threshold(bigip_cli_preference object,
+                                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "display-threshold", value);
 }
 /** editor. Default: `vi`. */
-static inline bigip_got bigip_cli_preference_get_editor(bigip_cli_preference object, const char **value) {
+static inline bigip_got bigip_cli_preference_get_editor(bigip_cli_preference object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "editor", value);
 }
 /** history-date-time. */
-static inline bigip_got bigip_cli_preference_get_history_date_time(bigip_cli_preference object, const char **value) {
+static inline bigip_got bigip_cli_preference_get_history_date_time(bigip_cli_preference object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "history-date-time", value);
 }
 /** history-file-size. Default: `10000`. */
-static inline bigip_got bigip_cli_preference_get_history_file_size(bigip_cli_preference object, int64_t *value) {
+static inline bigip_got bigip_cli_preference_get_history_file_size(bigip_cli_preference object,
+                                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "history-file-size", value);
 }
 /** history-size. Default: `500`. */
-static inline bigip_got bigip_cli_preference_get_history_size(bigip_cli_preference object, int64_t *value) {
+static inline bigip_got bigip_cli_preference_get_history_size(bigip_cli_preference object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "history-size", value);
 }
 /** keymap. Default: `default`. */
-static inline bigip_got bigip_cli_preference_get_keymap(bigip_cli_preference object, const char **value) {
+static inline bigip_got bigip_cli_preference_get_keymap(bigip_cli_preference object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "keymap", value);
 }
 /** list-all-properties. Default: `disabled`. */
-static inline bigip_got bigip_cli_preference_get_list_all_properties(bigip_cli_preference object, const char **value) {
+static inline bigip_got bigip_cli_preference_get_list_all_properties(bigip_cli_preference object,
+                                                                     const char **value) {
     return bigip_model_text(object.observation, "list-all-properties", value);
 }
 /** pager. Default: `enabled`. */
-static inline bigip_got bigip_cli_preference_get_pager(bigip_cli_preference object, const char **value) {
+static inline bigip_got bigip_cli_preference_get_pager(bigip_cli_preference object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "pager", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_cli_preference_get_tm_partition(bigip_cli_preference object, const char **value) {
+static inline bigip_got bigip_cli_preference_get_tm_partition(bigip_cli_preference object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** prompt. */
-static inline bigip_got bigip_cli_preference_get_prompt(bigip_cli_preference object, const char **value) {
+static inline bigip_got bigip_cli_preference_get_prompt(bigip_cli_preference object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "prompt", value);
 }
 /** show-aliases. Default: `enabled`. */
-static inline bigip_got bigip_cli_preference_get_show_aliases(bigip_cli_preference object, const char **value) {
+static inline bigip_got bigip_cli_preference_get_show_aliases(bigip_cli_preference object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "show-aliases", value);
 }
 /** show-imported-versions. Default: `disabled`. */
-static inline bigip_got bigip_cli_preference_get_show_imported_versions(bigip_cli_preference object, const char **value) {
+static inline bigip_got bigip_cli_preference_get_show_imported_versions(bigip_cli_preference object,
+                                                                        const char **value) {
     return bigip_model_text(object.observation, "show-imported-versions", value);
 }
 /** stat-units. Default: `default`. */
-static inline bigip_got bigip_cli_preference_get_stat_units(bigip_cli_preference object, const char **value) {
+static inline bigip_got bigip_cli_preference_get_stat_units(bigip_cli_preference object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "stat-units", value);
 }
 /** suppress-warnings. Default: `none`. */
-static inline bigip_got bigip_cli_preference_get_suppress_warnings(bigip_cli_preference object, const char **value) {
+static inline bigip_got bigip_cli_preference_get_suppress_warnings(bigip_cli_preference object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "suppress-warnings", value);
 }
 /** table-indent-width. Default: `2`. */
-static inline bigip_got bigip_cli_preference_get_table_indent_width(bigip_cli_preference object, int64_t *value) {
+static inline bigip_got bigip_cli_preference_get_table_indent_width(bigip_cli_preference object,
+                                                                    int64_t *value) {
     return bigip_model_integer(object.observation, "table-indent-width", value);
 }
 /** tcl-syntax-highlighting. Default: `disabled`. */
-static inline bigip_got bigip_cli_preference_get_tcl_syntax_highlighting(bigip_cli_preference object, const char **value) {
+static inline bigip_got
+bigip_cli_preference_get_tcl_syntax_highlighting(bigip_cli_preference object, const char **value) {
     return bigip_model_text(object.observation, "tcl-syntax-highlighting", value);
 }
 /** user. */
-static inline bigip_got bigip_cli_preference_get_user(bigip_cli_preference object, const char **value) {
+static inline bigip_got bigip_cli_preference_get_user(bigip_cli_preference object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "user", value);
 }
 /** video. Default: `enabled`. */
-static inline bigip_got bigip_cli_preference_get_video(bigip_cli_preference object, const char **value) {
+static inline bigip_got bigip_cli_preference_get_video(bigip_cli_preference object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "video", value);
 }
 /** warn. Default: `bell`. */
-static inline bigip_got bigip_cli_preference_get_warn(bigip_cli_preference object, const char **value) {
+static inline bigip_got bigip_cli_preference_get_warn(bigip_cli_preference object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "warn", value);
 }
 
@@ -332,27 +373,33 @@ static inline bigip_got bigip_cli_preference_get_warn(bigip_cli_preference objec
 /** The access to `cli/script`: `manage`. */
 #define BIGIP_CLI_SCRIPT_ACCESS "manage"
 /** True, and the object, if the observation has the kind `cli/script`. */
-static inline bool bigip_cli_script_of(const bigip_observation *observation, bigip_cli_script *object) {
+static inline bool bigip_cli_script_of(const bigip_observation *observation,
+                                       bigip_cli_script *object) {
     return bigip_model_of(observation, "cli/script", &object->observation);
 }
 /** Definition. */
-static inline bigip_got bigip_cli_script_get_definition(bigip_cli_script object, const char **value) {
+static inline bigip_got bigip_cli_script_get_definition(bigip_cli_script object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "definition", value);
 }
 /** app-service. */
-static inline bigip_got bigip_cli_script_get_app_service(bigip_cli_script object, const char **value) {
+static inline bigip_got bigip_cli_script_get_app_service(bigip_cli_script object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_cli_script_get_description(bigip_cli_script object, const char **value) {
+static inline bigip_got bigip_cli_script_get_description(bigip_cli_script object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** ignore-verification. Default: `false`. */
-static inline bigip_got bigip_cli_script_get_ignore_verification(bigip_cli_script object, const char **value) {
+static inline bigip_got bigip_cli_script_get_ignore_verification(bigip_cli_script object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "ignore-verification", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_cli_script_get_tm_partition(bigip_cli_script object, const char **value) {
+static inline bigip_got bigip_cli_script_get_tm_partition(bigip_cli_script object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** proc. */
@@ -360,124 +407,164 @@ static inline bigip_got bigip_cli_script_get_proc(bigip_cli_script object, const
     return bigip_model_text(object.observation, "proc", value);
 }
 /** public-cert. */
-static inline bigip_got bigip_cli_script_get_public_cert(bigip_cli_script object, const char **value) {
+static inline bigip_got bigip_cli_script_get_public_cert(bigip_cli_script object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "public-cert", value);
 }
 /** script-checksum. */
-static inline bigip_got bigip_cli_script_get_script_checksum(bigip_cli_script object, const char **value) {
+static inline bigip_got bigip_cli_script_get_script_checksum(bigip_cli_script object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "script-checksum", value);
 }
 /** script-signature. */
-static inline bigip_got bigip_cli_script_get_script_signature(bigip_cli_script object, const char **value) {
+static inline bigip_got bigip_cli_script_get_script_signature(bigip_cli_script object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "script-signature", value);
 }
 /** signing-action. Default: `none`. */
-static inline bigip_got bigip_cli_script_get_signing_action(bigip_cli_script object, const char **value) {
+static inline bigip_got bigip_cli_script_get_signing_action(bigip_cli_script object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "signing-action", value);
 }
 /** signing-key. */
-static inline bigip_got bigip_cli_script_get_signing_key(bigip_cli_script object, const char **value) {
+static inline bigip_got bigip_cli_script_get_signing_key(bigip_cli_script object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "signing-key", value);
 }
 /** total-signing-status. Default: `init`. The device sets it. */
-static inline bigip_got bigip_cli_script_get_total_signing_status(bigip_cli_script object, const char **value) {
+static inline bigip_got bigip_cli_script_get_total_signing_status(bigip_cli_script object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "total-signing-status", value);
 }
 /** verification-status. Default: `none`. The device sets it. */
-static inline bigip_got bigip_cli_script_get_verification_status(bigip_cli_script object, const char **value) {
+static inline bigip_got bigip_cli_script_get_verification_status(bigip_cli_script object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "verification-status", value);
 }
 
-/** True, and the edit, if the key has the kind `cli/script`. The edit borrows the transaction and the key. */
-static inline bool bigip_cli_script_edit_of(bigip_transaction *transaction, const bigip_key *key, bigip_cli_script_edit *edit) {
+/** True, and the edit, if the key has the kind `cli/script`. The edit borrows the transaction and
+ * the key. */
+static inline bool bigip_cli_script_edit_of(bigip_transaction *transaction, const bigip_key *key,
+                                            bigip_cli_script_edit *edit) {
     return bigip_model_edit(transaction, key, "cli/script", &edit->edit);
 }
 /** Sets `definition`. */
-static inline bigip_result bigip_cli_script_set_definition(bigip_cli_script_edit edit, const char *value, bigip_error **error) {
+static inline bigip_result bigip_cli_script_set_definition(bigip_cli_script_edit edit,
+                                                           const char *value, bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "definition", value, error);
 }
 /** Gives `definition` back its default. */
-static inline bigip_result bigip_cli_script_clear_definition(bigip_cli_script_edit edit, bigip_error **error) {
+static inline bigip_result bigip_cli_script_clear_definition(bigip_cli_script_edit edit,
+                                                             bigip_error **error) {
     return bigip_model_clear(&edit.edit, "definition", error);
 }
 /** Sets `app-service`. */
-static inline bigip_result bigip_cli_script_set_app_service(bigip_cli_script_edit edit, const char *value, bigip_error **error) {
+static inline bigip_result bigip_cli_script_set_app_service(bigip_cli_script_edit edit,
+                                                            const char *value,
+                                                            bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "app-service", value, error);
 }
 /** Gives `app-service` back its default. */
-static inline bigip_result bigip_cli_script_clear_app_service(bigip_cli_script_edit edit, bigip_error **error) {
+static inline bigip_result bigip_cli_script_clear_app_service(bigip_cli_script_edit edit,
+                                                              bigip_error **error) {
     return bigip_model_clear(&edit.edit, "app-service", error);
 }
 /** Sets `description`. */
-static inline bigip_result bigip_cli_script_set_description(bigip_cli_script_edit edit, const char *value, bigip_error **error) {
+static inline bigip_result bigip_cli_script_set_description(bigip_cli_script_edit edit,
+                                                            const char *value,
+                                                            bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "description", value, error);
 }
 /** Gives `description` back its default. */
-static inline bigip_result bigip_cli_script_clear_description(bigip_cli_script_edit edit, bigip_error **error) {
+static inline bigip_result bigip_cli_script_clear_description(bigip_cli_script_edit edit,
+                                                              bigip_error **error) {
     return bigip_model_clear(&edit.edit, "description", error);
 }
 /** Sets `ignore-verification`. */
-static inline bigip_result bigip_cli_script_set_ignore_verification(bigip_cli_script_edit edit, const char *value, bigip_error **error) {
+static inline bigip_result bigip_cli_script_set_ignore_verification(bigip_cli_script_edit edit,
+                                                                    const char *value,
+                                                                    bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "ignore-verification", value, error);
 }
 /** Gives `ignore-verification` back its default. */
-static inline bigip_result bigip_cli_script_clear_ignore_verification(bigip_cli_script_edit edit, bigip_error **error) {
+static inline bigip_result bigip_cli_script_clear_ignore_verification(bigip_cli_script_edit edit,
+                                                                      bigip_error **error) {
     return bigip_model_clear(&edit.edit, "ignore-verification", error);
 }
 /** Sets `tm-partition`. */
-static inline bigip_result bigip_cli_script_set_tm_partition(bigip_cli_script_edit edit, const char *value, bigip_error **error) {
+static inline bigip_result bigip_cli_script_set_tm_partition(bigip_cli_script_edit edit,
+                                                             const char *value,
+                                                             bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "tm-partition", value, error);
 }
 /** Gives `tm-partition` back its default. */
-static inline bigip_result bigip_cli_script_clear_tm_partition(bigip_cli_script_edit edit, bigip_error **error) {
+static inline bigip_result bigip_cli_script_clear_tm_partition(bigip_cli_script_edit edit,
+                                                               bigip_error **error) {
     return bigip_model_clear(&edit.edit, "tm-partition", error);
 }
 /** Sets `proc`. */
-static inline bigip_result bigip_cli_script_set_proc(bigip_cli_script_edit edit, const char *value, bigip_error **error) {
+static inline bigip_result bigip_cli_script_set_proc(bigip_cli_script_edit edit, const char *value,
+                                                     bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "proc", value, error);
 }
 /** Gives `proc` back its default. */
-static inline bigip_result bigip_cli_script_clear_proc(bigip_cli_script_edit edit, bigip_error **error) {
+static inline bigip_result bigip_cli_script_clear_proc(bigip_cli_script_edit edit,
+                                                       bigip_error **error) {
     return bigip_model_clear(&edit.edit, "proc", error);
 }
 /** Sets `public-cert`. */
-static inline bigip_result bigip_cli_script_set_public_cert(bigip_cli_script_edit edit, const char *value, bigip_error **error) {
+static inline bigip_result bigip_cli_script_set_public_cert(bigip_cli_script_edit edit,
+                                                            const char *value,
+                                                            bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "public-cert", value, error);
 }
 /** Gives `public-cert` back its default. */
-static inline bigip_result bigip_cli_script_clear_public_cert(bigip_cli_script_edit edit, bigip_error **error) {
+static inline bigip_result bigip_cli_script_clear_public_cert(bigip_cli_script_edit edit,
+                                                              bigip_error **error) {
     return bigip_model_clear(&edit.edit, "public-cert", error);
 }
 /** Sets `script-checksum`. */
-static inline bigip_result bigip_cli_script_set_script_checksum(bigip_cli_script_edit edit, const char *value, bigip_error **error) {
+static inline bigip_result bigip_cli_script_set_script_checksum(bigip_cli_script_edit edit,
+                                                                const char *value,
+                                                                bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "script-checksum", value, error);
 }
 /** Gives `script-checksum` back its default. */
-static inline bigip_result bigip_cli_script_clear_script_checksum(bigip_cli_script_edit edit, bigip_error **error) {
+static inline bigip_result bigip_cli_script_clear_script_checksum(bigip_cli_script_edit edit,
+                                                                  bigip_error **error) {
     return bigip_model_clear(&edit.edit, "script-checksum", error);
 }
 /** Sets `script-signature`. */
-static inline bigip_result bigip_cli_script_set_script_signature(bigip_cli_script_edit edit, const char *value, bigip_error **error) {
+static inline bigip_result bigip_cli_script_set_script_signature(bigip_cli_script_edit edit,
+                                                                 const char *value,
+                                                                 bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "script-signature", value, error);
 }
 /** Gives `script-signature` back its default. */
-static inline bigip_result bigip_cli_script_clear_script_signature(bigip_cli_script_edit edit, bigip_error **error) {
+static inline bigip_result bigip_cli_script_clear_script_signature(bigip_cli_script_edit edit,
+                                                                   bigip_error **error) {
     return bigip_model_clear(&edit.edit, "script-signature", error);
 }
 /** Sets `signing-action`. */
-static inline bigip_result bigip_cli_script_set_signing_action(bigip_cli_script_edit edit, const char *value, bigip_error **error) {
+static inline bigip_result bigip_cli_script_set_signing_action(bigip_cli_script_edit edit,
+                                                               const char *value,
+                                                               bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "signing-action", value, error);
 }
 /** Gives `signing-action` back its default. */
-static inline bigip_result bigip_cli_script_clear_signing_action(bigip_cli_script_edit edit, bigip_error **error) {
+static inline bigip_result bigip_cli_script_clear_signing_action(bigip_cli_script_edit edit,
+                                                                 bigip_error **error) {
     return bigip_model_clear(&edit.edit, "signing-action", error);
 }
 /** Sets `signing-key`. */
-static inline bigip_result bigip_cli_script_set_signing_key(bigip_cli_script_edit edit, const char *value, bigip_error **error) {
+static inline bigip_result bigip_cli_script_set_signing_key(bigip_cli_script_edit edit,
+                                                            const char *value,
+                                                            bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "signing-key", value, error);
 }
 /** Gives `signing-key` back its default. */
-static inline bigip_result bigip_cli_script_clear_signing_key(bigip_cli_script_edit edit, bigip_error **error) {
+static inline bigip_result bigip_cli_script_clear_signing_key(bigip_cli_script_edit edit,
+                                                              bigip_error **error) {
     return bigip_model_clear(&edit.edit, "signing-key", error);
 }
 
@@ -488,7 +575,8 @@ static inline bigip_result bigip_cli_script_clear_signing_key(bigip_cli_script_e
 /** The access to `cli/transaction`: `refer`. */
 #define BIGIP_CLI_TRANSACTION_ACCESS "refer"
 /** True, and the object, if the observation has the kind `cli/transaction`. */
-static inline bool bigip_cli_transaction_of(const bigip_observation *observation, bigip_cli_transaction *object) {
+static inline bool bigip_cli_transaction_of(const bigip_observation *observation,
+                                            bigip_cli_transaction *object) {
     return bigip_model_of(observation, "cli/transaction", &object->observation);
 }
 
@@ -499,7 +587,8 @@ static inline bool bigip_cli_transaction_of(const bigip_observation *observation
 /** The access to `cli/version`: `read`. */
 #define BIGIP_CLI_VERSION_ACCESS "read"
 /** True, and the object, if the observation has the kind `cli/version`. */
-static inline bool bigip_cli_version_of(const bigip_observation *observation, bigip_cli_version *object) {
+static inline bool bigip_cli_version_of(const bigip_observation *observation,
+                                        bigip_cli_version *object) {
     return bigip_model_of(observation, "cli/version", &object->observation);
 }
 /** active. */
@@ -507,7 +596,8 @@ static inline bigip_got bigip_cli_version_get_active(bigip_cli_version object, c
     return bigip_model_text(object.observation, "active", value);
 }
 /** imported. */
-static inline bigip_got bigip_cli_version_get_imported(bigip_cli_version object, const char **value) {
+static inline bigip_got bigip_cli_version_get_imported(bigip_cli_version object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "imported", value);
 }
 /** latest. */
@@ -515,7 +605,8 @@ static inline bigip_got bigip_cli_version_get_latest(bigip_cli_version object, c
     return bigip_model_text(object.observation, "latest", value);
 }
 /** supported. */
-static inline bigip_got bigip_cli_version_get_supported(bigip_cli_version object, const char **value) {
+static inline bigip_got bigip_cli_version_get_supported(bigip_cli_version object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "supported", value);
 }
 

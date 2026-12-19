@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * security/anti-fraud/profile.
@@ -31,7 +32,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AntiFraudProfile(Observation observation) { super(KIND, ACCESS, observation); }
+    public AntiFraudProfile(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, AntiFraudProfile> allIn(View view) { return all(view, KIND, AntiFraudProfile::new); }
+    public static Map<String, AntiFraudProfile> allIn(View view) {
+        return all(view, KIND, AntiFraudProfile::new);
+    }
 
     /**
      * alert-client-side-caching. Default: <code>enabled</code>.
@@ -47,7 +52,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> alertClientSideCaching() { return readText("alert-client-side-caching"); }
+    public Optional<String> alertClientSideCaching() {
+        return readText("alert-client-side-caching");
+    }
 
     /**
      * alert-identifier.
@@ -55,7 +62,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> alertIdentifier() { return readText("alert-identifier"); }
+    public Optional<String> alertIdentifier() {
+        return readText("alert-identifier");
+    }
 
     /**
      * alert-path. Default: <code>/rstats/</code>.
@@ -63,7 +72,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> alertPath() { return readText("alert-path"); }
+    public Optional<String> alertPath() {
+        return readText("alert-path");
+    }
 
     /**
      * alert-pool.
@@ -71,7 +82,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> alertPool() { return readText("alert-pool"); }
+    public Optional<String> alertPool() {
+        return readText("alert-pool");
+    }
 
     /**
      * alert-publisher.
@@ -79,7 +92,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> alertPublisher() { return readText("alert-publisher"); }
+    public Optional<String> alertPublisher() {
+        return readText("alert-publisher");
+    }
 
     /**
      * alert-token-header. Default: <code>Alert-Token</code>.
@@ -87,7 +102,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> alertTokenHeader() { return readText("alert-token-header"); }
+    public Optional<String> alertTokenHeader() {
+        return readText("alert-token-header");
+    }
 
     /**
      * app-service.
@@ -95,7 +112,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * before-load-function.
@@ -103,7 +122,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> beforeLoadFunction() { return readText("before-load-function"); }
+    public Optional<String> beforeLoadFunction() {
+        return readText("before-load-function");
+    }
 
     /**
      * case-insensitive. Default: <code>false</code>.
@@ -111,7 +132,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> caseInsensitive() { return readFlag("case-insensitive"); }
+    public Optional<Boolean> caseInsensitive() {
+        return readFlag("case-insensitive");
+    }
 
     /**
      * case-sensitive. Default: <code>false</code>.
@@ -119,7 +142,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> caseSensitive() { return readFlag("case-sensitive"); }
+    public Optional<Boolean> caseSensitive() {
+        return readFlag("case-sensitive");
+    }
 
     /**
      * check-path-info. Default: <code>disabled</code>.
@@ -127,7 +152,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> checkPathInfo() { return readText("check-path-info"); }
+    public Optional<String> checkPathInfo() {
+        return readText("check-path-info");
+    }
 
     /**
      * cloud-service-pool.
@@ -135,7 +162,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cloudServicePool() { return readText("cloud-service-pool"); }
+    public Optional<String> cloudServicePool() {
+        return readText("cloud-service-pool");
+    }
 
     /**
      * config-location. Default: <code>/UGZKSAIVUD/</code>.
@@ -143,7 +172,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> configLocation() { return readText("config-location"); }
+    public Optional<String> configLocation() {
+        return readText("config-location");
+    }
 
     /**
      * defaults-from.
@@ -151,7 +182,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -159,7 +192,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * encryption-staging-mode. Default: <code>disabled</code>.
@@ -167,7 +202,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> encryptionStagingMode() { return readText("encryption-staging-mode"); }
+    public Optional<String> encryptionStagingMode() {
+        return readText("encryption-staging-mode");
+    }
 
     /**
      * gui-type-bitmask. Default: <code>30</code>.
@@ -175,7 +212,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong guiTypeBitmask() { return readInteger("gui-type-bitmask"); }
+    public OptionalLong guiTypeBitmask() {
+        return readInteger("gui-type-bitmask");
+    }
 
     /**
      * inspected-users.
@@ -183,7 +222,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> inspectedUsers() { return readText("inspected-users"); }
+    public Optional<String> inspectedUsers() {
+        return readText("inspected-users");
+    }
 
     /**
      * javascript-location. Default: <code>/NJIUYTGHN/</code>.
@@ -191,7 +232,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> javascriptLocation() { return readText("javascript-location"); }
+    public Optional<String> javascriptLocation() {
+        return readText("javascript-location");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -199,7 +242,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * risk-engine-publisher.
@@ -207,7 +252,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> riskEnginePublisher() { return readText("risk-engine-publisher"); }
+    public Optional<String> riskEnginePublisher() {
+        return readText("risk-engine-publisher");
+    }
 
     /**
      * suggested-username-header. Default: <code>Ajax-Username</code>.
@@ -215,7 +262,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> suggestedUsernameHeader() { return readText("suggested-username-header"); }
+    public Optional<String> suggestedUsernameHeader() {
+        return readText("suggested-username-header");
+    }
 
     /**
      * trigger-irule. Default: <code>disabled</code>.
@@ -223,7 +272,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> triggerIrule() { return readText("trigger-irule"); }
+    public Optional<String> triggerIrule() {
+        return readText("trigger-irule");
+    }
 
     /**
      * whitelist-custom-alerts.
@@ -231,7 +282,9 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> whitelistCustomAlerts() { return readText("whitelist-custom-alerts"); }
+    public Optional<String> whitelistCustomAlerts() {
+        return readText("whitelist-custom-alerts");
+    }
 
     /**
      * users.
@@ -239,5 +292,7 @@ public final class AntiFraudProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> users() { return readText("users"); }
+    public Optional<String> users() {
+        return readText("users");
+    }
 }

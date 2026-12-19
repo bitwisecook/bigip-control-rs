@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * sys/software/volume.
@@ -30,7 +31,9 @@ public final class SoftwareVolume extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SoftwareVolume(Observation observation) { super(KIND, ACCESS, observation); }
+    public SoftwareVolume(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class SoftwareVolume extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, SoftwareVolume> allIn(View view) { return all(view, KIND, SoftwareVolume::new); }
+    public static Map<String, SoftwareVolume> allIn(View view) {
+        return all(view, KIND, SoftwareVolume::new);
+    }
 
     /**
      * active.
@@ -46,7 +51,9 @@ public final class SoftwareVolume extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> active() { return readFlag("active"); }
+    public Optional<Boolean> active() {
+        return readFlag("active");
+    }
 
     /**
      * basebuild.
@@ -54,7 +61,9 @@ public final class SoftwareVolume extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> basebuild() { return readText("basebuild"); }
+    public Optional<String> basebuild() {
+        return readText("basebuild");
+    }
 
     /**
      * build.
@@ -62,7 +71,9 @@ public final class SoftwareVolume extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> build() { return readText("build"); }
+    public Optional<String> build() {
+        return readText("build");
+    }
 
     /**
      * edition.
@@ -70,7 +81,9 @@ public final class SoftwareVolume extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> edition() { return readText("edition"); }
+    public Optional<String> edition() {
+        return readText("edition");
+    }
 
     /**
      * product.
@@ -78,7 +91,9 @@ public final class SoftwareVolume extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> product() { return readText("product"); }
+    public Optional<String> product() {
+        return readText("product");
+    }
 
     /**
      * status.
@@ -86,7 +101,9 @@ public final class SoftwareVolume extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> status() { return readText("status"); }
+    public Optional<String> status() {
+        return readText("status");
+    }
 
     /**
      * version.
@@ -94,5 +111,7 @@ public final class SoftwareVolume extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> version() { return readText("version"); }
+    public Optional<String> version() {
+        return readText("version");
+    }
 }

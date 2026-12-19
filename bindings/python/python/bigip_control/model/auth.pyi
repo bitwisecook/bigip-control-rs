@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class Auth(Object):
     """auth.
 
@@ -18,7 +17,6 @@ class Auth(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ApmAuth(Object):
     """auth/apm-auth.
@@ -43,7 +41,6 @@ class ApmAuth(Object):
     @property
     def profile_access(self) -> str | None:
         """profile-access."""
-
 
 class CertLdap(Object):
     """auth/cert-ldap.
@@ -150,7 +147,6 @@ class CertLdap(Object):
     def warnings(self) -> str | None:
         """warnings. Default: ``enabled``."""
 
-
 class Ldap(Object):
     """auth/ldap.
 
@@ -250,7 +246,6 @@ class Ldap(Object):
     def warnings(self) -> str | None:
         """warnings. Default: ``enabled``."""
 
-
 class LoginFailures(Object):
     """auth/login-failures.
 
@@ -262,7 +257,6 @@ class LoginFailures(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class Partition(Object):
     """auth/partition.
@@ -279,7 +273,6 @@ class Partition(Object):
     def description(self) -> str | None:
         """description."""
 
-
 class Password(Object):
     """auth/password.
 
@@ -291,7 +284,6 @@ class Password(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class PasswordPolicy(Object):
     """auth/password-policy.
@@ -338,7 +330,6 @@ class PasswordPolicy(Object):
     def required_uppercase(self) -> int | None:
         """required-uppercase."""
 
-
 class Radius(Object):
     """auth/radius.
 
@@ -375,7 +366,6 @@ class Radius(Object):
     def servers(self) -> list[str] | None:
         """servers."""
 
-
 class RadiusServer(Object):
     """auth/radius-server.
 
@@ -406,7 +396,6 @@ class RadiusServer(Object):
     def timeout(self) -> int | None:
         """timeout. Default: ``3``."""
 
-
 class RemoteRole(Object):
     """auth/remote-role.
 
@@ -421,7 +410,6 @@ class RemoteRole(Object):
     @property
     def role_info(self) -> str | None:
         """role-info."""
-
 
 class RemoteRoleRoleInfo(Object):
     """auth/remote-role/role-info.
@@ -453,7 +441,6 @@ class RemoteRoleRoleInfo(Object):
     def user_partition(self) -> str | None:
         """user-partition."""
 
-
 class RemoteUser(Object):
     """auth/remote-user.
 
@@ -475,7 +462,6 @@ class RemoteUser(Object):
     def remote_console_access(self) -> str | None:
         """remote-console-access."""
 
-
 class Source(Object):
     """auth/source.
 
@@ -493,7 +479,6 @@ class Source(Object):
     @property
     def type_(self) -> str | None:
         """type."""
-
 
 class Tacacs(Object):
     """auth/tacacs.
@@ -540,7 +525,6 @@ class Tacacs(Object):
     def timeout(self) -> int | None:
         """timeout. Default: ``10``."""
 
-
 class User(Object):
     """auth/user.
 
@@ -567,7 +551,6 @@ class User(Object):
     @property
     def shell(self) -> str | None:
         """shell."""
-
 
 __all__ = [
     "ApmAuth",

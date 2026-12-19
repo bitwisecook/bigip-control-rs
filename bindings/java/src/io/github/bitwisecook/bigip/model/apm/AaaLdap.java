@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/aaa/ldap.
@@ -31,7 +32,9 @@ public final class AaaLdap extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AaaLdap(Observation observation) { super(KIND, ACCESS, observation); }
+    public AaaLdap(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class AaaLdap extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, AaaLdap> allIn(View view) { return all(view, KIND, AaaLdap::new); }
+    public static Map<String, AaaLdap> allIn(View view) {
+        return all(view, KIND, AaaLdap::new);
+    }
 
     /**
      * address.
@@ -47,7 +52,9 @@ public final class AaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> address() { return readText("address"); }
+    public Optional<String> address() {
+        return readText("address");
+    }
 
     /**
      * admin-dn.
@@ -55,7 +62,9 @@ public final class AaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> adminDn() { return readText("admin-dn"); }
+    public Optional<String> adminDn() {
+        return readText("admin-dn");
+    }
 
     /**
      * admin-encrypted-password.
@@ -63,7 +72,9 @@ public final class AaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> adminEncryptedPassword() { return readText("admin-encrypted-password"); }
+    public Optional<String> adminEncryptedPassword() {
+        return readText("admin-encrypted-password");
+    }
 
     /**
      * app-service.
@@ -71,7 +82,9 @@ public final class AaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * base-dn.
@@ -79,7 +92,9 @@ public final class AaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> baseDn() { return readText("base-dn"); }
+    public Optional<String> baseDn() {
+        return readText("base-dn");
+    }
 
     /**
      * cleanup-cache. Default: <code>none</code>.
@@ -87,7 +102,9 @@ public final class AaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cleanupCache() { return readText("cleanup-cache"); }
+    public Optional<String> cleanupCache() {
+        return readText("cleanup-cache");
+    }
 
     /**
      * description.
@@ -95,7 +112,9 @@ public final class AaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * group-cache-ttl. Default: <code>30</code>.
@@ -103,7 +122,9 @@ public final class AaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong groupCacheTtl() { return readInteger("group-cache-ttl"); }
+    public OptionalLong groupCacheTtl() {
+        return readInteger("group-cache-ttl");
+    }
 
     /**
      * is-ldaps. Default: <code>false</code>.
@@ -111,7 +132,9 @@ public final class AaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> isLdaps() { return readText("is-ldaps"); }
+    public Optional<String> isLdaps() {
+        return readText("is-ldaps");
+    }
 
     /**
      * location-specific. Default: <code>true</code>.
@@ -119,7 +142,9 @@ public final class AaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> locationSpecific() { return readText("location-specific"); }
+    public Optional<String> locationSpecific() {
+        return readText("location-specific");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -127,7 +152,9 @@ public final class AaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * pool.
@@ -135,7 +162,9 @@ public final class AaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> pool() { return readText("pool"); }
+    public Optional<String> pool() {
+        return readText("pool");
+    }
 
     /**
      * port. Default: <code>389</code>.
@@ -143,7 +172,9 @@ public final class AaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong port() { return readInteger("port"); }
+    public OptionalLong port() {
+        return readInteger("port");
+    }
 
     /**
      * serverssl-profile.
@@ -151,7 +182,9 @@ public final class AaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> serversslProfile() { return readText("serverssl-profile"); }
+    public Optional<String> serversslProfile() {
+        return readText("serverssl-profile");
+    }
 
     /**
      * timeout. Default: <code>15</code>.
@@ -159,7 +192,9 @@ public final class AaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong timeout() { return readInteger("timeout"); }
+    public OptionalLong timeout() {
+        return readInteger("timeout");
+    }
 
     /**
      * use-pool. Default: <code>enabled</code>.
@@ -167,5 +202,7 @@ public final class AaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> usePool() { return readText("use-pool"); }
+    public Optional<String> usePool() {
+        return readText("use-pool");
+    }
 }

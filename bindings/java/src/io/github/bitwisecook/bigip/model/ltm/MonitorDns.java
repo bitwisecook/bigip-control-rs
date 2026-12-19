@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/monitor/dns.
@@ -31,7 +32,9 @@ public final class MonitorDns extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public MonitorDns(Observation observation) { super(KIND, ACCESS, observation); }
+    public MonitorDns(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class MonitorDns extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, MonitorDns> allIn(View view) { return all(view, KIND, MonitorDns::new); }
+    public static Map<String, MonitorDns> allIn(View view) {
+        return all(view, KIND, MonitorDns::new);
+    }
 
     /**
      * accept-rcode.
@@ -47,7 +52,9 @@ public final class MonitorDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> acceptRcode() { return readText("accept-rcode"); }
+    public Optional<String> acceptRcode() {
+        return readText("accept-rcode");
+    }
 
     /**
      * adaptive. Default: <code>disabled</code>.
@@ -55,7 +62,9 @@ public final class MonitorDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> adaptive() { return readText("adaptive"); }
+    public Optional<String> adaptive() {
+        return readText("adaptive");
+    }
 
     /**
      * adaptive-divergence-type. Default: <code>relative</code>.
@@ -63,7 +72,9 @@ public final class MonitorDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> adaptiveDivergenceType() { return readText("adaptive-divergence-type"); }
+    public Optional<String> adaptiveDivergenceType() {
+        return readText("adaptive-divergence-type");
+    }
 
     /**
      * adaptive-divergence-value.
@@ -71,7 +82,9 @@ public final class MonitorDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong adaptiveDivergenceValue() { return readInteger("adaptive-divergence-value"); }
+    public OptionalLong adaptiveDivergenceValue() {
+        return readInteger("adaptive-divergence-value");
+    }
 
     /**
      * adaptive-limit.
@@ -79,7 +92,9 @@ public final class MonitorDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong adaptiveLimit() { return readInteger("adaptive-limit"); }
+    public OptionalLong adaptiveLimit() {
+        return readInteger("adaptive-limit");
+    }
 
     /**
      * adaptive-sampling-timespan.
@@ -87,7 +102,9 @@ public final class MonitorDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong adaptiveSamplingTimespan() { return readInteger("adaptive-sampling-timespan"); }
+    public OptionalLong adaptiveSamplingTimespan() {
+        return readInteger("adaptive-sampling-timespan");
+    }
 
     /**
      * answer-contains.
@@ -95,7 +112,9 @@ public final class MonitorDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> answerContains() { return readText("answer-contains"); }
+    public Optional<String> answerContains() {
+        return readText("answer-contains");
+    }
 
     /**
      * app-service.
@@ -103,7 +122,9 @@ public final class MonitorDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * defaults-from.
@@ -111,7 +132,9 @@ public final class MonitorDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -119,7 +142,9 @@ public final class MonitorDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * destination.
@@ -127,7 +152,9 @@ public final class MonitorDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> destination() { return readText("destination"); }
+    public Optional<String> destination() {
+        return readText("destination");
+    }
 
     /**
      * interval.
@@ -135,7 +162,9 @@ public final class MonitorDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong interval() { return readInteger("interval"); }
+    public OptionalLong interval() {
+        return readInteger("interval");
+    }
 
     /**
      * manual-resume.
@@ -143,7 +172,9 @@ public final class MonitorDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> manualResume() { return readText("manual-resume"); }
+    public Optional<String> manualResume() {
+        return readText("manual-resume");
+    }
 
     /**
      * tm-partition.
@@ -151,7 +182,9 @@ public final class MonitorDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * qname.
@@ -159,7 +192,9 @@ public final class MonitorDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> qname() { return readText("qname"); }
+    public Optional<String> qname() {
+        return readText("qname");
+    }
 
     /**
      * qtype.
@@ -167,7 +202,9 @@ public final class MonitorDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> qtype() { return readText("qtype"); }
+    public Optional<String> qtype() {
+        return readText("qtype");
+    }
 
     /**
      * recv.
@@ -175,7 +212,9 @@ public final class MonitorDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> recv() { return readText("recv"); }
+    public Optional<String> recv() {
+        return readText("recv");
+    }
 
     /**
      * reverse.
@@ -183,7 +222,9 @@ public final class MonitorDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> reverse() { return readText("reverse"); }
+    public Optional<String> reverse() {
+        return readText("reverse");
+    }
 
     /**
      * time-until-up.
@@ -191,7 +232,9 @@ public final class MonitorDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong timeUntilUp() { return readInteger("time-until-up"); }
+    public OptionalLong timeUntilUp() {
+        return readInteger("time-until-up");
+    }
 
     /**
      * timeout.
@@ -199,7 +242,9 @@ public final class MonitorDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong timeout() { return readInteger("timeout"); }
+    public OptionalLong timeout() {
+        return readInteger("timeout");
+    }
 
     /**
      * transparent.
@@ -207,7 +252,9 @@ public final class MonitorDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> transparent() { return readText("transparent"); }
+    public Optional<String> transparent() {
+        return readText("transparent");
+    }
 
     /**
      * up-interval.
@@ -215,5 +262,7 @@ public final class MonitorDns extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong upInterval() { return readInteger("up-interval"); }
+    public OptionalLong upInterval() {
+        return readInteger("up-interval");
+    }
 }

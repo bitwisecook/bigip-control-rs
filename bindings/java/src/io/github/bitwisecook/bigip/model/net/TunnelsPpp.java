@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/tunnels/ppp.
@@ -31,7 +32,9 @@ public final class TunnelsPpp extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public TunnelsPpp(Observation observation) { super(KIND, ACCESS, observation); }
+    public TunnelsPpp(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class TunnelsPpp extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, TunnelsPpp> allIn(View view) { return all(view, KIND, TunnelsPpp::new); }
+    public static Map<String, TunnelsPpp> allIn(View view) {
+        return all(view, KIND, TunnelsPpp::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class TunnelsPpp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * defaults-from.
@@ -55,7 +62,9 @@ public final class TunnelsPpp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class TunnelsPpp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * ipcp. Default: <code>enabled</code>.
@@ -71,7 +82,9 @@ public final class TunnelsPpp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipcp() { return readText("ipcp"); }
+    public Optional<String> ipcp() {
+        return readText("ipcp");
+    }
 
     /**
      * ipv6cp. Default: <code>enabled</code>.
@@ -79,7 +92,9 @@ public final class TunnelsPpp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipv6cp() { return readText("ipv6cp"); }
+    public Optional<String> ipv6cp() {
+        return readText("ipv6cp");
+    }
 
     /**
      * lcp-echo-failure. Default: <code>4</code>.
@@ -87,7 +102,9 @@ public final class TunnelsPpp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong lcpEchoFailure() { return readInteger("lcp-echo-failure"); }
+    public OptionalLong lcpEchoFailure() {
+        return readInteger("lcp-echo-failure");
+    }
 
     /**
      * lcp-echo-interval. Default: <code>30</code>.
@@ -95,7 +112,9 @@ public final class TunnelsPpp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong lcpEchoInterval() { return readInteger("lcp-echo-interval"); }
+    public OptionalLong lcpEchoInterval() {
+        return readInteger("lcp-echo-interval");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -103,7 +122,9 @@ public final class TunnelsPpp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * vj. Default: <code>disabled</code>.
@@ -111,5 +132,7 @@ public final class TunnelsPpp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> vj() { return readText("vj"); }
+    public Optional<String> vj() {
+        return readText("vj");
+    }
 }

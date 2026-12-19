@@ -25,7 +25,9 @@ public final class PolicyCookieEdit extends Edit {
      * @param key key of the object
      * @throws IllegalArgumentException if the key has another kind
      */
-    public PolicyCookieEdit(Draft tx, Key key) { super(KIND, tx, key); }
+    public PolicyCookieEdit(Draft tx, Key key) {
+        super(KIND, tx, key);
+    }
 
     /**
      * Edits one part of an object, such as a member of a pool.
@@ -34,101 +36,121 @@ public final class PolicyCookieEdit extends Edit {
      * @param field catalogue name of the parts
      * @param name name of the part
      */
-    public PolicyCookieEdit(Edit owner, String field, String name) { super(owner, field, name); }
+    public PolicyCookieEdit(Edit owner, String field, String name) {
+        super(owner, field, name);
+    }
 
     /**
      * Sets: Cookie name. Only a replacement of the object changes it.
      *
      * @param value the value. Null is refused: call <code>clearName</code>
      */
-    public void setNameValue(String value) { change("name", value, "clearName"); }
+    public void setNameValue(String value) {
+        change("name", value, "clearName");
+    }
 
-    /**
-     * Clears <code>name</code>: the field takes its default.
-     */
-    public void clearName() { clearField("name"); }
+    /** Clears <code>name</code>: the field takes its default. */
+    public void clearName() {
+        clearField("name");
+    }
 
     /**
      * Sets: Type. Default: <code>explicit</code>. Only a replacement of the object changes it.
      *
      * @param value the value. Null is refused: call <code>clearType</code>
      */
-    public void setType(String value) { change("type", value, "clearType"); }
+    public void setType(String value) {
+        change("type", value, "clearType");
+    }
 
-    /**
-     * Clears <code>type</code>: the field takes its default.
-     */
-    public void clearType() { clearField("type"); }
+    /** Clears <code>type</code>: the field takes its default. */
+    public void clearType() {
+        clearField("type");
+    }
 
     /**
      * Sets: Enforcement type. Default: <code>allow</code>.
      *
      * @param value the value. Null is refused: call <code>clearEnforcementType</code>
      */
-    public void setEnforcementType(String value) { change("enforcement-type", value, "clearEnforcementType"); }
+    public void setEnforcementType(String value) {
+        change("enforcement-type", value, "clearEnforcementType");
+    }
 
-    /**
-     * Clears <code>enforcement-type</code>: the field takes its default.
-     */
-    public void clearEnforcementType() { clearField("enforcement-type"); }
+    /** Clears <code>enforcement-type</code>: the field takes its default. */
+    public void clearEnforcementType() {
+        clearField("enforcement-type");
+    }
 
     /**
      * Sets: Staging.
      *
      * @param value the value
      */
-    public void setPerformStaging(boolean value) { change("perform-staging", Value.of(value)); }
+    public void setPerformStaging(boolean value) {
+        change("perform-staging", Value.of(value));
+    }
 
-    /**
-     * Clears <code>perform-staging</code>: the field takes its default.
-     */
-    public void clearPerformStaging() { clearField("perform-staging"); }
+    /** Clears <code>perform-staging</code>: the field takes its default. */
+    public void clearPerformStaging() {
+        clearField("perform-staging");
+    }
 
     /**
      * Sets: Check attack signatures. Default: <code>true</code>.
      *
      * @param value the value
      */
-    public void setAttackSignaturesCheck(boolean value) { change("attack-signatures-check", Value.of(value)); }
+    public void setAttackSignaturesCheck(boolean value) {
+        change("attack-signatures-check", Value.of(value));
+    }
 
-    /**
-     * Clears <code>attack-signatures-check</code>: the field takes its default.
-     */
-    public void clearAttackSignaturesCheck() { clearField("attack-signatures-check"); }
+    /** Clears <code>attack-signatures-check</code>: the field takes its default. */
+    public void clearAttackSignaturesCheck() {
+        clearField("attack-signatures-check");
+    }
 
     /**
      * Sets: Insert SameSite attribute.
      *
      * @param value the value. Null is refused: call <code>clearInsertSameSiteAttribute</code>
      */
-    public void setInsertSameSiteAttribute(String value) { change("insert-same-site-attribute", value, "clearInsertSameSiteAttribute"); }
+    public void setInsertSameSiteAttribute(String value) {
+        change("insert-same-site-attribute", value, "clearInsertSameSiteAttribute");
+    }
 
-    /**
-     * Clears <code>insert-same-site-attribute</code>: the field takes its default.
-     */
-    public void clearInsertSameSiteAttribute() { clearField("insert-same-site-attribute"); }
+    /** Clears <code>insert-same-site-attribute</code>: the field takes its default. */
+    public void clearInsertSameSiteAttribute() {
+        clearField("insert-same-site-attribute");
+    }
 
     /**
      * Sets: Secure.
      *
      * @param value the value
      */
-    public void setSecuredOverHttpsConnection(boolean value) { change("secured-over-https-connection", Value.of(value)); }
+    public void setSecuredOverHttpsConnection(boolean value) {
+        change("secured-over-https-connection", Value.of(value));
+    }
 
-    /**
-     * Clears <code>secured-over-https-connection</code>: the field takes its default.
-     */
-    public void clearSecuredOverHttpsConnection() { clearField("secured-over-https-connection"); }
+    /** Clears <code>secured-over-https-connection</code>: the field takes its default. */
+    public void clearSecuredOverHttpsConnection() {
+        clearField("secured-over-https-connection");
+    }
 
     /**
      * Sets: HttpOnly. Default: <code>false</code>.
      *
      * @param value the value
      */
-    public void setAccessibleOnlyThroughTheHttpProtocol(boolean value) { change("accessible-only-through-the-http-protocol", Value.of(value)); }
+    public void setAccessibleOnlyThroughTheHttpProtocol(boolean value) {
+        change("accessible-only-through-the-http-protocol", Value.of(value));
+    }
 
     /**
      * Clears <code>accessible-only-through-the-http-protocol</code>: the field takes its default.
      */
-    public void clearAccessibleOnlyThroughTheHttpProtocol() { clearField("accessible-only-through-the-http-protocol"); }
+    public void clearAccessibleOnlyThroughTheHttpProtocol() {
+        clearField("accessible-only-through-the-http-protocol");
+    }
 }

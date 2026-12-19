@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/tunnels/fec.
@@ -31,7 +32,9 @@ public final class TunnelsFec extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public TunnelsFec(Observation observation) { super(KIND, ACCESS, observation); }
+    public TunnelsFec(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class TunnelsFec extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, TunnelsFec> allIn(View view) { return all(view, KIND, TunnelsFec::new); }
+    public static Map<String, TunnelsFec> allIn(View view) {
+        return all(view, KIND, TunnelsFec::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class TunnelsFec extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * decode-idle-timeout. Default: <code>1500</code>.
@@ -55,7 +62,9 @@ public final class TunnelsFec extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong decodeIdleTimeout() { return readInteger("decode-idle-timeout"); }
+    public OptionalLong decodeIdleTimeout() {
+        return readInteger("decode-idle-timeout");
+    }
 
     /**
      * decode-max-packets. Default: <code>512</code>.
@@ -63,7 +72,9 @@ public final class TunnelsFec extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong decodeMaxPackets() { return readInteger("decode-max-packets"); }
+    public OptionalLong decodeMaxPackets() {
+        return readInteger("decode-max-packets");
+    }
 
     /**
      * decode-queues. Default: <code>32</code>.
@@ -71,7 +82,9 @@ public final class TunnelsFec extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong decodeQueues() { return readInteger("decode-queues"); }
+    public OptionalLong decodeQueues() {
+        return readInteger("decode-queues");
+    }
 
     /**
      * defaults-from.
@@ -79,7 +92,9 @@ public final class TunnelsFec extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -87,7 +102,9 @@ public final class TunnelsFec extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * encode-max-delay. Default: <code>500</code>.
@@ -95,7 +112,9 @@ public final class TunnelsFec extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong encodeMaxDelay() { return readInteger("encode-max-delay"); }
+    public OptionalLong encodeMaxDelay() {
+        return readInteger("encode-max-delay");
+    }
 
     /**
      * keepalive-interval. Default: <code>5</code>.
@@ -103,7 +122,9 @@ public final class TunnelsFec extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong keepaliveInterval() { return readInteger("keepalive-interval"); }
+    public OptionalLong keepaliveInterval() {
+        return readInteger("keepalive-interval");
+    }
 
     /**
      * lzo. Default: <code>enabled</code>.
@@ -111,7 +132,9 @@ public final class TunnelsFec extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lzo() { return readText("lzo"); }
+    public Optional<String> lzo() {
+        return readText("lzo");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -119,7 +142,9 @@ public final class TunnelsFec extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * repair-adaptive. Default: <code>enabled</code>.
@@ -127,7 +152,9 @@ public final class TunnelsFec extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> repairAdaptive() { return readText("repair-adaptive"); }
+    public Optional<String> repairAdaptive() {
+        return readText("repair-adaptive");
+    }
 
     /**
      * repair-packets. Default: <code>15</code>.
@@ -135,7 +162,9 @@ public final class TunnelsFec extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong repairPackets() { return readInteger("repair-packets"); }
+    public OptionalLong repairPackets() {
+        return readInteger("repair-packets");
+    }
 
     /**
      * source-adaptive. Default: <code>enabled</code>.
@@ -143,7 +172,9 @@ public final class TunnelsFec extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sourceAdaptive() { return readText("source-adaptive"); }
+    public Optional<String> sourceAdaptive() {
+        return readText("source-adaptive");
+    }
 
     /**
      * source-packets. Default: <code>15</code>.
@@ -151,7 +182,9 @@ public final class TunnelsFec extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong sourcePackets() { return readInteger("source-packets"); }
+    public OptionalLong sourcePackets() {
+        return readInteger("source-packets");
+    }
 
     /**
      * udp-port. Default: <code>8288</code>.
@@ -159,5 +192,7 @@ public final class TunnelsFec extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong udpPort() { return readInteger("udp-port"); }
+    public OptionalLong udpPort() {
+        return readInteger("udp-port");
+    }
 }

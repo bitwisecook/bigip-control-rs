@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/crypto/fips/external-hsm.
@@ -31,7 +32,9 @@ public final class CryptoFipsExternalHsm extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public CryptoFipsExternalHsm(Observation observation) { super(KIND, ACCESS, observation); }
+    public CryptoFipsExternalHsm(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class CryptoFipsExternalHsm extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, CryptoFipsExternalHsm> allIn(View view) { return all(view, KIND, CryptoFipsExternalHsm::new); }
+    public static Map<String, CryptoFipsExternalHsm> allIn(View view) {
+        return all(view, KIND, CryptoFipsExternalHsm::new);
+    }
 
     /**
      * num-threads.
@@ -47,7 +52,9 @@ public final class CryptoFipsExternalHsm extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong numThreads() { return readInteger("num-threads"); }
+    public OptionalLong numThreads() {
+        return readInteger("num-threads");
+    }
 
     /**
      * password.
@@ -55,7 +62,9 @@ public final class CryptoFipsExternalHsm extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> password() { return readText("password"); }
+    public Optional<String> password() {
+        return readText("password");
+    }
 
     /**
      * vendor.
@@ -63,5 +72,7 @@ public final class CryptoFipsExternalHsm extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> vendor() { return readText("vendor"); }
+    public Optional<String> vendor() {
+        return readText("vendor");
+    }
 }

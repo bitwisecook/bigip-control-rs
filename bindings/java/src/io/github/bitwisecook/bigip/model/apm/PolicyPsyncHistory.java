@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/policy/psync-history.
@@ -31,7 +32,9 @@ public final class PolicyPsyncHistory extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyPsyncHistory(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicyPsyncHistory(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class PolicyPsyncHistory extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicyPsyncHistory> allIn(View view) { return all(view, KIND, PolicyPsyncHistory::new); }
+    public static Map<String, PolicyPsyncHistory> allIn(View view) {
+        return all(view, KIND, PolicyPsyncHistory::new);
+    }
 
     /**
      * access-profile.
@@ -47,7 +52,9 @@ public final class PolicyPsyncHistory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> accessProfile() { return readText("access-profile"); }
+    public Optional<String> accessProfile() {
+        return readText("access-profile");
+    }
 
     /**
      * create-time.
@@ -55,7 +62,9 @@ public final class PolicyPsyncHistory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> createTime() { return readText("create-time"); }
+    public Optional<String> createTime() {
+        return readText("create-time");
+    }
 
     /**
      * device-group.
@@ -63,7 +72,9 @@ public final class PolicyPsyncHistory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> deviceGroup() { return readText("device-group"); }
+    public Optional<String> deviceGroup() {
+        return readText("device-group");
+    }
 
     /**
      * lso-def-false-obj-list.
@@ -71,7 +82,9 @@ public final class PolicyPsyncHistory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lsoDefFalseObjList() { return readText("lso-def-false-obj-list"); }
+    public Optional<String> lsoDefFalseObjList() {
+        return readText("lso-def-false-obj-list");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -79,7 +92,9 @@ public final class PolicyPsyncHistory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * psync-data-file.
@@ -87,7 +102,9 @@ public final class PolicyPsyncHistory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> psyncDataFile() { return readText("psync-data-file"); }
+    public Optional<String> psyncDataFile() {
+        return readText("psync-data-file");
+    }
 
     /**
      * psync-objdef-file.
@@ -95,7 +112,9 @@ public final class PolicyPsyncHistory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> psyncObjdefFile() { return readText("psync-objdef-file"); }
+    public Optional<String> psyncObjdefFile() {
+        return readText("psync-objdef-file");
+    }
 
     /**
      * psync-objlist-file.
@@ -103,7 +122,9 @@ public final class PolicyPsyncHistory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> psyncObjlistFile() { return readText("psync-objlist-file"); }
+    public Optional<String> psyncObjlistFile() {
+        return readText("psync-objlist-file");
+    }
 
     /**
      * source-device.
@@ -111,7 +132,9 @@ public final class PolicyPsyncHistory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sourceDevice() { return readText("source-device"); }
+    public Optional<String> sourceDevice() {
+        return readText("source-device");
+    }
 
     /**
      * sync-description.
@@ -119,7 +142,9 @@ public final class PolicyPsyncHistory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> syncDescription() { return readText("sync-description"); }
+    public Optional<String> syncDescription() {
+        return readText("sync-description");
+    }
 
     /**
      * sync-number.
@@ -127,7 +152,9 @@ public final class PolicyPsyncHistory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong syncNumber() { return readInteger("sync-number"); }
+    public OptionalLong syncNumber() {
+        return readInteger("sync-number");
+    }
 
     /**
      * sync-status. Default: <code>not-initiated</code>.
@@ -135,7 +162,9 @@ public final class PolicyPsyncHistory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> syncStatus() { return readText("sync-status"); }
+    public Optional<String> syncStatus() {
+        return readText("sync-status");
+    }
 
     /**
      * update-time.
@@ -143,5 +172,7 @@ public final class PolicyPsyncHistory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> updateTime() { return readText("update-time"); }
+    public Optional<String> updateTime() {
+        return readText("update-time");
+    }
 }

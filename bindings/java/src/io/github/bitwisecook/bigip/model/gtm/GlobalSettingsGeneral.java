@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.gtm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * gtm/global-settings/general.
@@ -31,7 +32,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public GlobalSettingsGeneral(Observation observation) { super(KIND, ACCESS, observation); }
+    public GlobalSettingsGeneral(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, GlobalSettingsGeneral> allIn(View view) { return all(view, KIND, GlobalSettingsGeneral::new); }
+    public static Map<String, GlobalSettingsGeneral> allIn(View view) {
+        return all(view, KIND, GlobalSettingsGeneral::new);
+    }
 
     /**
      * auto-discovery. Default: <code>yes</code>.
@@ -47,7 +52,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> autoDiscovery() { return readText("auto-discovery"); }
+    public Optional<String> autoDiscovery() {
+        return readText("auto-discovery");
+    }
 
     /**
      * auto-discovery-interval. Default: <code>30</code>.
@@ -55,7 +62,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong autoDiscoveryInterval() { return readInteger("auto-discovery-interval"); }
+    public OptionalLong autoDiscoveryInterval() {
+        return readInteger("auto-discovery-interval");
+    }
 
     /**
      * automatic-configuration-save-timeout. Default: <code>15</code>.
@@ -63,7 +72,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong automaticConfigurationSaveTimeout() { return readInteger("automatic-configuration-save-timeout"); }
+    public OptionalLong automaticConfigurationSaveTimeout() {
+        return readInteger("automatic-configuration-save-timeout");
+    }
 
     /**
      * cache-ldns-servers. Default: <code>yes</code>.
@@ -71,7 +82,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cacheLdnsServers() { return readText("cache-ldns-servers"); }
+    public Optional<String> cacheLdnsServers() {
+        return readText("cache-ldns-servers");
+    }
 
     /**
      * domain-name-check. Default: <code>allow-underscore</code>.
@@ -79,7 +92,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> domainNameCheck() { return readText("domain-name-check"); }
+    public Optional<String> domainNameCheck() {
+        return readText("domain-name-check");
+    }
 
     /**
      * drain-persistent-requests. Default: <code>yes</code>.
@@ -87,7 +102,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> drainPersistentRequests() { return readText("drain-persistent-requests"); }
+    public Optional<String> drainPersistentRequests() {
+        return readText("drain-persistent-requests");
+    }
 
     /**
      * forward-status. Default: <code>disabled</code>.
@@ -95,7 +112,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> forwardStatus() { return readText("forward-status"); }
+    public Optional<String> forwardStatus() {
+        return readText("forward-status");
+    }
 
     /**
      * gtm-sets-recursion. Default: <code>no</code>.
@@ -103,7 +122,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> gtmSetsRecursion() { return readText("gtm-sets-recursion"); }
+    public Optional<String> gtmSetsRecursion() {
+        return readText("gtm-sets-recursion");
+    }
 
     /**
      * heartbeat-interval. Default: <code>10</code>.
@@ -111,7 +132,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong heartbeatInterval() { return readInteger("heartbeat-interval"); }
+    public OptionalLong heartbeatInterval() {
+        return readInteger("heartbeat-interval");
+    }
 
     /**
      * monitor-disabled-objects. Default: <code>no</code>.
@@ -119,7 +142,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> monitorDisabledObjects() { return readText("monitor-disabled-objects"); }
+    public Optional<String> monitorDisabledObjects() {
+        return readText("monitor-disabled-objects");
+    }
 
     /**
      * nethsm-timeout. Default: <code>20</code>.
@@ -127,7 +152,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong nethsmTimeout() { return readInteger("nethsm-timeout"); }
+    public OptionalLong nethsmTimeout() {
+        return readInteger("nethsm-timeout");
+    }
 
     /**
      * peer-leader.
@@ -135,7 +162,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> peerLeader() { return readText("peer-leader"); }
+    public Optional<String> peerLeader() {
+        return readText("peer-leader");
+    }
 
     /**
      * send-wildcard-rrs. Default: <code>disabled</code>.
@@ -143,7 +172,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sendWildcardRrs() { return readText("send-wildcard-rrs"); }
+    public Optional<String> sendWildcardRrs() {
+        return readText("send-wildcard-rrs");
+    }
 
     /**
      * static-persist-cidr-ipv4. Default: <code>32</code>.
@@ -151,7 +182,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong staticPersistCidrIpv4() { return readInteger("static-persist-cidr-ipv4"); }
+    public OptionalLong staticPersistCidrIpv4() {
+        return readInteger("static-persist-cidr-ipv4");
+    }
 
     /**
      * static-persist-cidr-ipv6. Default: <code>128</code>.
@@ -159,7 +192,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong staticPersistCidrIpv6() { return readInteger("static-persist-cidr-ipv6"); }
+    public OptionalLong staticPersistCidrIpv6() {
+        return readInteger("static-persist-cidr-ipv6");
+    }
 
     /**
      * synchronization. Default: <code>no</code>.
@@ -167,7 +202,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> synchronization() { return readText("synchronization"); }
+    public Optional<String> synchronization() {
+        return readText("synchronization");
+    }
 
     /**
      * synchronization-group-name. Default: <code>default</code>.
@@ -175,7 +212,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> synchronizationGroupName() { return readText("synchronization-group-name"); }
+    public Optional<String> synchronizationGroupName() {
+        return readText("synchronization-group-name");
+    }
 
     /**
      * synchronization-time-tolerance. Default: <code>10</code>.
@@ -183,7 +222,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong synchronizationTimeTolerance() { return readInteger("synchronization-time-tolerance"); }
+    public OptionalLong synchronizationTimeTolerance() {
+        return readInteger("synchronization-time-tolerance");
+    }
 
     /**
      * synchronization-timeout. Default: <code>180</code>.
@@ -191,7 +232,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong synchronizationTimeout() { return readInteger("synchronization-timeout"); }
+    public OptionalLong synchronizationTimeout() {
+        return readInteger("synchronization-timeout");
+    }
 
     /**
      * synchronize-zone-files. Default: <code>no</code>.
@@ -199,7 +242,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> synchronizeZoneFiles() { return readText("synchronize-zone-files"); }
+    public Optional<String> synchronizeZoneFiles() {
+        return readText("synchronize-zone-files");
+    }
 
     /**
      * synchronize-zone-files-timeout. Default: <code>300</code>.
@@ -207,7 +252,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong synchronizeZoneFilesTimeout() { return readInteger("synchronize-zone-files-timeout"); }
+    public OptionalLong synchronizeZoneFilesTimeout() {
+        return readInteger("synchronize-zone-files-timeout");
+    }
 
     /**
      * virtuals-depend-on-server-state. Default: <code>yes</code>.
@@ -215,5 +262,7 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> virtualsDependOnServerState() { return readText("virtuals-depend-on-server-state"); }
+    public Optional<String> virtualsDependOnServerState() {
+        return readText("virtuals-depend-on-server-state");
+    }
 }

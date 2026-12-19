@@ -45,7 +45,8 @@ export class SharedSettingsApiStatusLogResource extends $kinds.KindObject {
  *
  * Kind `mgmt/shared/settings/api-status/log/resource-property`. Access: refer.
  */
-export class SharedSettingsApiStatusLogResourceProperty extends $kinds.KindObject {
+export class SharedSettingsApiStatusLogResourceProperty
+  extends $kinds.KindObject {
   static readonly KIND: "mgmt/shared/settings/api-status/log/resource-property";
   static readonly ACCESS: "refer";
 }

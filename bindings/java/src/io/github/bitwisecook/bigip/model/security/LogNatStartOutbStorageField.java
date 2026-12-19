@@ -5,11 +5,12 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.Map;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
 
 /**
  * security/log/nat-start-outb-storage-field.
@@ -29,7 +30,9 @@ public final class LogNatStartOutbStorageField extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public LogNatStartOutbStorageField(Observation observation) { super(KIND, ACCESS, observation); }
+    public LogNatStartOutbStorageField(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -37,5 +40,7 @@ public final class LogNatStartOutbStorageField extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, LogNatStartOutbStorageField> allIn(View view) { return all(view, KIND, LogNatStartOutbStorageField::new); }
+    public static Map<String, LogNatStartOutbStorageField> allIn(View view) {
+        return all(view, KIND, LogNatStartOutbStorageField::new);
+    }
 }

@@ -10,8 +10,8 @@ import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
 
 /**
- * The changes to one <code>sys/file/ssl-cert/bundle-certificates</code> in a transaction. A setter sets a field, and a
- * <code>clear</code> method gives it back its default. The edits do no I/O.
+ * The changes to one <code>sys/file/ssl-cert/bundle-certificates</code> in a transaction. A setter
+ * sets a field, and a <code>clear</code> method gives it back its default. The edits do no I/O.
  */
 public final class FileSslCertBundleCertificatesEdit extends Edit {
     /** The kind. */
@@ -24,7 +24,9 @@ public final class FileSslCertBundleCertificatesEdit extends Edit {
      * @param key key of the object
      * @throws IllegalArgumentException if the key has another kind
      */
-    public FileSslCertBundleCertificatesEdit(Draft tx, Key key) { super(KIND, tx, key); }
+    public FileSslCertBundleCertificatesEdit(Draft tx, Key key) {
+        super(KIND, tx, key);
+    }
 
     /**
      * Edits one part of an object, such as a member of a pool.
@@ -33,5 +35,7 @@ public final class FileSslCertBundleCertificatesEdit extends Edit {
      * @param field catalogue name of the parts
      * @param name name of the part
      */
-    public FileSslCertBundleCertificatesEdit(Edit owner, String field, String name) { super(owner, field, name); }
+    public FileSslCertBundleCertificatesEdit(Edit owner, String field, String name) {
+        super(owner, field, name);
+    }
 }

@@ -38,13 +38,14 @@ class ThreatCampaignsUpdateFiles;
  * Kind `live-update/asm-attack-signatures/installations`. Access: refer.
  */
 class AsmAttackSignaturesInstallations : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/asm-attack-signatures/installations";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AsmAttackSignaturesInstallations(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AsmAttackSignaturesInstallations") {}
+    explicit AsmAttackSignaturesInstallations(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "AsmAttackSignaturesInstallations") {}
 };
 
 /**
@@ -53,13 +54,14 @@ public:
  * Kind `live-update/asm-attack-signatures/update-files`. Access: refer.
  */
 class AsmAttackSignaturesUpdateFiles : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/asm-attack-signatures/update-files";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AsmAttackSignaturesUpdateFiles(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AsmAttackSignaturesUpdateFiles") {}
+    explicit AsmAttackSignaturesUpdateFiles(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "AsmAttackSignaturesUpdateFiles") {}
 };
 
 /**
@@ -68,13 +70,14 @@ public:
  * Kind `live-update/behavioral-waf/installations`. Access: refer.
  */
 class BehavioralWafInstallations : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/behavioral-waf/installations";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BehavioralWafInstallations(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BehavioralWafInstallations") {}
+    explicit BehavioralWafInstallations(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BehavioralWafInstallations") {}
 };
 
 /**
@@ -83,13 +86,14 @@ public:
  * Kind `live-update/behavioral-waf/update-files`. Access: refer.
  */
 class BehavioralWafUpdateFiles : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/behavioral-waf/update-files";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BehavioralWafUpdateFiles(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BehavioralWafUpdateFiles") {}
+    explicit BehavioralWafUpdateFiles(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BehavioralWafUpdateFiles") {}
 };
 
 /**
@@ -98,13 +102,14 @@ public:
  * Kind `live-update/bot-signatures/installations`. Access: refer.
  */
 class BotSignaturesInstallations : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/bot-signatures/installations";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotSignaturesInstallations(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotSignaturesInstallations") {}
+    explicit BotSignaturesInstallations(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotSignaturesInstallations") {}
 };
 
 /**
@@ -113,13 +118,14 @@ public:
  * Kind `live-update/bot-signatures/update-files`. Access: refer.
  */
 class BotSignaturesUpdateFiles : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/bot-signatures/update-files";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BotSignaturesUpdateFiles(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BotSignaturesUpdateFiles") {}
+    explicit BotSignaturesUpdateFiles(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BotSignaturesUpdateFiles") {}
 };
 
 /**
@@ -128,13 +134,14 @@ public:
  * Kind `live-update/browser-challenges/installations`. Access: refer.
  */
 class BrowserChallengesInstallations : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/browser-challenges/installations";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BrowserChallengesInstallations(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BrowserChallengesInstallations") {}
+    explicit BrowserChallengesInstallations(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BrowserChallengesInstallations") {}
 };
 
 /**
@@ -143,13 +150,14 @@ public:
  * Kind `live-update/browser-challenges/update-files`. Access: refer.
  */
 class BrowserChallengesUpdateFiles : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/browser-challenges/update-files";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BrowserChallengesUpdateFiles(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BrowserChallengesUpdateFiles") {}
+    explicit BrowserChallengesUpdateFiles(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BrowserChallengesUpdateFiles") {}
 };
 
 /**
@@ -158,13 +166,14 @@ public:
  * Kind `live-update/file-transfer/downloads`. Access: refer.
  */
 class FileTransferDownloads : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/file-transfer/downloads";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FileTransferDownloads(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FileTransferDownloads") {}
+    explicit FileTransferDownloads(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FileTransferDownloads") {}
 };
 
 /**
@@ -173,13 +182,14 @@ public:
  * Kind `live-update/file-transfer/uploads`. Access: refer.
  */
 class FileTransferUploads : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/file-transfer/uploads";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FileTransferUploads(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FileTransferUploads") {}
+    explicit FileTransferUploads(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FileTransferUploads") {}
 };
 
 /**
@@ -188,13 +198,14 @@ public:
  * Kind `live-update/server-technologies/installations`. Access: refer.
  */
 class ServerTechnologiesInstallations : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/server-technologies/installations";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ServerTechnologiesInstallations(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ServerTechnologiesInstallations") {}
+    explicit ServerTechnologiesInstallations(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ServerTechnologiesInstallations") {}
 };
 
 /**
@@ -203,13 +214,14 @@ public:
  * Kind `live-update/server-technologies/update-files`. Access: refer.
  */
 class ServerTechnologiesUpdateFiles : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/server-technologies/update-files";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ServerTechnologiesUpdateFiles(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ServerTechnologiesUpdateFiles") {}
+    explicit ServerTechnologiesUpdateFiles(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ServerTechnologiesUpdateFiles") {}
 };
 
 /**
@@ -218,13 +230,14 @@ public:
  * Kind `live-update/threat-campaigns/installations`. Access: refer.
  */
 class ThreatCampaignsInstallations : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/threat-campaigns/installations";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ThreatCampaignsInstallations(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ThreatCampaignsInstallations") {}
+    explicit ThreatCampaignsInstallations(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ThreatCampaignsInstallations") {}
 };
 
 /**
@@ -233,15 +246,16 @@ public:
  * Kind `live-update/threat-campaigns/update-files`. Access: refer.
  */
 class ThreatCampaignsUpdateFiles : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "live-update/threat-campaigns/update-files";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ThreatCampaignsUpdateFiles(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ThreatCampaignsUpdateFiles") {}
+    explicit ThreatCampaignsUpdateFiles(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ThreatCampaignsUpdateFiles") {}
 };
 
-}
+} // namespace bigip::model::live_update
 
 #endif

@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * iRule.
@@ -30,7 +31,9 @@ public final class Rule extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Rule(Observation observation) { super(KIND, ACCESS, observation); }
+    public Rule(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class Rule extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Rule> allIn(View view) { return all(view, KIND, Rule::new); }
+    public static Map<String, Rule> allIn(View view) {
+        return all(view, KIND, Rule::new);
+    }
 
     /**
      * Definition.
@@ -46,7 +51,9 @@ public final class Rule extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> definition() { return readText("definition"); }
+    public Optional<String> definition() {
+        return readText("definition");
+    }
 
     /**
      * action. Default: <code>none</code>.
@@ -54,7 +61,9 @@ public final class Rule extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> action() { return readText("action"); }
+    public Optional<String> action() {
+        return readText("action");
+    }
 
     /**
      * app-service.
@@ -62,7 +71,9 @@ public final class Rule extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * definition-checksum.
@@ -70,7 +81,9 @@ public final class Rule extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> definitionChecksum() { return readText("definition-checksum"); }
+    public Optional<String> definitionChecksum() {
+        return readText("definition-checksum");
+    }
 
     /**
      * definition-signature.
@@ -78,7 +91,9 @@ public final class Rule extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> definitionSignature() { return readText("definition-signature"); }
+    public Optional<String> definitionSignature() {
+        return readText("definition-signature");
+    }
 
     /**
      * hidden.
@@ -86,7 +101,9 @@ public final class Rule extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> hidden() { return readFlag("hidden"); }
+    public Optional<Boolean> hidden() {
+        return readFlag("hidden");
+    }
 
     /**
      * ignore-verification.
@@ -94,7 +111,9 @@ public final class Rule extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ignoreVerification() { return readText("ignore-verification"); }
+    public Optional<String> ignoreVerification() {
+        return readText("ignore-verification");
+    }
 
     /**
      * nodelete.
@@ -102,7 +121,9 @@ public final class Rule extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> nodelete() { return readFlag("nodelete"); }
+    public Optional<Boolean> nodelete() {
+        return readFlag("nodelete");
+    }
 
     /**
      * nowrite.
@@ -110,7 +131,9 @@ public final class Rule extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> nowrite() { return readFlag("nowrite"); }
+    public Optional<Boolean> nowrite() {
+        return readFlag("nowrite");
+    }
 
     /**
      * tm-partition.
@@ -118,7 +141,9 @@ public final class Rule extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * plugin.
@@ -126,7 +151,9 @@ public final class Rule extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> plugin() { return readText("plugin"); }
+    public Optional<String> plugin() {
+        return readText("plugin");
+    }
 
     /**
      * public-cert.
@@ -134,7 +161,9 @@ public final class Rule extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> publicCert() { return readText("public-cert"); }
+    public Optional<String> publicCert() {
+        return readText("public-cert");
+    }
 
     /**
      * signing-key.
@@ -142,5 +171,7 @@ public final class Rule extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> signingKey() { return readText("signing-key"); }
+    public Optional<String> signingKey() {
+        return readText("signing-key");
+    }
 }

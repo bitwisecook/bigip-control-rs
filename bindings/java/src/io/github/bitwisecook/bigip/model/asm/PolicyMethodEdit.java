@@ -24,7 +24,9 @@ public final class PolicyMethodEdit extends Edit {
      * @param key key of the object
      * @throws IllegalArgumentException if the key has another kind
      */
-    public PolicyMethodEdit(Draft tx, Key key) { super(KIND, tx, key); }
+    public PolicyMethodEdit(Draft tx, Key key) {
+        super(KIND, tx, key);
+    }
 
     /**
      * Edits one part of an object, such as a member of a pool.
@@ -33,29 +35,35 @@ public final class PolicyMethodEdit extends Edit {
      * @param field catalogue name of the parts
      * @param name name of the part
      */
-    public PolicyMethodEdit(Edit owner, String field, String name) { super(owner, field, name); }
+    public PolicyMethodEdit(Edit owner, String field, String name) {
+        super(owner, field, name);
+    }
 
     /**
      * Sets: Method. Only a replacement of the object changes it.
      *
      * @param value the value. Null is refused: call <code>clearName</code>
      */
-    public void setNameValue(String value) { change("name", value, "clearName"); }
+    public void setNameValue(String value) {
+        change("name", value, "clearName");
+    }
 
-    /**
-     * Clears <code>name</code>: the field takes its default.
-     */
-    public void clearName() { clearField("name"); }
+    /** Clears <code>name</code>: the field takes its default. */
+    public void clearName() {
+        clearField("name");
+    }
 
     /**
      * Sets: Act as method. Default: <code>GET</code>.
      *
      * @param value the value. Null is refused: call <code>clearActAsMethod</code>
      */
-    public void setActAsMethod(String value) { change("act-as-method", value, "clearActAsMethod"); }
+    public void setActAsMethod(String value) {
+        change("act-as-method", value, "clearActAsMethod");
+    }
 
-    /**
-     * Clears <code>act-as-method</code>: the field takes its default.
-     */
-    public void clearActAsMethod() { clearField("act-as-method"); }
+    /** Clears <code>act-as-method</code>: the field takes its default. */
+    public void clearActAsMethod() {
+        clearField("act-as-method");
+    }
 }

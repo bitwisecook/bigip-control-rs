@@ -9,8 +9,3 @@
  */
 
 package io.github.bitwisecook.bigip.kotlin.model.mgmt
-
-import io.github.bitwisecook.bigip.model.mgmt.Mgmt
-import io.github.bitwisecook.bigip.model.mgmt.SharedSettingsApiStatusAvailability
-import io.github.bitwisecook.bigip.model.mgmt.SharedSettingsApiStatusLogResource
-import io.github.bitwisecook.bigip.model.mgmt.SharedSettingsApiStatusLogResourceProperty

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.pem;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * pem/profile/diameter-endpoint.
@@ -31,7 +32,9 @@ public final class ProfileDiameterEndpoint extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileDiameterEndpoint(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileDiameterEndpoint(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ProfileDiameterEndpoint extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileDiameterEndpoint> allIn(View view) { return all(view, KIND, ProfileDiameterEndpoint::new); }
+    public static Map<String, ProfileDiameterEndpoint> allIn(View view) {
+        return all(view, KIND, ProfileDiameterEndpoint::new);
+    }
 
     /**
      * defaults-from.
@@ -47,7 +52,9 @@ public final class ProfileDiameterEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * destination-host.
@@ -55,7 +62,9 @@ public final class ProfileDiameterEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> destinationHost() { return readText("destination-host"); }
+    public Optional<String> destinationHost() {
+        return readText("destination-host");
+    }
 
     /**
      * destination-realm.
@@ -63,7 +72,9 @@ public final class ProfileDiameterEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> destinationRealm() { return readText("destination-realm"); }
+    public Optional<String> destinationRealm() {
+        return readText("destination-realm");
+    }
 
     /**
      * msg-max-retransmits.
@@ -71,7 +82,9 @@ public final class ProfileDiameterEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong msgMaxRetransmits() { return readInteger("msg-max-retransmits"); }
+    public OptionalLong msgMaxRetransmits() {
+        return readInteger("msg-max-retransmits");
+    }
 
     /**
      * msg-retransmit-delay.
@@ -79,7 +92,9 @@ public final class ProfileDiameterEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong msgRetransmitDelay() { return readInteger("msg-retransmit-delay"); }
+    public OptionalLong msgRetransmitDelay() {
+        return readInteger("msg-retransmit-delay");
+    }
 
     /**
      * origin-host.
@@ -87,7 +102,9 @@ public final class ProfileDiameterEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> originHost() { return readText("origin-host"); }
+    public Optional<String> originHost() {
+        return readText("origin-host");
+    }
 
     /**
      * origin-realm.
@@ -95,7 +112,9 @@ public final class ProfileDiameterEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> originRealm() { return readText("origin-realm"); }
+    public Optional<String> originRealm() {
+        return readText("origin-realm");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -103,7 +122,9 @@ public final class ProfileDiameterEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * pem-protocol-profile-gx.
@@ -111,7 +132,9 @@ public final class ProfileDiameterEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> pemProtocolProfileGx() { return readText("pem-protocol-profile-gx"); }
+    public Optional<String> pemProtocolProfileGx() {
+        return readText("pem-protocol-profile-gx");
+    }
 
     /**
      * pem-protocol-profile-gy.
@@ -119,7 +142,9 @@ public final class ProfileDiameterEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> pemProtocolProfileGy() { return readText("pem-protocol-profile-gy"); }
+    public Optional<String> pemProtocolProfileGy() {
+        return readText("pem-protocol-profile-gy");
+    }
 
     /**
      * product-name.
@@ -127,7 +152,9 @@ public final class ProfileDiameterEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> productName() { return readText("product-name"); }
+    public Optional<String> productName() {
+        return readText("product-name");
+    }
 
     /**
      * supported-apps.
@@ -135,5 +162,7 @@ public final class ProfileDiameterEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> supportedApps() { return readText("supported-apps"); }
+    public Optional<String> supportedApps() {
+        return readText("supported-apps");
+    }
 }

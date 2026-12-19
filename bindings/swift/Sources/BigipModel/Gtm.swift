@@ -90,7 +90,9 @@ extension Gtm {
 
         /// prober-preference. Default: `inside-datacenter`.
         public var proberPreference: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "prober-preference") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "prober-preference")
+            }
         }
     }
 
@@ -134,12 +136,16 @@ extension Gtm {
 
         /// persist-cidr-ipv4. Default: `32`.
         public var persistCidrIpv4: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv4") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv4")
+            }
         }
 
         /// persist-cidr-ipv6. Default: `128`.
         public var persistCidrIpv6: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv6") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv6")
+            }
         }
 
         /// persistence. Default: `disabled`.
@@ -149,7 +155,9 @@ extension Gtm {
 
         /// ttl-persistence. Default: `3600`.
         public var ttlPersistence: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ttl-persistence") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "ttl-persistence")
+            }
         }
     }
 
@@ -178,27 +186,37 @@ extension Gtm {
 
         /// auto-discovery-interval. Default: `30`.
         public var autoDiscoveryInterval: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "auto-discovery-interval") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "auto-discovery-interval")
+            }
         }
 
         /// automatic-configuration-save-timeout. Default: `15`.
         public var automaticConfigurationSaveTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "automatic-configuration-save-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "automatic-configuration-save-timeout")
+            }
         }
 
         /// cache-ldns-servers. Default: `yes`.
         public var cacheLdnsServers: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "cache-ldns-servers") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "cache-ldns-servers")
+            }
         }
 
         /// domain-name-check. Default: `allow-underscore`.
         public var domainNameCheck: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "domain-name-check") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "domain-name-check")
+            }
         }
 
         /// drain-persistent-requests. Default: `yes`.
         public var drainPersistentRequests: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drain-persistent-requests") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "drain-persistent-requests")
+            }
         }
 
         /// forward-status. Default: `disabled`.
@@ -208,22 +226,30 @@ extension Gtm {
 
         /// gtm-sets-recursion. Default: `no`.
         public var gtmSetsRecursion: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "gtm-sets-recursion") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "gtm-sets-recursion")
+            }
         }
 
         /// heartbeat-interval. Default: `10`.
         public var heartbeatInterval: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "heartbeat-interval") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "heartbeat-interval")
+            }
         }
 
         /// monitor-disabled-objects. Default: `no`.
         public var monitorDisabledObjects: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "monitor-disabled-objects") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "monitor-disabled-objects")
+            }
         }
 
         /// nethsm-timeout. Default: `20`.
         public var nethsmTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "nethsm-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "nethsm-timeout")
+            }
         }
 
         /// peer-leader.
@@ -233,17 +259,23 @@ extension Gtm {
 
         /// send-wildcard-rrs. Default: `disabled`.
         public var sendWildcardRrs: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "send-wildcard-rrs") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "send-wildcard-rrs")
+            }
         }
 
         /// static-persist-cidr-ipv4. Default: `32`.
         public var staticPersistCidrIpv4: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "static-persist-cidr-ipv4") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "static-persist-cidr-ipv4")
+            }
         }
 
         /// static-persist-cidr-ipv6. Default: `128`.
         public var staticPersistCidrIpv6: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "static-persist-cidr-ipv6") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "static-persist-cidr-ipv6")
+            }
         }
 
         /// synchronization. Default: `no`.
@@ -253,32 +285,44 @@ extension Gtm {
 
         /// synchronization-group-name. Default: `default`.
         public var synchronizationGroupName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "synchronization-group-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "synchronization-group-name")
+            }
         }
 
         /// synchronization-time-tolerance. Default: `10`.
         public var synchronizationTimeTolerance: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "synchronization-time-tolerance") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "synchronization-time-tolerance")
+            }
         }
 
         /// synchronization-timeout. Default: `180`.
         public var synchronizationTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "synchronization-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "synchronization-timeout")
+            }
         }
 
         /// synchronize-zone-files. Default: `no`.
         public var synchronizeZoneFiles: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "synchronize-zone-files") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "synchronize-zone-files")
+            }
         }
 
         /// synchronize-zone-files-timeout. Default: `300`.
         public var synchronizeZoneFilesTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "synchronize-zone-files-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "synchronize-zone-files-timeout")
+            }
         }
 
         /// virtuals-depend-on-server-state. Default: `yes`.
         public var virtualsDependOnServerState: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "virtuals-depend-on-server-state") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "virtuals-depend-on-server-state")
+            }
         }
     }
 
@@ -307,12 +351,16 @@ extension Gtm {
 
         /// failure-rcode-response. Default: `disabled`.
         public var failureRcodeResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "failure-rcode-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "failure-rcode-response")
+            }
         }
 
         /// failure-rcode-ttl. Default: `0`.
         public var failureRcodeTtl: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "failure-rcode-ttl") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "failure-rcode-ttl")
+            }
         }
 
         /// ignore-path-ttl. Default: `no`.
@@ -322,67 +370,93 @@ extension Gtm {
 
         /// qos-factor-bps. Default: `1000000`.
         public var qosFactorBps: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-factor-bps") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-factor-bps")
+            }
         }
 
         /// qos-factor-hit-ratio. Default: `10000`.
         public var qosFactorHitRatio: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-factor-hit-ratio") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-factor-hit-ratio")
+            }
         }
 
         /// qos-factor-hops. Default: `25`.
         public var qosFactorHops: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-factor-hops") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-factor-hops")
+            }
         }
 
         /// qos-factor-link-capacity. Default: `1`.
         public var qosFactorLinkCapacity: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-factor-link-capacity") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-factor-link-capacity")
+            }
         }
 
         /// qos-factor-packet-rate. Default: `10000`.
         public var qosFactorPacketRate: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-factor-packet-rate") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-factor-packet-rate")
+            }
         }
 
         /// qos-factor-rtt. Default: `10000`.
         public var qosFactorRtt: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-factor-rtt") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-factor-rtt")
+            }
         }
 
         /// qos-factor-topology. Default: `10`.
         public var qosFactorTopology: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-factor-topology") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-factor-topology")
+            }
         }
 
         /// qos-factor-vs-capacity. Default: `1`.
         public var qosFactorVsCapacity: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-factor-vs-capacity") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-factor-vs-capacity")
+            }
         }
 
         /// qos-factor-vs-score. Default: `1`.
         public var qosFactorVsScore: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-factor-vs-score") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-factor-vs-score")
+            }
         }
 
         /// respect-fallback-dependency. Default: `no`.
         public var respectFallbackDependency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "respect-fallback-dependency") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "respect-fallback-dependency")
+            }
         }
 
         /// topology-allow-zero-scores. Default: `yes`.
         public var topologyAllowZeroScores: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "topology-allow-zero-scores") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "topology-allow-zero-scores")
+            }
         }
 
         /// topology-longest-match. Default: `yes`.
         public var topologyLongestMatch: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "topology-longest-match") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "topology-longest-match")
+            }
         }
 
         /// verify-vs-availability. Default: `yes`.
         public var verifyVsAvailability: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "verify-vs-availability") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "verify-vs-availability")
+            }
         }
     }
 
@@ -406,17 +480,23 @@ extension Gtm {
 
         /// default-probe-limit. Default: `12`.
         public var defaultProbeLimit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "default-probe-limit") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "default-probe-limit")
+            }
         }
 
         /// hops-packet-length. Default: `64`.
         public var hopsPacketLength: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "hops-packet-length") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "hops-packet-length")
+            }
         }
 
         /// hops-sample-count. Default: `3`.
         public var hopsSampleCount: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "hops-sample-count") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "hops-sample-count")
+            }
         }
 
         /// hops-timeout. Default: `3`.
@@ -431,32 +511,44 @@ extension Gtm {
 
         /// inactive-ldns-ttl. Default: `2419200`.
         public var inactiveLdnsTtl: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "inactive-ldns-ttl") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "inactive-ldns-ttl")
+            }
         }
 
         /// inactive-paths-ttl. Default: `604800`.
         public var inactivePathsTtl: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "inactive-paths-ttl") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "inactive-paths-ttl")
+            }
         }
 
         /// ldns-update-interval. Default: `20`.
         public var ldnsUpdateInterval: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ldns-update-interval") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "ldns-update-interval")
+            }
         }
 
         /// max-synchronous-monitor-requests. Default: `20`.
         public var maxSynchronousMonitorRequests: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-synchronous-monitor-requests") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-synchronous-monitor-requests")
+            }
         }
 
         /// metrics-caching. Default: `3600`.
         public var metricsCaching: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "metrics-caching") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "metrics-caching")
+            }
         }
 
         /// metrics-collection-protocols. Default: `icmp`.
         public var metricsCollectionProtocols: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "metrics-collection-protocols") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "metrics-collection-protocols")
+            }
         }
 
         /// path-ttl. Default: `2400`.
@@ -587,32 +679,44 @@ extension Gtm {
 
         /// limit-max-inbound-bps.
         public var limitMaxInboundBps: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit-max-inbound-bps") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "limit-max-inbound-bps")
+            }
         }
 
         /// limit-max-inbound-bps-status. Default: `disabled`.
         public var limitMaxInboundBpsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "limit-max-inbound-bps-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "limit-max-inbound-bps-status")
+            }
         }
 
         /// limit-max-outbound-bps.
         public var limitMaxOutboundBps: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit-max-outbound-bps") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "limit-max-outbound-bps")
+            }
         }
 
         /// limit-max-outbound-bps-status. Default: `disabled`.
         public var limitMaxOutboundBpsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "limit-max-outbound-bps-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "limit-max-outbound-bps-status")
+            }
         }
 
         /// limit-max-total-bps.
         public var limitMaxTotalBps: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit-max-total-bps") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "limit-max-total-bps")
+            }
         }
 
         /// limit-max-total-bps-status. Default: `disabled`.
         public var limitMaxTotalBpsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "limit-max-total-bps-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "limit-max-total-bps-status")
+            }
         }
 
         /// link-ratio. Default: `1`.
@@ -627,7 +731,9 @@ extension Gtm {
 
         /// prepaid-segment.
         public var prepaidSegment: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "prepaid-segment") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "prepaid-segment")
+            }
         }
 
         /// service-provider.
@@ -701,7 +807,9 @@ extension Gtm {
 
         /// fallback-persistence.
         public var fallbackPersistence: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "fallback-persistence") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "fallback-persistence")
+            }
         }
 
         /// ip-protocol.
@@ -741,7 +849,9 @@ extension Gtm {
 
         /// translate-address. Default: `enabled`.
         public var translateAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "translate-address") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "translate-address")
+            }
         }
 
         /// translate-port. Default: `enabled`.
@@ -895,7 +1005,9 @@ extension Gtm {
 
         /// aggregate-dynamic-ratios. Default: `none`.
         public var aggregateDynamicRatios: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "aggregate-dynamic-ratios") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "aggregate-dynamic-ratios")
+            }
         }
 
         /// app-service.
@@ -920,7 +1032,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -979,7 +1093,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -1043,7 +1159,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -1107,7 +1225,9 @@ extension Gtm {
 
         /// concurrency-limit.
         public var concurrencyLimit: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "concurrency-limit") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "concurrency-limit")
+            }
         }
 
         /// defaults-from.
@@ -1127,7 +1247,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -1216,7 +1338,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -1295,7 +1419,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -1310,12 +1436,16 @@ extension Gtm {
 
         /// probe-attempts.
         public var probeAttempts: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "probe-attempts") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "probe-attempts")
+            }
         }
 
         /// probe-interval.
         public var probeInterval: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "probe-interval") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "probe-interval")
+            }
         }
 
         /// probe-timeout.
@@ -1374,7 +1504,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -1389,12 +1521,16 @@ extension Gtm {
 
         /// probe-attempts.
         public var probeAttempts: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "probe-attempts") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "probe-attempts")
+            }
         }
 
         /// probe-interval.
         public var probeInterval: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "probe-interval") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "probe-interval")
+            }
         }
 
         /// probe-timeout.
@@ -1404,7 +1540,9 @@ extension Gtm {
 
         /// protocol-version.
         public var protocolVersion: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "protocol-version") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "protocol-version")
+            }
         }
 
         /// timeout.
@@ -1453,7 +1591,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -1562,7 +1702,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -1671,7 +1813,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -1765,7 +1909,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -1775,7 +1921,9 @@ extension Gtm {
 
         /// mandatory-attributes.
         public var mandatoryAttributes: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "mandatory-attributes") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "mandatory-attributes")
+            }
         }
 
         /// tm-partition.
@@ -1864,7 +2012,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -1973,7 +2123,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -2072,7 +2224,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -2146,7 +2300,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -2235,7 +2391,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -2334,7 +2492,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -2423,7 +2583,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -2522,7 +2684,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -2611,7 +2775,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -2700,7 +2866,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -2784,7 +2952,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -2883,7 +3053,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -2972,7 +3144,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -3041,7 +3215,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -3061,12 +3237,16 @@ extension Gtm {
 
         /// probe-attempts.
         public var probeAttempts: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "probe-attempts") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "probe-attempts")
+            }
         }
 
         /// probe-interval.
         public var probeInterval: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "probe-interval") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "probe-interval")
+            }
         }
 
         /// probe-timeout.
@@ -3130,7 +3310,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -3150,12 +3332,16 @@ extension Gtm {
 
         /// probe-attempts.
         public var probeAttempts: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "probe-attempts") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "probe-attempts")
+            }
         }
 
         /// probe-interval.
         public var probeInterval: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "probe-interval") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "probe-interval")
+            }
         }
 
         /// probe-timeout.
@@ -3224,7 +3410,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -3348,7 +3536,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -3432,7 +3622,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -3447,12 +3639,16 @@ extension Gtm {
 
         /// probe-attempts.
         public var probeAttempts: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "probe-attempts") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "probe-attempts")
+            }
         }
 
         /// probe-interval.
         public var probeInterval: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "probe-interval") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "probe-interval")
+            }
         }
 
         /// probe-timeout.
@@ -3516,7 +3712,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -3531,12 +3729,16 @@ extension Gtm {
 
         /// probe-attempts.
         public var probeAttempts: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "probe-attempts") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "probe-attempts")
+            }
         }
 
         /// probe-interval.
         public var probeInterval: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "probe-interval") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "probe-interval")
+            }
         }
 
         /// probe-timeout.
@@ -3630,7 +3832,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -3729,7 +3933,9 @@ extension Gtm {
 
         /// ignore-down-response.
         public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-down-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-down-response")
+            }
         }
 
         /// interval.
@@ -3916,17 +4122,23 @@ extension Gtm {
 
         /// limit-max-bps-status. Default: `disabled`.
         public var limitMaxBpsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "limit-max-bps-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "limit-max-bps-status")
+            }
         }
 
         /// limit-max-connections.
         public var limitMaxConnections: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit-max-connections") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "limit-max-connections")
+            }
         }
 
         /// limit-max-connections-status. Default: `disabled`.
         public var limitMaxConnectionsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "limit-max-connections-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "limit-max-connections-status")
+            }
         }
 
         /// limit-max-pps.
@@ -3936,12 +4148,16 @@ extension Gtm {
 
         /// limit-max-pps-status. Default: `disabled`.
         public var limitMaxPpsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "limit-max-pps-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "limit-max-pps-status")
+            }
         }
 
         /// load-balancing-mode. Default: `round-robin`.
         public var loadBalancingMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "load-balancing-mode") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "load-balancing-mode")
+            }
         }
 
         /// manual-resume. Default: `disabled`.
@@ -3951,7 +4167,9 @@ extension Gtm {
 
         /// max-answers-returned. Default: `1`.
         public var maxAnswersReturned: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-answers-returned") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-answers-returned")
+            }
         }
 
         /// monitor.
@@ -3976,7 +4194,9 @@ extension Gtm {
 
         /// qos-kilobytes-second. Default: `3`.
         public var qosKilobytesSecond: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-kilobytes-second") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-kilobytes-second")
+            }
         }
 
         /// qos-lcs. Default: `30`.
@@ -3986,7 +4206,9 @@ extension Gtm {
 
         /// qos-packet-rate. Default: `1`.
         public var qosPacketRate: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-packet-rate") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-packet-rate")
+            }
         }
 
         /// qos-rtt. Default: `50`.
@@ -4001,7 +4223,9 @@ extension Gtm {
 
         /// qos-vs-capacity. Default: `0`.
         public var qosVsCapacity: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-vs-capacity") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-vs-capacity")
+            }
         }
 
         /// qos-vs-score. Default: `0`.
@@ -4021,7 +4245,9 @@ extension Gtm {
 
         /// verify-member-availability. Default: `enabled`.
         public var verifyMemberAvailability: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "verify-member-availability") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "verify-member-availability")
+            }
         }
 
         /// members.
@@ -4114,17 +4340,23 @@ extension Gtm {
 
         /// limit-max-bps-status. Default: `disabled`.
         public var limitMaxBpsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "limit-max-bps-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "limit-max-bps-status")
+            }
         }
 
         /// limit-max-connections.
         public var limitMaxConnections: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit-max-connections") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "limit-max-connections")
+            }
         }
 
         /// limit-max-connections-status. Default: `disabled`.
         public var limitMaxConnectionsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "limit-max-connections-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "limit-max-connections-status")
+            }
         }
 
         /// limit-max-pps.
@@ -4134,12 +4366,16 @@ extension Gtm {
 
         /// limit-max-pps-status. Default: `disabled`.
         public var limitMaxPpsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "limit-max-pps-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "limit-max-pps-status")
+            }
         }
 
         /// load-balancing-mode. Default: `round-robin`.
         public var loadBalancingMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "load-balancing-mode") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "load-balancing-mode")
+            }
         }
 
         /// manual-resume. Default: `disabled`.
@@ -4149,7 +4385,9 @@ extension Gtm {
 
         /// max-answers-returned. Default: `1`.
         public var maxAnswersReturned: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-answers-returned") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-answers-returned")
+            }
         }
 
         /// monitor.
@@ -4174,7 +4412,9 @@ extension Gtm {
 
         /// qos-kilobytes-second. Default: `3`.
         public var qosKilobytesSecond: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-kilobytes-second") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-kilobytes-second")
+            }
         }
 
         /// qos-lcs. Default: `30`.
@@ -4184,7 +4424,9 @@ extension Gtm {
 
         /// qos-packet-rate. Default: `1`.
         public var qosPacketRate: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-packet-rate") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-packet-rate")
+            }
         }
 
         /// qos-rtt. Default: `50`.
@@ -4199,7 +4441,9 @@ extension Gtm {
 
         /// qos-vs-capacity. Default: `0`.
         public var qosVsCapacity: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-vs-capacity") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-vs-capacity")
+            }
         }
 
         /// qos-vs-score. Default: `0`.
@@ -4219,7 +4463,9 @@ extension Gtm {
 
         /// verify-member-availability. Default: `enabled`.
         public var verifyMemberAvailability: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "verify-member-availability") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "verify-member-availability")
+            }
         }
 
         /// members.
@@ -4302,7 +4548,9 @@ extension Gtm {
 
         /// load-balancing-mode. Default: `round-robin`.
         public var loadBalancingMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "load-balancing-mode") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "load-balancing-mode")
+            }
         }
 
         /// manual-resume. Default: `disabled`.
@@ -4327,7 +4575,9 @@ extension Gtm {
 
         /// qos-kilobytes-second. Default: `3`.
         public var qosKilobytesSecond: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-kilobytes-second") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-kilobytes-second")
+            }
         }
 
         /// qos-lcs. Default: `30`.
@@ -4337,7 +4587,9 @@ extension Gtm {
 
         /// qos-packet-rate. Default: `1`.
         public var qosPacketRate: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-packet-rate") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-packet-rate")
+            }
         }
 
         /// qos-rtt. Default: `50`.
@@ -4352,7 +4604,9 @@ extension Gtm {
 
         /// qos-vs-capacity. Default: `0`.
         public var qosVsCapacity: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-vs-capacity") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-vs-capacity")
+            }
         }
 
         /// qos-vs-score. Default: `0`.
@@ -4372,7 +4626,9 @@ extension Gtm {
 
         /// verify-member-availability. Default: `enabled`.
         public var verifyMemberAvailability: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "verify-member-availability") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "verify-member-availability")
+            }
         }
 
         /// members.
@@ -4493,7 +4749,9 @@ extension Gtm {
 
         /// load-balancing-mode. Default: `round-robin`.
         public var loadBalancingMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "load-balancing-mode") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "load-balancing-mode")
+            }
         }
 
         /// manual-resume. Default: `disabled`.
@@ -4503,7 +4761,9 @@ extension Gtm {
 
         /// max-answers-returned. Default: `1`.
         public var maxAnswersReturned: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-answers-returned") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-answers-returned")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -4523,7 +4783,9 @@ extension Gtm {
 
         /// qos-kilobytes-second. Default: `3`.
         public var qosKilobytesSecond: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-kilobytes-second") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-kilobytes-second")
+            }
         }
 
         /// qos-lcs. Default: `30`.
@@ -4533,7 +4795,9 @@ extension Gtm {
 
         /// qos-packet-rate. Default: `1`.
         public var qosPacketRate: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-packet-rate") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-packet-rate")
+            }
         }
 
         /// qos-rtt. Default: `50`.
@@ -4548,7 +4812,9 @@ extension Gtm {
 
         /// qos-vs-capacity. Default: `0`.
         public var qosVsCapacity: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-vs-capacity") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-vs-capacity")
+            }
         }
 
         /// qos-vs-score. Default: `0`.
@@ -4568,7 +4834,9 @@ extension Gtm {
 
         /// verify-member-availability. Default: `enabled`.
         public var verifyMemberAvailability: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "verify-member-availability") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "verify-member-availability")
+            }
         }
 
         /// members.
@@ -4651,7 +4919,9 @@ extension Gtm {
 
         /// load-balancing-mode. Default: `round-robin`.
         public var loadBalancingMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "load-balancing-mode") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "load-balancing-mode")
+            }
         }
 
         /// manual-resume. Default: `disabled`.
@@ -4661,7 +4931,9 @@ extension Gtm {
 
         /// max-answers-returned. Default: `1`.
         public var maxAnswersReturned: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-answers-returned") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-answers-returned")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -4681,7 +4953,9 @@ extension Gtm {
 
         /// qos-kilobytes-second. Default: `3`.
         public var qosKilobytesSecond: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-kilobytes-second") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-kilobytes-second")
+            }
         }
 
         /// qos-lcs. Default: `30`.
@@ -4691,7 +4965,9 @@ extension Gtm {
 
         /// qos-packet-rate. Default: `1`.
         public var qosPacketRate: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-packet-rate") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-packet-rate")
+            }
         }
 
         /// qos-rtt. Default: `50`.
@@ -4706,7 +4982,9 @@ extension Gtm {
 
         /// qos-vs-capacity. Default: `0`.
         public var qosVsCapacity: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-vs-capacity") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-vs-capacity")
+            }
         }
 
         /// qos-vs-score. Default: `0`.
@@ -4726,7 +5004,9 @@ extension Gtm {
 
         /// verify-member-availability. Default: `enabled`.
         public var verifyMemberAvailability: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "verify-member-availability") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "verify-member-availability")
+            }
         }
 
         /// members.
@@ -4809,7 +5089,9 @@ extension Gtm {
 
         /// load-balancing-mode. Default: `round-robin`.
         public var loadBalancingMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "load-balancing-mode") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "load-balancing-mode")
+            }
         }
 
         /// manual-resume. Default: `disabled`.
@@ -4819,7 +5101,9 @@ extension Gtm {
 
         /// max-answers-returned. Default: `1`.
         public var maxAnswersReturned: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-answers-returned") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-answers-returned")
+            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -4839,7 +5123,9 @@ extension Gtm {
 
         /// qos-kilobytes-second. Default: `3`.
         public var qosKilobytesSecond: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-kilobytes-second") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-kilobytes-second")
+            }
         }
 
         /// qos-lcs. Default: `30`.
@@ -4849,7 +5135,9 @@ extension Gtm {
 
         /// qos-packet-rate. Default: `1`.
         public var qosPacketRate: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-packet-rate") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-packet-rate")
+            }
         }
 
         /// qos-rtt. Default: `50`.
@@ -4864,7 +5152,9 @@ extension Gtm {
 
         /// qos-vs-capacity. Default: `0`.
         public var qosVsCapacity: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "qos-vs-capacity") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "qos-vs-capacity")
+            }
         }
 
         /// qos-vs-score. Default: `0`.
@@ -4884,7 +5174,9 @@ extension Gtm {
 
         /// verify-member-availability. Default: `enabled`.
         public var verifyMemberAvailability: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "verify-member-availability") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "verify-member-availability")
+            }
         }
 
         /// members.
@@ -4990,7 +5282,9 @@ extension Gtm {
 
         /// load-balancing-mode. Default: `global-availability`.
         public var loadBalancingMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "load-balancing-mode") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "load-balancing-mode")
+            }
         }
 
         /// members.
@@ -5137,27 +5431,37 @@ extension Gtm {
         }
 
         /// Sets `definition`.
-        public func set(definition value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("definition", .text(value)) }
+        public func set(definition value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("definition", .text(value))
+        }
         /// Gives `definition` back its default.
         public func clearDefinition() throws(BigipErrors.BigipError) { try _target.clear("definition") }
 
         /// Sets `app-service`.
-        public func set(appService value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("app-service", .text(value)) }
+        public func set(appService value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("app-service", .text(value))
+        }
         /// Gives `app-service` back its default.
         public func clearAppService() throws(BigipErrors.BigipError) { try _target.clear("app-service") }
 
         /// Sets `check`.
-        public func set(check value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("check", .text(value)) }
+        public func set(check value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("check", .text(value))
+        }
         /// Gives `check` back its default.
         public func clearCheck() throws(BigipErrors.BigipError) { try _target.clear("check") }
 
         /// Sets `tm-partition`.
-        public func set(tmPartition value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("tm-partition", .text(value)) }
+        public func set(tmPartition value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("tm-partition", .text(value))
+        }
         /// Gives `tm-partition` back its default.
         public func clearTmPartition() throws(BigipErrors.BigipError) { try _target.clear("tm-partition") }
 
         /// Sets `when`.
-        public func set(when value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("when", .text(value)) }
+        public func set(when value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("when", .text(value))
+        }
         /// Gives `when` back its default.
         public func clearWhen() throws(BigipErrors.BigipError) { try _target.clear("when") }
     }
@@ -5207,7 +5511,9 @@ extension Gtm {
 
         /// expose-route-domains. Default: `no`.
         public var exposeRouteDomains: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "expose-route-domains") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "expose-route-domains")
+            }
         }
 
         /// iq-allow-path. Default: `yes`.
@@ -5217,7 +5523,9 @@ extension Gtm {
 
         /// iq-allow-service-check. Default: `yes`.
         public var iqAllowServiceCheck: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "iq-allow-service-check") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "iq-allow-service-check")
+            }
         }
 
         /// iq-allow-snmp. Default: `yes`.
@@ -5227,12 +5535,16 @@ extension Gtm {
 
         /// limit-cpu-usage.
         public var limitCpuUsage: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit-cpu-usage") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "limit-cpu-usage")
+            }
         }
 
         /// limit-cpu-usage-status. Default: `disabled`.
         public var limitCpuUsageStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "limit-cpu-usage-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "limit-cpu-usage-status")
+            }
         }
 
         /// limit-max-bps.
@@ -5242,17 +5554,23 @@ extension Gtm {
 
         /// limit-max-bps-status. Default: `disabled`.
         public var limitMaxBpsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "limit-max-bps-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "limit-max-bps-status")
+            }
         }
 
         /// limit-max-connections.
         public var limitMaxConnections: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit-max-connections") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "limit-max-connections")
+            }
         }
 
         /// limit-max-connections-status. Default: `disabled`.
         public var limitMaxConnectionsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "limit-max-connections-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "limit-max-connections-status")
+            }
         }
 
         /// limit-max-pps.
@@ -5262,17 +5580,23 @@ extension Gtm {
 
         /// limit-max-pps-status. Default: `disabled`.
         public var limitMaxPpsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "limit-max-pps-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "limit-max-pps-status")
+            }
         }
 
         /// limit-mem-avail.
         public var limitMemAvail: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit-mem-avail") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "limit-mem-avail")
+            }
         }
 
         /// limit-mem-avail-status. Default: `disabled`.
         public var limitMemAvailStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "limit-mem-avail-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "limit-mem-avail-status")
+            }
         }
 
         /// link-discovery. Default: `disabled`.
@@ -5297,7 +5621,9 @@ extension Gtm {
 
         /// prober-preference. Default: `inherit`.
         public var proberPreference: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "prober-preference") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "prober-preference")
+            }
         }
 
         /// product. Default: `single-bigip`.
@@ -5307,7 +5633,9 @@ extension Gtm {
 
         /// virtual-server-discovery. Default: `disabled`.
         public var virtualServerDiscovery: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "virtual-server-discovery") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "virtual-server-discovery")
+            }
         }
 
         /// devices.
@@ -5385,7 +5713,9 @@ extension Gtm {
 
         /// explicit-link-name.
         public var explicitLinkName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "explicit-link-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "explicit-link-name")
+            }
         }
 
         /// limit-max-bps.
@@ -5395,17 +5725,23 @@ extension Gtm {
 
         /// limit-max-bps-status. Default: `disabled`.
         public var limitMaxBpsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "limit-max-bps-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "limit-max-bps-status")
+            }
         }
 
         /// limit-max-connections.
         public var limitMaxConnections: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "limit-max-connections") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "limit-max-connections")
+            }
         }
 
         /// limit-max-connections-status. Default: `disabled`.
         public var limitMaxConnectionsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "limit-max-connections-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "limit-max-connections-status")
+            }
         }
 
         /// limit-max-pps.
@@ -5415,7 +5751,9 @@ extension Gtm {
 
         /// limit-max-pps-status. Default: `disabled`.
         public var limitMaxPpsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "limit-max-pps-status") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "limit-max-pps-status")
+            }
         }
 
         /// ltm-name.
@@ -5430,12 +5768,16 @@ extension Gtm {
 
         /// translation-address.
         public var translationAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "translation-address") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "translation-address")
+            }
         }
 
         /// translation-port. Default: `0`.
         public var translationPort: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "translation-port") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "translation-port")
+            }
         }
     }
 
@@ -5542,12 +5884,16 @@ extension Gtm {
 
         /// failure-rcode-response. Default: `disabled`.
         public var failureRcodeResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "failure-rcode-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "failure-rcode-response")
+            }
         }
 
         /// failure-rcode-ttl. Default: `0`.
         public var failureRcodeTtl: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "failure-rcode-ttl") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "failure-rcode-ttl")
+            }
         }
 
         /// last-resort-pool.
@@ -5557,7 +5903,9 @@ extension Gtm {
 
         /// load-balancing-decision-log-verbosity. Default: `0`.
         public var loadBalancingDecisionLogVerbosity: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "load-balancing-decision-log-verbosity") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "load-balancing-decision-log-verbosity")
+            }
         }
 
         /// minimal-response. Default: `enabled`.
@@ -5572,12 +5920,16 @@ extension Gtm {
 
         /// persist-cidr-ipv4. Default: `32`.
         public var persistCidrIpv4: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv4") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv4")
+            }
         }
 
         /// persist-cidr-ipv6. Default: `128`.
         public var persistCidrIpv6: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv6") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv6")
+            }
         }
 
         /// persistence. Default: `disabled`.
@@ -5592,7 +5944,9 @@ extension Gtm {
 
         /// ttl-persistence. Default: `3600`.
         public var ttlPersistence: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ttl-persistence") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "ttl-persistence")
+            }
         }
 
         /// type.
@@ -5656,12 +6010,16 @@ extension Gtm {
 
         /// failure-rcode-response. Default: `disabled`.
         public var failureRcodeResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "failure-rcode-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "failure-rcode-response")
+            }
         }
 
         /// failure-rcode-ttl. Default: `0`.
         public var failureRcodeTtl: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "failure-rcode-ttl") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "failure-rcode-ttl")
+            }
         }
 
         /// last-resort-pool.
@@ -5671,7 +6029,9 @@ extension Gtm {
 
         /// load-balancing-decision-log-verbosity. Default: `0`.
         public var loadBalancingDecisionLogVerbosity: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "load-balancing-decision-log-verbosity") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "load-balancing-decision-log-verbosity")
+            }
         }
 
         /// minimal-response. Default: `enabled`.
@@ -5686,12 +6046,16 @@ extension Gtm {
 
         /// persist-cidr-ipv4. Default: `32`.
         public var persistCidrIpv4: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv4") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv4")
+            }
         }
 
         /// persist-cidr-ipv6. Default: `128`.
         public var persistCidrIpv6: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv6") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv6")
+            }
         }
 
         /// persistence. Default: `disabled`.
@@ -5706,7 +6070,9 @@ extension Gtm {
 
         /// ttl-persistence. Default: `3600`.
         public var ttlPersistence: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ttl-persistence") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "ttl-persistence")
+            }
         }
 
         /// type.
@@ -5770,12 +6136,16 @@ extension Gtm {
 
         /// failure-rcode-response. Default: `disabled`.
         public var failureRcodeResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "failure-rcode-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "failure-rcode-response")
+            }
         }
 
         /// failure-rcode-ttl. Default: `0`.
         public var failureRcodeTtl: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "failure-rcode-ttl") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "failure-rcode-ttl")
+            }
         }
 
         /// last-resort-pool.
@@ -5785,7 +6155,9 @@ extension Gtm {
 
         /// load-balancing-decision-log-verbosity. Default: `0`.
         public var loadBalancingDecisionLogVerbosity: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "load-balancing-decision-log-verbosity") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "load-balancing-decision-log-verbosity")
+            }
         }
 
         /// minimal-response. Default: `enabled`.
@@ -5800,12 +6172,16 @@ extension Gtm {
 
         /// persist-cidr-ipv4. Default: `32`.
         public var persistCidrIpv4: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv4") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv4")
+            }
         }
 
         /// persist-cidr-ipv6. Default: `128`.
         public var persistCidrIpv6: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv6") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv6")
+            }
         }
 
         /// persistence. Default: `disabled`.
@@ -5820,7 +6196,9 @@ extension Gtm {
 
         /// ttl-persistence. Default: `3600`.
         public var ttlPersistence: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ttl-persistence") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "ttl-persistence")
+            }
         }
 
         /// type.
@@ -5903,12 +6281,16 @@ extension Gtm {
 
         /// failure-rcode-response. Default: `disabled`.
         public var failureRcodeResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "failure-rcode-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "failure-rcode-response")
+            }
         }
 
         /// failure-rcode-ttl. Default: `0`.
         public var failureRcodeTtl: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "failure-rcode-ttl") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "failure-rcode-ttl")
+            }
         }
 
         /// last-resort-pool.
@@ -5918,7 +6300,9 @@ extension Gtm {
 
         /// load-balancing-decision-log-verbosity. Default: `0`.
         public var loadBalancingDecisionLogVerbosity: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "load-balancing-decision-log-verbosity") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "load-balancing-decision-log-verbosity")
+            }
         }
 
         /// minimal-response. Default: `enabled`.
@@ -5933,12 +6317,16 @@ extension Gtm {
 
         /// persist-cidr-ipv4. Default: `32`.
         public var persistCidrIpv4: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv4") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv4")
+            }
         }
 
         /// persist-cidr-ipv6. Default: `128`.
         public var persistCidrIpv6: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv6") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv6")
+            }
         }
 
         /// persistence. Default: `disabled`.
@@ -5953,7 +6341,9 @@ extension Gtm {
 
         /// ttl-persistence. Default: `3600`.
         public var ttlPersistence: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ttl-persistence") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "ttl-persistence")
+            }
         }
 
         /// type.
@@ -6017,12 +6407,16 @@ extension Gtm {
 
         /// failure-rcode-response. Default: `disabled`.
         public var failureRcodeResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "failure-rcode-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "failure-rcode-response")
+            }
         }
 
         /// failure-rcode-ttl. Default: `0`.
         public var failureRcodeTtl: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "failure-rcode-ttl") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "failure-rcode-ttl")
+            }
         }
 
         /// last-resort-pool.
@@ -6032,7 +6426,9 @@ extension Gtm {
 
         /// load-balancing-decision-log-verbosity. Default: `0`.
         public var loadBalancingDecisionLogVerbosity: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "load-balancing-decision-log-verbosity") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "load-balancing-decision-log-verbosity")
+            }
         }
 
         /// minimal-response. Default: `enabled`.
@@ -6047,12 +6443,16 @@ extension Gtm {
 
         /// persist-cidr-ipv4. Default: `32`.
         public var persistCidrIpv4: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv4") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv4")
+            }
         }
 
         /// persist-cidr-ipv6. Default: `128`.
         public var persistCidrIpv6: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv6") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv6")
+            }
         }
 
         /// persistence. Default: `disabled`.
@@ -6067,7 +6467,9 @@ extension Gtm {
 
         /// ttl-persistence. Default: `3600`.
         public var ttlPersistence: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ttl-persistence") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "ttl-persistence")
+            }
         }
 
         /// type.
@@ -6131,12 +6533,16 @@ extension Gtm {
 
         /// failure-rcode-response. Default: `disabled`.
         public var failureRcodeResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "failure-rcode-response") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "failure-rcode-response")
+            }
         }
 
         /// failure-rcode-ttl. Default: `0`.
         public var failureRcodeTtl: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "failure-rcode-ttl") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "failure-rcode-ttl")
+            }
         }
 
         /// last-resort-pool.
@@ -6146,7 +6552,9 @@ extension Gtm {
 
         /// load-balancing-decision-log-verbosity. Default: `0`.
         public var loadBalancingDecisionLogVerbosity: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "load-balancing-decision-log-verbosity") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "load-balancing-decision-log-verbosity")
+            }
         }
 
         /// minimal-response. Default: `enabled`.
@@ -6161,12 +6569,16 @@ extension Gtm {
 
         /// persist-cidr-ipv4. Default: `32`.
         public var persistCidrIpv4: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv4") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv4")
+            }
         }
 
         /// persist-cidr-ipv6. Default: `128`.
         public var persistCidrIpv6: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv6") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "persist-cidr-ipv6")
+            }
         }
 
         /// persistence. Default: `disabled`.
@@ -6181,7 +6593,9 @@ extension Gtm {
 
         /// ttl-persistence. Default: `3600`.
         public var ttlPersistence: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ttl-persistence") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "ttl-persistence")
+            }
         }
 
         /// type.

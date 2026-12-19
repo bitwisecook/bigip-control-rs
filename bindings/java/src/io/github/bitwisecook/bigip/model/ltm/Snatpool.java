@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/snatpool.
@@ -31,7 +32,9 @@ public final class Snatpool extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Snatpool(Observation observation) { super(KIND, ACCESS, observation); }
+    public Snatpool(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class Snatpool extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Snatpool> allIn(View view) { return all(view, KIND, Snatpool::new); }
+    public static Map<String, Snatpool> allIn(View view) {
+        return all(view, KIND, Snatpool::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class Snatpool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -55,7 +62,9 @@ public final class Snatpool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -63,7 +72,9 @@ public final class Snatpool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * traffic-acceleration-status. Default: <code>none</code>.
@@ -71,7 +82,9 @@ public final class Snatpool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trafficAccelerationStatus() { return readText("traffic-acceleration-status"); }
+    public Optional<String> trafficAccelerationStatus() {
+        return readText("traffic-acceleration-status");
+    }
 
     /**
      * members.
@@ -79,5 +92,7 @@ public final class Snatpool extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> members() { return readNames("members"); }
+    public Optional<List<String>> members() {
+        return readNames("members");
+    }
 }

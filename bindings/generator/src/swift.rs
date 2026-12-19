@@ -66,14 +66,14 @@ pub(crate) fn files(interface: &Interface) -> Files {
     files
 }
 
-/// Documentation comments, indented.
-fn doc(text: &str, indent: &str) -> String {
+/// Documentation comments. swift-format indents them.
+fn doc(text: &str) -> String {
     let mut out = String::new();
     for (index, paragraph) in text.split("\n\n").enumerate() {
         if index > 0 {
-            let _ = writeln!(out, "{indent}///");
+            out.push_str("///\n");
         }
-        let _ = writeln!(out, "{indent}/// {}", line_doc(paragraph));
+        let _ = writeln!(out, "/// {}", line_doc(paragraph));
     }
     out
 }
@@ -151,7 +151,7 @@ fn module_file(interface: &Interface, module: &Module) -> String {
 fn read_struct(out: &mut String, interface: &Interface, kind: &Kind) {
     let class = kind.class(SWIFT);
     let path = full(kind, "");
-    out.push_str(&doc(&kind.doc(), "    "));
+    out.push_str(&doc(&kind.doc()));
     let _ = writeln!(
         out,
         "    public struct {class}: BigipModel.ModelObject {{\n        \
@@ -170,7 +170,7 @@ fn read_struct(out: &mut String, interface: &Interface, kind: &Kind) {
     for field in &kind.fields {
         let name = field.name(SWIFT);
         out.push('\n');
-        out.push_str(&doc(&field.doc(), "        "));
+        out.push_str(&doc(&field.doc()));
         if field.form == Form::Parts {
             let Some(part) = part(interface, field) else {
                 continue;

@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * apm/ntlm/machine-account.
@@ -30,7 +31,9 @@ public final class NtlmMachineAccount extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public NtlmMachineAccount(Observation observation) { super(KIND, ACCESS, observation); }
+    public NtlmMachineAccount(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class NtlmMachineAccount extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, NtlmMachineAccount> allIn(View view) { return all(view, KIND, NtlmMachineAccount::new); }
+    public static Map<String, NtlmMachineAccount> allIn(View view) {
+        return all(view, KIND, NtlmMachineAccount::new);
+    }
 
     /**
      * action. Default: <code>noop</code>.
@@ -46,7 +51,9 @@ public final class NtlmMachineAccount extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> action() { return readText("action"); }
+    public Optional<String> action() {
+        return readText("action");
+    }
 
     /**
      * administrator-name.
@@ -54,7 +61,9 @@ public final class NtlmMachineAccount extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> administratorName() { return readText("administrator-name"); }
+    public Optional<String> administratorName() {
+        return readText("administrator-name");
+    }
 
     /**
      * administrator-password.
@@ -62,7 +71,9 @@ public final class NtlmMachineAccount extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> administratorPassword() { return readText("administrator-password"); }
+    public Optional<String> administratorPassword() {
+        return readText("administrator-password");
+    }
 
     /**
      * app-service.
@@ -70,7 +81,9 @@ public final class NtlmMachineAccount extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * domain-controller-fqdn.
@@ -78,7 +91,9 @@ public final class NtlmMachineAccount extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> domainControllerFqdn() { return readText("domain-controller-fqdn"); }
+    public Optional<String> domainControllerFqdn() {
+        return readText("domain-controller-fqdn");
+    }
 
     /**
      * domain-fqdn.
@@ -86,7 +101,9 @@ public final class NtlmMachineAccount extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> domainFqdn() { return readText("domain-fqdn"); }
+    public Optional<String> domainFqdn() {
+        return readText("domain-fqdn");
+    }
 
     /**
      * last-password-update-time.
@@ -94,7 +111,9 @@ public final class NtlmMachineAccount extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lastPasswordUpdateTime() { return readText("last-password-update-time"); }
+    public Optional<String> lastPasswordUpdateTime() {
+        return readText("last-password-update-time");
+    }
 
     /**
      * machine-account-name.
@@ -102,7 +121,9 @@ public final class NtlmMachineAccount extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> machineAccountName() { return readText("machine-account-name"); }
+    public Optional<String> machineAccountName() {
+        return readText("machine-account-name");
+    }
 
     /**
      * machine-account-password.
@@ -110,7 +131,9 @@ public final class NtlmMachineAccount extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> machineAccountPassword() { return readText("machine-account-password"); }
+    public Optional<String> machineAccountPassword() {
+        return readText("machine-account-password");
+    }
 
     /**
      * netbios-domain-name.
@@ -118,7 +141,9 @@ public final class NtlmMachineAccount extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> netbiosDomainName() { return readText("netbios-domain-name"); }
+    public Optional<String> netbiosDomainName() {
+        return readText("netbios-domain-name");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -126,5 +151,7 @@ public final class NtlmMachineAccount extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 }

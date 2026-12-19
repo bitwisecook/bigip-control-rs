@@ -12,7 +12,6 @@ package io.github.bitwisecook.bigip.kotlin.model.auth
 
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.model.auth.ApmAuth
-import io.github.bitwisecook.bigip.model.auth.Auth
 import io.github.bitwisecook.bigip.model.auth.CertLdap
 import io.github.bitwisecook.bigip.model.auth.Ldap
 import io.github.bitwisecook.bigip.model.auth.LoginFailures
@@ -29,400 +28,533 @@ import io.github.bitwisecook.bigip.model.auth.Tacacs
 import io.github.bitwisecook.bigip.model.auth.User
 
 /** app-service. */
-val ApmAuth.appService: String? get() = appService().orElse(null)
+val ApmAuth.appService: String?
+    get() = appService().orElse(null)
 
 /** debug. Default: `disabled`. */
-val ApmAuth.debug: String? get() = debug().orElse(null)
+val ApmAuth.debug: String?
+    get() = debug().orElse(null)
 
 /** description. */
-val ApmAuth.description: String? get() = description().orElse(null)
+val ApmAuth.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ApmAuth.tmPartition: String? get() = tmPartition().orElse(null)
+val ApmAuth.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** profile-access. */
-val ApmAuth.profileAccess: String? get() = profileAccess().orElse(null)
+val ApmAuth.profileAccess: String?
+    get() = profileAccess().orElse(null)
 
 /** app-service. */
-val CertLdap.appService: String? get() = appService().orElse(null)
+val CertLdap.appService: String?
+    get() = appService().orElse(null)
 
 /** bind-dn. */
-val CertLdap.bindDn: String? get() = bindDn().orElse(null)
+val CertLdap.bindDn: String?
+    get() = bindDn().orElse(null)
 
 /** bind-pw. */
-val CertLdap.bindPw: String? get() = bindPw().orElse(null)
+val CertLdap.bindPw: String?
+    get() = bindPw().orElse(null)
 
 /** bind-timeout. Default: `30`. */
-val CertLdap.bindTimeout: Long? get() = bindTimeout().orNull()
+val CertLdap.bindTimeout: Long?
+    get() = bindTimeout().orNull()
 
 /** check-host-attr. Default: `disabled`. */
-val CertLdap.checkHostAttr: String? get() = checkHostAttr().orElse(null)
+val CertLdap.checkHostAttr: String?
+    get() = checkHostAttr().orElse(null)
 
 /** check-roles-group. Default: `disabled`. */
-val CertLdap.checkRolesGroup: String? get() = checkRolesGroup().orElse(null)
+val CertLdap.checkRolesGroup: String?
+    get() = checkRolesGroup().orElse(null)
 
 /** debug. Default: `disabled`. */
-val CertLdap.debug: String? get() = debug().orElse(null)
+val CertLdap.debug: String?
+    get() = debug().orElse(null)
 
 /** description. */
-val CertLdap.description: String? get() = description().orElse(null)
+val CertLdap.description: String?
+    get() = description().orElse(null)
 
 /** filter. */
-val CertLdap.filter: String? get() = filter().orElse(null)
+val CertLdap.filter: String?
+    get() = filter().orElse(null)
 
 /** idle-timeout. Default: `3600`. */
-val CertLdap.idleTimeout: Long? get() = idleTimeout().orNull()
+val CertLdap.idleTimeout: Long?
+    get() = idleTimeout().orNull()
 
 /** ignore-auth-info-unavail. Default: `no`. */
-val CertLdap.ignoreAuthInfoUnavail: String? get() = ignoreAuthInfoUnavail().orElse(null)
+val CertLdap.ignoreAuthInfoUnavail: String?
+    get() = ignoreAuthInfoUnavail().orElse(null)
 
 /** ignore-unknown-user. Default: `disabled`. */
-val CertLdap.ignoreUnknownUser: String? get() = ignoreUnknownUser().orElse(null)
+val CertLdap.ignoreUnknownUser: String?
+    get() = ignoreUnknownUser().orElse(null)
 
 /** login-attribute. */
-val CertLdap.loginAttribute: String? get() = loginAttribute().orElse(null)
+val CertLdap.loginAttribute: String?
+    get() = loginAttribute().orElse(null)
 
 /** login-filter. */
-val CertLdap.loginFilter: String? get() = loginFilter().orElse(null)
+val CertLdap.loginFilter: String?
+    get() = loginFilter().orElse(null)
 
 /** login-name. */
-val CertLdap.loginName: String? get() = loginName().orElse(null)
+val CertLdap.loginName: String?
+    get() = loginName().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val CertLdap.tmPartition: String? get() = tmPartition().orElse(null)
+val CertLdap.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** port. Default: `389`. */
-val CertLdap.port: Long? get() = port().orNull()
+val CertLdap.port: Long?
+    get() = port().orNull()
 
 /** scope. Default: `sub`. */
-val CertLdap.scope: String? get() = scope().orElse(null)
+val CertLdap.scope: String?
+    get() = scope().orElse(null)
 
 /** search-base-dn. */
-val CertLdap.searchBaseDn: String? get() = searchBaseDn().orElse(null)
+val CertLdap.searchBaseDn: String?
+    get() = searchBaseDn().orElse(null)
 
 /** search-timeout. Default: `30`. */
-val CertLdap.searchTimeout: Long? get() = searchTimeout().orNull()
+val CertLdap.searchTimeout: Long?
+    get() = searchTimeout().orNull()
 
 /** servers. */
-val CertLdap.servers: String? get() = servers().orElse(null)
+val CertLdap.servers: String?
+    get() = servers().orElse(null)
 
 /** ssl. Default: `disabled`. */
-val CertLdap.ssl: String? get() = ssl().orElse(null)
+val CertLdap.ssl: String?
+    get() = ssl().orElse(null)
 
 /** ssl-ca-cert-file. */
-val CertLdap.sslCaCertFile: String? get() = sslCaCertFile().orElse(null)
+val CertLdap.sslCaCertFile: String?
+    get() = sslCaCertFile().orElse(null)
 
 /** ssl-check-peer. Default: `disabled`. */
-val CertLdap.sslCheckPeer: String? get() = sslCheckPeer().orElse(null)
+val CertLdap.sslCheckPeer: String?
+    get() = sslCheckPeer().orElse(null)
 
 /** ssl-ciphers. */
-val CertLdap.sslCiphers: String? get() = sslCiphers().orElse(null)
+val CertLdap.sslCiphers: String?
+    get() = sslCiphers().orElse(null)
 
 /** ssl-client-cert. */
-val CertLdap.sslClientCert: String? get() = sslClientCert().orElse(null)
+val CertLdap.sslClientCert: String?
+    get() = sslClientCert().orElse(null)
 
 /** ssl-client-key. */
-val CertLdap.sslClientKey: String? get() = sslClientKey().orElse(null)
+val CertLdap.sslClientKey: String?
+    get() = sslClientKey().orElse(null)
 
 /** ssl-cname-field. Default: `subjectname-cn`. */
-val CertLdap.sslCnameField: String? get() = sslCnameField().orElse(null)
+val CertLdap.sslCnameField: String?
+    get() = sslCnameField().orElse(null)
 
 /** ssl-cname-otheroid. */
-val CertLdap.sslCnameOtheroid: String? get() = sslCnameOtheroid().orElse(null)
+val CertLdap.sslCnameOtheroid: String?
+    get() = sslCnameOtheroid().orElse(null)
 
 /** sso. Default: `off`. */
-val CertLdap.sso: String? get() = sso().orElse(null)
+val CertLdap.sso: String?
+    get() = sso().orElse(null)
 
 /** version. Default: `3`. */
-val CertLdap.version: Long? get() = version().orNull()
+val CertLdap.version: Long?
+    get() = version().orNull()
 
 /** warnings. Default: `enabled`. */
-val CertLdap.warnings: String? get() = warnings().orElse(null)
+val CertLdap.warnings: String?
+    get() = warnings().orElse(null)
 
 /** app-service. */
-val Ldap.appService: String? get() = appService().orElse(null)
+val Ldap.appService: String?
+    get() = appService().orElse(null)
 
 /** bind-dn. */
-val Ldap.bindDn: String? get() = bindDn().orElse(null)
+val Ldap.bindDn: String?
+    get() = bindDn().orElse(null)
 
 /** bind-pw. */
-val Ldap.bindPw: String? get() = bindPw().orElse(null)
+val Ldap.bindPw: String?
+    get() = bindPw().orElse(null)
 
 /** bind-timeout. Default: `30`. */
-val Ldap.bindTimeout: Long? get() = bindTimeout().orNull()
+val Ldap.bindTimeout: Long?
+    get() = bindTimeout().orNull()
 
 /** check-host-attr. Default: `disabled`. */
-val Ldap.checkHostAttr: String? get() = checkHostAttr().orElse(null)
+val Ldap.checkHostAttr: String?
+    get() = checkHostAttr().orElse(null)
 
 /** check-roles-group. Default: `disabled`. */
-val Ldap.checkRolesGroup: String? get() = checkRolesGroup().orElse(null)
+val Ldap.checkRolesGroup: String?
+    get() = checkRolesGroup().orElse(null)
 
 /** debug. Default: `disabled`. */
-val Ldap.debug: String? get() = debug().orElse(null)
+val Ldap.debug: String?
+    get() = debug().orElse(null)
 
 /** description. */
-val Ldap.description: String? get() = description().orElse(null)
+val Ldap.description: String?
+    get() = description().orElse(null)
 
 /** filter. */
-val Ldap.filter: String? get() = filter().orElse(null)
+val Ldap.filter: String?
+    get() = filter().orElse(null)
 
 /** group-dn. */
-val Ldap.groupDn: String? get() = groupDn().orElse(null)
+val Ldap.groupDn: String?
+    get() = groupDn().orElse(null)
 
 /** group-member-attribute. */
-val Ldap.groupMemberAttribute: String? get() = groupMemberAttribute().orElse(null)
+val Ldap.groupMemberAttribute: String?
+    get() = groupMemberAttribute().orElse(null)
 
 /** idle-timeout. Default: `3600`. */
-val Ldap.idleTimeout: Long? get() = idleTimeout().orNull()
+val Ldap.idleTimeout: Long?
+    get() = idleTimeout().orNull()
 
 /** ignore-auth-info-unavail. Default: `no`. */
-val Ldap.ignoreAuthInfoUnavail: String? get() = ignoreAuthInfoUnavail().orElse(null)
+val Ldap.ignoreAuthInfoUnavail: String?
+    get() = ignoreAuthInfoUnavail().orElse(null)
 
 /** ignore-unknown-user. Default: `disabled`. */
-val Ldap.ignoreUnknownUser: String? get() = ignoreUnknownUser().orElse(null)
+val Ldap.ignoreUnknownUser: String?
+    get() = ignoreUnknownUser().orElse(null)
 
 /** login-attribute. */
-val Ldap.loginAttribute: String? get() = loginAttribute().orElse(null)
+val Ldap.loginAttribute: String?
+    get() = loginAttribute().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val Ldap.tmPartition: String? get() = tmPartition().orElse(null)
+val Ldap.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** port. Default: `389`. */
-val Ldap.port: Long? get() = port().orNull()
+val Ldap.port: Long?
+    get() = port().orNull()
 
 /** scope. Default: `sub`. */
-val Ldap.scope: String? get() = scope().orElse(null)
+val Ldap.scope: String?
+    get() = scope().orElse(null)
 
 /** search-base-dn. */
-val Ldap.searchBaseDn: String? get() = searchBaseDn().orElse(null)
+val Ldap.searchBaseDn: String?
+    get() = searchBaseDn().orElse(null)
 
 /** search-timeout. Default: `30`. */
-val Ldap.searchTimeout: Long? get() = searchTimeout().orNull()
+val Ldap.searchTimeout: Long?
+    get() = searchTimeout().orNull()
 
 /** servers. */
-val Ldap.servers: String? get() = servers().orElse(null)
+val Ldap.servers: String?
+    get() = servers().orElse(null)
 
 /** ssl. Default: `disabled`. */
-val Ldap.ssl: String? get() = ssl().orElse(null)
+val Ldap.ssl: String?
+    get() = ssl().orElse(null)
 
 /** ssl-ca-cert-file. */
-val Ldap.sslCaCertFile: String? get() = sslCaCertFile().orElse(null)
+val Ldap.sslCaCertFile: String?
+    get() = sslCaCertFile().orElse(null)
 
 /** ssl-check-peer. Default: `disabled`. */
-val Ldap.sslCheckPeer: String? get() = sslCheckPeer().orElse(null)
+val Ldap.sslCheckPeer: String?
+    get() = sslCheckPeer().orElse(null)
 
 /** ssl-ciphers. */
-val Ldap.sslCiphers: String? get() = sslCiphers().orElse(null)
+val Ldap.sslCiphers: String?
+    get() = sslCiphers().orElse(null)
 
 /** ssl-client-cert. */
-val Ldap.sslClientCert: String? get() = sslClientCert().orElse(null)
+val Ldap.sslClientCert: String?
+    get() = sslClientCert().orElse(null)
 
 /** ssl-client-key. */
-val Ldap.sslClientKey: String? get() = sslClientKey().orElse(null)
+val Ldap.sslClientKey: String?
+    get() = sslClientKey().orElse(null)
 
 /** user-template. */
-val Ldap.userTemplate: String? get() = userTemplate().orElse(null)
+val Ldap.userTemplate: String?
+    get() = userTemplate().orElse(null)
 
 /** version. Default: `3`. */
-val Ldap.version: Long? get() = version().orNull()
+val Ldap.version: Long?
+    get() = version().orNull()
 
 /** warnings. Default: `enabled`. */
-val Ldap.warnings: String? get() = warnings().orElse(null)
+val Ldap.warnings: String?
+    get() = warnings().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val LoginFailures.tmPartition: String? get() = tmPartition().orElse(null)
+val LoginFailures.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** default-route-domain. Default: `0`. */
-val Partition.defaultRouteDomain: Long? get() = defaultRouteDomain().orNull()
+val Partition.defaultRouteDomain: Long?
+    get() = defaultRouteDomain().orNull()
 
 /** description. */
-val Partition.description: String? get() = description().orElse(null)
+val Partition.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val Password.tmPartition: String? get() = tmPartition().orElse(null)
+val Password.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** description. */
-val PasswordPolicy.description: String? get() = description().orElse(null)
+val PasswordPolicy.description: String?
+    get() = description().orElse(null)
 
 /** expiration-warning. */
-val PasswordPolicy.expirationWarning: Long? get() = expirationWarning().orNull()
+val PasswordPolicy.expirationWarning: Long?
+    get() = expirationWarning().orNull()
 
 /** max-duration. */
-val PasswordPolicy.maxDuration: Long? get() = maxDuration().orNull()
+val PasswordPolicy.maxDuration: Long?
+    get() = maxDuration().orNull()
 
 /** max-login-failures. */
-val PasswordPolicy.maxLoginFailures: Long? get() = maxLoginFailures().orNull()
+val PasswordPolicy.maxLoginFailures: Long?
+    get() = maxLoginFailures().orNull()
 
 /** min-duration. */
-val PasswordPolicy.minDuration: Long? get() = minDuration().orNull()
+val PasswordPolicy.minDuration: Long?
+    get() = minDuration().orNull()
 
 /** minimum-length. */
-val PasswordPolicy.minimumLength: Long? get() = minimumLength().orNull()
+val PasswordPolicy.minimumLength: Long?
+    get() = minimumLength().orNull()
 
 /** password-memory. */
-val PasswordPolicy.passwordMemory: Long? get() = passwordMemory().orNull()
+val PasswordPolicy.passwordMemory: Long?
+    get() = passwordMemory().orNull()
 
 /** policy-enforcement. */
-val PasswordPolicy.policyEnforcement: String? get() = policyEnforcement().orElse(null)
+val PasswordPolicy.policyEnforcement: String?
+    get() = policyEnforcement().orElse(null)
 
 /** required-lowercase. */
-val PasswordPolicy.requiredLowercase: Long? get() = requiredLowercase().orNull()
+val PasswordPolicy.requiredLowercase: Long?
+    get() = requiredLowercase().orNull()
 
 /** required-numeric. */
-val PasswordPolicy.requiredNumeric: Long? get() = requiredNumeric().orNull()
+val PasswordPolicy.requiredNumeric: Long?
+    get() = requiredNumeric().orNull()
 
 /** required-special. */
-val PasswordPolicy.requiredSpecial: Long? get() = requiredSpecial().orNull()
+val PasswordPolicy.requiredSpecial: Long?
+    get() = requiredSpecial().orNull()
 
 /** required-uppercase. */
-val PasswordPolicy.requiredUppercase: Long? get() = requiredUppercase().orNull()
+val PasswordPolicy.requiredUppercase: Long?
+    get() = requiredUppercase().orNull()
 
 /** accounting-bug. Default: `disabled`. */
-val Radius.accountingBug: String? get() = accountingBug().orElse(null)
+val Radius.accountingBug: String?
+    get() = accountingBug().orElse(null)
 
 /** app-service. */
-val Radius.appService: String? get() = appService().orElse(null)
+val Radius.appService: String?
+    get() = appService().orElse(null)
 
 /** client-id. */
-val Radius.clientId: String? get() = clientId().orElse(null)
+val Radius.clientId: String?
+    get() = clientId().orElse(null)
 
 /** debug. Default: `disabled`. */
-val Radius.debug: String? get() = debug().orElse(null)
+val Radius.debug: String?
+    get() = debug().orElse(null)
 
 /** description. */
-val Radius.description: String? get() = description().orElse(null)
+val Radius.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val Radius.tmPartition: String? get() = tmPartition().orElse(null)
+val Radius.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** retries. Default: `3`. */
-val Radius.retries: Long? get() = retries().orNull()
+val Radius.retries: Long?
+    get() = retries().orNull()
 
 /** service-type. Default: `authenticate-only`. */
-val Radius.serviceType: String? get() = serviceType().orElse(null)
+val Radius.serviceType: String?
+    get() = serviceType().orElse(null)
 
 /** servers. */
-val Radius.servers: List<String>? get() = servers().orElse(null)
+val Radius.servers: List<String>?
+    get() = servers().orElse(null)
 
 /** app-service. */
-val RadiusServer.appService: String? get() = appService().orElse(null)
+val RadiusServer.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val RadiusServer.description: String? get() = description().orElse(null)
+val RadiusServer.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val RadiusServer.tmPartition: String? get() = tmPartition().orElse(null)
+val RadiusServer.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** port. Default: `1812`. */
-val RadiusServer.port: Long? get() = port().orNull()
+val RadiusServer.port: Long?
+    get() = port().orNull()
 
 /** secret. */
-val RadiusServer.secret: String? get() = secret().orElse(null)
+val RadiusServer.secret: String?
+    get() = secret().orElse(null)
 
 /** server. */
-val RadiusServer.server: String? get() = server().orElse(null)
+val RadiusServer.server: String?
+    get() = server().orElse(null)
 
 /** timeout. Default: `3`. */
-val RadiusServer.timeout: Long? get() = timeout().orNull()
+val RadiusServer.timeout: Long?
+    get() = timeout().orNull()
 
 /** description. */
-val RemoteRole.description: String? get() = description().orElse(null)
+val RemoteRole.description: String?
+    get() = description().orElse(null)
 
 /** role-info. */
-val RemoteRole.roleInfo: String? get() = roleInfo().orElse(null)
+val RemoteRole.roleInfo: String?
+    get() = roleInfo().orElse(null)
 
 /** attribute. */
-val RemoteRoleRoleInfo.attribute: String? get() = attribute().orElse(null)
+val RemoteRoleRoleInfo.attribute: String?
+    get() = attribute().orElse(null)
 
 /** console. */
-val RemoteRoleRoleInfo.console: String? get() = console().orElse(null)
+val RemoteRoleRoleInfo.console: String?
+    get() = console().orElse(null)
 
 /** deny. */
-val RemoteRoleRoleInfo.deny: String? get() = deny().orElse(null)
+val RemoteRoleRoleInfo.deny: String?
+    get() = deny().orElse(null)
 
 /** description. */
-val RemoteRoleRoleInfo.description: String? get() = description().orElse(null)
+val RemoteRoleRoleInfo.description: String?
+    get() = description().orElse(null)
 
 /** line-order. */
-val RemoteRoleRoleInfo.lineOrder: Long? get() = lineOrder().orNull()
+val RemoteRoleRoleInfo.lineOrder: Long?
+    get() = lineOrder().orNull()
 
 /** role. */
-val RemoteRoleRoleInfo.role: String? get() = role().orElse(null)
+val RemoteRoleRoleInfo.role: String?
+    get() = role().orElse(null)
 
 /** user-partition. */
-val RemoteRoleRoleInfo.userPartition: String? get() = userPartition().orElse(null)
+val RemoteRoleRoleInfo.userPartition: String?
+    get() = userPartition().orElse(null)
 
 /** default-partition. */
-val RemoteUser.defaultPartition: String? get() = defaultPartition().orElse(null)
+val RemoteUser.defaultPartition: String?
+    get() = defaultPartition().orElse(null)
 
 /** default-role. */
-val RemoteUser.defaultRole: String? get() = defaultRole().orElse(null)
+val RemoteUser.defaultRole: String?
+    get() = defaultRole().orElse(null)
 
 /** description. */
-val RemoteUser.description: String? get() = description().orElse(null)
+val RemoteUser.description: String?
+    get() = description().orElse(null)
 
 /** remote-console-access. */
-val RemoteUser.remoteConsoleAccess: String? get() = remoteConsoleAccess().orElse(null)
+val RemoteUser.remoteConsoleAccess: String?
+    get() = remoteConsoleAccess().orElse(null)
 
 /** description. */
-val Source.description: String? get() = description().orElse(null)
+val Source.description: String?
+    get() = description().orElse(null)
 
 /** fallback. */
-val Source.fallback: String? get() = fallback().orElse(null)
+val Source.fallback: String?
+    get() = fallback().orElse(null)
 
 /** type. */
-val Source.type: String? get() = type().orElse(null)
+val Source.type: String?
+    get() = type().orElse(null)
 
 /** accounting. Default: `send-to-first-server`. */
-val Tacacs.accounting: String? get() = accounting().orElse(null)
+val Tacacs.accounting: String?
+    get() = accounting().orElse(null)
 
 /** app-service. */
-val Tacacs.appService: String? get() = appService().orElse(null)
+val Tacacs.appService: String?
+    get() = appService().orElse(null)
 
 /** authentication. Default: `use-first-server`. */
-val Tacacs.authentication: String? get() = authentication().orElse(null)
+val Tacacs.authentication: String?
+    get() = authentication().orElse(null)
 
 /** debug. Default: `disabled`. */
-val Tacacs.debug: String? get() = debug().orElse(null)
+val Tacacs.debug: String?
+    get() = debug().orElse(null)
 
 /** description. */
-val Tacacs.description: String? get() = description().orElse(null)
+val Tacacs.description: String?
+    get() = description().orElse(null)
 
 /** encryption. Default: `enabled`. */
-val Tacacs.encryption: String? get() = encryption().orElse(null)
+val Tacacs.encryption: String?
+    get() = encryption().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val Tacacs.tmPartition: String? get() = tmPartition().orElse(null)
+val Tacacs.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** protocol. */
-val Tacacs.protocol: String? get() = protocol().orElse(null)
+val Tacacs.protocol: String?
+    get() = protocol().orElse(null)
 
 /** secret. */
-val Tacacs.secret: String? get() = secret().orElse(null)
+val Tacacs.secret: String?
+    get() = secret().orElse(null)
 
 /** servers. */
-val Tacacs.servers: String? get() = servers().orElse(null)
+val Tacacs.servers: String?
+    get() = servers().orElse(null)
 
 /** service. */
-val Tacacs.service: String? get() = service().orElse(null)
+val Tacacs.service: String?
+    get() = service().orElse(null)
 
 /** timeout. Default: `10`. */
-val Tacacs.timeout: Long? get() = timeout().orNull()
+val Tacacs.timeout: Long?
+    get() = timeout().orNull()
 
 /** description. */
-val User.description: String? get() = description().orElse(null)
+val User.description: String?
+    get() = description().orElse(null)
 
 /** encrypted-password. */
-val User.encryptedPassword: String? get() = encryptedPassword().orElse(null)
+val User.encryptedPassword: String?
+    get() = encryptedPassword().orElse(null)
 
 /** tm-partition. */
-val User.tmPartition: String? get() = tmPartition().orElse(null)
+val User.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** password. */
-val User.password: String? get() = password().orElse(null)
+val User.password: String?
+    get() = password().orElse(null)
 
 /** prompt-for-password. */
-val User.promptForPassword: Boolean? get() = promptForPassword().orElse(null)
+val User.promptForPassword: Boolean?
+    get() = promptForPassword().orElse(null)
 
 /** shell. */
-val User.shell: String? get() = shell().orElse(null)
+val User.shell: String?
+    get() = shell().orElse(null)

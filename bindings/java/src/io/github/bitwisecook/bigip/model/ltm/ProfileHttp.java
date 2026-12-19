@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/http.
@@ -31,7 +32,9 @@ public final class ProfileHttp extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileHttp(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileHttp(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ProfileHttp extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileHttp> allIn(View view) { return all(view, KIND, ProfileHttp::new); }
+    public static Map<String, ProfileHttp> allIn(View view) {
+        return all(view, KIND, ProfileHttp::new);
+    }
 
     /**
      * accept-xff. Default: <code>disabled</code>.
@@ -47,7 +52,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> acceptXff() { return readText("accept-xff"); }
+    public Optional<String> acceptXff() {
+        return readText("accept-xff");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * basic-auth-realm.
@@ -63,7 +72,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> basicAuthRealm() { return readText("basic-auth-realm"); }
+    public Optional<String> basicAuthRealm() {
+        return readText("basic-auth-realm");
+    }
 
     /**
      * defaults-from.
@@ -71,7 +82,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * encrypt-cookie-secret.
@@ -87,7 +102,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> encryptCookieSecret() { return readText("encrypt-cookie-secret"); }
+    public Optional<String> encryptCookieSecret() {
+        return readText("encrypt-cookie-secret");
+    }
 
     /**
      * encrypt-cookies.
@@ -95,7 +112,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> encryptCookies() { return readText("encrypt-cookies"); }
+    public Optional<String> encryptCookies() {
+        return readText("encrypt-cookies");
+    }
 
     /**
      * fallback-host.
@@ -103,7 +122,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fallbackHost() { return readText("fallback-host"); }
+    public Optional<String> fallbackHost() {
+        return readText("fallback-host");
+    }
 
     /**
      * fallback-status-codes.
@@ -111,7 +132,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fallbackStatusCodes() { return readText("fallback-status-codes"); }
+    public Optional<String> fallbackStatusCodes() {
+        return readText("fallback-status-codes");
+    }
 
     /**
      * header-erase.
@@ -119,7 +142,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> headerErase() { return readText("header-erase"); }
+    public Optional<String> headerErase() {
+        return readText("header-erase");
+    }
 
     /**
      * header-insert.
@@ -127,7 +152,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> headerInsert() { return readText("header-insert"); }
+    public Optional<String> headerInsert() {
+        return readText("header-insert");
+    }
 
     /**
      * insert-xforwarded-for. Default: <code>disabled</code>.
@@ -135,7 +162,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> insertXforwardedFor() { return readText("insert-xforwarded-for"); }
+    public Optional<String> insertXforwardedFor() {
+        return readText("insert-xforwarded-for");
+    }
 
     /**
      * lws-separator.
@@ -143,7 +172,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lwsSeparator() { return readText("lws-separator"); }
+    public Optional<String> lwsSeparator() {
+        return readText("lws-separator");
+    }
 
     /**
      * lws-width. Default: <code>80</code>.
@@ -151,7 +182,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong lwsWidth() { return readInteger("lws-width"); }
+    public OptionalLong lwsWidth() {
+        return readInteger("lws-width");
+    }
 
     /**
      * oneconnect-transformations.
@@ -159,7 +192,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> oneconnectTransformations() { return readText("oneconnect-transformations"); }
+    public Optional<String> oneconnectTransformations() {
+        return readText("oneconnect-transformations");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -167,7 +202,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * proxy-type. Default: <code>reverse</code>.
@@ -175,7 +212,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proxyType() { return readText("proxy-type"); }
+    public Optional<String> proxyType() {
+        return readText("proxy-type");
+    }
 
     /**
      * redirect-rewrite. Default: <code>none</code>.
@@ -183,7 +222,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> redirectRewrite() { return readText("redirect-rewrite"); }
+    public Optional<String> redirectRewrite() {
+        return readText("redirect-rewrite");
+    }
 
     /**
      * request-chunking. Default: <code>preserve</code>.
@@ -191,7 +232,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> requestChunking() { return readText("request-chunking"); }
+    public Optional<String> requestChunking() {
+        return readText("request-chunking");
+    }
 
     /**
      * response-chunking. Default: <code>preserve</code>.
@@ -199,7 +242,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> responseChunking() { return readText("response-chunking"); }
+    public Optional<String> responseChunking() {
+        return readText("response-chunking");
+    }
 
     /**
      * response-headers-permitted.
@@ -207,7 +252,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> responseHeadersPermitted() { return readText("response-headers-permitted"); }
+    public Optional<String> responseHeadersPermitted() {
+        return readText("response-headers-permitted");
+    }
 
     /**
      * server-agent-name. Default: <code>BigIP</code>.
@@ -215,7 +262,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> serverAgentName() { return readText("server-agent-name"); }
+    public Optional<String> serverAgentName() {
+        return readText("server-agent-name");
+    }
 
     /**
      * via-host-name.
@@ -223,7 +272,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> viaHostName() { return readText("via-host-name"); }
+    public Optional<String> viaHostName() {
+        return readText("via-host-name");
+    }
 
     /**
      * via-request. Default: <code>preserve</code>.
@@ -231,7 +282,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> viaRequest() { return readText("via-request"); }
+    public Optional<String> viaRequest() {
+        return readText("via-request");
+    }
 
     /**
      * via-response. Default: <code>preserve</code>.
@@ -239,7 +292,9 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> viaResponse() { return readText("via-response"); }
+    public Optional<String> viaResponse() {
+        return readText("via-response");
+    }
 
     /**
      * xff-alternative-names.
@@ -247,5 +302,7 @@ public final class ProfileHttp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> xffAlternativeNames() { return readText("xff-alternative-names"); }
+    public Optional<String> xffAlternativeNames() {
+        return readText("xff-alternative-names");
+    }
 }

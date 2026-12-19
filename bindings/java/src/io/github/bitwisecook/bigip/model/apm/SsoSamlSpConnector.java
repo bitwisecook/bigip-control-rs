@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/sso/saml-sp-connector.
@@ -31,7 +32,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SsoSamlSpConnector(Observation observation) { super(KIND, ACCESS, observation); }
+    public SsoSamlSpConnector(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, SsoSamlSpConnector> allIn(View view) { return all(view, KIND, SsoSamlSpConnector::new); }
+    public static Map<String, SsoSamlSpConnector> allIn(View view) {
+        return all(view, KIND, SsoSamlSpConnector::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * artifact-resolution-service-addr.
@@ -55,7 +62,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> artifactResolutionServiceAddr() { return readText("artifact-resolution-service-addr"); }
+    public Optional<String> artifactResolutionServiceAddr() {
+        return readText("artifact-resolution-service-addr");
+    }
 
     /**
      * artifact-resolution-service-port.
@@ -63,7 +72,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong artifactResolutionServicePort() { return readInteger("artifact-resolution-service-port"); }
+    public OptionalLong artifactResolutionServicePort() {
+        return readInteger("artifact-resolution-service-port");
+    }
 
     /**
      * artifact-resolution-service-url.
@@ -71,7 +82,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> artifactResolutionServiceUrl() { return readText("artifact-resolution-service-url"); }
+    public Optional<String> artifactResolutionServiceUrl() {
+        return readText("artifact-resolution-service-url");
+    }
 
     /**
      * assertion-consumer-binding. Default: <code>http-post</code>.
@@ -79,7 +92,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> assertionConsumerBinding() { return readText("assertion-consumer-binding"); }
+    public Optional<String> assertionConsumerBinding() {
+        return readText("assertion-consumer-binding");
+    }
 
     /**
      * assertion-consumer-services.
@@ -87,7 +102,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> assertionConsumerServices() { return readText("assertion-consumer-services"); }
+    public Optional<String> assertionConsumerServices() {
+        return readText("assertion-consumer-services");
+    }
 
     /**
      * assertion-consumer-uri.
@@ -95,7 +112,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> assertionConsumerUri() { return readText("assertion-consumer-uri"); }
+    public Optional<String> assertionConsumerUri() {
+        return readText("assertion-consumer-uri");
+    }
 
     /**
      * basic-auth-password.
@@ -103,7 +122,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> basicAuthPassword() { return readText("basic-auth-password"); }
+    public Optional<String> basicAuthPassword() {
+        return readText("basic-auth-password");
+    }
 
     /**
      * basic-auth-username.
@@ -111,7 +132,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> basicAuthUsername() { return readText("basic-auth-username"); }
+    public Optional<String> basicAuthUsername() {
+        return readText("basic-auth-username");
+    }
 
     /**
      * description.
@@ -119,7 +142,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * encrypt-artifact-resolution-rq. Default: <code>false</code>.
@@ -127,7 +152,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> encryptArtifactResolutionRq() { return readText("encrypt-artifact-resolution-rq"); }
+    public Optional<String> encryptArtifactResolutionRq() {
+        return readText("encrypt-artifact-resolution-rq");
+    }
 
     /**
      * encryption-type. Default: <code>aes128</code>.
@@ -135,7 +162,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> encryptionType() { return readText("encryption-type"); }
+    public Optional<String> encryptionType() {
+        return readText("encryption-type");
+    }
 
     /**
      * entity-id.
@@ -143,7 +172,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> entityId() { return readText("entity-id"); }
+    public Optional<String> entityId() {
+        return readText("entity-id");
+    }
 
     /**
      * import-metadata.
@@ -151,7 +182,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> importMetadata() { return readText("import-metadata"); }
+    public Optional<String> importMetadata() {
+        return readText("import-metadata");
+    }
 
     /**
      * is-authn-request-signed. Default: <code>false</code>.
@@ -159,7 +192,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> isAuthnRequestSigned() { return readText("is-authn-request-signed"); }
+    public Optional<String> isAuthnRequestSigned() {
+        return readText("is-authn-request-signed");
+    }
 
     /**
      * location-specific. Default: <code>false</code>.
@@ -167,7 +202,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> locationSpecific() { return readText("location-specific"); }
+    public Optional<String> locationSpecific() {
+        return readText("location-specific");
+    }
 
     /**
      * metadata-cert.
@@ -175,7 +212,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> metadataCert() { return readText("metadata-cert"); }
+    public Optional<String> metadataCert() {
+        return readText("metadata-cert");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -183,7 +222,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * relay-state.
@@ -191,7 +232,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> relayState() { return readText("relay-state"); }
+    public Optional<String> relayState() {
+        return readText("relay-state");
+    }
 
     /**
      * serverssl-profile-name.
@@ -199,7 +242,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> serversslProfileName() { return readText("serverssl-profile-name"); }
+    public Optional<String> serversslProfileName() {
+        return readText("serverssl-profile-name");
+    }
 
     /**
      * sign-artifact-resolution-rq. Default: <code>false</code>.
@@ -207,7 +252,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> signArtifactResolutionRq() { return readText("sign-artifact-resolution-rq"); }
+    public Optional<String> signArtifactResolutionRq() {
+        return readText("sign-artifact-resolution-rq");
+    }
 
     /**
      * signature-type. Default: <code>rsa-sha1</code>.
@@ -215,7 +262,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> signatureType() { return readText("signature-type"); }
+    public Optional<String> signatureType() {
+        return readText("signature-type");
+    }
 
     /**
      * single-logout-binding. Default: <code>http-post</code>.
@@ -223,7 +272,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> singleLogoutBinding() { return readText("single-logout-binding"); }
+    public Optional<String> singleLogoutBinding() {
+        return readText("single-logout-binding");
+    }
 
     /**
      * single-logout-response-uri.
@@ -231,7 +282,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> singleLogoutResponseUri() { return readText("single-logout-response-uri"); }
+    public Optional<String> singleLogoutResponseUri() {
+        return readText("single-logout-response-uri");
+    }
 
     /**
      * single-logout-uri.
@@ -239,7 +292,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> singleLogoutUri() { return readText("single-logout-uri"); }
+    public Optional<String> singleLogoutUri() {
+        return readText("single-logout-uri");
+    }
 
     /**
      * sp-certificate.
@@ -247,7 +302,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> spCertificate() { return readText("sp-certificate"); }
+    public Optional<String> spCertificate() {
+        return readText("sp-certificate");
+    }
 
     /**
      * sp-encryption-certificate.
@@ -255,7 +312,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> spEncryptionCertificate() { return readText("sp-encryption-certificate"); }
+    public Optional<String> spEncryptionCertificate() {
+        return readText("sp-encryption-certificate");
+    }
 
     /**
      * want-assertion-encrypted. Default: <code>false</code>.
@@ -263,7 +322,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> wantAssertionEncrypted() { return readText("want-assertion-encrypted"); }
+    public Optional<String> wantAssertionEncrypted() {
+        return readText("want-assertion-encrypted");
+    }
 
     /**
      * want-assertion-signed. Default: <code>true</code>.
@@ -271,7 +332,9 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> wantAssertionSigned() { return readText("want-assertion-signed"); }
+    public Optional<String> wantAssertionSigned() {
+        return readText("want-assertion-signed");
+    }
 
     /**
      * want-response-signed. Default: <code>false</code>.
@@ -279,5 +342,7 @@ public final class SsoSamlSpConnector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> wantResponseSigned() { return readText("want-response-signed"); }
+    public Optional<String> wantResponseSigned() {
+        return readText("want-response-signed");
+    }
 }

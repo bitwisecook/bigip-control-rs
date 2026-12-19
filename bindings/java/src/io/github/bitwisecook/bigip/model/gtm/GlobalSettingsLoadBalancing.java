@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.gtm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * gtm/global-settings/load-balancing.
@@ -31,7 +32,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public GlobalSettingsLoadBalancing(Observation observation) { super(KIND, ACCESS, observation); }
+    public GlobalSettingsLoadBalancing(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, GlobalSettingsLoadBalancing> allIn(View view) { return all(view, KIND, GlobalSettingsLoadBalancing::new); }
+    public static Map<String, GlobalSettingsLoadBalancing> allIn(View view) {
+        return all(view, KIND, GlobalSettingsLoadBalancing::new);
+    }
 
     /**
      * failure-rcode. Default: <code>noerror</code>.
@@ -47,7 +52,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> failureRcode() { return readText("failure-rcode"); }
+    public Optional<String> failureRcode() {
+        return readText("failure-rcode");
+    }
 
     /**
      * failure-rcode-response. Default: <code>disabled</code>.
@@ -55,7 +62,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> failureRcodeResponse() { return readText("failure-rcode-response"); }
+    public Optional<String> failureRcodeResponse() {
+        return readText("failure-rcode-response");
+    }
 
     /**
      * failure-rcode-ttl. Default: <code>0</code>.
@@ -63,7 +72,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong failureRcodeTtl() { return readInteger("failure-rcode-ttl"); }
+    public OptionalLong failureRcodeTtl() {
+        return readInteger("failure-rcode-ttl");
+    }
 
     /**
      * ignore-path-ttl. Default: <code>no</code>.
@@ -71,7 +82,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ignorePathTtl() { return readText("ignore-path-ttl"); }
+    public Optional<String> ignorePathTtl() {
+        return readText("ignore-path-ttl");
+    }
 
     /**
      * qos-factor-bps. Default: <code>1000000</code>.
@@ -79,7 +92,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong qosFactorBps() { return readInteger("qos-factor-bps"); }
+    public OptionalLong qosFactorBps() {
+        return readInteger("qos-factor-bps");
+    }
 
     /**
      * qos-factor-hit-ratio. Default: <code>10000</code>.
@@ -87,7 +102,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong qosFactorHitRatio() { return readInteger("qos-factor-hit-ratio"); }
+    public OptionalLong qosFactorHitRatio() {
+        return readInteger("qos-factor-hit-ratio");
+    }
 
     /**
      * qos-factor-hops. Default: <code>25</code>.
@@ -95,7 +112,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong qosFactorHops() { return readInteger("qos-factor-hops"); }
+    public OptionalLong qosFactorHops() {
+        return readInteger("qos-factor-hops");
+    }
 
     /**
      * qos-factor-link-capacity. Default: <code>1</code>.
@@ -103,7 +122,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong qosFactorLinkCapacity() { return readInteger("qos-factor-link-capacity"); }
+    public OptionalLong qosFactorLinkCapacity() {
+        return readInteger("qos-factor-link-capacity");
+    }
 
     /**
      * qos-factor-packet-rate. Default: <code>10000</code>.
@@ -111,7 +132,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong qosFactorPacketRate() { return readInteger("qos-factor-packet-rate"); }
+    public OptionalLong qosFactorPacketRate() {
+        return readInteger("qos-factor-packet-rate");
+    }
 
     /**
      * qos-factor-rtt. Default: <code>10000</code>.
@@ -119,7 +142,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong qosFactorRtt() { return readInteger("qos-factor-rtt"); }
+    public OptionalLong qosFactorRtt() {
+        return readInteger("qos-factor-rtt");
+    }
 
     /**
      * qos-factor-topology. Default: <code>10</code>.
@@ -127,7 +152,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong qosFactorTopology() { return readInteger("qos-factor-topology"); }
+    public OptionalLong qosFactorTopology() {
+        return readInteger("qos-factor-topology");
+    }
 
     /**
      * qos-factor-vs-capacity. Default: <code>1</code>.
@@ -135,7 +162,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong qosFactorVsCapacity() { return readInteger("qos-factor-vs-capacity"); }
+    public OptionalLong qosFactorVsCapacity() {
+        return readInteger("qos-factor-vs-capacity");
+    }
 
     /**
      * qos-factor-vs-score. Default: <code>1</code>.
@@ -143,7 +172,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong qosFactorVsScore() { return readInteger("qos-factor-vs-score"); }
+    public OptionalLong qosFactorVsScore() {
+        return readInteger("qos-factor-vs-score");
+    }
 
     /**
      * respect-fallback-dependency. Default: <code>no</code>.
@@ -151,7 +182,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> respectFallbackDependency() { return readText("respect-fallback-dependency"); }
+    public Optional<String> respectFallbackDependency() {
+        return readText("respect-fallback-dependency");
+    }
 
     /**
      * topology-allow-zero-scores. Default: <code>yes</code>.
@@ -159,7 +192,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> topologyAllowZeroScores() { return readText("topology-allow-zero-scores"); }
+    public Optional<String> topologyAllowZeroScores() {
+        return readText("topology-allow-zero-scores");
+    }
 
     /**
      * topology-longest-match. Default: <code>yes</code>.
@@ -167,7 +202,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> topologyLongestMatch() { return readText("topology-longest-match"); }
+    public Optional<String> topologyLongestMatch() {
+        return readText("topology-longest-match");
+    }
 
     /**
      * verify-vs-availability. Default: <code>yes</code>.
@@ -175,5 +212,7 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> verifyVsAvailability() { return readText("verify-vs-availability"); }
+    public Optional<String> verifyVsAvailability() {
+        return readText("verify-vs-availability");
+    }
 }

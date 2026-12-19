@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class Apm(Object):
     """apm.
 
@@ -18,7 +17,6 @@ class Apm(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class AaaActiveDirectory(Object):
     """apm/aaa/active-directory.
@@ -77,7 +75,6 @@ class AaaActiveDirectory(Object):
     def use_pool(self) -> str | None:
         """use-pool. Default: ``enabled``."""
 
-
 class AaaActiveDirectoryTrustedDomains(Object):
     """apm/aaa/active-directory-trusted-domains.
 
@@ -101,7 +98,6 @@ class AaaActiveDirectoryTrustedDomains(Object):
     @property
     def trusted_domains(self) -> list[str] | None:
         """trusted-domains."""
-
 
 class AaaCrldp(Object):
     """apm/aaa/crldp.
@@ -159,7 +155,6 @@ class AaaCrldp(Object):
     @property
     def verify_sig(self) -> str | None:
         """verify-sig. Default: ``true``."""
-
 
 class AaaEndpointManagementSystem(Object):
     """apm/aaa/endpoint-management-system.
@@ -227,7 +222,6 @@ class AaaEndpointManagementSystem(Object):
     def username(self) -> str | None:
         """username."""
 
-
 class AaaF5MfaConfiguration(Object):
     """apm/aaa/f5-mfa-configuration.
 
@@ -237,7 +231,6 @@ class AaaF5MfaConfiguration(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class AaaF5ServiceConnector(Object):
     """apm/aaa/f5-service-connector.
 
@@ -246,7 +239,6 @@ class AaaF5ServiceConnector(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class AaaHttp(Object):
     """apm/aaa/http.
@@ -305,7 +297,6 @@ class AaaHttp(Object):
     def success_match_value(self) -> str | None:
         """success-match-value."""
 
-
 class AaaHttpConnectorRequest(Object):
     """apm/aaa/http-connector-request.
 
@@ -315,7 +306,6 @@ class AaaHttpConnectorRequest(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class AaaHttpConnectorTransport(Object):
     """apm/aaa/http-connector-transport.
 
@@ -324,7 +314,6 @@ class AaaHttpConnectorTransport(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class AaaKerberos(Object):
     """apm/aaa/kerberos.
@@ -352,7 +341,6 @@ class AaaKerberos(Object):
     @property
     def service_name(self) -> str | None:
         """service-name."""
-
 
 class AaaKerberosKeytabFile(Object):
     """apm/aaa/kerberos-keytab-file.
@@ -404,7 +392,6 @@ class AaaKerberosKeytabFile(Object):
     @property
     def updated_by(self) -> str | None:
         """updated-by."""
-
 
 class AaaLdap(Object):
     """apm/aaa/ldap.
@@ -463,7 +450,6 @@ class AaaLdap(Object):
     def use_pool(self) -> str | None:
         """use-pool. Default: ``enabled``."""
 
-
 class AaaLocaldb(Object):
     """apm/aaa/localdb.
 
@@ -487,7 +473,6 @@ class AaaLocaldb(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class AaaOam(Object):
     """apm/aaa/oam.
@@ -549,7 +534,6 @@ class AaaOam(Object):
     def accessgates(self) -> str | None:
         """accessgates."""
 
-
 class AaaOamAccessgates(Object):
     """apm/aaa/oam/accessgates.
 
@@ -558,7 +542,6 @@ class AaaOamAccessgates(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class AaaOauthProvider(Object):
     """apm/aaa/oauth-provider.
@@ -590,7 +573,6 @@ class AaaOauthProvider(Object):
     def type_(self) -> str | None:
         """type. Default: ``f5``."""
 
-
 class AaaOauthRequest(Object):
     """apm/aaa/oauth-request.
 
@@ -617,7 +599,6 @@ class AaaOauthRequest(Object):
     @property
     def uri(self) -> str | None:
         """uri."""
-
 
 class AaaOauthServer(Object):
     """apm/aaa/oauth-server.
@@ -666,7 +647,6 @@ class AaaOauthServer(Object):
     @property
     def rules(self) -> list[str] | None:
         """rules."""
-
 
 class AaaOcsp(Object):
     """apm/aaa/ocsp.
@@ -761,7 +741,6 @@ class AaaOcsp(Object):
     def verify_sig(self) -> str | None:
         """verify-sig. Default: ``true``."""
 
-
 class AaaOktaConnector(Object):
     """apm/aaa/okta-connector.
 
@@ -770,7 +749,6 @@ class AaaOktaConnector(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class AaaPingAccessPropertiesFile(Object):
     """apm/aaa/ping-access-properties-file.
@@ -822,7 +800,6 @@ class AaaPingAccessPropertiesFile(Object):
     @property
     def updated_by(self) -> str | None:
         """updated-by."""
-
 
 class AaaRadius(Object):
     """apm/aaa/radius.
@@ -887,7 +864,6 @@ class AaaRadius(Object):
     def use_pool(self) -> str | None:
         """use-pool. Default: ``enabled``."""
 
-
 class AaaRsaAa(Object):
     """apm/aaa/rsa-aa.
 
@@ -917,7 +893,6 @@ class AaaRsaAa(Object):
     @property
     def soap_endpoint_url(self) -> str | None:
         """soap-endpoint-url."""
-
 
 class AaaSaml(Object):
     """apm/aaa/saml.
@@ -1012,7 +987,6 @@ class AaaSaml(Object):
     def want_assertion_signed(self) -> str | None:
         """want-assertion-signed. Default: ``true``."""
 
-
 class AaaSamlIdpAutomation(Object):
     """apm/aaa/saml-idp-automation.
 
@@ -1048,7 +1022,6 @@ class AaaSamlIdpAutomation(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class AaaSamlIdpConnector(Object):
     """apm/aaa/saml-idp-connector.
@@ -1143,7 +1116,6 @@ class AaaSamlIdpConnector(Object):
     def want_detached_signature(self) -> str | None:
         """want-detached-signature. Default: ``false``."""
 
-
 class AaaSecurid(Object):
     """apm/aaa/securid.
 
@@ -1171,7 +1143,6 @@ class AaaSecurid(Object):
     def config_files(self) -> str | None:
         """config-files."""
 
-
 class AaaSecuridConfigFiles(Object):
     """apm/aaa/securid/config-files.
 
@@ -1180,7 +1151,6 @@ class AaaSecuridConfigFiles(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class AaaTacacsplus(Object):
     """apm/aaa/tacacsplus.
@@ -1236,7 +1206,6 @@ class AaaTacacsplus(Object):
     def use_pool(self) -> str | None:
         """use-pool. Default: ``enabled``."""
 
-
 class AccessInfo(Object):
     """apm/access-info.
 
@@ -1251,7 +1220,6 @@ class AccessInfo(Object):
     @property
     def logon_user(self) -> str | None:
         """logon-user. The device sets it."""
-
 
 class Acl(Object):
     """apm/acl.
@@ -1286,7 +1254,6 @@ class Acl(Object):
     def type_(self) -> str | None:
         """type. Default: ``static``."""
 
-
 class ApmAvrConfig(Object):
     """apm/apm-avr-config.
 
@@ -1307,7 +1274,6 @@ class ApmAvrConfig(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class Application(Object):
     """apm/application.
@@ -1339,7 +1305,6 @@ class Application(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class ApplicationFamily(Object):
     """apm/application-family.
 
@@ -1360,7 +1325,6 @@ class ApplicationFamily(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class ApplicationFilter(Object):
     """apm/application-filter.
@@ -1392,7 +1356,6 @@ class ApplicationFilter(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class ClientPackaging(Object):
     """apm/client-packaging.
 
@@ -1408,7 +1371,6 @@ class ClientPackaging(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class ClientImage(Object):
     """apm/client/image.
 
@@ -1417,7 +1379,6 @@ class ClientImage(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ConfigurationCaptcha(Object):
     """apm/configuration/captcha.
@@ -1482,7 +1443,6 @@ class ConfigurationCaptcha(Object):
     def verification_url(self) -> str | None:
         """verification-url. Default: ``www.google.com/recaptcha/api/siteverify``."""
 
-
 class EphemeralAuthAccessConfig(Object):
     """apm/ephemeral-auth/access-config.
 
@@ -1491,7 +1451,6 @@ class EphemeralAuthAccessConfig(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class EphemeralAuthAuthConfig(Object):
     """apm/ephemeral-auth/auth-config.
@@ -1502,7 +1461,6 @@ class EphemeralAuthAuthConfig(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class EphemeralAuthLdapAuthProfile(Object):
     """apm/ephemeral-auth/ldap-auth/profile.
 
@@ -1511,7 +1469,6 @@ class EphemeralAuthLdapAuthProfile(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class EphemeralAuthRadiusAuthClient(Object):
     """apm/ephemeral-auth/radius-auth/client.
@@ -1522,7 +1479,6 @@ class EphemeralAuthRadiusAuthClient(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class EphemeralAuthRadiusAuthClientHostGroups(Object):
     """apm/ephemeral-auth/radius-auth/client/host-groups.
 
@@ -1531,7 +1487,6 @@ class EphemeralAuthRadiusAuthClientHostGroups(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class EphemeralAuthRadiusAuthProfile(Object):
     """apm/ephemeral-auth/radius-auth/profile.
@@ -1542,7 +1497,6 @@ class EphemeralAuthRadiusAuthProfile(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class EphemeralAuthRadiusAuthProfileClients(Object):
     """apm/ephemeral-auth/radius-auth/profile/clients.
 
@@ -1552,7 +1506,6 @@ class EphemeralAuthRadiusAuthProfileClients(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class EphemeralAuthSshSecurityConfig(Object):
     """apm/ephemeral-auth/ssh-security-config.
 
@@ -1561,7 +1514,6 @@ class EphemeralAuthSshSecurityConfig(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class EpsecEpsecPackage(Object):
     """apm/epsec/epsec-package.
@@ -1620,7 +1572,6 @@ class EpsecEpsecPackage(Object):
     def version(self) -> str | None:
         """version."""
 
-
 class EpsecSoftwareStatus(Object):
     """apm/epsec/software-status.
 
@@ -1633,7 +1584,6 @@ class EpsecSoftwareStatus(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class KerberosKerberosAuth(Object):
     """apm/kerberos/kerberos-auth.
 
@@ -1643,7 +1593,6 @@ class KerberosKerberosAuth(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class License(Object):
     """apm/license.
 
@@ -1652,7 +1601,6 @@ class License(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class LogSetting(Object):
     """apm/log-setting.
@@ -1671,7 +1619,6 @@ class LogSetting(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class NtlmMachineAccount(Object):
     """apm/ntlm/machine-account.
@@ -1715,7 +1662,6 @@ class NtlmMachineAccount(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class NtlmNtlmAuth(Object):
     """apm/ntlm/ntlm-auth.
 
@@ -1739,7 +1685,6 @@ class NtlmNtlmAuth(Object):
     @property
     def service_id(self) -> int | None:
         """service-id."""
-
 
 class OauthDbInstance(Object):
     """apm/oauth/db-instance.
@@ -1768,7 +1713,6 @@ class OauthDbInstance(Object):
     def purge_time(self) -> str | None:
         """purge-time. Default: ``02:00``."""
 
-
 class OauthJwkConfig(Object):
     """apm/oauth/jwk-config.
 
@@ -1777,7 +1721,6 @@ class OauthJwkConfig(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class OauthJwtConfig(Object):
     """apm/oauth/jwt-config.
@@ -1788,7 +1731,6 @@ class OauthJwtConfig(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class OauthJwtConfigAllowedKeys(Object):
     """apm/oauth/jwt-config/allowed-keys.
 
@@ -1797,7 +1739,6 @@ class OauthJwtConfigAllowedKeys(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class OauthJwtConfigBlockedKeys(Object):
     """apm/oauth/jwt-config/blocked-keys.
@@ -1808,7 +1749,6 @@ class OauthJwtConfigBlockedKeys(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class OauthJwtProviderList(Object):
     """apm/oauth/jwt-provider-list.
 
@@ -1817,7 +1757,6 @@ class OauthJwtProviderList(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class OauthJwtProviderListProviders(Object):
     """apm/oauth/jwt-provider-list/providers.
@@ -1828,7 +1767,6 @@ class OauthJwtProviderListProviders(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class OauthOauthClaim(Object):
     """apm/oauth/oauth-claim.
 
@@ -1837,7 +1775,6 @@ class OauthOauthClaim(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class OauthOauthClientApp(Object):
     """apm/oauth/oauth-client-app.
@@ -1932,7 +1869,6 @@ class OauthOauthClientApp(Object):
     def scopes(self) -> list[str] | None:
         """scopes."""
 
-
 class OauthOauthClientAppIdTokenClaims(Object):
     """apm/oauth/oauth-client-app/id-token-claims.
 
@@ -1941,7 +1877,6 @@ class OauthOauthClientAppIdTokenClaims(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class OauthOauthClientAppJwtAccessTokenClaims(Object):
     """apm/oauth/oauth-client-app/jwt-access-token-claims.
@@ -1952,7 +1887,6 @@ class OauthOauthClientAppJwtAccessTokenClaims(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class OauthOauthClientAppScopes(Object):
     """apm/oauth/oauth-client-app/scopes.
 
@@ -1962,7 +1896,6 @@ class OauthOauthClientAppScopes(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class OauthOauthClientAppUserinfoClaims(Object):
     """apm/oauth/oauth-client-app/userinfo-claims.
 
@@ -1971,7 +1904,6 @@ class OauthOauthClientAppUserinfoClaims(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class OauthOauthResourceServer(Object):
     """apm/oauth/oauth-resource-server.
@@ -2012,7 +1944,6 @@ class OauthOauthResourceServer(Object):
     def shadow_resource_server_secret(self) -> str | None:
         """shadow-resource-server-secret."""
 
-
 class OauthOauthScope(Object):
     """apm/oauth/oauth-scope.
 
@@ -2040,7 +1971,6 @@ class OauthOauthScope(Object):
     def scope_value(self) -> str | None:
         """scope-value."""
 
-
 class OauthPurgedEntries(Object):
     """apm/oauth/purged-entries.
 
@@ -2052,7 +1982,6 @@ class OauthPurgedEntries(Object):
     @property
     def db_instance(self) -> str | None:
         """db-instance. The device sets it."""
-
 
 class OauthTokenDetails(Object):
     """apm/oauth/token-details.
@@ -2102,7 +2031,6 @@ class OauthTokenDetails(Object):
     def user_id(self) -> str | None:
         """user-id. The device sets it."""
 
-
 class PolicyAccessPolicy(Object):
     """apm/policy/access-policy.
 
@@ -2138,7 +2066,6 @@ class PolicyAccessPolicy(Object):
     @property
     def type_(self) -> str | None:
         """type. Default: ``access-policy``."""
-
 
 class PolicyAccessPolicyEdit(Edit):
     """The changes to one ``apm/policy/access-policy`` in a transaction. Assign a field to set it, and call
@@ -2210,7 +2137,6 @@ class PolicyAccessPolicyEdit(Edit):
     def clear_type(self) -> None:
         """Clears ``type``."""
 
-
 class PolicyAgentAaaActiveDirectory(Object):
     """apm/policy/agent/aaa-active-directory.
 
@@ -2268,7 +2194,6 @@ class PolicyAgentAaaActiveDirectory(Object):
     def upn(self) -> str | None:
         """upn. Default: ``false``."""
 
-
 class PolicyAgentAaaClientCert(Object):
     """apm/policy/agent/aaa-client-cert.
 
@@ -2286,7 +2211,6 @@ class PolicyAgentAaaClientCert(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class PolicyAgentAaaCrldp(Object):
     """apm/policy/agent/aaa-crldp.
@@ -2306,7 +2230,6 @@ class PolicyAgentAaaCrldp(Object):
     def server(self) -> str | None:
         """server."""
 
-
 class PolicyAgentAaaF5MfaDeviceRegistration(Object):
     """apm/policy/agent/aaa-f5-mfa-device-registration.
 
@@ -2316,7 +2239,6 @@ class PolicyAgentAaaF5MfaDeviceRegistration(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PolicyAgentAaaF5MfaUserVerification(Object):
     """apm/policy/agent/aaa-f5-mfa-user-verification.
 
@@ -2325,7 +2247,6 @@ class PolicyAgentAaaF5MfaUserVerification(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PolicyAgentAaaHttp(Object):
     """apm/policy/agent/aaa-http.
@@ -2348,7 +2269,6 @@ class PolicyAgentAaaHttp(Object):
     def server(self) -> str | None:
         """server."""
 
-
 class PolicyAgentAaaIdentity(Object):
     """apm/policy/agent/aaa-identity.
 
@@ -2363,7 +2283,6 @@ class PolicyAgentAaaIdentity(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class PolicyAgentAaaLdap(Object):
     """apm/policy/agent/aaa-ldap.
@@ -2419,7 +2338,6 @@ class PolicyAgentAaaLdap(Object):
     def user_dn(self) -> str | None:
         """user-dn."""
 
-
 class PolicyAgentAaaLocaldb(Object):
     """apm/policy/agent/aaa-localdb.
 
@@ -2441,7 +2359,6 @@ class PolicyAgentAaaLocaldb(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class PolicyAgentAaaMadm(Object):
     """apm/policy/agent/aaa-madm.
 
@@ -2459,7 +2376,6 @@ class PolicyAgentAaaMadm(Object):
     @property
     def server(self) -> str | None:
         """server."""
-
 
 class PolicyAgentAaaManagedEndpointNotification(Object):
     """apm/policy/agent/aaa-managed-endpoint-notification.
@@ -2484,7 +2400,6 @@ class PolicyAgentAaaManagedEndpointNotification(Object):
     @property
     def server(self) -> str | None:
         """server."""
-
 
 class PolicyAgentAaaManagedEndpointQuery(Object):
     """apm/policy/agent/aaa-managed-endpoint-query.
@@ -2519,7 +2434,6 @@ class PolicyAgentAaaManagedEndpointQuery(Object):
     def user_info(self) -> str | None:
         """user-info. Default: ``false``."""
 
-
 class PolicyAgentAaaManagedEndpointStatus(Object):
     """apm/policy/agent/aaa-managed-endpoint-status.
 
@@ -2537,7 +2451,6 @@ class PolicyAgentAaaManagedEndpointStatus(Object):
     @property
     def server(self) -> str | None:
         """server."""
-
 
 class PolicyAgentAaaOauth(Object):
     """apm/policy/agent/aaa-oauth.
@@ -2581,7 +2494,6 @@ class PolicyAgentAaaOauth(Object):
     def validation_scopes_request(self) -> str | None:
         """validation-scopes-request."""
 
-
 class PolicyAgentAaaOcsp(Object):
     """apm/policy/agent/aaa-ocsp.
 
@@ -2602,7 +2514,6 @@ class PolicyAgentAaaOcsp(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class PolicyAgentAaaRadius(Object):
     """apm/policy/agent/aaa-radius.
@@ -2627,7 +2538,6 @@ class PolicyAgentAaaRadius(Object):
     @property
     def show_extended_error(self) -> str | None:
         """show-extended-error. Default: ``false``."""
-
 
 class PolicyAgentAaaRsaAa(Object):
     """apm/policy/agent/aaa-rsa-aa.
@@ -2719,7 +2629,6 @@ class PolicyAgentAaaRsaAa(Object):
     def username_case_senstive(self) -> str | None:
         """username-case-senstive. Default: ``false``."""
 
-
 class PolicyAgentAaaSaml(Object):
     """apm/policy/agent/aaa-saml.
 
@@ -2737,7 +2646,6 @@ class PolicyAgentAaaSaml(Object):
     @property
     def server(self) -> str | None:
         """server."""
-
 
 class PolicyAgentAaaSecurid(Object):
     """apm/policy/agent/aaa-securid.
@@ -2763,7 +2671,6 @@ class PolicyAgentAaaSecurid(Object):
     def show_extended_error(self) -> str | None:
         """show-extended-error. Default: ``false``."""
 
-
 class PolicyAgentAcctRadius(Object):
     """apm/policy/agent/acct-radius.
 
@@ -2781,7 +2688,6 @@ class PolicyAgentAcctRadius(Object):
     @property
     def server(self) -> str | None:
         """server."""
-
 
 class PolicyAgentAcctTacacsplus(Object):
     """apm/policy/agent/acct-tacacsplus.
@@ -2801,7 +2707,6 @@ class PolicyAgentAcctTacacsplus(Object):
     def server(self) -> str | None:
         """server."""
 
-
 class PolicyAgentApiAuthentication(Object):
     """apm/policy/agent/api-authentication.
 
@@ -2810,7 +2715,6 @@ class PolicyAgentApiAuthentication(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PolicyAgentApiRateLimiting(Object):
     """apm/policy/agent/api-rate-limiting.
@@ -2821,7 +2725,6 @@ class PolicyAgentApiRateLimiting(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PolicyAgentApiServerSelection(Object):
     """apm/policy/agent/api-server-selection.
 
@@ -2830,7 +2733,6 @@ class PolicyAgentApiServerSelection(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PolicyAgentApplicationFilterLookup(Object):
     """apm/policy/agent/application-filter-lookup.
@@ -2850,7 +2752,6 @@ class PolicyAgentApplicationFilterLookup(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class PolicyAgentApplicationLookup(Object):
     """apm/policy/agent/application-lookup.
 
@@ -2865,7 +2766,6 @@ class PolicyAgentApplicationLookup(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class PolicyAgentCategoryLookup(Object):
     """apm/policy/agent/category-lookup.
@@ -2894,7 +2794,6 @@ class PolicyAgentCategoryLookup(Object):
     def safe_search(self) -> str | None:
         """safe-search. Default: ``enable``."""
 
-
 class PolicyAgentClientInformation(Object):
     """apm/policy/agent/client-information.
 
@@ -2903,7 +2802,6 @@ class PolicyAgentClientInformation(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PolicyAgentDecisionBox(Object):
     """apm/policy/agent/decision-box.
@@ -2926,7 +2824,6 @@ class PolicyAgentDecisionBox(Object):
     def type_(self) -> str | None:
         """type. Default: ``decision-box``."""
 
-
 class PolicyAgentDynamicAcl(Object):
     """apm/policy/agent/dynamic-acl.
 
@@ -2941,7 +2838,6 @@ class PolicyAgentDynamicAcl(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class PolicyAgentEmail(Object):
     """apm/policy/agent/email.
@@ -2976,7 +2872,6 @@ class PolicyAgentEmail(Object):
     def smtp_config_name(self) -> str | None:
         """smtp-config-name."""
 
-
 class PolicyAgentEndingAbort(Object):
     """apm/policy/agent/ending-abort.
 
@@ -2985,7 +2880,6 @@ class PolicyAgentEndingAbort(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PolicyAgentEndingAllow(Object):
     """apm/policy/agent/ending-allow.
@@ -3001,7 +2895,6 @@ class PolicyAgentEndingAllow(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class PolicyAgentEndingDeny(Object):
     """apm/policy/agent/ending-deny.
@@ -3020,7 +2913,6 @@ class PolicyAgentEndingDeny(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class PolicyAgentEndingRedirect(Object):
     """apm/policy/agent/ending-redirect.
@@ -3043,7 +2935,6 @@ class PolicyAgentEndingRedirect(Object):
     def url(self) -> str | None:
         """url."""
 
-
 class PolicyAgentEndingReject(Object):
     """apm/policy/agent/ending-reject.
 
@@ -3058,7 +2949,6 @@ class PolicyAgentEndingReject(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class PolicyAgentEndpointCheckMachineCert(Object):
     """apm/policy/agent/endpoint-check-machine-cert.
@@ -3105,7 +2995,6 @@ class PolicyAgentEndpointCheckMachineCert(Object):
     def subject_match_fqdn(self) -> str | None:
         """subject-match-fqdn. Default: ``false``."""
 
-
 class PolicyAgentEndpointCheckSoftware(Object):
     """apm/policy/agent/endpoint-check-software.
 
@@ -3136,7 +3025,6 @@ class PolicyAgentEndpointCheckSoftware(Object):
     def items(self) -> str | None:
         """items."""
 
-
 class PolicyAgentEndpointCheckSoftwareItems(Object):
     """apm/policy/agent/endpoint-check-software/items.
 
@@ -3145,7 +3033,6 @@ class PolicyAgentEndpointCheckSoftwareItems(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PolicyAgentEndpointLinuxCheckFile(Object):
     """apm/policy/agent/endpoint-linux-check-file.
@@ -3168,7 +3055,6 @@ class PolicyAgentEndpointLinuxCheckFile(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class PolicyAgentEndpointLinuxCheckProcess(Object):
     """apm/policy/agent/endpoint-linux-check-process.
 
@@ -3189,7 +3075,6 @@ class PolicyAgentEndpointLinuxCheckProcess(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class PolicyAgentEndpointMacCheckFile(Object):
     """apm/policy/agent/endpoint-mac-check-file.
@@ -3212,7 +3097,6 @@ class PolicyAgentEndpointMacCheckFile(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class PolicyAgentEndpointMacCheckProcess(Object):
     """apm/policy/agent/endpoint-mac-check-process.
 
@@ -3234,7 +3118,6 @@ class PolicyAgentEndpointMacCheckProcess(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class PolicyAgentEndpointMachineInfo(Object):
     """apm/policy/agent/endpoint-machine-info.
 
@@ -3249,7 +3132,6 @@ class PolicyAgentEndpointMachineInfo(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class PolicyAgentEndpointWindowsBrowserCacheCleaner(Object):
     """apm/policy/agent/endpoint-windows-browser-cache-cleaner.
@@ -3290,7 +3172,6 @@ class PolicyAgentEndpointWindowsBrowserCacheCleaner(Object):
     def remove_connection_entry(self) -> str | None:
         """remove-connection-entry. Default: ``false``."""
 
-
 class PolicyAgentEndpointWindowsCheckFile(Object):
     """apm/policy/agent/endpoint-windows-check-file.
 
@@ -3311,7 +3192,6 @@ class PolicyAgentEndpointWindowsCheckFile(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class PolicyAgentEndpointWindowsCheckProcess(Object):
     """apm/policy/agent/endpoint-windows-check-process.
@@ -3334,7 +3214,6 @@ class PolicyAgentEndpointWindowsCheckProcess(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class PolicyAgentEndpointWindowsCheckRegistry(Object):
     """apm/policy/agent/endpoint-windows-check-registry.
 
@@ -3356,7 +3235,6 @@ class PolicyAgentEndpointWindowsCheckRegistry(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class PolicyAgentEndpointWindowsGroupPolicy(Object):
     """apm/policy/agent/endpoint-windows-group-policy.
 
@@ -3365,7 +3243,6 @@ class PolicyAgentEndpointWindowsGroupPolicy(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PolicyAgentEndpointWindowsInfoOs(Object):
     """apm/policy/agent/endpoint-windows-info-os.
@@ -3381,7 +3258,6 @@ class PolicyAgentEndpointWindowsInfoOs(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class PolicyAgentEndpointWindowsProtectedWorkspace(Object):
     """apm/policy/agent/endpoint-windows-protected-workspace.
@@ -3431,7 +3307,6 @@ class PolicyAgentEndpointWindowsProtectedWorkspace(Object):
     def usb_flash_access(self) -> str | None:
         """usb-flash-access. Default: ``none``."""
 
-
 class PolicyAgentEventWait(Object):
     """apm/policy/agent/event-wait.
 
@@ -3440,7 +3315,6 @@ class PolicyAgentEventWait(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PolicyAgentExternalLogonPage(Object):
     """apm/policy/agent/external-logon-page.
@@ -3463,7 +3337,6 @@ class PolicyAgentExternalLogonPage(Object):
     def uri(self) -> str | None:
         """uri."""
 
-
 class PolicyAgentHttpConnector(Object):
     """apm/policy/agent/http-connector.
 
@@ -3472,7 +3345,6 @@ class PolicyAgentHttpConnector(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PolicyAgentHttpHeaderModify(Object):
     """apm/policy/agent/http-header-modify.
@@ -3489,7 +3361,6 @@ class PolicyAgentHttpHeaderModify(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class PolicyAgentIpGeolocationLookup(Object):
     """apm/policy/agent/ip-geolocation-lookup.
 
@@ -3499,7 +3370,6 @@ class PolicyAgentIpGeolocationLookup(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PolicyAgentIpReputationLookup(Object):
     """apm/policy/agent/ip-reputation-lookup.
 
@@ -3508,7 +3378,6 @@ class PolicyAgentIpReputationLookup(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PolicyAgentIruleEvent(Object):
     """apm/policy/agent/irule-event.
@@ -3527,7 +3396,6 @@ class PolicyAgentIruleEvent(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class PolicyAgentKerberos(Object):
     """apm/policy/agent/kerberos.
@@ -3553,7 +3421,6 @@ class PolicyAgentKerberos(Object):
     def server(self) -> str | None:
         """server."""
 
-
 class PolicyAgentL7ProtocolLookup(Object):
     """apm/policy/agent/l7-protocol-lookup.
 
@@ -3562,7 +3429,6 @@ class PolicyAgentL7ProtocolLookup(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PolicyAgentLocaldb(Object):
     """apm/policy/agent/localdb.
@@ -3588,7 +3454,6 @@ class PolicyAgentLocaldb(Object):
     def user_name(self) -> str | None:
         """user-name. Default: ``session.logon.last.username``."""
 
-
 class PolicyAgentLogging(Object):
     """apm/policy/agent/logging.
 
@@ -3609,7 +3474,6 @@ class PolicyAgentLogging(Object):
     @property
     def variables(self) -> str | None:
         """variables."""
-
 
 class PolicyAgentLogonPage(Object):
     """apm/policy/agent/logon-page.
@@ -3746,7 +3610,6 @@ class PolicyAgentLogonPage(Object):
     def vmware_view_logon_screen(self) -> str | None:
         """vmware-view-logon-screen. Default: ``windows-password``."""
 
-
 class PolicyAgentMessageBox(Object):
     """apm/policy/agent/message-box.
 
@@ -3764,7 +3627,6 @@ class PolicyAgentMessageBox(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class PolicyAgentOam(Object):
     """apm/policy/agent/oam.
@@ -3796,7 +3658,6 @@ class PolicyAgentOam(Object):
     def url(self) -> str | None:
         """url."""
 
-
 class PolicyAgentOauthAuthz(Object):
     """apm/policy/agent/oauth-authz.
 
@@ -3818,7 +3679,6 @@ class PolicyAgentOauthAuthz(Object):
     def prompt_for_authorization(self) -> str | None:
         """prompt-for-authorization. Default: ``true``."""
 
-
 class PolicyAgentOktaMfa(Object):
     """apm/policy/agent/okta-mfa.
 
@@ -3827,7 +3687,6 @@ class PolicyAgentOktaMfa(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PolicyAgentOtpGenerate(Object):
     """apm/policy/agent/otp-generate.
@@ -3850,7 +3709,6 @@ class PolicyAgentOtpGenerate(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class PolicyAgentOtpVerify(Object):
     """apm/policy/agent/otp-verify.
 
@@ -3869,7 +3727,6 @@ class PolicyAgentOtpVerify(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class PolicyAgentProtocolLookup(Object):
     """apm/policy/agent/protocol-lookup.
 
@@ -3884,7 +3741,6 @@ class PolicyAgentProtocolLookup(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class PolicyAgentProxySelect(Object):
     """apm/policy/agent/proxy-select.
@@ -3913,7 +3769,6 @@ class PolicyAgentProxySelect(Object):
     def username(self) -> str | None:
         """username."""
 
-
 class PolicyAgentRequestClassification(Object):
     """apm/policy/agent/request-classification.
 
@@ -3922,7 +3777,6 @@ class PolicyAgentRequestClassification(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PolicyAgentResourceAssign(Object):
     """apm/policy/agent/resource-assign.
@@ -3944,7 +3798,6 @@ class PolicyAgentResourceAssign(Object):
     @property
     def type_(self) -> str | None:
         """type. Default: ``general``."""
-
 
 class PolicyAgentResponseAnalytics(Object):
     """apm/policy/agent/response-analytics.
@@ -3976,7 +3829,6 @@ class PolicyAgentResponseAnalytics(Object):
     def type_(self) -> str | None:
         """type. Default: ``response-analytics``."""
 
-
 class PolicyAgentResponseSelection(Object):
     """apm/policy/agent/response-selection.
 
@@ -3985,7 +3837,6 @@ class PolicyAgentResponseSelection(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PolicyAgentRouteDomainSelection(Object):
     """apm/policy/agent/route-domain-selection.
@@ -4014,7 +3865,6 @@ class PolicyAgentRouteDomainSelection(Object):
     def snatpool(self) -> str | None:
         """snatpool."""
 
-
 class PolicyAgentServerCertResponseControl(Object):
     """apm/policy/agent/server-cert-response-control.
 
@@ -4023,7 +3873,6 @@ class PolicyAgentServerCertResponseControl(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PolicyAgentServerCertStatus(Object):
     """apm/policy/agent/server-cert-status.
@@ -4034,7 +3883,6 @@ class PolicyAgentServerCertStatus(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PolicyAgentServiceConnect(Object):
     """apm/policy/agent/service-connect.
 
@@ -4044,7 +3892,6 @@ class PolicyAgentServiceConnect(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PolicyAgentSessionCheck(Object):
     """apm/policy/agent/session-check.
 
@@ -4053,7 +3900,6 @@ class PolicyAgentSessionCheck(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PolicyAgentSslBypassLookup(Object):
     """apm/policy/agent/ssl-bypass-lookup.
@@ -4069,7 +3915,6 @@ class PolicyAgentSslBypassLookup(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class PolicyAgentSslBypassSet(Object):
     """apm/policy/agent/ssl-bypass-set.
@@ -4089,7 +3934,6 @@ class PolicyAgentSslBypassSet(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class PolicyAgentSslCheck(Object):
     """apm/policy/agent/ssl-check.
 
@@ -4098,7 +3942,6 @@ class PolicyAgentSslCheck(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PolicyAgentSsoConfigurationSelect(Object):
     """apm/policy/agent/sso-configuration-select.
@@ -4121,7 +3964,6 @@ class PolicyAgentSsoConfigurationSelect(Object):
     def sso_name(self) -> str | None:
         """sso-name."""
 
-
 class PolicyAgentTacacsplus(Object):
     """apm/policy/agent/tacacsplus.
 
@@ -4143,7 +3985,6 @@ class PolicyAgentTacacsplus(Object):
     def server(self) -> str | None:
         """server."""
 
-
 class PolicyAgentUrlFilterLookup(Object):
     """apm/policy/agent/url-filter-lookup.
 
@@ -4161,7 +4002,6 @@ class PolicyAgentUrlFilterLookup(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class PolicyAgentVariableAssign(Object):
     """apm/policy/agent/variable-assign.
@@ -4183,7 +4023,6 @@ class PolicyAgentVariableAssign(Object):
     @property
     def variables(self) -> str | None:
         """variables."""
-
 
 class PolicyCustomizationGroup(Object):
     """apm/policy/customization-group.
@@ -4236,7 +4075,6 @@ class PolicyCustomizationGroup(Object):
     def templates(self) -> str | None:
         """templates."""
 
-
 class PolicyCustomizationGroupSet(Object):
     """apm/policy/customization-group-set.
 
@@ -4246,7 +4084,6 @@ class PolicyCustomizationGroupSet(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PolicyCustomizationGroupTemplates(Object):
     """apm/policy/customization-group/templates.
 
@@ -4255,7 +4092,6 @@ class PolicyCustomizationGroupTemplates(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PolicyCustomizationLanguages(Object):
     """apm/policy/customization-languages.
@@ -4272,7 +4108,6 @@ class PolicyCustomizationLanguages(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class PolicyCustomizationSource(Object):
     """apm/policy/customization-source.
 
@@ -4281,7 +4116,6 @@ class PolicyCustomizationSource(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PolicyImageFile(Object):
     """apm/policy/image-file.
@@ -4337,7 +4171,6 @@ class PolicyImageFile(Object):
     def updated_by(self) -> str | None:
         """updated-by."""
 
-
 class PolicyPolicyItem(Object):
     """apm/policy/policy-item.
 
@@ -4373,7 +4206,6 @@ class PolicyPolicyItem(Object):
     @property
     def rules(self) -> str | None:
         """rules."""
-
 
 class PolicyPolicyItemEdit(Edit):
     """The changes to one ``apm/policy/policy-item`` in a transaction. Assign a field to set it, and call
@@ -4445,7 +4277,6 @@ class PolicyPolicyItemEdit(Edit):
     def clear_rules(self) -> None:
         """Clears ``rules``."""
 
-
 class PolicyPsyncData(Object):
     """apm/policy/psync-data.
 
@@ -4484,7 +4315,6 @@ class PolicyPsyncData(Object):
     @property
     def sync_start_time(self) -> str | None:
         """sync-start-time."""
-
 
 class PolicyPsyncDataFile(Object):
     """apm/policy/psync-data-file.
@@ -4531,7 +4361,6 @@ class PolicyPsyncDataFile(Object):
     def updated_by(self) -> str | None:
         """updated-by."""
 
-
 class PolicyPsyncDynamicResource(Object):
     """apm/policy/psync-dynamic-resource.
 
@@ -4552,7 +4381,6 @@ class PolicyPsyncDynamicResource(Object):
     @property
     def resource_type(self) -> str | None:
         """resource-type."""
-
 
 class PolicyPsyncHistory(Object):
     """apm/policy/psync-history.
@@ -4602,7 +4430,6 @@ class PolicyPsyncHistory(Object):
     def update_time(self) -> str | None:
         """update-time."""
 
-
 class PolicyPsyncStatus(Object):
     """apm/policy/psync-status.
 
@@ -4636,7 +4463,6 @@ class PolicyPsyncStatus(Object):
     def update_time(self) -> str | None:
         """update-time."""
 
-
 class PolicyWindowsGroupPolicyFile(Object):
     """apm/policy/windows-group-policy-file.
 
@@ -4645,7 +4471,6 @@ class PolicyWindowsGroupPolicyFile(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProfileAccess(Object):
     """apm/profile/access.
@@ -4781,7 +4606,6 @@ class ProfileAccess(Object):
     @property
     def log_settings(self) -> list[str] | None:
         """log-settings."""
-
 
 class ProfileAccessEdit(Edit):
     """The changes to one ``apm/profile/access`` in a transaction. Assign a field to set it, and call
@@ -5070,7 +4894,6 @@ class ProfileAccessEdit(Edit):
     def clear_log_settings(self) -> None:
         """Clears ``log-settings``."""
 
-
 class ProfileAccessDomainGroups(Object):
     """apm/profile/access/domain-groups.
 
@@ -5079,7 +4902,6 @@ class ProfileAccessDomainGroups(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProfileConnectivity(Object):
     """apm/profile/connectivity.
@@ -5159,7 +4981,6 @@ class ProfileConnectivity(Object):
     def client_policy(self) -> str | None:
         """client-policy."""
 
-
 class ProfileConnectivityClientPolicy(Object):
     """apm/profile/connectivity/client-policy.
 
@@ -5168,7 +4989,6 @@ class ProfileConnectivityClientPolicy(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProfileEca(Object):
     """apm/profile/eca.
@@ -5184,7 +5004,6 @@ class ProfileEca(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class ProfileExchange(Object):
     """apm/profile/exchange.
@@ -5261,7 +5080,6 @@ class ProfileExchange(Object):
     def web_service_url(self) -> str | None:
         """web-service-url."""
 
-
 class ProfileOauth(Object):
     """apm/profile/oauth.
 
@@ -5325,7 +5143,6 @@ class ProfileOauth(Object):
     def resource_servers(self) -> list[str] | None:
         """resource-servers."""
 
-
 class ProfileOauthClientApps(Object):
     """apm/profile/oauth/client-apps.
 
@@ -5334,7 +5151,6 @@ class ProfileOauthClientApps(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProfileOauthDynamicClientScopes(Object):
     """apm/profile/oauth/dynamic-client-scopes.
@@ -5345,7 +5161,6 @@ class ProfileOauthDynamicClientScopes(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ProfileOauthIatClientApps(Object):
     """apm/profile/oauth/iat-client-apps.
 
@@ -5354,7 +5169,6 @@ class ProfileOauthIatClientApps(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProfileOauthIdTokenClaims(Object):
     """apm/profile/oauth/id-token-claims.
@@ -5365,7 +5179,6 @@ class ProfileOauthIdTokenClaims(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ProfileOauthJwtAccessTokenClaims(Object):
     """apm/profile/oauth/jwt-access-token-claims.
 
@@ -5374,7 +5187,6 @@ class ProfileOauthJwtAccessTokenClaims(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProfileOauthResourceServers(Object):
     """apm/profile/oauth/resource-servers.
@@ -5385,7 +5197,6 @@ class ProfileOauthResourceServers(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ProfileOauthRotationKeys(Object):
     """apm/profile/oauth/rotation-keys.
 
@@ -5395,7 +5206,6 @@ class ProfileOauthRotationKeys(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ProfileOauthUserinfoClaims(Object):
     """apm/profile/oauth/userinfo-claims.
 
@@ -5404,7 +5214,6 @@ class ProfileOauthUserinfoClaims(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProfileOauthplugin(Object):
     """apm/profile/oauthplugin.
@@ -5420,7 +5229,6 @@ class ProfileOauthplugin(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class ProfilePingAccess(Object):
     """apm/profile/ping-access.
@@ -5449,7 +5257,6 @@ class ProfilePingAccess(Object):
     def use_https(self) -> str | None:
         """use-https. Default: ``true``."""
 
-
 class ProfileRemoteDesktop(Object):
     """apm/profile/remote-desktop.
 
@@ -5470,7 +5277,6 @@ class ProfileRemoteDesktop(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class ProfileVdi(Object):
     """apm/profile/vdi.
@@ -5499,7 +5305,6 @@ class ProfileVdi(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class ProfileVmwareView(Object):
     """apm/profile/vmware-view.
 
@@ -5515,7 +5320,6 @@ class ProfileVmwareView(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class ProfileWebssh(Object):
     """apm/profile/webssh.
 
@@ -5524,7 +5328,6 @@ class ProfileWebssh(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ReportCustomReport(Object):
     """apm/report/custom-report.
@@ -5543,7 +5346,6 @@ class ReportCustomReport(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class ReportCustomReportField(Object):
     """apm/report/custom-report-field.
@@ -5581,7 +5383,6 @@ class ReportCustomReportField(Object):
     def sort_order(self) -> int | None:
         """sort-order. Default: ``0``."""
 
-
 class ReportDefaultReport(Object):
     """apm/report/default-report.
 
@@ -5602,7 +5403,6 @@ class ReportDefaultReport(Object):
     @property
     def user(self) -> str | None:
         """user."""
-
 
 class ReportFavoriteReport(Object):
     """apm/report/favorite-report.
@@ -5631,7 +5431,6 @@ class ReportFavoriteReport(Object):
     def user(self) -> str | None:
         """user."""
 
-
 class ResourceAddressSpace(Object):
     """apm/resource/address-space.
 
@@ -5640,7 +5439,6 @@ class ResourceAddressSpace(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ResourceAppTunnel(Object):
     """apm/resource/app-tunnel.
@@ -5681,7 +5479,6 @@ class ResourceAppTunnel(Object):
     def apps(self) -> str | None:
         """apps."""
 
-
 class ResourceAppTunnelApps(Object):
     """apm/resource/app-tunnel/apps.
 
@@ -5690,7 +5487,6 @@ class ResourceAppTunnelApps(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ResourceClientRateClass(Object):
     """apm/resource/client-rate-class.
@@ -5731,7 +5527,6 @@ class ResourceClientRateClass(Object):
     def type_(self) -> str | None:
         """type. Default: ``best-effort``."""
 
-
 class ResourceClientTrafficClassifier(Object):
     """apm/resource/client-traffic-classifier.
 
@@ -5753,7 +5548,6 @@ class ResourceClientTrafficClassifier(Object):
     def entries(self) -> str | None:
         """entries."""
 
-
 class ResourceClientTrafficClassifierEntries(Object):
     """apm/resource/client-traffic-classifier/entries.
 
@@ -5762,7 +5556,6 @@ class ResourceClientTrafficClassifierEntries(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ResourceIpv6Leasepool(Object):
     """apm/resource/ipv6-leasepool.
@@ -5785,7 +5578,6 @@ class ResourceIpv6Leasepool(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class ResourceLeasepool(Object):
     """apm/resource/leasepool.
 
@@ -5806,7 +5598,6 @@ class ResourceLeasepool(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class ResourceNetworkAccess(Object):
     """apm/resource/network-access.
@@ -6015,7 +5806,6 @@ class ResourceNetworkAccess(Object):
     def optimized_app(self) -> str | None:
         """optimized-app."""
 
-
 class ResourceNetworkAccessAddressSpaceExclude(Object):
     """apm/resource/network-access/address-space-exclude.
 
@@ -6024,7 +5814,6 @@ class ResourceNetworkAccessAddressSpaceExclude(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ResourceNetworkAccessAddressSpaceInclude(Object):
     """apm/resource/network-access/address-space-include.
@@ -6035,7 +5824,6 @@ class ResourceNetworkAccessAddressSpaceInclude(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ResourceNetworkAccessOptimizedApp(Object):
     """apm/resource/network-access/optimized-app.
 
@@ -6044,7 +5832,6 @@ class ResourceNetworkAccessOptimizedApp(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ResourcePortalAccess(Object):
     """apm/resource/portal-access.
@@ -6124,7 +5911,6 @@ class ResourcePortalAccess(Object):
     def items(self) -> str | None:
         """items."""
 
-
 class ResourcePortalAccessItems(Object):
     """apm/resource/portal-access/items.
 
@@ -6133,7 +5919,6 @@ class ResourcePortalAccessItems(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ResourceRemoteDesktopCitrix(Object):
     """apm/resource/remote-desktop/citrix.
@@ -6207,7 +5992,6 @@ class ResourceRemoteDesktopCitrix(Object):
     def username_source(self) -> str | None:
         """username-source. Default: ``session.logon.last.username``."""
 
-
 class ResourceRemoteDesktopCitrixClientBundle(Object):
     """apm/resource/remote-desktop/citrix-client-bundle.
 
@@ -6235,7 +6019,6 @@ class ResourceRemoteDesktopCitrixClientBundle(Object):
     def windows_min_version(self) -> str | None:
         """windows-min-version."""
 
-
 class ResourceRemoteDesktopCitrixClientPackageFile(Object):
     """apm/resource/remote-desktop/citrix-client-package-file.
 
@@ -6245,7 +6028,6 @@ class ResourceRemoteDesktopCitrixClientPackageFile(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ResourceRemoteDesktopQuest(Object):
     """apm/resource/remote-desktop/quest.
 
@@ -6254,7 +6036,6 @@ class ResourceRemoteDesktopQuest(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ResourceRemoteDesktopRdp(Object):
     """apm/resource/remote-desktop/rdp.
@@ -6388,7 +6169,6 @@ class ResourceRemoteDesktopRdp(Object):
     def workdir(self) -> str | None:
         """workdir."""
 
-
 class ResourceRemoteDesktopVmwareView(Object):
     """apm/resource/remote-desktop/vmware-view.
 
@@ -6458,7 +6238,6 @@ class ResourceRemoteDesktopVmwareView(Object):
     def username_source(self) -> str | None:
         """username-source. Default: ``session.logon.last.username``."""
 
-
 class ResourceSandbox(Object):
     """apm/resource/sandbox.
 
@@ -6486,7 +6265,6 @@ class ResourceSandbox(Object):
     def files(self) -> str | None:
         """files."""
 
-
 class ResourceSandboxFiles(Object):
     """apm/resource/sandbox/files.
 
@@ -6496,7 +6274,6 @@ class ResourceSandboxFiles(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ResourceWebsshResource(Object):
     """apm/resource/webssh-resource.
 
@@ -6505,7 +6282,6 @@ class ResourceWebsshResource(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ResourceWebtop(Object):
     """apm/resource/webtop.
@@ -6558,7 +6334,6 @@ class ResourceWebtop(Object):
     def webtop_type(self) -> str | None:
         """webtop-type. Default: ``last``."""
 
-
 class ResourceWebtopLink(Object):
     """apm/resource/webtop-link.
 
@@ -6592,7 +6367,6 @@ class ResourceWebtopLink(Object):
     def sandbox_file(self) -> str | None:
         """sandbox-file."""
 
-
 class ResourceWebtopSection(Object):
     """apm/resource/webtop-section.
 
@@ -6623,7 +6397,6 @@ class ResourceWebtopSection(Object):
     def sort_resources(self) -> str | None:
         """sort-resources. Default: ``by-priority``."""
 
-
 class RiskClass(Object):
     """apm/risk-class.
 
@@ -6644,7 +6417,6 @@ class RiskClass(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class SamlArtifactResolutionService(Object):
     """apm/saml/artifact-resolution-service.
@@ -6694,7 +6466,6 @@ class SamlArtifactResolutionService(Object):
     def want_artifact_resolution_rq_signed(self) -> str | None:
         """want-artifact-resolution-rq-signed. Default: ``true``."""
 
-
 class SamlAttributeConsumingService(Object):
     """apm/saml/attribute-consuming-service.
 
@@ -6704,7 +6475,6 @@ class SamlAttributeConsumingService(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class SamlAttributeConsumingServiceAttributes(Object):
     """apm/saml/attribute-consuming-service/attributes.
 
@@ -6713,7 +6483,6 @@ class SamlAttributeConsumingServiceAttributes(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class SamlAuthContextClassList(Object):
     """apm/saml/auth-context-class-list.
@@ -6733,7 +6502,6 @@ class SamlAuthContextClassList(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class Session(Object):
     """apm/session.
 
@@ -6742,7 +6510,6 @@ class Session(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class SsoBasic(Object):
     """apm/sso/basic.
@@ -6782,7 +6549,6 @@ class SsoBasic(Object):
     @property
     def username_source(self) -> str | None:
         """username-source. Default: ``session.sso.token.last.username``."""
-
 
 class SsoFormBased(Object):
     """apm/sso/form-based.
@@ -6841,7 +6607,6 @@ class SsoFormBased(Object):
     def username_source(self) -> str | None:
         """username-source. Default: ``session.sso.token.last.username``."""
 
-
 class SsoFormBasedv2(Object):
     """apm/sso/form-basedv2.
 
@@ -6872,7 +6637,6 @@ class SsoFormBasedv2(Object):
     def forms(self) -> str | None:
         """forms."""
 
-
 class SsoFormBasedv2Forms(Object):
     """apm/sso/form-basedv2/forms.
 
@@ -6881,7 +6645,6 @@ class SsoFormBasedv2Forms(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class SsoKerberos(Object):
     """apm/sso/kerberos.
@@ -6934,7 +6697,6 @@ class SsoKerberos(Object):
     def username_source(self) -> str | None:
         """username-source. Default: ``session.sso.token.last.username``."""
 
-
 class SsoNtlmv1(Object):
     """apm/sso/ntlmv1.
 
@@ -6979,7 +6741,6 @@ class SsoNtlmv1(Object):
     @property
     def username_source(self) -> str | None:
         """username-source. Default: ``session.sso.token.last.username``."""
-
 
 class SsoNtlmv2(Object):
     """apm/sso/ntlmv2.
@@ -7026,7 +6787,6 @@ class SsoNtlmv2(Object):
     def username_source(self) -> str | None:
         """username-source. Default: ``session.sso.token.last.username``."""
 
-
 class SsoOauthBearer(Object):
     """apm/sso/oauth-bearer.
 
@@ -7051,7 +6811,6 @@ class SsoOauthBearer(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class SsoOauthBearerJwtAccessTokenClaims(Object):
     """apm/sso/oauth-bearer/jwt-access-token-claims.
 
@@ -7060,7 +6819,6 @@ class SsoOauthBearerJwtAccessTokenClaims(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class SsoSaml(Object):
     """apm/sso/saml.
@@ -7155,7 +6913,6 @@ class SsoSaml(Object):
     def sp_connectors(self) -> list[str] | None:
         """sp-connectors."""
 
-
 class SsoSamlResource(Object):
     """apm/sso/saml-resource.
 
@@ -7186,7 +6943,6 @@ class SsoSamlResource(Object):
     def sso_config_saml(self) -> str | None:
         """sso-config-saml."""
 
-
 class SsoSamlSpAutomation(Object):
     """apm/sso/saml-sp-automation.
 
@@ -7196,7 +6952,6 @@ class SsoSamlSpAutomation(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class SsoSamlSpAutomationMetadataUrls(Object):
     """apm/sso/saml-sp-automation/metadata-urls.
 
@@ -7205,7 +6960,6 @@ class SsoSamlSpAutomationMetadataUrls(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class SsoSamlSpConnector(Object):
     """apm/sso/saml-sp-connector.
@@ -7306,7 +7060,6 @@ class SsoSamlSpConnector(Object):
     def want_response_signed(self) -> str | None:
         """want-response-signed. Default: ``false``."""
 
-
 class SwgContentType(Object):
     """apm/swg-content-type.
 
@@ -7321,7 +7074,6 @@ class SwgContentType(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class SwgScheme(Object):
     """apm/swg-scheme.
@@ -7358,7 +7110,6 @@ class SwgScheme(Object):
     @property
     def swg_service_failure_action(self) -> str | None:
         """swg-service-failure-action. Default: ``block``."""
-
 
 class UrlFilter(Object):
     """apm/url-filter.
@@ -7398,7 +7149,6 @@ class UrlFilter(Object):
     @property
     def url_filter_type(self) -> str | None:
         """url-filter-type. Default: ``url-filter-swg``."""
-
 
 __all__ = [
     "AaaActiveDirectory",

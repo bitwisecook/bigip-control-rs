@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.wom;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * wom/profile/isession.
@@ -31,7 +32,9 @@ public final class ProfileIsession extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileIsession(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileIsession(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ProfileIsession extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileIsession> allIn(View view) { return all(view, KIND, ProfileIsession::new); }
+    public static Map<String, ProfileIsession> allIn(View view) {
+        return all(view, KIND, ProfileIsession::new);
+    }
 
     /**
      * adaptive-compression. Default: <code>enabled</code>.
@@ -47,7 +52,9 @@ public final class ProfileIsession extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> adaptiveCompression() { return readText("adaptive-compression"); }
+    public Optional<String> adaptiveCompression() {
+        return readText("adaptive-compression");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class ProfileIsession extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * compression. Default: <code>enabled</code>.
@@ -63,7 +72,9 @@ public final class ProfileIsession extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> compression() { return readText("compression"); }
+    public Optional<String> compression() {
+        return readText("compression");
+    }
 
     /**
      * compression-codecs.
@@ -71,7 +82,9 @@ public final class ProfileIsession extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> compressionCodecs() { return readText("compression-codecs"); }
+    public Optional<String> compressionCodecs() {
+        return readText("compression-codecs");
+    }
 
     /**
      * data-encryption. Default: <code>disabled</code>.
@@ -79,7 +92,9 @@ public final class ProfileIsession extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dataEncryption() { return readText("data-encryption"); }
+    public Optional<String> dataEncryption() {
+        return readText("data-encryption");
+    }
 
     /**
      * deduplication. Default: <code>enabled</code>.
@@ -87,7 +102,9 @@ public final class ProfileIsession extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> deduplication() { return readText("deduplication"); }
+    public Optional<String> deduplication() {
+        return readText("deduplication");
+    }
 
     /**
      * defaults-from.
@@ -95,7 +112,9 @@ public final class ProfileIsession extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * deflate-compression-level. Default: <code>1</code>.
@@ -103,7 +122,9 @@ public final class ProfileIsession extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong deflateCompressionLevel() { return readInteger("deflate-compression-level"); }
+    public OptionalLong deflateCompressionLevel() {
+        return readInteger("deflate-compression-level");
+    }
 
     /**
      * description.
@@ -111,7 +132,9 @@ public final class ProfileIsession extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * mode. Default: <code>enabled</code>.
@@ -119,7 +142,9 @@ public final class ProfileIsession extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mode() { return readText("mode"); }
+    public Optional<String> mode() {
+        return readText("mode");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -127,7 +152,9 @@ public final class ProfileIsession extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * port-transparency. Default: <code>enabled</code>.
@@ -135,7 +162,9 @@ public final class ProfileIsession extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> portTransparency() { return readText("port-transparency"); }
+    public Optional<String> portTransparency() {
+        return readText("port-transparency");
+    }
 
     /**
      * reuse-connection. Default: <code>enabled</code>.
@@ -143,7 +172,9 @@ public final class ProfileIsession extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> reuseConnection() { return readText("reuse-connection"); }
+    public Optional<String> reuseConnection() {
+        return readText("reuse-connection");
+    }
 
     /**
      * target-virtual. Default: <code>virtual-match-all</code>.
@@ -151,5 +182,7 @@ public final class ProfileIsession extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> targetVirtual() { return readText("target-virtual"); }
+    public Optional<String> targetVirtual() {
+        return readText("target-virtual");
+    }
 }

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/cmetrics.
@@ -31,7 +32,9 @@ public final class Cmetrics extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Cmetrics(Observation observation) { super(KIND, ACCESS, observation); }
+    public Cmetrics(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class Cmetrics extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Cmetrics> allIn(View view) { return all(view, KIND, Cmetrics::new); }
+    public static Map<String, Cmetrics> allIn(View view) {
+        return all(view, KIND, Cmetrics::new);
+    }
 
     /**
      * bandwidth.
@@ -47,7 +52,9 @@ public final class Cmetrics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong bandwidth() { return readInteger("bandwidth"); }
+    public OptionalLong bandwidth() {
+        return readInteger("bandwidth");
+    }
 
     /**
      * dest-addr.
@@ -55,7 +62,9 @@ public final class Cmetrics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> destAddr() { return readText("dest-addr"); }
+    public Optional<String> destAddr() {
+        return readText("dest-addr");
+    }
 
     /**
      * hwaddress.
@@ -63,7 +72,9 @@ public final class Cmetrics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hwaddress() { return readText("hwaddress"); }
+    public Optional<String> hwaddress() {
+        return readText("hwaddress");
+    }
 
     /**
      * mtu.
@@ -71,7 +82,9 @@ public final class Cmetrics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong mtu() { return readInteger("mtu"); }
+    public OptionalLong mtu() {
+        return readInteger("mtu");
+    }
 
     /**
      * rtt.
@@ -79,7 +92,9 @@ public final class Cmetrics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong rtt() { return readInteger("rtt"); }
+    public OptionalLong rtt() {
+        return readInteger("rtt");
+    }
 
     /**
      * rttvar.
@@ -87,7 +102,9 @@ public final class Cmetrics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong rttvar() { return readInteger("rttvar"); }
+    public OptionalLong rttvar() {
+        return readInteger("rttvar");
+    }
 
     /**
      * ssthresh.
@@ -95,7 +112,9 @@ public final class Cmetrics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ssthresh() { return readInteger("ssthresh"); }
+    public OptionalLong ssthresh() {
+        return readInteger("ssthresh");
+    }
 
     /**
      * tmm.
@@ -103,5 +122,7 @@ public final class Cmetrics extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong tmm() { return readInteger("tmm"); }
+    public OptionalLong tmm() {
+        return readInteger("tmm");
+    }
 }

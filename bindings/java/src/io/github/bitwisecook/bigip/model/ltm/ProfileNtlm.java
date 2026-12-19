@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/profile/ntlm.
@@ -30,7 +31,9 @@ public final class ProfileNtlm extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileNtlm(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileNtlm(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class ProfileNtlm extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileNtlm> allIn(View view) { return all(view, KIND, ProfileNtlm::new); }
+    public static Map<String, ProfileNtlm> allIn(View view) {
+        return all(view, KIND, ProfileNtlm::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class ProfileNtlm extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * defaults-from.
@@ -54,7 +61,9 @@ public final class ProfileNtlm extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -62,7 +71,9 @@ public final class ProfileNtlm extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * insert-cookie-domain.
@@ -70,7 +81,9 @@ public final class ProfileNtlm extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> insertCookieDomain() { return readText("insert-cookie-domain"); }
+    public Optional<String> insertCookieDomain() {
+        return readText("insert-cookie-domain");
+    }
 
     /**
      * insert-cookie-name.
@@ -78,7 +91,9 @@ public final class ProfileNtlm extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> insertCookieName() { return readText("insert-cookie-name"); }
+    public Optional<String> insertCookieName() {
+        return readText("insert-cookie-name");
+    }
 
     /**
      * insert-cookie-passphrase.
@@ -86,7 +101,9 @@ public final class ProfileNtlm extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> insertCookiePassphrase() { return readText("insert-cookie-passphrase"); }
+    public Optional<String> insertCookiePassphrase() {
+        return readText("insert-cookie-passphrase");
+    }
 
     /**
      * key-by-cookie.
@@ -94,7 +111,9 @@ public final class ProfileNtlm extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> keyByCookie() { return readText("key-by-cookie"); }
+    public Optional<String> keyByCookie() {
+        return readText("key-by-cookie");
+    }
 
     /**
      * key-by-cookie-name.
@@ -102,7 +121,9 @@ public final class ProfileNtlm extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> keyByCookieName() { return readText("key-by-cookie-name"); }
+    public Optional<String> keyByCookieName() {
+        return readText("key-by-cookie-name");
+    }
 
     /**
      * key-by-domain.
@@ -110,7 +131,9 @@ public final class ProfileNtlm extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> keyByDomain() { return readText("key-by-domain"); }
+    public Optional<String> keyByDomain() {
+        return readText("key-by-domain");
+    }
 
     /**
      * key-by-ip-address.
@@ -118,7 +141,9 @@ public final class ProfileNtlm extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> keyByIpAddress() { return readText("key-by-ip-address"); }
+    public Optional<String> keyByIpAddress() {
+        return readText("key-by-ip-address");
+    }
 
     /**
      * key-by-target.
@@ -126,7 +151,9 @@ public final class ProfileNtlm extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> keyByTarget() { return readText("key-by-target"); }
+    public Optional<String> keyByTarget() {
+        return readText("key-by-target");
+    }
 
     /**
      * key-by-user.
@@ -134,7 +161,9 @@ public final class ProfileNtlm extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> keyByUser() { return readText("key-by-user"); }
+    public Optional<String> keyByUser() {
+        return readText("key-by-user");
+    }
 
     /**
      * key-by-workstation.
@@ -142,5 +171,7 @@ public final class ProfileNtlm extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> keyByWorkstation() { return readText("key-by-workstation"); }
+    public Optional<String> keyByWorkstation() {
+        return readText("key-by-workstation");
+    }
 }

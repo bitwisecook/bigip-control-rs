@@ -50,7 +50,9 @@ extension Ilx {
 
         /// debug-port-blacklist.
         public var debugPortBlacklist: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "debug-port-blacklist") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "debug-port-blacklist")
+            }
         }
     }
 
@@ -177,7 +179,9 @@ extension Ilx {
 
         /// allowed-route-domains.
         public var allowedRouteDomains: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "allowed-route-domains") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "allowed-route-domains")
+            }
         }
 
         /// app-service.
@@ -187,7 +191,9 @@ extension Ilx {
 
         /// command-arguments.
         public var commandArguments: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "command-arguments") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "command-arguments")
+            }
         }
 
         /// command-options.
@@ -207,22 +213,30 @@ extension Ilx {
 
         /// debug-port-range-high. Default: `65535`.
         public var debugPortRangeHigh: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "debug-port-range-high") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "debug-port-range-high")
+            }
         }
 
         /// debug-port-range-low. Default: `20000`.
         public var debugPortRangeLow: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "debug-port-range-low") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "debug-port-range-low")
+            }
         }
 
         /// default-route-domain. Default: `/Common/0`.
         public var defaultRouteDomain: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "default-route-domain") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "default-route-domain")
+            }
         }
 
         /// default-route-domain-id. Default: `0`.
         public var defaultRouteDomainId: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "default-route-domain-id") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "default-route-domain-id")
+            }
         }
 
         /// description.
@@ -237,7 +251,9 @@ extension Ilx {
 
         /// heartbeat-interval. Default: `15`.
         public var heartbeatInterval: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "heartbeat-interval") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "heartbeat-interval")
+            }
         }
 
         /// ilx-logging. Default: `disabled`.
@@ -252,7 +268,9 @@ extension Ilx {
 
         /// restart-interval. Default: `60`.
         public var restartInterval: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "restart-interval") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "restart-interval")
+            }
         }
 
         /// trace-level. Default: `0`.

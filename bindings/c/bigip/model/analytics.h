@@ -952,7 +952,8 @@ typedef struct bigip_analytics_virtual_scheduled_report {
 /** The access to `analytics`: `refer`. */
 #define BIGIP_ANALYTICS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `analytics`. */
-static inline bool bigip_analytics_of(const bigip_observation *observation, bigip_analytics *object) {
+static inline bool bigip_analytics_of(const bigip_observation *observation,
+                                      bigip_analytics *object) {
     return bigip_model_of(observation, "analytics", &object->observation);
 }
 
@@ -963,63 +964,92 @@ static inline bool bigip_analytics_of(const bigip_observation *observation, bigi
 /** The access to `analytics/afm-sweeper/report`: `read`. */
 #define BIGIP_ANALYTICS_AFM_SWEEPER_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/afm-sweeper/report`. */
-static inline bool bigip_analytics_afm_sweeper_report_of(const bigip_observation *observation, bigip_analytics_afm_sweeper_report *object) {
+static inline bool
+bigip_analytics_afm_sweeper_report_of(const bigip_observation *observation,
+                                      bigip_analytics_afm_sweeper_report *object) {
     return bigip_model_of(observation, "analytics/afm-sweeper/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_afm_sweeper_report_get_device(bigip_analytics_afm_sweeper_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_afm_sweeper_report_get_device(bigip_analytics_afm_sweeper_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_afm_sweeper_report_get_device_group(bigip_analytics_afm_sweeper_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_afm_sweeper_report_get_device_group(bigip_analytics_afm_sweeper_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_afm_sweeper_report_get_device_list(bigip_analytics_afm_sweeper_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_afm_sweeper_report_get_device_list(bigip_analytics_afm_sweeper_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_afm_sweeper_report_get_displayed_measure(bigip_analytics_afm_sweeper_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_afm_sweeper_report_get_displayed_measure(bigip_analytics_afm_sweeper_report object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_afm_sweeper_report_get_drilldown(bigip_analytics_afm_sweeper_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_afm_sweeper_report_get_drilldown(bigip_analytics_afm_sweeper_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_afm_sweeper_report_get_email_addresses(bigip_analytics_afm_sweeper_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_afm_sweeper_report_get_email_addresses(bigip_analytics_afm_sweeper_report object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_afm_sweeper_report_get_file(bigip_analytics_afm_sweeper_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_afm_sweeper_report_get_file(bigip_analytics_afm_sweeper_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_afm_sweeper_report_get_format(bigip_analytics_afm_sweeper_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_afm_sweeper_report_get_format(bigip_analytics_afm_sweeper_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_afm_sweeper_report_get_limit(bigip_analytics_afm_sweeper_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_afm_sweeper_report_get_limit(bigip_analytics_afm_sweeper_report object,
+                                             int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_afm_sweeper_report_get_measures(bigip_analytics_afm_sweeper_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_afm_sweeper_report_get_measures(bigip_analytics_afm_sweeper_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_afm_sweeper_report_get_order_by(bigip_analytics_afm_sweeper_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_afm_sweeper_report_get_order_by(bigip_analytics_afm_sweeper_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_afm_sweeper_report_get_range(bigip_analytics_afm_sweeper_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_afm_sweeper_report_get_range(bigip_analytics_afm_sweeper_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_afm_sweeper_report_get_smtp_config_override(bigip_analytics_afm_sweeper_report object, const char **value) {
+static inline bigip_got bigip_analytics_afm_sweeper_report_get_smtp_config_override(
+    bigip_analytics_afm_sweeper_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_afm_sweeper_report_get_view_by(bigip_analytics_afm_sweeper_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_afm_sweeper_report_get_view_by(bigip_analytics_afm_sweeper_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -1029,410 +1059,556 @@ static inline bigip_got bigip_analytics_afm_sweeper_report_get_view_by(bigip_ana
 #define BIGIP_ANALYTICS_AFM_SWEEPER_SCHEDULED_REPORT_KIND "analytics/afm-sweeper/scheduled-report"
 /** The access to `analytics/afm-sweeper/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_AFM_SWEEPER_SCHEDULED_REPORT_ACCESS "read"
-/** True, and the object, if the observation has the kind `analytics/afm-sweeper/scheduled-report`. */
-static inline bool bigip_analytics_afm_sweeper_scheduled_report_of(const bigip_observation *observation, bigip_analytics_afm_sweeper_scheduled_report *object) {
-    return bigip_model_of(observation, "analytics/afm-sweeper/scheduled-report", &object->observation);
+/** True, and the object, if the observation has the kind `analytics/afm-sweeper/scheduled-report`.
+ */
+static inline bool bigip_analytics_afm_sweeper_scheduled_report_of(
+    const bigip_observation *observation, bigip_analytics_afm_sweeper_scheduled_report *object) {
+    return bigip_model_of(observation, "analytics/afm-sweeper/scheduled-report",
+                          &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_app_service(bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_app_service(
+    bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_email_addresses(bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_email_addresses(
+    bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_first_time(bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_first_time(
+    bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_frequency(bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_frequency(
+    bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_include_total(bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_include_total(
+    bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_last_failure_time(bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_last_failure_time(
+    bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_last_run_error_message(bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_last_run_error_message(
+    bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_last_run_status(bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_last_run_status(
+    bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_last_sent_time(bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_last_sent_time(
+    bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_module_name(bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_module_name(
+    bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_next_time(bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_next_time(
+    bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_tm_partition(bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_tm_partition(
+    bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_predefined_report_name(bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_predefined_report_name(
+    bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_smtp_config(bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_smtp_config(
+    bigip_analytics_afm_sweeper_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
 // analytics/apm-api-protection/scheduled-report
 
 /** The kind `analytics/apm-api-protection/scheduled-report`. */
-#define BIGIP_ANALYTICS_APM_API_PROTECTION_SCHEDULED_REPORT_KIND "analytics/apm-api-protection/scheduled-report"
+#define BIGIP_ANALYTICS_APM_API_PROTECTION_SCHEDULED_REPORT_KIND                                   \
+    "analytics/apm-api-protection/scheduled-report"
 /** The access to `analytics/apm-api-protection/scheduled-report`: `refer`. */
 #define BIGIP_ANALYTICS_APM_API_PROTECTION_SCHEDULED_REPORT_ACCESS "refer"
-/** True, and the object, if the observation has the kind `analytics/apm-api-protection/scheduled-report`. */
-static inline bool bigip_analytics_apm_api_protection_scheduled_report_of(const bigip_observation *observation, bigip_analytics_apm_api_protection_scheduled_report *object) {
-    return bigip_model_of(observation, "analytics/apm-api-protection/scheduled-report", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `analytics/apm-api-protection/scheduled-report`. */
+static inline bool bigip_analytics_apm_api_protection_scheduled_report_of(
+    const bigip_observation *observation,
+    bigip_analytics_apm_api_protection_scheduled_report *object) {
+    return bigip_model_of(observation, "analytics/apm-api-protection/scheduled-report",
+                          &object->observation);
 }
 
 // analytics/application-security-anomalies/report
 
 /** The kind `analytics/application-security-anomalies/report`. */
-#define BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_REPORT_KIND "analytics/application-security-anomalies/report"
+#define BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_REPORT_KIND                                 \
+    "analytics/application-security-anomalies/report"
 /** The access to `analytics/application-security-anomalies/report`: `read`. */
 #define BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_REPORT_ACCESS "read"
-/** True, and the object, if the observation has the kind `analytics/application-security-anomalies/report`. */
-static inline bool bigip_analytics_application_security_anomalies_report_of(const bigip_observation *observation, bigip_analytics_application_security_anomalies_report *object) {
-    return bigip_model_of(observation, "analytics/application-security-anomalies/report", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `analytics/application-security-anomalies/report`. */
+static inline bool bigip_analytics_application_security_anomalies_report_of(
+    const bigip_observation *observation,
+    bigip_analytics_application_security_anomalies_report *object) {
+    return bigip_model_of(observation, "analytics/application-security-anomalies/report",
+                          &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_application_security_anomalies_report_get_device(bigip_analytics_application_security_anomalies_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_anomalies_report_get_device(
+    bigip_analytics_application_security_anomalies_report object, const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_application_security_anomalies_report_get_device_group(bigip_analytics_application_security_anomalies_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_anomalies_report_get_device_group(
+    bigip_analytics_application_security_anomalies_report object, const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_application_security_anomalies_report_get_device_list(bigip_analytics_application_security_anomalies_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_anomalies_report_get_device_list(
+    bigip_analytics_application_security_anomalies_report object, const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_application_security_anomalies_report_get_displayed_measure(bigip_analytics_application_security_anomalies_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_anomalies_report_get_displayed_measure(
+    bigip_analytics_application_security_anomalies_report object, const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_application_security_anomalies_report_get_drilldown(bigip_analytics_application_security_anomalies_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_anomalies_report_get_drilldown(
+    bigip_analytics_application_security_anomalies_report object, const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_application_security_anomalies_report_get_email_addresses(bigip_analytics_application_security_anomalies_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_anomalies_report_get_email_addresses(
+    bigip_analytics_application_security_anomalies_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_application_security_anomalies_report_get_file(bigip_analytics_application_security_anomalies_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_anomalies_report_get_file(
+    bigip_analytics_application_security_anomalies_report object, const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_application_security_anomalies_report_get_format(bigip_analytics_application_security_anomalies_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_anomalies_report_get_format(
+    bigip_analytics_application_security_anomalies_report object, const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_application_security_anomalies_report_get_limit(bigip_analytics_application_security_anomalies_report object, int64_t *value) {
+static inline bigip_got bigip_analytics_application_security_anomalies_report_get_limit(
+    bigip_analytics_application_security_anomalies_report object, int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_application_security_anomalies_report_get_measures(bigip_analytics_application_security_anomalies_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_anomalies_report_get_measures(
+    bigip_analytics_application_security_anomalies_report object, const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_application_security_anomalies_report_get_order_by(bigip_analytics_application_security_anomalies_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_anomalies_report_get_order_by(
+    bigip_analytics_application_security_anomalies_report object, const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_application_security_anomalies_report_get_range(bigip_analytics_application_security_anomalies_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_anomalies_report_get_range(
+    bigip_analytics_application_security_anomalies_report object, const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_application_security_anomalies_report_get_smtp_config_override(bigip_analytics_application_security_anomalies_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_anomalies_report_get_smtp_config_override(
+    bigip_analytics_application_security_anomalies_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_application_security_anomalies_report_get_view_by(bigip_analytics_application_security_anomalies_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_anomalies_report_get_view_by(
+    bigip_analytics_application_security_anomalies_report object, const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
 // analytics/application-security-anomalies/scheduled-report
 
 /** The kind `analytics/application-security-anomalies/scheduled-report`. */
-#define BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_SCHEDULED_REPORT_KIND "analytics/application-security-anomalies/scheduled-report"
+#define BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_SCHEDULED_REPORT_KIND                       \
+    "analytics/application-security-anomalies/scheduled-report"
 /** The access to `analytics/application-security-anomalies/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_SCHEDULED_REPORT_ACCESS "read"
-/** True, and the object, if the observation has the kind `analytics/application-security-anomalies/scheduled-report`. */
-static inline bool bigip_analytics_application_security_anomalies_scheduled_report_of(const bigip_observation *observation, bigip_analytics_application_security_anomalies_scheduled_report *object) {
-    return bigip_model_of(observation, "analytics/application-security-anomalies/scheduled-report", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `analytics/application-security-anomalies/scheduled-report`. */
+static inline bool bigip_analytics_application_security_anomalies_scheduled_report_of(
+    const bigip_observation *observation,
+    bigip_analytics_application_security_anomalies_scheduled_report *object) {
+    return bigip_model_of(observation, "analytics/application-security-anomalies/scheduled-report",
+                          &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_application_security_anomalies_scheduled_report_get_app_service(bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_anomalies_scheduled_report_get_app_service(
+    bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_application_security_anomalies_scheduled_report_get_email_addresses(bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_anomalies_scheduled_report_get_email_addresses(
+    bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_application_security_anomalies_scheduled_report_get_first_time(bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_anomalies_scheduled_report_get_first_time(
+    bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_application_security_anomalies_scheduled_report_get_frequency(bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_anomalies_scheduled_report_get_frequency(
+    bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_application_security_anomalies_scheduled_report_get_include_total(bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_anomalies_scheduled_report_get_include_total(
+    bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_application_security_anomalies_scheduled_report_get_last_failure_time(bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_anomalies_scheduled_report_get_last_failure_time(
+    bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_application_security_anomalies_scheduled_report_get_last_run_error_message(bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_anomalies_scheduled_report_get_last_run_error_message(
+    bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_application_security_anomalies_scheduled_report_get_last_run_status(bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_anomalies_scheduled_report_get_last_run_status(
+    bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_application_security_anomalies_scheduled_report_get_last_sent_time(bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_anomalies_scheduled_report_get_last_sent_time(
+    bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_application_security_anomalies_scheduled_report_get_module_name(bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_anomalies_scheduled_report_get_module_name(
+    bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_application_security_anomalies_scheduled_report_get_next_time(bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_anomalies_scheduled_report_get_next_time(
+    bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_application_security_anomalies_scheduled_report_get_tm_partition(bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_anomalies_scheduled_report_get_tm_partition(
+    bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_application_security_anomalies_scheduled_report_get_predefined_report_name(bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_anomalies_scheduled_report_get_predefined_report_name(
+    bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_application_security_anomalies_scheduled_report_get_smtp_config(bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_anomalies_scheduled_report_get_smtp_config(
+    bigip_analytics_application_security_anomalies_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
 // analytics/application-security-incidents/report
 
 /** The kind `analytics/application-security-incidents/report`. */
-#define BIGIP_ANALYTICS_APPLICATION_SECURITY_INCIDENTS_REPORT_KIND "analytics/application-security-incidents/report"
+#define BIGIP_ANALYTICS_APPLICATION_SECURITY_INCIDENTS_REPORT_KIND                                 \
+    "analytics/application-security-incidents/report"
 /** The access to `analytics/application-security-incidents/report`: `read`. */
 #define BIGIP_ANALYTICS_APPLICATION_SECURITY_INCIDENTS_REPORT_ACCESS "read"
-/** True, and the object, if the observation has the kind `analytics/application-security-incidents/report`. */
-static inline bool bigip_analytics_application_security_incidents_report_of(const bigip_observation *observation, bigip_analytics_application_security_incidents_report *object) {
-    return bigip_model_of(observation, "analytics/application-security-incidents/report", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `analytics/application-security-incidents/report`. */
+static inline bool bigip_analytics_application_security_incidents_report_of(
+    const bigip_observation *observation,
+    bigip_analytics_application_security_incidents_report *object) {
+    return bigip_model_of(observation, "analytics/application-security-incidents/report",
+                          &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_application_security_incidents_report_get_device(bigip_analytics_application_security_incidents_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_incidents_report_get_device(
+    bigip_analytics_application_security_incidents_report object, const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_application_security_incidents_report_get_device_group(bigip_analytics_application_security_incidents_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_incidents_report_get_device_group(
+    bigip_analytics_application_security_incidents_report object, const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_application_security_incidents_report_get_device_list(bigip_analytics_application_security_incidents_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_incidents_report_get_device_list(
+    bigip_analytics_application_security_incidents_report object, const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_application_security_incidents_report_get_displayed_measure(bigip_analytics_application_security_incidents_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_incidents_report_get_displayed_measure(
+    bigip_analytics_application_security_incidents_report object, const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_application_security_incidents_report_get_drilldown(bigip_analytics_application_security_incidents_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_incidents_report_get_drilldown(
+    bigip_analytics_application_security_incidents_report object, const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_application_security_incidents_report_get_email_addresses(bigip_analytics_application_security_incidents_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_incidents_report_get_email_addresses(
+    bigip_analytics_application_security_incidents_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_application_security_incidents_report_get_file(bigip_analytics_application_security_incidents_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_incidents_report_get_file(
+    bigip_analytics_application_security_incidents_report object, const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_application_security_incidents_report_get_format(bigip_analytics_application_security_incidents_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_incidents_report_get_format(
+    bigip_analytics_application_security_incidents_report object, const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_application_security_incidents_report_get_limit(bigip_analytics_application_security_incidents_report object, int64_t *value) {
+static inline bigip_got bigip_analytics_application_security_incidents_report_get_limit(
+    bigip_analytics_application_security_incidents_report object, int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_application_security_incidents_report_get_measures(bigip_analytics_application_security_incidents_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_incidents_report_get_measures(
+    bigip_analytics_application_security_incidents_report object, const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_application_security_incidents_report_get_order_by(bigip_analytics_application_security_incidents_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_incidents_report_get_order_by(
+    bigip_analytics_application_security_incidents_report object, const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_application_security_incidents_report_get_range(bigip_analytics_application_security_incidents_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_incidents_report_get_range(
+    bigip_analytics_application_security_incidents_report object, const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_application_security_incidents_report_get_smtp_config_override(bigip_analytics_application_security_incidents_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_incidents_report_get_smtp_config_override(
+    bigip_analytics_application_security_incidents_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_application_security_incidents_report_get_view_by(bigip_analytics_application_security_incidents_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_incidents_report_get_view_by(
+    bigip_analytics_application_security_incidents_report object, const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
 // analytics/application-security-network/report
 
 /** The kind `analytics/application-security-network/report`. */
-#define BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_REPORT_KIND "analytics/application-security-network/report"
+#define BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_REPORT_KIND                                   \
+    "analytics/application-security-network/report"
 /** The access to `analytics/application-security-network/report`: `read`. */
 #define BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_REPORT_ACCESS "read"
-/** True, and the object, if the observation has the kind `analytics/application-security-network/report`. */
-static inline bool bigip_analytics_application_security_network_report_of(const bigip_observation *observation, bigip_analytics_application_security_network_report *object) {
-    return bigip_model_of(observation, "analytics/application-security-network/report", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `analytics/application-security-network/report`. */
+static inline bool bigip_analytics_application_security_network_report_of(
+    const bigip_observation *observation,
+    bigip_analytics_application_security_network_report *object) {
+    return bigip_model_of(observation, "analytics/application-security-network/report",
+                          &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_application_security_network_report_get_device(bigip_analytics_application_security_network_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_network_report_get_device(
+    bigip_analytics_application_security_network_report object, const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_application_security_network_report_get_device_group(bigip_analytics_application_security_network_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_network_report_get_device_group(
+    bigip_analytics_application_security_network_report object, const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_application_security_network_report_get_device_list(bigip_analytics_application_security_network_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_network_report_get_device_list(
+    bigip_analytics_application_security_network_report object, const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_application_security_network_report_get_displayed_measure(bigip_analytics_application_security_network_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_network_report_get_displayed_measure(
+    bigip_analytics_application_security_network_report object, const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_application_security_network_report_get_drilldown(bigip_analytics_application_security_network_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_network_report_get_drilldown(
+    bigip_analytics_application_security_network_report object, const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_application_security_network_report_get_email_addresses(bigip_analytics_application_security_network_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_network_report_get_email_addresses(
+    bigip_analytics_application_security_network_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_application_security_network_report_get_file(bigip_analytics_application_security_network_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_network_report_get_file(
+    bigip_analytics_application_security_network_report object, const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_application_security_network_report_get_format(bigip_analytics_application_security_network_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_network_report_get_format(
+    bigip_analytics_application_security_network_report object, const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_application_security_network_report_get_limit(bigip_analytics_application_security_network_report object, int64_t *value) {
+static inline bigip_got bigip_analytics_application_security_network_report_get_limit(
+    bigip_analytics_application_security_network_report object, int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_application_security_network_report_get_measures(bigip_analytics_application_security_network_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_network_report_get_measures(
+    bigip_analytics_application_security_network_report object, const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_application_security_network_report_get_order_by(bigip_analytics_application_security_network_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_network_report_get_order_by(
+    bigip_analytics_application_security_network_report object, const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_application_security_network_report_get_range(bigip_analytics_application_security_network_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_network_report_get_range(
+    bigip_analytics_application_security_network_report object, const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_application_security_network_report_get_smtp_config_override(bigip_analytics_application_security_network_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_network_report_get_smtp_config_override(
+    bigip_analytics_application_security_network_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_application_security_network_report_get_view_by(bigip_analytics_application_security_network_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_network_report_get_view_by(
+    bigip_analytics_application_security_network_report object, const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
 // analytics/application-security-network/scheduled-report
 
 /** The kind `analytics/application-security-network/scheduled-report`. */
-#define BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_SCHEDULED_REPORT_KIND "analytics/application-security-network/scheduled-report"
+#define BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_SCHEDULED_REPORT_KIND                         \
+    "analytics/application-security-network/scheduled-report"
 /** The access to `analytics/application-security-network/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_SCHEDULED_REPORT_ACCESS "read"
-/** True, and the object, if the observation has the kind `analytics/application-security-network/scheduled-report`. */
-static inline bool bigip_analytics_application_security_network_scheduled_report_of(const bigip_observation *observation, bigip_analytics_application_security_network_scheduled_report *object) {
-    return bigip_model_of(observation, "analytics/application-security-network/scheduled-report", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `analytics/application-security-network/scheduled-report`. */
+static inline bool bigip_analytics_application_security_network_scheduled_report_of(
+    const bigip_observation *observation,
+    bigip_analytics_application_security_network_scheduled_report *object) {
+    return bigip_model_of(observation, "analytics/application-security-network/scheduled-report",
+                          &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_application_security_network_scheduled_report_get_app_service(bigip_analytics_application_security_network_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_network_scheduled_report_get_app_service(
+    bigip_analytics_application_security_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_application_security_network_scheduled_report_get_email_addresses(bigip_analytics_application_security_network_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_network_scheduled_report_get_email_addresses(
+    bigip_analytics_application_security_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_application_security_network_scheduled_report_get_first_time(bigip_analytics_application_security_network_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_network_scheduled_report_get_first_time(
+    bigip_analytics_application_security_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_application_security_network_scheduled_report_get_frequency(bigip_analytics_application_security_network_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_network_scheduled_report_get_frequency(
+    bigip_analytics_application_security_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_application_security_network_scheduled_report_get_include_total(bigip_analytics_application_security_network_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_network_scheduled_report_get_include_total(
+    bigip_analytics_application_security_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_application_security_network_scheduled_report_get_last_failure_time(bigip_analytics_application_security_network_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_network_scheduled_report_get_last_failure_time(
+    bigip_analytics_application_security_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_application_security_network_scheduled_report_get_last_run_error_message(bigip_analytics_application_security_network_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_network_scheduled_report_get_last_run_error_message(
+    bigip_analytics_application_security_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_application_security_network_scheduled_report_get_last_run_status(bigip_analytics_application_security_network_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_network_scheduled_report_get_last_run_status(
+    bigip_analytics_application_security_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_application_security_network_scheduled_report_get_last_sent_time(bigip_analytics_application_security_network_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_network_scheduled_report_get_last_sent_time(
+    bigip_analytics_application_security_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_application_security_network_scheduled_report_get_module_name(bigip_analytics_application_security_network_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_network_scheduled_report_get_module_name(
+    bigip_analytics_application_security_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_application_security_network_scheduled_report_get_next_time(bigip_analytics_application_security_network_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_network_scheduled_report_get_next_time(
+    bigip_analytics_application_security_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_application_security_network_scheduled_report_get_tm_partition(bigip_analytics_application_security_network_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_network_scheduled_report_get_tm_partition(
+    bigip_analytics_application_security_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_application_security_network_scheduled_report_get_predefined_report_name(bigip_analytics_application_security_network_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_network_scheduled_report_get_predefined_report_name(
+    bigip_analytics_application_security_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_application_security_network_scheduled_report_get_smtp_config(bigip_analytics_application_security_network_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_network_scheduled_report_get_smtp_config(
+    bigip_analytics_application_security_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -1442,131 +1618,169 @@ static inline bigip_got bigip_analytics_application_security_network_scheduled_r
 #define BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_KIND "analytics/application-security/report"
 /** The access to `analytics/application-security/report`: `read`. */
 #define BIGIP_ANALYTICS_APPLICATION_SECURITY_REPORT_ACCESS "read"
-/** True, and the object, if the observation has the kind `analytics/application-security/report`. */
-static inline bool bigip_analytics_application_security_report_of(const bigip_observation *observation, bigip_analytics_application_security_report *object) {
-    return bigip_model_of(observation, "analytics/application-security/report", &object->observation);
+/** True, and the object, if the observation has the kind `analytics/application-security/report`.
+ */
+static inline bool bigip_analytics_application_security_report_of(
+    const bigip_observation *observation, bigip_analytics_application_security_report *object) {
+    return bigip_model_of(observation, "analytics/application-security/report",
+                          &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_application_security_report_get_device(bigip_analytics_application_security_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_report_get_device(
+    bigip_analytics_application_security_report object, const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_application_security_report_get_device_group(bigip_analytics_application_security_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_report_get_device_group(
+    bigip_analytics_application_security_report object, const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_application_security_report_get_device_list(bigip_analytics_application_security_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_report_get_device_list(
+    bigip_analytics_application_security_report object, const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_application_security_report_get_displayed_measure(bigip_analytics_application_security_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_report_get_displayed_measure(
+    bigip_analytics_application_security_report object, const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_application_security_report_get_drilldown(bigip_analytics_application_security_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_report_get_drilldown(
+    bigip_analytics_application_security_report object, const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_application_security_report_get_email_addresses(bigip_analytics_application_security_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_report_get_email_addresses(
+    bigip_analytics_application_security_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_application_security_report_get_file(bigip_analytics_application_security_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_report_get_file(
+    bigip_analytics_application_security_report object, const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_application_security_report_get_format(bigip_analytics_application_security_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_report_get_format(
+    bigip_analytics_application_security_report object, const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_application_security_report_get_limit(bigip_analytics_application_security_report object, int64_t *value) {
+static inline bigip_got bigip_analytics_application_security_report_get_limit(
+    bigip_analytics_application_security_report object, int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_application_security_report_get_measures(bigip_analytics_application_security_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_report_get_measures(
+    bigip_analytics_application_security_report object, const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_application_security_report_get_order_by(bigip_analytics_application_security_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_report_get_order_by(
+    bigip_analytics_application_security_report object, const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_application_security_report_get_range(bigip_analytics_application_security_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_report_get_range(
+    bigip_analytics_application_security_report object, const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_application_security_report_get_smtp_config_override(bigip_analytics_application_security_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_report_get_smtp_config_override(
+    bigip_analytics_application_security_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_application_security_report_get_view_by(bigip_analytics_application_security_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_report_get_view_by(
+    bigip_analytics_application_security_report object, const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
 // analytics/application-security/scheduled-report
 
 /** The kind `analytics/application-security/scheduled-report`. */
-#define BIGIP_ANALYTICS_APPLICATION_SECURITY_SCHEDULED_REPORT_KIND "analytics/application-security/scheduled-report"
+#define BIGIP_ANALYTICS_APPLICATION_SECURITY_SCHEDULED_REPORT_KIND                                 \
+    "analytics/application-security/scheduled-report"
 /** The access to `analytics/application-security/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_APPLICATION_SECURITY_SCHEDULED_REPORT_ACCESS "read"
-/** True, and the object, if the observation has the kind `analytics/application-security/scheduled-report`. */
-static inline bool bigip_analytics_application_security_scheduled_report_of(const bigip_observation *observation, bigip_analytics_application_security_scheduled_report *object) {
-    return bigip_model_of(observation, "analytics/application-security/scheduled-report", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `analytics/application-security/scheduled-report`. */
+static inline bool bigip_analytics_application_security_scheduled_report_of(
+    const bigip_observation *observation,
+    bigip_analytics_application_security_scheduled_report *object) {
+    return bigip_model_of(observation, "analytics/application-security/scheduled-report",
+                          &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_application_security_scheduled_report_get_app_service(bigip_analytics_application_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_scheduled_report_get_app_service(
+    bigip_analytics_application_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_application_security_scheduled_report_get_email_addresses(bigip_analytics_application_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_scheduled_report_get_email_addresses(
+    bigip_analytics_application_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_application_security_scheduled_report_get_first_time(bigip_analytics_application_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_scheduled_report_get_first_time(
+    bigip_analytics_application_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_application_security_scheduled_report_get_frequency(bigip_analytics_application_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_scheduled_report_get_frequency(
+    bigip_analytics_application_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_application_security_scheduled_report_get_include_total(bigip_analytics_application_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_scheduled_report_get_include_total(
+    bigip_analytics_application_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_application_security_scheduled_report_get_last_failure_time(bigip_analytics_application_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_scheduled_report_get_last_failure_time(
+    bigip_analytics_application_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_application_security_scheduled_report_get_last_run_error_message(bigip_analytics_application_security_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_scheduled_report_get_last_run_error_message(
+    bigip_analytics_application_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_application_security_scheduled_report_get_last_run_status(bigip_analytics_application_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_scheduled_report_get_last_run_status(
+    bigip_analytics_application_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_application_security_scheduled_report_get_last_sent_time(bigip_analytics_application_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_scheduled_report_get_last_sent_time(
+    bigip_analytics_application_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_application_security_scheduled_report_get_module_name(bigip_analytics_application_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_scheduled_report_get_module_name(
+    bigip_analytics_application_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_application_security_scheduled_report_get_next_time(bigip_analytics_application_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_scheduled_report_get_next_time(
+    bigip_analytics_application_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_application_security_scheduled_report_get_tm_partition(bigip_analytics_application_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_scheduled_report_get_tm_partition(
+    bigip_analytics_application_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_application_security_scheduled_report_get_predefined_report_name(bigip_analytics_application_security_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_application_security_scheduled_report_get_predefined_report_name(
+    bigip_analytics_application_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_application_security_scheduled_report_get_smtp_config(bigip_analytics_application_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_application_security_scheduled_report_get_smtp_config(
+    bigip_analytics_application_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -1577,63 +1791,92 @@ static inline bigip_got bigip_analytics_application_security_scheduled_report_ge
 /** The access to `analytics/asm-bypass/report`: `read`. */
 #define BIGIP_ANALYTICS_ASM_BYPASS_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/asm-bypass/report`. */
-static inline bool bigip_analytics_asm_bypass_report_of(const bigip_observation *observation, bigip_analytics_asm_bypass_report *object) {
+static inline bool bigip_analytics_asm_bypass_report_of(const bigip_observation *observation,
+                                                        bigip_analytics_asm_bypass_report *object) {
     return bigip_model_of(observation, "analytics/asm-bypass/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_asm_bypass_report_get_device(bigip_analytics_asm_bypass_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_bypass_report_get_device(bigip_analytics_asm_bypass_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_asm_bypass_report_get_device_group(bigip_analytics_asm_bypass_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_bypass_report_get_device_group(bigip_analytics_asm_bypass_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_asm_bypass_report_get_device_list(bigip_analytics_asm_bypass_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_bypass_report_get_device_list(bigip_analytics_asm_bypass_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_asm_bypass_report_get_displayed_measure(bigip_analytics_asm_bypass_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_bypass_report_get_displayed_measure(bigip_analytics_asm_bypass_report object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_asm_bypass_report_get_drilldown(bigip_analytics_asm_bypass_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_bypass_report_get_drilldown(bigip_analytics_asm_bypass_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_asm_bypass_report_get_email_addresses(bigip_analytics_asm_bypass_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_bypass_report_get_email_addresses(bigip_analytics_asm_bypass_report object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_asm_bypass_report_get_file(bigip_analytics_asm_bypass_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_bypass_report_get_file(bigip_analytics_asm_bypass_report object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_asm_bypass_report_get_format(bigip_analytics_asm_bypass_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_bypass_report_get_format(bigip_analytics_asm_bypass_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_asm_bypass_report_get_limit(bigip_analytics_asm_bypass_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_asm_bypass_report_get_limit(bigip_analytics_asm_bypass_report object,
+                                            int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_asm_bypass_report_get_measures(bigip_analytics_asm_bypass_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_bypass_report_get_measures(bigip_analytics_asm_bypass_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_asm_bypass_report_get_order_by(bigip_analytics_asm_bypass_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_bypass_report_get_order_by(bigip_analytics_asm_bypass_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_asm_bypass_report_get_range(bigip_analytics_asm_bypass_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_bypass_report_get_range(bigip_analytics_asm_bypass_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_asm_bypass_report_get_smtp_config_override(bigip_analytics_asm_bypass_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_bypass_report_get_smtp_config_override(bigip_analytics_asm_bypass_report object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_asm_bypass_report_get_view_by(bigip_analytics_asm_bypass_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_bypass_report_get_view_by(bigip_analytics_asm_bypass_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -1643,64 +1886,81 @@ static inline bigip_got bigip_analytics_asm_bypass_report_get_view_by(bigip_anal
 #define BIGIP_ANALYTICS_ASM_BYPASS_SCHEDULED_REPORT_KIND "analytics/asm-bypass/scheduled-report"
 /** The access to `analytics/asm-bypass/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_ASM_BYPASS_SCHEDULED_REPORT_ACCESS "read"
-/** True, and the object, if the observation has the kind `analytics/asm-bypass/scheduled-report`. */
-static inline bool bigip_analytics_asm_bypass_scheduled_report_of(const bigip_observation *observation, bigip_analytics_asm_bypass_scheduled_report *object) {
-    return bigip_model_of(observation, "analytics/asm-bypass/scheduled-report", &object->observation);
+/** True, and the object, if the observation has the kind `analytics/asm-bypass/scheduled-report`.
+ */
+static inline bool bigip_analytics_asm_bypass_scheduled_report_of(
+    const bigip_observation *observation, bigip_analytics_asm_bypass_scheduled_report *object) {
+    return bigip_model_of(observation, "analytics/asm-bypass/scheduled-report",
+                          &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_app_service(bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_app_service(
+    bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_email_addresses(bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_email_addresses(
+    bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_first_time(bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_first_time(
+    bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_frequency(bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_frequency(
+    bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_include_total(bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_include_total(
+    bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_last_failure_time(bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_last_failure_time(
+    bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_last_run_error_message(bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_last_run_error_message(
+    bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_last_run_status(bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_last_run_status(
+    bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_last_sent_time(bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_last_sent_time(
+    bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_module_name(bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_module_name(
+    bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_next_time(bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_next_time(
+    bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_tm_partition(bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_tm_partition(
+    bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_predefined_report_name(bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_predefined_report_name(
+    bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_smtp_config(bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_smtp_config(
+    bigip_analytics_asm_bypass_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -1711,63 +1971,90 @@ static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_smtp_con
 /** The access to `analytics/asm-cpu/report`: `read`. */
 #define BIGIP_ANALYTICS_ASM_CPU_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/asm-cpu/report`. */
-static inline bool bigip_analytics_asm_cpu_report_of(const bigip_observation *observation, bigip_analytics_asm_cpu_report *object) {
+static inline bool bigip_analytics_asm_cpu_report_of(const bigip_observation *observation,
+                                                     bigip_analytics_asm_cpu_report *object) {
     return bigip_model_of(observation, "analytics/asm-cpu/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_asm_cpu_report_get_device(bigip_analytics_asm_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_cpu_report_get_device(bigip_analytics_asm_cpu_report object,
+                                          const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_asm_cpu_report_get_device_group(bigip_analytics_asm_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_cpu_report_get_device_group(bigip_analytics_asm_cpu_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_asm_cpu_report_get_device_list(bigip_analytics_asm_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_cpu_report_get_device_list(bigip_analytics_asm_cpu_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_asm_cpu_report_get_displayed_measure(bigip_analytics_asm_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_cpu_report_get_displayed_measure(bigip_analytics_asm_cpu_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_asm_cpu_report_get_drilldown(bigip_analytics_asm_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_cpu_report_get_drilldown(bigip_analytics_asm_cpu_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_asm_cpu_report_get_email_addresses(bigip_analytics_asm_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_cpu_report_get_email_addresses(bigip_analytics_asm_cpu_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_asm_cpu_report_get_file(bigip_analytics_asm_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_cpu_report_get_file(bigip_analytics_asm_cpu_report object, const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_asm_cpu_report_get_format(bigip_analytics_asm_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_cpu_report_get_format(bigip_analytics_asm_cpu_report object,
+                                          const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_asm_cpu_report_get_limit(bigip_analytics_asm_cpu_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_asm_cpu_report_get_limit(bigip_analytics_asm_cpu_report object, int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_asm_cpu_report_get_measures(bigip_analytics_asm_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_cpu_report_get_measures(bigip_analytics_asm_cpu_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_asm_cpu_report_get_order_by(bigip_analytics_asm_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_cpu_report_get_order_by(bigip_analytics_asm_cpu_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_asm_cpu_report_get_range(bigip_analytics_asm_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_cpu_report_get_range(bigip_analytics_asm_cpu_report object,
+                                         const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_asm_cpu_report_get_smtp_config_override(bigip_analytics_asm_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_cpu_report_get_smtp_config_override(bigip_analytics_asm_cpu_report object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_asm_cpu_report_get_view_by(bigip_analytics_asm_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_cpu_report_get_view_by(bigip_analytics_asm_cpu_report object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -1778,63 +2065,79 @@ static inline bigip_got bigip_analytics_asm_cpu_report_get_view_by(bigip_analyti
 /** The access to `analytics/asm-cpu/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_ASM_CPU_SCHEDULED_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/asm-cpu/scheduled-report`. */
-static inline bool bigip_analytics_asm_cpu_scheduled_report_of(const bigip_observation *observation, bigip_analytics_asm_cpu_scheduled_report *object) {
+static inline bool
+bigip_analytics_asm_cpu_scheduled_report_of(const bigip_observation *observation,
+                                            bigip_analytics_asm_cpu_scheduled_report *object) {
     return bigip_model_of(observation, "analytics/asm-cpu/scheduled-report", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_app_service(bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_app_service(
+    bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_email_addresses(bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_email_addresses(
+    bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_first_time(bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_first_time(
+    bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_frequency(bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_frequency(
+    bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_include_total(bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_include_total(
+    bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_last_failure_time(bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_last_failure_time(
+    bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_last_run_error_message(bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_last_run_error_message(
+    bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_last_run_status(bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_last_run_status(
+    bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_last_sent_time(bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_last_sent_time(
+    bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_module_name(bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_module_name(
+    bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_next_time(bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_next_time(
+    bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_tm_partition(bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_tm_partition(
+    bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_predefined_report_name(bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_predefined_report_name(
+    bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_smtp_config(bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_smtp_config(
+    bigip_analytics_asm_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -1844,131 +2147,166 @@ static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_smtp_config
 #define BIGIP_ANALYTICS_ASM_ENFORCED_ENTITIES_REPORT_KIND "analytics/asm-enforced-entities/report"
 /** The access to `analytics/asm-enforced-entities/report`: `read`. */
 #define BIGIP_ANALYTICS_ASM_ENFORCED_ENTITIES_REPORT_ACCESS "read"
-/** True, and the object, if the observation has the kind `analytics/asm-enforced-entities/report`. */
-static inline bool bigip_analytics_asm_enforced_entities_report_of(const bigip_observation *observation, bigip_analytics_asm_enforced_entities_report *object) {
-    return bigip_model_of(observation, "analytics/asm-enforced-entities/report", &object->observation);
+/** True, and the object, if the observation has the kind `analytics/asm-enforced-entities/report`.
+ */
+static inline bool bigip_analytics_asm_enforced_entities_report_of(
+    const bigip_observation *observation, bigip_analytics_asm_enforced_entities_report *object) {
+    return bigip_model_of(observation, "analytics/asm-enforced-entities/report",
+                          &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_device(bigip_analytics_asm_enforced_entities_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_device(
+    bigip_analytics_asm_enforced_entities_report object, const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_device_group(bigip_analytics_asm_enforced_entities_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_device_group(
+    bigip_analytics_asm_enforced_entities_report object, const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_device_list(bigip_analytics_asm_enforced_entities_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_device_list(
+    bigip_analytics_asm_enforced_entities_report object, const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_displayed_measure(bigip_analytics_asm_enforced_entities_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_displayed_measure(
+    bigip_analytics_asm_enforced_entities_report object, const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_drilldown(bigip_analytics_asm_enforced_entities_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_drilldown(
+    bigip_analytics_asm_enforced_entities_report object, const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_email_addresses(bigip_analytics_asm_enforced_entities_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_email_addresses(
+    bigip_analytics_asm_enforced_entities_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_file(bigip_analytics_asm_enforced_entities_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_file(
+    bigip_analytics_asm_enforced_entities_report object, const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_format(bigip_analytics_asm_enforced_entities_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_format(
+    bigip_analytics_asm_enforced_entities_report object, const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_limit(bigip_analytics_asm_enforced_entities_report object, int64_t *value) {
+static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_limit(
+    bigip_analytics_asm_enforced_entities_report object, int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_measures(bigip_analytics_asm_enforced_entities_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_measures(
+    bigip_analytics_asm_enforced_entities_report object, const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_order_by(bigip_analytics_asm_enforced_entities_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_order_by(
+    bigip_analytics_asm_enforced_entities_report object, const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_range(bigip_analytics_asm_enforced_entities_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_range(
+    bigip_analytics_asm_enforced_entities_report object, const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_smtp_config_override(bigip_analytics_asm_enforced_entities_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_smtp_config_override(
+    bigip_analytics_asm_enforced_entities_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_view_by(bigip_analytics_asm_enforced_entities_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_view_by(
+    bigip_analytics_asm_enforced_entities_report object, const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
 // analytics/asm-learning-suggestions/report
 
 /** The kind `analytics/asm-learning-suggestions/report`. */
-#define BIGIP_ANALYTICS_ASM_LEARNING_SUGGESTIONS_REPORT_KIND "analytics/asm-learning-suggestions/report"
+#define BIGIP_ANALYTICS_ASM_LEARNING_SUGGESTIONS_REPORT_KIND                                       \
+    "analytics/asm-learning-suggestions/report"
 /** The access to `analytics/asm-learning-suggestions/report`: `read`. */
 #define BIGIP_ANALYTICS_ASM_LEARNING_SUGGESTIONS_REPORT_ACCESS "read"
-/** True, and the object, if the observation has the kind `analytics/asm-learning-suggestions/report`. */
-static inline bool bigip_analytics_asm_learning_suggestions_report_of(const bigip_observation *observation, bigip_analytics_asm_learning_suggestions_report *object) {
-    return bigip_model_of(observation, "analytics/asm-learning-suggestions/report", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `analytics/asm-learning-suggestions/report`. */
+static inline bool bigip_analytics_asm_learning_suggestions_report_of(
+    const bigip_observation *observation, bigip_analytics_asm_learning_suggestions_report *object) {
+    return bigip_model_of(observation, "analytics/asm-learning-suggestions/report",
+                          &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_device(bigip_analytics_asm_learning_suggestions_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_device(
+    bigip_analytics_asm_learning_suggestions_report object, const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_device_group(bigip_analytics_asm_learning_suggestions_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_device_group(
+    bigip_analytics_asm_learning_suggestions_report object, const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_device_list(bigip_analytics_asm_learning_suggestions_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_device_list(
+    bigip_analytics_asm_learning_suggestions_report object, const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_displayed_measure(bigip_analytics_asm_learning_suggestions_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_displayed_measure(
+    bigip_analytics_asm_learning_suggestions_report object, const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_drilldown(bigip_analytics_asm_learning_suggestions_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_drilldown(
+    bigip_analytics_asm_learning_suggestions_report object, const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_email_addresses(bigip_analytics_asm_learning_suggestions_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_email_addresses(
+    bigip_analytics_asm_learning_suggestions_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_file(bigip_analytics_asm_learning_suggestions_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_file(
+    bigip_analytics_asm_learning_suggestions_report object, const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_format(bigip_analytics_asm_learning_suggestions_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_format(
+    bigip_analytics_asm_learning_suggestions_report object, const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_limit(bigip_analytics_asm_learning_suggestions_report object, int64_t *value) {
+static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_limit(
+    bigip_analytics_asm_learning_suggestions_report object, int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_measures(bigip_analytics_asm_learning_suggestions_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_measures(
+    bigip_analytics_asm_learning_suggestions_report object, const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_order_by(bigip_analytics_asm_learning_suggestions_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_order_by(
+    bigip_analytics_asm_learning_suggestions_report object, const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_range(bigip_analytics_asm_learning_suggestions_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_range(
+    bigip_analytics_asm_learning_suggestions_report object, const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_smtp_config_override(bigip_analytics_asm_learning_suggestions_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_smtp_config_override(
+    bigip_analytics_asm_learning_suggestions_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_view_by(bigip_analytics_asm_learning_suggestions_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_view_by(
+    bigip_analytics_asm_learning_suggestions_report object, const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -1979,63 +2317,92 @@ static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_view
 /** The access to `analytics/asm-memory/report`: `read`. */
 #define BIGIP_ANALYTICS_ASM_MEMORY_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/asm-memory/report`. */
-static inline bool bigip_analytics_asm_memory_report_of(const bigip_observation *observation, bigip_analytics_asm_memory_report *object) {
+static inline bool bigip_analytics_asm_memory_report_of(const bigip_observation *observation,
+                                                        bigip_analytics_asm_memory_report *object) {
     return bigip_model_of(observation, "analytics/asm-memory/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_asm_memory_report_get_device(bigip_analytics_asm_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_memory_report_get_device(bigip_analytics_asm_memory_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_asm_memory_report_get_device_group(bigip_analytics_asm_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_memory_report_get_device_group(bigip_analytics_asm_memory_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_asm_memory_report_get_device_list(bigip_analytics_asm_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_memory_report_get_device_list(bigip_analytics_asm_memory_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_asm_memory_report_get_displayed_measure(bigip_analytics_asm_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_memory_report_get_displayed_measure(bigip_analytics_asm_memory_report object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_asm_memory_report_get_drilldown(bigip_analytics_asm_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_memory_report_get_drilldown(bigip_analytics_asm_memory_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_asm_memory_report_get_email_addresses(bigip_analytics_asm_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_memory_report_get_email_addresses(bigip_analytics_asm_memory_report object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_asm_memory_report_get_file(bigip_analytics_asm_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_memory_report_get_file(bigip_analytics_asm_memory_report object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_asm_memory_report_get_format(bigip_analytics_asm_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_memory_report_get_format(bigip_analytics_asm_memory_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_asm_memory_report_get_limit(bigip_analytics_asm_memory_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_asm_memory_report_get_limit(bigip_analytics_asm_memory_report object,
+                                            int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_asm_memory_report_get_measures(bigip_analytics_asm_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_memory_report_get_measures(bigip_analytics_asm_memory_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_asm_memory_report_get_order_by(bigip_analytics_asm_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_memory_report_get_order_by(bigip_analytics_asm_memory_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_asm_memory_report_get_range(bigip_analytics_asm_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_memory_report_get_range(bigip_analytics_asm_memory_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_asm_memory_report_get_smtp_config_override(bigip_analytics_asm_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_memory_report_get_smtp_config_override(bigip_analytics_asm_memory_report object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_asm_memory_report_get_view_by(bigip_analytics_asm_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_memory_report_get_view_by(bigip_analytics_asm_memory_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -2045,64 +2412,81 @@ static inline bigip_got bigip_analytics_asm_memory_report_get_view_by(bigip_anal
 #define BIGIP_ANALYTICS_ASM_MEMORY_SCHEDULED_REPORT_KIND "analytics/asm-memory/scheduled-report"
 /** The access to `analytics/asm-memory/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_ASM_MEMORY_SCHEDULED_REPORT_ACCESS "read"
-/** True, and the object, if the observation has the kind `analytics/asm-memory/scheduled-report`. */
-static inline bool bigip_analytics_asm_memory_scheduled_report_of(const bigip_observation *observation, bigip_analytics_asm_memory_scheduled_report *object) {
-    return bigip_model_of(observation, "analytics/asm-memory/scheduled-report", &object->observation);
+/** True, and the object, if the observation has the kind `analytics/asm-memory/scheduled-report`.
+ */
+static inline bool bigip_analytics_asm_memory_scheduled_report_of(
+    const bigip_observation *observation, bigip_analytics_asm_memory_scheduled_report *object) {
+    return bigip_model_of(observation, "analytics/asm-memory/scheduled-report",
+                          &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_app_service(bigip_analytics_asm_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_app_service(
+    bigip_analytics_asm_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_email_addresses(bigip_analytics_asm_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_email_addresses(
+    bigip_analytics_asm_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_first_time(bigip_analytics_asm_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_first_time(
+    bigip_analytics_asm_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_frequency(bigip_analytics_asm_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_frequency(
+    bigip_analytics_asm_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_include_total(bigip_analytics_asm_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_include_total(
+    bigip_analytics_asm_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_last_failure_time(bigip_analytics_asm_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_last_failure_time(
+    bigip_analytics_asm_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_last_run_error_message(bigip_analytics_asm_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_last_run_error_message(
+    bigip_analytics_asm_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_last_run_status(bigip_analytics_asm_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_last_run_status(
+    bigip_analytics_asm_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_last_sent_time(bigip_analytics_asm_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_last_sent_time(
+    bigip_analytics_asm_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_module_name(bigip_analytics_asm_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_module_name(
+    bigip_analytics_asm_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_next_time(bigip_analytics_asm_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_next_time(
+    bigip_analytics_asm_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_tm_partition(bigip_analytics_asm_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_tm_partition(
+    bigip_analytics_asm_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_predefined_report_name(bigip_analytics_asm_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_predefined_report_name(
+    bigip_analytics_asm_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_smtp_config(bigip_analytics_asm_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_smtp_config(
+    bigip_analytics_asm_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -2113,63 +2497,80 @@ static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_smtp_con
 /** The access to `analytics/asm-policy-changes/report`: `read`. */
 #define BIGIP_ANALYTICS_ASM_POLICY_CHANGES_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/asm-policy-changes/report`. */
-static inline bool bigip_analytics_asm_policy_changes_report_of(const bigip_observation *observation, bigip_analytics_asm_policy_changes_report *object) {
+static inline bool
+bigip_analytics_asm_policy_changes_report_of(const bigip_observation *observation,
+                                             bigip_analytics_asm_policy_changes_report *object) {
     return bigip_model_of(observation, "analytics/asm-policy-changes/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_asm_policy_changes_report_get_device(bigip_analytics_asm_policy_changes_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_policy_changes_report_get_device(
+    bigip_analytics_asm_policy_changes_report object, const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_asm_policy_changes_report_get_device_group(bigip_analytics_asm_policy_changes_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_policy_changes_report_get_device_group(
+    bigip_analytics_asm_policy_changes_report object, const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_asm_policy_changes_report_get_device_list(bigip_analytics_asm_policy_changes_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_policy_changes_report_get_device_list(
+    bigip_analytics_asm_policy_changes_report object, const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_asm_policy_changes_report_get_displayed_measure(bigip_analytics_asm_policy_changes_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_policy_changes_report_get_displayed_measure(
+    bigip_analytics_asm_policy_changes_report object, const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_asm_policy_changes_report_get_drilldown(bigip_analytics_asm_policy_changes_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_policy_changes_report_get_drilldown(
+    bigip_analytics_asm_policy_changes_report object, const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_asm_policy_changes_report_get_email_addresses(bigip_analytics_asm_policy_changes_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_policy_changes_report_get_email_addresses(
+    bigip_analytics_asm_policy_changes_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_asm_policy_changes_report_get_file(bigip_analytics_asm_policy_changes_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_asm_policy_changes_report_get_file(bigip_analytics_asm_policy_changes_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_asm_policy_changes_report_get_format(bigip_analytics_asm_policy_changes_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_policy_changes_report_get_format(
+    bigip_analytics_asm_policy_changes_report object, const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_asm_policy_changes_report_get_limit(bigip_analytics_asm_policy_changes_report object, int64_t *value) {
+static inline bigip_got bigip_analytics_asm_policy_changes_report_get_limit(
+    bigip_analytics_asm_policy_changes_report object, int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_asm_policy_changes_report_get_measures(bigip_analytics_asm_policy_changes_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_policy_changes_report_get_measures(
+    bigip_analytics_asm_policy_changes_report object, const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_asm_policy_changes_report_get_order_by(bigip_analytics_asm_policy_changes_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_policy_changes_report_get_order_by(
+    bigip_analytics_asm_policy_changes_report object, const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_asm_policy_changes_report_get_range(bigip_analytics_asm_policy_changes_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_policy_changes_report_get_range(
+    bigip_analytics_asm_policy_changes_report object, const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_asm_policy_changes_report_get_smtp_config_override(bigip_analytics_asm_policy_changes_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_policy_changes_report_get_smtp_config_override(
+    bigip_analytics_asm_policy_changes_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_asm_policy_changes_report_get_view_by(bigip_analytics_asm_policy_changes_report object, const char **value) {
+static inline bigip_got bigip_analytics_asm_policy_changes_report_get_view_by(
+    bigip_analytics_asm_policy_changes_report object, const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -2180,19 +2581,25 @@ static inline bigip_got bigip_analytics_asm_policy_changes_report_get_view_by(bi
 /** The access to `analytics/asm-violation/report`: `refer`. */
 #define BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_ACCESS "refer"
 /** True, and the object, if the observation has the kind `analytics/asm-violation/report`. */
-static inline bool bigip_analytics_asm_violation_report_of(const bigip_observation *observation, bigip_analytics_asm_violation_report *object) {
+static inline bool
+bigip_analytics_asm_violation_report_of(const bigip_observation *observation,
+                                        bigip_analytics_asm_violation_report *object) {
     return bigip_model_of(observation, "analytics/asm-violation/report", &object->observation);
 }
 
 // analytics/asm-violation/scheduled-report
 
 /** The kind `analytics/asm-violation/scheduled-report`. */
-#define BIGIP_ANALYTICS_ASM_VIOLATION_SCHEDULED_REPORT_KIND "analytics/asm-violation/scheduled-report"
+#define BIGIP_ANALYTICS_ASM_VIOLATION_SCHEDULED_REPORT_KIND                                        \
+    "analytics/asm-violation/scheduled-report"
 /** The access to `analytics/asm-violation/scheduled-report`: `refer`. */
 #define BIGIP_ANALYTICS_ASM_VIOLATION_SCHEDULED_REPORT_ACCESS "refer"
-/** True, and the object, if the observation has the kind `analytics/asm-violation/scheduled-report`. */
-static inline bool bigip_analytics_asm_violation_scheduled_report_of(const bigip_observation *observation, bigip_analytics_asm_violation_scheduled_report *object) {
-    return bigip_model_of(observation, "analytics/asm-violation/scheduled-report", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `analytics/asm-violation/scheduled-report`. */
+static inline bool bigip_analytics_asm_violation_scheduled_report_of(
+    const bigip_observation *observation, bigip_analytics_asm_violation_scheduled_report *object) {
+    return bigip_model_of(observation, "analytics/asm-violation/scheduled-report",
+                          &object->observation);
 }
 
 // analytics/bot-defense-event/report
@@ -2202,7 +2609,9 @@ static inline bool bigip_analytics_asm_violation_scheduled_report_of(const bigip
 /** The access to `analytics/bot-defense-event/report`: `refer`. */
 #define BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_ACCESS "refer"
 /** True, and the object, if the observation has the kind `analytics/bot-defense-event/report`. */
-static inline bool bigip_analytics_bot_defense_event_report_of(const bigip_observation *observation, bigip_analytics_bot_defense_event_report *object) {
+static inline bool
+bigip_analytics_bot_defense_event_report_of(const bigip_observation *observation,
+                                            bigip_analytics_bot_defense_event_report *object) {
     return bigip_model_of(observation, "analytics/bot-defense-event/report", &object->observation);
 }
 
@@ -2213,7 +2622,9 @@ static inline bool bigip_analytics_bot_defense_event_report_of(const bigip_obser
 /** The access to `analytics/cpu-per-vip/report`: `refer`. */
 #define BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_ACCESS "refer"
 /** True, and the object, if the observation has the kind `analytics/cpu-per-vip/report`. */
-static inline bool bigip_analytics_cpu_per_vip_report_of(const bigip_observation *observation, bigip_analytics_cpu_per_vip_report *object) {
+static inline bool
+bigip_analytics_cpu_per_vip_report_of(const bigip_observation *observation,
+                                      bigip_analytics_cpu_per_vip_report *object) {
     return bigip_model_of(observation, "analytics/cpu-per-vip/report", &object->observation);
 }
 
@@ -2224,63 +2635,81 @@ static inline bool bigip_analytics_cpu_per_vip_report_of(const bigip_observation
 /** The access to `analytics/cpu/report`: `read`. */
 #define BIGIP_ANALYTICS_CPU_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/cpu/report`. */
-static inline bool bigip_analytics_cpu_report_of(const bigip_observation *observation, bigip_analytics_cpu_report *object) {
+static inline bool bigip_analytics_cpu_report_of(const bigip_observation *observation,
+                                                 bigip_analytics_cpu_report *object) {
     return bigip_model_of(observation, "analytics/cpu/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_cpu_report_get_device(bigip_analytics_cpu_report object, const char **value) {
+static inline bigip_got bigip_analytics_cpu_report_get_device(bigip_analytics_cpu_report object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_cpu_report_get_device_group(bigip_analytics_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_cpu_report_get_device_group(bigip_analytics_cpu_report object, const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_cpu_report_get_device_list(bigip_analytics_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_cpu_report_get_device_list(bigip_analytics_cpu_report object, const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_cpu_report_get_displayed_measure(bigip_analytics_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_cpu_report_get_displayed_measure(bigip_analytics_cpu_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_cpu_report_get_drilldown(bigip_analytics_cpu_report object, const char **value) {
+static inline bigip_got bigip_analytics_cpu_report_get_drilldown(bigip_analytics_cpu_report object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_cpu_report_get_email_addresses(bigip_analytics_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_cpu_report_get_email_addresses(bigip_analytics_cpu_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_cpu_report_get_file(bigip_analytics_cpu_report object, const char **value) {
+static inline bigip_got bigip_analytics_cpu_report_get_file(bigip_analytics_cpu_report object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_cpu_report_get_format(bigip_analytics_cpu_report object, const char **value) {
+static inline bigip_got bigip_analytics_cpu_report_get_format(bigip_analytics_cpu_report object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_cpu_report_get_limit(bigip_analytics_cpu_report object, int64_t *value) {
+static inline bigip_got bigip_analytics_cpu_report_get_limit(bigip_analytics_cpu_report object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_cpu_report_get_measures(bigip_analytics_cpu_report object, const char **value) {
+static inline bigip_got bigip_analytics_cpu_report_get_measures(bigip_analytics_cpu_report object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_cpu_report_get_order_by(bigip_analytics_cpu_report object, const char **value) {
+static inline bigip_got bigip_analytics_cpu_report_get_order_by(bigip_analytics_cpu_report object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_cpu_report_get_range(bigip_analytics_cpu_report object, const char **value) {
+static inline bigip_got bigip_analytics_cpu_report_get_range(bigip_analytics_cpu_report object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_cpu_report_get_smtp_config_override(bigip_analytics_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_cpu_report_get_smtp_config_override(bigip_analytics_cpu_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_cpu_report_get_view_by(bigip_analytics_cpu_report object, const char **value) {
+static inline bigip_got bigip_analytics_cpu_report_get_view_by(bigip_analytics_cpu_report object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -2291,63 +2720,88 @@ static inline bigip_got bigip_analytics_cpu_report_get_view_by(bigip_analytics_c
 /** The access to `analytics/cpu/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_CPU_SCHEDULED_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/cpu/scheduled-report`. */
-static inline bool bigip_analytics_cpu_scheduled_report_of(const bigip_observation *observation, bigip_analytics_cpu_scheduled_report *object) {
+static inline bool
+bigip_analytics_cpu_scheduled_report_of(const bigip_observation *observation,
+                                        bigip_analytics_cpu_scheduled_report *object) {
     return bigip_model_of(observation, "analytics/cpu/scheduled-report", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_cpu_scheduled_report_get_app_service(bigip_analytics_cpu_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_cpu_scheduled_report_get_app_service(bigip_analytics_cpu_scheduled_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_cpu_scheduled_report_get_email_addresses(bigip_analytics_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_cpu_scheduled_report_get_email_addresses(
+    bigip_analytics_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_cpu_scheduled_report_get_first_time(bigip_analytics_cpu_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_cpu_scheduled_report_get_first_time(bigip_analytics_cpu_scheduled_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_cpu_scheduled_report_get_frequency(bigip_analytics_cpu_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_cpu_scheduled_report_get_frequency(bigip_analytics_cpu_scheduled_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_cpu_scheduled_report_get_include_total(bigip_analytics_cpu_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_cpu_scheduled_report_get_include_total(bigip_analytics_cpu_scheduled_report object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_cpu_scheduled_report_get_last_failure_time(bigip_analytics_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_cpu_scheduled_report_get_last_failure_time(
+    bigip_analytics_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_cpu_scheduled_report_get_last_run_error_message(bigip_analytics_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_cpu_scheduled_report_get_last_run_error_message(
+    bigip_analytics_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_cpu_scheduled_report_get_last_run_status(bigip_analytics_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_cpu_scheduled_report_get_last_run_status(
+    bigip_analytics_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_cpu_scheduled_report_get_last_sent_time(bigip_analytics_cpu_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_cpu_scheduled_report_get_last_sent_time(bigip_analytics_cpu_scheduled_report object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_cpu_scheduled_report_get_module_name(bigip_analytics_cpu_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_cpu_scheduled_report_get_module_name(bigip_analytics_cpu_scheduled_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_cpu_scheduled_report_get_next_time(bigip_analytics_cpu_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_cpu_scheduled_report_get_next_time(bigip_analytics_cpu_scheduled_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_cpu_scheduled_report_get_tm_partition(bigip_analytics_cpu_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_cpu_scheduled_report_get_tm_partition(bigip_analytics_cpu_scheduled_report object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_cpu_scheduled_report_get_predefined_report_name(bigip_analytics_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_cpu_scheduled_report_get_predefined_report_name(
+    bigip_analytics_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_cpu_scheduled_report_get_smtp_config(bigip_analytics_cpu_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_cpu_scheduled_report_get_smtp_config(bigip_analytics_cpu_scheduled_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -2358,19 +2812,25 @@ static inline bigip_got bigip_analytics_cpu_scheduled_report_get_smtp_config(big
 /** The access to `analytics/device-traffic/report`: `refer`. */
 #define BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ACCESS "refer"
 /** True, and the object, if the observation has the kind `analytics/device-traffic/report`. */
-static inline bool bigip_analytics_device_traffic_report_of(const bigip_observation *observation, bigip_analytics_device_traffic_report *object) {
+static inline bool
+bigip_analytics_device_traffic_report_of(const bigip_observation *observation,
+                                         bigip_analytics_device_traffic_report *object) {
     return bigip_model_of(observation, "analytics/device-traffic/report", &object->observation);
 }
 
 // analytics/device-traffic/scheduled-report
 
 /** The kind `analytics/device-traffic/scheduled-report`. */
-#define BIGIP_ANALYTICS_DEVICE_TRAFFIC_SCHEDULED_REPORT_KIND "analytics/device-traffic/scheduled-report"
+#define BIGIP_ANALYTICS_DEVICE_TRAFFIC_SCHEDULED_REPORT_KIND                                       \
+    "analytics/device-traffic/scheduled-report"
 /** The access to `analytics/device-traffic/scheduled-report`: `refer`. */
 #define BIGIP_ANALYTICS_DEVICE_TRAFFIC_SCHEDULED_REPORT_ACCESS "refer"
-/** True, and the object, if the observation has the kind `analytics/device-traffic/scheduled-report`. */
-static inline bool bigip_analytics_device_traffic_scheduled_report_of(const bigip_observation *observation, bigip_analytics_device_traffic_scheduled_report *object) {
-    return bigip_model_of(observation, "analytics/device-traffic/scheduled-report", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `analytics/device-traffic/scheduled-report`. */
+static inline bool bigip_analytics_device_traffic_scheduled_report_of(
+    const bigip_observation *observation, bigip_analytics_device_traffic_scheduled_report *object) {
+    return bigip_model_of(observation, "analytics/device-traffic/scheduled-report",
+                          &object->observation);
 }
 
 // analytics/disk-info/report
@@ -2380,63 +2840,92 @@ static inline bool bigip_analytics_device_traffic_scheduled_report_of(const bigi
 /** The access to `analytics/disk-info/report`: `read`. */
 #define BIGIP_ANALYTICS_DISK_INFO_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/disk-info/report`. */
-static inline bool bigip_analytics_disk_info_report_of(const bigip_observation *observation, bigip_analytics_disk_info_report *object) {
+static inline bool bigip_analytics_disk_info_report_of(const bigip_observation *observation,
+                                                       bigip_analytics_disk_info_report *object) {
     return bigip_model_of(observation, "analytics/disk-info/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_disk_info_report_get_device(bigip_analytics_disk_info_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_disk_info_report_get_device(bigip_analytics_disk_info_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_disk_info_report_get_device_group(bigip_analytics_disk_info_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_disk_info_report_get_device_group(bigip_analytics_disk_info_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_disk_info_report_get_device_list(bigip_analytics_disk_info_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_disk_info_report_get_device_list(bigip_analytics_disk_info_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_disk_info_report_get_displayed_measure(bigip_analytics_disk_info_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_disk_info_report_get_displayed_measure(bigip_analytics_disk_info_report object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_disk_info_report_get_drilldown(bigip_analytics_disk_info_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_disk_info_report_get_drilldown(bigip_analytics_disk_info_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_disk_info_report_get_email_addresses(bigip_analytics_disk_info_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_disk_info_report_get_email_addresses(bigip_analytics_disk_info_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_disk_info_report_get_file(bigip_analytics_disk_info_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_disk_info_report_get_file(bigip_analytics_disk_info_report object,
+                                          const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_disk_info_report_get_format(bigip_analytics_disk_info_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_disk_info_report_get_format(bigip_analytics_disk_info_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_disk_info_report_get_limit(bigip_analytics_disk_info_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_disk_info_report_get_limit(bigip_analytics_disk_info_report object,
+                                           int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_disk_info_report_get_measures(bigip_analytics_disk_info_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_disk_info_report_get_measures(bigip_analytics_disk_info_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_disk_info_report_get_order_by(bigip_analytics_disk_info_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_disk_info_report_get_order_by(bigip_analytics_disk_info_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_disk_info_report_get_range(bigip_analytics_disk_info_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_disk_info_report_get_range(bigip_analytics_disk_info_report object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_disk_info_report_get_smtp_config_override(bigip_analytics_disk_info_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_disk_info_report_get_smtp_config_override(bigip_analytics_disk_info_report object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_disk_info_report_get_view_by(bigip_analytics_disk_info_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_disk_info_report_get_view_by(bigip_analytics_disk_info_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -2447,63 +2936,80 @@ static inline bigip_got bigip_analytics_disk_info_report_get_view_by(bigip_analy
 /** The access to `analytics/disk-info/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_DISK_INFO_SCHEDULED_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/disk-info/scheduled-report`. */
-static inline bool bigip_analytics_disk_info_scheduled_report_of(const bigip_observation *observation, bigip_analytics_disk_info_scheduled_report *object) {
-    return bigip_model_of(observation, "analytics/disk-info/scheduled-report", &object->observation);
+static inline bool
+bigip_analytics_disk_info_scheduled_report_of(const bigip_observation *observation,
+                                              bigip_analytics_disk_info_scheduled_report *object) {
+    return bigip_model_of(observation, "analytics/disk-info/scheduled-report",
+                          &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_app_service(bigip_analytics_disk_info_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_app_service(
+    bigip_analytics_disk_info_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_email_addresses(bigip_analytics_disk_info_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_email_addresses(
+    bigip_analytics_disk_info_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_first_time(bigip_analytics_disk_info_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_first_time(
+    bigip_analytics_disk_info_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_frequency(bigip_analytics_disk_info_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_frequency(
+    bigip_analytics_disk_info_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_include_total(bigip_analytics_disk_info_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_include_total(
+    bigip_analytics_disk_info_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_last_failure_time(bigip_analytics_disk_info_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_last_failure_time(
+    bigip_analytics_disk_info_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_last_run_error_message(bigip_analytics_disk_info_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_last_run_error_message(
+    bigip_analytics_disk_info_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_last_run_status(bigip_analytics_disk_info_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_last_run_status(
+    bigip_analytics_disk_info_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_last_sent_time(bigip_analytics_disk_info_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_last_sent_time(
+    bigip_analytics_disk_info_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_module_name(bigip_analytics_disk_info_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_module_name(
+    bigip_analytics_disk_info_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_next_time(bigip_analytics_disk_info_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_next_time(
+    bigip_analytics_disk_info_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_tm_partition(bigip_analytics_disk_info_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_tm_partition(
+    bigip_analytics_disk_info_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_predefined_report_name(bigip_analytics_disk_info_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_predefined_report_name(
+    bigip_analytics_disk_info_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_smtp_config(bigip_analytics_disk_info_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_smtp_config(
+    bigip_analytics_disk_info_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -2514,63 +3020,80 @@ static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_smtp_conf
 /** The access to `analytics/dns-cache-resolver/report`: `read`. */
 #define BIGIP_ANALYTICS_DNS_CACHE_RESOLVER_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/dns-cache-resolver/report`. */
-static inline bool bigip_analytics_dns_cache_resolver_report_of(const bigip_observation *observation, bigip_analytics_dns_cache_resolver_report *object) {
+static inline bool
+bigip_analytics_dns_cache_resolver_report_of(const bigip_observation *observation,
+                                             bigip_analytics_dns_cache_resolver_report *object) {
     return bigip_model_of(observation, "analytics/dns-cache-resolver/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_device(bigip_analytics_dns_cache_resolver_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_device(
+    bigip_analytics_dns_cache_resolver_report object, const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_device_group(bigip_analytics_dns_cache_resolver_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_device_group(
+    bigip_analytics_dns_cache_resolver_report object, const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_device_list(bigip_analytics_dns_cache_resolver_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_device_list(
+    bigip_analytics_dns_cache_resolver_report object, const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_displayed_measure(bigip_analytics_dns_cache_resolver_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_displayed_measure(
+    bigip_analytics_dns_cache_resolver_report object, const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_drilldown(bigip_analytics_dns_cache_resolver_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_drilldown(
+    bigip_analytics_dns_cache_resolver_report object, const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_email_addresses(bigip_analytics_dns_cache_resolver_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_email_addresses(
+    bigip_analytics_dns_cache_resolver_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_file(bigip_analytics_dns_cache_resolver_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_cache_resolver_report_get_file(bigip_analytics_dns_cache_resolver_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_format(bigip_analytics_dns_cache_resolver_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_format(
+    bigip_analytics_dns_cache_resolver_report object, const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_limit(bigip_analytics_dns_cache_resolver_report object, int64_t *value) {
+static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_limit(
+    bigip_analytics_dns_cache_resolver_report object, int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_measures(bigip_analytics_dns_cache_resolver_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_measures(
+    bigip_analytics_dns_cache_resolver_report object, const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_order_by(bigip_analytics_dns_cache_resolver_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_order_by(
+    bigip_analytics_dns_cache_resolver_report object, const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_range(bigip_analytics_dns_cache_resolver_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_range(
+    bigip_analytics_dns_cache_resolver_report object, const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_smtp_config_override(bigip_analytics_dns_cache_resolver_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_smtp_config_override(
+    bigip_analytics_dns_cache_resolver_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_view_by(bigip_analytics_dns_cache_resolver_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_view_by(
+    bigip_analytics_dns_cache_resolver_report object, const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -2581,63 +3104,90 @@ static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_view_by(bi
 /** The access to `analytics/dns-dos/report`: `read`. */
 #define BIGIP_ANALYTICS_DNS_DOS_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/dns-dos/report`. */
-static inline bool bigip_analytics_dns_dos_report_of(const bigip_observation *observation, bigip_analytics_dns_dos_report *object) {
+static inline bool bigip_analytics_dns_dos_report_of(const bigip_observation *observation,
+                                                     bigip_analytics_dns_dos_report *object) {
     return bigip_model_of(observation, "analytics/dns-dos/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_dns_dos_report_get_device(bigip_analytics_dns_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_dos_report_get_device(bigip_analytics_dns_dos_report object,
+                                          const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_dns_dos_report_get_device_group(bigip_analytics_dns_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_dos_report_get_device_group(bigip_analytics_dns_dos_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_dns_dos_report_get_device_list(bigip_analytics_dns_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_dos_report_get_device_list(bigip_analytics_dns_dos_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_dns_dos_report_get_displayed_measure(bigip_analytics_dns_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_dos_report_get_displayed_measure(bigip_analytics_dns_dos_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_dns_dos_report_get_drilldown(bigip_analytics_dns_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_dos_report_get_drilldown(bigip_analytics_dns_dos_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_dns_dos_report_get_email_addresses(bigip_analytics_dns_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_dos_report_get_email_addresses(bigip_analytics_dns_dos_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_dns_dos_report_get_file(bigip_analytics_dns_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_dos_report_get_file(bigip_analytics_dns_dos_report object, const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_dns_dos_report_get_format(bigip_analytics_dns_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_dos_report_get_format(bigip_analytics_dns_dos_report object,
+                                          const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_dns_dos_report_get_limit(bigip_analytics_dns_dos_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_dns_dos_report_get_limit(bigip_analytics_dns_dos_report object, int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_dns_dos_report_get_measures(bigip_analytics_dns_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_dos_report_get_measures(bigip_analytics_dns_dos_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_dns_dos_report_get_order_by(bigip_analytics_dns_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_dos_report_get_order_by(bigip_analytics_dns_dos_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_dns_dos_report_get_range(bigip_analytics_dns_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_dos_report_get_range(bigip_analytics_dns_dos_report object,
+                                         const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_dns_dos_report_get_smtp_config_override(bigip_analytics_dns_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_dos_report_get_smtp_config_override(bigip_analytics_dns_dos_report object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_dns_dos_report_get_view_by(bigip_analytics_dns_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_dos_report_get_view_by(bigip_analytics_dns_dos_report object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -2648,63 +3198,92 @@ static inline bigip_got bigip_analytics_dns_dos_report_get_view_by(bigip_analyti
 /** The access to `analytics/dns-profile/report`: `read`. */
 #define BIGIP_ANALYTICS_DNS_PROFILE_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/dns-profile/report`. */
-static inline bool bigip_analytics_dns_profile_report_of(const bigip_observation *observation, bigip_analytics_dns_profile_report *object) {
+static inline bool
+bigip_analytics_dns_profile_report_of(const bigip_observation *observation,
+                                      bigip_analytics_dns_profile_report *object) {
     return bigip_model_of(observation, "analytics/dns-profile/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_dns_profile_report_get_device(bigip_analytics_dns_profile_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_profile_report_get_device(bigip_analytics_dns_profile_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_dns_profile_report_get_device_group(bigip_analytics_dns_profile_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_profile_report_get_device_group(bigip_analytics_dns_profile_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_dns_profile_report_get_device_list(bigip_analytics_dns_profile_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_profile_report_get_device_list(bigip_analytics_dns_profile_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_dns_profile_report_get_displayed_measure(bigip_analytics_dns_profile_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_profile_report_get_displayed_measure(bigip_analytics_dns_profile_report object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_dns_profile_report_get_drilldown(bigip_analytics_dns_profile_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_profile_report_get_drilldown(bigip_analytics_dns_profile_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_dns_profile_report_get_email_addresses(bigip_analytics_dns_profile_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_profile_report_get_email_addresses(bigip_analytics_dns_profile_report object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_dns_profile_report_get_file(bigip_analytics_dns_profile_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_profile_report_get_file(bigip_analytics_dns_profile_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_dns_profile_report_get_format(bigip_analytics_dns_profile_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_profile_report_get_format(bigip_analytics_dns_profile_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_dns_profile_report_get_limit(bigip_analytics_dns_profile_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_dns_profile_report_get_limit(bigip_analytics_dns_profile_report object,
+                                             int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_dns_profile_report_get_measures(bigip_analytics_dns_profile_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_profile_report_get_measures(bigip_analytics_dns_profile_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_dns_profile_report_get_order_by(bigip_analytics_dns_profile_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_profile_report_get_order_by(bigip_analytics_dns_profile_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_dns_profile_report_get_range(bigip_analytics_dns_profile_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_profile_report_get_range(bigip_analytics_dns_profile_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_dns_profile_report_get_smtp_config_override(bigip_analytics_dns_profile_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_profile_report_get_smtp_config_override(
+    bigip_analytics_dns_profile_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_dns_profile_report_get_view_by(bigip_analytics_dns_profile_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_profile_report_get_view_by(bigip_analytics_dns_profile_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -2715,63 +3294,91 @@ static inline bigip_got bigip_analytics_dns_profile_report_get_view_by(bigip_ana
 /** The access to `analytics/dns-protocol/report`: `read`. */
 #define BIGIP_ANALYTICS_DNS_PROTOCOL_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/dns-protocol/report`. */
-static inline bool bigip_analytics_dns_protocol_report_of(const bigip_observation *observation, bigip_analytics_dns_protocol_report *object) {
+static inline bool
+bigip_analytics_dns_protocol_report_of(const bigip_observation *observation,
+                                       bigip_analytics_dns_protocol_report *object) {
     return bigip_model_of(observation, "analytics/dns-protocol/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_dns_protocol_report_get_device(bigip_analytics_dns_protocol_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_protocol_report_get_device(bigip_analytics_dns_protocol_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_dns_protocol_report_get_device_group(bigip_analytics_dns_protocol_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_protocol_report_get_device_group(bigip_analytics_dns_protocol_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_dns_protocol_report_get_device_list(bigip_analytics_dns_protocol_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_protocol_report_get_device_list(bigip_analytics_dns_protocol_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_dns_protocol_report_get_displayed_measure(bigip_analytics_dns_protocol_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_protocol_report_get_displayed_measure(
+    bigip_analytics_dns_protocol_report object, const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_dns_protocol_report_get_drilldown(bigip_analytics_dns_protocol_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_protocol_report_get_drilldown(bigip_analytics_dns_protocol_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_dns_protocol_report_get_email_addresses(bigip_analytics_dns_protocol_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_protocol_report_get_email_addresses(bigip_analytics_dns_protocol_report object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_dns_protocol_report_get_file(bigip_analytics_dns_protocol_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_protocol_report_get_file(bigip_analytics_dns_protocol_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_dns_protocol_report_get_format(bigip_analytics_dns_protocol_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_protocol_report_get_format(bigip_analytics_dns_protocol_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_dns_protocol_report_get_limit(bigip_analytics_dns_protocol_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_dns_protocol_report_get_limit(bigip_analytics_dns_protocol_report object,
+                                              int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_dns_protocol_report_get_measures(bigip_analytics_dns_protocol_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_protocol_report_get_measures(bigip_analytics_dns_protocol_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_dns_protocol_report_get_order_by(bigip_analytics_dns_protocol_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_protocol_report_get_order_by(bigip_analytics_dns_protocol_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_dns_protocol_report_get_range(bigip_analytics_dns_protocol_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_protocol_report_get_range(bigip_analytics_dns_protocol_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_dns_protocol_report_get_smtp_config_override(bigip_analytics_dns_protocol_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_protocol_report_get_smtp_config_override(
+    bigip_analytics_dns_protocol_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_dns_protocol_report_get_view_by(bigip_analytics_dns_protocol_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_protocol_report_get_view_by(bigip_analytics_dns_protocol_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -2781,9 +3388,12 @@ static inline bigip_got bigip_analytics_dns_protocol_report_get_view_by(bigip_an
 #define BIGIP_ANALYTICS_DNS_PROTOCOL_SCHEDULED_REPORT_KIND "analytics/dns-protocol/scheduled-report"
 /** The access to `analytics/dns-protocol/scheduled-report`: `refer`. */
 #define BIGIP_ANALYTICS_DNS_PROTOCOL_SCHEDULED_REPORT_ACCESS "refer"
-/** True, and the object, if the observation has the kind `analytics/dns-protocol/scheduled-report`. */
-static inline bool bigip_analytics_dns_protocol_scheduled_report_of(const bigip_observation *observation, bigip_analytics_dns_protocol_scheduled_report *object) {
-    return bigip_model_of(observation, "analytics/dns-protocol/scheduled-report", &object->observation);
+/** True, and the object, if the observation has the kind `analytics/dns-protocol/scheduled-report`.
+ */
+static inline bool bigip_analytics_dns_protocol_scheduled_report_of(
+    const bigip_observation *observation, bigip_analytics_dns_protocol_scheduled_report *object) {
+    return bigip_model_of(observation, "analytics/dns-protocol/scheduled-report",
+                          &object->observation);
 }
 
 // analytics/dns-rpz/report
@@ -2793,7 +3403,8 @@ static inline bool bigip_analytics_dns_protocol_scheduled_report_of(const bigip_
 /** The access to `analytics/dns-rpz/report`: `refer`. */
 #define BIGIP_ANALYTICS_DNS_RPZ_REPORT_ACCESS "refer"
 /** True, and the object, if the observation has the kind `analytics/dns-rpz/report`. */
-static inline bool bigip_analytics_dns_rpz_report_of(const bigip_observation *observation, bigip_analytics_dns_rpz_report *object) {
+static inline bool bigip_analytics_dns_rpz_report_of(const bigip_observation *observation,
+                                                     bigip_analytics_dns_rpz_report *object) {
     return bigip_model_of(observation, "analytics/dns-rpz/report", &object->observation);
 }
 
@@ -2804,63 +3415,81 @@ static inline bool bigip_analytics_dns_rpz_report_of(const bigip_observation *ob
 /** The access to `analytics/dns/report`: `read`. */
 #define BIGIP_ANALYTICS_DNS_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/dns/report`. */
-static inline bool bigip_analytics_dns_report_of(const bigip_observation *observation, bigip_analytics_dns_report *object) {
+static inline bool bigip_analytics_dns_report_of(const bigip_observation *observation,
+                                                 bigip_analytics_dns_report *object) {
     return bigip_model_of(observation, "analytics/dns/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_dns_report_get_device(bigip_analytics_dns_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_report_get_device(bigip_analytics_dns_report object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_dns_report_get_device_group(bigip_analytics_dns_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_report_get_device_group(bigip_analytics_dns_report object, const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_dns_report_get_device_list(bigip_analytics_dns_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_report_get_device_list(bigip_analytics_dns_report object, const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_dns_report_get_displayed_measure(bigip_analytics_dns_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_report_get_displayed_measure(bigip_analytics_dns_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_dns_report_get_drilldown(bigip_analytics_dns_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_report_get_drilldown(bigip_analytics_dns_report object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_dns_report_get_email_addresses(bigip_analytics_dns_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_report_get_email_addresses(bigip_analytics_dns_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_dns_report_get_file(bigip_analytics_dns_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_report_get_file(bigip_analytics_dns_report object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_dns_report_get_format(bigip_analytics_dns_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_report_get_format(bigip_analytics_dns_report object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_dns_report_get_limit(bigip_analytics_dns_report object, int64_t *value) {
+static inline bigip_got bigip_analytics_dns_report_get_limit(bigip_analytics_dns_report object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_dns_report_get_measures(bigip_analytics_dns_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_report_get_measures(bigip_analytics_dns_report object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_dns_report_get_order_by(bigip_analytics_dns_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_report_get_order_by(bigip_analytics_dns_report object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_dns_report_get_range(bigip_analytics_dns_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_report_get_range(bigip_analytics_dns_report object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_dns_report_get_smtp_config_override(bigip_analytics_dns_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_report_get_smtp_config_override(bigip_analytics_dns_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_dns_report_get_view_by(bigip_analytics_dns_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_report_get_view_by(bigip_analytics_dns_report object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -2871,63 +3500,88 @@ static inline bigip_got bigip_analytics_dns_report_get_view_by(bigip_analytics_d
 /** The access to `analytics/dns/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_DNS_SCHEDULED_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/dns/scheduled-report`. */
-static inline bool bigip_analytics_dns_scheduled_report_of(const bigip_observation *observation, bigip_analytics_dns_scheduled_report *object) {
+static inline bool
+bigip_analytics_dns_scheduled_report_of(const bigip_observation *observation,
+                                        bigip_analytics_dns_scheduled_report *object) {
     return bigip_model_of(observation, "analytics/dns/scheduled-report", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_dns_scheduled_report_get_app_service(bigip_analytics_dns_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_scheduled_report_get_app_service(bigip_analytics_dns_scheduled_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_dns_scheduled_report_get_email_addresses(bigip_analytics_dns_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_scheduled_report_get_email_addresses(
+    bigip_analytics_dns_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_dns_scheduled_report_get_first_time(bigip_analytics_dns_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_scheduled_report_get_first_time(bigip_analytics_dns_scheduled_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_dns_scheduled_report_get_frequency(bigip_analytics_dns_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_scheduled_report_get_frequency(bigip_analytics_dns_scheduled_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_dns_scheduled_report_get_include_total(bigip_analytics_dns_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_scheduled_report_get_include_total(bigip_analytics_dns_scheduled_report object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_dns_scheduled_report_get_last_failure_time(bigip_analytics_dns_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_scheduled_report_get_last_failure_time(
+    bigip_analytics_dns_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_dns_scheduled_report_get_last_run_error_message(bigip_analytics_dns_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_scheduled_report_get_last_run_error_message(
+    bigip_analytics_dns_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_dns_scheduled_report_get_last_run_status(bigip_analytics_dns_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_scheduled_report_get_last_run_status(
+    bigip_analytics_dns_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_dns_scheduled_report_get_last_sent_time(bigip_analytics_dns_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_scheduled_report_get_last_sent_time(bigip_analytics_dns_scheduled_report object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_dns_scheduled_report_get_module_name(bigip_analytics_dns_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_scheduled_report_get_module_name(bigip_analytics_dns_scheduled_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_dns_scheduled_report_get_next_time(bigip_analytics_dns_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_scheduled_report_get_next_time(bigip_analytics_dns_scheduled_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_dns_scheduled_report_get_tm_partition(bigip_analytics_dns_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_scheduled_report_get_tm_partition(bigip_analytics_dns_scheduled_report object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_dns_scheduled_report_get_predefined_report_name(bigip_analytics_dns_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_dns_scheduled_report_get_predefined_report_name(
+    bigip_analytics_dns_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_dns_scheduled_report_get_smtp_config(bigip_analytics_dns_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dns_scheduled_report_get_smtp_config(bigip_analytics_dns_scheduled_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -2938,63 +3592,87 @@ static inline bigip_got bigip_analytics_dns_scheduled_report_get_smtp_config(big
 /** The access to `analytics/dos-l3/report`: `read`. */
 #define BIGIP_ANALYTICS_DOS_L3_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/dos-l3/report`. */
-static inline bool bigip_analytics_dos_l3_report_of(const bigip_observation *observation, bigip_analytics_dos_l3_report *object) {
+static inline bool bigip_analytics_dos_l3_report_of(const bigip_observation *observation,
+                                                    bigip_analytics_dos_l3_report *object) {
     return bigip_model_of(observation, "analytics/dos-l3/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_dos_l3_report_get_device(bigip_analytics_dos_l3_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l3_report_get_device(bigip_analytics_dos_l3_report object, const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_dos_l3_report_get_device_group(bigip_analytics_dos_l3_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l3_report_get_device_group(bigip_analytics_dos_l3_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_dos_l3_report_get_device_list(bigip_analytics_dos_l3_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l3_report_get_device_list(bigip_analytics_dos_l3_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_dos_l3_report_get_displayed_measure(bigip_analytics_dos_l3_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l3_report_get_displayed_measure(bigip_analytics_dos_l3_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_dos_l3_report_get_drilldown(bigip_analytics_dos_l3_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l3_report_get_drilldown(bigip_analytics_dos_l3_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_dos_l3_report_get_email_addresses(bigip_analytics_dos_l3_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l3_report_get_email_addresses(bigip_analytics_dos_l3_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_dos_l3_report_get_file(bigip_analytics_dos_l3_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_l3_report_get_file(bigip_analytics_dos_l3_report object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_dos_l3_report_get_format(bigip_analytics_dos_l3_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l3_report_get_format(bigip_analytics_dos_l3_report object, const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_dos_l3_report_get_limit(bigip_analytics_dos_l3_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_dos_l3_report_get_limit(bigip_analytics_dos_l3_report object, int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_dos_l3_report_get_measures(bigip_analytics_dos_l3_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l3_report_get_measures(bigip_analytics_dos_l3_report object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_dos_l3_report_get_order_by(bigip_analytics_dos_l3_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l3_report_get_order_by(bigip_analytics_dos_l3_report object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_dos_l3_report_get_range(bigip_analytics_dos_l3_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l3_report_get_range(bigip_analytics_dos_l3_report object, const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_dos_l3_report_get_smtp_config_override(bigip_analytics_dos_l3_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l3_report_get_smtp_config_override(bigip_analytics_dos_l3_report object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_dos_l3_report_get_view_by(bigip_analytics_dos_l3_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l3_report_get_view_by(bigip_analytics_dos_l3_report object,
+                                          const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -3005,63 +3683,79 @@ static inline bigip_got bigip_analytics_dos_l3_report_get_view_by(bigip_analytic
 /** The access to `analytics/dos-l3/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_DOS_L3_SCHEDULED_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/dos-l3/scheduled-report`. */
-static inline bool bigip_analytics_dos_l3_scheduled_report_of(const bigip_observation *observation, bigip_analytics_dos_l3_scheduled_report *object) {
+static inline bool
+bigip_analytics_dos_l3_scheduled_report_of(const bigip_observation *observation,
+                                           bigip_analytics_dos_l3_scheduled_report *object) {
     return bigip_model_of(observation, "analytics/dos-l3/scheduled-report", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_app_service(bigip_analytics_dos_l3_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_app_service(
+    bigip_analytics_dos_l3_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_email_addresses(bigip_analytics_dos_l3_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_email_addresses(
+    bigip_analytics_dos_l3_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_first_time(bigip_analytics_dos_l3_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_first_time(
+    bigip_analytics_dos_l3_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_frequency(bigip_analytics_dos_l3_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_frequency(
+    bigip_analytics_dos_l3_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_include_total(bigip_analytics_dos_l3_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_include_total(
+    bigip_analytics_dos_l3_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_last_failure_time(bigip_analytics_dos_l3_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_last_failure_time(
+    bigip_analytics_dos_l3_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_last_run_error_message(bigip_analytics_dos_l3_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_last_run_error_message(
+    bigip_analytics_dos_l3_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_last_run_status(bigip_analytics_dos_l3_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_last_run_status(
+    bigip_analytics_dos_l3_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_last_sent_time(bigip_analytics_dos_l3_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_last_sent_time(
+    bigip_analytics_dos_l3_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_module_name(bigip_analytics_dos_l3_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_module_name(
+    bigip_analytics_dos_l3_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_next_time(bigip_analytics_dos_l3_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_next_time(
+    bigip_analytics_dos_l3_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_tm_partition(bigip_analytics_dos_l3_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_tm_partition(
+    bigip_analytics_dos_l3_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_predefined_report_name(bigip_analytics_dos_l3_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_predefined_report_name(
+    bigip_analytics_dos_l3_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_smtp_config(bigip_analytics_dos_l3_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_smtp_config(
+    bigip_analytics_dos_l3_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -3072,63 +3766,87 @@ static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_smtp_config(
 /** The access to `analytics/dos-l7/report`: `read`. */
 #define BIGIP_ANALYTICS_DOS_L7_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/dos-l7/report`. */
-static inline bool bigip_analytics_dos_l7_report_of(const bigip_observation *observation, bigip_analytics_dos_l7_report *object) {
+static inline bool bigip_analytics_dos_l7_report_of(const bigip_observation *observation,
+                                                    bigip_analytics_dos_l7_report *object) {
     return bigip_model_of(observation, "analytics/dos-l7/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_dos_l7_report_get_device(bigip_analytics_dos_l7_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l7_report_get_device(bigip_analytics_dos_l7_report object, const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_dos_l7_report_get_device_group(bigip_analytics_dos_l7_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l7_report_get_device_group(bigip_analytics_dos_l7_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_dos_l7_report_get_device_list(bigip_analytics_dos_l7_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l7_report_get_device_list(bigip_analytics_dos_l7_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_dos_l7_report_get_displayed_measure(bigip_analytics_dos_l7_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l7_report_get_displayed_measure(bigip_analytics_dos_l7_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_dos_l7_report_get_drilldown(bigip_analytics_dos_l7_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l7_report_get_drilldown(bigip_analytics_dos_l7_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_dos_l7_report_get_email_addresses(bigip_analytics_dos_l7_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l7_report_get_email_addresses(bigip_analytics_dos_l7_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_dos_l7_report_get_file(bigip_analytics_dos_l7_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_l7_report_get_file(bigip_analytics_dos_l7_report object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_dos_l7_report_get_format(bigip_analytics_dos_l7_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l7_report_get_format(bigip_analytics_dos_l7_report object, const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_dos_l7_report_get_limit(bigip_analytics_dos_l7_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_dos_l7_report_get_limit(bigip_analytics_dos_l7_report object, int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_dos_l7_report_get_measures(bigip_analytics_dos_l7_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l7_report_get_measures(bigip_analytics_dos_l7_report object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_dos_l7_report_get_order_by(bigip_analytics_dos_l7_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l7_report_get_order_by(bigip_analytics_dos_l7_report object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_dos_l7_report_get_range(bigip_analytics_dos_l7_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l7_report_get_range(bigip_analytics_dos_l7_report object, const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_dos_l7_report_get_smtp_config_override(bigip_analytics_dos_l7_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l7_report_get_smtp_config_override(bigip_analytics_dos_l7_report object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_dos_l7_report_get_view_by(bigip_analytics_dos_l7_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_l7_report_get_view_by(bigip_analytics_dos_l7_report object,
+                                          const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -3139,63 +3857,88 @@ static inline bigip_got bigip_analytics_dos_l7_report_get_view_by(bigip_analytic
 /** The access to `analytics/dos-vis-attacks/report`: `read`. */
 #define BIGIP_ANALYTICS_DOS_VIS_ATTACKS_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/dos-vis-attacks/report`. */
-static inline bool bigip_analytics_dos_vis_attacks_report_of(const bigip_observation *observation, bigip_analytics_dos_vis_attacks_report *object) {
+static inline bool
+bigip_analytics_dos_vis_attacks_report_of(const bigip_observation *observation,
+                                          bigip_analytics_dos_vis_attacks_report *object) {
     return bigip_model_of(observation, "analytics/dos-vis-attacks/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_device(bigip_analytics_dos_vis_attacks_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_attacks_report_get_device(bigip_analytics_dos_vis_attacks_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_device_group(bigip_analytics_dos_vis_attacks_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_device_group(
+    bigip_analytics_dos_vis_attacks_report object, const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_device_list(bigip_analytics_dos_vis_attacks_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_device_list(
+    bigip_analytics_dos_vis_attacks_report object, const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_displayed_measure(bigip_analytics_dos_vis_attacks_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_displayed_measure(
+    bigip_analytics_dos_vis_attacks_report object, const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_drilldown(bigip_analytics_dos_vis_attacks_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_attacks_report_get_drilldown(bigip_analytics_dos_vis_attacks_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_email_addresses(bigip_analytics_dos_vis_attacks_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_email_addresses(
+    bigip_analytics_dos_vis_attacks_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_file(bigip_analytics_dos_vis_attacks_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_attacks_report_get_file(bigip_analytics_dos_vis_attacks_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_format(bigip_analytics_dos_vis_attacks_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_attacks_report_get_format(bigip_analytics_dos_vis_attacks_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_limit(bigip_analytics_dos_vis_attacks_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_dos_vis_attacks_report_get_limit(bigip_analytics_dos_vis_attacks_report object,
+                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_measures(bigip_analytics_dos_vis_attacks_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_attacks_report_get_measures(bigip_analytics_dos_vis_attacks_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_order_by(bigip_analytics_dos_vis_attacks_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_attacks_report_get_order_by(bigip_analytics_dos_vis_attacks_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_range(bigip_analytics_dos_vis_attacks_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_attacks_report_get_range(bigip_analytics_dos_vis_attacks_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_smtp_config_override(bigip_analytics_dos_vis_attacks_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_smtp_config_override(
+    bigip_analytics_dos_vis_attacks_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_view_by(bigip_analytics_dos_vis_attacks_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_attacks_report_get_view_by(bigip_analytics_dos_vis_attacks_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -3206,63 +3949,90 @@ static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_view_by(bigip
 /** The access to `analytics/dos-vis-common/report`: `read`. */
 #define BIGIP_ANALYTICS_DOS_VIS_COMMON_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/dos-vis-common/report`. */
-static inline bool bigip_analytics_dos_vis_common_report_of(const bigip_observation *observation, bigip_analytics_dos_vis_common_report *object) {
+static inline bool
+bigip_analytics_dos_vis_common_report_of(const bigip_observation *observation,
+                                         bigip_analytics_dos_vis_common_report *object) {
     return bigip_model_of(observation, "analytics/dos-vis-common/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_dos_vis_common_report_get_device(bigip_analytics_dos_vis_common_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_common_report_get_device(bigip_analytics_dos_vis_common_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_dos_vis_common_report_get_device_group(bigip_analytics_dos_vis_common_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_common_report_get_device_group(bigip_analytics_dos_vis_common_report object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_dos_vis_common_report_get_device_list(bigip_analytics_dos_vis_common_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_common_report_get_device_list(bigip_analytics_dos_vis_common_report object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_dos_vis_common_report_get_displayed_measure(bigip_analytics_dos_vis_common_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_vis_common_report_get_displayed_measure(
+    bigip_analytics_dos_vis_common_report object, const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_dos_vis_common_report_get_drilldown(bigip_analytics_dos_vis_common_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_common_report_get_drilldown(bigip_analytics_dos_vis_common_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_dos_vis_common_report_get_email_addresses(bigip_analytics_dos_vis_common_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_vis_common_report_get_email_addresses(
+    bigip_analytics_dos_vis_common_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_dos_vis_common_report_get_file(bigip_analytics_dos_vis_common_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_common_report_get_file(bigip_analytics_dos_vis_common_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_dos_vis_common_report_get_format(bigip_analytics_dos_vis_common_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_common_report_get_format(bigip_analytics_dos_vis_common_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_dos_vis_common_report_get_limit(bigip_analytics_dos_vis_common_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_dos_vis_common_report_get_limit(bigip_analytics_dos_vis_common_report object,
+                                                int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_dos_vis_common_report_get_measures(bigip_analytics_dos_vis_common_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_common_report_get_measures(bigip_analytics_dos_vis_common_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_dos_vis_common_report_get_order_by(bigip_analytics_dos_vis_common_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_common_report_get_order_by(bigip_analytics_dos_vis_common_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_dos_vis_common_report_get_range(bigip_analytics_dos_vis_common_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_common_report_get_range(bigip_analytics_dos_vis_common_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_dos_vis_common_report_get_smtp_config_override(bigip_analytics_dos_vis_common_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_vis_common_report_get_smtp_config_override(
+    bigip_analytics_dos_vis_common_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_dos_vis_common_report_get_view_by(bigip_analytics_dos_vis_common_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_common_report_get_view_by(bigip_analytics_dos_vis_common_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -3273,63 +4043,91 @@ static inline bigip_got bigip_analytics_dos_vis_common_report_get_view_by(bigip_
 /** The access to `analytics/dos-vis-vips/report`: `read`. */
 #define BIGIP_ANALYTICS_DOS_VIS_VIPS_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/dos-vis-vips/report`. */
-static inline bool bigip_analytics_dos_vis_vips_report_of(const bigip_observation *observation, bigip_analytics_dos_vis_vips_report *object) {
+static inline bool
+bigip_analytics_dos_vis_vips_report_of(const bigip_observation *observation,
+                                       bigip_analytics_dos_vis_vips_report *object) {
     return bigip_model_of(observation, "analytics/dos-vis-vips/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_dos_vis_vips_report_get_device(bigip_analytics_dos_vis_vips_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_vips_report_get_device(bigip_analytics_dos_vis_vips_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_dos_vis_vips_report_get_device_group(bigip_analytics_dos_vis_vips_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_vips_report_get_device_group(bigip_analytics_dos_vis_vips_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_dos_vis_vips_report_get_device_list(bigip_analytics_dos_vis_vips_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_vips_report_get_device_list(bigip_analytics_dos_vis_vips_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_dos_vis_vips_report_get_displayed_measure(bigip_analytics_dos_vis_vips_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_vis_vips_report_get_displayed_measure(
+    bigip_analytics_dos_vis_vips_report object, const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_dos_vis_vips_report_get_drilldown(bigip_analytics_dos_vis_vips_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_vips_report_get_drilldown(bigip_analytics_dos_vis_vips_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_dos_vis_vips_report_get_email_addresses(bigip_analytics_dos_vis_vips_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_vips_report_get_email_addresses(bigip_analytics_dos_vis_vips_report object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_dos_vis_vips_report_get_file(bigip_analytics_dos_vis_vips_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_vips_report_get_file(bigip_analytics_dos_vis_vips_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_dos_vis_vips_report_get_format(bigip_analytics_dos_vis_vips_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_vips_report_get_format(bigip_analytics_dos_vis_vips_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_dos_vis_vips_report_get_limit(bigip_analytics_dos_vis_vips_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_dos_vis_vips_report_get_limit(bigip_analytics_dos_vis_vips_report object,
+                                              int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_dos_vis_vips_report_get_measures(bigip_analytics_dos_vis_vips_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_vips_report_get_measures(bigip_analytics_dos_vis_vips_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_dos_vis_vips_report_get_order_by(bigip_analytics_dos_vis_vips_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_vips_report_get_order_by(bigip_analytics_dos_vis_vips_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_dos_vis_vips_report_get_range(bigip_analytics_dos_vis_vips_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_vips_report_get_range(bigip_analytics_dos_vis_vips_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_dos_vis_vips_report_get_smtp_config_override(bigip_analytics_dos_vis_vips_report object, const char **value) {
+static inline bigip_got bigip_analytics_dos_vis_vips_report_get_smtp_config_override(
+    bigip_analytics_dos_vis_vips_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_dos_vis_vips_report_get_view_by(bigip_analytics_dos_vis_vips_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_dos_vis_vips_report_get_view_by(bigip_analytics_dos_vis_vips_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -3340,7 +4138,8 @@ static inline bigip_got bigip_analytics_dos_vis_vips_report_get_view_by(bigip_an
 /** The access to `analytics/fw-nat/report`: `refer`. */
 #define BIGIP_ANALYTICS_FW_NAT_REPORT_ACCESS "refer"
 /** True, and the object, if the observation has the kind `analytics/fw-nat/report`. */
-static inline bool bigip_analytics_fw_nat_report_of(const bigip_observation *observation, bigip_analytics_fw_nat_report *object) {
+static inline bool bigip_analytics_fw_nat_report_of(const bigip_observation *observation,
+                                                    bigip_analytics_fw_nat_report *object) {
     return bigip_model_of(observation, "analytics/fw-nat/report", &object->observation);
 }
 
@@ -3351,7 +4150,9 @@ static inline bool bigip_analytics_fw_nat_report_of(const bigip_observation *obs
 /** The access to `analytics/fw-nat/scheduled-report`: `refer`. */
 #define BIGIP_ANALYTICS_FW_NAT_SCHEDULED_REPORT_ACCESS "refer"
 /** True, and the object, if the observation has the kind `analytics/fw-nat/scheduled-report`. */
-static inline bool bigip_analytics_fw_nat_scheduled_report_of(const bigip_observation *observation, bigip_analytics_fw_nat_scheduled_report *object) {
+static inline bool
+bigip_analytics_fw_nat_scheduled_report_of(const bigip_observation *observation,
+                                           bigip_analytics_fw_nat_scheduled_report *object) {
     return bigip_model_of(observation, "analytics/fw-nat/scheduled-report", &object->observation);
 }
 
@@ -3362,51 +4163,72 @@ static inline bool bigip_analytics_fw_nat_scheduled_report_of(const bigip_observ
 /** The access to `analytics/global-settings`: `read`. */
 #define BIGIP_ANALYTICS_GLOBAL_SETTINGS_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/global-settings`. */
-static inline bool bigip_analytics_global_settings_of(const bigip_observation *observation, bigip_analytics_global_settings *object) {
+static inline bool bigip_analytics_global_settings_of(const bigip_observation *observation,
+                                                      bigip_analytics_global_settings *object) {
     return bigip_model_of(observation, "analytics/global-settings", &object->observation);
 }
 /** avrd-debug-mode. Default: `disabled`. */
-static inline bigip_got bigip_analytics_global_settings_get_avrd_debug_mode(bigip_analytics_global_settings object, const char **value) {
+static inline bigip_got
+bigip_analytics_global_settings_get_avrd_debug_mode(bigip_analytics_global_settings object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "avrd-debug-mode", value);
 }
 /** avrd-interval. Default: `300`. */
-static inline bigip_got bigip_analytics_global_settings_get_avrd_interval(bigip_analytics_global_settings object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_global_settings_get_avrd_interval(bigip_analytics_global_settings object,
+                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "avrd-interval", value);
 }
 /** disable-all-internal-logging. Default: `disabled`. */
-static inline bigip_got bigip_analytics_global_settings_get_disable_all_internal_logging(bigip_analytics_global_settings object, const char **value) {
+static inline bigip_got bigip_analytics_global_settings_get_disable_all_internal_logging(
+    bigip_analytics_global_settings object, const char **value) {
     return bigip_model_text(object.observation, "disable-all-internal-logging", value);
 }
 /** ecm-address. */
-static inline bigip_got bigip_analytics_global_settings_get_ecm_address(bigip_analytics_global_settings object, const char **value) {
+static inline bigip_got
+bigip_analytics_global_settings_get_ecm_address(bigip_analytics_global_settings object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "ecm-address", value);
 }
 /** ecm-port. */
-static inline bigip_got bigip_analytics_global_settings_get_ecm_port(bigip_analytics_global_settings object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_global_settings_get_ecm_port(bigip_analytics_global_settings object,
+                                             int64_t *value) {
     return bigip_model_integer(object.observation, "ecm-port", value);
 }
 /** external-logging-publisher. */
-static inline bigip_got bigip_analytics_global_settings_get_external_logging_publisher(bigip_analytics_global_settings object, const char **value) {
+static inline bigip_got bigip_analytics_global_settings_get_external_logging_publisher(
+    bigip_analytics_global_settings object, const char **value) {
     return bigip_model_text(object.observation, "external-logging-publisher", value);
 }
 /** tm-name. */
-static inline bigip_got bigip_analytics_global_settings_get_tm_name(bigip_analytics_global_settings object, const char **value) {
+static inline bigip_got
+bigip_analytics_global_settings_get_tm_name(bigip_analytics_global_settings object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "tm-name", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_global_settings_get_tm_partition(bigip_analytics_global_settings object, const char **value) {
+static inline bigip_got
+bigip_analytics_global_settings_get_tm_partition(bigip_analytics_global_settings object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** use-ecm. Default: `disabled`. */
-static inline bigip_got bigip_analytics_global_settings_get_use_ecm(bigip_analytics_global_settings object, const char **value) {
+static inline bigip_got
+bigip_analytics_global_settings_get_use_ecm(bigip_analytics_global_settings object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "use-ecm", value);
 }
 /** use-hsl. Default: `disabled`. */
-static inline bigip_got bigip_analytics_global_settings_get_use_hsl(bigip_analytics_global_settings object, const char **value) {
+static inline bigip_got
+bigip_analytics_global_settings_get_use_hsl(bigip_analytics_global_settings object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "use-hsl", value);
 }
 /** use-offbox. Default: `disabled`. */
-static inline bigip_got bigip_analytics_global_settings_get_use_offbox(bigip_analytics_global_settings object, const char **value) {
+static inline bigip_got
+bigip_analytics_global_settings_get_use_offbox(bigip_analytics_global_settings object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "use-offbox", value);
 }
 
@@ -3417,63 +4239,92 @@ static inline bigip_got bigip_analytics_global_settings_get_use_offbox(bigip_ana
 /** The access to `analytics/gtm-wideip/report`: `read`. */
 #define BIGIP_ANALYTICS_GTM_WIDEIP_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/gtm-wideip/report`. */
-static inline bool bigip_analytics_gtm_wideip_report_of(const bigip_observation *observation, bigip_analytics_gtm_wideip_report *object) {
+static inline bool bigip_analytics_gtm_wideip_report_of(const bigip_observation *observation,
+                                                        bigip_analytics_gtm_wideip_report *object) {
     return bigip_model_of(observation, "analytics/gtm-wideip/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_gtm_wideip_report_get_device(bigip_analytics_gtm_wideip_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_gtm_wideip_report_get_device(bigip_analytics_gtm_wideip_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_gtm_wideip_report_get_device_group(bigip_analytics_gtm_wideip_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_gtm_wideip_report_get_device_group(bigip_analytics_gtm_wideip_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_gtm_wideip_report_get_device_list(bigip_analytics_gtm_wideip_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_gtm_wideip_report_get_device_list(bigip_analytics_gtm_wideip_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_gtm_wideip_report_get_displayed_measure(bigip_analytics_gtm_wideip_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_gtm_wideip_report_get_displayed_measure(bigip_analytics_gtm_wideip_report object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_gtm_wideip_report_get_drilldown(bigip_analytics_gtm_wideip_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_gtm_wideip_report_get_drilldown(bigip_analytics_gtm_wideip_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_gtm_wideip_report_get_email_addresses(bigip_analytics_gtm_wideip_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_gtm_wideip_report_get_email_addresses(bigip_analytics_gtm_wideip_report object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_gtm_wideip_report_get_file(bigip_analytics_gtm_wideip_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_gtm_wideip_report_get_file(bigip_analytics_gtm_wideip_report object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_gtm_wideip_report_get_format(bigip_analytics_gtm_wideip_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_gtm_wideip_report_get_format(bigip_analytics_gtm_wideip_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_gtm_wideip_report_get_limit(bigip_analytics_gtm_wideip_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_gtm_wideip_report_get_limit(bigip_analytics_gtm_wideip_report object,
+                                            int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_gtm_wideip_report_get_measures(bigip_analytics_gtm_wideip_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_gtm_wideip_report_get_measures(bigip_analytics_gtm_wideip_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_gtm_wideip_report_get_order_by(bigip_analytics_gtm_wideip_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_gtm_wideip_report_get_order_by(bigip_analytics_gtm_wideip_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_gtm_wideip_report_get_range(bigip_analytics_gtm_wideip_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_gtm_wideip_report_get_range(bigip_analytics_gtm_wideip_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_gtm_wideip_report_get_smtp_config_override(bigip_analytics_gtm_wideip_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_gtm_wideip_report_get_smtp_config_override(bigip_analytics_gtm_wideip_report object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_gtm_wideip_report_get_view_by(bigip_analytics_gtm_wideip_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_gtm_wideip_report_get_view_by(bigip_analytics_gtm_wideip_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -3484,63 +4335,83 @@ static inline bigip_got bigip_analytics_gtm_wideip_report_get_view_by(bigip_anal
 /** The access to `analytics/gui-widget`: `read`. */
 #define BIGIP_ANALYTICS_GUI_WIDGET_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/gui-widget`. */
-static inline bool bigip_analytics_gui_widget_of(const bigip_observation *observation, bigip_analytics_gui_widget *object) {
+static inline bool bigip_analytics_gui_widget_of(const bigip_observation *observation,
+                                                 bigip_analytics_gui_widget *object) {
     return bigip_model_of(observation, "analytics/gui-widget", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_gui_widget_get_app_service(bigip_analytics_gui_widget object, const char **value) {
+static inline bigip_got
+bigip_analytics_gui_widget_get_app_service(bigip_analytics_gui_widget object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** cent-report-destination-id. */
-static inline bigip_got bigip_analytics_gui_widget_get_cent_report_destination_id(bigip_analytics_gui_widget object, const char **value) {
+static inline bigip_got
+bigip_analytics_gui_widget_get_cent_report_destination_id(bigip_analytics_gui_widget object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "cent-report-destination-id", value);
 }
 /** cent-report-destination-type. Default: `none`. */
-static inline bigip_got bigip_analytics_gui_widget_get_cent_report_destination_type(bigip_analytics_gui_widget object, const char **value) {
+static inline bigip_got
+bigip_analytics_gui_widget_get_cent_report_destination_type(bigip_analytics_gui_widget object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "cent-report-destination-type", value);
 }
 /** drilldown-entities. */
-static inline bigip_got bigip_analytics_gui_widget_get_drilldown_entities(bigip_analytics_gui_widget object, const char **value) {
+static inline bigip_got
+bigip_analytics_gui_widget_get_drilldown_entities(bigip_analytics_gui_widget object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "drilldown-entities", value);
 }
 /** drilldown-values. */
-static inline bigip_got bigip_analytics_gui_widget_get_drilldown_values(bigip_analytics_gui_widget object, const char **value) {
+static inline bigip_got
+bigip_analytics_gui_widget_get_drilldown_values(bigip_analytics_gui_widget object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "drilldown-values", value);
 }
 /** entity-show-count. Default: `10`. */
-static inline bigip_got bigip_analytics_gui_widget_get_entity_show_count(bigip_analytics_gui_widget object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_gui_widget_get_entity_show_count(bigip_analytics_gui_widget object,
+                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "entity-show-count", value);
 }
 /** gui-pagecode. */
-static inline bigip_got bigip_analytics_gui_widget_get_gui_pagecode(bigip_analytics_gui_widget object, const char **value) {
+static inline bigip_got
+bigip_analytics_gui_widget_get_gui_pagecode(bigip_analytics_gui_widget object, const char **value) {
     return bigip_model_text(object.observation, "gui-pagecode", value);
 }
 /** metrics. */
-static inline bigip_got bigip_analytics_gui_widget_get_metrics(bigip_analytics_gui_widget object, const char **value) {
+static inline bigip_got bigip_analytics_gui_widget_get_metrics(bigip_analytics_gui_widget object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "metrics", value);
 }
 /** module. */
-static inline bigip_got bigip_analytics_gui_widget_get_module(bigip_analytics_gui_widget object, const char **value) {
+static inline bigip_got bigip_analytics_gui_widget_get_module(bigip_analytics_gui_widget object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "module", value);
 }
 /** order-on-page. */
-static inline bigip_got bigip_analytics_gui_widget_get_order_on_page(bigip_analytics_gui_widget object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_gui_widget_get_order_on_page(bigip_analytics_gui_widget object, int64_t *value) {
     return bigip_model_integer(object.observation, "order-on-page", value);
 }
 /** period. */
-static inline bigip_got bigip_analytics_gui_widget_get_period(bigip_analytics_gui_widget object, int64_t *value) {
+static inline bigip_got bigip_analytics_gui_widget_get_period(bigip_analytics_gui_widget object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "period", value);
 }
 /** username. */
-static inline bigip_got bigip_analytics_gui_widget_get_username(bigip_analytics_gui_widget object, const char **value) {
+static inline bigip_got bigip_analytics_gui_widget_get_username(bigip_analytics_gui_widget object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_gui_widget_get_view_by(bigip_analytics_gui_widget object, const char **value) {
+static inline bigip_got bigip_analytics_gui_widget_get_view_by(bigip_analytics_gui_widget object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 /** widget-type. */
-static inline bigip_got bigip_analytics_gui_widget_get_widget_type(bigip_analytics_gui_widget object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_gui_widget_get_widget_type(bigip_analytics_gui_widget object, int64_t *value) {
     return bigip_model_integer(object.observation, "widget-type", value);
 }
 
@@ -3551,63 +4422,83 @@ static inline bigip_got bigip_analytics_gui_widget_get_widget_type(bigip_analyti
 /** The access to `analytics/http/report`: `read`. */
 #define BIGIP_ANALYTICS_HTTP_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/http/report`. */
-static inline bool bigip_analytics_http_report_of(const bigip_observation *observation, bigip_analytics_http_report *object) {
+static inline bool bigip_analytics_http_report_of(const bigip_observation *observation,
+                                                  bigip_analytics_http_report *object) {
     return bigip_model_of(observation, "analytics/http/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_http_report_get_device(bigip_analytics_http_report object, const char **value) {
+static inline bigip_got bigip_analytics_http_report_get_device(bigip_analytics_http_report object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_http_report_get_device_group(bigip_analytics_http_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_http_report_get_device_group(bigip_analytics_http_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_http_report_get_device_list(bigip_analytics_http_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_http_report_get_device_list(bigip_analytics_http_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_http_report_get_displayed_measure(bigip_analytics_http_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_http_report_get_displayed_measure(bigip_analytics_http_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_http_report_get_drilldown(bigip_analytics_http_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_http_report_get_drilldown(bigip_analytics_http_report object, const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_http_report_get_email_addresses(bigip_analytics_http_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_http_report_get_email_addresses(bigip_analytics_http_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_http_report_get_file(bigip_analytics_http_report object, const char **value) {
+static inline bigip_got bigip_analytics_http_report_get_file(bigip_analytics_http_report object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_http_report_get_format(bigip_analytics_http_report object, const char **value) {
+static inline bigip_got bigip_analytics_http_report_get_format(bigip_analytics_http_report object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_http_report_get_limit(bigip_analytics_http_report object, int64_t *value) {
+static inline bigip_got bigip_analytics_http_report_get_limit(bigip_analytics_http_report object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_http_report_get_measures(bigip_analytics_http_report object, const char **value) {
+static inline bigip_got bigip_analytics_http_report_get_measures(bigip_analytics_http_report object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_http_report_get_order_by(bigip_analytics_http_report object, const char **value) {
+static inline bigip_got bigip_analytics_http_report_get_order_by(bigip_analytics_http_report object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_http_report_get_range(bigip_analytics_http_report object, const char **value) {
+static inline bigip_got bigip_analytics_http_report_get_range(bigip_analytics_http_report object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_http_report_get_smtp_config_override(bigip_analytics_http_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_http_report_get_smtp_config_override(bigip_analytics_http_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_http_report_get_view_by(bigip_analytics_http_report object, const char **value) {
+static inline bigip_got bigip_analytics_http_report_get_view_by(bigip_analytics_http_report object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -3618,63 +4509,86 @@ static inline bigip_got bigip_analytics_http_report_get_view_by(bigip_analytics_
 /** The access to `analytics/http/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_HTTP_SCHEDULED_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/http/scheduled-report`. */
-static inline bool bigip_analytics_http_scheduled_report_of(const bigip_observation *observation, bigip_analytics_http_scheduled_report *object) {
+static inline bool
+bigip_analytics_http_scheduled_report_of(const bigip_observation *observation,
+                                         bigip_analytics_http_scheduled_report *object) {
     return bigip_model_of(observation, "analytics/http/scheduled-report", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_http_scheduled_report_get_app_service(bigip_analytics_http_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_http_scheduled_report_get_app_service(bigip_analytics_http_scheduled_report object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_http_scheduled_report_get_email_addresses(bigip_analytics_http_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_http_scheduled_report_get_email_addresses(
+    bigip_analytics_http_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_http_scheduled_report_get_first_time(bigip_analytics_http_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_http_scheduled_report_get_first_time(bigip_analytics_http_scheduled_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_http_scheduled_report_get_frequency(bigip_analytics_http_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_http_scheduled_report_get_frequency(bigip_analytics_http_scheduled_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_http_scheduled_report_get_include_total(bigip_analytics_http_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_http_scheduled_report_get_include_total(
+    bigip_analytics_http_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_http_scheduled_report_get_last_failure_time(bigip_analytics_http_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_http_scheduled_report_get_last_failure_time(
+    bigip_analytics_http_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_http_scheduled_report_get_last_run_error_message(bigip_analytics_http_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_http_scheduled_report_get_last_run_error_message(
+    bigip_analytics_http_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_http_scheduled_report_get_last_run_status(bigip_analytics_http_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_http_scheduled_report_get_last_run_status(
+    bigip_analytics_http_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_http_scheduled_report_get_last_sent_time(bigip_analytics_http_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_http_scheduled_report_get_last_sent_time(
+    bigip_analytics_http_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_http_scheduled_report_get_module_name(bigip_analytics_http_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_http_scheduled_report_get_module_name(bigip_analytics_http_scheduled_report object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_http_scheduled_report_get_next_time(bigip_analytics_http_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_http_scheduled_report_get_next_time(bigip_analytics_http_scheduled_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_http_scheduled_report_get_tm_partition(bigip_analytics_http_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_http_scheduled_report_get_tm_partition(bigip_analytics_http_scheduled_report object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_http_scheduled_report_get_predefined_report_name(bigip_analytics_http_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_http_scheduled_report_get_predefined_report_name(
+    bigip_analytics_http_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_http_scheduled_report_get_smtp_config(bigip_analytics_http_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_http_scheduled_report_get_smtp_config(bigip_analytics_http_scheduled_report object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -3685,130 +4599,174 @@ static inline bigip_got bigip_analytics_http_scheduled_report_get_smtp_config(bi
 /** The access to `analytics/ip-intelligence/report`: `read`. */
 #define BIGIP_ANALYTICS_IP_INTELLIGENCE_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/ip-intelligence/report`. */
-static inline bool bigip_analytics_ip_intelligence_report_of(const bigip_observation *observation, bigip_analytics_ip_intelligence_report *object) {
+static inline bool
+bigip_analytics_ip_intelligence_report_of(const bigip_observation *observation,
+                                          bigip_analytics_ip_intelligence_report *object) {
     return bigip_model_of(observation, "analytics/ip-intelligence/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_ip_intelligence_report_get_device(bigip_analytics_ip_intelligence_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ip_intelligence_report_get_device(bigip_analytics_ip_intelligence_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_ip_intelligence_report_get_device_group(bigip_analytics_ip_intelligence_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_intelligence_report_get_device_group(
+    bigip_analytics_ip_intelligence_report object, const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_ip_intelligence_report_get_device_list(bigip_analytics_ip_intelligence_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_intelligence_report_get_device_list(
+    bigip_analytics_ip_intelligence_report object, const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_ip_intelligence_report_get_displayed_measure(bigip_analytics_ip_intelligence_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_intelligence_report_get_displayed_measure(
+    bigip_analytics_ip_intelligence_report object, const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_ip_intelligence_report_get_drilldown(bigip_analytics_ip_intelligence_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ip_intelligence_report_get_drilldown(bigip_analytics_ip_intelligence_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_ip_intelligence_report_get_email_addresses(bigip_analytics_ip_intelligence_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_intelligence_report_get_email_addresses(
+    bigip_analytics_ip_intelligence_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_ip_intelligence_report_get_file(bigip_analytics_ip_intelligence_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ip_intelligence_report_get_file(bigip_analytics_ip_intelligence_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_ip_intelligence_report_get_format(bigip_analytics_ip_intelligence_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ip_intelligence_report_get_format(bigip_analytics_ip_intelligence_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_ip_intelligence_report_get_limit(bigip_analytics_ip_intelligence_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_ip_intelligence_report_get_limit(bigip_analytics_ip_intelligence_report object,
+                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_ip_intelligence_report_get_measures(bigip_analytics_ip_intelligence_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ip_intelligence_report_get_measures(bigip_analytics_ip_intelligence_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_ip_intelligence_report_get_order_by(bigip_analytics_ip_intelligence_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ip_intelligence_report_get_order_by(bigip_analytics_ip_intelligence_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_ip_intelligence_report_get_range(bigip_analytics_ip_intelligence_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ip_intelligence_report_get_range(bigip_analytics_ip_intelligence_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_ip_intelligence_report_get_smtp_config_override(bigip_analytics_ip_intelligence_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_intelligence_report_get_smtp_config_override(
+    bigip_analytics_ip_intelligence_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_ip_intelligence_report_get_view_by(bigip_analytics_ip_intelligence_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ip_intelligence_report_get_view_by(bigip_analytics_ip_intelligence_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
 // analytics/ip-intelligence/scheduled-report
 
 /** The kind `analytics/ip-intelligence/scheduled-report`. */
-#define BIGIP_ANALYTICS_IP_INTELLIGENCE_SCHEDULED_REPORT_KIND "analytics/ip-intelligence/scheduled-report"
+#define BIGIP_ANALYTICS_IP_INTELLIGENCE_SCHEDULED_REPORT_KIND                                      \
+    "analytics/ip-intelligence/scheduled-report"
 /** The access to `analytics/ip-intelligence/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_IP_INTELLIGENCE_SCHEDULED_REPORT_ACCESS "read"
-/** True, and the object, if the observation has the kind `analytics/ip-intelligence/scheduled-report`. */
-static inline bool bigip_analytics_ip_intelligence_scheduled_report_of(const bigip_observation *observation, bigip_analytics_ip_intelligence_scheduled_report *object) {
-    return bigip_model_of(observation, "analytics/ip-intelligence/scheduled-report", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `analytics/ip-intelligence/scheduled-report`. */
+static inline bool bigip_analytics_ip_intelligence_scheduled_report_of(
+    const bigip_observation *observation,
+    bigip_analytics_ip_intelligence_scheduled_report *object) {
+    return bigip_model_of(observation, "analytics/ip-intelligence/scheduled-report",
+                          &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_app_service(bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_app_service(
+    bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_email_addresses(bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_email_addresses(
+    bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_first_time(bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_first_time(
+    bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_frequency(bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_frequency(
+    bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_include_total(bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_include_total(
+    bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_last_failure_time(bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_last_failure_time(
+    bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_last_run_error_message(bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_last_run_error_message(
+    bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_last_run_status(bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_last_run_status(
+    bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_last_sent_time(bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_last_sent_time(
+    bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_module_name(bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_module_name(
+    bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_next_time(bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_next_time(
+    bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_tm_partition(bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_tm_partition(
+    bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_predefined_report_name(bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_predefined_report_name(
+    bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_smtp_config(bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_smtp_config(
+    bigip_analytics_ip_intelligence_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -3819,63 +4777,91 @@ static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_smt
 /** The access to `analytics/ip-layer/report`: `read`. */
 #define BIGIP_ANALYTICS_IP_LAYER_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/ip-layer/report`. */
-static inline bool bigip_analytics_ip_layer_report_of(const bigip_observation *observation, bigip_analytics_ip_layer_report *object) {
+static inline bool bigip_analytics_ip_layer_report_of(const bigip_observation *observation,
+                                                      bigip_analytics_ip_layer_report *object) {
     return bigip_model_of(observation, "analytics/ip-layer/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_ip_layer_report_get_device(bigip_analytics_ip_layer_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ip_layer_report_get_device(bigip_analytics_ip_layer_report object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_ip_layer_report_get_device_group(bigip_analytics_ip_layer_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ip_layer_report_get_device_group(bigip_analytics_ip_layer_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_ip_layer_report_get_device_list(bigip_analytics_ip_layer_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ip_layer_report_get_device_list(bigip_analytics_ip_layer_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_ip_layer_report_get_displayed_measure(bigip_analytics_ip_layer_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ip_layer_report_get_displayed_measure(bigip_analytics_ip_layer_report object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_ip_layer_report_get_drilldown(bigip_analytics_ip_layer_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ip_layer_report_get_drilldown(bigip_analytics_ip_layer_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_ip_layer_report_get_email_addresses(bigip_analytics_ip_layer_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ip_layer_report_get_email_addresses(bigip_analytics_ip_layer_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_ip_layer_report_get_file(bigip_analytics_ip_layer_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ip_layer_report_get_file(bigip_analytics_ip_layer_report object,
+                                         const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_ip_layer_report_get_format(bigip_analytics_ip_layer_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ip_layer_report_get_format(bigip_analytics_ip_layer_report object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_ip_layer_report_get_limit(bigip_analytics_ip_layer_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_ip_layer_report_get_limit(bigip_analytics_ip_layer_report object, int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_ip_layer_report_get_measures(bigip_analytics_ip_layer_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ip_layer_report_get_measures(bigip_analytics_ip_layer_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_ip_layer_report_get_order_by(bigip_analytics_ip_layer_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ip_layer_report_get_order_by(bigip_analytics_ip_layer_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_ip_layer_report_get_range(bigip_analytics_ip_layer_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ip_layer_report_get_range(bigip_analytics_ip_layer_report object,
+                                          const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_ip_layer_report_get_smtp_config_override(bigip_analytics_ip_layer_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ip_layer_report_get_smtp_config_override(bigip_analytics_ip_layer_report object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_ip_layer_report_get_view_by(bigip_analytics_ip_layer_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ip_layer_report_get_view_by(bigip_analytics_ip_layer_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -3886,63 +4872,79 @@ static inline bigip_got bigip_analytics_ip_layer_report_get_view_by(bigip_analyt
 /** The access to `analytics/ip-layer/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_IP_LAYER_SCHEDULED_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/ip-layer/scheduled-report`. */
-static inline bool bigip_analytics_ip_layer_scheduled_report_of(const bigip_observation *observation, bigip_analytics_ip_layer_scheduled_report *object) {
+static inline bool
+bigip_analytics_ip_layer_scheduled_report_of(const bigip_observation *observation,
+                                             bigip_analytics_ip_layer_scheduled_report *object) {
     return bigip_model_of(observation, "analytics/ip-layer/scheduled-report", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_app_service(bigip_analytics_ip_layer_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_app_service(
+    bigip_analytics_ip_layer_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_email_addresses(bigip_analytics_ip_layer_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_email_addresses(
+    bigip_analytics_ip_layer_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_first_time(bigip_analytics_ip_layer_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_first_time(
+    bigip_analytics_ip_layer_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_frequency(bigip_analytics_ip_layer_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_frequency(
+    bigip_analytics_ip_layer_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_include_total(bigip_analytics_ip_layer_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_include_total(
+    bigip_analytics_ip_layer_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_last_failure_time(bigip_analytics_ip_layer_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_last_failure_time(
+    bigip_analytics_ip_layer_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_last_run_error_message(bigip_analytics_ip_layer_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_last_run_error_message(
+    bigip_analytics_ip_layer_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_last_run_status(bigip_analytics_ip_layer_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_last_run_status(
+    bigip_analytics_ip_layer_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_last_sent_time(bigip_analytics_ip_layer_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_last_sent_time(
+    bigip_analytics_ip_layer_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_module_name(bigip_analytics_ip_layer_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_module_name(
+    bigip_analytics_ip_layer_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_next_time(bigip_analytics_ip_layer_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_next_time(
+    bigip_analytics_ip_layer_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_tm_partition(bigip_analytics_ip_layer_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_tm_partition(
+    bigip_analytics_ip_layer_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_predefined_report_name(bigip_analytics_ip_layer_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_predefined_report_name(
+    bigip_analytics_ip_layer_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_smtp_config(bigip_analytics_ip_layer_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_smtp_config(
+    bigip_analytics_ip_layer_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -3953,63 +4955,91 @@ static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_smtp_confi
 /** The access to `analytics/lsn-pool/report`: `read`. */
 #define BIGIP_ANALYTICS_LSN_POOL_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/lsn-pool/report`. */
-static inline bool bigip_analytics_lsn_pool_report_of(const bigip_observation *observation, bigip_analytics_lsn_pool_report *object) {
+static inline bool bigip_analytics_lsn_pool_report_of(const bigip_observation *observation,
+                                                      bigip_analytics_lsn_pool_report *object) {
     return bigip_model_of(observation, "analytics/lsn-pool/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_lsn_pool_report_get_device(bigip_analytics_lsn_pool_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_lsn_pool_report_get_device(bigip_analytics_lsn_pool_report object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_lsn_pool_report_get_device_group(bigip_analytics_lsn_pool_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_lsn_pool_report_get_device_group(bigip_analytics_lsn_pool_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_lsn_pool_report_get_device_list(bigip_analytics_lsn_pool_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_lsn_pool_report_get_device_list(bigip_analytics_lsn_pool_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_lsn_pool_report_get_displayed_measure(bigip_analytics_lsn_pool_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_lsn_pool_report_get_displayed_measure(bigip_analytics_lsn_pool_report object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_lsn_pool_report_get_drilldown(bigip_analytics_lsn_pool_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_lsn_pool_report_get_drilldown(bigip_analytics_lsn_pool_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_lsn_pool_report_get_email_addresses(bigip_analytics_lsn_pool_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_lsn_pool_report_get_email_addresses(bigip_analytics_lsn_pool_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_lsn_pool_report_get_file(bigip_analytics_lsn_pool_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_lsn_pool_report_get_file(bigip_analytics_lsn_pool_report object,
+                                         const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_lsn_pool_report_get_format(bigip_analytics_lsn_pool_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_lsn_pool_report_get_format(bigip_analytics_lsn_pool_report object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_lsn_pool_report_get_limit(bigip_analytics_lsn_pool_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_lsn_pool_report_get_limit(bigip_analytics_lsn_pool_report object, int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_lsn_pool_report_get_measures(bigip_analytics_lsn_pool_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_lsn_pool_report_get_measures(bigip_analytics_lsn_pool_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_lsn_pool_report_get_order_by(bigip_analytics_lsn_pool_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_lsn_pool_report_get_order_by(bigip_analytics_lsn_pool_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_lsn_pool_report_get_range(bigip_analytics_lsn_pool_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_lsn_pool_report_get_range(bigip_analytics_lsn_pool_report object,
+                                          const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_lsn_pool_report_get_smtp_config_override(bigip_analytics_lsn_pool_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_lsn_pool_report_get_smtp_config_override(bigip_analytics_lsn_pool_report object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_lsn_pool_report_get_view_by(bigip_analytics_lsn_pool_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_lsn_pool_report_get_view_by(bigip_analytics_lsn_pool_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -4020,63 +5050,79 @@ static inline bigip_got bigip_analytics_lsn_pool_report_get_view_by(bigip_analyt
 /** The access to `analytics/lsn-pool/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_LSN_POOL_SCHEDULED_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/lsn-pool/scheduled-report`. */
-static inline bool bigip_analytics_lsn_pool_scheduled_report_of(const bigip_observation *observation, bigip_analytics_lsn_pool_scheduled_report *object) {
+static inline bool
+bigip_analytics_lsn_pool_scheduled_report_of(const bigip_observation *observation,
+                                             bigip_analytics_lsn_pool_scheduled_report *object) {
     return bigip_model_of(observation, "analytics/lsn-pool/scheduled-report", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_app_service(bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_app_service(
+    bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_email_addresses(bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_email_addresses(
+    bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_first_time(bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_first_time(
+    bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_frequency(bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_frequency(
+    bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_include_total(bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_include_total(
+    bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_last_failure_time(bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_last_failure_time(
+    bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_last_run_error_message(bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_last_run_error_message(
+    bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_last_run_status(bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_last_run_status(
+    bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_last_sent_time(bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_last_sent_time(
+    bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_module_name(bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_module_name(
+    bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_next_time(bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_next_time(
+    bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_tm_partition(bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_tm_partition(
+    bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_predefined_report_name(bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_predefined_report_name(
+    bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_smtp_config(bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_smtp_config(
+    bigip_analytics_lsn_pool_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -4087,7 +5133,9 @@ static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_smtp_confi
 /** The access to `analytics/memory-per-process/report`: `refer`. */
 #define BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_ACCESS "refer"
 /** True, and the object, if the observation has the kind `analytics/memory-per-process/report`. */
-static inline bool bigip_analytics_memory_per_process_report_of(const bigip_observation *observation, bigip_analytics_memory_per_process_report *object) {
+static inline bool
+bigip_analytics_memory_per_process_report_of(const bigip_observation *observation,
+                                             bigip_analytics_memory_per_process_report *object) {
     return bigip_model_of(observation, "analytics/memory-per-process/report", &object->observation);
 }
 
@@ -4098,63 +5146,87 @@ static inline bool bigip_analytics_memory_per_process_report_of(const bigip_obse
 /** The access to `analytics/memory/report`: `read`. */
 #define BIGIP_ANALYTICS_MEMORY_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/memory/report`. */
-static inline bool bigip_analytics_memory_report_of(const bigip_observation *observation, bigip_analytics_memory_report *object) {
+static inline bool bigip_analytics_memory_report_of(const bigip_observation *observation,
+                                                    bigip_analytics_memory_report *object) {
     return bigip_model_of(observation, "analytics/memory/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_memory_report_get_device(bigip_analytics_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_memory_report_get_device(bigip_analytics_memory_report object, const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_memory_report_get_device_group(bigip_analytics_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_memory_report_get_device_group(bigip_analytics_memory_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_memory_report_get_device_list(bigip_analytics_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_memory_report_get_device_list(bigip_analytics_memory_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_memory_report_get_displayed_measure(bigip_analytics_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_memory_report_get_displayed_measure(bigip_analytics_memory_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_memory_report_get_drilldown(bigip_analytics_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_memory_report_get_drilldown(bigip_analytics_memory_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_memory_report_get_email_addresses(bigip_analytics_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_memory_report_get_email_addresses(bigip_analytics_memory_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_memory_report_get_file(bigip_analytics_memory_report object, const char **value) {
+static inline bigip_got bigip_analytics_memory_report_get_file(bigip_analytics_memory_report object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_memory_report_get_format(bigip_analytics_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_memory_report_get_format(bigip_analytics_memory_report object, const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_memory_report_get_limit(bigip_analytics_memory_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_memory_report_get_limit(bigip_analytics_memory_report object, int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_memory_report_get_measures(bigip_analytics_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_memory_report_get_measures(bigip_analytics_memory_report object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_memory_report_get_order_by(bigip_analytics_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_memory_report_get_order_by(bigip_analytics_memory_report object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_memory_report_get_range(bigip_analytics_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_memory_report_get_range(bigip_analytics_memory_report object, const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_memory_report_get_smtp_config_override(bigip_analytics_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_memory_report_get_smtp_config_override(bigip_analytics_memory_report object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_memory_report_get_view_by(bigip_analytics_memory_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_memory_report_get_view_by(bigip_analytics_memory_report object,
+                                          const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -4165,63 +5237,79 @@ static inline bigip_got bigip_analytics_memory_report_get_view_by(bigip_analytic
 /** The access to `analytics/memory/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_MEMORY_SCHEDULED_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/memory/scheduled-report`. */
-static inline bool bigip_analytics_memory_scheduled_report_of(const bigip_observation *observation, bigip_analytics_memory_scheduled_report *object) {
+static inline bool
+bigip_analytics_memory_scheduled_report_of(const bigip_observation *observation,
+                                           bigip_analytics_memory_scheduled_report *object) {
     return bigip_model_of(observation, "analytics/memory/scheduled-report", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_memory_scheduled_report_get_app_service(bigip_analytics_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_memory_scheduled_report_get_app_service(
+    bigip_analytics_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_memory_scheduled_report_get_email_addresses(bigip_analytics_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_memory_scheduled_report_get_email_addresses(
+    bigip_analytics_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_memory_scheduled_report_get_first_time(bigip_analytics_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_memory_scheduled_report_get_first_time(
+    bigip_analytics_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_memory_scheduled_report_get_frequency(bigip_analytics_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_memory_scheduled_report_get_frequency(
+    bigip_analytics_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_memory_scheduled_report_get_include_total(bigip_analytics_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_memory_scheduled_report_get_include_total(
+    bigip_analytics_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_memory_scheduled_report_get_last_failure_time(bigip_analytics_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_memory_scheduled_report_get_last_failure_time(
+    bigip_analytics_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_memory_scheduled_report_get_last_run_error_message(bigip_analytics_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_memory_scheduled_report_get_last_run_error_message(
+    bigip_analytics_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_memory_scheduled_report_get_last_run_status(bigip_analytics_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_memory_scheduled_report_get_last_run_status(
+    bigip_analytics_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_memory_scheduled_report_get_last_sent_time(bigip_analytics_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_memory_scheduled_report_get_last_sent_time(
+    bigip_analytics_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_memory_scheduled_report_get_module_name(bigip_analytics_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_memory_scheduled_report_get_module_name(
+    bigip_analytics_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_memory_scheduled_report_get_next_time(bigip_analytics_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_memory_scheduled_report_get_next_time(
+    bigip_analytics_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_memory_scheduled_report_get_tm_partition(bigip_analytics_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_memory_scheduled_report_get_tm_partition(
+    bigip_analytics_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_memory_scheduled_report_get_predefined_report_name(bigip_analytics_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_memory_scheduled_report_get_predefined_report_name(
+    bigip_analytics_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_memory_scheduled_report_get_smtp_config(bigip_analytics_memory_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_memory_scheduled_report_get_smtp_config(
+    bigip_analytics_memory_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -4232,63 +5320,90 @@ static inline bigip_got bigip_analytics_memory_scheduled_report_get_smtp_config(
 /** The access to `analytics/network/report`: `read`. */
 #define BIGIP_ANALYTICS_NETWORK_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/network/report`. */
-static inline bool bigip_analytics_network_report_of(const bigip_observation *observation, bigip_analytics_network_report *object) {
+static inline bool bigip_analytics_network_report_of(const bigip_observation *observation,
+                                                     bigip_analytics_network_report *object) {
     return bigip_model_of(observation, "analytics/network/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_network_report_get_device(bigip_analytics_network_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_network_report_get_device(bigip_analytics_network_report object,
+                                          const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_network_report_get_device_group(bigip_analytics_network_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_network_report_get_device_group(bigip_analytics_network_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_network_report_get_device_list(bigip_analytics_network_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_network_report_get_device_list(bigip_analytics_network_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_network_report_get_displayed_measure(bigip_analytics_network_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_network_report_get_displayed_measure(bigip_analytics_network_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_network_report_get_drilldown(bigip_analytics_network_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_network_report_get_drilldown(bigip_analytics_network_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_network_report_get_email_addresses(bigip_analytics_network_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_network_report_get_email_addresses(bigip_analytics_network_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_network_report_get_file(bigip_analytics_network_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_network_report_get_file(bigip_analytics_network_report object, const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_network_report_get_format(bigip_analytics_network_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_network_report_get_format(bigip_analytics_network_report object,
+                                          const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_network_report_get_limit(bigip_analytics_network_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_network_report_get_limit(bigip_analytics_network_report object, int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_network_report_get_measures(bigip_analytics_network_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_network_report_get_measures(bigip_analytics_network_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_network_report_get_order_by(bigip_analytics_network_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_network_report_get_order_by(bigip_analytics_network_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_network_report_get_range(bigip_analytics_network_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_network_report_get_range(bigip_analytics_network_report object,
+                                         const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_network_report_get_smtp_config_override(bigip_analytics_network_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_network_report_get_smtp_config_override(bigip_analytics_network_report object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_network_report_get_view_by(bigip_analytics_network_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_network_report_get_view_by(bigip_analytics_network_report object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -4299,63 +5414,79 @@ static inline bigip_got bigip_analytics_network_report_get_view_by(bigip_analyti
 /** The access to `analytics/network/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_NETWORK_SCHEDULED_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/network/scheduled-report`. */
-static inline bool bigip_analytics_network_scheduled_report_of(const bigip_observation *observation, bigip_analytics_network_scheduled_report *object) {
+static inline bool
+bigip_analytics_network_scheduled_report_of(const bigip_observation *observation,
+                                            bigip_analytics_network_scheduled_report *object) {
     return bigip_model_of(observation, "analytics/network/scheduled-report", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_network_scheduled_report_get_app_service(bigip_analytics_network_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_network_scheduled_report_get_app_service(
+    bigip_analytics_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_network_scheduled_report_get_email_addresses(bigip_analytics_network_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_network_scheduled_report_get_email_addresses(
+    bigip_analytics_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_network_scheduled_report_get_first_time(bigip_analytics_network_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_network_scheduled_report_get_first_time(
+    bigip_analytics_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_network_scheduled_report_get_frequency(bigip_analytics_network_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_network_scheduled_report_get_frequency(
+    bigip_analytics_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_network_scheduled_report_get_include_total(bigip_analytics_network_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_network_scheduled_report_get_include_total(
+    bigip_analytics_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_network_scheduled_report_get_last_failure_time(bigip_analytics_network_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_network_scheduled_report_get_last_failure_time(
+    bigip_analytics_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_network_scheduled_report_get_last_run_error_message(bigip_analytics_network_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_network_scheduled_report_get_last_run_error_message(
+    bigip_analytics_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_network_scheduled_report_get_last_run_status(bigip_analytics_network_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_network_scheduled_report_get_last_run_status(
+    bigip_analytics_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_network_scheduled_report_get_last_sent_time(bigip_analytics_network_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_network_scheduled_report_get_last_sent_time(
+    bigip_analytics_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_network_scheduled_report_get_module_name(bigip_analytics_network_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_network_scheduled_report_get_module_name(
+    bigip_analytics_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_network_scheduled_report_get_next_time(bigip_analytics_network_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_network_scheduled_report_get_next_time(
+    bigip_analytics_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_network_scheduled_report_get_tm_partition(bigip_analytics_network_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_network_scheduled_report_get_tm_partition(
+    bigip_analytics_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_network_scheduled_report_get_predefined_report_name(bigip_analytics_network_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_network_scheduled_report_get_predefined_report_name(
+    bigip_analytics_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_network_scheduled_report_get_smtp_config(bigip_analytics_network_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_network_scheduled_report_get_smtp_config(
+    bigip_analytics_network_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -4366,27 +5497,38 @@ static inline bigip_got bigip_analytics_network_scheduled_report_get_smtp_config
 /** The access to `analytics/network/stale-rules`: `read`. */
 #define BIGIP_ANALYTICS_NETWORK_STALE_RULES_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/network/stale-rules`. */
-static inline bool bigip_analytics_network_stale_rules_of(const bigip_observation *observation, bigip_analytics_network_stale_rules *object) {
+static inline bool
+bigip_analytics_network_stale_rules_of(const bigip_observation *observation,
+                                       bigip_analytics_network_stale_rules *object) {
     return bigip_model_of(observation, "analytics/network/stale-rules", &object->observation);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_network_stale_rules_get_drilldown(bigip_analytics_network_stale_rules object, const char **value) {
+static inline bigip_got
+bigip_analytics_network_stale_rules_get_drilldown(bigip_analytics_network_stale_rules object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** first-rule-number. */
-static inline bigip_got bigip_analytics_network_stale_rules_get_first_rule_number(bigip_analytics_network_stale_rules object, int64_t *value) {
+static inline bigip_got bigip_analytics_network_stale_rules_get_first_rule_number(
+    bigip_analytics_network_stale_rules object, int64_t *value) {
     return bigip_model_integer(object.observation, "first-rule-number", value);
 }
 /** number-of-rules. */
-static inline bigip_got bigip_analytics_network_stale_rules_get_number_of_rules(bigip_analytics_network_stale_rules object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_network_stale_rules_get_number_of_rules(bigip_analytics_network_stale_rules object,
+                                                        int64_t *value) {
     return bigip_model_integer(object.observation, "number-of-rules", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_network_stale_rules_get_range(bigip_analytics_network_stale_rules object, const char **value) {
+static inline bigip_got
+bigip_analytics_network_stale_rules_get_range(bigip_analytics_network_stale_rules object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** type. Default: `enforced`. */
-static inline bigip_got bigip_analytics_network_stale_rules_get_type(bigip_analytics_network_stale_rules object, const char **value) {
+static inline bigip_got
+bigip_analytics_network_stale_rules_get_type(bigip_analytics_network_stale_rules object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "type", value);
 }
 
@@ -4397,63 +5539,81 @@ static inline bigip_got bigip_analytics_network_stale_rules_get_type(bigip_analy
 /** The access to `analytics/pem/report`: `read`. */
 #define BIGIP_ANALYTICS_PEM_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/pem/report`. */
-static inline bool bigip_analytics_pem_report_of(const bigip_observation *observation, bigip_analytics_pem_report *object) {
+static inline bool bigip_analytics_pem_report_of(const bigip_observation *observation,
+                                                 bigip_analytics_pem_report *object) {
     return bigip_model_of(observation, "analytics/pem/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_pem_report_get_device(bigip_analytics_pem_report object, const char **value) {
+static inline bigip_got bigip_analytics_pem_report_get_device(bigip_analytics_pem_report object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_pem_report_get_device_group(bigip_analytics_pem_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pem_report_get_device_group(bigip_analytics_pem_report object, const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_pem_report_get_device_list(bigip_analytics_pem_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pem_report_get_device_list(bigip_analytics_pem_report object, const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_pem_report_get_displayed_measure(bigip_analytics_pem_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pem_report_get_displayed_measure(bigip_analytics_pem_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_pem_report_get_drilldown(bigip_analytics_pem_report object, const char **value) {
+static inline bigip_got bigip_analytics_pem_report_get_drilldown(bigip_analytics_pem_report object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_pem_report_get_email_addresses(bigip_analytics_pem_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pem_report_get_email_addresses(bigip_analytics_pem_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_pem_report_get_file(bigip_analytics_pem_report object, const char **value) {
+static inline bigip_got bigip_analytics_pem_report_get_file(bigip_analytics_pem_report object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_pem_report_get_format(bigip_analytics_pem_report object, const char **value) {
+static inline bigip_got bigip_analytics_pem_report_get_format(bigip_analytics_pem_report object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_pem_report_get_limit(bigip_analytics_pem_report object, int64_t *value) {
+static inline bigip_got bigip_analytics_pem_report_get_limit(bigip_analytics_pem_report object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_pem_report_get_measures(bigip_analytics_pem_report object, const char **value) {
+static inline bigip_got bigip_analytics_pem_report_get_measures(bigip_analytics_pem_report object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_pem_report_get_order_by(bigip_analytics_pem_report object, const char **value) {
+static inline bigip_got bigip_analytics_pem_report_get_order_by(bigip_analytics_pem_report object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_pem_report_get_range(bigip_analytics_pem_report object, const char **value) {
+static inline bigip_got bigip_analytics_pem_report_get_range(bigip_analytics_pem_report object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_pem_report_get_smtp_config_override(bigip_analytics_pem_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pem_report_get_smtp_config_override(bigip_analytics_pem_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_pem_report_get_view_by(bigip_analytics_pem_report object, const char **value) {
+static inline bigip_got bigip_analytics_pem_report_get_view_by(bigip_analytics_pem_report object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -4464,63 +5624,88 @@ static inline bigip_got bigip_analytics_pem_report_get_view_by(bigip_analytics_p
 /** The access to `analytics/pem/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_PEM_SCHEDULED_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/pem/scheduled-report`. */
-static inline bool bigip_analytics_pem_scheduled_report_of(const bigip_observation *observation, bigip_analytics_pem_scheduled_report *object) {
+static inline bool
+bigip_analytics_pem_scheduled_report_of(const bigip_observation *observation,
+                                        bigip_analytics_pem_scheduled_report *object) {
     return bigip_model_of(observation, "analytics/pem/scheduled-report", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_pem_scheduled_report_get_app_service(bigip_analytics_pem_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pem_scheduled_report_get_app_service(bigip_analytics_pem_scheduled_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_pem_scheduled_report_get_email_addresses(bigip_analytics_pem_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_pem_scheduled_report_get_email_addresses(
+    bigip_analytics_pem_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_pem_scheduled_report_get_first_time(bigip_analytics_pem_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pem_scheduled_report_get_first_time(bigip_analytics_pem_scheduled_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_pem_scheduled_report_get_frequency(bigip_analytics_pem_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pem_scheduled_report_get_frequency(bigip_analytics_pem_scheduled_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_pem_scheduled_report_get_include_total(bigip_analytics_pem_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pem_scheduled_report_get_include_total(bigip_analytics_pem_scheduled_report object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_pem_scheduled_report_get_last_failure_time(bigip_analytics_pem_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_pem_scheduled_report_get_last_failure_time(
+    bigip_analytics_pem_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_pem_scheduled_report_get_last_run_error_message(bigip_analytics_pem_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_pem_scheduled_report_get_last_run_error_message(
+    bigip_analytics_pem_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_pem_scheduled_report_get_last_run_status(bigip_analytics_pem_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_pem_scheduled_report_get_last_run_status(
+    bigip_analytics_pem_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_pem_scheduled_report_get_last_sent_time(bigip_analytics_pem_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pem_scheduled_report_get_last_sent_time(bigip_analytics_pem_scheduled_report object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_pem_scheduled_report_get_module_name(bigip_analytics_pem_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pem_scheduled_report_get_module_name(bigip_analytics_pem_scheduled_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_pem_scheduled_report_get_next_time(bigip_analytics_pem_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pem_scheduled_report_get_next_time(bigip_analytics_pem_scheduled_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_pem_scheduled_report_get_tm_partition(bigip_analytics_pem_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pem_scheduled_report_get_tm_partition(bigip_analytics_pem_scheduled_report object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_pem_scheduled_report_get_predefined_report_name(bigip_analytics_pem_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_pem_scheduled_report_get_predefined_report_name(
+    bigip_analytics_pem_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_pem_scheduled_report_get_smtp_config(bigip_analytics_pem_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pem_scheduled_report_get_smtp_config(bigip_analytics_pem_scheduled_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -4531,63 +5716,91 @@ static inline bigip_got bigip_analytics_pem_scheduled_report_get_smtp_config(big
 /** The access to `analytics/pool-traffic/report`: `read`. */
 #define BIGIP_ANALYTICS_POOL_TRAFFIC_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/pool-traffic/report`. */
-static inline bool bigip_analytics_pool_traffic_report_of(const bigip_observation *observation, bigip_analytics_pool_traffic_report *object) {
+static inline bool
+bigip_analytics_pool_traffic_report_of(const bigip_observation *observation,
+                                       bigip_analytics_pool_traffic_report *object) {
     return bigip_model_of(observation, "analytics/pool-traffic/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_pool_traffic_report_get_device(bigip_analytics_pool_traffic_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pool_traffic_report_get_device(bigip_analytics_pool_traffic_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_pool_traffic_report_get_device_group(bigip_analytics_pool_traffic_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pool_traffic_report_get_device_group(bigip_analytics_pool_traffic_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_pool_traffic_report_get_device_list(bigip_analytics_pool_traffic_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pool_traffic_report_get_device_list(bigip_analytics_pool_traffic_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_pool_traffic_report_get_displayed_measure(bigip_analytics_pool_traffic_report object, const char **value) {
+static inline bigip_got bigip_analytics_pool_traffic_report_get_displayed_measure(
+    bigip_analytics_pool_traffic_report object, const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_pool_traffic_report_get_drilldown(bigip_analytics_pool_traffic_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pool_traffic_report_get_drilldown(bigip_analytics_pool_traffic_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_pool_traffic_report_get_email_addresses(bigip_analytics_pool_traffic_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pool_traffic_report_get_email_addresses(bigip_analytics_pool_traffic_report object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_pool_traffic_report_get_file(bigip_analytics_pool_traffic_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pool_traffic_report_get_file(bigip_analytics_pool_traffic_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_pool_traffic_report_get_format(bigip_analytics_pool_traffic_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pool_traffic_report_get_format(bigip_analytics_pool_traffic_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_pool_traffic_report_get_limit(bigip_analytics_pool_traffic_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_pool_traffic_report_get_limit(bigip_analytics_pool_traffic_report object,
+                                              int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_pool_traffic_report_get_measures(bigip_analytics_pool_traffic_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pool_traffic_report_get_measures(bigip_analytics_pool_traffic_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_pool_traffic_report_get_order_by(bigip_analytics_pool_traffic_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pool_traffic_report_get_order_by(bigip_analytics_pool_traffic_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_pool_traffic_report_get_range(bigip_analytics_pool_traffic_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pool_traffic_report_get_range(bigip_analytics_pool_traffic_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_pool_traffic_report_get_smtp_config_override(bigip_analytics_pool_traffic_report object, const char **value) {
+static inline bigip_got bigip_analytics_pool_traffic_report_get_smtp_config_override(
+    bigip_analytics_pool_traffic_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_pool_traffic_report_get_view_by(bigip_analytics_pool_traffic_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_pool_traffic_report_get_view_by(bigip_analytics_pool_traffic_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -4597,64 +5810,81 @@ static inline bigip_got bigip_analytics_pool_traffic_report_get_view_by(bigip_an
 #define BIGIP_ANALYTICS_POOL_TRAFFIC_SCHEDULED_REPORT_KIND "analytics/pool-traffic/scheduled-report"
 /** The access to `analytics/pool-traffic/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_POOL_TRAFFIC_SCHEDULED_REPORT_ACCESS "read"
-/** True, and the object, if the observation has the kind `analytics/pool-traffic/scheduled-report`. */
-static inline bool bigip_analytics_pool_traffic_scheduled_report_of(const bigip_observation *observation, bigip_analytics_pool_traffic_scheduled_report *object) {
-    return bigip_model_of(observation, "analytics/pool-traffic/scheduled-report", &object->observation);
+/** True, and the object, if the observation has the kind `analytics/pool-traffic/scheduled-report`.
+ */
+static inline bool bigip_analytics_pool_traffic_scheduled_report_of(
+    const bigip_observation *observation, bigip_analytics_pool_traffic_scheduled_report *object) {
+    return bigip_model_of(observation, "analytics/pool-traffic/scheduled-report",
+                          &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_app_service(bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_app_service(
+    bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_email_addresses(bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_email_addresses(
+    bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_first_time(bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_first_time(
+    bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_frequency(bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_frequency(
+    bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_include_total(bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_include_total(
+    bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_last_failure_time(bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_last_failure_time(
+    bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_last_run_error_message(bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_last_run_error_message(
+    bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_last_run_status(bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_last_run_status(
+    bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_last_sent_time(bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_last_sent_time(
+    bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_module_name(bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_module_name(
+    bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_next_time(bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_next_time(
+    bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_tm_partition(bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_tm_partition(
+    bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_predefined_report_name(bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_predefined_report_name(
+    bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_smtp_config(bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_smtp_config(
+    bigip_analytics_pool_traffic_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -4665,75 +5895,108 @@ static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_smtp_c
 /** The access to `analytics/predefined-report`: `read`. */
 #define BIGIP_ANALYTICS_PREDEFINED_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/predefined-report`. */
-static inline bool bigip_analytics_predefined_report_of(const bigip_observation *observation, bigip_analytics_predefined_report *object) {
+static inline bool bigip_analytics_predefined_report_of(const bigip_observation *observation,
+                                                        bigip_analytics_predefined_report *object) {
     return bigip_model_of(observation, "analytics/predefined-report", &object->observation);
 }
 /** absolute-time-range. */
-static inline bigip_got bigip_analytics_predefined_report_get_absolute_time_range(bigip_analytics_predefined_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_predefined_report_get_absolute_time_range(bigip_analytics_predefined_report object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "absolute-time-range", value);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_predefined_report_get_app_service(bigip_analytics_predefined_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_predefined_report_get_app_service(bigip_analytics_predefined_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_analytics_predefined_report_get_description(bigip_analytics_predefined_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_predefined_report_get_description(bigip_analytics_predefined_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_predefined_report_get_drilldown(bigip_analytics_predefined_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_predefined_report_get_drilldown(bigip_analytics_predefined_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** filters. */
-static inline bigip_got bigip_analytics_predefined_report_get_filters(bigip_analytics_predefined_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_predefined_report_get_filters(bigip_analytics_predefined_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "filters", value);
 }
 /** has-irrelevant-proxy-log-fields. Default: `disabled`. */
-static inline bigip_got bigip_analytics_predefined_report_get_has_irrelevant_proxy_log_fields(bigip_analytics_predefined_report object, const char **value) {
+static inline bigip_got bigip_analytics_predefined_report_get_has_irrelevant_proxy_log_fields(
+    bigip_analytics_predefined_report object, const char **value) {
     return bigip_model_text(object.observation, "has-irrelevant-proxy-log-fields", value);
 }
 /** irrelevant-fields-msg. */
-static inline bigip_got bigip_analytics_predefined_report_get_irrelevant_fields_msg(bigip_analytics_predefined_report object, const char **value) {
+static inline bigip_got bigip_analytics_predefined_report_get_irrelevant_fields_msg(
+    bigip_analytics_predefined_report object, const char **value) {
     return bigip_model_text(object.observation, "irrelevant-fields-msg", value);
 }
 /** is-proxy-log-filter. Default: `disabled`. */
-static inline bigip_got bigip_analytics_predefined_report_get_is_proxy_log_filter(bigip_analytics_predefined_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_predefined_report_get_is_proxy_log_filter(bigip_analytics_predefined_report object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "is-proxy-log-filter", value);
 }
 /** limit. Default: `10`. */
-static inline bigip_got bigip_analytics_predefined_report_get_limit(bigip_analytics_predefined_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_predefined_report_get_limit(bigip_analytics_predefined_report object,
+                                            int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_predefined_report_get_measures(bigip_analytics_predefined_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_predefined_report_get_measures(bigip_analytics_predefined_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** module. Default: `asm`. */
-static inline bigip_got bigip_analytics_predefined_report_get_module(bigip_analytics_predefined_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_predefined_report_get_module(bigip_analytics_predefined_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "module", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_predefined_report_get_module_name(bigip_analytics_predefined_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_predefined_report_get_module_name(bigip_analytics_predefined_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_predefined_report_get_order_by(bigip_analytics_predefined_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_predefined_report_get_order_by(bigip_analytics_predefined_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_predefined_report_get_tm_partition(bigip_analytics_predefined_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_predefined_report_get_tm_partition(bigip_analytics_predefined_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** relative-time-range. Default: `0`. */
-static inline bigip_got bigip_analytics_predefined_report_get_relative_time_range(bigip_analytics_predefined_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_predefined_report_get_relative_time_range(bigip_analytics_predefined_report object,
+                                                          int64_t *value) {
     return bigip_model_integer(object.observation, "relative-time-range", value);
 }
 /** request-type. Default: `regular`. */
-static inline bigip_got bigip_analytics_predefined_report_get_request_type(bigip_analytics_predefined_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_predefined_report_get_request_type(bigip_analytics_predefined_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "request-type", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_predefined_report_get_view_by(bigip_analytics_predefined_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_predefined_report_get_view_by(bigip_analytics_predefined_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -4744,63 +6007,91 @@ static inline bigip_got bigip_analytics_predefined_report_get_view_by(bigip_anal
 /** The access to `analytics/proc-cpu/report`: `read`. */
 #define BIGIP_ANALYTICS_PROC_CPU_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/proc-cpu/report`. */
-static inline bool bigip_analytics_proc_cpu_report_of(const bigip_observation *observation, bigip_analytics_proc_cpu_report *object) {
+static inline bool bigip_analytics_proc_cpu_report_of(const bigip_observation *observation,
+                                                      bigip_analytics_proc_cpu_report *object) {
     return bigip_model_of(observation, "analytics/proc-cpu/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_proc_cpu_report_get_device(bigip_analytics_proc_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_proc_cpu_report_get_device(bigip_analytics_proc_cpu_report object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_proc_cpu_report_get_device_group(bigip_analytics_proc_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_proc_cpu_report_get_device_group(bigip_analytics_proc_cpu_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_proc_cpu_report_get_device_list(bigip_analytics_proc_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_proc_cpu_report_get_device_list(bigip_analytics_proc_cpu_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_proc_cpu_report_get_displayed_measure(bigip_analytics_proc_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_proc_cpu_report_get_displayed_measure(bigip_analytics_proc_cpu_report object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_proc_cpu_report_get_drilldown(bigip_analytics_proc_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_proc_cpu_report_get_drilldown(bigip_analytics_proc_cpu_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_proc_cpu_report_get_email_addresses(bigip_analytics_proc_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_proc_cpu_report_get_email_addresses(bigip_analytics_proc_cpu_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_proc_cpu_report_get_file(bigip_analytics_proc_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_proc_cpu_report_get_file(bigip_analytics_proc_cpu_report object,
+                                         const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_proc_cpu_report_get_format(bigip_analytics_proc_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_proc_cpu_report_get_format(bigip_analytics_proc_cpu_report object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_proc_cpu_report_get_limit(bigip_analytics_proc_cpu_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_proc_cpu_report_get_limit(bigip_analytics_proc_cpu_report object, int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_proc_cpu_report_get_measures(bigip_analytics_proc_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_proc_cpu_report_get_measures(bigip_analytics_proc_cpu_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_proc_cpu_report_get_order_by(bigip_analytics_proc_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_proc_cpu_report_get_order_by(bigip_analytics_proc_cpu_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_proc_cpu_report_get_range(bigip_analytics_proc_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_proc_cpu_report_get_range(bigip_analytics_proc_cpu_report object,
+                                          const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_proc_cpu_report_get_smtp_config_override(bigip_analytics_proc_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_proc_cpu_report_get_smtp_config_override(bigip_analytics_proc_cpu_report object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_proc_cpu_report_get_view_by(bigip_analytics_proc_cpu_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_proc_cpu_report_get_view_by(bigip_analytics_proc_cpu_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -4811,63 +6102,79 @@ static inline bigip_got bigip_analytics_proc_cpu_report_get_view_by(bigip_analyt
 /** The access to `analytics/proc-cpu/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_PROC_CPU_SCHEDULED_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/proc-cpu/scheduled-report`. */
-static inline bool bigip_analytics_proc_cpu_scheduled_report_of(const bigip_observation *observation, bigip_analytics_proc_cpu_scheduled_report *object) {
+static inline bool
+bigip_analytics_proc_cpu_scheduled_report_of(const bigip_observation *observation,
+                                             bigip_analytics_proc_cpu_scheduled_report *object) {
     return bigip_model_of(observation, "analytics/proc-cpu/scheduled-report", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_app_service(bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_app_service(
+    bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_email_addresses(bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_email_addresses(
+    bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_first_time(bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_first_time(
+    bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_frequency(bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_frequency(
+    bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_include_total(bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_include_total(
+    bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_last_failure_time(bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_last_failure_time(
+    bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_last_run_error_message(bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_last_run_error_message(
+    bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_last_run_status(bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_last_run_status(
+    bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_last_sent_time(bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_last_sent_time(
+    bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_module_name(bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_module_name(
+    bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_next_time(bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_next_time(
+    bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_tm_partition(bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_tm_partition(
+    bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_predefined_report_name(bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_predefined_report_name(
+    bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_smtp_config(bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_smtp_config(
+    bigip_analytics_proc_cpu_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -4878,8 +6185,11 @@ static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_smtp_confi
 /** The access to `analytics/protocol-inspection/report`: `refer`. */
 #define BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_ACCESS "refer"
 /** True, and the object, if the observation has the kind `analytics/protocol-inspection/report`. */
-static inline bool bigip_analytics_protocol_inspection_report_of(const bigip_observation *observation, bigip_analytics_protocol_inspection_report *object) {
-    return bigip_model_of(observation, "analytics/protocol-inspection/report", &object->observation);
+static inline bool
+bigip_analytics_protocol_inspection_report_of(const bigip_observation *observation,
+                                              bigip_analytics_protocol_inspection_report *object) {
+    return bigip_model_of(observation, "analytics/protocol-inspection/report",
+                          &object->observation);
 }
 
 // analytics/protocol-security-http/report
@@ -4888,131 +6198,170 @@ static inline bool bigip_analytics_protocol_inspection_report_of(const bigip_obs
 #define BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_REPORT_KIND "analytics/protocol-security-http/report"
 /** The access to `analytics/protocol-security-http/report`: `read`. */
 #define BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_REPORT_ACCESS "read"
-/** True, and the object, if the observation has the kind `analytics/protocol-security-http/report`. */
-static inline bool bigip_analytics_protocol_security_http_report_of(const bigip_observation *observation, bigip_analytics_protocol_security_http_report *object) {
-    return bigip_model_of(observation, "analytics/protocol-security-http/report", &object->observation);
+/** True, and the object, if the observation has the kind `analytics/protocol-security-http/report`.
+ */
+static inline bool bigip_analytics_protocol_security_http_report_of(
+    const bigip_observation *observation, bigip_analytics_protocol_security_http_report *object) {
+    return bigip_model_of(observation, "analytics/protocol-security-http/report",
+                          &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_protocol_security_http_report_get_device(bigip_analytics_protocol_security_http_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_report_get_device(
+    bigip_analytics_protocol_security_http_report object, const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_protocol_security_http_report_get_device_group(bigip_analytics_protocol_security_http_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_report_get_device_group(
+    bigip_analytics_protocol_security_http_report object, const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_protocol_security_http_report_get_device_list(bigip_analytics_protocol_security_http_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_report_get_device_list(
+    bigip_analytics_protocol_security_http_report object, const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_protocol_security_http_report_get_displayed_measure(bigip_analytics_protocol_security_http_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_report_get_displayed_measure(
+    bigip_analytics_protocol_security_http_report object, const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_protocol_security_http_report_get_drilldown(bigip_analytics_protocol_security_http_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_report_get_drilldown(
+    bigip_analytics_protocol_security_http_report object, const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_protocol_security_http_report_get_email_addresses(bigip_analytics_protocol_security_http_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_report_get_email_addresses(
+    bigip_analytics_protocol_security_http_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_protocol_security_http_report_get_file(bigip_analytics_protocol_security_http_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_report_get_file(
+    bigip_analytics_protocol_security_http_report object, const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_protocol_security_http_report_get_format(bigip_analytics_protocol_security_http_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_report_get_format(
+    bigip_analytics_protocol_security_http_report object, const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_protocol_security_http_report_get_limit(bigip_analytics_protocol_security_http_report object, int64_t *value) {
+static inline bigip_got bigip_analytics_protocol_security_http_report_get_limit(
+    bigip_analytics_protocol_security_http_report object, int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_protocol_security_http_report_get_measures(bigip_analytics_protocol_security_http_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_report_get_measures(
+    bigip_analytics_protocol_security_http_report object, const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_protocol_security_http_report_get_order_by(bigip_analytics_protocol_security_http_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_report_get_order_by(
+    bigip_analytics_protocol_security_http_report object, const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_protocol_security_http_report_get_range(bigip_analytics_protocol_security_http_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_report_get_range(
+    bigip_analytics_protocol_security_http_report object, const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_protocol_security_http_report_get_smtp_config_override(bigip_analytics_protocol_security_http_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_report_get_smtp_config_override(
+    bigip_analytics_protocol_security_http_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_protocol_security_http_report_get_view_by(bigip_analytics_protocol_security_http_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_report_get_view_by(
+    bigip_analytics_protocol_security_http_report object, const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
 // analytics/protocol-security-http/scheduled-report
 
 /** The kind `analytics/protocol-security-http/scheduled-report`. */
-#define BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_SCHEDULED_REPORT_KIND "analytics/protocol-security-http/scheduled-report"
+#define BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_SCHEDULED_REPORT_KIND                               \
+    "analytics/protocol-security-http/scheduled-report"
 /** The access to `analytics/protocol-security-http/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_SCHEDULED_REPORT_ACCESS "read"
-/** True, and the object, if the observation has the kind `analytics/protocol-security-http/scheduled-report`. */
-static inline bool bigip_analytics_protocol_security_http_scheduled_report_of(const bigip_observation *observation, bigip_analytics_protocol_security_http_scheduled_report *object) {
-    return bigip_model_of(observation, "analytics/protocol-security-http/scheduled-report", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `analytics/protocol-security-http/scheduled-report`. */
+static inline bool bigip_analytics_protocol_security_http_scheduled_report_of(
+    const bigip_observation *observation,
+    bigip_analytics_protocol_security_http_scheduled_report *object) {
+    return bigip_model_of(observation, "analytics/protocol-security-http/scheduled-report",
+                          &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_app_service(bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_app_service(
+    bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_email_addresses(bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_email_addresses(
+    bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_first_time(bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_first_time(
+    bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_frequency(bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_frequency(
+    bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_include_total(bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_include_total(
+    bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_last_failure_time(bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_protocol_security_http_scheduled_report_get_last_failure_time(
+    bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_last_run_error_message(bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_protocol_security_http_scheduled_report_get_last_run_error_message(
+    bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_last_run_status(bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_last_run_status(
+    bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_last_sent_time(bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_last_sent_time(
+    bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_module_name(bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_module_name(
+    bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_next_time(bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_next_time(
+    bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_tm_partition(bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_tm_partition(
+    bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_predefined_report_name(bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_protocol_security_http_scheduled_report_get_predefined_report_name(
+    bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_smtp_config(bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_smtp_config(
+    bigip_analytics_protocol_security_http_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -5023,130 +6372,172 @@ static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_
 /** The access to `analytics/protocol-security/report`: `read`. */
 #define BIGIP_ANALYTICS_PROTOCOL_SECURITY_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/protocol-security/report`. */
-static inline bool bigip_analytics_protocol_security_report_of(const bigip_observation *observation, bigip_analytics_protocol_security_report *object) {
+static inline bool
+bigip_analytics_protocol_security_report_of(const bigip_observation *observation,
+                                            bigip_analytics_protocol_security_report *object) {
     return bigip_model_of(observation, "analytics/protocol-security/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_protocol_security_report_get_device(bigip_analytics_protocol_security_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_protocol_security_report_get_device(bigip_analytics_protocol_security_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_protocol_security_report_get_device_group(bigip_analytics_protocol_security_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_report_get_device_group(
+    bigip_analytics_protocol_security_report object, const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_protocol_security_report_get_device_list(bigip_analytics_protocol_security_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_report_get_device_list(
+    bigip_analytics_protocol_security_report object, const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_protocol_security_report_get_displayed_measure(bigip_analytics_protocol_security_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_report_get_displayed_measure(
+    bigip_analytics_protocol_security_report object, const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_protocol_security_report_get_drilldown(bigip_analytics_protocol_security_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_report_get_drilldown(
+    bigip_analytics_protocol_security_report object, const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_protocol_security_report_get_email_addresses(bigip_analytics_protocol_security_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_report_get_email_addresses(
+    bigip_analytics_protocol_security_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_protocol_security_report_get_file(bigip_analytics_protocol_security_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_protocol_security_report_get_file(bigip_analytics_protocol_security_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_protocol_security_report_get_format(bigip_analytics_protocol_security_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_protocol_security_report_get_format(bigip_analytics_protocol_security_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_protocol_security_report_get_limit(bigip_analytics_protocol_security_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_protocol_security_report_get_limit(bigip_analytics_protocol_security_report object,
+                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_protocol_security_report_get_measures(bigip_analytics_protocol_security_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_report_get_measures(
+    bigip_analytics_protocol_security_report object, const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_protocol_security_report_get_order_by(bigip_analytics_protocol_security_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_report_get_order_by(
+    bigip_analytics_protocol_security_report object, const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_protocol_security_report_get_range(bigip_analytics_protocol_security_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_protocol_security_report_get_range(bigip_analytics_protocol_security_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_protocol_security_report_get_smtp_config_override(bigip_analytics_protocol_security_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_report_get_smtp_config_override(
+    bigip_analytics_protocol_security_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_protocol_security_report_get_view_by(bigip_analytics_protocol_security_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_report_get_view_by(
+    bigip_analytics_protocol_security_report object, const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
 // analytics/protocol-security/scheduled-report
 
 /** The kind `analytics/protocol-security/scheduled-report`. */
-#define BIGIP_ANALYTICS_PROTOCOL_SECURITY_SCHEDULED_REPORT_KIND "analytics/protocol-security/scheduled-report"
+#define BIGIP_ANALYTICS_PROTOCOL_SECURITY_SCHEDULED_REPORT_KIND                                    \
+    "analytics/protocol-security/scheduled-report"
 /** The access to `analytics/protocol-security/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_PROTOCOL_SECURITY_SCHEDULED_REPORT_ACCESS "read"
-/** True, and the object, if the observation has the kind `analytics/protocol-security/scheduled-report`. */
-static inline bool bigip_analytics_protocol_security_scheduled_report_of(const bigip_observation *observation, bigip_analytics_protocol_security_scheduled_report *object) {
-    return bigip_model_of(observation, "analytics/protocol-security/scheduled-report", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `analytics/protocol-security/scheduled-report`. */
+static inline bool bigip_analytics_protocol_security_scheduled_report_of(
+    const bigip_observation *observation,
+    bigip_analytics_protocol_security_scheduled_report *object) {
+    return bigip_model_of(observation, "analytics/protocol-security/scheduled-report",
+                          &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_app_service(bigip_analytics_protocol_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_app_service(
+    bigip_analytics_protocol_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_email_addresses(bigip_analytics_protocol_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_email_addresses(
+    bigip_analytics_protocol_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_first_time(bigip_analytics_protocol_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_first_time(
+    bigip_analytics_protocol_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_frequency(bigip_analytics_protocol_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_frequency(
+    bigip_analytics_protocol_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_include_total(bigip_analytics_protocol_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_include_total(
+    bigip_analytics_protocol_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_last_failure_time(bigip_analytics_protocol_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_last_failure_time(
+    bigip_analytics_protocol_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_last_run_error_message(bigip_analytics_protocol_security_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_protocol_security_scheduled_report_get_last_run_error_message(
+    bigip_analytics_protocol_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_last_run_status(bigip_analytics_protocol_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_last_run_status(
+    bigip_analytics_protocol_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_last_sent_time(bigip_analytics_protocol_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_last_sent_time(
+    bigip_analytics_protocol_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_module_name(bigip_analytics_protocol_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_module_name(
+    bigip_analytics_protocol_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_next_time(bigip_analytics_protocol_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_next_time(
+    bigip_analytics_protocol_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_tm_partition(bigip_analytics_protocol_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_tm_partition(
+    bigip_analytics_protocol_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_predefined_report_name(bigip_analytics_protocol_security_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_protocol_security_scheduled_report_get_predefined_report_name(
+    bigip_analytics_protocol_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_smtp_config(bigip_analytics_protocol_security_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_smtp_config(
+    bigip_analytics_protocol_security_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -5157,63 +6548,78 @@ static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_s
 /** The access to `analytics/report`: `read`. */
 #define BIGIP_ANALYTICS_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/report`. */
-static inline bool bigip_analytics_report_of(const bigip_observation *observation, bigip_analytics_report *object) {
+static inline bool bigip_analytics_report_of(const bigip_observation *observation,
+                                             bigip_analytics_report *object) {
     return bigip_model_of(observation, "analytics/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_report_get_device(bigip_analytics_report object, const char **value) {
+static inline bigip_got bigip_analytics_report_get_device(bigip_analytics_report object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_report_get_device_group(bigip_analytics_report object, const char **value) {
+static inline bigip_got bigip_analytics_report_get_device_group(bigip_analytics_report object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_report_get_device_list(bigip_analytics_report object, const char **value) {
+static inline bigip_got bigip_analytics_report_get_device_list(bigip_analytics_report object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_report_get_displayed_measure(bigip_analytics_report object, const char **value) {
+static inline bigip_got bigip_analytics_report_get_displayed_measure(bigip_analytics_report object,
+                                                                     const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_report_get_drilldown(bigip_analytics_report object, const char **value) {
+static inline bigip_got bigip_analytics_report_get_drilldown(bigip_analytics_report object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_report_get_email_addresses(bigip_analytics_report object, const char **value) {
+static inline bigip_got bigip_analytics_report_get_email_addresses(bigip_analytics_report object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_report_get_file(bigip_analytics_report object, const char **value) {
+static inline bigip_got bigip_analytics_report_get_file(bigip_analytics_report object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_report_get_format(bigip_analytics_report object, const char **value) {
+static inline bigip_got bigip_analytics_report_get_format(bigip_analytics_report object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_report_get_limit(bigip_analytics_report object, int64_t *value) {
+static inline bigip_got bigip_analytics_report_get_limit(bigip_analytics_report object,
+                                                         int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_report_get_measures(bigip_analytics_report object, const char **value) {
+static inline bigip_got bigip_analytics_report_get_measures(bigip_analytics_report object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_report_get_order_by(bigip_analytics_report object, const char **value) {
+static inline bigip_got bigip_analytics_report_get_order_by(bigip_analytics_report object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_report_get_range(bigip_analytics_report object, const char **value) {
+static inline bigip_got bigip_analytics_report_get_range(bigip_analytics_report object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_report_get_smtp_config_override(bigip_analytics_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_report_get_smtp_config_override(bigip_analytics_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_report_get_view_by(bigip_analytics_report object, const char **value) {
+static inline bigip_got bigip_analytics_report_get_view_by(bigip_analytics_report object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -5224,63 +6630,90 @@ static inline bigip_got bigip_analytics_report_get_view_by(bigip_analytics_repor
 /** The access to `analytics/sip-dos/report`: `read`. */
 #define BIGIP_ANALYTICS_SIP_DOS_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/sip-dos/report`. */
-static inline bool bigip_analytics_sip_dos_report_of(const bigip_observation *observation, bigip_analytics_sip_dos_report *object) {
+static inline bool bigip_analytics_sip_dos_report_of(const bigip_observation *observation,
+                                                     bigip_analytics_sip_dos_report *object) {
     return bigip_model_of(observation, "analytics/sip-dos/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_sip_dos_report_get_device(bigip_analytics_sip_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_dos_report_get_device(bigip_analytics_sip_dos_report object,
+                                          const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_sip_dos_report_get_device_group(bigip_analytics_sip_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_dos_report_get_device_group(bigip_analytics_sip_dos_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_sip_dos_report_get_device_list(bigip_analytics_sip_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_dos_report_get_device_list(bigip_analytics_sip_dos_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_sip_dos_report_get_displayed_measure(bigip_analytics_sip_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_dos_report_get_displayed_measure(bigip_analytics_sip_dos_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_sip_dos_report_get_drilldown(bigip_analytics_sip_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_dos_report_get_drilldown(bigip_analytics_sip_dos_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_sip_dos_report_get_email_addresses(bigip_analytics_sip_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_dos_report_get_email_addresses(bigip_analytics_sip_dos_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_sip_dos_report_get_file(bigip_analytics_sip_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_dos_report_get_file(bigip_analytics_sip_dos_report object, const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_sip_dos_report_get_format(bigip_analytics_sip_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_dos_report_get_format(bigip_analytics_sip_dos_report object,
+                                          const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_sip_dos_report_get_limit(bigip_analytics_sip_dos_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_sip_dos_report_get_limit(bigip_analytics_sip_dos_report object, int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_sip_dos_report_get_measures(bigip_analytics_sip_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_dos_report_get_measures(bigip_analytics_sip_dos_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_sip_dos_report_get_order_by(bigip_analytics_sip_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_dos_report_get_order_by(bigip_analytics_sip_dos_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_sip_dos_report_get_range(bigip_analytics_sip_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_dos_report_get_range(bigip_analytics_sip_dos_report object,
+                                         const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_sip_dos_report_get_smtp_config_override(bigip_analytics_sip_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_dos_report_get_smtp_config_override(bigip_analytics_sip_dos_report object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_sip_dos_report_get_view_by(bigip_analytics_sip_dos_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_dos_report_get_view_by(bigip_analytics_sip_dos_report object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -5291,63 +6724,79 @@ static inline bigip_got bigip_analytics_sip_dos_report_get_view_by(bigip_analyti
 /** The access to `analytics/sip-dos/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_SIP_DOS_SCHEDULED_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/sip-dos/scheduled-report`. */
-static inline bool bigip_analytics_sip_dos_scheduled_report_of(const bigip_observation *observation, bigip_analytics_sip_dos_scheduled_report *object) {
+static inline bool
+bigip_analytics_sip_dos_scheduled_report_of(const bigip_observation *observation,
+                                            bigip_analytics_sip_dos_scheduled_report *object) {
     return bigip_model_of(observation, "analytics/sip-dos/scheduled-report", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_app_service(bigip_analytics_sip_dos_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_app_service(
+    bigip_analytics_sip_dos_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_email_addresses(bigip_analytics_sip_dos_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_email_addresses(
+    bigip_analytics_sip_dos_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_first_time(bigip_analytics_sip_dos_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_first_time(
+    bigip_analytics_sip_dos_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_frequency(bigip_analytics_sip_dos_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_frequency(
+    bigip_analytics_sip_dos_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_include_total(bigip_analytics_sip_dos_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_include_total(
+    bigip_analytics_sip_dos_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_last_failure_time(bigip_analytics_sip_dos_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_last_failure_time(
+    bigip_analytics_sip_dos_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_last_run_error_message(bigip_analytics_sip_dos_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_last_run_error_message(
+    bigip_analytics_sip_dos_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_last_run_status(bigip_analytics_sip_dos_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_last_run_status(
+    bigip_analytics_sip_dos_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_last_sent_time(bigip_analytics_sip_dos_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_last_sent_time(
+    bigip_analytics_sip_dos_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_module_name(bigip_analytics_sip_dos_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_module_name(
+    bigip_analytics_sip_dos_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_next_time(bigip_analytics_sip_dos_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_next_time(
+    bigip_analytics_sip_dos_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_tm_partition(bigip_analytics_sip_dos_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_tm_partition(
+    bigip_analytics_sip_dos_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_predefined_report_name(bigip_analytics_sip_dos_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_predefined_report_name(
+    bigip_analytics_sip_dos_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_smtp_config(bigip_analytics_sip_dos_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_smtp_config(
+    bigip_analytics_sip_dos_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -5358,63 +6807,81 @@ static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_smtp_config
 /** The access to `analytics/sip/report`: `read`. */
 #define BIGIP_ANALYTICS_SIP_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/sip/report`. */
-static inline bool bigip_analytics_sip_report_of(const bigip_observation *observation, bigip_analytics_sip_report *object) {
+static inline bool bigip_analytics_sip_report_of(const bigip_observation *observation,
+                                                 bigip_analytics_sip_report *object) {
     return bigip_model_of(observation, "analytics/sip/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_sip_report_get_device(bigip_analytics_sip_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_report_get_device(bigip_analytics_sip_report object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_sip_report_get_device_group(bigip_analytics_sip_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_report_get_device_group(bigip_analytics_sip_report object, const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_sip_report_get_device_list(bigip_analytics_sip_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_report_get_device_list(bigip_analytics_sip_report object, const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_sip_report_get_displayed_measure(bigip_analytics_sip_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_report_get_displayed_measure(bigip_analytics_sip_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_sip_report_get_drilldown(bigip_analytics_sip_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_report_get_drilldown(bigip_analytics_sip_report object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_sip_report_get_email_addresses(bigip_analytics_sip_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_report_get_email_addresses(bigip_analytics_sip_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_sip_report_get_file(bigip_analytics_sip_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_report_get_file(bigip_analytics_sip_report object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_sip_report_get_format(bigip_analytics_sip_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_report_get_format(bigip_analytics_sip_report object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_sip_report_get_limit(bigip_analytics_sip_report object, int64_t *value) {
+static inline bigip_got bigip_analytics_sip_report_get_limit(bigip_analytics_sip_report object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_sip_report_get_measures(bigip_analytics_sip_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_report_get_measures(bigip_analytics_sip_report object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_sip_report_get_order_by(bigip_analytics_sip_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_report_get_order_by(bigip_analytics_sip_report object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_sip_report_get_range(bigip_analytics_sip_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_report_get_range(bigip_analytics_sip_report object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_sip_report_get_smtp_config_override(bigip_analytics_sip_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_report_get_smtp_config_override(bigip_analytics_sip_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_sip_report_get_view_by(bigip_analytics_sip_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_report_get_view_by(bigip_analytics_sip_report object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -5425,86 +6892,122 @@ static inline bigip_got bigip_analytics_sip_report_get_view_by(bigip_analytics_s
 /** The access to `analytics/sip/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_SIP_SCHEDULED_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/sip/scheduled-report`. */
-static inline bool bigip_analytics_sip_scheduled_report_of(const bigip_observation *observation, bigip_analytics_sip_scheduled_report *object) {
+static inline bool
+bigip_analytics_sip_scheduled_report_of(const bigip_observation *observation,
+                                        bigip_analytics_sip_scheduled_report *object) {
     return bigip_model_of(observation, "analytics/sip/scheduled-report", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_sip_scheduled_report_get_app_service(bigip_analytics_sip_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_scheduled_report_get_app_service(bigip_analytics_sip_scheduled_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_sip_scheduled_report_get_email_addresses(bigip_analytics_sip_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_scheduled_report_get_email_addresses(
+    bigip_analytics_sip_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_sip_scheduled_report_get_first_time(bigip_analytics_sip_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_scheduled_report_get_first_time(bigip_analytics_sip_scheduled_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_sip_scheduled_report_get_frequency(bigip_analytics_sip_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_scheduled_report_get_frequency(bigip_analytics_sip_scheduled_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_sip_scheduled_report_get_include_total(bigip_analytics_sip_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_scheduled_report_get_include_total(bigip_analytics_sip_scheduled_report object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_sip_scheduled_report_get_last_failure_time(bigip_analytics_sip_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_scheduled_report_get_last_failure_time(
+    bigip_analytics_sip_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_sip_scheduled_report_get_last_run_error_message(bigip_analytics_sip_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_scheduled_report_get_last_run_error_message(
+    bigip_analytics_sip_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_sip_scheduled_report_get_last_run_status(bigip_analytics_sip_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_scheduled_report_get_last_run_status(
+    bigip_analytics_sip_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_sip_scheduled_report_get_last_sent_time(bigip_analytics_sip_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_scheduled_report_get_last_sent_time(bigip_analytics_sip_scheduled_report object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_sip_scheduled_report_get_module_name(bigip_analytics_sip_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_scheduled_report_get_module_name(bigip_analytics_sip_scheduled_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_sip_scheduled_report_get_next_time(bigip_analytics_sip_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_scheduled_report_get_next_time(bigip_analytics_sip_scheduled_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_sip_scheduled_report_get_tm_partition(bigip_analytics_sip_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_scheduled_report_get_tm_partition(bigip_analytics_sip_scheduled_report object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_sip_scheduled_report_get_predefined_report_name(bigip_analytics_sip_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_sip_scheduled_report_get_predefined_report_name(
+    bigip_analytics_sip_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_sip_scheduled_report_get_smtp_config(bigip_analytics_sip_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_sip_scheduled_report_get_smtp_config(bigip_analytics_sip_scheduled_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
 // analytics/ssl-orchestrator-service-virtual/report
 
 /** The kind `analytics/ssl-orchestrator-service-virtual/report`. */
-#define BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_KIND "analytics/ssl-orchestrator-service-virtual/report"
+#define BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_KIND                               \
+    "analytics/ssl-orchestrator-service-virtual/report"
 /** The access to `analytics/ssl-orchestrator-service-virtual/report`: `refer`. */
 #define BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_ACCESS "refer"
-/** True, and the object, if the observation has the kind `analytics/ssl-orchestrator-service-virtual/report`. */
-static inline bool bigip_analytics_ssl_orchestrator_service_virtual_report_of(const bigip_observation *observation, bigip_analytics_ssl_orchestrator_service_virtual_report *object) {
-    return bigip_model_of(observation, "analytics/ssl-orchestrator-service-virtual/report", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `analytics/ssl-orchestrator-service-virtual/report`. */
+static inline bool bigip_analytics_ssl_orchestrator_service_virtual_report_of(
+    const bigip_observation *observation,
+    bigip_analytics_ssl_orchestrator_service_virtual_report *object) {
+    return bigip_model_of(observation, "analytics/ssl-orchestrator-service-virtual/report",
+                          &object->observation);
 }
 
 // analytics/ssl-orchestrator-service-virtual/scheduled-report
 
 /** The kind `analytics/ssl-orchestrator-service-virtual/scheduled-report`. */
-#define BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_SCHEDULED_REPORT_KIND "analytics/ssl-orchestrator-service-virtual/scheduled-report"
+#define BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_SCHEDULED_REPORT_KIND                     \
+    "analytics/ssl-orchestrator-service-virtual/scheduled-report"
 /** The access to `analytics/ssl-orchestrator-service-virtual/scheduled-report`: `refer`. */
 #define BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_SCHEDULED_REPORT_ACCESS "refer"
-/** True, and the object, if the observation has the kind `analytics/ssl-orchestrator-service-virtual/scheduled-report`. */
-static inline bool bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_of(const bigip_observation *observation, bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report *object) {
-    return bigip_model_of(observation, "analytics/ssl-orchestrator-service-virtual/scheduled-report", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `analytics/ssl-orchestrator-service-virtual/scheduled-report`. */
+static inline bool bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_of(
+    const bigip_observation *observation,
+    bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report *object) {
+    return bigip_model_of(observation,
+                          "analytics/ssl-orchestrator-service-virtual/scheduled-report",
+                          &object->observation);
 }
 
 // analytics/ssl-orchestrator/report
@@ -5514,130 +7017,175 @@ static inline bool bigip_analytics_ssl_orchestrator_service_virtual_scheduled_re
 /** The access to `analytics/ssl-orchestrator/report`: `read`. */
 #define BIGIP_ANALYTICS_SSL_ORCHESTRATOR_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/ssl-orchestrator/report`. */
-static inline bool bigip_analytics_ssl_orchestrator_report_of(const bigip_observation *observation, bigip_analytics_ssl_orchestrator_report *object) {
+static inline bool
+bigip_analytics_ssl_orchestrator_report_of(const bigip_observation *observation,
+                                           bigip_analytics_ssl_orchestrator_report *object) {
     return bigip_model_of(observation, "analytics/ssl-orchestrator/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_device(bigip_analytics_ssl_orchestrator_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_report_get_device(bigip_analytics_ssl_orchestrator_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_device_group(bigip_analytics_ssl_orchestrator_report object, const char **value) {
+static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_device_group(
+    bigip_analytics_ssl_orchestrator_report object, const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_device_list(bigip_analytics_ssl_orchestrator_report object, const char **value) {
+static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_device_list(
+    bigip_analytics_ssl_orchestrator_report object, const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_displayed_measure(bigip_analytics_ssl_orchestrator_report object, const char **value) {
+static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_displayed_measure(
+    bigip_analytics_ssl_orchestrator_report object, const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_drilldown(bigip_analytics_ssl_orchestrator_report object, const char **value) {
+static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_drilldown(
+    bigip_analytics_ssl_orchestrator_report object, const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_email_addresses(bigip_analytics_ssl_orchestrator_report object, const char **value) {
+static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_email_addresses(
+    bigip_analytics_ssl_orchestrator_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_file(bigip_analytics_ssl_orchestrator_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_report_get_file(bigip_analytics_ssl_orchestrator_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_format(bigip_analytics_ssl_orchestrator_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_report_get_format(bigip_analytics_ssl_orchestrator_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_limit(bigip_analytics_ssl_orchestrator_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_report_get_limit(bigip_analytics_ssl_orchestrator_report object,
+                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_measures(bigip_analytics_ssl_orchestrator_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_report_get_measures(bigip_analytics_ssl_orchestrator_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_order_by(bigip_analytics_ssl_orchestrator_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_report_get_order_by(bigip_analytics_ssl_orchestrator_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_range(bigip_analytics_ssl_orchestrator_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_report_get_range(bigip_analytics_ssl_orchestrator_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_smtp_config_override(bigip_analytics_ssl_orchestrator_report object, const char **value) {
+static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_smtp_config_override(
+    bigip_analytics_ssl_orchestrator_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_view_by(bigip_analytics_ssl_orchestrator_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_report_get_view_by(bigip_analytics_ssl_orchestrator_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
 // analytics/ssl-orchestrator/scheduled-report
 
 /** The kind `analytics/ssl-orchestrator/scheduled-report`. */
-#define BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SCHEDULED_REPORT_KIND "analytics/ssl-orchestrator/scheduled-report"
+#define BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SCHEDULED_REPORT_KIND                                     \
+    "analytics/ssl-orchestrator/scheduled-report"
 /** The access to `analytics/ssl-orchestrator/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SCHEDULED_REPORT_ACCESS "read"
-/** True, and the object, if the observation has the kind `analytics/ssl-orchestrator/scheduled-report`. */
-static inline bool bigip_analytics_ssl_orchestrator_scheduled_report_of(const bigip_observation *observation, bigip_analytics_ssl_orchestrator_scheduled_report *object) {
-    return bigip_model_of(observation, "analytics/ssl-orchestrator/scheduled-report", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `analytics/ssl-orchestrator/scheduled-report`. */
+static inline bool bigip_analytics_ssl_orchestrator_scheduled_report_of(
+    const bigip_observation *observation,
+    bigip_analytics_ssl_orchestrator_scheduled_report *object) {
+    return bigip_model_of(observation, "analytics/ssl-orchestrator/scheduled-report",
+                          &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_app_service(bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_app_service(
+    bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_email_addresses(bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_email_addresses(
+    bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_first_time(bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_first_time(
+    bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_frequency(bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_frequency(
+    bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_include_total(bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_include_total(
+    bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_last_failure_time(bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_last_failure_time(
+    bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_last_run_error_message(bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_scheduled_report_get_last_run_error_message(
+    bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_last_run_status(bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_last_run_status(
+    bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_last_sent_time(bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_last_sent_time(
+    bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_module_name(bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_module_name(
+    bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_next_time(bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_next_time(
+    bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_tm_partition(bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_tm_partition(
+    bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_predefined_report_name(bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_scheduled_report_get_predefined_report_name(
+    bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_smtp_config(bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_smtp_config(
+    bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -5648,63 +7196,92 @@ static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_sm
 /** The access to `analytics/swg-blocked/report`: `read`. */
 #define BIGIP_ANALYTICS_SWG_BLOCKED_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/swg-blocked/report`. */
-static inline bool bigip_analytics_swg_blocked_report_of(const bigip_observation *observation, bigip_analytics_swg_blocked_report *object) {
+static inline bool
+bigip_analytics_swg_blocked_report_of(const bigip_observation *observation,
+                                      bigip_analytics_swg_blocked_report *object) {
     return bigip_model_of(observation, "analytics/swg-blocked/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_swg_blocked_report_get_device(bigip_analytics_swg_blocked_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_blocked_report_get_device(bigip_analytics_swg_blocked_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_swg_blocked_report_get_device_group(bigip_analytics_swg_blocked_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_blocked_report_get_device_group(bigip_analytics_swg_blocked_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_swg_blocked_report_get_device_list(bigip_analytics_swg_blocked_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_blocked_report_get_device_list(bigip_analytics_swg_blocked_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_swg_blocked_report_get_displayed_measure(bigip_analytics_swg_blocked_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_blocked_report_get_displayed_measure(bigip_analytics_swg_blocked_report object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_swg_blocked_report_get_drilldown(bigip_analytics_swg_blocked_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_blocked_report_get_drilldown(bigip_analytics_swg_blocked_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_swg_blocked_report_get_email_addresses(bigip_analytics_swg_blocked_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_blocked_report_get_email_addresses(bigip_analytics_swg_blocked_report object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_swg_blocked_report_get_file(bigip_analytics_swg_blocked_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_blocked_report_get_file(bigip_analytics_swg_blocked_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_swg_blocked_report_get_format(bigip_analytics_swg_blocked_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_blocked_report_get_format(bigip_analytics_swg_blocked_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_swg_blocked_report_get_limit(bigip_analytics_swg_blocked_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_swg_blocked_report_get_limit(bigip_analytics_swg_blocked_report object,
+                                             int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_swg_blocked_report_get_measures(bigip_analytics_swg_blocked_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_blocked_report_get_measures(bigip_analytics_swg_blocked_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_swg_blocked_report_get_order_by(bigip_analytics_swg_blocked_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_blocked_report_get_order_by(bigip_analytics_swg_blocked_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_swg_blocked_report_get_range(bigip_analytics_swg_blocked_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_blocked_report_get_range(bigip_analytics_swg_blocked_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_swg_blocked_report_get_smtp_config_override(bigip_analytics_swg_blocked_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_blocked_report_get_smtp_config_override(
+    bigip_analytics_swg_blocked_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_swg_blocked_report_get_view_by(bigip_analytics_swg_blocked_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_blocked_report_get_view_by(bigip_analytics_swg_blocked_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -5714,64 +7291,81 @@ static inline bigip_got bigip_analytics_swg_blocked_report_get_view_by(bigip_ana
 #define BIGIP_ANALYTICS_SWG_BLOCKED_SCHEDULED_REPORT_KIND "analytics/swg-blocked/scheduled-report"
 /** The access to `analytics/swg-blocked/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_SWG_BLOCKED_SCHEDULED_REPORT_ACCESS "read"
-/** True, and the object, if the observation has the kind `analytics/swg-blocked/scheduled-report`. */
-static inline bool bigip_analytics_swg_blocked_scheduled_report_of(const bigip_observation *observation, bigip_analytics_swg_blocked_scheduled_report *object) {
-    return bigip_model_of(observation, "analytics/swg-blocked/scheduled-report", &object->observation);
+/** True, and the object, if the observation has the kind `analytics/swg-blocked/scheduled-report`.
+ */
+static inline bool bigip_analytics_swg_blocked_scheduled_report_of(
+    const bigip_observation *observation, bigip_analytics_swg_blocked_scheduled_report *object) {
+    return bigip_model_of(observation, "analytics/swg-blocked/scheduled-report",
+                          &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_app_service(bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_app_service(
+    bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_email_addresses(bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_email_addresses(
+    bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_first_time(bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_first_time(
+    bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_frequency(bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_frequency(
+    bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_include_total(bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_include_total(
+    bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_last_failure_time(bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_last_failure_time(
+    bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_last_run_error_message(bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_last_run_error_message(
+    bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_last_run_status(bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_last_run_status(
+    bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_last_sent_time(bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_last_sent_time(
+    bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_module_name(bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_module_name(
+    bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_next_time(bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_next_time(
+    bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_tm_partition(bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_tm_partition(
+    bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_predefined_report_name(bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_predefined_report_name(
+    bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_smtp_config(bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_smtp_config(
+    bigip_analytics_swg_blocked_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -5782,63 +7376,81 @@ static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_smtp_co
 /** The access to `analytics/swg/report`: `read`. */
 #define BIGIP_ANALYTICS_SWG_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/swg/report`. */
-static inline bool bigip_analytics_swg_report_of(const bigip_observation *observation, bigip_analytics_swg_report *object) {
+static inline bool bigip_analytics_swg_report_of(const bigip_observation *observation,
+                                                 bigip_analytics_swg_report *object) {
     return bigip_model_of(observation, "analytics/swg/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_swg_report_get_device(bigip_analytics_swg_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_report_get_device(bigip_analytics_swg_report object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_swg_report_get_device_group(bigip_analytics_swg_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_report_get_device_group(bigip_analytics_swg_report object, const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_swg_report_get_device_list(bigip_analytics_swg_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_report_get_device_list(bigip_analytics_swg_report object, const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_swg_report_get_displayed_measure(bigip_analytics_swg_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_report_get_displayed_measure(bigip_analytics_swg_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_swg_report_get_drilldown(bigip_analytics_swg_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_report_get_drilldown(bigip_analytics_swg_report object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_swg_report_get_email_addresses(bigip_analytics_swg_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_report_get_email_addresses(bigip_analytics_swg_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_swg_report_get_file(bigip_analytics_swg_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_report_get_file(bigip_analytics_swg_report object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_swg_report_get_format(bigip_analytics_swg_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_report_get_format(bigip_analytics_swg_report object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_swg_report_get_limit(bigip_analytics_swg_report object, int64_t *value) {
+static inline bigip_got bigip_analytics_swg_report_get_limit(bigip_analytics_swg_report object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_swg_report_get_measures(bigip_analytics_swg_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_report_get_measures(bigip_analytics_swg_report object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_swg_report_get_order_by(bigip_analytics_swg_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_report_get_order_by(bigip_analytics_swg_report object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_swg_report_get_range(bigip_analytics_swg_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_report_get_range(bigip_analytics_swg_report object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_swg_report_get_smtp_config_override(bigip_analytics_swg_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_report_get_smtp_config_override(bigip_analytics_swg_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_swg_report_get_view_by(bigip_analytics_swg_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_report_get_view_by(bigip_analytics_swg_report object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -5849,63 +7461,88 @@ static inline bigip_got bigip_analytics_swg_report_get_view_by(bigip_analytics_s
 /** The access to `analytics/swg/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_SWG_SCHEDULED_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/swg/scheduled-report`. */
-static inline bool bigip_analytics_swg_scheduled_report_of(const bigip_observation *observation, bigip_analytics_swg_scheduled_report *object) {
+static inline bool
+bigip_analytics_swg_scheduled_report_of(const bigip_observation *observation,
+                                        bigip_analytics_swg_scheduled_report *object) {
     return bigip_model_of(observation, "analytics/swg/scheduled-report", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_swg_scheduled_report_get_app_service(bigip_analytics_swg_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_scheduled_report_get_app_service(bigip_analytics_swg_scheduled_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_swg_scheduled_report_get_email_addresses(bigip_analytics_swg_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_scheduled_report_get_email_addresses(
+    bigip_analytics_swg_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_swg_scheduled_report_get_first_time(bigip_analytics_swg_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_scheduled_report_get_first_time(bigip_analytics_swg_scheduled_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_swg_scheduled_report_get_frequency(bigip_analytics_swg_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_scheduled_report_get_frequency(bigip_analytics_swg_scheduled_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_swg_scheduled_report_get_include_total(bigip_analytics_swg_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_scheduled_report_get_include_total(bigip_analytics_swg_scheduled_report object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_swg_scheduled_report_get_last_failure_time(bigip_analytics_swg_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_scheduled_report_get_last_failure_time(
+    bigip_analytics_swg_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_swg_scheduled_report_get_last_run_error_message(bigip_analytics_swg_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_scheduled_report_get_last_run_error_message(
+    bigip_analytics_swg_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_swg_scheduled_report_get_last_run_status(bigip_analytics_swg_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_scheduled_report_get_last_run_status(
+    bigip_analytics_swg_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_swg_scheduled_report_get_last_sent_time(bigip_analytics_swg_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_scheduled_report_get_last_sent_time(bigip_analytics_swg_scheduled_report object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_swg_scheduled_report_get_module_name(bigip_analytics_swg_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_scheduled_report_get_module_name(bigip_analytics_swg_scheduled_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_swg_scheduled_report_get_next_time(bigip_analytics_swg_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_scheduled_report_get_next_time(bigip_analytics_swg_scheduled_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_swg_scheduled_report_get_tm_partition(bigip_analytics_swg_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_scheduled_report_get_tm_partition(bigip_analytics_swg_scheduled_report object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_swg_scheduled_report_get_predefined_report_name(bigip_analytics_swg_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_swg_scheduled_report_get_predefined_report_name(
+    bigip_analytics_swg_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_swg_scheduled_report_get_smtp_config(bigip_analytics_swg_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_swg_scheduled_report_get_smtp_config(bigip_analytics_swg_scheduled_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -5916,63 +7553,90 @@ static inline bigip_got bigip_analytics_swg_scheduled_report_get_smtp_config(big
 /** The access to `analytics/system-monitor/report`: `read`. */
 #define BIGIP_ANALYTICS_SYSTEM_MONITOR_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/system-monitor/report`. */
-static inline bool bigip_analytics_system_monitor_report_of(const bigip_observation *observation, bigip_analytics_system_monitor_report *object) {
+static inline bool
+bigip_analytics_system_monitor_report_of(const bigip_observation *observation,
+                                         bigip_analytics_system_monitor_report *object) {
     return bigip_model_of(observation, "analytics/system-monitor/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_system_monitor_report_get_device(bigip_analytics_system_monitor_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_system_monitor_report_get_device(bigip_analytics_system_monitor_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_system_monitor_report_get_device_group(bigip_analytics_system_monitor_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_system_monitor_report_get_device_group(bigip_analytics_system_monitor_report object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_system_monitor_report_get_device_list(bigip_analytics_system_monitor_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_system_monitor_report_get_device_list(bigip_analytics_system_monitor_report object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_system_monitor_report_get_displayed_measure(bigip_analytics_system_monitor_report object, const char **value) {
+static inline bigip_got bigip_analytics_system_monitor_report_get_displayed_measure(
+    bigip_analytics_system_monitor_report object, const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_system_monitor_report_get_drilldown(bigip_analytics_system_monitor_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_system_monitor_report_get_drilldown(bigip_analytics_system_monitor_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_system_monitor_report_get_email_addresses(bigip_analytics_system_monitor_report object, const char **value) {
+static inline bigip_got bigip_analytics_system_monitor_report_get_email_addresses(
+    bigip_analytics_system_monitor_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_system_monitor_report_get_file(bigip_analytics_system_monitor_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_system_monitor_report_get_file(bigip_analytics_system_monitor_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_system_monitor_report_get_format(bigip_analytics_system_monitor_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_system_monitor_report_get_format(bigip_analytics_system_monitor_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_system_monitor_report_get_limit(bigip_analytics_system_monitor_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_system_monitor_report_get_limit(bigip_analytics_system_monitor_report object,
+                                                int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_system_monitor_report_get_measures(bigip_analytics_system_monitor_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_system_monitor_report_get_measures(bigip_analytics_system_monitor_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_system_monitor_report_get_order_by(bigip_analytics_system_monitor_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_system_monitor_report_get_order_by(bigip_analytics_system_monitor_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_system_monitor_report_get_range(bigip_analytics_system_monitor_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_system_monitor_report_get_range(bigip_analytics_system_monitor_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_system_monitor_report_get_smtp_config_override(bigip_analytics_system_monitor_report object, const char **value) {
+static inline bigip_got bigip_analytics_system_monitor_report_get_smtp_config_override(
+    bigip_analytics_system_monitor_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_system_monitor_report_get_view_by(bigip_analytics_system_monitor_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_system_monitor_report_get_view_by(bigip_analytics_system_monitor_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -5983,130 +7647,175 @@ static inline bigip_got bigip_analytics_system_monitor_report_get_view_by(bigip_
 /** The access to `analytics/tcp-analytics/report`: `read`. */
 #define BIGIP_ANALYTICS_TCP_ANALYTICS_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/tcp-analytics/report`. */
-static inline bool bigip_analytics_tcp_analytics_report_of(const bigip_observation *observation, bigip_analytics_tcp_analytics_report *object) {
+static inline bool
+bigip_analytics_tcp_analytics_report_of(const bigip_observation *observation,
+                                        bigip_analytics_tcp_analytics_report *object) {
     return bigip_model_of(observation, "analytics/tcp-analytics/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_tcp_analytics_report_get_device(bigip_analytics_tcp_analytics_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_analytics_report_get_device(bigip_analytics_tcp_analytics_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_tcp_analytics_report_get_device_group(bigip_analytics_tcp_analytics_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_analytics_report_get_device_group(bigip_analytics_tcp_analytics_report object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_tcp_analytics_report_get_device_list(bigip_analytics_tcp_analytics_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_analytics_report_get_device_list(bigip_analytics_tcp_analytics_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_tcp_analytics_report_get_displayed_measure(bigip_analytics_tcp_analytics_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_analytics_report_get_displayed_measure(
+    bigip_analytics_tcp_analytics_report object, const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_tcp_analytics_report_get_drilldown(bigip_analytics_tcp_analytics_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_analytics_report_get_drilldown(bigip_analytics_tcp_analytics_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_tcp_analytics_report_get_email_addresses(bigip_analytics_tcp_analytics_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_analytics_report_get_email_addresses(
+    bigip_analytics_tcp_analytics_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_tcp_analytics_report_get_file(bigip_analytics_tcp_analytics_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_analytics_report_get_file(bigip_analytics_tcp_analytics_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_tcp_analytics_report_get_format(bigip_analytics_tcp_analytics_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_analytics_report_get_format(bigip_analytics_tcp_analytics_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_tcp_analytics_report_get_limit(bigip_analytics_tcp_analytics_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_tcp_analytics_report_get_limit(bigip_analytics_tcp_analytics_report object,
+                                               int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_tcp_analytics_report_get_measures(bigip_analytics_tcp_analytics_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_analytics_report_get_measures(bigip_analytics_tcp_analytics_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_tcp_analytics_report_get_order_by(bigip_analytics_tcp_analytics_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_analytics_report_get_order_by(bigip_analytics_tcp_analytics_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_tcp_analytics_report_get_range(bigip_analytics_tcp_analytics_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_analytics_report_get_range(bigip_analytics_tcp_analytics_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_tcp_analytics_report_get_smtp_config_override(bigip_analytics_tcp_analytics_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_analytics_report_get_smtp_config_override(
+    bigip_analytics_tcp_analytics_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_tcp_analytics_report_get_view_by(bigip_analytics_tcp_analytics_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_analytics_report_get_view_by(bigip_analytics_tcp_analytics_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
 // analytics/tcp-analytics/scheduled-report
 
 /** The kind `analytics/tcp-analytics/scheduled-report`. */
-#define BIGIP_ANALYTICS_TCP_ANALYTICS_SCHEDULED_REPORT_KIND "analytics/tcp-analytics/scheduled-report"
+#define BIGIP_ANALYTICS_TCP_ANALYTICS_SCHEDULED_REPORT_KIND                                        \
+    "analytics/tcp-analytics/scheduled-report"
 /** The access to `analytics/tcp-analytics/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_TCP_ANALYTICS_SCHEDULED_REPORT_ACCESS "read"
-/** True, and the object, if the observation has the kind `analytics/tcp-analytics/scheduled-report`. */
-static inline bool bigip_analytics_tcp_analytics_scheduled_report_of(const bigip_observation *observation, bigip_analytics_tcp_analytics_scheduled_report *object) {
-    return bigip_model_of(observation, "analytics/tcp-analytics/scheduled-report", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `analytics/tcp-analytics/scheduled-report`. */
+static inline bool bigip_analytics_tcp_analytics_scheduled_report_of(
+    const bigip_observation *observation, bigip_analytics_tcp_analytics_scheduled_report *object) {
+    return bigip_model_of(observation, "analytics/tcp-analytics/scheduled-report",
+                          &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_app_service(bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_app_service(
+    bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_email_addresses(bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_email_addresses(
+    bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_first_time(bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_first_time(
+    bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_frequency(bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_frequency(
+    bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_include_total(bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_include_total(
+    bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_last_failure_time(bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_last_failure_time(
+    bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_last_run_error_message(bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_last_run_error_message(
+    bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_last_run_status(bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_last_run_status(
+    bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_last_sent_time(bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_last_sent_time(
+    bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_module_name(bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_module_name(
+    bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_next_time(bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_next_time(
+    bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_tm_partition(bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_tm_partition(
+    bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_predefined_report_name(bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_predefined_report_name(
+    bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_smtp_config(bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_smtp_config(
+    bigip_analytics_tcp_analytics_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -6117,63 +7826,81 @@ static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_smtp_
 /** The access to `analytics/tcp/report`: `read`. */
 #define BIGIP_ANALYTICS_TCP_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/tcp/report`. */
-static inline bool bigip_analytics_tcp_report_of(const bigip_observation *observation, bigip_analytics_tcp_report *object) {
+static inline bool bigip_analytics_tcp_report_of(const bigip_observation *observation,
+                                                 bigip_analytics_tcp_report *object) {
     return bigip_model_of(observation, "analytics/tcp/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_tcp_report_get_device(bigip_analytics_tcp_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_report_get_device(bigip_analytics_tcp_report object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_tcp_report_get_device_group(bigip_analytics_tcp_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_report_get_device_group(bigip_analytics_tcp_report object, const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_tcp_report_get_device_list(bigip_analytics_tcp_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_report_get_device_list(bigip_analytics_tcp_report object, const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_tcp_report_get_displayed_measure(bigip_analytics_tcp_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_report_get_displayed_measure(bigip_analytics_tcp_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_tcp_report_get_drilldown(bigip_analytics_tcp_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_report_get_drilldown(bigip_analytics_tcp_report object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_tcp_report_get_email_addresses(bigip_analytics_tcp_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_report_get_email_addresses(bigip_analytics_tcp_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_tcp_report_get_file(bigip_analytics_tcp_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_report_get_file(bigip_analytics_tcp_report object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_tcp_report_get_format(bigip_analytics_tcp_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_report_get_format(bigip_analytics_tcp_report object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_tcp_report_get_limit(bigip_analytics_tcp_report object, int64_t *value) {
+static inline bigip_got bigip_analytics_tcp_report_get_limit(bigip_analytics_tcp_report object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_tcp_report_get_measures(bigip_analytics_tcp_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_report_get_measures(bigip_analytics_tcp_report object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_tcp_report_get_order_by(bigip_analytics_tcp_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_report_get_order_by(bigip_analytics_tcp_report object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_tcp_report_get_range(bigip_analytics_tcp_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_report_get_range(bigip_analytics_tcp_report object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_tcp_report_get_smtp_config_override(bigip_analytics_tcp_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_report_get_smtp_config_override(bigip_analytics_tcp_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_tcp_report_get_view_by(bigip_analytics_tcp_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_report_get_view_by(bigip_analytics_tcp_report object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -6184,63 +7911,88 @@ static inline bigip_got bigip_analytics_tcp_report_get_view_by(bigip_analytics_t
 /** The access to `analytics/tcp/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_TCP_SCHEDULED_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/tcp/scheduled-report`. */
-static inline bool bigip_analytics_tcp_scheduled_report_of(const bigip_observation *observation, bigip_analytics_tcp_scheduled_report *object) {
+static inline bool
+bigip_analytics_tcp_scheduled_report_of(const bigip_observation *observation,
+                                        bigip_analytics_tcp_scheduled_report *object) {
     return bigip_model_of(observation, "analytics/tcp/scheduled-report", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_tcp_scheduled_report_get_app_service(bigip_analytics_tcp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_scheduled_report_get_app_service(bigip_analytics_tcp_scheduled_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_tcp_scheduled_report_get_email_addresses(bigip_analytics_tcp_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_scheduled_report_get_email_addresses(
+    bigip_analytics_tcp_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_tcp_scheduled_report_get_first_time(bigip_analytics_tcp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_scheduled_report_get_first_time(bigip_analytics_tcp_scheduled_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_tcp_scheduled_report_get_frequency(bigip_analytics_tcp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_scheduled_report_get_frequency(bigip_analytics_tcp_scheduled_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_tcp_scheduled_report_get_include_total(bigip_analytics_tcp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_scheduled_report_get_include_total(bigip_analytics_tcp_scheduled_report object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_tcp_scheduled_report_get_last_failure_time(bigip_analytics_tcp_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_scheduled_report_get_last_failure_time(
+    bigip_analytics_tcp_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_tcp_scheduled_report_get_last_run_error_message(bigip_analytics_tcp_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_scheduled_report_get_last_run_error_message(
+    bigip_analytics_tcp_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_tcp_scheduled_report_get_last_run_status(bigip_analytics_tcp_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_scheduled_report_get_last_run_status(
+    bigip_analytics_tcp_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_tcp_scheduled_report_get_last_sent_time(bigip_analytics_tcp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_scheduled_report_get_last_sent_time(bigip_analytics_tcp_scheduled_report object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_tcp_scheduled_report_get_module_name(bigip_analytics_tcp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_scheduled_report_get_module_name(bigip_analytics_tcp_scheduled_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_tcp_scheduled_report_get_next_time(bigip_analytics_tcp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_scheduled_report_get_next_time(bigip_analytics_tcp_scheduled_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_tcp_scheduled_report_get_tm_partition(bigip_analytics_tcp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_scheduled_report_get_tm_partition(bigip_analytics_tcp_scheduled_report object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_tcp_scheduled_report_get_predefined_report_name(bigip_analytics_tcp_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_tcp_scheduled_report_get_predefined_report_name(
+    bigip_analytics_tcp_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_tcp_scheduled_report_get_smtp_config(bigip_analytics_tcp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tcp_scheduled_report_get_smtp_config(bigip_analytics_tcp_scheduled_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -6251,63 +8003,91 @@ static inline bigip_got bigip_analytics_tcp_scheduled_report_get_smtp_config(big
 /** The access to `analytics/tmm-dns-zone/report`: `read`. */
 #define BIGIP_ANALYTICS_TMM_DNS_ZONE_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/tmm-dns-zone/report`. */
-static inline bool bigip_analytics_tmm_dns_zone_report_of(const bigip_observation *observation, bigip_analytics_tmm_dns_zone_report *object) {
+static inline bool
+bigip_analytics_tmm_dns_zone_report_of(const bigip_observation *observation,
+                                       bigip_analytics_tmm_dns_zone_report *object) {
     return bigip_model_of(observation, "analytics/tmm-dns-zone/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_tmm_dns_zone_report_get_device(bigip_analytics_tmm_dns_zone_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tmm_dns_zone_report_get_device(bigip_analytics_tmm_dns_zone_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_tmm_dns_zone_report_get_device_group(bigip_analytics_tmm_dns_zone_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tmm_dns_zone_report_get_device_group(bigip_analytics_tmm_dns_zone_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_tmm_dns_zone_report_get_device_list(bigip_analytics_tmm_dns_zone_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tmm_dns_zone_report_get_device_list(bigip_analytics_tmm_dns_zone_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_tmm_dns_zone_report_get_displayed_measure(bigip_analytics_tmm_dns_zone_report object, const char **value) {
+static inline bigip_got bigip_analytics_tmm_dns_zone_report_get_displayed_measure(
+    bigip_analytics_tmm_dns_zone_report object, const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_tmm_dns_zone_report_get_drilldown(bigip_analytics_tmm_dns_zone_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tmm_dns_zone_report_get_drilldown(bigip_analytics_tmm_dns_zone_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_tmm_dns_zone_report_get_email_addresses(bigip_analytics_tmm_dns_zone_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tmm_dns_zone_report_get_email_addresses(bigip_analytics_tmm_dns_zone_report object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_tmm_dns_zone_report_get_file(bigip_analytics_tmm_dns_zone_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tmm_dns_zone_report_get_file(bigip_analytics_tmm_dns_zone_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_tmm_dns_zone_report_get_format(bigip_analytics_tmm_dns_zone_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tmm_dns_zone_report_get_format(bigip_analytics_tmm_dns_zone_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_tmm_dns_zone_report_get_limit(bigip_analytics_tmm_dns_zone_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_tmm_dns_zone_report_get_limit(bigip_analytics_tmm_dns_zone_report object,
+                                              int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_tmm_dns_zone_report_get_measures(bigip_analytics_tmm_dns_zone_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tmm_dns_zone_report_get_measures(bigip_analytics_tmm_dns_zone_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_tmm_dns_zone_report_get_order_by(bigip_analytics_tmm_dns_zone_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tmm_dns_zone_report_get_order_by(bigip_analytics_tmm_dns_zone_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_tmm_dns_zone_report_get_range(bigip_analytics_tmm_dns_zone_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tmm_dns_zone_report_get_range(bigip_analytics_tmm_dns_zone_report object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_tmm_dns_zone_report_get_smtp_config_override(bigip_analytics_tmm_dns_zone_report object, const char **value) {
+static inline bigip_got bigip_analytics_tmm_dns_zone_report_get_smtp_config_override(
+    bigip_analytics_tmm_dns_zone_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_tmm_dns_zone_report_get_view_by(bigip_analytics_tmm_dns_zone_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_tmm_dns_zone_report_get_view_by(bigip_analytics_tmm_dns_zone_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -6317,131 +8097,170 @@ static inline bigip_got bigip_analytics_tmm_dns_zone_report_get_view_by(bigip_an
 #define BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_KIND "analytics/traffic-classification/report"
 /** The access to `analytics/traffic-classification/report`: `read`. */
 #define BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_REPORT_ACCESS "read"
-/** True, and the object, if the observation has the kind `analytics/traffic-classification/report`. */
-static inline bool bigip_analytics_traffic_classification_report_of(const bigip_observation *observation, bigip_analytics_traffic_classification_report *object) {
-    return bigip_model_of(observation, "analytics/traffic-classification/report", &object->observation);
+/** True, and the object, if the observation has the kind `analytics/traffic-classification/report`.
+ */
+static inline bool bigip_analytics_traffic_classification_report_of(
+    const bigip_observation *observation, bigip_analytics_traffic_classification_report *object) {
+    return bigip_model_of(observation, "analytics/traffic-classification/report",
+                          &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_traffic_classification_report_get_device(bigip_analytics_traffic_classification_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_report_get_device(
+    bigip_analytics_traffic_classification_report object, const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_traffic_classification_report_get_device_group(bigip_analytics_traffic_classification_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_report_get_device_group(
+    bigip_analytics_traffic_classification_report object, const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_traffic_classification_report_get_device_list(bigip_analytics_traffic_classification_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_report_get_device_list(
+    bigip_analytics_traffic_classification_report object, const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_traffic_classification_report_get_displayed_measure(bigip_analytics_traffic_classification_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_report_get_displayed_measure(
+    bigip_analytics_traffic_classification_report object, const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_traffic_classification_report_get_drilldown(bigip_analytics_traffic_classification_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_report_get_drilldown(
+    bigip_analytics_traffic_classification_report object, const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_traffic_classification_report_get_email_addresses(bigip_analytics_traffic_classification_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_report_get_email_addresses(
+    bigip_analytics_traffic_classification_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_traffic_classification_report_get_file(bigip_analytics_traffic_classification_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_report_get_file(
+    bigip_analytics_traffic_classification_report object, const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_traffic_classification_report_get_format(bigip_analytics_traffic_classification_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_report_get_format(
+    bigip_analytics_traffic_classification_report object, const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_traffic_classification_report_get_limit(bigip_analytics_traffic_classification_report object, int64_t *value) {
+static inline bigip_got bigip_analytics_traffic_classification_report_get_limit(
+    bigip_analytics_traffic_classification_report object, int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_traffic_classification_report_get_measures(bigip_analytics_traffic_classification_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_report_get_measures(
+    bigip_analytics_traffic_classification_report object, const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_traffic_classification_report_get_order_by(bigip_analytics_traffic_classification_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_report_get_order_by(
+    bigip_analytics_traffic_classification_report object, const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_traffic_classification_report_get_range(bigip_analytics_traffic_classification_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_report_get_range(
+    bigip_analytics_traffic_classification_report object, const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_traffic_classification_report_get_smtp_config_override(bigip_analytics_traffic_classification_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_report_get_smtp_config_override(
+    bigip_analytics_traffic_classification_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_traffic_classification_report_get_view_by(bigip_analytics_traffic_classification_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_report_get_view_by(
+    bigip_analytics_traffic_classification_report object, const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
 // analytics/traffic-classification/scheduled-report
 
 /** The kind `analytics/traffic-classification/scheduled-report`. */
-#define BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_SCHEDULED_REPORT_KIND "analytics/traffic-classification/scheduled-report"
+#define BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_SCHEDULED_REPORT_KIND                               \
+    "analytics/traffic-classification/scheduled-report"
 /** The access to `analytics/traffic-classification/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_SCHEDULED_REPORT_ACCESS "read"
-/** True, and the object, if the observation has the kind `analytics/traffic-classification/scheduled-report`. */
-static inline bool bigip_analytics_traffic_classification_scheduled_report_of(const bigip_observation *observation, bigip_analytics_traffic_classification_scheduled_report *object) {
-    return bigip_model_of(observation, "analytics/traffic-classification/scheduled-report", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `analytics/traffic-classification/scheduled-report`. */
+static inline bool bigip_analytics_traffic_classification_scheduled_report_of(
+    const bigip_observation *observation,
+    bigip_analytics_traffic_classification_scheduled_report *object) {
+    return bigip_model_of(observation, "analytics/traffic-classification/scheduled-report",
+                          &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_app_service(bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_app_service(
+    bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_email_addresses(bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_email_addresses(
+    bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_first_time(bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_first_time(
+    bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_frequency(bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_frequency(
+    bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_include_total(bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_include_total(
+    bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_last_failure_time(bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_traffic_classification_scheduled_report_get_last_failure_time(
+    bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_last_run_error_message(bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_traffic_classification_scheduled_report_get_last_run_error_message(
+    bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_last_run_status(bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_last_run_status(
+    bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_last_sent_time(bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_last_sent_time(
+    bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_module_name(bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_module_name(
+    bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_next_time(bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_next_time(
+    bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_tm_partition(bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_tm_partition(
+    bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_predefined_report_name(bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_traffic_classification_scheduled_report_get_predefined_report_name(
+    bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_smtp_config(bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_smtp_config(
+    bigip_analytics_traffic_classification_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -6452,63 +8271,81 @@ static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_
 /** The access to `analytics/udp/report`: `read`. */
 #define BIGIP_ANALYTICS_UDP_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/udp/report`. */
-static inline bool bigip_analytics_udp_report_of(const bigip_observation *observation, bigip_analytics_udp_report *object) {
+static inline bool bigip_analytics_udp_report_of(const bigip_observation *observation,
+                                                 bigip_analytics_udp_report *object) {
     return bigip_model_of(observation, "analytics/udp/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_udp_report_get_device(bigip_analytics_udp_report object, const char **value) {
+static inline bigip_got bigip_analytics_udp_report_get_device(bigip_analytics_udp_report object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_udp_report_get_device_group(bigip_analytics_udp_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_udp_report_get_device_group(bigip_analytics_udp_report object, const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_udp_report_get_device_list(bigip_analytics_udp_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_udp_report_get_device_list(bigip_analytics_udp_report object, const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_udp_report_get_displayed_measure(bigip_analytics_udp_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_udp_report_get_displayed_measure(bigip_analytics_udp_report object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_udp_report_get_drilldown(bigip_analytics_udp_report object, const char **value) {
+static inline bigip_got bigip_analytics_udp_report_get_drilldown(bigip_analytics_udp_report object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_udp_report_get_email_addresses(bigip_analytics_udp_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_udp_report_get_email_addresses(bigip_analytics_udp_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_udp_report_get_file(bigip_analytics_udp_report object, const char **value) {
+static inline bigip_got bigip_analytics_udp_report_get_file(bigip_analytics_udp_report object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_udp_report_get_format(bigip_analytics_udp_report object, const char **value) {
+static inline bigip_got bigip_analytics_udp_report_get_format(bigip_analytics_udp_report object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_udp_report_get_limit(bigip_analytics_udp_report object, int64_t *value) {
+static inline bigip_got bigip_analytics_udp_report_get_limit(bigip_analytics_udp_report object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_udp_report_get_measures(bigip_analytics_udp_report object, const char **value) {
+static inline bigip_got bigip_analytics_udp_report_get_measures(bigip_analytics_udp_report object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_udp_report_get_order_by(bigip_analytics_udp_report object, const char **value) {
+static inline bigip_got bigip_analytics_udp_report_get_order_by(bigip_analytics_udp_report object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_udp_report_get_range(bigip_analytics_udp_report object, const char **value) {
+static inline bigip_got bigip_analytics_udp_report_get_range(bigip_analytics_udp_report object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_udp_report_get_smtp_config_override(bigip_analytics_udp_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_udp_report_get_smtp_config_override(bigip_analytics_udp_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_udp_report_get_view_by(bigip_analytics_udp_report object, const char **value) {
+static inline bigip_got bigip_analytics_udp_report_get_view_by(bigip_analytics_udp_report object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -6519,63 +8356,88 @@ static inline bigip_got bigip_analytics_udp_report_get_view_by(bigip_analytics_u
 /** The access to `analytics/udp/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_UDP_SCHEDULED_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/udp/scheduled-report`. */
-static inline bool bigip_analytics_udp_scheduled_report_of(const bigip_observation *observation, bigip_analytics_udp_scheduled_report *object) {
+static inline bool
+bigip_analytics_udp_scheduled_report_of(const bigip_observation *observation,
+                                        bigip_analytics_udp_scheduled_report *object) {
     return bigip_model_of(observation, "analytics/udp/scheduled-report", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_udp_scheduled_report_get_app_service(bigip_analytics_udp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_udp_scheduled_report_get_app_service(bigip_analytics_udp_scheduled_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_udp_scheduled_report_get_email_addresses(bigip_analytics_udp_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_udp_scheduled_report_get_email_addresses(
+    bigip_analytics_udp_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_udp_scheduled_report_get_first_time(bigip_analytics_udp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_udp_scheduled_report_get_first_time(bigip_analytics_udp_scheduled_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_udp_scheduled_report_get_frequency(bigip_analytics_udp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_udp_scheduled_report_get_frequency(bigip_analytics_udp_scheduled_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_udp_scheduled_report_get_include_total(bigip_analytics_udp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_udp_scheduled_report_get_include_total(bigip_analytics_udp_scheduled_report object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_udp_scheduled_report_get_last_failure_time(bigip_analytics_udp_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_udp_scheduled_report_get_last_failure_time(
+    bigip_analytics_udp_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_udp_scheduled_report_get_last_run_error_message(bigip_analytics_udp_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_udp_scheduled_report_get_last_run_error_message(
+    bigip_analytics_udp_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_udp_scheduled_report_get_last_run_status(bigip_analytics_udp_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_udp_scheduled_report_get_last_run_status(
+    bigip_analytics_udp_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_udp_scheduled_report_get_last_sent_time(bigip_analytics_udp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_udp_scheduled_report_get_last_sent_time(bigip_analytics_udp_scheduled_report object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_udp_scheduled_report_get_module_name(bigip_analytics_udp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_udp_scheduled_report_get_module_name(bigip_analytics_udp_scheduled_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_udp_scheduled_report_get_next_time(bigip_analytics_udp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_udp_scheduled_report_get_next_time(bigip_analytics_udp_scheduled_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_udp_scheduled_report_get_tm_partition(bigip_analytics_udp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_udp_scheduled_report_get_tm_partition(bigip_analytics_udp_scheduled_report object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_udp_scheduled_report_get_predefined_report_name(bigip_analytics_udp_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_udp_scheduled_report_get_predefined_report_name(
+    bigip_analytics_udp_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_udp_scheduled_report_get_smtp_config(bigip_analytics_udp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_udp_scheduled_report_get_smtp_config(bigip_analytics_udp_scheduled_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -6586,7 +8448,8 @@ static inline bigip_got bigip_analytics_udp_scheduled_report_get_smtp_config(big
 /** The access to `analytics/uri-type`: `refer`. */
 #define BIGIP_ANALYTICS_URI_TYPE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `analytics/uri-type`. */
-static inline bool bigip_analytics_uri_type_of(const bigip_observation *observation, bigip_analytics_uri_type *object) {
+static inline bool bigip_analytics_uri_type_of(const bigip_observation *observation,
+                                               bigip_analytics_uri_type *object) {
     return bigip_model_of(observation, "analytics/uri-type", &object->observation);
 }
 
@@ -6597,63 +8460,83 @@ static inline bool bigip_analytics_uri_type_of(const bigip_observation *observat
 /** The access to `analytics/vcmp/report`: `read`. */
 #define BIGIP_ANALYTICS_VCMP_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/vcmp/report`. */
-static inline bool bigip_analytics_vcmp_report_of(const bigip_observation *observation, bigip_analytics_vcmp_report *object) {
+static inline bool bigip_analytics_vcmp_report_of(const bigip_observation *observation,
+                                                  bigip_analytics_vcmp_report *object) {
     return bigip_model_of(observation, "analytics/vcmp/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_vcmp_report_get_device(bigip_analytics_vcmp_report object, const char **value) {
+static inline bigip_got bigip_analytics_vcmp_report_get_device(bigip_analytics_vcmp_report object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_vcmp_report_get_device_group(bigip_analytics_vcmp_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_vcmp_report_get_device_group(bigip_analytics_vcmp_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_vcmp_report_get_device_list(bigip_analytics_vcmp_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_vcmp_report_get_device_list(bigip_analytics_vcmp_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_vcmp_report_get_displayed_measure(bigip_analytics_vcmp_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_vcmp_report_get_displayed_measure(bigip_analytics_vcmp_report object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_vcmp_report_get_drilldown(bigip_analytics_vcmp_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_vcmp_report_get_drilldown(bigip_analytics_vcmp_report object, const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_vcmp_report_get_email_addresses(bigip_analytics_vcmp_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_vcmp_report_get_email_addresses(bigip_analytics_vcmp_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_vcmp_report_get_file(bigip_analytics_vcmp_report object, const char **value) {
+static inline bigip_got bigip_analytics_vcmp_report_get_file(bigip_analytics_vcmp_report object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_vcmp_report_get_format(bigip_analytics_vcmp_report object, const char **value) {
+static inline bigip_got bigip_analytics_vcmp_report_get_format(bigip_analytics_vcmp_report object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_vcmp_report_get_limit(bigip_analytics_vcmp_report object, int64_t *value) {
+static inline bigip_got bigip_analytics_vcmp_report_get_limit(bigip_analytics_vcmp_report object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_vcmp_report_get_measures(bigip_analytics_vcmp_report object, const char **value) {
+static inline bigip_got bigip_analytics_vcmp_report_get_measures(bigip_analytics_vcmp_report object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_vcmp_report_get_order_by(bigip_analytics_vcmp_report object, const char **value) {
+static inline bigip_got bigip_analytics_vcmp_report_get_order_by(bigip_analytics_vcmp_report object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_vcmp_report_get_range(bigip_analytics_vcmp_report object, const char **value) {
+static inline bigip_got bigip_analytics_vcmp_report_get_range(bigip_analytics_vcmp_report object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_vcmp_report_get_smtp_config_override(bigip_analytics_vcmp_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_vcmp_report_get_smtp_config_override(bigip_analytics_vcmp_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_vcmp_report_get_view_by(bigip_analytics_vcmp_report object, const char **value) {
+static inline bigip_got bigip_analytics_vcmp_report_get_view_by(bigip_analytics_vcmp_report object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -6664,63 +8547,86 @@ static inline bigip_got bigip_analytics_vcmp_report_get_view_by(bigip_analytics_
 /** The access to `analytics/vcmp/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_VCMP_SCHEDULED_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/vcmp/scheduled-report`. */
-static inline bool bigip_analytics_vcmp_scheduled_report_of(const bigip_observation *observation, bigip_analytics_vcmp_scheduled_report *object) {
+static inline bool
+bigip_analytics_vcmp_scheduled_report_of(const bigip_observation *observation,
+                                         bigip_analytics_vcmp_scheduled_report *object) {
     return bigip_model_of(observation, "analytics/vcmp/scheduled-report", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_app_service(bigip_analytics_vcmp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_vcmp_scheduled_report_get_app_service(bigip_analytics_vcmp_scheduled_report object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_email_addresses(bigip_analytics_vcmp_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_email_addresses(
+    bigip_analytics_vcmp_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_first_time(bigip_analytics_vcmp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_vcmp_scheduled_report_get_first_time(bigip_analytics_vcmp_scheduled_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_frequency(bigip_analytics_vcmp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_vcmp_scheduled_report_get_frequency(bigip_analytics_vcmp_scheduled_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_include_total(bigip_analytics_vcmp_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_include_total(
+    bigip_analytics_vcmp_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_last_failure_time(bigip_analytics_vcmp_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_last_failure_time(
+    bigip_analytics_vcmp_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_last_run_error_message(bigip_analytics_vcmp_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_last_run_error_message(
+    bigip_analytics_vcmp_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_last_run_status(bigip_analytics_vcmp_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_last_run_status(
+    bigip_analytics_vcmp_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_last_sent_time(bigip_analytics_vcmp_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_last_sent_time(
+    bigip_analytics_vcmp_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_module_name(bigip_analytics_vcmp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_vcmp_scheduled_report_get_module_name(bigip_analytics_vcmp_scheduled_report object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_next_time(bigip_analytics_vcmp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_vcmp_scheduled_report_get_next_time(bigip_analytics_vcmp_scheduled_report object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_tm_partition(bigip_analytics_vcmp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_vcmp_scheduled_report_get_tm_partition(bigip_analytics_vcmp_scheduled_report object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_predefined_report_name(bigip_analytics_vcmp_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_predefined_report_name(
+    bigip_analytics_vcmp_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_smtp_config(bigip_analytics_vcmp_scheduled_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_vcmp_scheduled_report_get_smtp_config(bigip_analytics_vcmp_scheduled_report object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 
@@ -6731,63 +8637,90 @@ static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_smtp_config(bi
 /** The access to `analytics/virtual/report`: `read`. */
 #define BIGIP_ANALYTICS_VIRTUAL_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/virtual/report`. */
-static inline bool bigip_analytics_virtual_report_of(const bigip_observation *observation, bigip_analytics_virtual_report *object) {
+static inline bool bigip_analytics_virtual_report_of(const bigip_observation *observation,
+                                                     bigip_analytics_virtual_report *object) {
     return bigip_model_of(observation, "analytics/virtual/report", &object->observation);
 }
 /** device. */
-static inline bigip_got bigip_analytics_virtual_report_get_device(bigip_analytics_virtual_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_virtual_report_get_device(bigip_analytics_virtual_report object,
+                                          const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-group. */
-static inline bigip_got bigip_analytics_virtual_report_get_device_group(bigip_analytics_virtual_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_virtual_report_get_device_group(bigip_analytics_virtual_report object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "device-group", value);
 }
 /** device-list. */
-static inline bigip_got bigip_analytics_virtual_report_get_device_list(bigip_analytics_virtual_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_virtual_report_get_device_list(bigip_analytics_virtual_report object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "device-list", value);
 }
 /** displayed-measure. */
-static inline bigip_got bigip_analytics_virtual_report_get_displayed_measure(bigip_analytics_virtual_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_virtual_report_get_displayed_measure(bigip_analytics_virtual_report object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "displayed-measure", value);
 }
 /** drilldown. */
-static inline bigip_got bigip_analytics_virtual_report_get_drilldown(bigip_analytics_virtual_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_virtual_report_get_drilldown(bigip_analytics_virtual_report object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "drilldown", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_virtual_report_get_email_addresses(bigip_analytics_virtual_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_virtual_report_get_email_addresses(bigip_analytics_virtual_report object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** file. */
-static inline bigip_got bigip_analytics_virtual_report_get_file(bigip_analytics_virtual_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_virtual_report_get_file(bigip_analytics_virtual_report object, const char **value) {
     return bigip_model_text(object.observation, "file", value);
 }
 /** format. Default: `csv-aggregated`. */
-static inline bigip_got bigip_analytics_virtual_report_get_format(bigip_analytics_virtual_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_virtual_report_get_format(bigip_analytics_virtual_report object,
+                                          const char **value) {
     return bigip_model_text(object.observation, "format", value);
 }
 /** limit. */
-static inline bigip_got bigip_analytics_virtual_report_get_limit(bigip_analytics_virtual_report object, int64_t *value) {
+static inline bigip_got
+bigip_analytics_virtual_report_get_limit(bigip_analytics_virtual_report object, int64_t *value) {
     return bigip_model_integer(object.observation, "limit", value);
 }
 /** measures. */
-static inline bigip_got bigip_analytics_virtual_report_get_measures(bigip_analytics_virtual_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_virtual_report_get_measures(bigip_analytics_virtual_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "measures", value);
 }
 /** order-by. */
-static inline bigip_got bigip_analytics_virtual_report_get_order_by(bigip_analytics_virtual_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_virtual_report_get_order_by(bigip_analytics_virtual_report object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "order-by", value);
 }
 /** range. */
-static inline bigip_got bigip_analytics_virtual_report_get_range(bigip_analytics_virtual_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_virtual_report_get_range(bigip_analytics_virtual_report object,
+                                         const char **value) {
     return bigip_model_text(object.observation, "range", value);
 }
 /** smtp-config-override. */
-static inline bigip_got bigip_analytics_virtual_report_get_smtp_config_override(bigip_analytics_virtual_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_virtual_report_get_smtp_config_override(bigip_analytics_virtual_report object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "smtp-config-override", value);
 }
 /** view-by. */
-static inline bigip_got bigip_analytics_virtual_report_get_view_by(bigip_analytics_virtual_report object, const char **value) {
+static inline bigip_got
+bigip_analytics_virtual_report_get_view_by(bigip_analytics_virtual_report object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "view-by", value);
 }
 
@@ -6798,63 +8731,79 @@ static inline bigip_got bigip_analytics_virtual_report_get_view_by(bigip_analyti
 /** The access to `analytics/virtual/scheduled-report`: `read`. */
 #define BIGIP_ANALYTICS_VIRTUAL_SCHEDULED_REPORT_ACCESS "read"
 /** True, and the object, if the observation has the kind `analytics/virtual/scheduled-report`. */
-static inline bool bigip_analytics_virtual_scheduled_report_of(const bigip_observation *observation, bigip_analytics_virtual_scheduled_report *object) {
+static inline bool
+bigip_analytics_virtual_scheduled_report_of(const bigip_observation *observation,
+                                            bigip_analytics_virtual_scheduled_report *object) {
     return bigip_model_of(observation, "analytics/virtual/scheduled-report", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_analytics_virtual_scheduled_report_get_app_service(bigip_analytics_virtual_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_virtual_scheduled_report_get_app_service(
+    bigip_analytics_virtual_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** email-addresses. */
-static inline bigip_got bigip_analytics_virtual_scheduled_report_get_email_addresses(bigip_analytics_virtual_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_virtual_scheduled_report_get_email_addresses(
+    bigip_analytics_virtual_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "email-addresses", value);
 }
 /** first-time. */
-static inline bigip_got bigip_analytics_virtual_scheduled_report_get_first_time(bigip_analytics_virtual_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_virtual_scheduled_report_get_first_time(
+    bigip_analytics_virtual_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "first-time", value);
 }
 /** frequency. */
-static inline bigip_got bigip_analytics_virtual_scheduled_report_get_frequency(bigip_analytics_virtual_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_virtual_scheduled_report_get_frequency(
+    bigip_analytics_virtual_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "frequency", value);
 }
 /** include-total. Default: `disabled`. */
-static inline bigip_got bigip_analytics_virtual_scheduled_report_get_include_total(bigip_analytics_virtual_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_virtual_scheduled_report_get_include_total(
+    bigip_analytics_virtual_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "include-total", value);
 }
 /** last-failure-time. Default: `0`. */
-static inline bigip_got bigip_analytics_virtual_scheduled_report_get_last_failure_time(bigip_analytics_virtual_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_virtual_scheduled_report_get_last_failure_time(
+    bigip_analytics_virtual_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-failure-time", value);
 }
 /** last-run-error-message. */
-static inline bigip_got bigip_analytics_virtual_scheduled_report_get_last_run_error_message(bigip_analytics_virtual_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_virtual_scheduled_report_get_last_run_error_message(
+    bigip_analytics_virtual_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-error-message", value);
 }
 /** last-run-status. Default: `none`. */
-static inline bigip_got bigip_analytics_virtual_scheduled_report_get_last_run_status(bigip_analytics_virtual_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_virtual_scheduled_report_get_last_run_status(
+    bigip_analytics_virtual_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-run-status", value);
 }
 /** last-sent-time. Default: `0`. */
-static inline bigip_got bigip_analytics_virtual_scheduled_report_get_last_sent_time(bigip_analytics_virtual_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_virtual_scheduled_report_get_last_sent_time(
+    bigip_analytics_virtual_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "last-sent-time", value);
 }
 /** module-name. */
-static inline bigip_got bigip_analytics_virtual_scheduled_report_get_module_name(bigip_analytics_virtual_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_virtual_scheduled_report_get_module_name(
+    bigip_analytics_virtual_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "module-name", value);
 }
 /** next-time. */
-static inline bigip_got bigip_analytics_virtual_scheduled_report_get_next_time(bigip_analytics_virtual_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_virtual_scheduled_report_get_next_time(
+    bigip_analytics_virtual_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "next-time", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_analytics_virtual_scheduled_report_get_tm_partition(bigip_analytics_virtual_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_virtual_scheduled_report_get_tm_partition(
+    bigip_analytics_virtual_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined-report-name. */
-static inline bigip_got bigip_analytics_virtual_scheduled_report_get_predefined_report_name(bigip_analytics_virtual_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_virtual_scheduled_report_get_predefined_report_name(
+    bigip_analytics_virtual_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "predefined-report-name", value);
 }
 /** smtp-config. */
-static inline bigip_got bigip_analytics_virtual_scheduled_report_get_smtp_config(bigip_analytics_virtual_scheduled_report object, const char **value) {
+static inline bigip_got bigip_analytics_virtual_scheduled_report_get_smtp_config(
+    bigip_analytics_virtual_scheduled_report object, const char **value) {
     return bigip_model_text(object.observation, "smtp-config", value);
 }
 

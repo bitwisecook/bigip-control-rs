@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/dhcpv4.
@@ -31,7 +32,9 @@ public final class ProfileDhcpv4 extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileDhcpv4(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileDhcpv4(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ProfileDhcpv4 extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileDhcpv4> allIn(View view) { return all(view, KIND, ProfileDhcpv4::new); }
+    public static Map<String, ProfileDhcpv4> allIn(View view) {
+        return all(view, KIND, ProfileDhcpv4::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class ProfileDhcpv4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * default-lease-time. Default: <code>86400</code>.
@@ -55,7 +62,9 @@ public final class ProfileDhcpv4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong defaultLeaseTime() { return readInteger("default-lease-time"); }
+    public OptionalLong defaultLeaseTime() {
+        return readInteger("default-lease-time");
+    }
 
     /**
      * defaults-from.
@@ -63,7 +72,9 @@ public final class ProfileDhcpv4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -71,7 +82,9 @@ public final class ProfileDhcpv4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * idle-timeout. Default: <code>60</code>.
@@ -79,7 +92,9 @@ public final class ProfileDhcpv4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> idleTimeout() { return readText("idle-timeout"); }
+    public Optional<String> idleTimeout() {
+        return readText("idle-timeout");
+    }
 
     /**
      * max-hops. Default: <code>4</code>.
@@ -87,7 +102,9 @@ public final class ProfileDhcpv4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxHops() { return readInteger("max-hops"); }
+    public OptionalLong maxHops() {
+        return readInteger("max-hops");
+    }
 
     /**
      * mode. Default: <code>relay</code>.
@@ -95,7 +112,9 @@ public final class ProfileDhcpv4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mode() { return readText("mode"); }
+    public Optional<String> mode() {
+        return readText("mode");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -103,7 +122,9 @@ public final class ProfileDhcpv4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * transaction-timeout. Default: <code>45</code>.
@@ -111,7 +132,9 @@ public final class ProfileDhcpv4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong transactionTimeout() { return readInteger("transaction-timeout"); }
+    public OptionalLong transactionTimeout() {
+        return readInteger("transaction-timeout");
+    }
 
     /**
      * ttl-dec-value. Default: <code>by-1</code>.
@@ -119,7 +142,9 @@ public final class ProfileDhcpv4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ttlDecValue() { return readText("ttl-dec-value"); }
+    public Optional<String> ttlDecValue() {
+        return readText("ttl-dec-value");
+    }
 
     /**
      * ttl-value. Default: <code>0</code>.
@@ -127,5 +152,7 @@ public final class ProfileDhcpv4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ttlValue() { return readInteger("ttl-value"); }
+    public OptionalLong ttlValue() {
+        return readInteger("ttl-value");
+    }
 }

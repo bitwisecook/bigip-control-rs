@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * sys/failover.
@@ -30,7 +31,9 @@ public final class Failover extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Failover(Observation observation) { super(KIND, ACCESS, observation); }
+    public Failover(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class Failover extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Failover> allIn(View view) { return all(view, KIND, Failover::new); }
+    public static Map<String, Failover> allIn(View view) {
+        return all(view, KIND, Failover::new);
+    }
 
     /**
      * device.
@@ -46,7 +51,9 @@ public final class Failover extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> device() { return readText("device"); }
+    public Optional<String> device() {
+        return readText("device");
+    }
 
     /**
      * no-persist.
@@ -54,7 +61,9 @@ public final class Failover extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> noPersist() { return readFlag("no-persist"); }
+    public Optional<Boolean> noPersist() {
+        return readFlag("no-persist");
+    }
 
     /**
      * offline.
@@ -62,7 +71,9 @@ public final class Failover extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> offline() { return readFlag("offline"); }
+    public Optional<Boolean> offline() {
+        return readFlag("offline");
+    }
 
     /**
      * online.
@@ -70,7 +81,9 @@ public final class Failover extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> online() { return readFlag("online"); }
+    public Optional<Boolean> online() {
+        return readFlag("online");
+    }
 
     /**
      * persist.
@@ -78,7 +91,9 @@ public final class Failover extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> persist() { return readFlag("persist"); }
+    public Optional<Boolean> persist() {
+        return readFlag("persist");
+    }
 
     /**
      * standby.
@@ -86,7 +101,9 @@ public final class Failover extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> standby() { return readFlag("standby"); }
+    public Optional<Boolean> standby() {
+        return readFlag("standby");
+    }
 
     /**
      * traffic-group.
@@ -94,5 +111,7 @@ public final class Failover extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trafficGroup() { return readText("traffic-group"); }
+    public Optional<String> trafficGroup() {
+        return readText("traffic-group");
+    }
 }

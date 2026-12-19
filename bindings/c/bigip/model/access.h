@@ -79,7 +79,9 @@ typedef struct bigip_access_redeploy_iapp_tasks {
 /** The access to `access/addressspace/discover`: `refer`. */
 #define BIGIP_ACCESS_ADDRESSSPACE_DISCOVER_ACCESS "refer"
 /** True, and the object, if the observation has the kind `access/addressspace/discover`. */
-static inline bool bigip_access_addressspace_discover_of(const bigip_observation *observation, bigip_access_addressspace_discover *object) {
+static inline bool
+bigip_access_addressspace_discover_of(const bigip_observation *observation,
+                                      bigip_access_addressspace_discover *object) {
     return bigip_model_of(observation, "access/addressspace/discover", &object->observation);
 }
 
@@ -90,7 +92,8 @@ static inline bool bigip_access_addressspace_discover_of(const bigip_observation
 /** The access to `access/bundle-install-tasks`: `refer`. */
 #define BIGIP_ACCESS_BUNDLE_INSTALL_TASKS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `access/bundle-install-tasks`. */
-static inline bool bigip_access_bundle_install_tasks_of(const bigip_observation *observation, bigip_access_bundle_install_tasks *object) {
+static inline bool bigip_access_bundle_install_tasks_of(const bigip_observation *observation,
+                                                        bigip_access_bundle_install_tasks *object) {
     return bigip_model_of(observation, "access/bundle-install-tasks", &object->observation);
 }
 
@@ -101,7 +104,8 @@ static inline bool bigip_access_bundle_install_tasks_of(const bigip_observation 
 /** The access to `access/gcapi-config-status`: `refer`. */
 #define BIGIP_ACCESS_GCAPI_CONFIG_STATUS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `access/gcapi-config-status`. */
-static inline bool bigip_access_gcapi_config_status_of(const bigip_observation *observation, bigip_access_gcapi_config_status *object) {
+static inline bool bigip_access_gcapi_config_status_of(const bigip_observation *observation,
+                                                       bigip_access_gcapi_config_status *object) {
     return bigip_model_of(observation, "access/gcapi-config-status", &object->observation);
 }
 
@@ -112,7 +116,8 @@ static inline bool bigip_access_gcapi_config_status_of(const bigip_observation *
 /** The access to `access/oidc/discover`: `refer`. */
 #define BIGIP_ACCESS_OIDC_DISCOVER_ACCESS "refer"
 /** True, and the object, if the observation has the kind `access/oidc/discover`. */
-static inline bool bigip_access_oidc_discover_of(const bigip_observation *observation, bigip_access_oidc_discover *object) {
+static inline bool bigip_access_oidc_discover_of(const bigip_observation *observation,
+                                                 bigip_access_oidc_discover *object) {
     return bigip_model_of(observation, "access/oidc/discover", &object->observation);
 }
 
@@ -123,7 +128,9 @@ static inline bool bigip_access_oidc_discover_of(const bigip_observation *observ
 /** The access to `access/query-user-group-tasks`: `refer`. */
 #define BIGIP_ACCESS_QUERY_USER_GROUP_TASKS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `access/query-user-group-tasks`. */
-static inline bool bigip_access_query_user_group_tasks_of(const bigip_observation *observation, bigip_access_query_user_group_tasks *object) {
+static inline bool
+bigip_access_query_user_group_tasks_of(const bigip_observation *observation,
+                                       bigip_access_query_user_group_tasks *object) {
     return bigip_model_of(observation, "access/query-user-group-tasks", &object->observation);
 }
 
@@ -134,7 +141,8 @@ static inline bool bigip_access_query_user_group_tasks_of(const bigip_observatio
 /** The access to `access/redeploy-iapp-tasks`: `refer`. */
 #define BIGIP_ACCESS_REDEPLOY_IAPP_TASKS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `access/redeploy-iapp-tasks`. */
-static inline bool bigip_access_redeploy_iapp_tasks_of(const bigip_observation *observation, bigip_access_redeploy_iapp_tasks *object) {
+static inline bool bigip_access_redeploy_iapp_tasks_of(const bigip_observation *observation,
+                                                       bigip_access_redeploy_iapp_tasks *object) {
     return bigip_model_of(observation, "access/redeploy-iapp-tasks", &object->observation);
 }
 

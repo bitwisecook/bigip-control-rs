@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/multicast-globals.
@@ -31,7 +32,9 @@ public final class MulticastGlobals extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public MulticastGlobals(Observation observation) { super(KIND, ACCESS, observation); }
+    public MulticastGlobals(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class MulticastGlobals extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, MulticastGlobals> allIn(View view) { return all(view, KIND, MulticastGlobals::new); }
+    public static Map<String, MulticastGlobals> allIn(View view) {
+        return all(view, KIND, MulticastGlobals::new);
+    }
 
     /**
      * max-pending-packets. Default: <code>16</code>.
@@ -47,7 +52,9 @@ public final class MulticastGlobals extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxPendingPackets() { return readInteger("max-pending-packets"); }
+    public OptionalLong maxPendingPackets() {
+        return readInteger("max-pending-packets");
+    }
 
     /**
      * max-pending-routes. Default: <code>256</code>.
@@ -55,7 +62,9 @@ public final class MulticastGlobals extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxPendingRoutes() { return readInteger("max-pending-routes"); }
+    public OptionalLong maxPendingRoutes() {
+        return readInteger("max-pending-routes");
+    }
 
     /**
      * rate-limit. Default: <code>enabled</code>.
@@ -63,7 +72,9 @@ public final class MulticastGlobals extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rateLimit() { return readText("rate-limit"); }
+    public Optional<String> rateLimit() {
+        return readText("rate-limit");
+    }
 
     /**
      * route-lookup-timeout. Default: <code>2</code>.
@@ -71,5 +82,7 @@ public final class MulticastGlobals extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong routeLookupTimeout() { return readInteger("route-lookup-timeout"); }
+    public OptionalLong routeLookupTimeout() {
+        return readInteger("route-lookup-timeout");
+    }
 }

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/fastl4.
@@ -31,7 +32,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileFastl4(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileFastl4(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileFastl4> allIn(View view) { return all(view, KIND, ProfileFastl4::new); }
+    public static Map<String, ProfileFastl4> allIn(View view) {
+        return all(view, KIND, ProfileFastl4::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * client-timeout. Default: <code>30</code>.
@@ -55,7 +62,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong clientTimeout() { return readInteger("client-timeout"); }
+    public OptionalLong clientTimeout() {
+        return readInteger("client-timeout");
+    }
 
     /**
      * defaults-from.
@@ -63,7 +72,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -71,7 +82,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * explicit-flow-migration. Default: <code>disabled</code>.
@@ -79,7 +92,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> explicitFlowMigration() { return readText("explicit-flow-migration"); }
+    public Optional<String> explicitFlowMigration() {
+        return readText("explicit-flow-migration");
+    }
 
     /**
      * hardware-syn-cookie. Default: <code>disabled</code>.
@@ -87,7 +102,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hardwareSynCookie() { return readText("hardware-syn-cookie"); }
+    public Optional<String> hardwareSynCookie() {
+        return readText("hardware-syn-cookie");
+    }
 
     /**
      * idle-timeout. Default: <code>300</code>.
@@ -95,7 +112,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> idleTimeout() { return readText("idle-timeout"); }
+    public Optional<String> idleTimeout() {
+        return readText("idle-timeout");
+    }
 
     /**
      * ip-df-mode. Default: <code>preserve</code>.
@@ -103,7 +122,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipDfMode() { return readText("ip-df-mode"); }
+    public Optional<String> ipDfMode() {
+        return readText("ip-df-mode");
+    }
 
     /**
      * ip-tos-to-client. Default: <code>65535</code>.
@@ -111,7 +132,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipTosToClient() { return readText("ip-tos-to-client"); }
+    public Optional<String> ipTosToClient() {
+        return readText("ip-tos-to-client");
+    }
 
     /**
      * ip-tos-to-server. Default: <code>65535</code>.
@@ -119,7 +142,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipTosToServer() { return readText("ip-tos-to-server"); }
+    public Optional<String> ipTosToServer() {
+        return readText("ip-tos-to-server");
+    }
 
     /**
      * ip-ttl-mode. Default: <code>decrement</code>.
@@ -127,7 +152,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipTtlMode() { return readText("ip-ttl-mode"); }
+    public Optional<String> ipTtlMode() {
+        return readText("ip-ttl-mode");
+    }
 
     /**
      * ip-ttl-v4. Default: <code>255</code>.
@@ -135,7 +162,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ipTtlV4() { return readInteger("ip-ttl-v4"); }
+    public OptionalLong ipTtlV4() {
+        return readInteger("ip-ttl-v4");
+    }
 
     /**
      * ip-ttl-v6. Default: <code>64</code>.
@@ -143,7 +172,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ipTtlV6() { return readInteger("ip-ttl-v6"); }
+    public OptionalLong ipTtlV6() {
+        return readInteger("ip-ttl-v6");
+    }
 
     /**
      * keep-alive-interval. Default: <code>0</code>.
@@ -151,7 +182,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> keepAliveInterval() { return readText("keep-alive-interval"); }
+    public Optional<String> keepAliveInterval() {
+        return readText("keep-alive-interval");
+    }
 
     /**
      * late-binding. Default: <code>disabled</code>.
@@ -159,7 +192,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lateBinding() { return readText("late-binding"); }
+    public Optional<String> lateBinding() {
+        return readText("late-binding");
+    }
 
     /**
      * link-qos-to-client. Default: <code>65535</code>.
@@ -167,7 +202,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> linkQosToClient() { return readText("link-qos-to-client"); }
+    public Optional<String> linkQosToClient() {
+        return readText("link-qos-to-client");
+    }
 
     /**
      * link-qos-to-server. Default: <code>65535</code>.
@@ -175,7 +212,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> linkQosToServer() { return readText("link-qos-to-server"); }
+    public Optional<String> linkQosToServer() {
+        return readText("link-qos-to-server");
+    }
 
     /**
      * loose-close. Default: <code>disabled</code>.
@@ -183,7 +222,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> looseClose() { return readText("loose-close"); }
+    public Optional<String> looseClose() {
+        return readText("loose-close");
+    }
 
     /**
      * loose-initialization. Default: <code>disabled</code>.
@@ -191,7 +232,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> looseInitialization() { return readText("loose-initialization"); }
+    public Optional<String> looseInitialization() {
+        return readText("loose-initialization");
+    }
 
     /**
      * mss-override. Default: <code>0</code>.
@@ -199,7 +242,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong mssOverride() { return readInteger("mss-override"); }
+    public OptionalLong mssOverride() {
+        return readInteger("mss-override");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -207,7 +252,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * priority-to-client. Default: <code>65535</code>.
@@ -215,7 +262,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> priorityToClient() { return readText("priority-to-client"); }
+    public Optional<String> priorityToClient() {
+        return readText("priority-to-client");
+    }
 
     /**
      * priority-to-server. Default: <code>65535</code>.
@@ -223,7 +272,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> priorityToServer() { return readText("priority-to-server"); }
+    public Optional<String> priorityToServer() {
+        return readText("priority-to-server");
+    }
 
     /**
      * pva-acceleration. Default: <code>full</code>.
@@ -231,7 +282,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> pvaAcceleration() { return readText("pva-acceleration"); }
+    public Optional<String> pvaAcceleration() {
+        return readText("pva-acceleration");
+    }
 
     /**
      * pva-dynamic-client-packets. Default: <code>1</code>.
@@ -239,7 +292,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong pvaDynamicClientPackets() { return readInteger("pva-dynamic-client-packets"); }
+    public OptionalLong pvaDynamicClientPackets() {
+        return readInteger("pva-dynamic-client-packets");
+    }
 
     /**
      * pva-dynamic-server-packets. Default: <code>0</code>.
@@ -247,7 +302,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong pvaDynamicServerPackets() { return readInteger("pva-dynamic-server-packets"); }
+    public OptionalLong pvaDynamicServerPackets() {
+        return readInteger("pva-dynamic-server-packets");
+    }
 
     /**
      * pva-flow-aging. Default: <code>enabled</code>.
@@ -255,7 +312,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> pvaFlowAging() { return readText("pva-flow-aging"); }
+    public Optional<String> pvaFlowAging() {
+        return readText("pva-flow-aging");
+    }
 
     /**
      * pva-flow-evict. Default: <code>enabled</code>.
@@ -263,7 +322,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> pvaFlowEvict() { return readText("pva-flow-evict"); }
+    public Optional<String> pvaFlowEvict() {
+        return readText("pva-flow-evict");
+    }
 
     /**
      * pva-offload-dynamic. Default: <code>enabled</code>.
@@ -271,7 +332,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> pvaOffloadDynamic() { return readText("pva-offload-dynamic"); }
+    public Optional<String> pvaOffloadDynamic() {
+        return readText("pva-offload-dynamic");
+    }
 
     /**
      * pva-offload-state. Default: <code>embryonic</code>.
@@ -279,7 +342,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> pvaOffloadState() { return readText("pva-offload-state"); }
+    public Optional<String> pvaOffloadState() {
+        return readText("pva-offload-state");
+    }
 
     /**
      * reassemble-fragments. Default: <code>enabled</code>.
@@ -287,7 +352,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> reassembleFragments() { return readText("reassemble-fragments"); }
+    public Optional<String> reassembleFragments() {
+        return readText("reassemble-fragments");
+    }
 
     /**
      * receive-window-size.
@@ -295,7 +362,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong receiveWindowSize() { return readInteger("receive-window-size"); }
+    public OptionalLong receiveWindowSize() {
+        return readInteger("receive-window-size");
+    }
 
     /**
      * reset-on-timeout.
@@ -303,7 +372,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> resetOnTimeout() { return readText("reset-on-timeout"); }
+    public Optional<String> resetOnTimeout() {
+        return readText("reset-on-timeout");
+    }
 
     /**
      * rtt-from-client. Default: <code>disabled</code>.
@@ -311,7 +382,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rttFromClient() { return readText("rtt-from-client"); }
+    public Optional<String> rttFromClient() {
+        return readText("rtt-from-client");
+    }
 
     /**
      * rtt-from-server. Default: <code>disabled</code>.
@@ -319,7 +392,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rttFromServer() { return readText("rtt-from-server"); }
+    public Optional<String> rttFromServer() {
+        return readText("rtt-from-server");
+    }
 
     /**
      * server-sack. Default: <code>disabled</code>.
@@ -327,7 +402,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> serverSack() { return readText("server-sack"); }
+    public Optional<String> serverSack() {
+        return readText("server-sack");
+    }
 
     /**
      * server-timestamp. Default: <code>disabled</code>.
@@ -335,7 +412,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> serverTimestamp() { return readText("server-timestamp"); }
+    public Optional<String> serverTimestamp() {
+        return readText("server-timestamp");
+    }
 
     /**
      * software-syn-cookie. Default: <code>disabled</code>.
@@ -343,7 +422,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> softwareSynCookie() { return readText("software-syn-cookie"); }
+    public Optional<String> softwareSynCookie() {
+        return readText("software-syn-cookie");
+    }
 
     /**
      * syn-cookie-enable. Default: <code>enabled</code>.
@@ -351,7 +432,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> synCookieEnable() { return readText("syn-cookie-enable"); }
+    public Optional<String> synCookieEnable() {
+        return readText("syn-cookie-enable");
+    }
 
     /**
      * syn-cookie-whitelist. Default: <code>disabled</code>.
@@ -359,7 +442,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> synCookieWhitelist() { return readText("syn-cookie-whitelist"); }
+    public Optional<String> synCookieWhitelist() {
+        return readText("syn-cookie-whitelist");
+    }
 
     /**
      * tcp-close-timeout. Default: <code>5</code>.
@@ -367,7 +452,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tcpCloseTimeout() { return readText("tcp-close-timeout"); }
+    public Optional<String> tcpCloseTimeout() {
+        return readText("tcp-close-timeout");
+    }
 
     /**
      * tcp-generate-isn.
@@ -375,7 +462,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tcpGenerateIsn() { return readText("tcp-generate-isn"); }
+    public Optional<String> tcpGenerateIsn() {
+        return readText("tcp-generate-isn");
+    }
 
     /**
      * tcp-handshake-timeout. Default: <code>5</code>.
@@ -383,7 +472,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tcpHandshakeTimeout() { return readText("tcp-handshake-timeout"); }
+    public Optional<String> tcpHandshakeTimeout() {
+        return readText("tcp-handshake-timeout");
+    }
 
     /**
      * tcp-strip-sack.
@@ -391,7 +482,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tcpStripSack() { return readText("tcp-strip-sack"); }
+    public Optional<String> tcpStripSack() {
+        return readText("tcp-strip-sack");
+    }
 
     /**
      * tcp-time-wait-timeout. Default: <code>0</code>.
@@ -399,7 +492,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong tcpTimeWaitTimeout() { return readInteger("tcp-time-wait-timeout"); }
+    public OptionalLong tcpTimeWaitTimeout() {
+        return readInteger("tcp-time-wait-timeout");
+    }
 
     /**
      * tcp-timestamp-mode. Default: <code>preserve</code>.
@@ -407,7 +502,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tcpTimestampMode() { return readText("tcp-timestamp-mode"); }
+    public Optional<String> tcpTimestampMode() {
+        return readText("tcp-timestamp-mode");
+    }
 
     /**
      * tcp-wscale-mode. Default: <code>preserve</code>.
@@ -415,7 +512,9 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tcpWscaleMode() { return readText("tcp-wscale-mode"); }
+    public Optional<String> tcpWscaleMode() {
+        return readText("tcp-wscale-mode");
+    }
 
     /**
      * timeout-recovery. Default: <code>disconnect</code>.
@@ -423,5 +522,7 @@ public final class ProfileFastl4 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> timeoutRecovery() { return readText("timeout-recovery"); }
+    public Optional<String> timeoutRecovery() {
+        return readText("timeout-recovery");
+    }
 }

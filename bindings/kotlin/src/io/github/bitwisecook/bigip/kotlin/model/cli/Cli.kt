@@ -16,155 +16,199 @@ import io.github.bitwisecook.bigip.kotlin.model.writeOnly
 import io.github.bitwisecook.bigip.model.cli.AdminPartitions
 import io.github.bitwisecook.bigip.model.cli.AliasPrivate
 import io.github.bitwisecook.bigip.model.cli.AliasShared
-import io.github.bitwisecook.bigip.model.cli.Cli
 import io.github.bitwisecook.bigip.model.cli.GlobalSettings
-import io.github.bitwisecook.bigip.model.cli.History
 import io.github.bitwisecook.bigip.model.cli.Preference
 import io.github.bitwisecook.bigip.model.cli.Script
 import io.github.bitwisecook.bigip.model.cli.ScriptEdit
-import io.github.bitwisecook.bigip.model.cli.TransactionObject
 import io.github.bitwisecook.bigip.model.cli.Version
 
 /** update-partition. */
-val AdminPartitions.updatePartition: String? get() = updatePartition().orElse(null)
+val AdminPartitions.updatePartition: String?
+    get() = updatePartition().orElse(null)
 
 /** tm-command. */
-val AliasPrivate.tmCommand: String? get() = tmCommand().orElse(null)
+val AliasPrivate.tmCommand: String?
+    get() = tmCommand().orElse(null)
 
 /** description. */
-val AliasPrivate.description: String? get() = description().orElse(null)
+val AliasPrivate.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val AliasPrivate.tmPartition: String? get() = tmPartition().orElse(null)
+val AliasPrivate.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** user. */
-val AliasPrivate.user: String? get() = user().orElse(null)
+val AliasPrivate.user: String?
+    get() = user().orElse(null)
 
 /** tm-command. */
-val AliasShared.tmCommand: String? get() = tmCommand().orElse(null)
+val AliasShared.tmCommand: String?
+    get() = tmCommand().orElse(null)
 
 /** description. */
-val AliasShared.description: String? get() = description().orElse(null)
+val AliasShared.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val AliasShared.tmPartition: String? get() = tmPartition().orElse(null)
+val AliasShared.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** audit. */
-val GlobalSettings.audit: String? get() = audit().orElse(null)
+val GlobalSettings.audit: String?
+    get() = audit().orElse(null)
 
 /** description. */
-val GlobalSettings.description: String? get() = description().orElse(null)
+val GlobalSettings.description: String?
+    get() = description().orElse(null)
 
 /** idle-timeout. Default: `0`. */
-val GlobalSettings.idleTimeout: String? get() = idleTimeout().orElse(null)
+val GlobalSettings.idleTimeout: String?
+    get() = idleTimeout().orElse(null)
 
 /** scf-backup-number. */
-val GlobalSettings.scfBackupNumber: Long? get() = scfBackupNumber().orNull()
+val GlobalSettings.scfBackupNumber: Long?
+    get() = scfBackupNumber().orNull()
 
 /** service. */
-val GlobalSettings.service: String? get() = service().orElse(null)
+val GlobalSettings.service: String?
+    get() = service().orElse(null)
 
 /** alias-path. */
-val Preference.aliasPath: String? get() = aliasPath().orElse(null)
+val Preference.aliasPath: String?
+    get() = aliasPath().orElse(null)
 
 /** confirm-edit. Default: `enabled`. */
-val Preference.confirmEdit: String? get() = confirmEdit().orElse(null)
+val Preference.confirmEdit: String?
+    get() = confirmEdit().orElse(null)
 
 /** display-threshold. Default: `100`. */
-val Preference.displayThreshold: Long? get() = displayThreshold().orNull()
+val Preference.displayThreshold: Long?
+    get() = displayThreshold().orNull()
 
 /** editor. Default: `vi`. */
-val Preference.editor: String? get() = editor().orElse(null)
+val Preference.editor: String?
+    get() = editor().orElse(null)
 
 /** history-date-time. */
-val Preference.historyDateTime: String? get() = historyDateTime().orElse(null)
+val Preference.historyDateTime: String?
+    get() = historyDateTime().orElse(null)
 
 /** history-file-size. Default: `10000`. */
-val Preference.historyFileSize: Long? get() = historyFileSize().orNull()
+val Preference.historyFileSize: Long?
+    get() = historyFileSize().orNull()
 
 /** history-size. Default: `500`. */
-val Preference.historySize: Long? get() = historySize().orNull()
+val Preference.historySize: Long?
+    get() = historySize().orNull()
 
 /** keymap. Default: `default`. */
-val Preference.keymap: String? get() = keymap().orElse(null)
+val Preference.keymap: String?
+    get() = keymap().orElse(null)
 
 /** list-all-properties. Default: `disabled`. */
-val Preference.listAllProperties: String? get() = listAllProperties().orElse(null)
+val Preference.listAllProperties: String?
+    get() = listAllProperties().orElse(null)
 
 /** pager. Default: `enabled`. */
-val Preference.pager: String? get() = pager().orElse(null)
+val Preference.pager: String?
+    get() = pager().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val Preference.tmPartition: String? get() = tmPartition().orElse(null)
+val Preference.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** prompt. */
-val Preference.prompt: String? get() = prompt().orElse(null)
+val Preference.prompt: String?
+    get() = prompt().orElse(null)
 
 /** show-aliases. Default: `enabled`. */
-val Preference.showAliases: String? get() = showAliases().orElse(null)
+val Preference.showAliases: String?
+    get() = showAliases().orElse(null)
 
 /** show-imported-versions. Default: `disabled`. */
-val Preference.showImportedVersions: String? get() = showImportedVersions().orElse(null)
+val Preference.showImportedVersions: String?
+    get() = showImportedVersions().orElse(null)
 
 /** stat-units. Default: `default`. */
-val Preference.statUnits: String? get() = statUnits().orElse(null)
+val Preference.statUnits: String?
+    get() = statUnits().orElse(null)
 
 /** suppress-warnings. Default: `none`. */
-val Preference.suppressWarnings: String? get() = suppressWarnings().orElse(null)
+val Preference.suppressWarnings: String?
+    get() = suppressWarnings().orElse(null)
 
 /** table-indent-width. Default: `2`. */
-val Preference.tableIndentWidth: Long? get() = tableIndentWidth().orNull()
+val Preference.tableIndentWidth: Long?
+    get() = tableIndentWidth().orNull()
 
 /** tcl-syntax-highlighting. Default: `disabled`. */
-val Preference.tclSyntaxHighlighting: String? get() = tclSyntaxHighlighting().orElse(null)
+val Preference.tclSyntaxHighlighting: String?
+    get() = tclSyntaxHighlighting().orElse(null)
 
 /** user. */
-val Preference.user: String? get() = user().orElse(null)
+val Preference.user: String?
+    get() = user().orElse(null)
 
 /** video. Default: `enabled`. */
-val Preference.video: String? get() = video().orElse(null)
+val Preference.video: String?
+    get() = video().orElse(null)
 
 /** warn. Default: `bell`. */
-val Preference.warn: String? get() = warn().orElse(null)
+val Preference.warn: String?
+    get() = warn().orElse(null)
 
 /** Definition. */
-val Script.definition: String? get() = definition().orElse(null)
+val Script.definition: String?
+    get() = definition().orElse(null)
 
 /** app-service. */
-val Script.appService: String? get() = appService().orElse(null)
+val Script.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val Script.description: String? get() = description().orElse(null)
+val Script.description: String?
+    get() = description().orElse(null)
 
 /** ignore-verification. Default: `false`. */
-val Script.ignoreVerification: String? get() = ignoreVerification().orElse(null)
+val Script.ignoreVerification: String?
+    get() = ignoreVerification().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val Script.tmPartition: String? get() = tmPartition().orElse(null)
+val Script.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** proc. */
-val Script.proc: String? get() = proc().orElse(null)
+val Script.proc: String?
+    get() = proc().orElse(null)
 
 /** public-cert. */
-val Script.publicCert: String? get() = publicCert().orElse(null)
+val Script.publicCert: String?
+    get() = publicCert().orElse(null)
 
 /** script-checksum. */
-val Script.scriptChecksum: String? get() = scriptChecksum().orElse(null)
+val Script.scriptChecksum: String?
+    get() = scriptChecksum().orElse(null)
 
 /** script-signature. */
-val Script.scriptSignature: String? get() = scriptSignature().orElse(null)
+val Script.scriptSignature: String?
+    get() = scriptSignature().orElse(null)
 
 /** signing-action. Default: `none`. */
-val Script.signingAction: String? get() = signingAction().orElse(null)
+val Script.signingAction: String?
+    get() = signingAction().orElse(null)
 
 /** signing-key. */
-val Script.signingKey: String? get() = signingKey().orElse(null)
+val Script.signingKey: String?
+    get() = signingKey().orElse(null)
 
 /** total-signing-status. Default: `init`. The device sets it. */
-val Script.totalSigningStatus: String? get() = totalSigningStatus().orElse(null)
+val Script.totalSigningStatus: String?
+    get() = totalSigningStatus().orElse(null)
 
 /** verification-status. Default: `none`. The device sets it. */
-val Script.verificationStatus: String? get() = verificationStatus().orElse(null)
+val Script.verificationStatus: String?
+    get() = verificationStatus().orElse(null)
 
 /** Returns the edit of a `cli/script` in this transaction. No I/O. */
 fun Transaction.edit(target: Script): ScriptEdit = edit(target.key(), ::ScriptEdit)
@@ -225,13 +269,17 @@ var ScriptEdit.signingKey: String
     set(value) = setSigningKey(value)
 
 /** active. */
-val Version.active: String? get() = active().orElse(null)
+val Version.active: String?
+    get() = active().orElse(null)
 
 /** imported. */
-val Version.imported: String? get() = imported().orElse(null)
+val Version.imported: String?
+    get() = imported().orElse(null)
 
 /** latest. */
-val Version.latest: String? get() = latest().orElse(null)
+val Version.latest: String?
+    get() = latest().orElse(null)
 
 /** supported. */
-val Version.supported: String? get() = supported().orElse(null)
+val Version.supported: String?
+    get() = supported().orElse(null)

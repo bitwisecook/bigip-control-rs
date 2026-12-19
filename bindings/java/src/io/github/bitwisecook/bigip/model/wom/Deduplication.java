@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.wom;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * wom/deduplication.
@@ -31,7 +32,9 @@ public final class Deduplication extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Deduplication(Observation observation) { super(KIND, ACCESS, observation); }
+    public Deduplication(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class Deduplication extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Deduplication> allIn(View view) { return all(view, KIND, Deduplication::new); }
+    public static Map<String, Deduplication> allIn(View view) {
+        return all(view, KIND, Deduplication::new);
+    }
 
     /**
      * active-codec. Default: <code>sdd-v2</code>.
@@ -47,7 +52,9 @@ public final class Deduplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> activeCodec() { return readText("active-codec"); }
+    public Optional<String> activeCodec() {
+        return readText("active-codec");
+    }
 
     /**
      * codec. Default: <code>sdd-v2</code>.
@@ -55,7 +62,9 @@ public final class Deduplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> codec() { return readText("codec"); }
+    public Optional<String> codec() {
+        return readText("codec");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class Deduplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * dictionary-size. Default: <code>128</code>.
@@ -71,7 +82,9 @@ public final class Deduplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong dictionarySize() { return readInteger("dictionary-size"); }
+    public OptionalLong dictionarySize() {
+        return readInteger("dictionary-size");
+    }
 
     /**
      * disabled. Default: <code>true</code>.
@@ -79,7 +92,9 @@ public final class Deduplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> disabled() { return readFlag("disabled"); }
+    public Optional<Boolean> disabled() {
+        return readFlag("disabled");
+    }
 
     /**
      * disk-cache-size. Default: <code>0</code>.
@@ -87,7 +102,9 @@ public final class Deduplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong diskCacheSize() { return readInteger("disk-cache-size"); }
+    public OptionalLong diskCacheSize() {
+        return readInteger("disk-cache-size");
+    }
 
     /**
      * enabled. Default: <code>true</code>.
@@ -95,7 +112,9 @@ public final class Deduplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> enabled() { return readFlag("enabled"); }
+    public Optional<Boolean> enabled() {
+        return readFlag("enabled");
+    }
 
     /**
      * max-endpoint-count. Default: <code>1</code>.
@@ -103,5 +122,7 @@ public final class Deduplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxEndpointCount() { return readInteger("max-endpoint-count"); }
+    public OptionalLong maxEndpointCount() {
+        return readInteger("max-endpoint-count");
+    }
 }

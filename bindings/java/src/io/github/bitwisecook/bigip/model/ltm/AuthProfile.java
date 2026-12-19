@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/auth/profile.
@@ -31,7 +32,9 @@ public final class AuthProfile extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AuthProfile(Observation observation) { super(KIND, ACCESS, observation); }
+    public AuthProfile(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class AuthProfile extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, AuthProfile> allIn(View view) { return all(view, KIND, AuthProfile::new); }
+    public static Map<String, AuthProfile> allIn(View view) {
+        return all(view, KIND, AuthProfile::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class AuthProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * null. The device sets it.
@@ -55,7 +62,9 @@ public final class AuthProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> null_() { return readText("null"); }
+    public Optional<String> null_() {
+        return readText("null");
+    }
 
     /**
      * configuration.
@@ -63,7 +72,9 @@ public final class AuthProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> configuration() { return readText("configuration"); }
+    public Optional<String> configuration() {
+        return readText("configuration");
+    }
 
     /**
      * cookie-key. Default: <code>abc123</code>.
@@ -71,7 +82,9 @@ public final class AuthProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cookieKey() { return readText("cookie-key"); }
+    public Optional<String> cookieKey() {
+        return readText("cookie-key");
+    }
 
     /**
      * cookie-name. Default: <code>f5auth</code>.
@@ -79,7 +92,9 @@ public final class AuthProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cookieName() { return readText("cookie-name"); }
+    public Optional<String> cookieName() {
+        return readText("cookie-name");
+    }
 
     /**
      * credential-source. Default: <code>http-basic-auth</code>.
@@ -87,7 +102,9 @@ public final class AuthProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> credentialSource() { return readText("credential-source"); }
+    public Optional<String> credentialSource() {
+        return readText("credential-source");
+    }
 
     /**
      * defaults-from.
@@ -95,7 +112,9 @@ public final class AuthProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -103,7 +122,9 @@ public final class AuthProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * enabled. Default: <code>yes</code>.
@@ -111,7 +132,9 @@ public final class AuthProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> enabled() { return readText("enabled"); }
+    public Optional<String> enabled() {
+        return readText("enabled");
+    }
 
     /**
      * file-name.
@@ -119,7 +142,9 @@ public final class AuthProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fileName() { return readText("file-name"); }
+    public Optional<String> fileName() {
+        return readText("file-name");
+    }
 
     /**
      * idle-timeout. Default: <code>300</code>.
@@ -127,7 +152,9 @@ public final class AuthProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong idleTimeout() { return readInteger("idle-timeout"); }
+    public OptionalLong idleTimeout() {
+        return readInteger("idle-timeout");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -135,7 +162,9 @@ public final class AuthProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * rule.
@@ -143,7 +172,9 @@ public final class AuthProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rule() { return readText("rule"); }
+    public Optional<String> rule() {
+        return readText("rule");
+    }
 
     /**
      * type.
@@ -151,5 +182,7 @@ public final class AuthProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 }

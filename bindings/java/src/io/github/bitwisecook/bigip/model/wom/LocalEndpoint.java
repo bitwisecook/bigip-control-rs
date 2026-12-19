@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.wom;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * wom/local-endpoint.
@@ -31,7 +32,9 @@ public final class LocalEndpoint extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public LocalEndpoint(Observation observation) { super(KIND, ACCESS, observation); }
+    public LocalEndpoint(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class LocalEndpoint extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, LocalEndpoint> allIn(View view) { return all(view, KIND, LocalEndpoint::new); }
+    public static Map<String, LocalEndpoint> allIn(View view) {
+        return all(view, KIND, LocalEndpoint::new);
+    }
 
     /**
      * addresses.
@@ -47,7 +52,9 @@ public final class LocalEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> addresses() { return readText("addresses"); }
+    public Optional<String> addresses() {
+        return readText("addresses");
+    }
 
     /**
      * allow-nat. Default: <code>enabled</code>.
@@ -55,7 +62,9 @@ public final class LocalEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> allowNat() { return readText("allow-nat"); }
+    public Optional<String> allowNat() {
+        return readText("allow-nat");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class LocalEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * endpoint. Default: <code>enabled</code>.
@@ -71,7 +82,9 @@ public final class LocalEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> endpoint() { return readText("endpoint"); }
+    public Optional<String> endpoint() {
+        return readText("endpoint");
+    }
 
     /**
      * internal-forwarding. Default: <code>disabled</code>.
@@ -79,7 +92,9 @@ public final class LocalEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> internalForwarding() { return readText("internal-forwarding"); }
+    public Optional<String> internalForwarding() {
+        return readText("internal-forwarding");
+    }
 
     /**
      * ip-encap-mtu.
@@ -87,7 +102,9 @@ public final class LocalEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ipEncapMtu() { return readInteger("ip-encap-mtu"); }
+    public OptionalLong ipEncapMtu() {
+        return readInteger("ip-encap-mtu");
+    }
 
     /**
      * ip-encap-profile.
@@ -95,7 +112,9 @@ public final class LocalEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipEncapProfile() { return readText("ip-encap-profile"); }
+    public Optional<String> ipEncapProfile() {
+        return readText("ip-encap-profile");
+    }
 
     /**
      * ip-encap-type. Default: <code>none</code>.
@@ -103,7 +122,9 @@ public final class LocalEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipEncapType() { return readText("ip-encap-type"); }
+    public Optional<String> ipEncapType() {
+        return readText("ip-encap-type");
+    }
 
     /**
      * no-route. Default: <code>passthru</code>.
@@ -111,7 +132,9 @@ public final class LocalEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> noRoute() { return readText("no-route"); }
+    public Optional<String> noRoute() {
+        return readText("no-route");
+    }
 
     /**
      * server-ssl.
@@ -119,7 +142,9 @@ public final class LocalEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> serverSsl() { return readText("server-ssl"); }
+    public Optional<String> serverSsl() {
+        return readText("server-ssl");
+    }
 
     /**
      * snat. Default: <code>none</code>.
@@ -127,7 +152,9 @@ public final class LocalEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> snat() { return readText("snat"); }
+    public Optional<String> snat() {
+        return readText("snat");
+    }
 
     /**
      * tunnel-port. Default: <code>443</code>.
@@ -135,5 +162,7 @@ public final class LocalEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong tunnelPort() { return readInteger("tunnel-port"); }
+    public OptionalLong tunnelPort() {
+        return readInteger("tunnel-port");
+    }
 }

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.analytics;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * analytics/predefined-report.
@@ -31,7 +32,9 @@ public final class PredefinedReport extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PredefinedReport(Observation observation) { super(KIND, ACCESS, observation); }
+    public PredefinedReport(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class PredefinedReport extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PredefinedReport> allIn(View view) { return all(view, KIND, PredefinedReport::new); }
+    public static Map<String, PredefinedReport> allIn(View view) {
+        return all(view, KIND, PredefinedReport::new);
+    }
 
     /**
      * absolute-time-range.
@@ -47,7 +52,9 @@ public final class PredefinedReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> absoluteTimeRange() { return readText("absolute-time-range"); }
+    public Optional<String> absoluteTimeRange() {
+        return readText("absolute-time-range");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class PredefinedReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class PredefinedReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * drilldown.
@@ -71,7 +82,9 @@ public final class PredefinedReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> drilldown() { return readText("drilldown"); }
+    public Optional<String> drilldown() {
+        return readText("drilldown");
+    }
 
     /**
      * filters.
@@ -79,7 +92,9 @@ public final class PredefinedReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> filters() { return readText("filters"); }
+    public Optional<String> filters() {
+        return readText("filters");
+    }
 
     /**
      * has-irrelevant-proxy-log-fields. Default: <code>disabled</code>.
@@ -87,7 +102,9 @@ public final class PredefinedReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hasIrrelevantProxyLogFields() { return readText("has-irrelevant-proxy-log-fields"); }
+    public Optional<String> hasIrrelevantProxyLogFields() {
+        return readText("has-irrelevant-proxy-log-fields");
+    }
 
     /**
      * irrelevant-fields-msg.
@@ -95,7 +112,9 @@ public final class PredefinedReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> irrelevantFieldsMsg() { return readText("irrelevant-fields-msg"); }
+    public Optional<String> irrelevantFieldsMsg() {
+        return readText("irrelevant-fields-msg");
+    }
 
     /**
      * is-proxy-log-filter. Default: <code>disabled</code>.
@@ -103,7 +122,9 @@ public final class PredefinedReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> isProxyLogFilter() { return readText("is-proxy-log-filter"); }
+    public Optional<String> isProxyLogFilter() {
+        return readText("is-proxy-log-filter");
+    }
 
     /**
      * limit. Default: <code>10</code>.
@@ -111,7 +132,9 @@ public final class PredefinedReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong limit() { return readInteger("limit"); }
+    public OptionalLong limit() {
+        return readInteger("limit");
+    }
 
     /**
      * measures.
@@ -119,7 +142,9 @@ public final class PredefinedReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> measures() { return readText("measures"); }
+    public Optional<String> measures() {
+        return readText("measures");
+    }
 
     /**
      * module. Default: <code>asm</code>.
@@ -127,7 +152,9 @@ public final class PredefinedReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> module() { return readText("module"); }
+    public Optional<String> module() {
+        return readText("module");
+    }
 
     /**
      * module-name.
@@ -135,7 +162,9 @@ public final class PredefinedReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> moduleName() { return readText("module-name"); }
+    public Optional<String> moduleName() {
+        return readText("module-name");
+    }
 
     /**
      * order-by.
@@ -143,7 +172,9 @@ public final class PredefinedReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> orderBy() { return readText("order-by"); }
+    public Optional<String> orderBy() {
+        return readText("order-by");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -151,7 +182,9 @@ public final class PredefinedReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * relative-time-range. Default: <code>0</code>.
@@ -159,7 +192,9 @@ public final class PredefinedReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong relativeTimeRange() { return readInteger("relative-time-range"); }
+    public OptionalLong relativeTimeRange() {
+        return readInteger("relative-time-range");
+    }
 
     /**
      * request-type. Default: <code>regular</code>.
@@ -167,7 +202,9 @@ public final class PredefinedReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> requestType() { return readText("request-type"); }
+    public Optional<String> requestType() {
+        return readText("request-type");
+    }
 
     /**
      * view-by.
@@ -175,5 +212,7 @@ public final class PredefinedReport extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> viewBy() { return readText("view-by"); }
+    public Optional<String> viewBy() {
+        return readText("view-by");
+    }
 }

@@ -61,16 +61,17 @@ pub(crate) fn line_doc(text: &str) -> String {
         .join(" ")
 }
 
-/// Documentation in a C comment, with its paragraphs, indented.
-pub(crate) fn block_doc(text: &str, indent: &str) -> String {
-    let mut out = format!("{indent}/**\n");
+/// Documentation in a C comment, with its paragraphs. clang-format breaks
+/// the long lines.
+pub(crate) fn block_doc(text: &str) -> String {
+    let mut out = String::from("/**\n");
     for paragraph in text.split("\n\n") {
-        if !out.ends_with("/**\n") {
-            let _ = writeln!(out, "{indent} *");
+        if out != "/**\n" {
+            out.push_str(" *\n");
         }
-        let _ = writeln!(out, "{indent} * {}", line_doc(paragraph));
+        let _ = writeln!(out, " * {}", line_doc(paragraph));
     }
-    let _ = writeln!(out, "{indent} */");
+    out.push_str(" */\n");
     out
 }
 
@@ -141,7 +142,7 @@ fn module_file(interface: &Interface, module: &Module) -> String {
     // The types first, because a kind names the types of its parts.
     for kind in &module.kinds {
         let class = kind.class(C);
-        out.push_str(&block_doc(&kind.doc(), ""));
+        out.push_str(&block_doc(&kind.doc()));
         let _ = writeln!(
             out,
             "typedef struct {class} {{\n    const bigip_observation *observation; /**< The observation, which its view lends. */\n}} {class};"

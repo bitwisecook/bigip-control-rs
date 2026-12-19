@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/monitor/snmp-dca.
@@ -31,7 +32,9 @@ public final class MonitorSnmpDca extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public MonitorSnmpDca(Observation observation) { super(KIND, ACCESS, observation); }
+    public MonitorSnmpDca(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class MonitorSnmpDca extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, MonitorSnmpDca> allIn(View view) { return all(view, KIND, MonitorSnmpDca::new); }
+    public static Map<String, MonitorSnmpDca> allIn(View view) {
+        return all(view, KIND, MonitorSnmpDca::new);
+    }
 
     /**
      * agent-type.
@@ -47,7 +52,9 @@ public final class MonitorSnmpDca extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> agentType() { return readText("agent-type"); }
+    public Optional<String> agentType() {
+        return readText("agent-type");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class MonitorSnmpDca extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * community.
@@ -63,7 +72,9 @@ public final class MonitorSnmpDca extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> community() { return readText("community"); }
+    public Optional<String> community() {
+        return readText("community");
+    }
 
     /**
      * cpu-coefficient.
@@ -71,7 +82,9 @@ public final class MonitorSnmpDca extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cpuCoefficient() { return readText("cpu-coefficient"); }
+    public Optional<String> cpuCoefficient() {
+        return readText("cpu-coefficient");
+    }
 
     /**
      * cpu-threshold.
@@ -79,7 +92,9 @@ public final class MonitorSnmpDca extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cpuThreshold() { return readText("cpu-threshold"); }
+    public Optional<String> cpuThreshold() {
+        return readText("cpu-threshold");
+    }
 
     /**
      * defaults-from.
@@ -87,7 +102,9 @@ public final class MonitorSnmpDca extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -95,7 +112,9 @@ public final class MonitorSnmpDca extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * destination.
@@ -103,7 +122,9 @@ public final class MonitorSnmpDca extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> destination() { return readText("destination"); }
+    public Optional<String> destination() {
+        return readText("destination");
+    }
 
     /**
      * disk-coefficient.
@@ -111,7 +132,9 @@ public final class MonitorSnmpDca extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> diskCoefficient() { return readText("disk-coefficient"); }
+    public Optional<String> diskCoefficient() {
+        return readText("disk-coefficient");
+    }
 
     /**
      * disk-threshold.
@@ -119,7 +142,9 @@ public final class MonitorSnmpDca extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> diskThreshold() { return readText("disk-threshold"); }
+    public Optional<String> diskThreshold() {
+        return readText("disk-threshold");
+    }
 
     /**
      * interval.
@@ -127,7 +152,9 @@ public final class MonitorSnmpDca extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong interval() { return readInteger("interval"); }
+    public OptionalLong interval() {
+        return readInteger("interval");
+    }
 
     /**
      * memory-coefficient.
@@ -135,7 +162,9 @@ public final class MonitorSnmpDca extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> memoryCoefficient() { return readText("memory-coefficient"); }
+    public Optional<String> memoryCoefficient() {
+        return readText("memory-coefficient");
+    }
 
     /**
      * memory-threshold.
@@ -143,7 +172,9 @@ public final class MonitorSnmpDca extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> memoryThreshold() { return readText("memory-threshold"); }
+    public Optional<String> memoryThreshold() {
+        return readText("memory-threshold");
+    }
 
     /**
      * tm-partition.
@@ -151,7 +182,9 @@ public final class MonitorSnmpDca extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * time-until-up.
@@ -159,7 +192,9 @@ public final class MonitorSnmpDca extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong timeUntilUp() { return readInteger("time-until-up"); }
+    public OptionalLong timeUntilUp() {
+        return readInteger("time-until-up");
+    }
 
     /**
      * timeout.
@@ -167,7 +202,9 @@ public final class MonitorSnmpDca extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong timeout() { return readInteger("timeout"); }
+    public OptionalLong timeout() {
+        return readInteger("timeout");
+    }
 
     /**
      * user-defined.
@@ -175,7 +212,9 @@ public final class MonitorSnmpDca extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> userDefined() { return readText("user-defined"); }
+    public Optional<String> userDefined() {
+        return readText("user-defined");
+    }
 
     /**
      * version.
@@ -183,5 +222,7 @@ public final class MonitorSnmpDca extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> version() { return readText("version"); }
+    public Optional<String> version() {
+        return readText("version");
+    }
 }

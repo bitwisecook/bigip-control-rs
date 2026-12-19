@@ -1928,7 +1928,8 @@ export class PolicyAgentAaaMadm extends $kinds.KindObject {
  *
  * Kind `apm/policy/agent/aaa-managed-endpoint-notification`. Access: read.
  */
-export class PolicyAgentAaaManagedEndpointNotification extends $kinds.KindObject {
+export class PolicyAgentAaaManagedEndpointNotification
+  extends $kinds.KindObject {
   static readonly KIND: "apm/policy/agent/aaa-managed-endpoint-notification";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2568,8 +2569,10 @@ export class PolicyAgentEndpointMachineInfo extends $kinds.KindObject {
  *
  * Kind `apm/policy/agent/endpoint-windows-browser-cache-cleaner`. Access: read.
  */
-export class PolicyAgentEndpointWindowsBrowserCacheCleaner extends $kinds.KindObject {
-  static readonly KIND: "apm/policy/agent/endpoint-windows-browser-cache-cleaner";
+export class PolicyAgentEndpointWindowsBrowserCacheCleaner
+  extends $kinds.KindObject {
+  static readonly KIND:
+    "apm/policy/agent/endpoint-windows-browser-cache-cleaner";
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
@@ -2676,7 +2679,8 @@ export class PolicyAgentEndpointWindowsInfoOs extends $kinds.KindObject {
  *
  * Kind `apm/policy/agent/endpoint-windows-protected-workspace`. Access: read.
  */
-export class PolicyAgentEndpointWindowsProtectedWorkspace extends $kinds.KindObject {
+export class PolicyAgentEndpointWindowsProtectedWorkspace
+  extends $kinds.KindObject {
   static readonly KIND: "apm/policy/agent/endpoint-windows-protected-workspace";
   static readonly ACCESS: "read";
   /** allow-burn-cid. Default: `false`. */
@@ -4733,7 +4737,8 @@ export class ResourceNetworkAccess extends $kinds.KindObject {
  *
  * Kind `apm/resource/network-access/address-space-exclude`. Access: refer.
  */
-export class ResourceNetworkAccessAddressSpaceExclude extends $kinds.KindObject {
+export class ResourceNetworkAccessAddressSpaceExclude
+  extends $kinds.KindObject {
   static readonly KIND: "apm/resource/network-access/address-space-exclude";
   static readonly ACCESS: "refer";
 }
@@ -4743,7 +4748,8 @@ export class ResourceNetworkAccessAddressSpaceExclude extends $kinds.KindObject 
  *
  * Kind `apm/resource/network-access/address-space-include`. Access: refer.
  */
-export class ResourceNetworkAccessAddressSpaceInclude extends $kinds.KindObject {
+export class ResourceNetworkAccessAddressSpaceInclude
+  extends $kinds.KindObject {
   static readonly KIND: "apm/resource/network-access/address-space-include";
   static readonly ACCESS: "refer";
 }
@@ -4903,8 +4909,10 @@ export class ResourceRemoteDesktopCitrixClientBundle extends $kinds.KindObject {
  *
  * Kind `apm/resource/remote-desktop/citrix-client-package-file`. Access: refer.
  */
-export class ResourceRemoteDesktopCitrixClientPackageFile extends $kinds.KindObject {
-  static readonly KIND: "apm/resource/remote-desktop/citrix-client-package-file";
+export class ResourceRemoteDesktopCitrixClientPackageFile
+  extends $kinds.KindObject {
+  static readonly KIND:
+    "apm/resource/remote-desktop/citrix-client-package-file";
   static readonly ACCESS: "refer";
 }
 

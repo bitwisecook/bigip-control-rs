@@ -71,7 +71,7 @@ class Subscribers;
  * Kind `pem`. Access: refer.
  */
 class Pem : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem";
     /** What a program can do with the objects of the kind. */
@@ -86,13 +86,14 @@ public:
  * Kind `pem/forwarding-endpoint`. Access: read.
  */
 class ForwardingEndpoint : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/forwarding-endpoint";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ForwardingEndpoint(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ForwardingEndpoint") {}
+    explicit ForwardingEndpoint(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ForwardingEndpoint") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -119,13 +120,14 @@ public:
  * Kind `pem/global-settings/analytics`. Access: read.
  */
 class GlobalSettingsAnalytics : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/global-settings/analytics";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit GlobalSettingsAnalytics(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "GlobalSettingsAnalytics") {}
+    explicit GlobalSettingsAnalytics(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "GlobalSettingsAnalytics") {}
     /** mode. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> mode() const { return text_("mode"); }
     /** subscriber-aware. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -138,13 +140,14 @@ public:
  * Kind `pem/global-settings/gx`. Access: refer.
  */
 class GlobalSettingsGx : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/global-settings/gx";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit GlobalSettingsGx(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "GlobalSettingsGx") {}
+    explicit GlobalSettingsGx(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "GlobalSettingsGx") {}
 };
 
 /**
@@ -153,13 +156,14 @@ public:
  * Kind `pem/global-settings/hsl-flow`. Access: refer.
  */
 class GlobalSettingsHslFlow : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/global-settings/hsl-flow";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit GlobalSettingsHslFlow(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "GlobalSettingsHslFlow") {}
+    explicit GlobalSettingsHslFlow(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "GlobalSettingsHslFlow") {}
 };
 
 /**
@@ -168,13 +172,14 @@ public:
  * Kind `pem/global-settings/hsl-report`. Access: refer.
  */
 class GlobalSettingsHslReport : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/global-settings/hsl-report";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit GlobalSettingsHslReport(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "GlobalSettingsHslReport") {}
+    explicit GlobalSettingsHslReport(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "GlobalSettingsHslReport") {}
 };
 
 /**
@@ -183,13 +188,14 @@ public:
  * Kind `pem/global-settings/insert-content`. Access: read.
  */
 class GlobalSettingsInsertContent : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/global-settings/insert-content";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit GlobalSettingsInsertContent(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "GlobalSettingsInsertContent") {}
+    explicit GlobalSettingsInsertContent(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "GlobalSettingsInsertContent") {}
     /** max-duration. Default: `86400`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> max_duration() const { return integer_("max-duration"); }
 };
@@ -200,13 +206,14 @@ public:
  * Kind `pem/global-settings/policy`. Access: refer.
  */
 class GlobalSettingsPolicy : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/global-settings/policy";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit GlobalSettingsPolicy(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "GlobalSettingsPolicy") {}
+    explicit GlobalSettingsPolicy(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "GlobalSettingsPolicy") {}
 };
 
 /**
@@ -215,13 +222,14 @@ public:
  * Kind `pem/global-settings/quota-mgmt`. Access: read.
  */
 class GlobalSettingsQuotaMgmt : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/global-settings/quota-mgmt";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit GlobalSettingsQuotaMgmt(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "GlobalSettingsQuotaMgmt") {}
+    explicit GlobalSettingsQuotaMgmt(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "GlobalSettingsQuotaMgmt") {}
     /** default-rating-group. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> default_rating_group() const { return text_("default-rating-group"); }
     /** tm-name. @throws bigip::not_loaded_error If the load did not read it. */
@@ -236,13 +244,14 @@ public:
  * Kind `pem/global-settings/session-mgmt-attributes`. Access: read.
  */
 class GlobalSettingsSessionMgmtAttributes : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/global-settings/session-mgmt-attributes";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit GlobalSettingsSessionMgmtAttributes(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "GlobalSettingsSessionMgmtAttributes") {}
+    explicit GlobalSettingsSessionMgmtAttributes(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "GlobalSettingsSessionMgmtAttributes") {}
     /** clear-on-nas-reboot. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> clear_on_nas_reboot() const { return text_("clear-on-nas-reboot"); }
     /** flow-term-on-sess-delete. @throws bigip::not_loaded_error If the load did not read it. */
@@ -255,19 +264,22 @@ public:
  * Kind `pem/global-settings/subscriber-activity-log`. Access: read.
  */
 class GlobalSettingsSubscriberActivityLog : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/global-settings/subscriber-activity-log";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit GlobalSettingsSubscriberActivityLog(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "GlobalSettingsSubscriberActivityLog") {}
+    explicit GlobalSettingsSubscriberActivityLog(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "GlobalSettingsSubscriberActivityLog") {}
     /** tm-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_name() const { return text_("tm-name"); }
     /** publisher. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> publisher() const { return text_("publisher"); }
     /** static-subscriber-ids. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> static_subscriber_ids() const { return links_("static-subscriber-ids"); }
+    ::std::optional<::std::vector<::std::string>> static_subscriber_ids() const {
+        return links_("static-subscriber-ids");
+    }
 };
 
 /**
@@ -276,13 +288,14 @@ public:
  * Kind `pem/interception-endpoint`. Access: read.
  */
 class InterceptionEndpoint : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/interception-endpoint";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit InterceptionEndpoint(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "InterceptionEndpoint") {}
+    explicit InterceptionEndpoint(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "InterceptionEndpoint") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -299,7 +312,7 @@ public:
  * Kind `pem/irule`. Access: read.
  */
 class Irule : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/irule";
     /** What a program can do with the objects of the kind. */
@@ -322,7 +335,7 @@ public:
  * Kind `pem/listener`. Access: read.
  */
 class Listener : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/listener";
     /** What a program can do with the objects of the kind. */
@@ -349,7 +362,7 @@ public:
  * Kind `pem/policy`. Access: read.
  */
 class Policy : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/policy";
     /** What a program can do with the objects of the kind. */
@@ -376,7 +389,7 @@ public:
  * Kind `pem/policy/rules`. Access: read.
  */
 class PolicyRules : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/policy/rules";
     /** What a program can do with the objects of the kind. */
@@ -425,13 +438,14 @@ public:
  * Kind `pem/policy/rules/flow-info-filters`. Access: read.
  */
 class PolicyRulesFlowInfoFilters : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/policy/rules/flow-info-filters";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PolicyRulesFlowInfoFilters(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PolicyRulesFlowInfoFilters") {}
+    explicit PolicyRulesFlowInfoFilters(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PolicyRulesFlowInfoFilters") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** dscp-code. Default: `64`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -462,13 +476,14 @@ public:
  * Kind `pem/profile/diameter-endpoint`. Access: read.
  */
 class ProfileDiameterEndpoint : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/profile/diameter-endpoint";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileDiameterEndpoint(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfileDiameterEndpoint") {}
+    explicit ProfileDiameterEndpoint(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileDiameterEndpoint") {}
     /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
     /** destination-host. @throws bigip::not_loaded_error If the load did not read it. */
@@ -501,13 +516,14 @@ public:
  * Kind `pem/profile/radius-aaa`. Access: read.
  */
 class ProfileRadiusAaa : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/profile/radius-aaa";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileRadiusAaa(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfileRadiusAaa") {}
+    explicit ProfileRadiusAaa(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileRadiusAaa") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
@@ -532,7 +548,7 @@ public:
  * Kind `pem/profile/spm`. Access: read.
  */
 class ProfileSpm : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/profile/spm";
     /** What a program can do with the objects of the kind. */
@@ -552,11 +568,17 @@ public:
     /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** global-policies-high-precedence. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> global_policies_high_precedence() const { return links_("global-policies-high-precedence"); }
+    ::std::optional<::std::vector<::std::string>> global_policies_high_precedence() const {
+        return links_("global-policies-high-precedence");
+    }
     /** global-policies-low-precedence. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> global_policies_low_precedence() const { return links_("global-policies-low-precedence"); }
+    ::std::optional<::std::vector<::std::string>> global_policies_low_precedence() const {
+        return links_("global-policies-low-precedence");
+    }
     /** unknown-subscriber-policies. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> unknown_subscriber_policies() const { return links_("unknown-subscriber-policies"); }
+    ::std::optional<::std::vector<::std::string>> unknown_subscriber_policies() const {
+        return links_("unknown-subscriber-policies");
+    }
 };
 
 /**
@@ -565,13 +587,14 @@ public:
  * Kind `pem/profile/subscriber-mgmt`. Access: read.
  */
 class ProfileSubscriberMgmt : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/profile/subscriber-mgmt";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileSubscriberMgmt(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfileSubscriberMgmt") {}
+    explicit ProfileSubscriberMgmt(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileSubscriberMgmt") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
@@ -579,11 +602,16 @@ public:
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** drop-unknown-traffic-from-server-side. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> drop_unknown_traffic_from_server_side() const { return text_("drop-unknown-traffic-from-server-side"); }
+    ::std::optional<::std::string> drop_unknown_traffic_from_server_side() const {
+        return text_("drop-unknown-traffic-from-server-side");
+    }
     /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** sess-creation-from-server-side. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> sess_creation_from_server_side() const { return text_("sess-creation-from-server-side"); }
+    /** sess-creation-from-server-side. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it.
+     */
+    ::std::optional<::std::string> sess_creation_from_server_side() const {
+        return text_("sess-creation-from-server-side");
+    }
 };
 
 /**
@@ -592,13 +620,14 @@ public:
  * Kind `pem/protocol/diameter-avp`. Access: read.
  */
 class ProtocolDiameterAvp : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/protocol/diameter-avp";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolDiameterAvp(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolDiameterAvp") {}
+    explicit ProtocolDiameterAvp(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolDiameterAvp") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** avp-code. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -623,13 +652,14 @@ public:
  * Kind `pem/protocol/profile/diameter`. Access: refer.
  */
 class ProtocolProfileDiameter : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/protocol/profile/diameter";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolProfileDiameter(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolProfileDiameter") {}
+    explicit ProtocolProfileDiameter(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolProfileDiameter") {}
 };
 
 /**
@@ -638,13 +668,14 @@ public:
  * Kind `pem/protocol/profile/gx`. Access: read.
  */
 class ProtocolProfileGx : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/protocol/profile/gx";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolProfileGx(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolProfileGx") {}
+    explicit ProtocolProfileGx(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolProfileGx") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -659,13 +690,14 @@ public:
  * Kind `pem/protocol/profile/radius`. Access: read.
  */
 class ProtocolProfileRadius : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/protocol/profile/radius";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolProfileRadius(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolProfileRadius") {}
+    explicit ProtocolProfileRadius(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolProfileRadius") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -682,13 +714,14 @@ public:
  * Kind `pem/protocol/radius-avp`. Access: read.
  */
 class ProtocolRadiusAvp : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/protocol/radius-avp";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProtocolRadiusAvp(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProtocolRadiusAvp") {}
+    explicit ProtocolRadiusAvp(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProtocolRadiusAvp") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** data-type. Default: `string`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -715,21 +748,25 @@ public:
  * Kind `pem/quota-mgmt/rating-group`. Access: read.
  */
 class QuotaMgmtRatingGroup : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/quota-mgmt/rating-group";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit QuotaMgmtRatingGroup(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "QuotaMgmtRatingGroup") {}
+    explicit QuotaMgmtRatingGroup(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "QuotaMgmtRatingGroup") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** default-forwarding-endpoint. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> default_forwarding_endpoint() const { return text_("default-forwarding-endpoint"); }
-    /** default-quota-breach-action. Default: `terminate`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** default-quota-breach-action. Default: `terminate`. @throws bigip::not_loaded_error If the load did not read it.
+     */
     ::std::optional<::std::string> default_quota_breach_action() const { return text_("default-quota-breach-action"); }
     /** default-quota-holding-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> default_quota_holding_time() const { return integer_("default-quota-holding-time"); }
+    ::std::optional<::std::int64_t> default_quota_holding_time() const {
+        return integer_("default-quota-holding-time");
+    }
     /** default-threshold. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> default_threshold() const { return integer_("default-threshold"); }
     /** default-validity-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -750,13 +787,14 @@ public:
  * Kind `pem/reporting/format-script`. Access: read.
  */
 class ReportingFormatScript : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/reporting/format-script";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ReportingFormatScript(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ReportingFormatScript") {}
+    explicit ReportingFormatScript(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ReportingFormatScript") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** definition. @throws bigip::not_loaded_error If the load did not read it. */
@@ -773,13 +811,14 @@ public:
  * Kind `pem/service-chain-endpoint`. Access: read.
  */
 class ServiceChainEndpoint : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/service-chain-endpoint";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ServiceChainEndpoint(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ServiceChainEndpoint") {}
+    explicit ServiceChainEndpoint(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ServiceChainEndpoint") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -792,7 +831,7 @@ public:
  * Kind `pem/sessiondb`. Access: read.
  */
 class Sessiondb : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/sessiondb";
     /** What a program can do with the objects of the kind. */
@@ -849,13 +888,14 @@ public:
  * Kind `pem/sfc/metadata-format`. Access: manage.
  */
 class SfcMetadataFormat : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/sfc/metadata-format";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SfcMetadataFormat(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "SfcMetadataFormat") {}
+    explicit SfcMetadataFormat(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "SfcMetadataFormat") {}
     /** Description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** Definition of the format. @throws bigip::not_loaded_error If the load did not read it. */
@@ -867,14 +907,15 @@ public:
  * to give it back its default. It borrows the transaction and the key.
  */
 class SfcMetadataFormatEdit : public ::bigip::model::Edit {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/sfc/metadata-format";
     /**
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    SfcMetadataFormatEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
+    SfcMetadataFormatEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
+                          ::std::vector<::std::string> path = {})
         : ::bigip::model::Edit(transaction, key, kind, "SfcMetadataFormatEdit", ::std::move(path)) {}
     /** Sets `description`. */
     void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
@@ -892,7 +933,7 @@ public:
  * Kind `pem/stats/action`. Access: refer.
  */
 class StatsAction : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/stats/action";
     /** What a program can do with the objects of the kind. */
@@ -907,7 +948,7 @@ public:
  * Kind `pem/stats/dtos`. Access: refer.
  */
 class StatsDtos : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/stats/dtos";
     /** What a program can do with the objects of the kind. */
@@ -922,7 +963,7 @@ public:
  * Kind `pem/stats/gx`. Access: refer.
  */
 class StatsGx : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/stats/gx";
     /** What a program can do with the objects of the kind. */
@@ -937,7 +978,7 @@ public:
  * Kind `pem/stats/gy`. Access: refer.
  */
 class StatsGy : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/stats/gy";
     /** What a program can do with the objects of the kind. */
@@ -952,7 +993,7 @@ public:
  * Kind `pem/stats/hsl`. Access: refer.
  */
 class StatsHsl : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/stats/hsl";
     /** What a program can do with the objects of the kind. */
@@ -967,13 +1008,14 @@ public:
  * Kind `pem/stats/hudnode-opt`. Access: refer.
  */
 class StatsHudnodeOpt : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/stats/hudnode-opt";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit StatsHudnodeOpt(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "StatsHudnodeOpt") {}
+    explicit StatsHudnodeOpt(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "StatsHudnodeOpt") {}
 };
 
 /**
@@ -982,13 +1024,14 @@ public:
  * Kind `pem/stats/multiple-ip`. Access: refer.
  */
 class StatsMultipleIp : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/stats/multiple-ip";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit StatsMultipleIp(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "StatsMultipleIp") {}
+    explicit StatsMultipleIp(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "StatsMultipleIp") {}
 };
 
 /**
@@ -997,13 +1040,14 @@ public:
  * Kind `pem/stats/persistence`. Access: refer.
  */
 class StatsPersistence : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/stats/persistence";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit StatsPersistence(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "StatsPersistence") {}
+    explicit StatsPersistence(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "StatsPersistence") {}
 };
 
 /**
@@ -1012,7 +1056,7 @@ public:
  * Kind `pem/stats/radius`. Access: refer.
  */
 class StatsRadius : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/stats/radius";
     /** What a program can do with the objects of the kind. */
@@ -1027,7 +1071,7 @@ public:
  * Kind `pem/stats/sd`. Access: refer.
  */
 class StatsSd : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/stats/sd";
     /** What a program can do with the objects of the kind. */
@@ -1042,13 +1086,14 @@ public:
  * Kind `pem/stats/subscriber`. Access: refer.
  */
 class StatsSubscriber : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/stats/subscriber";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit StatsSubscriber(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "StatsSubscriber") {}
+    explicit StatsSubscriber(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "StatsSubscriber") {}
 };
 
 /**
@@ -1057,13 +1102,14 @@ public:
  * Kind `pem/stats/tethering`. Access: refer.
  */
 class StatsTethering : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/stats/tethering";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit StatsTethering(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "StatsTethering") {}
+    explicit StatsTethering(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "StatsTethering") {}
 };
 
 /**
@@ -1072,7 +1118,7 @@ public:
  * Kind `pem/subscriber`. Access: read.
  */
 class Subscriber : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/subscriber";
     /** What a program can do with the objects of the kind. */
@@ -1097,13 +1143,14 @@ public:
  * Kind `pem/subscriber-attribute`. Access: read.
  */
 class SubscriberAttribute : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/subscriber-attribute";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SubscriberAttribute(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "SubscriberAttribute") {}
+    explicit SubscriberAttribute(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "SubscriberAttribute") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -1124,7 +1171,7 @@ public:
  * Kind `pem/subscribers`. Access: refer.
  */
 class Subscribers : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/subscribers";
     /** What a program can do with the objects of the kind. */
@@ -1133,6 +1180,6 @@ public:
     explicit Subscribers(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Subscribers") {}
 };
 
-}
+} // namespace bigip::model::pem
 
 #endif

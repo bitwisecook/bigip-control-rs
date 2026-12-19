@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/policy/agent/aaa-ldap.
@@ -31,7 +32,9 @@ public final class PolicyAgentAaaLdap extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyAgentAaaLdap(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicyAgentAaaLdap(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class PolicyAgentAaaLdap extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicyAgentAaaLdap> allIn(View view) { return all(view, KIND, PolicyAgentAaaLdap::new); }
+    public static Map<String, PolicyAgentAaaLdap> allIn(View view) {
+        return all(view, KIND, PolicyAgentAaaLdap::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class PolicyAgentAaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * attr-name.
@@ -55,7 +62,9 @@ public final class PolicyAgentAaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> attrName() { return readText("attr-name"); }
+    public Optional<String> attrName() {
+        return readText("attr-name");
+    }
 
     /**
      * filter.
@@ -63,7 +72,9 @@ public final class PolicyAgentAaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> filter() { return readText("filter"); }
+    public Optional<String> filter() {
+        return readText("filter");
+    }
 
     /**
      * group-member-scope. Default: <code>none</code>.
@@ -71,7 +82,9 @@ public final class PolicyAgentAaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> groupMemberScope() { return readText("group-member-scope"); }
+    public Optional<String> groupMemberScope() {
+        return readText("group-member-scope");
+    }
 
     /**
      * group-membership-scope. Default: <code>none</code>.
@@ -79,7 +92,9 @@ public final class PolicyAgentAaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> groupMembershipScope() { return readText("group-membership-scope"); }
+    public Optional<String> groupMembershipScope() {
+        return readText("group-membership-scope");
+    }
 
     /**
      * max-logon-attempt. Default: <code>3</code>.
@@ -87,7 +102,9 @@ public final class PolicyAgentAaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxLogonAttempt() { return readInteger("max-logon-attempt"); }
+    public OptionalLong maxLogonAttempt() {
+        return readInteger("max-logon-attempt");
+    }
 
     /**
      * max-pwd-reset-attempt. Default: <code>3</code>.
@@ -95,7 +112,9 @@ public final class PolicyAgentAaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxPwdResetAttempt() { return readInteger("max-pwd-reset-attempt"); }
+    public OptionalLong maxPwdResetAttempt() {
+        return readInteger("max-pwd-reset-attempt");
+    }
 
     /**
      * modify-type. Default: <code>add</code>.
@@ -103,7 +122,9 @@ public final class PolicyAgentAaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> modifyType() { return readText("modify-type"); }
+    public Optional<String> modifyType() {
+        return readText("modify-type");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -111,7 +132,9 @@ public final class PolicyAgentAaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * pwd-complexity-check. Default: <code>false</code>.
@@ -119,7 +142,9 @@ public final class PolicyAgentAaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> pwdComplexityCheck() { return readText("pwd-complexity-check"); }
+    public Optional<String> pwdComplexityCheck() {
+        return readText("pwd-complexity-check");
+    }
 
     /**
      * search-dn.
@@ -127,7 +152,9 @@ public final class PolicyAgentAaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> searchDn() { return readText("search-dn"); }
+    public Optional<String> searchDn() {
+        return readText("search-dn");
+    }
 
     /**
      * server.
@@ -135,7 +162,9 @@ public final class PolicyAgentAaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> server() { return readText("server"); }
+    public Optional<String> server() {
+        return readText("server");
+    }
 
     /**
      * show-extended-error. Default: <code>false</code>.
@@ -143,7 +172,9 @@ public final class PolicyAgentAaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> showExtendedError() { return readText("show-extended-error"); }
+    public Optional<String> showExtendedError() {
+        return readText("show-extended-error");
+    }
 
     /**
      * type. Default: <code>last</code>.
@@ -151,7 +182,9 @@ public final class PolicyAgentAaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 
     /**
      * user-dn.
@@ -159,5 +192,7 @@ public final class PolicyAgentAaaLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> userDn() { return readText("user-dn"); }
+    public Optional<String> userDn() {
+        return readText("user-dn");
+    }
 }

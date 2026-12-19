@@ -5,16 +5,17 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.List;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.PartsEdit;
 
+import java.util.List;
+
 /**
- * The changes to one <code>ltm/pool</code> in a transaction. A setter sets a field, and a
- * <code>clear</code> method gives it back its default. The edits do no I/O.
+ * The changes to one <code>ltm/pool</code> in a transaction. A setter sets a field, and a <code>
+ * clear</code> method gives it back its default. The edits do no I/O.
  */
 public final class PoolEdit extends Edit {
     /** The kind. */
@@ -27,7 +28,9 @@ public final class PoolEdit extends Edit {
      * @param key key of the object
      * @throws IllegalArgumentException if the key has another kind
      */
-    public PoolEdit(Draft tx, Key key) { super(KIND, tx, key); }
+    public PoolEdit(Draft tx, Key key) {
+        super(KIND, tx, key);
+    }
 
     /**
      * Edits one part of an object, such as a member of a pool.
@@ -36,324 +39,380 @@ public final class PoolEdit extends Edit {
      * @param field catalogue name of the parts
      * @param name name of the part
      */
-    public PoolEdit(Edit owner, String field, String name) { super(owner, field, name); }
+    public PoolEdit(Edit owner, String field, String name) {
+        super(owner, field, name);
+    }
 
     /**
      * Sets: Description.
      *
      * @param value the value. Null is refused: call <code>clearDescription</code>
      */
-    public void setDescription(String value) { change("description", value, "clearDescription"); }
+    public void setDescription(String value) {
+        change("description", value, "clearDescription");
+    }
 
-    /**
-     * Clears <code>description</code>: the field takes its default.
-     */
-    public void clearDescription() { clearField("description"); }
+    /** Clears <code>description</code>: the field takes its default. */
+    public void clearDescription() {
+        clearField("description");
+    }
 
     /**
      * Sets: Load balancing method. Default: <code>round-robin</code>.
      *
      * @param value the value. Null is refused: call <code>clearLoadBalancingMode</code>
      */
-    public void setLoadBalancingMode(String value) { change("load-balancing-mode", value, "clearLoadBalancingMode"); }
+    public void setLoadBalancingMode(String value) {
+        change("load-balancing-mode", value, "clearLoadBalancingMode");
+    }
 
-    /**
-     * Clears <code>load-balancing-mode</code>: the field takes its default.
-     */
-    public void clearLoadBalancingMode() { clearField("load-balancing-mode"); }
+    /** Clears <code>load-balancing-mode</code>: the field takes its default. */
+    public void clearLoadBalancingMode() {
+        clearField("load-balancing-mode");
+    }
 
     /**
      * Sets: Health monitors.
      *
      * @param value the value. Null is refused: call <code>clearMonitor</code>
      */
-    public void setMonitor(String value) { change("monitor", value, "clearMonitor"); }
+    public void setMonitor(String value) {
+        change("monitor", value, "clearMonitor");
+    }
 
-    /**
-     * Clears <code>monitor</code>: the field takes its default.
-     */
-    public void clearMonitor() { clearField("monitor"); }
+    /** Clears <code>monitor</code>: the field takes its default. */
+    public void clearMonitor() {
+        clearField("monitor");
+    }
 
     /**
      * Members.
      *
      * @return the edits of the parts, by name
      */
-    public PartsEdit<PoolMembersEdit> members() { return parts("members", PoolMembersEdit::new); }
+    public PartsEdit<PoolMembersEdit> members() {
+        return parts("members", PoolMembersEdit::new);
+    }
 
     /**
      * Sets: allow-nat. Default: <code>yes</code>.
      *
      * @param value the value. Null is refused: call <code>clearAllowNat</code>
      */
-    public void setAllowNat(String value) { change("allow-nat", value, "clearAllowNat"); }
+    public void setAllowNat(String value) {
+        change("allow-nat", value, "clearAllowNat");
+    }
 
-    /**
-     * Clears <code>allow-nat</code>: the field takes its default.
-     */
-    public void clearAllowNat() { clearField("allow-nat"); }
+    /** Clears <code>allow-nat</code>: the field takes its default. */
+    public void clearAllowNat() {
+        clearField("allow-nat");
+    }
 
     /**
      * Sets: allow-snat. Default: <code>yes</code>.
      *
      * @param value the value. Null is refused: call <code>clearAllowSnat</code>
      */
-    public void setAllowSnat(String value) { change("allow-snat", value, "clearAllowSnat"); }
+    public void setAllowSnat(String value) {
+        change("allow-snat", value, "clearAllowSnat");
+    }
 
-    /**
-     * Clears <code>allow-snat</code>: the field takes its default.
-     */
-    public void clearAllowSnat() { clearField("allow-snat"); }
+    /** Clears <code>allow-snat</code>: the field takes its default. */
+    public void clearAllowSnat() {
+        clearField("allow-snat");
+    }
 
     /**
      * Sets: app-service.
      *
      * @param value the value. Null is refused: call <code>clearAppService</code>
      */
-    public void setAppService(String value) { change("app-service", value, "clearAppService"); }
+    public void setAppService(String value) {
+        change("app-service", value, "clearAppService");
+    }
 
-    /**
-     * Clears <code>app-service</code>: the field takes its default.
-     */
-    public void clearAppService() { clearField("app-service"); }
+    /** Clears <code>app-service</code>: the field takes its default. */
+    public void clearAppService() {
+        clearField("app-service");
+    }
 
     /**
      * Sets: autoscale-group-id.
      *
      * @param value the value. Null is refused: call <code>clearAutoscaleGroupId</code>
      */
-    public void setAutoscaleGroupId(String value) { change("autoscale-group-id", value, "clearAutoscaleGroupId"); }
+    public void setAutoscaleGroupId(String value) {
+        change("autoscale-group-id", value, "clearAutoscaleGroupId");
+    }
 
-    /**
-     * Clears <code>autoscale-group-id</code>: the field takes its default.
-     */
-    public void clearAutoscaleGroupId() { clearField("autoscale-group-id"); }
+    /** Clears <code>autoscale-group-id</code>: the field takes its default. */
+    public void clearAutoscaleGroupId() {
+        clearField("autoscale-group-id");
+    }
 
     /**
      * Sets: gateway-failsafe-device.
      *
      * @param value the value. Null is refused: call <code>clearGatewayFailsafeDevice</code>
      */
-    public void setGatewayFailsafeDevice(String value) { change("gateway-failsafe-device", value, "clearGatewayFailsafeDevice"); }
+    public void setGatewayFailsafeDevice(String value) {
+        change("gateway-failsafe-device", value, "clearGatewayFailsafeDevice");
+    }
 
-    /**
-     * Clears <code>gateway-failsafe-device</code>: the field takes its default.
-     */
-    public void clearGatewayFailsafeDevice() { clearField("gateway-failsafe-device"); }
+    /** Clears <code>gateway-failsafe-device</code>: the field takes its default. */
+    public void clearGatewayFailsafeDevice() {
+        clearField("gateway-failsafe-device");
+    }
 
     /**
      * Sets: ignore-persisted-weight. Default: <code>disabled</code>.
      *
      * @param value the value. Null is refused: call <code>clearIgnorePersistedWeight</code>
      */
-    public void setIgnorePersistedWeight(String value) { change("ignore-persisted-weight", value, "clearIgnorePersistedWeight"); }
+    public void setIgnorePersistedWeight(String value) {
+        change("ignore-persisted-weight", value, "clearIgnorePersistedWeight");
+    }
 
-    /**
-     * Clears <code>ignore-persisted-weight</code>: the field takes its default.
-     */
-    public void clearIgnorePersistedWeight() { clearField("ignore-persisted-weight"); }
+    /** Clears <code>ignore-persisted-weight</code>: the field takes its default. */
+    public void clearIgnorePersistedWeight() {
+        clearField("ignore-persisted-weight");
+    }
 
     /**
      * Sets: ip-tos-to-client. Default: <code>65535</code>.
      *
      * @param value the value. Null is refused: call <code>clearIpTosToClient</code>
      */
-    public void setIpTosToClient(String value) { change("ip-tos-to-client", value, "clearIpTosToClient"); }
+    public void setIpTosToClient(String value) {
+        change("ip-tos-to-client", value, "clearIpTosToClient");
+    }
 
-    /**
-     * Clears <code>ip-tos-to-client</code>: the field takes its default.
-     */
-    public void clearIpTosToClient() { clearField("ip-tos-to-client"); }
+    /** Clears <code>ip-tos-to-client</code>: the field takes its default. */
+    public void clearIpTosToClient() {
+        clearField("ip-tos-to-client");
+    }
 
     /**
      * Sets: ip-tos-to-server. Default: <code>65535</code>.
      *
      * @param value the value. Null is refused: call <code>clearIpTosToServer</code>
      */
-    public void setIpTosToServer(String value) { change("ip-tos-to-server", value, "clearIpTosToServer"); }
+    public void setIpTosToServer(String value) {
+        change("ip-tos-to-server", value, "clearIpTosToServer");
+    }
 
-    /**
-     * Clears <code>ip-tos-to-server</code>: the field takes its default.
-     */
-    public void clearIpTosToServer() { clearField("ip-tos-to-server"); }
+    /** Clears <code>ip-tos-to-server</code>: the field takes its default. */
+    public void clearIpTosToServer() {
+        clearField("ip-tos-to-server");
+    }
 
     /**
      * Sets: link-qos-to-client. Default: <code>65535</code>.
      *
      * @param value the value. Null is refused: call <code>clearLinkQosToClient</code>
      */
-    public void setLinkQosToClient(String value) { change("link-qos-to-client", value, "clearLinkQosToClient"); }
+    public void setLinkQosToClient(String value) {
+        change("link-qos-to-client", value, "clearLinkQosToClient");
+    }
 
-    /**
-     * Clears <code>link-qos-to-client</code>: the field takes its default.
-     */
-    public void clearLinkQosToClient() { clearField("link-qos-to-client"); }
+    /** Clears <code>link-qos-to-client</code>: the field takes its default. */
+    public void clearLinkQosToClient() {
+        clearField("link-qos-to-client");
+    }
 
     /**
      * Sets: link-qos-to-server. Default: <code>65535</code>.
      *
      * @param value the value. Null is refused: call <code>clearLinkQosToServer</code>
      */
-    public void setLinkQosToServer(String value) { change("link-qos-to-server", value, "clearLinkQosToServer"); }
+    public void setLinkQosToServer(String value) {
+        change("link-qos-to-server", value, "clearLinkQosToServer");
+    }
 
-    /**
-     * Clears <code>link-qos-to-server</code>: the field takes its default.
-     */
-    public void clearLinkQosToServer() { clearField("link-qos-to-server"); }
+    /** Clears <code>link-qos-to-server</code>: the field takes its default. */
+    public void clearLinkQosToServer() {
+        clearField("link-qos-to-server");
+    }
 
     /**
      * Sets: min-active-members. Default: <code>0</code>.
      *
      * @param value the value
      */
-    public void setMinActiveMembers(long value) { change("min-active-members", Value.of(value)); }
+    public void setMinActiveMembers(long value) {
+        change("min-active-members", Value.of(value));
+    }
 
-    /**
-     * Clears <code>min-active-members</code>: the field takes its default.
-     */
-    public void clearMinActiveMembers() { clearField("min-active-members"); }
+    /** Clears <code>min-active-members</code>: the field takes its default. */
+    public void clearMinActiveMembers() {
+        clearField("min-active-members");
+    }
 
     /**
      * Sets: min-up-members. Default: <code>0</code>.
      *
      * @param value the value
      */
-    public void setMinUpMembers(long value) { change("min-up-members", Value.of(value)); }
+    public void setMinUpMembers(long value) {
+        change("min-up-members", Value.of(value));
+    }
 
-    /**
-     * Clears <code>min-up-members</code>: the field takes its default.
-     */
-    public void clearMinUpMembers() { clearField("min-up-members"); }
+    /** Clears <code>min-up-members</code>: the field takes its default. */
+    public void clearMinUpMembers() {
+        clearField("min-up-members");
+    }
 
     /**
      * Sets: min-up-members-action. Default: <code>failover</code>.
      *
      * @param value the value. Null is refused: call <code>clearMinUpMembersAction</code>
      */
-    public void setMinUpMembersAction(String value) { change("min-up-members-action", value, "clearMinUpMembersAction"); }
+    public void setMinUpMembersAction(String value) {
+        change("min-up-members-action", value, "clearMinUpMembersAction");
+    }
 
-    /**
-     * Clears <code>min-up-members-action</code>: the field takes its default.
-     */
-    public void clearMinUpMembersAction() { clearField("min-up-members-action"); }
+    /** Clears <code>min-up-members-action</code>: the field takes its default. */
+    public void clearMinUpMembersAction() {
+        clearField("min-up-members-action");
+    }
 
     /**
      * Sets: min-up-members-checking. Default: <code>disabled</code>.
      *
      * @param value the value. Null is refused: call <code>clearMinUpMembersChecking</code>
      */
-    public void setMinUpMembersChecking(String value) { change("min-up-members-checking", value, "clearMinUpMembersChecking"); }
+    public void setMinUpMembersChecking(String value) {
+        change("min-up-members-checking", value, "clearMinUpMembersChecking");
+    }
 
-    /**
-     * Clears <code>min-up-members-checking</code>: the field takes its default.
-     */
-    public void clearMinUpMembersChecking() { clearField("min-up-members-checking"); }
+    /** Clears <code>min-up-members-checking</code>: the field takes its default. */
+    public void clearMinUpMembersChecking() {
+        clearField("min-up-members-checking");
+    }
 
     /**
      * Sets: tm-partition. Default: <code>Common</code>.
      *
      * @param value the value. Null is refused: call <code>clearTmPartition</code>
      */
-    public void setTmPartition(String value) { change("tm-partition", value, "clearTmPartition"); }
+    public void setTmPartition(String value) {
+        change("tm-partition", value, "clearTmPartition");
+    }
 
-    /**
-     * Clears <code>tm-partition</code>: the field takes its default.
-     */
-    public void clearTmPartition() { clearField("tm-partition"); }
+    /** Clears <code>tm-partition</code>: the field takes its default. */
+    public void clearTmPartition() {
+        clearField("tm-partition");
+    }
 
     /**
      * Sets: queue-depth-limit. Default: <code>0</code>.
      *
      * @param value the value
      */
-    public void setQueueDepthLimit(long value) { change("queue-depth-limit", Value.of(value)); }
+    public void setQueueDepthLimit(long value) {
+        change("queue-depth-limit", Value.of(value));
+    }
 
-    /**
-     * Clears <code>queue-depth-limit</code>: the field takes its default.
-     */
-    public void clearQueueDepthLimit() { clearField("queue-depth-limit"); }
+    /** Clears <code>queue-depth-limit</code>: the field takes its default. */
+    public void clearQueueDepthLimit() {
+        clearField("queue-depth-limit");
+    }
 
     /**
      * Sets: queue-on-connection-limit. Default: <code>disabled</code>.
      *
      * @param value the value. Null is refused: call <code>clearQueueOnConnectionLimit</code>
      */
-    public void setQueueOnConnectionLimit(String value) { change("queue-on-connection-limit", value, "clearQueueOnConnectionLimit"); }
+    public void setQueueOnConnectionLimit(String value) {
+        change("queue-on-connection-limit", value, "clearQueueOnConnectionLimit");
+    }
 
-    /**
-     * Clears <code>queue-on-connection-limit</code>: the field takes its default.
-     */
-    public void clearQueueOnConnectionLimit() { clearField("queue-on-connection-limit"); }
+    /** Clears <code>queue-on-connection-limit</code>: the field takes its default. */
+    public void clearQueueOnConnectionLimit() {
+        clearField("queue-on-connection-limit");
+    }
 
     /**
      * Sets: queue-time-limit. Default: <code>0</code>.
      *
      * @param value the value
      */
-    public void setQueueTimeLimit(long value) { change("queue-time-limit", Value.of(value)); }
+    public void setQueueTimeLimit(long value) {
+        change("queue-time-limit", Value.of(value));
+    }
 
-    /**
-     * Clears <code>queue-time-limit</code>: the field takes its default.
-     */
-    public void clearQueueTimeLimit() { clearField("queue-time-limit"); }
+    /** Clears <code>queue-time-limit</code>: the field takes its default. */
+    public void clearQueueTimeLimit() {
+        clearField("queue-time-limit");
+    }
 
     /**
      * Sets: reselect-tries. Default: <code>0</code>.
      *
      * @param value the value
      */
-    public void setReselectTries(long value) { change("reselect-tries", Value.of(value)); }
+    public void setReselectTries(long value) {
+        change("reselect-tries", Value.of(value));
+    }
 
-    /**
-     * Clears <code>reselect-tries</code>: the field takes its default.
-     */
-    public void clearReselectTries() { clearField("reselect-tries"); }
+    /** Clears <code>reselect-tries</code>: the field takes its default. */
+    public void clearReselectTries() {
+        clearField("reselect-tries");
+    }
 
     /**
      * Sets: service-down-action. Default: <code>none</code>.
      *
      * @param value the value. Null is refused: call <code>clearServiceDownAction</code>
      */
-    public void setServiceDownAction(String value) { change("service-down-action", value, "clearServiceDownAction"); }
+    public void setServiceDownAction(String value) {
+        change("service-down-action", value, "clearServiceDownAction");
+    }
 
-    /**
-     * Clears <code>service-down-action</code>: the field takes its default.
-     */
-    public void clearServiceDownAction() { clearField("service-down-action"); }
+    /** Clears <code>service-down-action</code>: the field takes its default. */
+    public void clearServiceDownAction() {
+        clearField("service-down-action");
+    }
 
     /**
      * Sets: slow-ramp-time. Default: <code>10</code>.
      *
      * @param value the value
      */
-    public void setSlowRampTime(long value) { change("slow-ramp-time", Value.of(value)); }
+    public void setSlowRampTime(long value) {
+        change("slow-ramp-time", Value.of(value));
+    }
 
-    /**
-     * Clears <code>slow-ramp-time</code>: the field takes its default.
-     */
-    public void clearSlowRampTime() { clearField("slow-ramp-time"); }
+    /** Clears <code>slow-ramp-time</code>: the field takes its default. */
+    public void clearSlowRampTime() {
+        clearField("slow-ramp-time");
+    }
 
     /**
      * Sets: traffic-acceleration-status. Default: <code>none</code>.
      *
      * @param value the value. Null is refused: call <code>clearTrafficAccelerationStatus</code>
      */
-    public void setTrafficAccelerationStatus(String value) { change("traffic-acceleration-status", value, "clearTrafficAccelerationStatus"); }
+    public void setTrafficAccelerationStatus(String value) {
+        change("traffic-acceleration-status", value, "clearTrafficAccelerationStatus");
+    }
 
-    /**
-     * Clears <code>traffic-acceleration-status</code>: the field takes its default.
-     */
-    public void clearTrafficAccelerationStatus() { clearField("traffic-acceleration-status"); }
+    /** Clears <code>traffic-acceleration-status</code>: the field takes its default. */
+    public void clearTrafficAccelerationStatus() {
+        clearField("traffic-acceleration-status");
+    }
 
     /**
      * Sets: profiles.
      *
      * @param value the value. Null is refused: call <code>clearProfiles</code>
      */
-    public void setProfiles(List<String> value) { change("profiles", value, "clearProfiles"); }
+    public void setProfiles(List<String> value) {
+        change("profiles", value, "clearProfiles");
+    }
 
-    /**
-     * Clears <code>profiles</code>: the field takes its default.
-     */
-    public void clearProfiles() { clearField("profiles"); }
+    /** Clears <code>profiles</code>: the field takes its default. */
+    public void clearProfiles() {
+        clearField("profiles");
+    }
 }

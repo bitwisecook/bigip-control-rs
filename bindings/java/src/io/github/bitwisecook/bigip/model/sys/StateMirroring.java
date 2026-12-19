@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * sys/state-mirroring.
@@ -30,7 +31,9 @@ public final class StateMirroring extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public StateMirroring(Observation observation) { super(KIND, ACCESS, observation); }
+    public StateMirroring(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class StateMirroring extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, StateMirroring> allIn(View view) { return all(view, KIND, StateMirroring::new); }
+    public static Map<String, StateMirroring> allIn(View view) {
+        return all(view, KIND, StateMirroring::new);
+    }
 
     /**
      * addr.
@@ -46,7 +51,9 @@ public final class StateMirroring extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> addr() { return readText("addr"); }
+    public Optional<String> addr() {
+        return readText("addr");
+    }
 
     /**
      * peer-addr.
@@ -54,7 +61,9 @@ public final class StateMirroring extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> peerAddr() { return readText("peer-addr"); }
+    public Optional<String> peerAddr() {
+        return readText("peer-addr");
+    }
 
     /**
      * secondary-addr.
@@ -62,7 +71,9 @@ public final class StateMirroring extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> secondaryAddr() { return readText("secondary-addr"); }
+    public Optional<String> secondaryAddr() {
+        return readText("secondary-addr");
+    }
 
     /**
      * secondary-peer-addr.
@@ -70,7 +81,9 @@ public final class StateMirroring extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> secondaryPeerAddr() { return readText("secondary-peer-addr"); }
+    public Optional<String> secondaryPeerAddr() {
+        return readText("secondary-peer-addr");
+    }
 
     /**
      * state.
@@ -78,5 +91,7 @@ public final class StateMirroring extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> state() { return readText("state"); }
+    public Optional<String> state() {
+        return readText("state");
+    }
 }

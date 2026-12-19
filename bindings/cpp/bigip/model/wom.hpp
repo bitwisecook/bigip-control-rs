@@ -38,7 +38,7 @@ class VerifyConfig;
  * Kind `wom`. Access: refer.
  */
 class Wom : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "wom";
     /** What a program can do with the objects of the kind. */
@@ -53,13 +53,14 @@ public:
  * Kind `wom/advertised-route`. Access: read.
  */
 class AdvertisedRoute : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "wom/advertised-route";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AdvertisedRoute(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AdvertisedRoute") {}
+    explicit AdvertisedRoute(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "AdvertisedRoute") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -82,13 +83,14 @@ public:
  * Kind `wom/deduplication`. Access: read.
  */
 class Deduplication : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "wom/deduplication";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Deduplication(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Deduplication") {}
+    explicit Deduplication(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "Deduplication") {}
     /** active-codec. Default: `sdd-v2`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> active_codec() const { return text_("active-codec"); }
     /** codec. Default: `sdd-v2`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -113,13 +115,14 @@ public:
  * Kind `wom/diagnose-conn`. Access: refer.
  */
 class DiagnoseConn : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "wom/diagnose-conn";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DiagnoseConn(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DiagnoseConn") {}
+    explicit DiagnoseConn(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DiagnoseConn") {}
 };
 
 /**
@@ -128,13 +131,14 @@ public:
  * Kind `wom/endpoint-discovery`. Access: read.
  */
 class EndpointDiscovery : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "wom/endpoint-discovery";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit EndpointDiscovery(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "EndpointDiscovery") {}
+    explicit EndpointDiscovery(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "EndpointDiscovery") {}
     /** auto-save. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> auto_save() const { return text_("auto-save"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -161,13 +165,14 @@ public:
  * Kind `wom/local-endpoint`. Access: read.
  */
 class LocalEndpoint : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "wom/local-endpoint";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LocalEndpoint(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LocalEndpoint") {}
+    explicit LocalEndpoint(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LocalEndpoint") {}
     /** addresses. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> addresses() const { return text_("addresses"); }
     /** allow-nat. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -200,7 +205,7 @@ public:
  * Kind `wom/profile/cifs`. Access: read.
  */
 class ProfileCifs : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "wom/profile/cifs";
     /** What a program can do with the objects of the kind. */
@@ -235,13 +240,14 @@ public:
  * Kind `wom/profile/isession`. Access: read.
  */
 class ProfileIsession : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "wom/profile/isession";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileIsession(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfileIsession") {}
+    explicit ProfileIsession(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileIsession") {}
     /** adaptive-compression. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> adaptive_compression() const { return text_("adaptive-compression"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
@@ -278,7 +284,7 @@ public:
  * Kind `wom/profile/mapi`. Access: read.
  */
 class ProfileMapi : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "wom/profile/mapi";
     /** What a program can do with the objects of the kind. */
@@ -305,13 +311,14 @@ public:
  * Kind `wom/profile/passthru-woc-plugin`. Access: read.
  */
 class ProfilePassthruWocPlugin : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "wom/profile/passthru-woc-plugin";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfilePassthruWocPlugin(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfilePassthruWocPlugin") {}
+    explicit ProfilePassthruWocPlugin(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfilePassthruWocPlugin") {}
     /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
@@ -322,13 +329,14 @@ public:
  * Kind `wom/remote-endpoint`. Access: read.
  */
 class RemoteEndpoint : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "wom/remote-endpoint";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RemoteEndpoint(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "RemoteEndpoint") {}
+    explicit RemoteEndpoint(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "RemoteEndpoint") {}
     /** address. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> address() const { return text_("address"); }
     /** allow-routing. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -369,7 +377,7 @@ public:
  * Kind `wom/remote-route`. Access: refer.
  */
 class RemoteRoute : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "wom/remote-route";
     /** What a program can do with the objects of the kind. */
@@ -384,13 +392,14 @@ public:
  * Kind `wom/server-discovery`. Access: read.
  */
 class ServerDiscovery : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "wom/server-discovery";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ServerDiscovery(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ServerDiscovery") {}
+    explicit ServerDiscovery(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ServerDiscovery") {}
     /** auto-save. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> auto_save() const { return text_("auto-save"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -425,15 +434,16 @@ public:
  * Kind `wom/verify-config`. Access: refer.
  */
 class VerifyConfig : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "wom/verify-config";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit VerifyConfig(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "VerifyConfig") {}
+    explicit VerifyConfig(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "VerifyConfig") {}
 };
 
-}
+} // namespace bigip::model::wom
 
 #endif

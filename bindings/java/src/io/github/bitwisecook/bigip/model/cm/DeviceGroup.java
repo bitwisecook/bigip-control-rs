@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.cm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * cm/device-group.
@@ -31,7 +32,9 @@ public final class DeviceGroup extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DeviceGroup(Observation observation) { super(KIND, ACCESS, observation); }
+    public DeviceGroup(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class DeviceGroup extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DeviceGroup> allIn(View view) { return all(view, KIND, DeviceGroup::new); }
+    public static Map<String, DeviceGroup> allIn(View view) {
+        return all(view, KIND, DeviceGroup::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class DeviceGroup extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * asm-sync. Default: <code>disabled</code>.
@@ -55,7 +62,9 @@ public final class DeviceGroup extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> asmSync() { return readText("asm-sync"); }
+    public Optional<String> asmSync() {
+        return readText("asm-sync");
+    }
 
     /**
      * auto-sync. Default: <code>disabled</code>.
@@ -63,7 +72,9 @@ public final class DeviceGroup extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> autoSync() { return readText("auto-sync"); }
+    public Optional<String> autoSync() {
+        return readText("auto-sync");
+    }
 
     /**
      * description.
@@ -71,7 +82,9 @@ public final class DeviceGroup extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * full-load-on-sync. Default: <code>false</code>.
@@ -79,7 +92,9 @@ public final class DeviceGroup extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fullLoadOnSync() { return readText("full-load-on-sync"); }
+    public Optional<String> fullLoadOnSync() {
+        return readText("full-load-on-sync");
+    }
 
     /**
      * hidden. Default: <code>false</code>.
@@ -87,7 +102,9 @@ public final class DeviceGroup extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hidden() { return readText("hidden"); }
+    public Optional<String> hidden() {
+        return readText("hidden");
+    }
 
     /**
      * incremental-config-sync-size-max. Default: <code>1024</code>.
@@ -95,7 +112,9 @@ public final class DeviceGroup extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong incrementalConfigSyncSizeMax() { return readInteger("incremental-config-sync-size-max"); }
+    public OptionalLong incrementalConfigSyncSizeMax() {
+        return readInteger("incremental-config-sync-size-max");
+    }
 
     /**
      * network-failover. Default: <code>enabled</code>.
@@ -103,7 +122,9 @@ public final class DeviceGroup extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> networkFailover() { return readText("network-failover"); }
+    public Optional<String> networkFailover() {
+        return readText("network-failover");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -111,7 +132,9 @@ public final class DeviceGroup extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * save-on-auto-sync. Default: <code>false</code>.
@@ -119,7 +142,9 @@ public final class DeviceGroup extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> saveOnAutoSync() { return readText("save-on-auto-sync"); }
+    public Optional<String> saveOnAutoSync() {
+        return readText("save-on-auto-sync");
+    }
 
     /**
      * type. Default: <code>sync-only</code>.
@@ -127,7 +152,9 @@ public final class DeviceGroup extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 
     /**
      * devices.
@@ -135,5 +162,7 @@ public final class DeviceGroup extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> devices() { return readText("devices"); }
+    public Optional<String> devices() {
+        return readText("devices");
+    }
 }

@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class Wom(Object):
     """wom.
 
@@ -18,7 +17,6 @@ class Wom(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class AdvertisedRoute(Object):
     """wom/advertised-route.
@@ -49,7 +47,6 @@ class AdvertisedRoute(Object):
     @property
     def origin(self) -> str | None:
         """origin. Default: ``configured``."""
-
 
 class Deduplication(Object):
     """wom/deduplication.
@@ -84,7 +81,6 @@ class Deduplication(Object):
     def max_endpoint_count(self) -> int | None:
         """max-endpoint-count. Default: ``1``."""
 
-
 class DiagnoseConn(Object):
     """wom/diagnose-conn.
 
@@ -93,7 +89,6 @@ class DiagnoseConn(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class EndpointDiscovery(Object):
     """wom/endpoint-discovery.
@@ -130,7 +125,6 @@ class EndpointDiscovery(Object):
     @property
     def mode(self) -> str | None:
         """mode. Default: ``enable-all``."""
-
 
 class LocalEndpoint(Object):
     """wom/local-endpoint.
@@ -177,7 +171,6 @@ class LocalEndpoint(Object):
     def tunnel_port(self) -> int | None:
         """tunnel-port. Default: ``443``."""
 
-
 class ProfileCifs(Object):
     """wom/profile/cifs.
 
@@ -216,7 +209,6 @@ class ProfileCifs(Object):
     @property
     def write_behind(self) -> str | None:
         """write-behind. Default: ``enabled``."""
-
 
 class ProfileIsession(Object):
     """wom/profile/isession.
@@ -269,7 +261,6 @@ class ProfileIsession(Object):
     def target_virtual(self) -> str | None:
         """target-virtual. Default: ``virtual-match-all``."""
 
-
 class ProfileMapi(Object):
     """wom/profile/mapi.
 
@@ -297,7 +288,6 @@ class ProfileMapi(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class ProfilePassthruWocPlugin(Object):
     """wom/profile/passthru-woc-plugin.
 
@@ -309,7 +299,6 @@ class ProfilePassthruWocPlugin(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class RemoteEndpoint(Object):
     """wom/remote-endpoint.
@@ -368,7 +357,6 @@ class RemoteEndpoint(Object):
     def tunnel_port(self) -> int | None:
         """tunnel-port. Default: ``443``."""
 
-
 class RemoteRoute(Object):
     """wom/remote-route.
 
@@ -377,7 +365,6 @@ class RemoteRoute(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ServerDiscovery(Object):
     """wom/server-discovery.
@@ -427,7 +414,6 @@ class ServerDiscovery(Object):
     def time_unit(self) -> str | None:
         """time-unit. Default: ``days``."""
 
-
 class VerifyConfig(Object):
     """wom/verify-config.
 
@@ -436,7 +422,6 @@ class VerifyConfig(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 __all__ = [
     "AdvertisedRoute",

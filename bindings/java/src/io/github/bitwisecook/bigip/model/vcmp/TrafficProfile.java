@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.vcmp;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * vcmp/traffic-profile.
@@ -30,7 +31,9 @@ public final class TrafficProfile extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public TrafficProfile(Observation observation) { super(KIND, ACCESS, observation); }
+    public TrafficProfile(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class TrafficProfile extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, TrafficProfile> allIn(View view) { return all(view, KIND, TrafficProfile::new); }
+    public static Map<String, TrafficProfile> allIn(View view) {
+        return all(view, KIND, TrafficProfile::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class TrafficProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * color-policer.
@@ -54,5 +61,7 @@ public final class TrafficProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> colorPolicer() { return readText("color-policer"); }
+    public Optional<String> colorPolicer() {
+        return readText("color-policer");
+    }
 }

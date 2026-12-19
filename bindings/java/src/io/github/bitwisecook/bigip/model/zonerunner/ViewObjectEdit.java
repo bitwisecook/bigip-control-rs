@@ -24,7 +24,9 @@ public final class ViewObjectEdit extends Edit {
      * @param key key of the object
      * @throws IllegalArgumentException if the key has another kind
      */
-    public ViewObjectEdit(Draft tx, Key key) { super(KIND, tx, key); }
+    public ViewObjectEdit(Draft tx, Key key) {
+        super(KIND, tx, key);
+    }
 
     /**
      * Edits one part of an object, such as a member of a pool.
@@ -33,17 +35,21 @@ public final class ViewObjectEdit extends Edit {
      * @param field catalogue name of the parts
      * @param name name of the part
      */
-    public ViewObjectEdit(Edit owner, String field, String name) { super(owner, field, name); }
+    public ViewObjectEdit(Edit owner, String field, String name) {
+        super(owner, field, name);
+    }
 
     /**
      * Sets: Clients that the view matches, after its own address.
      *
      * @param value the value. Null is refused: call <code>clearMatchClients</code>
      */
-    public void setMatchClients(String value) { change("match-clients", value, "clearMatchClients"); }
+    public void setMatchClients(String value) {
+        change("match-clients", value, "clearMatchClients");
+    }
 
-    /**
-     * Clears <code>match-clients</code>: the field takes its default.
-     */
-    public void clearMatchClients() { clearField("match-clients"); }
+    /** Clears <code>match-clients</code>: the field takes its default. */
+    public void clearMatchClients() {
+        clearField("match-clients");
+    }
 }

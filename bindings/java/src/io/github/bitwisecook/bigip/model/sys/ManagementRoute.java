@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/management-route.
@@ -31,7 +32,9 @@ public final class ManagementRoute extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ManagementRoute(Observation observation) { super(KIND, ACCESS, observation); }
+    public ManagementRoute(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ManagementRoute extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ManagementRoute> allIn(View view) { return all(view, KIND, ManagementRoute::new); }
+    public static Map<String, ManagementRoute> allIn(View view) {
+        return all(view, KIND, ManagementRoute::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class ManagementRoute extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -55,7 +62,9 @@ public final class ManagementRoute extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * gateway.
@@ -63,7 +72,9 @@ public final class ManagementRoute extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> gateway() { return readText("gateway"); }
+    public Optional<String> gateway() {
+        return readText("gateway");
+    }
 
     /**
      * mtu. Default: <code>1500</code>.
@@ -71,7 +82,9 @@ public final class ManagementRoute extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong mtu() { return readInteger("mtu"); }
+    public OptionalLong mtu() {
+        return readInteger("mtu");
+    }
 
     /**
      * network.
@@ -79,7 +92,9 @@ public final class ManagementRoute extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> network() { return readText("network"); }
+    public Optional<String> network() {
+        return readText("network");
+    }
 
     /**
      * type. Default: <code>gateway</code>.
@@ -87,5 +102,7 @@ public final class ManagementRoute extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 }

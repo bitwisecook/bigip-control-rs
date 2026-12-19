@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * security/log/profile/application.
@@ -30,7 +31,9 @@ public final class LogProfileApplication extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public LogProfileApplication(Observation observation) { super(KIND, ACCESS, observation); }
+    public LogProfileApplication(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class LogProfileApplication extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, LogProfileApplication> allIn(View view) { return all(view, KIND, LogProfileApplication::new); }
+    public static Map<String, LogProfileApplication> allIn(View view) {
+        return all(view, KIND, LogProfileApplication::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class LogProfileApplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * facility. Default: <code>local0</code>.
@@ -54,7 +61,9 @@ public final class LogProfileApplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> facility() { return readText("facility"); }
+    public Optional<String> facility() {
+        return readText("facility");
+    }
 
     /**
      * guarantee-logging. Default: <code>disabled</code>.
@@ -62,7 +71,9 @@ public final class LogProfileApplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> guaranteeLogging() { return readText("guarantee-logging"); }
+    public Optional<String> guaranteeLogging() {
+        return readText("guarantee-logging");
+    }
 
     /**
      * guarantee-response-logging. Default: <code>disabled</code>.
@@ -70,7 +81,9 @@ public final class LogProfileApplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> guaranteeResponseLogging() { return readText("guarantee-response-logging"); }
+    public Optional<String> guaranteeResponseLogging() {
+        return readText("guarantee-response-logging");
+    }
 
     /**
      * local-storage. Default: <code>enabled</code>.
@@ -78,7 +91,9 @@ public final class LogProfileApplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> localStorage() { return readText("local-storage"); }
+    public Optional<String> localStorage() {
+        return readText("local-storage");
+    }
 
     /**
      * logic-operation. Default: <code>or</code>.
@@ -86,7 +101,9 @@ public final class LogProfileApplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logicOperation() { return readText("logic-operation"); }
+    public Optional<String> logicOperation() {
+        return readText("logic-operation");
+    }
 
     /**
      * maximum-entry-length. Default: <code>2k</code>.
@@ -94,7 +111,9 @@ public final class LogProfileApplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> maximumEntryLength() { return readText("maximum-entry-length"); }
+    public Optional<String> maximumEntryLength() {
+        return readText("maximum-entry-length");
+    }
 
     /**
      * maximum-header-size. Default: <code>0</code>.
@@ -102,7 +121,9 @@ public final class LogProfileApplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> maximumHeaderSize() { return readText("maximum-header-size"); }
+    public Optional<String> maximumHeaderSize() {
+        return readText("maximum-header-size");
+    }
 
     /**
      * maximum-query-size. Default: <code>0</code>.
@@ -110,7 +131,9 @@ public final class LogProfileApplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> maximumQuerySize() { return readText("maximum-query-size"); }
+    public Optional<String> maximumQuerySize() {
+        return readText("maximum-query-size");
+    }
 
     /**
      * maximum-request-size. Default: <code>0</code>.
@@ -118,7 +141,9 @@ public final class LogProfileApplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> maximumRequestSize() { return readText("maximum-request-size"); }
+    public Optional<String> maximumRequestSize() {
+        return readText("maximum-request-size");
+    }
 
     /**
      * protocol. Default: <code>tcp</code>.
@@ -126,7 +151,9 @@ public final class LogProfileApplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> protocol() { return readText("protocol"); }
+    public Optional<String> protocol() {
+        return readText("protocol");
+    }
 
     /**
      * remote-storage. Default: <code>none</code>.
@@ -134,7 +161,9 @@ public final class LogProfileApplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> remoteStorage() { return readText("remote-storage"); }
+    public Optional<String> remoteStorage() {
+        return readText("remote-storage");
+    }
 
     /**
      * report-anomalies. Default: <code>disabled</code>.
@@ -142,7 +171,9 @@ public final class LogProfileApplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> reportAnomalies() { return readText("report-anomalies"); }
+    public Optional<String> reportAnomalies() {
+        return readText("report-anomalies");
+    }
 
     /**
      * response-logging. Default: <code>none</code>.
@@ -150,5 +181,7 @@ public final class LogProfileApplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> responseLogging() { return readText("response-logging"); }
+    public Optional<String> responseLogging() {
+        return readText("response-logging");
+    }
 }

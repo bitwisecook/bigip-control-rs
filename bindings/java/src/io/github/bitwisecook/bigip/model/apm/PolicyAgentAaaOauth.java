@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * apm/policy/agent/aaa-oauth.
@@ -30,7 +31,9 @@ public final class PolicyAgentAaaOauth extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyAgentAaaOauth(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicyAgentAaaOauth(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class PolicyAgentAaaOauth extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicyAgentAaaOauth> allIn(View view) { return all(view, KIND, PolicyAgentAaaOauth::new); }
+    public static Map<String, PolicyAgentAaaOauth> allIn(View view) {
+        return all(view, KIND, PolicyAgentAaaOauth::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class PolicyAgentAaaOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * auth-redirect-request.
@@ -54,7 +61,9 @@ public final class PolicyAgentAaaOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authRedirectRequest() { return readText("auth-redirect-request"); }
+    public Optional<String> authRedirectRequest() {
+        return readText("auth-redirect-request");
+    }
 
     /**
      * grant-type. Default: <code>authorization-code</code>.
@@ -62,7 +71,9 @@ public final class PolicyAgentAaaOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> grantType() { return readText("grant-type"); }
+    public Optional<String> grantType() {
+        return readText("grant-type");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -70,15 +81,20 @@ public final class PolicyAgentAaaOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
-     * redirection-uri. Default: <code>https://%&#123;session.server.network.name&#125;/oauth/client/redirect</code>.
+     * redirection-uri. Default: <code>
+     * https://%&#123;session.server.network.name&#125;/oauth/client/redirect</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> redirectionUri() { return readText("redirection-uri"); }
+    public Optional<String> redirectionUri() {
+        return readText("redirection-uri");
+    }
 
     /**
      * scope.
@@ -86,7 +102,9 @@ public final class PolicyAgentAaaOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> scope() { return readText("scope"); }
+    public Optional<String> scope() {
+        return readText("scope");
+    }
 
     /**
      * server.
@@ -94,7 +112,9 @@ public final class PolicyAgentAaaOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> server() { return readText("server"); }
+    public Optional<String> server() {
+        return readText("server");
+    }
 
     /**
      * token-refresh-request.
@@ -102,7 +122,9 @@ public final class PolicyAgentAaaOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tokenRefreshRequest() { return readText("token-refresh-request"); }
+    public Optional<String> tokenRefreshRequest() {
+        return readText("token-refresh-request");
+    }
 
     /**
      * token-request.
@@ -110,7 +132,9 @@ public final class PolicyAgentAaaOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tokenRequest() { return readText("token-request"); }
+    public Optional<String> tokenRequest() {
+        return readText("token-request");
+    }
 
     /**
      * type. Default: <code>client</code>.
@@ -118,7 +142,9 @@ public final class PolicyAgentAaaOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 
     /**
      * validation-scopes-request.
@@ -126,5 +152,7 @@ public final class PolicyAgentAaaOauth extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> validationScopesRequest() { return readText("validation-scopes-request"); }
+    public Optional<String> validationScopesRequest() {
+        return readText("validation-scopes-request");
+    }
 }

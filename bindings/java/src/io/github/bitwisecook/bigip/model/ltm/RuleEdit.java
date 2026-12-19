@@ -11,8 +11,8 @@ import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
 
 /**
- * The changes to one <code>ltm/rule</code> in a transaction. A setter sets a field, and a
- * <code>clear</code> method gives it back its default. The edits do no I/O.
+ * The changes to one <code>ltm/rule</code> in a transaction. A setter sets a field, and a <code>
+ * clear</code> method gives it back its default. The edits do no I/O.
  */
 public final class RuleEdit extends Edit {
     /** The kind. */
@@ -25,7 +25,9 @@ public final class RuleEdit extends Edit {
      * @param key key of the object
      * @throws IllegalArgumentException if the key has another kind
      */
-    public RuleEdit(Draft tx, Key key) { super(KIND, tx, key); }
+    public RuleEdit(Draft tx, Key key) {
+        super(KIND, tx, key);
+    }
 
     /**
      * Edits one part of an object, such as a member of a pool.
@@ -34,161 +36,189 @@ public final class RuleEdit extends Edit {
      * @param field catalogue name of the parts
      * @param name name of the part
      */
-    public RuleEdit(Edit owner, String field, String name) { super(owner, field, name); }
+    public RuleEdit(Edit owner, String field, String name) {
+        super(owner, field, name);
+    }
 
     /**
      * Sets: Definition.
      *
      * @param value the value. Null is refused: call <code>clearDefinition</code>
      */
-    public void setDefinition(String value) { change("definition", value, "clearDefinition"); }
+    public void setDefinition(String value) {
+        change("definition", value, "clearDefinition");
+    }
 
-    /**
-     * Clears <code>definition</code>: the field takes its default.
-     */
-    public void clearDefinition() { clearField("definition"); }
+    /** Clears <code>definition</code>: the field takes its default. */
+    public void clearDefinition() {
+        clearField("definition");
+    }
 
     /**
      * Sets: action. Default: <code>none</code>.
      *
      * @param value the value. Null is refused: call <code>clearAction</code>
      */
-    public void setAction(String value) { change("action", value, "clearAction"); }
+    public void setAction(String value) {
+        change("action", value, "clearAction");
+    }
 
-    /**
-     * Clears <code>action</code>: the field takes its default.
-     */
-    public void clearAction() { clearField("action"); }
+    /** Clears <code>action</code>: the field takes its default. */
+    public void clearAction() {
+        clearField("action");
+    }
 
     /**
      * Sets: app-service.
      *
      * @param value the value. Null is refused: call <code>clearAppService</code>
      */
-    public void setAppService(String value) { change("app-service", value, "clearAppService"); }
+    public void setAppService(String value) {
+        change("app-service", value, "clearAppService");
+    }
 
-    /**
-     * Clears <code>app-service</code>: the field takes its default.
-     */
-    public void clearAppService() { clearField("app-service"); }
+    /** Clears <code>app-service</code>: the field takes its default. */
+    public void clearAppService() {
+        clearField("app-service");
+    }
 
     /**
      * Sets: definition-checksum.
      *
      * @param value the value. Null is refused: call <code>clearDefinitionChecksum</code>
      */
-    public void setDefinitionChecksum(String value) { change("definition-checksum", value, "clearDefinitionChecksum"); }
+    public void setDefinitionChecksum(String value) {
+        change("definition-checksum", value, "clearDefinitionChecksum");
+    }
 
-    /**
-     * Clears <code>definition-checksum</code>: the field takes its default.
-     */
-    public void clearDefinitionChecksum() { clearField("definition-checksum"); }
+    /** Clears <code>definition-checksum</code>: the field takes its default. */
+    public void clearDefinitionChecksum() {
+        clearField("definition-checksum");
+    }
 
     /**
      * Sets: definition-signature.
      *
      * @param value the value. Null is refused: call <code>clearDefinitionSignature</code>
      */
-    public void setDefinitionSignature(String value) { change("definition-signature", value, "clearDefinitionSignature"); }
+    public void setDefinitionSignature(String value) {
+        change("definition-signature", value, "clearDefinitionSignature");
+    }
 
-    /**
-     * Clears <code>definition-signature</code>: the field takes its default.
-     */
-    public void clearDefinitionSignature() { clearField("definition-signature"); }
+    /** Clears <code>definition-signature</code>: the field takes its default. */
+    public void clearDefinitionSignature() {
+        clearField("definition-signature");
+    }
 
     /**
      * Sets: hidden.
      *
      * @param value the value
      */
-    public void setHidden(boolean value) { change("hidden", Value.of(value)); }
+    public void setHidden(boolean value) {
+        change("hidden", Value.of(value));
+    }
 
-    /**
-     * Clears <code>hidden</code>: the field takes its default.
-     */
-    public void clearHidden() { clearField("hidden"); }
+    /** Clears <code>hidden</code>: the field takes its default. */
+    public void clearHidden() {
+        clearField("hidden");
+    }
 
     /**
      * Sets: ignore-verification.
      *
      * @param value the value. Null is refused: call <code>clearIgnoreVerification</code>
      */
-    public void setIgnoreVerification(String value) { change("ignore-verification", value, "clearIgnoreVerification"); }
+    public void setIgnoreVerification(String value) {
+        change("ignore-verification", value, "clearIgnoreVerification");
+    }
 
-    /**
-     * Clears <code>ignore-verification</code>: the field takes its default.
-     */
-    public void clearIgnoreVerification() { clearField("ignore-verification"); }
+    /** Clears <code>ignore-verification</code>: the field takes its default. */
+    public void clearIgnoreVerification() {
+        clearField("ignore-verification");
+    }
 
     /**
      * Sets: nodelete.
      *
      * @param value the value
      */
-    public void setNodelete(boolean value) { change("nodelete", Value.of(value)); }
+    public void setNodelete(boolean value) {
+        change("nodelete", Value.of(value));
+    }
 
-    /**
-     * Clears <code>nodelete</code>: the field takes its default.
-     */
-    public void clearNodelete() { clearField("nodelete"); }
+    /** Clears <code>nodelete</code>: the field takes its default. */
+    public void clearNodelete() {
+        clearField("nodelete");
+    }
 
     /**
      * Sets: nowrite.
      *
      * @param value the value
      */
-    public void setNowrite(boolean value) { change("nowrite", Value.of(value)); }
+    public void setNowrite(boolean value) {
+        change("nowrite", Value.of(value));
+    }
 
-    /**
-     * Clears <code>nowrite</code>: the field takes its default.
-     */
-    public void clearNowrite() { clearField("nowrite"); }
+    /** Clears <code>nowrite</code>: the field takes its default. */
+    public void clearNowrite() {
+        clearField("nowrite");
+    }
 
     /**
      * Sets: tm-partition.
      *
      * @param value the value. Null is refused: call <code>clearTmPartition</code>
      */
-    public void setTmPartition(String value) { change("tm-partition", value, "clearTmPartition"); }
+    public void setTmPartition(String value) {
+        change("tm-partition", value, "clearTmPartition");
+    }
 
-    /**
-     * Clears <code>tm-partition</code>: the field takes its default.
-     */
-    public void clearTmPartition() { clearField("tm-partition"); }
+    /** Clears <code>tm-partition</code>: the field takes its default. */
+    public void clearTmPartition() {
+        clearField("tm-partition");
+    }
 
     /**
      * Sets: plugin.
      *
      * @param value the value. Null is refused: call <code>clearPlugin</code>
      */
-    public void setPlugin(String value) { change("plugin", value, "clearPlugin"); }
+    public void setPlugin(String value) {
+        change("plugin", value, "clearPlugin");
+    }
 
-    /**
-     * Clears <code>plugin</code>: the field takes its default.
-     */
-    public void clearPlugin() { clearField("plugin"); }
+    /** Clears <code>plugin</code>: the field takes its default. */
+    public void clearPlugin() {
+        clearField("plugin");
+    }
 
     /**
      * Sets: public-cert.
      *
      * @param value the value. Null is refused: call <code>clearPublicCert</code>
      */
-    public void setPublicCert(String value) { change("public-cert", value, "clearPublicCert"); }
+    public void setPublicCert(String value) {
+        change("public-cert", value, "clearPublicCert");
+    }
 
-    /**
-     * Clears <code>public-cert</code>: the field takes its default.
-     */
-    public void clearPublicCert() { clearField("public-cert"); }
+    /** Clears <code>public-cert</code>: the field takes its default. */
+    public void clearPublicCert() {
+        clearField("public-cert");
+    }
 
     /**
      * Sets: signing-key.
      *
      * @param value the value. Null is refused: call <code>clearSigningKey</code>
      */
-    public void setSigningKey(String value) { change("signing-key", value, "clearSigningKey"); }
+    public void setSigningKey(String value) {
+        change("signing-key", value, "clearSigningKey");
+    }
 
-    /**
-     * Clears <code>signing-key</code>: the field takes its default.
-     */
-    public void clearSigningKey() { clearField("signing-key"); }
+    /** Clears <code>signing-key</code>: the field takes its default. */
+    public void clearSigningKey() {
+        clearField("signing-key");
+    }
 }

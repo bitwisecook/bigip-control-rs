@@ -42,7 +42,7 @@ class WatchTrafficgroupDevice;
  * Kind `cm`. Access: refer.
  */
 class Cm : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm";
     /** What a program can do with the objects of the kind. */
@@ -57,7 +57,7 @@ public:
  * Kind `cm/add-to-trust`. Access: read.
  */
 class AddToTrust : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/add-to-trust";
     /** What a program can do with the objects of the kind. */
@@ -94,7 +94,7 @@ public:
  * Kind `cm/cert`. Access: read.
  */
 class Cert : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/cert";
     /** What a program can do with the objects of the kind. */
@@ -163,7 +163,7 @@ public:
  * Kind `cm/config-sync`. Access: refer.
  */
 class ConfigSync : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/config-sync";
     /** What a program can do with the objects of the kind. */
@@ -178,13 +178,14 @@ public:
  * Kind `cm/device`. Access: read.
  */
 class DeviceObject : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/device";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DeviceObject(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DeviceObject") {}
+    explicit DeviceObject(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DeviceObject") {}
     /** active-modules. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> active_modules() const { return text_("active-modules"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
@@ -261,7 +262,7 @@ public:
  * Kind `cm/device-group`. Access: read.
  */
 class DeviceGroup : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/device-group";
     /** What a program can do with the objects of the kind. */
@@ -280,8 +281,11 @@ public:
     ::std::optional<::std::string> full_load_on_sync() const { return text_("full-load-on-sync"); }
     /** hidden. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> hidden() const { return text_("hidden"); }
-    /** incremental-config-sync-size-max. Default: `1024`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> incremental_config_sync_size_max() const { return integer_("incremental-config-sync-size-max"); }
+    /** incremental-config-sync-size-max. Default: `1024`. @throws bigip::not_loaded_error If the load did not read it.
+     */
+    ::std::optional<::std::int64_t> incremental_config_sync_size_max() const {
+        return integer_("incremental-config-sync-size-max");
+    }
     /** network-failover. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> network_failover() const { return text_("network-failover"); }
     /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -300,13 +304,14 @@ public:
  * Kind `cm/device-group/devices`. Access: read.
  */
 class DeviceGroupDevices : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/device-group/devices";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DeviceGroupDevices(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DeviceGroupDevices") {}
+    explicit DeviceGroupDevices(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DeviceGroupDevices") {}
     /** set-sync-leader. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> set_sync_leader() const { return flag_("set-sync-leader"); }
 };
@@ -317,13 +322,14 @@ public:
  * Kind `cm/failover-status`. Access: refer.
  */
 class FailoverStatus : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/failover-status";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FailoverStatus(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FailoverStatus") {}
+    explicit FailoverStatus(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FailoverStatus") {}
 };
 
 /**
@@ -332,7 +338,7 @@ public:
  * Kind `cm/key`. Access: read.
  */
 class KeyObject : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/key";
     /** What a program can do with the objects of the kind. */
@@ -383,13 +389,14 @@ public:
  * Kind `cm/remove-from-trust`. Access: read.
  */
 class RemoveFromTrust : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/remove-from-trust";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RemoveFromTrust(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "RemoveFromTrust") {}
+    explicit RemoveFromTrust(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "RemoveFromTrust") {}
     /** ca-device. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> ca_device() const { return flag_("ca-device"); }
     /** device-name. @throws bigip::not_loaded_error If the load did not read it. */
@@ -404,13 +411,14 @@ public:
  * Kind `cm/sha1-fingerprint`. Access: refer.
  */
 class Sha1Fingerprint : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/sha1-fingerprint";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Sha1Fingerprint(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Sha1Fingerprint") {}
+    explicit Sha1Fingerprint(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "Sha1Fingerprint") {}
 };
 
 /**
@@ -419,13 +427,14 @@ public:
  * Kind `cm/sniff-updates`. Access: refer.
  */
 class SniffUpdates : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/sniff-updates";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SniffUpdates(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "SniffUpdates") {}
+    explicit SniffUpdates(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "SniffUpdates") {}
 };
 
 /**
@@ -434,7 +443,7 @@ public:
  * Kind `cm/sync-status`. Access: refer.
  */
 class SyncStatus : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/sync-status";
     /** What a program can do with the objects of the kind. */
@@ -449,13 +458,14 @@ public:
  * Kind `cm/traffic-group`. Access: read.
  */
 class TrafficGroup : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/traffic-group";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TrafficGroup(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "TrafficGroup") {}
+    explicit TrafficGroup(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "TrafficGroup") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** auto-failback-enabled. @throws bigip::not_loaded_error If the load did not read it. */
@@ -490,7 +500,7 @@ public:
  * Kind `cm/trust-domain`. Access: read.
  */
 class TrustDomain : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/trust-domain";
     /** What a program can do with the objects of the kind. */
@@ -543,13 +553,14 @@ public:
  * Kind `cm/watch-devicegroup-device`. Access: refer.
  */
 class WatchDevicegroupDevice : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/watch-devicegroup-device";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit WatchDevicegroupDevice(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "WatchDevicegroupDevice") {}
+    explicit WatchDevicegroupDevice(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "WatchDevicegroupDevice") {}
 };
 
 /**
@@ -558,13 +569,14 @@ public:
  * Kind `cm/watch-sys-device`. Access: refer.
  */
 class WatchSysDevice : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/watch-sys-device";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit WatchSysDevice(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "WatchSysDevice") {}
+    explicit WatchSysDevice(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "WatchSysDevice") {}
 };
 
 /**
@@ -573,15 +585,16 @@ public:
  * Kind `cm/watch-trafficgroup-device`. Access: refer.
  */
 class WatchTrafficgroupDevice : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/watch-trafficgroup-device";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit WatchTrafficgroupDevice(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "WatchTrafficgroupDevice") {}
+    explicit WatchTrafficgroupDevice(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "WatchTrafficgroupDevice") {}
 };
 
-}
+} // namespace bigip::model::cm
 
 #endif

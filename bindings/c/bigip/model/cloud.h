@@ -79,7 +79,8 @@ typedef struct bigip_cloud_services_iapp {
 /** The access to `cloud/cm/device-group`: `refer`. */
 #define BIGIP_CLOUD_CM_DEVICE_GROUP_ACCESS "refer"
 /** True, and the object, if the observation has the kind `cloud/cm/device-group`. */
-static inline bool bigip_cloud_cm_device_group_of(const bigip_observation *observation, bigip_cloud_cm_device_group *object) {
+static inline bool bigip_cloud_cm_device_group_of(const bigip_observation *observation,
+                                                  bigip_cloud_cm_device_group *object) {
     return bigip_model_of(observation, "cloud/cm/device-group", &object->observation);
 }
 
@@ -90,7 +91,8 @@ static inline bool bigip_cloud_cm_device_group_of(const bigip_observation *obser
 /** The access to `cloud/ltm/node-addresses`: `refer`. */
 #define BIGIP_CLOUD_LTM_NODE_ADDRESSES_ACCESS "refer"
 /** True, and the object, if the observation has the kind `cloud/ltm/node-addresses`. */
-static inline bool bigip_cloud_ltm_node_addresses_of(const bigip_observation *observation, bigip_cloud_ltm_node_addresses *object) {
+static inline bool bigip_cloud_ltm_node_addresses_of(const bigip_observation *observation,
+                                                     bigip_cloud_ltm_node_addresses *object) {
     return bigip_model_of(observation, "cloud/ltm/node-addresses", &object->observation);
 }
 
@@ -101,7 +103,8 @@ static inline bool bigip_cloud_ltm_node_addresses_of(const bigip_observation *ob
 /** The access to `cloud/ltm/pool-members`: `refer`. */
 #define BIGIP_CLOUD_LTM_POOL_MEMBERS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `cloud/ltm/pool-members`. */
-static inline bool bigip_cloud_ltm_pool_members_of(const bigip_observation *observation, bigip_cloud_ltm_pool_members *object) {
+static inline bool bigip_cloud_ltm_pool_members_of(const bigip_observation *observation,
+                                                   bigip_cloud_ltm_pool_members *object) {
     return bigip_model_of(observation, "cloud/ltm/pool-members", &object->observation);
 }
 
@@ -112,7 +115,8 @@ static inline bool bigip_cloud_ltm_pool_members_of(const bigip_observation *obse
 /** The access to `cloud/ltm/pools`: `refer`. */
 #define BIGIP_CLOUD_LTM_POOLS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `cloud/ltm/pools`. */
-static inline bool bigip_cloud_ltm_pools_of(const bigip_observation *observation, bigip_cloud_ltm_pools *object) {
+static inline bool bigip_cloud_ltm_pools_of(const bigip_observation *observation,
+                                            bigip_cloud_ltm_pools *object) {
     return bigip_model_of(observation, "cloud/ltm/pools", &object->observation);
 }
 
@@ -123,7 +127,8 @@ static inline bool bigip_cloud_ltm_pools_of(const bigip_observation *observation
 /** The access to `cloud/ltm/virtual-servers`: `refer`. */
 #define BIGIP_CLOUD_LTM_VIRTUAL_SERVERS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `cloud/ltm/virtual-servers`. */
-static inline bool bigip_cloud_ltm_virtual_servers_of(const bigip_observation *observation, bigip_cloud_ltm_virtual_servers *object) {
+static inline bool bigip_cloud_ltm_virtual_servers_of(const bigip_observation *observation,
+                                                      bigip_cloud_ltm_virtual_servers *object) {
     return bigip_model_of(observation, "cloud/ltm/virtual-servers", &object->observation);
 }
 
@@ -134,7 +139,8 @@ static inline bool bigip_cloud_ltm_virtual_servers_of(const bigip_observation *o
 /** The access to `cloud/services/iapp`: `refer`. */
 #define BIGIP_CLOUD_SERVICES_IAPP_ACCESS "refer"
 /** True, and the object, if the observation has the kind `cloud/services/iapp`. */
-static inline bool bigip_cloud_services_iapp_of(const bigip_observation *observation, bigip_cloud_services_iapp *object) {
+static inline bool bigip_cloud_services_iapp_of(const bigip_observation *observation,
+                                                bigip_cloud_services_iapp *object) {
     return bigip_model_of(observation, "cloud/services/iapp", &object->observation);
 }
 

@@ -5,10 +5,11 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.List;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+
+import java.util.List;
 
 /**
  * The changes to one <code>ltm/cipher/group</code> in a transaction. A setter sets a field, and a
@@ -25,7 +26,9 @@ public final class CipherGroupEdit extends Edit {
      * @param key key of the object
      * @throws IllegalArgumentException if the key has another kind
      */
-    public CipherGroupEdit(Draft tx, Key key) { super(KIND, tx, key); }
+    public CipherGroupEdit(Draft tx, Key key) {
+        super(KIND, tx, key);
+    }
 
     /**
      * Edits one part of an object, such as a member of a pool.
@@ -34,89 +37,105 @@ public final class CipherGroupEdit extends Edit {
      * @param field catalogue name of the parts
      * @param name name of the part
      */
-    public CipherGroupEdit(Edit owner, String field, String name) { super(owner, field, name); }
+    public CipherGroupEdit(Edit owner, String field, String name) {
+        super(owner, field, name);
+    }
 
     /**
      * Sets: Allow.
      *
      * @param value the value. Null is refused: call <code>clearAllow</code>
      */
-    public void setAllow(List<String> value) { change("allow", value, "clearAllow"); }
+    public void setAllow(List<String> value) {
+        change("allow", value, "clearAllow");
+    }
 
-    /**
-     * Clears <code>allow</code>: the field takes its default.
-     */
-    public void clearAllow() { clearField("allow"); }
+    /** Clears <code>allow</code>: the field takes its default. */
+    public void clearAllow() {
+        clearField("allow");
+    }
 
     /**
      * Sets: Require.
      *
      * @param value the value. Null is refused: call <code>clearRequire</code>
      */
-    public void setRequire(List<String> value) { change("require", value, "clearRequire"); }
+    public void setRequire(List<String> value) {
+        change("require", value, "clearRequire");
+    }
 
-    /**
-     * Clears <code>require</code>: the field takes its default.
-     */
-    public void clearRequire() { clearField("require"); }
+    /** Clears <code>require</code>: the field takes its default. */
+    public void clearRequire() {
+        clearField("require");
+    }
 
     /**
      * Sets: Exclude.
      *
      * @param value the value. Null is refused: call <code>clearExclude</code>
      */
-    public void setExclude(List<String> value) { change("exclude", value, "clearExclude"); }
+    public void setExclude(List<String> value) {
+        change("exclude", value, "clearExclude");
+    }
 
-    /**
-     * Clears <code>exclude</code>: the field takes its default.
-     */
-    public void clearExclude() { clearField("exclude"); }
+    /** Clears <code>exclude</code>: the field takes its default. */
+    public void clearExclude() {
+        clearField("exclude");
+    }
 
     /**
      * Sets: app-service.
      *
      * @param value the value. Null is refused: call <code>clearAppService</code>
      */
-    public void setAppService(String value) { change("app-service", value, "clearAppService"); }
+    public void setAppService(String value) {
+        change("app-service", value, "clearAppService");
+    }
 
-    /**
-     * Clears <code>app-service</code>: the field takes its default.
-     */
-    public void clearAppService() { clearField("app-service"); }
+    /** Clears <code>app-service</code>: the field takes its default. */
+    public void clearAppService() {
+        clearField("app-service");
+    }
 
     /**
      * Sets: description.
      *
      * @param value the value. Null is refused: call <code>clearDescription</code>
      */
-    public void setDescription(String value) { change("description", value, "clearDescription"); }
+    public void setDescription(String value) {
+        change("description", value, "clearDescription");
+    }
 
-    /**
-     * Clears <code>description</code>: the field takes its default.
-     */
-    public void clearDescription() { clearField("description"); }
+    /** Clears <code>description</code>: the field takes its default. */
+    public void clearDescription() {
+        clearField("description");
+    }
 
     /**
      * Sets: ordering. Default: <code>default</code>.
      *
      * @param value the value. Null is refused: call <code>clearOrdering</code>
      */
-    public void setOrdering(String value) { change("ordering", value, "clearOrdering"); }
+    public void setOrdering(String value) {
+        change("ordering", value, "clearOrdering");
+    }
 
-    /**
-     * Clears <code>ordering</code>: the field takes its default.
-     */
-    public void clearOrdering() { clearField("ordering"); }
+    /** Clears <code>ordering</code>: the field takes its default. */
+    public void clearOrdering() {
+        clearField("ordering");
+    }
 
     /**
      * Sets: tm-partition. Default: <code>Common</code>.
      *
      * @param value the value. Null is refused: call <code>clearTmPartition</code>
      */
-    public void setTmPartition(String value) { change("tm-partition", value, "clearTmPartition"); }
+    public void setTmPartition(String value) {
+        change("tm-partition", value, "clearTmPartition");
+    }
 
-    /**
-     * Clears <code>tm-partition</code>: the field takes its default.
-     */
-    public void clearTmPartition() { clearField("tm-partition"); }
+    /** Clears <code>tm-partition</code>: the field takes its default. */
+    public void clearTmPartition() {
+        clearField("tm-partition");
+    }
 }

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * security/log/storage-field.
@@ -31,7 +32,9 @@ public final class LogStorageField extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public LogStorageField(Observation observation) { super(KIND, ACCESS, observation); }
+    public LogStorageField(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class LogStorageField extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, LogStorageField> allIn(View view) { return all(view, KIND, LogStorageField::new); }
+    public static Map<String, LogStorageField> allIn(View view) {
+        return all(view, KIND, LogStorageField::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class LogStorageField extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * format. Default: <code>s</code>.
@@ -55,7 +62,9 @@ public final class LogStorageField extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> format() { return readText("format"); }
+    public Optional<String> format() {
+        return readText("format");
+    }
 
     /**
      * hidden. Default: <code>false</code>.
@@ -63,7 +72,9 @@ public final class LogStorageField extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hidden() { return readText("hidden"); }
+    public Optional<String> hidden() {
+        return readText("hidden");
+    }
 
     /**
      * id.
@@ -71,5 +82,7 @@ public final class LogStorageField extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong id() { return readInteger("id"); }
+    public OptionalLong id() {
+        return readInteger("id");
+    }
 }

@@ -11,88 +11,107 @@
 package io.github.bitwisecook.bigip.kotlin.model.vcmp
 
 import io.github.bitwisecook.bigip.kotlin.model.orNull
-import io.github.bitwisecook.bigip.model.vcmp.Global
 import io.github.bitwisecook.bigip.model.vcmp.Guest
-import io.github.bitwisecook.bigip.model.vcmp.HealthHaStatus
-import io.github.bitwisecook.bigip.model.vcmp.HealthModuleProvision
-import io.github.bitwisecook.bigip.model.vcmp.HealthPrompt
-import io.github.bitwisecook.bigip.model.vcmp.HealthSoftware
 import io.github.bitwisecook.bigip.model.vcmp.TrafficProfile
-import io.github.bitwisecook.bigip.model.vcmp.Vcmp
 import io.github.bitwisecook.bigip.model.vcmp.VirtualDisk
 import io.github.bitwisecook.bigip.model.vcmp.VirtualDiskTemplate
 
 /** allowed-slots. */
-val Guest.allowedSlots: Long? get() = allowedSlots().orNull()
+val Guest.allowedSlots: Long?
+    get() = allowedSlots().orNull()
 
 /** app-service. */
-val Guest.appService: String? get() = appService().orElse(null)
+val Guest.appService: String?
+    get() = appService().orElse(null)
 
 /** assigned-slots. */
-val Guest.assignedSlots: Long? get() = assignedSlots().orNull()
+val Guest.assignedSlots: Long?
+    get() = assignedSlots().orNull()
 
 /** boot-priority. Default: `65535`. */
-val Guest.bootPriority: Long? get() = bootPriority().orNull()
+val Guest.bootPriority: Long?
+    get() = bootPriority().orNull()
 
 /** cores-per-slot. Default: `0`. */
-val Guest.coresPerSlot: Long? get() = coresPerSlot().orNull()
+val Guest.coresPerSlot: Long?
+    get() = coresPerSlot().orNull()
 
 /** hostname. */
-val Guest.hostname: String? get() = hostname().orElse(null)
+val Guest.hostname: String?
+    get() = hostname().orElse(null)
 
 /** initial-hotfix. */
-val Guest.initialHotfix: String? get() = initialHotfix().orElse(null)
+val Guest.initialHotfix: String?
+    get() = initialHotfix().orElse(null)
 
 /** initial-image. */
-val Guest.initialImage: String? get() = initialImage().orElse(null)
+val Guest.initialImage: String?
+    get() = initialImage().orElse(null)
 
 /** management-gw. */
-val Guest.managementGw: String? get() = managementGw().orElse(null)
+val Guest.managementGw: String?
+    get() = managementGw().orElse(null)
 
 /** management-ip. */
-val Guest.managementIp: String? get() = managementIp().orElse(null)
+val Guest.managementIp: String?
+    get() = managementIp().orElse(null)
 
 /** management-network. Default: `bridged`. */
-val Guest.managementNetwork: String? get() = managementNetwork().orElse(null)
+val Guest.managementNetwork: String?
+    get() = managementNetwork().orElse(null)
 
 /** min-slots. Default: `1`. */
-val Guest.minSlots: Long? get() = minSlots().orNull()
+val Guest.minSlots: Long?
+    get() = minSlots().orNull()
 
 /** preferred-slots. */
-val Guest.preferredSlots: Long? get() = preferredSlots().orNull()
+val Guest.preferredSlots: Long?
+    get() = preferredSlots().orNull()
 
 /** slots. Default: `1`. */
-val Guest.slots: Long? get() = slots().orNull()
+val Guest.slots: Long?
+    get() = slots().orNull()
 
 /** ssl-mode. Default: `shared`. */
-val Guest.sslMode: String? get() = sslMode().orElse(null)
+val Guest.sslMode: String?
+    get() = sslMode().orElse(null)
 
 /** state. Default: `configured`. */
-val Guest.state: String? get() = state().orElse(null)
+val Guest.state: String?
+    get() = state().orElse(null)
 
 /** sym-unit-key. */
-val Guest.symUnitKey: String? get() = symUnitKey().orElse(null)
+val Guest.symUnitKey: String?
+    get() = symUnitKey().orElse(null)
 
 /** traffic-profile. */
-val Guest.trafficProfile: String? get() = trafficProfile().orElse(null)
+val Guest.trafficProfile: String?
+    get() = trafficProfile().orElse(null)
 
 /** virtual-disk. */
-val Guest.virtualDisk: String? get() = virtualDisk().orElse(null)
+val Guest.virtualDisk: String?
+    get() = virtualDisk().orElse(null)
 
 /** vlans. */
-val Guest.vlans: List<String>? get() = vlans().orElse(null)
+val Guest.vlans: List<String>?
+    get() = vlans().orElse(null)
 
 /** app-service. */
-val TrafficProfile.appService: String? get() = appService().orElse(null)
+val TrafficProfile.appService: String?
+    get() = appService().orElse(null)
 
 /** color-policer. */
-val TrafficProfile.colorPolicer: String? get() = colorPolicer().orElse(null)
+val TrafficProfile.colorPolicer: String?
+    get() = colorPolicer().orElse(null)
 
 /** operating-system. Default: `unknown`. */
-val VirtualDisk.operatingSystem: String? get() = operatingSystem().orElse(null)
+val VirtualDisk.operatingSystem: String?
+    get() = operatingSystem().orElse(null)
 
 /** iso-version. */
-val VirtualDiskTemplate.isoVersion: String? get() = isoVersion().orElse(null)
+val VirtualDiskTemplate.isoVersion: String?
+    get() = isoVersion().orElse(null)
 
 /** operating-system. Default: `unknown`. */
-val VirtualDiskTemplate.operatingSystem: String? get() = operatingSystem().orElse(null)
+val VirtualDiskTemplate.operatingSystem: String?
+    get() = operatingSystem().orElse(null)

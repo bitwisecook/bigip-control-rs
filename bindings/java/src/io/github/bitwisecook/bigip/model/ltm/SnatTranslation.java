@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/snat-translation.
@@ -31,7 +32,9 @@ public final class SnatTranslation extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SnatTranslation(Observation observation) { super(KIND, ACCESS, observation); }
+    public SnatTranslation(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class SnatTranslation extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, SnatTranslation> allIn(View view) { return all(view, KIND, SnatTranslation::new); }
+    public static Map<String, SnatTranslation> allIn(View view) {
+        return all(view, KIND, SnatTranslation::new);
+    }
 
     /**
      * address.
@@ -47,7 +52,9 @@ public final class SnatTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> address() { return readText("address"); }
+    public Optional<String> address() {
+        return readText("address");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class SnatTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * arp. Default: <code>enabled</code>.
@@ -63,7 +72,9 @@ public final class SnatTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> arp() { return readText("arp"); }
+    public Optional<String> arp() {
+        return readText("arp");
+    }
 
     /**
      * connection-limit. Default: <code>0</code>.
@@ -71,7 +82,9 @@ public final class SnatTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong connectionLimit() { return readInteger("connection-limit"); }
+    public OptionalLong connectionLimit() {
+        return readInteger("connection-limit");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class SnatTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * disabled. Default: <code>true</code>.
@@ -87,7 +102,9 @@ public final class SnatTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> disabled() { return readFlag("disabled"); }
+    public Optional<Boolean> disabled() {
+        return readFlag("disabled");
+    }
 
     /**
      * enabled. Default: <code>true</code>.
@@ -95,7 +112,9 @@ public final class SnatTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> enabled() { return readFlag("enabled"); }
+    public Optional<Boolean> enabled() {
+        return readFlag("enabled");
+    }
 
     /**
      * inherited-traffic-group.
@@ -103,7 +122,9 @@ public final class SnatTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> inheritedTrafficGroup() { return readText("inherited-traffic-group"); }
+    public Optional<String> inheritedTrafficGroup() {
+        return readText("inherited-traffic-group");
+    }
 
     /**
      * ip-idle-timeout. Default: <code>-1</code>.
@@ -111,7 +132,9 @@ public final class SnatTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipIdleTimeout() { return readText("ip-idle-timeout"); }
+    public Optional<String> ipIdleTimeout() {
+        return readText("ip-idle-timeout");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -119,7 +142,9 @@ public final class SnatTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * tcp-idle-timeout. Default: <code>-1</code>.
@@ -127,7 +152,9 @@ public final class SnatTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tcpIdleTimeout() { return readText("tcp-idle-timeout"); }
+    public Optional<String> tcpIdleTimeout() {
+        return readText("tcp-idle-timeout");
+    }
 
     /**
      * traffic-acceleration-status. Default: <code>none</code>.
@@ -135,7 +162,9 @@ public final class SnatTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trafficAccelerationStatus() { return readText("traffic-acceleration-status"); }
+    public Optional<String> trafficAccelerationStatus() {
+        return readText("traffic-acceleration-status");
+    }
 
     /**
      * traffic-group.
@@ -143,7 +172,9 @@ public final class SnatTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trafficGroup() { return readText("traffic-group"); }
+    public Optional<String> trafficGroup() {
+        return readText("traffic-group");
+    }
 
     /**
      * udp-idle-timeout. Default: <code>-1</code>.
@@ -151,7 +182,9 @@ public final class SnatTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> udpIdleTimeout() { return readText("udp-idle-timeout"); }
+    public Optional<String> udpIdleTimeout() {
+        return readText("udp-idle-timeout");
+    }
 
     /**
      * unit. Default: <code>1</code>.
@@ -159,5 +192,7 @@ public final class SnatTranslation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong unit() { return readInteger("unit"); }
+    public OptionalLong unit() {
+        return readInteger("unit");
+    }
 }

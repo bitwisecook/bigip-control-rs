@@ -55,11 +55,8 @@ fn comment(first: &str, text: &str) -> String {
         let line = line.trim_end();
         if line.is_empty() {
             out.push_str("//\n");
-        } else if line.ends_with(['.', ':', '!', '?', ')']) {
-            let _ = writeln!(out, "// {line}");
         } else {
-            // gofmt reads a short line with no stop as a heading.
-            let _ = writeln!(out, "// {line}.");
+            let _ = writeln!(out, "// {line}");
         }
     }
     out

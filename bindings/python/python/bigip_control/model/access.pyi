@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class AddressspaceDiscover(Object):
     """access/addressspace/discover.
 
@@ -18,7 +17,6 @@ class AddressspaceDiscover(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class BundleInstallTasks(Object):
     """access/bundle-install-tasks.
@@ -29,7 +27,6 @@ class BundleInstallTasks(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class GcapiConfigStatus(Object):
     """access/gcapi-config-status.
 
@@ -38,7 +35,6 @@ class GcapiConfigStatus(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class OidcDiscover(Object):
     """access/oidc/discover.
@@ -49,7 +45,6 @@ class OidcDiscover(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class QueryUserGroupTasks(Object):
     """access/query-user-group-tasks.
 
@@ -59,7 +54,6 @@ class QueryUserGroupTasks(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class RedeployIappTasks(Object):
     """access/redeploy-iapp-tasks.
 
@@ -68,7 +62,6 @@ class RedeployIappTasks(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 __all__ = [
     "AddressspaceDiscover",

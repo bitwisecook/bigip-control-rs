@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/url-db/url-category.
@@ -31,7 +32,9 @@ public final class UrlDbUrlCategory extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public UrlDbUrlCategory(Observation observation) { super(KIND, ACCESS, observation); }
+    public UrlDbUrlCategory(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class UrlDbUrlCategory extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, UrlDbUrlCategory> allIn(View view) { return all(view, KIND, UrlDbUrlCategory::new); }
+    public static Map<String, UrlDbUrlCategory> allIn(View view) {
+        return all(view, KIND, UrlDbUrlCategory::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class UrlDbUrlCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * cat-id.
@@ -55,7 +62,9 @@ public final class UrlDbUrlCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong catId() { return readInteger("cat-id"); }
+    public OptionalLong catId() {
+        return readInteger("cat-id");
+    }
 
     /**
      * cat-number.
@@ -63,7 +72,9 @@ public final class UrlDbUrlCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong catNumber() { return readInteger("cat-number"); }
+    public OptionalLong catNumber() {
+        return readInteger("cat-number");
+    }
 
     /**
      * default-action. Default: <code>block</code>.
@@ -71,7 +82,9 @@ public final class UrlDbUrlCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultAction() { return readText("default-action"); }
+    public Optional<String> defaultAction() {
+        return readText("default-action");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class UrlDbUrlCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * display-name.
@@ -87,7 +102,9 @@ public final class UrlDbUrlCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> displayName() { return readText("display-name"); }
+    public Optional<String> displayName() {
+        return readText("display-name");
+    }
 
     /**
      * f5-id. Default: <code>0</code>.
@@ -95,7 +112,9 @@ public final class UrlDbUrlCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong f5Id() { return readInteger("f5-id"); }
+    public OptionalLong f5Id() {
+        return readInteger("f5-id");
+    }
 
     /**
      * initial-disposition.
@@ -103,7 +122,9 @@ public final class UrlDbUrlCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong initialDisposition() { return readInteger("initial-disposition"); }
+    public OptionalLong initialDisposition() {
+        return readInteger("initial-disposition");
+    }
 
     /**
      * is-custom. Default: <code>false</code>.
@@ -111,7 +132,9 @@ public final class UrlDbUrlCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> isCustom() { return readText("is-custom"); }
+    public Optional<String> isCustom() {
+        return readText("is-custom");
+    }
 
     /**
      * is-recategory. Default: <code>false</code>.
@@ -119,7 +142,9 @@ public final class UrlDbUrlCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> isRecategory() { return readText("is-recategory"); }
+    public Optional<String> isRecategory() {
+        return readText("is-recategory");
+    }
 
     /**
      * is-security-category.
@@ -127,7 +152,9 @@ public final class UrlDbUrlCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> isSecurityCategory() { return readText("is-security-category"); }
+    public Optional<String> isSecurityCategory() {
+        return readText("is-security-category");
+    }
 
     /**
      * parent-cat-number.
@@ -135,7 +162,9 @@ public final class UrlDbUrlCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong parentCatNumber() { return readInteger("parent-cat-number"); }
+    public OptionalLong parentCatNumber() {
+        return readInteger("parent-cat-number");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -143,7 +172,9 @@ public final class UrlDbUrlCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * severity-level.
@@ -151,5 +182,7 @@ public final class UrlDbUrlCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong severityLevel() { return readInteger("severity-level"); }
+    public OptionalLong severityLevel() {
+        return readInteger("severity-level");
+    }
 }

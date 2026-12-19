@@ -5,14 +5,15 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/trunk.
@@ -32,7 +33,9 @@ public final class Trunk extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Trunk(Observation observation) { super(KIND, ACCESS, observation); }
+    public Trunk(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -40,7 +43,9 @@ public final class Trunk extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Trunk> allIn(View view) { return all(view, KIND, Trunk::new); }
+    public static Map<String, Trunk> allIn(View view) {
+        return all(view, KIND, Trunk::new);
+    }
 
     /**
      * app-service.
@@ -48,7 +53,9 @@ public final class Trunk extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * bandwidth. Default: <code>0</code>.
@@ -56,7 +63,9 @@ public final class Trunk extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong bandwidth() { return readInteger("bandwidth"); }
+    public OptionalLong bandwidth() {
+        return readInteger("bandwidth");
+    }
 
     /**
      * cfg-mbr-count. Default: <code>0</code>.
@@ -64,7 +73,9 @@ public final class Trunk extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong cfgMbrCount() { return readInteger("cfg-mbr-count"); }
+    public OptionalLong cfgMbrCount() {
+        return readInteger("cfg-mbr-count");
+    }
 
     /**
      * description.
@@ -72,7 +83,9 @@ public final class Trunk extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * distribution-hash. Default: <code>src-dst-ipport</code>.
@@ -80,7 +93,9 @@ public final class Trunk extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> distributionHash() { return readText("distribution-hash"); }
+    public Optional<String> distributionHash() {
+        return readText("distribution-hash");
+    }
 
     /**
      * id. Default: <code>65535</code>.
@@ -88,7 +103,9 @@ public final class Trunk extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong id() { return readInteger("id"); }
+    public OptionalLong id() {
+        return readInteger("id");
+    }
 
     /**
      * lacp. Default: <code>disabled</code>.
@@ -96,7 +113,9 @@ public final class Trunk extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lacp() { return readText("lacp"); }
+    public Optional<String> lacp() {
+        return readText("lacp");
+    }
 
     /**
      * lacp-mode. Default: <code>active</code>.
@@ -104,7 +123,9 @@ public final class Trunk extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lacpMode() { return readText("lacp-mode"); }
+    public Optional<String> lacpMode() {
+        return readText("lacp-mode");
+    }
 
     /**
      * lacp-timeout. Default: <code>long</code>.
@@ -112,7 +133,9 @@ public final class Trunk extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lacpTimeout() { return readText("lacp-timeout"); }
+    public Optional<String> lacpTimeout() {
+        return readText("lacp-timeout");
+    }
 
     /**
      * link-select-policy. Default: <code>auto</code>.
@@ -120,7 +143,9 @@ public final class Trunk extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> linkSelectPolicy() { return readText("link-select-policy"); }
+    public Optional<String> linkSelectPolicy() {
+        return readText("link-select-policy");
+    }
 
     /**
      * mac-address.
@@ -128,7 +153,9 @@ public final class Trunk extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> macAddress() { return readText("mac-address"); }
+    public Optional<String> macAddress() {
+        return readText("mac-address");
+    }
 
     /**
      * media. Default: <code>none</code>.
@@ -136,7 +163,9 @@ public final class Trunk extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> media() { return readText("media"); }
+    public Optional<String> media() {
+        return readText("media");
+    }
 
     /**
      * qinq-ethertype. Default: <code>0x8100</code>.
@@ -144,7 +173,9 @@ public final class Trunk extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> qinqEthertype() { return readText("qinq-ethertype"); }
+    public Optional<String> qinqEthertype() {
+        return readText("qinq-ethertype");
+    }
 
     /**
      * stp. Default: <code>enabled</code>.
@@ -152,7 +183,9 @@ public final class Trunk extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> stp() { return readText("stp"); }
+    public Optional<String> stp() {
+        return readText("stp");
+    }
 
     /**
      * stp-reset. Default: <code>false</code>.
@@ -160,7 +193,9 @@ public final class Trunk extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> stpReset() { return readFlag("stp-reset"); }
+    public Optional<Boolean> stpReset() {
+        return readFlag("stp-reset");
+    }
 
     /**
      * type. Default: <code>normal</code>.
@@ -168,7 +203,9 @@ public final class Trunk extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 
     /**
      * working-mbr-count. Default: <code>0</code>.
@@ -176,7 +213,9 @@ public final class Trunk extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong workingMbrCount() { return readInteger("working-mbr-count"); }
+    public OptionalLong workingMbrCount() {
+        return readInteger("working-mbr-count");
+    }
 
     /**
      * interfaces.
@@ -184,5 +223,7 @@ public final class Trunk extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> interfaces() { return readNames("interfaces"); }
+    public Optional<List<String>> interfaces() {
+        return readNames("interfaces");
+    }
 }

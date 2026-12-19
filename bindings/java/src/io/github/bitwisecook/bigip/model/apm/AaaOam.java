@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/aaa/oam.
@@ -31,7 +32,9 @@ public final class AaaOam extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AaaOam(Observation observation) { super(KIND, ACCESS, observation); }
+    public AaaOam(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class AaaOam extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, AaaOam> allIn(View view) { return all(view, KIND, AaaOam::new); }
+    public static Map<String, AaaOam> allIn(View view) {
+        return all(view, KIND, AaaOam::new);
+    }
 
     /**
      * access-server-hostname.
@@ -47,7 +52,9 @@ public final class AaaOam extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> accessServerHostname() { return readText("access-server-hostname"); }
+    public Optional<String> accessServerHostname() {
+        return readText("access-server-hostname");
+    }
 
     /**
      * access-server-name.
@@ -55,7 +62,9 @@ public final class AaaOam extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> accessServerName() { return readText("access-server-name"); }
+    public Optional<String> accessServerName() {
+        return readText("access-server-name");
+    }
 
     /**
      * access-server-port. Default: <code>6021</code>.
@@ -63,7 +72,9 @@ public final class AaaOam extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> accessServerPort() { return readText("access-server-port"); }
+    public Optional<String> accessServerPort() {
+        return readText("access-server-port");
+    }
 
     /**
      * access-server-retries. Default: <code>0</code>.
@@ -71,7 +82,9 @@ public final class AaaOam extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong accessServerRetries() { return readInteger("access-server-retries"); }
+    public OptionalLong accessServerRetries() {
+        return readInteger("access-server-retries");
+    }
 
     /**
      * accessgate-encrypted-password.
@@ -79,7 +92,9 @@ public final class AaaOam extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> accessgateEncryptedPassword() { return readText("accessgate-encrypted-password"); }
+    public Optional<String> accessgateEncryptedPassword() {
+        return readText("accessgate-encrypted-password");
+    }
 
     /**
      * accessgate-name.
@@ -87,7 +102,9 @@ public final class AaaOam extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> accessgateName() { return readText("accessgate-name"); }
+    public Optional<String> accessgateName() {
+        return readText("accessgate-name");
+    }
 
     /**
      * action. Default: <code>noop</code>.
@@ -95,7 +112,9 @@ public final class AaaOam extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> action() { return readText("action"); }
+    public Optional<String> action() {
+        return readText("action");
+    }
 
     /**
      * admin-id.
@@ -103,7 +122,9 @@ public final class AaaOam extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> adminId() { return readText("admin-id"); }
+    public Optional<String> adminId() {
+        return readText("admin-id");
+    }
 
     /**
      * admin-password.
@@ -111,7 +132,9 @@ public final class AaaOam extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> adminPassword() { return readText("admin-password"); }
+    public Optional<String> adminPassword() {
+        return readText("admin-password");
+    }
 
     /**
      * app-service.
@@ -119,7 +142,9 @@ public final class AaaOam extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -127,7 +152,9 @@ public final class AaaOam extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * enable. Default: <code>true</code>.
@@ -135,7 +162,9 @@ public final class AaaOam extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> enable() { return readText("enable"); }
+    public Optional<String> enable() {
+        return readText("enable");
+    }
 
     /**
      * global-access-protocol-passphrase.
@@ -143,7 +172,9 @@ public final class AaaOam extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> globalAccessProtocolPassphrase() { return readText("global-access-protocol-passphrase"); }
+    public Optional<String> globalAccessProtocolPassphrase() {
+        return readText("global-access-protocol-passphrase");
+    }
 
     /**
      * location-specific. Default: <code>true</code>.
@@ -151,7 +182,9 @@ public final class AaaOam extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> locationSpecific() { return readText("location-specific"); }
+    public Optional<String> locationSpecific() {
+        return readText("location-specific");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -159,7 +192,9 @@ public final class AaaOam extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * transport-security-mode. Default: <code>open</code>.
@@ -167,7 +202,9 @@ public final class AaaOam extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> transportSecurityMode() { return readText("transport-security-mode"); }
+    public Optional<String> transportSecurityMode() {
+        return readText("transport-security-mode");
+    }
 
     /**
      * accessgates.
@@ -175,5 +212,7 @@ public final class AaaOam extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> accessgates() { return readText("accessgates"); }
+    public Optional<String> accessgates() {
+        return readText("accessgates");
+    }
 }

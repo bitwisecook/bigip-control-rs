@@ -61,7 +61,8 @@ typedef struct bigip_adc_fileobject_ssl_key {
 /** The access to `adc/fileobject/ssl-cert`: `refer`. */
 #define BIGIP_ADC_FILEOBJECT_SSL_CERT_ACCESS "refer"
 /** True, and the object, if the observation has the kind `adc/fileobject/ssl-cert`. */
-static inline bool bigip_adc_fileobject_ssl_cert_of(const bigip_observation *observation, bigip_adc_fileobject_ssl_cert *object) {
+static inline bool bigip_adc_fileobject_ssl_cert_of(const bigip_observation *observation,
+                                                    bigip_adc_fileobject_ssl_cert *object) {
     return bigip_model_of(observation, "adc/fileobject/ssl-cert", &object->observation);
 }
 
@@ -72,7 +73,8 @@ static inline bool bigip_adc_fileobject_ssl_cert_of(const bigip_observation *obs
 /** The access to `adc/fileobject/ssl-crl`: `refer`. */
 #define BIGIP_ADC_FILEOBJECT_SSL_CRL_ACCESS "refer"
 /** True, and the object, if the observation has the kind `adc/fileobject/ssl-crl`. */
-static inline bool bigip_adc_fileobject_ssl_crl_of(const bigip_observation *observation, bigip_adc_fileobject_ssl_crl *object) {
+static inline bool bigip_adc_fileobject_ssl_crl_of(const bigip_observation *observation,
+                                                   bigip_adc_fileobject_ssl_crl *object) {
     return bigip_model_of(observation, "adc/fileobject/ssl-crl", &object->observation);
 }
 
@@ -83,7 +85,8 @@ static inline bool bigip_adc_fileobject_ssl_crl_of(const bigip_observation *obse
 /** The access to `adc/fileobject/ssl-csr`: `refer`. */
 #define BIGIP_ADC_FILEOBJECT_SSL_CSR_ACCESS "refer"
 /** True, and the object, if the observation has the kind `adc/fileobject/ssl-csr`. */
-static inline bool bigip_adc_fileobject_ssl_csr_of(const bigip_observation *observation, bigip_adc_fileobject_ssl_csr *object) {
+static inline bool bigip_adc_fileobject_ssl_csr_of(const bigip_observation *observation,
+                                                   bigip_adc_fileobject_ssl_csr *object) {
     return bigip_model_of(observation, "adc/fileobject/ssl-csr", &object->observation);
 }
 
@@ -94,7 +97,8 @@ static inline bool bigip_adc_fileobject_ssl_csr_of(const bigip_observation *obse
 /** The access to `adc/fileobject/ssl-key`: `refer`. */
 #define BIGIP_ADC_FILEOBJECT_SSL_KEY_ACCESS "refer"
 /** True, and the object, if the observation has the kind `adc/fileobject/ssl-key`. */
-static inline bool bigip_adc_fileobject_ssl_key_of(const bigip_observation *observation, bigip_adc_fileobject_ssl_key *object) {
+static inline bool bigip_adc_fileobject_ssl_key_of(const bigip_observation *observation,
+                                                   bigip_adc_fileobject_ssl_key *object) {
     return bigip_model_of(observation, "adc/fileobject/ssl-key", &object->observation);
 }
 

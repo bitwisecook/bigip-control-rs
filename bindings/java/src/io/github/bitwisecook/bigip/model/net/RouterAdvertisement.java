@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/router-advertisement.
@@ -31,7 +32,9 @@ public final class RouterAdvertisement extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public RouterAdvertisement(Observation observation) { super(KIND, ACCESS, observation); }
+    public RouterAdvertisement(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class RouterAdvertisement extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, RouterAdvertisement> allIn(View view) { return all(view, KIND, RouterAdvertisement::new); }
+    public static Map<String, RouterAdvertisement> allIn(View view) {
+        return all(view, KIND, RouterAdvertisement::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class RouterAdvertisement extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * current-hop-limit.
@@ -55,7 +62,9 @@ public final class RouterAdvertisement extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong currentHopLimit() { return readInteger("current-hop-limit"); }
+    public OptionalLong currentHopLimit() {
+        return readInteger("current-hop-limit");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class RouterAdvertisement extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * disabled. Default: <code>false</code>.
@@ -71,7 +82,9 @@ public final class RouterAdvertisement extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> disabled() { return readFlag("disabled"); }
+    public Optional<Boolean> disabled() {
+        return readFlag("disabled");
+    }
 
     /**
      * enabled. Default: <code>false</code>.
@@ -79,7 +92,9 @@ public final class RouterAdvertisement extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> enabled() { return readFlag("enabled"); }
+    public Optional<Boolean> enabled() {
+        return readFlag("enabled");
+    }
 
     /**
      * managed. Default: <code>false</code>.
@@ -87,7 +102,9 @@ public final class RouterAdvertisement extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> managed() { return readFlag("managed"); }
+    public Optional<Boolean> managed() {
+        return readFlag("managed");
+    }
 
     /**
      * max-interval. Default: <code>600</code>.
@@ -95,7 +112,9 @@ public final class RouterAdvertisement extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxInterval() { return readInteger("max-interval"); }
+    public OptionalLong maxInterval() {
+        return readInteger("max-interval");
+    }
 
     /**
      * min-interval. Default: <code>200</code>.
@@ -103,7 +122,9 @@ public final class RouterAdvertisement extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong minInterval() { return readInteger("min-interval"); }
+    public OptionalLong minInterval() {
+        return readInteger("min-interval");
+    }
 
     /**
      * mtu. Default: <code>1500</code>.
@@ -111,7 +132,9 @@ public final class RouterAdvertisement extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong mtu() { return readInteger("mtu"); }
+    public OptionalLong mtu() {
+        return readInteger("mtu");
+    }
 
     /**
      * no-other-config. Default: <code>false</code>.
@@ -119,7 +142,9 @@ public final class RouterAdvertisement extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> noOtherConfig() { return readFlag("no-other-config"); }
+    public Optional<Boolean> noOtherConfig() {
+        return readFlag("no-other-config");
+    }
 
     /**
      * other-config. Default: <code>false</code>.
@@ -127,7 +152,9 @@ public final class RouterAdvertisement extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> otherConfig() { return readFlag("other-config"); }
+    public Optional<Boolean> otherConfig() {
+        return readFlag("other-config");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -135,7 +162,9 @@ public final class RouterAdvertisement extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * reachable-time. Default: <code>0</code>.
@@ -143,7 +172,9 @@ public final class RouterAdvertisement extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong reachableTime() { return readInteger("reachable-time"); }
+    public OptionalLong reachableTime() {
+        return readInteger("reachable-time");
+    }
 
     /**
      * retransmit-timer. Default: <code>0</code>.
@@ -151,7 +182,9 @@ public final class RouterAdvertisement extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong retransmitTimer() { return readInteger("retransmit-timer"); }
+    public OptionalLong retransmitTimer() {
+        return readInteger("retransmit-timer");
+    }
 
     /**
      * router-lifetime. Default: <code>65535</code>.
@@ -159,7 +192,9 @@ public final class RouterAdvertisement extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> routerLifetime() { return readText("router-lifetime"); }
+    public Optional<String> routerLifetime() {
+        return readText("router-lifetime");
+    }
 
     /**
      * unmanaged. Default: <code>false</code>.
@@ -167,7 +202,9 @@ public final class RouterAdvertisement extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> unmanaged() { return readFlag("unmanaged"); }
+    public Optional<Boolean> unmanaged() {
+        return readFlag("unmanaged");
+    }
 
     /**
      * vlan.
@@ -175,7 +212,9 @@ public final class RouterAdvertisement extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> vlan() { return readText("vlan"); }
+    public Optional<String> vlan() {
+        return readText("vlan");
+    }
 
     /**
      * prefixes.
@@ -183,5 +222,7 @@ public final class RouterAdvertisement extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> prefixes() { return readText("prefixes"); }
+    public Optional<String> prefixes() {
+        return readText("prefixes");
+    }
 }

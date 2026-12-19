@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/resource/portal-access.
@@ -31,7 +32,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ResourcePortalAccess(Observation observation) { super(KIND, ACCESS, observation); }
+    public ResourcePortalAccess(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ResourcePortalAccess> allIn(View view) { return all(view, KIND, ResourcePortalAccess::new); }
+    public static Map<String, ResourcePortalAccess> allIn(View view) {
+        return all(view, KIND, ResourcePortalAccess::new);
+    }
 
     /**
      * acl-order. Default: <code>0</code>.
@@ -47,7 +52,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong aclOrder() { return readInteger("acl-order"); }
+    public OptionalLong aclOrder() {
+        return readInteger("acl-order");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * application-uri.
@@ -63,7 +72,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> applicationUri() { return readText("application-uri"); }
+    public Optional<String> applicationUri() {
+        return readText("application-uri");
+    }
 
     /**
      * css-patching. Default: <code>true</code>.
@@ -71,7 +82,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cssPatching() { return readText("css-patching"); }
+    public Optional<String> cssPatching() {
+        return readText("css-patching");
+    }
 
     /**
      * customization-group.
@@ -79,7 +92,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> customizationGroup() { return readText("customization-group"); }
+    public Optional<String> customizationGroup() {
+        return readText("customization-group");
+    }
 
     /**
      * description.
@@ -87,7 +102,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * flash-patching. Default: <code>true</code>.
@@ -95,7 +112,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> flashPatching() { return readText("flash-patching"); }
+    public Optional<String> flashPatching() {
+        return readText("flash-patching");
+    }
 
     /**
      * host-replace-string.
@@ -103,7 +122,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hostReplaceString() { return readText("host-replace-string"); }
+    public Optional<String> hostReplaceString() {
+        return readText("host-replace-string");
+    }
 
     /**
      * host-search-strings.
@@ -111,7 +132,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hostSearchStrings() { return readText("host-search-strings"); }
+    public Optional<String> hostSearchStrings() {
+        return readText("host-search-strings");
+    }
 
     /**
      * html-patching. Default: <code>true</code>.
@@ -119,7 +142,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> htmlPatching() { return readText("html-patching"); }
+    public Optional<String> htmlPatching() {
+        return readText("html-patching");
+    }
 
     /**
      * java-patching. Default: <code>false</code>.
@@ -127,7 +152,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> javaPatching() { return readText("java-patching"); }
+    public Optional<String> javaPatching() {
+        return readText("java-patching");
+    }
 
     /**
      * javascript-patching. Default: <code>true</code>.
@@ -135,7 +162,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> javascriptPatching() { return readText("javascript-patching"); }
+    public Optional<String> javascriptPatching() {
+        return readText("javascript-patching");
+    }
 
     /**
      * link-type. Default: <code>uri</code>.
@@ -143,7 +172,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> linkType() { return readText("link-type"); }
+    public Optional<String> linkType() {
+        return readText("link-type");
+    }
 
     /**
      * location-specific. Default: <code>true</code>.
@@ -151,7 +182,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> locationSpecific() { return readText("location-specific"); }
+    public Optional<String> locationSpecific() {
+        return readText("location-specific");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -159,7 +192,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * patching-type. Default: <code>full-patch</code>.
@@ -167,7 +202,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> patchingType() { return readText("patching-type"); }
+    public Optional<String> patchingType() {
+        return readText("patching-type");
+    }
 
     /**
      * path-match-case. Default: <code>true</code>.
@@ -175,7 +212,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> pathMatchCase() { return readText("path-match-case"); }
+    public Optional<String> pathMatchCase() {
+        return readText("path-match-case");
+    }
 
     /**
      * proxy-host.
@@ -183,7 +222,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proxyHost() { return readText("proxy-host"); }
+    public Optional<String> proxyHost() {
+        return readText("proxy-host");
+    }
 
     /**
      * proxy-port.
@@ -191,7 +232,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong proxyPort() { return readInteger("proxy-port"); }
+    public OptionalLong proxyPort() {
+        return readInteger("proxy-port");
+    }
 
     /**
      * publish-on-webtop. Default: <code>false</code>.
@@ -199,7 +242,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> publishOnWebtop() { return readText("publish-on-webtop"); }
+    public Optional<String> publishOnWebtop() {
+        return readText("publish-on-webtop");
+    }
 
     /**
      * sandbox-file.
@@ -207,7 +252,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sandboxFile() { return readText("sandbox-file"); }
+    public Optional<String> sandboxFile() {
+        return readText("sandbox-file");
+    }
 
     /**
      * scheme-patching. Default: <code>false</code>.
@@ -215,7 +262,9 @@ public final class ResourcePortalAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> schemePatching() { return readText("scheme-patching"); }
+    public Optional<String> schemePatching() {
+        return readText("scheme-patching");
+    }
 
     /**
      * items.
@@ -223,5 +272,7 @@ public final class ResourcePortalAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> items() { return readText("items"); }
+    public Optional<String> items() {
+        return readText("items");
+    }
 }

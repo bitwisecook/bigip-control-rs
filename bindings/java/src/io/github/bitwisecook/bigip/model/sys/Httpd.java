@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/httpd.
@@ -31,7 +32,9 @@ public final class Httpd extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Httpd(Observation observation) { super(KIND, ACCESS, observation); }
+    public Httpd(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class Httpd extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Httpd> allIn(View view) { return all(view, KIND, Httpd::new); }
+    public static Map<String, Httpd> allIn(View view) {
+        return all(view, KIND, Httpd::new);
+    }
 
     /**
      * allow.
@@ -47,7 +52,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> allow() { return readText("allow"); }
+    public Optional<String> allow() {
+        return readText("allow");
+    }
 
     /**
      * auth-name.
@@ -55,7 +62,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authName() { return readText("auth-name"); }
+    public Optional<String> authName() {
+        return readText("auth-name");
+    }
 
     /**
      * auth-pam-dashboard-timeout.
@@ -63,7 +72,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authPamDashboardTimeout() { return readText("auth-pam-dashboard-timeout"); }
+    public Optional<String> authPamDashboardTimeout() {
+        return readText("auth-pam-dashboard-timeout");
+    }
 
     /**
      * auth-pam-idle-timeout.
@@ -71,7 +82,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong authPamIdleTimeout() { return readInteger("auth-pam-idle-timeout"); }
+    public OptionalLong authPamIdleTimeout() {
+        return readInteger("auth-pam-idle-timeout");
+    }
 
     /**
      * auth-pam-validate-ip.
@@ -79,7 +92,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authPamValidateIp() { return readText("auth-pam-validate-ip"); }
+    public Optional<String> authPamValidateIp() {
+        return readText("auth-pam-validate-ip");
+    }
 
     /**
      * description.
@@ -87,7 +102,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * fastcgi-timeout.
@@ -95,7 +112,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong fastcgiTimeout() { return readInteger("fastcgi-timeout"); }
+    public OptionalLong fastcgiTimeout() {
+        return readInteger("fastcgi-timeout");
+    }
 
     /**
      * fips-cipher-version.
@@ -103,7 +122,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong fipsCipherVersion() { return readInteger("fips-cipher-version"); }
+    public OptionalLong fipsCipherVersion() {
+        return readInteger("fips-cipher-version");
+    }
 
     /**
      * hostname-lookup.
@@ -111,7 +132,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hostnameLookup() { return readText("hostname-lookup"); }
+    public Optional<String> hostnameLookup() {
+        return readText("hostname-lookup");
+    }
 
     /**
      * include.
@@ -119,7 +142,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> include() { return readText("include"); }
+    public Optional<String> include() {
+        return readText("include");
+    }
 
     /**
      * log-level.
@@ -127,7 +152,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logLevel() { return readText("log-level"); }
+    public Optional<String> logLevel() {
+        return readText("log-level");
+    }
 
     /**
      * max-clients.
@@ -135,7 +162,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxClients() { return readInteger("max-clients"); }
+    public OptionalLong maxClients() {
+        return readInteger("max-clients");
+    }
 
     /**
      * redirect-http-to-https.
@@ -143,7 +172,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> redirectHttpToHttps() { return readText("redirect-http-to-https"); }
+    public Optional<String> redirectHttpToHttps() {
+        return readText("redirect-http-to-https");
+    }
 
     /**
      * request-body-max-timeout.
@@ -151,7 +182,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong requestBodyMaxTimeout() { return readInteger("request-body-max-timeout"); }
+    public OptionalLong requestBodyMaxTimeout() {
+        return readInteger("request-body-max-timeout");
+    }
 
     /**
      * request-body-min-rate.
@@ -159,7 +192,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong requestBodyMinRate() { return readInteger("request-body-min-rate"); }
+    public OptionalLong requestBodyMinRate() {
+        return readInteger("request-body-min-rate");
+    }
 
     /**
      * request-body-timeout.
@@ -167,7 +202,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong requestBodyTimeout() { return readInteger("request-body-timeout"); }
+    public OptionalLong requestBodyTimeout() {
+        return readInteger("request-body-timeout");
+    }
 
     /**
      * request-header-max-timeout.
@@ -175,7 +212,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong requestHeaderMaxTimeout() { return readInteger("request-header-max-timeout"); }
+    public OptionalLong requestHeaderMaxTimeout() {
+        return readInteger("request-header-max-timeout");
+    }
 
     /**
      * request-header-min-rate.
@@ -183,7 +222,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong requestHeaderMinRate() { return readInteger("request-header-min-rate"); }
+    public OptionalLong requestHeaderMinRate() {
+        return readInteger("request-header-min-rate");
+    }
 
     /**
      * request-header-timeout.
@@ -191,7 +232,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong requestHeaderTimeout() { return readInteger("request-header-timeout"); }
+    public OptionalLong requestHeaderTimeout() {
+        return readInteger("request-header-timeout");
+    }
 
     /**
      * ssl-ca-cert-file.
@@ -199,7 +242,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sslCaCertFile() { return readText("ssl-ca-cert-file"); }
+    public Optional<String> sslCaCertFile() {
+        return readText("ssl-ca-cert-file");
+    }
 
     /**
      * ssl-certchainfile.
@@ -207,7 +252,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sslCertchainfile() { return readText("ssl-certchainfile"); }
+    public Optional<String> sslCertchainfile() {
+        return readText("ssl-certchainfile");
+    }
 
     /**
      * ssl-certfile.
@@ -215,7 +262,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sslCertfile() { return readText("ssl-certfile"); }
+    public Optional<String> sslCertfile() {
+        return readText("ssl-certfile");
+    }
 
     /**
      * ssl-certkeyfile.
@@ -223,7 +272,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sslCertkeyfile() { return readText("ssl-certkeyfile"); }
+    public Optional<String> sslCertkeyfile() {
+        return readText("ssl-certkeyfile");
+    }
 
     /**
      * ssl-ciphersuite.
@@ -231,7 +282,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sslCiphersuite() { return readText("ssl-ciphersuite"); }
+    public Optional<String> sslCiphersuite() {
+        return readText("ssl-ciphersuite");
+    }
 
     /**
      * ssl-include.
@@ -239,7 +292,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sslInclude() { return readText("ssl-include"); }
+    public Optional<String> sslInclude() {
+        return readText("ssl-include");
+    }
 
     /**
      * ssl-ocsp-default-responder.
@@ -247,7 +302,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sslOcspDefaultResponder() { return readText("ssl-ocsp-default-responder"); }
+    public Optional<String> sslOcspDefaultResponder() {
+        return readText("ssl-ocsp-default-responder");
+    }
 
     /**
      * ssl-ocsp-enable.
@@ -255,7 +312,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sslOcspEnable() { return readText("ssl-ocsp-enable"); }
+    public Optional<String> sslOcspEnable() {
+        return readText("ssl-ocsp-enable");
+    }
 
     /**
      * ssl-ocsp-override-responder.
@@ -263,7 +322,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sslOcspOverrideResponder() { return readText("ssl-ocsp-override-responder"); }
+    public Optional<String> sslOcspOverrideResponder() {
+        return readText("ssl-ocsp-override-responder");
+    }
 
     /**
      * ssl-ocsp-responder-timeout.
@@ -271,7 +332,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong sslOcspResponderTimeout() { return readInteger("ssl-ocsp-responder-timeout"); }
+    public OptionalLong sslOcspResponderTimeout() {
+        return readInteger("ssl-ocsp-responder-timeout");
+    }
 
     /**
      * ssl-ocsp-response-max-age.
@@ -279,7 +342,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong sslOcspResponseMaxAge() { return readInteger("ssl-ocsp-response-max-age"); }
+    public OptionalLong sslOcspResponseMaxAge() {
+        return readInteger("ssl-ocsp-response-max-age");
+    }
 
     /**
      * ssl-ocsp-response-time-skew.
@@ -287,7 +352,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong sslOcspResponseTimeSkew() { return readInteger("ssl-ocsp-response-time-skew"); }
+    public OptionalLong sslOcspResponseTimeSkew() {
+        return readInteger("ssl-ocsp-response-time-skew");
+    }
 
     /**
      * ssl-port.
@@ -295,7 +362,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong sslPort() { return readInteger("ssl-port"); }
+    public OptionalLong sslPort() {
+        return readInteger("ssl-port");
+    }
 
     /**
      * ssl-protocol.
@@ -303,7 +372,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sslProtocol() { return readText("ssl-protocol"); }
+    public Optional<String> sslProtocol() {
+        return readText("ssl-protocol");
+    }
 
     /**
      * ssl-verify-client.
@@ -311,7 +382,9 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sslVerifyClient() { return readText("ssl-verify-client"); }
+    public Optional<String> sslVerifyClient() {
+        return readText("ssl-verify-client");
+    }
 
     /**
      * ssl-verify-depth.
@@ -319,5 +392,7 @@ public final class Httpd extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong sslVerifyDepth() { return readInteger("ssl-verify-depth"); }
+    public OptionalLong sslVerifyDepth() {
+        return readInteger("ssl-verify-depth");
+    }
 }

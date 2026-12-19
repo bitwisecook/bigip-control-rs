@@ -5,14 +5,15 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/crypto/ca-bundle-manager.
@@ -32,7 +33,9 @@ public final class CryptoCaBundleManager extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public CryptoCaBundleManager(Observation observation) { super(KIND, ACCESS, observation); }
+    public CryptoCaBundleManager(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -40,7 +43,9 @@ public final class CryptoCaBundleManager extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, CryptoCaBundleManager> allIn(View view) { return all(view, KIND, CryptoCaBundleManager::new); }
+    public static Map<String, CryptoCaBundleManager> allIn(View view) {
+        return all(view, KIND, CryptoCaBundleManager::new);
+    }
 
     /**
      * app-service.
@@ -48,7 +53,9 @@ public final class CryptoCaBundleManager extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -56,7 +63,9 @@ public final class CryptoCaBundleManager extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * managed-bundle.
@@ -64,7 +73,9 @@ public final class CryptoCaBundleManager extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> managedBundle() { return readText("managed-bundle"); }
+    public Optional<String> managedBundle() {
+        return readText("managed-bundle");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -72,7 +83,9 @@ public final class CryptoCaBundleManager extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * proxy-port. Default: <code>3128</code>.
@@ -80,7 +93,9 @@ public final class CryptoCaBundleManager extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong proxyPort() { return readInteger("proxy-port"); }
+    public OptionalLong proxyPort() {
+        return readInteger("proxy-port");
+    }
 
     /**
      * proxy-server.
@@ -88,7 +103,9 @@ public final class CryptoCaBundleManager extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proxyServer() { return readText("proxy-server"); }
+    public Optional<String> proxyServer() {
+        return readText("proxy-server");
+    }
 
     /**
      * time-out. Default: <code>8</code>.
@@ -96,7 +113,9 @@ public final class CryptoCaBundleManager extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong timeOut() { return readInteger("time-out"); }
+    public OptionalLong timeOut() {
+        return readInteger("time-out");
+    }
 
     /**
      * trusted-ca-bundle.
@@ -104,7 +123,9 @@ public final class CryptoCaBundleManager extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trustedCaBundle() { return readText("trusted-ca-bundle"); }
+    public Optional<String> trustedCaBundle() {
+        return readText("trusted-ca-bundle");
+    }
 
     /**
      * update-interval. Default: <code>0</code>.
@@ -112,7 +133,9 @@ public final class CryptoCaBundleManager extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong updateInterval() { return readInteger("update-interval"); }
+    public OptionalLong updateInterval() {
+        return readInteger("update-interval");
+    }
 
     /**
      * update-now. Default: <code>no</code>.
@@ -120,7 +143,9 @@ public final class CryptoCaBundleManager extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> updateNow() { return readText("update-now"); }
+    public Optional<String> updateNow() {
+        return readText("update-now");
+    }
 
     /**
      * updated-by.
@@ -128,7 +153,9 @@ public final class CryptoCaBundleManager extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> updatedBy() { return readText("updated-by"); }
+    public Optional<String> updatedBy() {
+        return readText("updated-by");
+    }
 
     /**
      * exclude-bundle.
@@ -136,7 +163,9 @@ public final class CryptoCaBundleManager extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> excludeBundle() { return readNames("exclude-bundle"); }
+    public Optional<List<String>> excludeBundle() {
+        return readNames("exclude-bundle");
+    }
 
     /**
      * include-bundle.
@@ -144,5 +173,7 @@ public final class CryptoCaBundleManager extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> includeBundle() { return readNames("include-bundle"); }
+    public Optional<List<String>> includeBundle() {
+        return readNames("include-bundle");
+    }
 }

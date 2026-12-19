@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/interface.
@@ -31,7 +32,9 @@ public final class Interface extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Interface(Observation observation) { super(KIND, ACCESS, observation); }
+    public Interface(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class Interface extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Interface> allIn(View view) { return all(view, KIND, Interface::new); }
+    public static Map<String, Interface> allIn(View view) {
+        return all(view, KIND, Interface::new);
+    }
 
     /**
      * bundle. Default: <code>not-supported</code>.
@@ -47,7 +52,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> bundle() { return readText("bundle"); }
+    public Optional<String> bundle() {
+        return readText("bundle");
+    }
 
     /**
      * bundle-speed. Default: <code>not-supported</code>.
@@ -55,7 +62,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> bundleSpeed() { return readText("bundle-speed"); }
+    public Optional<String> bundleSpeed() {
+        return readText("bundle-speed");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * disabled. Default: <code>true</code>.
@@ -71,7 +82,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> disabled() { return readFlag("disabled"); }
+    public Optional<Boolean> disabled() {
+        return readFlag("disabled");
+    }
 
     /**
      * enabled. Default: <code>true</code>.
@@ -79,7 +92,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> enabled() { return readFlag("enabled"); }
+    public Optional<Boolean> enabled() {
+        return readFlag("enabled");
+    }
 
     /**
      * flow-control. Default: <code>tx-rx</code>.
@@ -87,7 +102,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> flowControl() { return readText("flow-control"); }
+    public Optional<String> flowControl() {
+        return readText("flow-control");
+    }
 
     /**
      * force-gigabit-fiber. Default: <code>disabled</code>.
@@ -95,7 +112,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> forceGigabitFiber() { return readText("force-gigabit-fiber"); }
+    public Optional<String> forceGigabitFiber() {
+        return readText("force-gigabit-fiber");
+    }
 
     /**
      * forward-error-correction. Default: <code>not-supported</code>.
@@ -103,7 +122,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> forwardErrorCorrection() { return readText("forward-error-correction"); }
+    public Optional<String> forwardErrorCorrection() {
+        return readText("forward-error-correction");
+    }
 
     /**
      * if-alias.
@@ -111,7 +132,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ifAlias() { return readText("if-alias"); }
+    public Optional<String> ifAlias() {
+        return readText("if-alias");
+    }
 
     /**
      * if-index. Default: <code>0</code>.
@@ -119,7 +142,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ifIndex() { return readInteger("if-index"); }
+    public OptionalLong ifIndex() {
+        return readInteger("if-index");
+    }
 
     /**
      * lldp-admin. Default: <code>txonly</code>.
@@ -127,7 +152,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lldpAdmin() { return readText("lldp-admin"); }
+    public Optional<String> lldpAdmin() {
+        return readText("lldp-admin");
+    }
 
     /**
      * lldp-tlvmap. Default: <code>130943</code>.
@@ -135,7 +162,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong lldpTlvmap() { return readInteger("lldp-tlvmap"); }
+    public OptionalLong lldpTlvmap() {
+        return readInteger("lldp-tlvmap");
+    }
 
     /**
      * mac-address.
@@ -143,7 +172,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> macAddress() { return readText("mac-address"); }
+    public Optional<String> macAddress() {
+        return readText("mac-address");
+    }
 
     /**
      * media. Default: <code>none</code>.
@@ -151,7 +182,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> media() { return readText("media"); }
+    public Optional<String> media() {
+        return readText("media");
+    }
 
     /**
      * media-active. Default: <code>none</code>.
@@ -159,7 +192,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mediaActive() { return readText("media-active"); }
+    public Optional<String> mediaActive() {
+        return readText("media-active");
+    }
 
     /**
      * media-fixed. Default: <code>auto</code>.
@@ -167,7 +202,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mediaFixed() { return readText("media-fixed"); }
+    public Optional<String> mediaFixed() {
+        return readText("media-fixed");
+    }
 
     /**
      * media-max. Default: <code>none</code>.
@@ -175,7 +212,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mediaMax() { return readText("media-max"); }
+    public Optional<String> mediaMax() {
+        return readText("media-max");
+    }
 
     /**
      * media-sfp. Default: <code>auto</code>.
@@ -183,7 +222,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mediaSfp() { return readText("media-sfp"); }
+    public Optional<String> mediaSfp() {
+        return readText("media-sfp");
+    }
 
     /**
      * module-description.
@@ -191,7 +232,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> moduleDescription() { return readText("module-description"); }
+    public Optional<String> moduleDescription() {
+        return readText("module-description");
+    }
 
     /**
      * mtu. Default: <code>1500</code>.
@@ -199,7 +242,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong mtu() { return readInteger("mtu"); }
+    public OptionalLong mtu() {
+        return readInteger("mtu");
+    }
 
     /**
      * port-fwd-mode. Default: <code>l3</code>.
@@ -207,7 +252,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> portFwdMode() { return readText("port-fwd-mode"); }
+    public Optional<String> portFwdMode() {
+        return readText("port-fwd-mode");
+    }
 
     /**
      * prefer-port. Default: <code>sfp</code>.
@@ -215,7 +262,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> preferPort() { return readText("prefer-port"); }
+    public Optional<String> preferPort() {
+        return readText("prefer-port");
+    }
 
     /**
      * qinq-ethertype. Default: <code>0x8100</code>.
@@ -223,7 +272,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> qinqEthertype() { return readText("qinq-ethertype"); }
+    public Optional<String> qinqEthertype() {
+        return readText("qinq-ethertype");
+    }
 
     /**
      * serial.
@@ -231,7 +282,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> serial() { return readText("serial"); }
+    public Optional<String> serial() {
+        return readText("serial");
+    }
 
     /**
      * stp. Default: <code>enabled</code>.
@@ -239,7 +292,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> stp() { return readText("stp"); }
+    public Optional<String> stp() {
+        return readText("stp");
+    }
 
     /**
      * stp-auto-edge-port. Default: <code>enabled</code>.
@@ -247,7 +302,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> stpAutoEdgePort() { return readText("stp-auto-edge-port"); }
+    public Optional<String> stpAutoEdgePort() {
+        return readText("stp-auto-edge-port");
+    }
 
     /**
      * stp-edge-port. Default: <code>true</code>.
@@ -255,7 +312,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> stpEdgePort() { return readText("stp-edge-port"); }
+    public Optional<String> stpEdgePort() {
+        return readText("stp-edge-port");
+    }
 
     /**
      * stp-link-type. Default: <code>auto</code>.
@@ -263,7 +322,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> stpLinkType() { return readText("stp-link-type"); }
+    public Optional<String> stpLinkType() {
+        return readText("stp-link-type");
+    }
 
     /**
      * stp-reset. Default: <code>false</code>.
@@ -271,7 +332,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> stpReset() { return readFlag("stp-reset"); }
+    public Optional<Boolean> stpReset() {
+        return readFlag("stp-reset");
+    }
 
     /**
      * vendor.
@@ -279,7 +342,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> vendor() { return readText("vendor"); }
+    public Optional<String> vendor() {
+        return readText("vendor");
+    }
 
     /**
      * vendor-oui.
@@ -287,7 +352,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> vendorOui() { return readText("vendor-oui"); }
+    public Optional<String> vendorOui() {
+        return readText("vendor-oui");
+    }
 
     /**
      * vendor-partnum.
@@ -295,7 +362,9 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> vendorPartnum() { return readText("vendor-partnum"); }
+    public Optional<String> vendorPartnum() {
+        return readText("vendor-partnum");
+    }
 
     /**
      * vendor-revision.
@@ -303,5 +372,7 @@ public final class Interface extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> vendorRevision() { return readText("vendor-revision"); }
+    public Optional<String> vendorRevision() {
+        return readText("vendor-revision");
+    }
 }

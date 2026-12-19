@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class Ilx(Object):
     """ilx.
 
@@ -18,7 +17,6 @@ class Ilx(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class GlobalSettings(Object):
     """ilx/global-settings.
@@ -32,7 +30,6 @@ class GlobalSettings(Object):
     def debug_port_blacklist(self) -> int | None:
         """debug-port-blacklist."""
 
-
 class NodeVersion(Object):
     """ilx/node-version.
 
@@ -41,7 +38,6 @@ class NodeVersion(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Plugin(Object):
     """ilx/plugin.
@@ -90,7 +86,6 @@ class Plugin(Object):
     @property
     def extensions(self) -> str | None:
         """extensions."""
-
 
 class PluginExtensions(Object):
     """ilx/plugin/extensions.
@@ -152,7 +147,6 @@ class PluginExtensions(Object):
     def trace_level(self) -> int | None:
         """trace-level. Default: ``0``."""
 
-
 class Workspace(Object):
     """ilx/workspace.
 
@@ -170,7 +164,6 @@ class Workspace(Object):
     @property
     def version(self) -> str | None:
         """version."""
-
 
 __all__ = [
     "GlobalSettings",

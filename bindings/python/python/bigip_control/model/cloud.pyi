@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class CmDeviceGroup(Object):
     """cloud/cm/device-group.
 
@@ -18,7 +17,6 @@ class CmDeviceGroup(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class LtmNodeAddresses(Object):
     """cloud/ltm/node-addresses.
@@ -29,7 +27,6 @@ class LtmNodeAddresses(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class LtmPoolMembers(Object):
     """cloud/ltm/pool-members.
 
@@ -38,7 +35,6 @@ class LtmPoolMembers(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class LtmPools(Object):
     """cloud/ltm/pools.
@@ -49,7 +45,6 @@ class LtmPools(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class LtmVirtualServers(Object):
     """cloud/ltm/virtual-servers.
 
@@ -59,7 +54,6 @@ class LtmVirtualServers(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ServicesIapp(Object):
     """cloud/services/iapp.
 
@@ -68,7 +62,6 @@ class ServicesIapp(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 __all__ = [
     "CmDeviceGroup",

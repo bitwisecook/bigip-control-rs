@@ -14,83 +14,12 @@ import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.kotlin.model.writeOnly
 import io.github.bitwisecook.bigip.model.PartsEdit
-import io.github.bitwisecook.bigip.model.asm.ActionItems
-import io.github.bitwisecook.bigip.model.asm.AdvancedSettings
-import io.github.bitwisecook.bigip.model.asm.Asm
-import io.github.bitwisecook.bigip.model.asm.AttackTypes
-import io.github.bitwisecook.bigip.model.asm.Certificates
-import io.github.bitwisecook.bigip.model.asm.DeviceSync
-import io.github.bitwisecook.bigip.model.asm.EventsBotDefenseEvents
-import io.github.bitwisecook.bigip.model.asm.EventsBotIncidents
-import io.github.bitwisecook.bigip.model.asm.EventsBruteForceAttacks
-import io.github.bitwisecook.bigip.model.asm.EventsIncidents
-import io.github.bitwisecook.bigip.model.asm.EventsRequests
-import io.github.bitwisecook.bigip.model.asm.FileContentDetectionFormats
-import io.github.bitwisecook.bigip.model.asm.FileTransferDownloads
-import io.github.bitwisecook.bigip.model.asm.FileTransferUploads
-import io.github.bitwisecook.bigip.model.asm.HttpMethod
-import io.github.bitwisecook.bigip.model.asm.HttpMethods
-import io.github.bitwisecook.bigip.model.asm.HttpclassAsm
-import io.github.bitwisecook.bigip.model.asm.IncidentTypes
-import io.github.bitwisecook.bigip.model.asm.MonitorsBruteForceLoginPages
-import io.github.bitwisecook.bigip.model.asm.MonitorsPolicyBuilderCentralConfigurationAddresses
-import io.github.bitwisecook.bigip.model.asm.OwaspPolicyScore
-import io.github.bitwisecook.bigip.model.asm.OwaspPolicySetting
-import io.github.bitwisecook.bigip.model.asm.PoliciesAccessProfiles
-import io.github.bitwisecook.bigip.model.asm.PoliciesActionItems
-import io.github.bitwisecook.bigip.model.asm.PoliciesAuditLogs
-import io.github.bitwisecook.bigip.model.asm.PoliciesBlockingSettingsEvasions
-import io.github.bitwisecook.bigip.model.asm.PoliciesBlockingSettingsHttpProtocols
-import io.github.bitwisecook.bigip.model.asm.PoliciesBlockingSettingsViolations
-import io.github.bitwisecook.bigip.model.asm.PoliciesBlockingSettingsWebServicesSecurities
-import io.github.bitwisecook.bigip.model.asm.PoliciesBruteForceAttackPreventions
-import io.github.bitwisecook.bigip.model.asm.PoliciesCharacterSets
-import io.github.bitwisecook.bigip.model.asm.PoliciesContentProfiles
-import io.github.bitwisecook.bigip.model.asm.PoliciesCsrfUrls
-import io.github.bitwisecook.bigip.model.asm.PoliciesDeceptionResponsePages
-import io.github.bitwisecook.bigip.model.asm.PoliciesDisabledActionItems
-import io.github.bitwisecook.bigip.model.asm.PoliciesDisallowedGeolocations
-import io.github.bitwisecook.bigip.model.asm.PoliciesExtractions
-import io.github.bitwisecook.bigip.model.asm.PoliciesFlows
-import io.github.bitwisecook.bigip.model.asm.PoliciesGraphqlProfiles
-import io.github.bitwisecook.bigip.model.asm.PoliciesGwtProfiles
-import io.github.bitwisecook.bigip.model.asm.PoliciesHistoryRevisions
-import io.github.bitwisecook.bigip.model.asm.PoliciesIdlFiles
-import io.github.bitwisecook.bigip.model.asm.PoliciesJsonProfiles
-import io.github.bitwisecook.bigip.model.asm.PoliciesJsonValidationFiles
-import io.github.bitwisecook.bigip.model.asm.PoliciesLoginPages
-import io.github.bitwisecook.bigip.model.asm.PoliciesMicroservices
-import io.github.bitwisecook.bigip.model.asm.PoliciesNavigationParameters
-import io.github.bitwisecook.bigip.model.asm.PoliciesOpenApiFiles
-import io.github.bitwisecook.bigip.model.asm.PoliciesPlainTextProfiles
-import io.github.bitwisecook.bigip.model.asm.PoliciesRedirectionProtectionDomains
-import io.github.bitwisecook.bigip.model.asm.PoliciesResponsePages
-import io.github.bitwisecook.bigip.model.asm.PoliciesSections
-import io.github.bitwisecook.bigip.model.asm.PoliciesSensitiveParameters
-import io.github.bitwisecook.bigip.model.asm.PoliciesServerTechnologies
-import io.github.bitwisecook.bigip.model.asm.PoliciesSessionTrackingStatuses
-import io.github.bitwisecook.bigip.model.asm.PoliciesSignatureRequirements
-import io.github.bitwisecook.bigip.model.asm.PoliciesSignatures
-import io.github.bitwisecook.bigip.model.asm.PoliciesSsrfHosts
-import io.github.bitwisecook.bigip.model.asm.PoliciesSuggestions
-import io.github.bitwisecook.bigip.model.asm.PoliciesThreatCampaigns
-import io.github.bitwisecook.bigip.model.asm.PoliciesUrlsParameters
-import io.github.bitwisecook.bigip.model.asm.PoliciesVulnerabilities
-import io.github.bitwisecook.bigip.model.asm.PoliciesVulnerabilityAssessmentScannerSyncStatuses
-import io.github.bitwisecook.bigip.model.asm.PoliciesWebhooks
-import io.github.bitwisecook.bigip.model.asm.PoliciesWebsocketUrls
-import io.github.bitwisecook.bigip.model.asm.PoliciesWhitelistIps
-import io.github.bitwisecook.bigip.model.asm.PoliciesXmlProfiles
-import io.github.bitwisecook.bigip.model.asm.PoliciesXmlValidationFiles
 import io.github.bitwisecook.bigip.model.asm.Policy
-import io.github.bitwisecook.bigip.model.asm.PolicyBuildingDisallowedFiletypes
 import io.github.bitwisecook.bigip.model.asm.PolicyCookie
 import io.github.bitwisecook.bigip.model.asm.PolicyCookieEdit
-import io.github.bitwisecook.bigip.model.asm.PolicyDiffs
 import io.github.bitwisecook.bigip.model.asm.PolicyEdit
 import io.github.bitwisecook.bigip.model.asm.PolicyFiletype
 import io.github.bitwisecook.bigip.model.asm.PolicyFiletypeEdit
-import io.github.bitwisecook.bigip.model.asm.PolicyGroups
 import io.github.bitwisecook.bigip.model.asm.PolicyHeader
 import io.github.bitwisecook.bigip.model.asm.PolicyHeaderEdit
 import io.github.bitwisecook.bigip.model.asm.PolicyHostName
@@ -101,112 +30,76 @@ import io.github.bitwisecook.bigip.model.asm.PolicyParameter
 import io.github.bitwisecook.bigip.model.asm.PolicyParameterEdit
 import io.github.bitwisecook.bigip.model.asm.PolicySignatureSet
 import io.github.bitwisecook.bigip.model.asm.PolicySignatureSetEdit
-import io.github.bitwisecook.bigip.model.asm.PolicyTemplates
 import io.github.bitwisecook.bigip.model.asm.PolicyUrl
 import io.github.bitwisecook.bigip.model.asm.PolicyUrlEdit
-import io.github.bitwisecook.bigip.model.asm.PredefinedPolicy
-import io.github.bitwisecook.bigip.model.asm.Refinements
-import io.github.bitwisecook.bigip.model.asm.ResponseCode
-import io.github.bitwisecook.bigip.model.asm.ResponseCodes
-import io.github.bitwisecook.bigip.model.asm.SavedFilters
-import io.github.bitwisecook.bigip.model.asm.Sections
-import io.github.bitwisecook.bigip.model.asm.ServerTechnologies
-import io.github.bitwisecook.bigip.model.asm.SignatureSets
-import io.github.bitwisecook.bigip.model.asm.SignatureStatuses
-import io.github.bitwisecook.bigip.model.asm.SignatureSystemGroups
-import io.github.bitwisecook.bigip.model.asm.SignatureSystems
-import io.github.bitwisecook.bigip.model.asm.Signatures
-import io.github.bitwisecook.bigip.model.asm.SubViolationsEvasions
-import io.github.bitwisecook.bigip.model.asm.SubViolationsHttpProtocols
-import io.github.bitwisecook.bigip.model.asm.SubViolationsWebServicesSecurities
-import io.github.bitwisecook.bigip.model.asm.Tags
-import io.github.bitwisecook.bigip.model.asm.TasksApiProtectionProfileConfig
-import io.github.bitwisecook.bigip.model.asm.TasksApplyPolicy
-import io.github.bitwisecook.bigip.model.asm.TasksApplyServerTechnologies
-import io.github.bitwisecook.bigip.model.asm.TasksAssociateIdlFilesToGraphqlProfile
-import io.github.bitwisecook.bigip.model.asm.TasksAssociateJsonValidationFilesToJsonProfile
-import io.github.bitwisecook.bigip.model.asm.TasksAssociateXmlValidationFilesToXmlProfile
-import io.github.bitwisecook.bigip.model.asm.TasksBulk
-import io.github.bitwisecook.bigip.model.asm.TasksCheckSignatures
-import io.github.bitwisecook.bigip.model.asm.TasksCheckThreatCampaigns
-import io.github.bitwisecook.bigip.model.asm.TasksExportDataProtection
-import io.github.bitwisecook.bigip.model.asm.TasksExportPolicy
-import io.github.bitwisecook.bigip.model.asm.TasksExportPolicyTemplate
-import io.github.bitwisecook.bigip.model.asm.TasksExportRequests
-import io.github.bitwisecook.bigip.model.asm.TasksExportSignatures
-import io.github.bitwisecook.bigip.model.asm.TasksExportSuggestions
-import io.github.bitwisecook.bigip.model.asm.TasksExportToFile
-import io.github.bitwisecook.bigip.model.asm.TasksGetVulnerabilityAssessmentSubscriptions
-import io.github.bitwisecook.bigip.model.asm.TasksImportCertificate
-import io.github.bitwisecook.bigip.model.asm.TasksImportDataProtection
-import io.github.bitwisecook.bigip.model.asm.TasksImportOpenApi
-import io.github.bitwisecook.bigip.model.asm.TasksImportPolicy
-import io.github.bitwisecook.bigip.model.asm.TasksImportPolicyTemplate
-import io.github.bitwisecook.bigip.model.asm.TasksImportVulnerabilities
-import io.github.bitwisecook.bigip.model.asm.TasksInitiateVulnerabilityAssessment
-import io.github.bitwisecook.bigip.model.asm.TasksPolicyDiff
-import io.github.bitwisecook.bigip.model.asm.TasksPolicyMerge
-import io.github.bitwisecook.bigip.model.asm.TasksResolveVulnerabilities
-import io.github.bitwisecook.bigip.model.asm.TasksTerminateVulnerabilityAssessment
-import io.github.bitwisecook.bigip.model.asm.TasksUpdateEnforcer
-import io.github.bitwisecook.bigip.model.asm.TasksUpdateSignatures
-import io.github.bitwisecook.bigip.model.asm.TasksUpdateThreatCampaigns
-import io.github.bitwisecook.bigip.model.asm.ThreatCampaignStatuses
-import io.github.bitwisecook.bigip.model.asm.ThreatCampaigns
-import io.github.bitwisecook.bigip.model.asm.Violations
-import io.github.bitwisecook.bigip.model.asm.VirtualServerProfiles
-import io.github.bitwisecook.bigip.model.asm.WebappLanguage
 
 /** Description. */
-val Policy.description: String? get() = description().orElse(null)
+val Policy.description: String?
+    get() = description().orElse(null)
 
 /** Enforcement mode. */
-val Policy.enforcementMode: String? get() = enforcementMode().orElse(null)
+val Policy.enforcementMode: String?
+    get() = enforcementMode().orElse(null)
 
 /** Application language. Only a replacement of the object changes it. */
-val Policy.applicationLanguage: String? get() = applicationLanguage().orElse(null)
+val Policy.applicationLanguage: String?
+    get() = applicationLanguage().orElse(null)
 
 /** Case-insensitive. Default: `false`. Only a replacement of the object changes it. */
-val Policy.caseInsensitive: Boolean? get() = caseInsensitive().orElse(null)
+val Policy.caseInsensitive: Boolean?
+    get() = caseInsensitive().orElse(null)
 
 /** Differentiate between HTTP/WS and HTTPS/WSS URLs. Default: `false`. */
-val Policy.protocolIndependent: Boolean? get() = protocolIndependent().orElse(null)
+val Policy.protocolIndependent: Boolean?
+    get() = protocolIndependent().orElse(null)
 
 /** Passive mode. Default: `false`. */
-val Policy.enablePassiveMode: Boolean? get() = enablePassiveMode().orElse(null)
+val Policy.enablePassiveMode: Boolean?
+    get() = enablePassiveMode().orElse(null)
 
 /** Policy type. Default: `security`. Only a replacement of the object changes it. */
-val Policy.type: String? get() = type().orElse(null)
+val Policy.type: String?
+    get() = type().orElse(null)
 
 /** Active. The device sets it. */
-val Policy.active: Boolean? get() = active().orElse(null)
+val Policy.active: Boolean?
+    get() = active().orElse(null)
 
 /** Changes not applied. The device sets it. */
-val Policy.isModified: Boolean? get() = isModified().orElse(null)
+val Policy.isModified: Boolean?
+    get() = isModified().orElse(null)
 
 /** URLs. */
-val Policy.urls: Map<String, PolicyUrl> get() = urls()
+val Policy.urls: Map<String, PolicyUrl>
+    get() = urls()
 
 /** Parameters. */
-val Policy.parameters: Map<String, PolicyParameter> get() = parameters()
+val Policy.parameters: Map<String, PolicyParameter>
+    get() = parameters()
 
 /** Headers. */
-val Policy.headers: Map<String, PolicyHeader> get() = headers()
+val Policy.headers: Map<String, PolicyHeader>
+    get() = headers()
 
 /** Cookies. */
-val Policy.cookies: Map<String, PolicyCookie> get() = cookies()
+val Policy.cookies: Map<String, PolicyCookie>
+    get() = cookies()
 
 /** File types. */
-val Policy.filetypes: Map<String, PolicyFiletype> get() = filetypes()
+val Policy.filetypes: Map<String, PolicyFiletype>
+    get() = filetypes()
 
 /** Methods. */
-val Policy.methods: Map<String, PolicyMethod> get() = methods()
+val Policy.methods: Map<String, PolicyMethod>
+    get() = methods()
 
 /** Signature sets. */
-val Policy.signatureSets: Map<String, PolicySignatureSet> get() = signatureSets()
+val Policy.signatureSets: Map<String, PolicySignatureSet>
+    get() = signatureSets()
 
 /** Host names. */
-val Policy.hostNames: Map<String, PolicyHostName> get() = hostNames()
+val Policy.hostNames: Map<String, PolicyHostName>
+    get() = hostNames()
 
 /** Returns the edit of a `asm/policy` in this transaction. No I/O. */
 fun Transaction.edit(target: Policy): PolicyEdit = edit(target.key(), ::PolicyEdit)
@@ -247,52 +140,68 @@ var PolicyEdit.type: String
     set(value) = setType(value)
 
 /** URLs. */
-val PolicyEdit.urls: PartsEdit<PolicyUrlEdit> get() = urls()
+val PolicyEdit.urls: PartsEdit<PolicyUrlEdit>
+    get() = urls()
 
 /** Parameters. */
-val PolicyEdit.parameters: PartsEdit<PolicyParameterEdit> get() = parameters()
+val PolicyEdit.parameters: PartsEdit<PolicyParameterEdit>
+    get() = parameters()
 
 /** Headers. */
-val PolicyEdit.headers: PartsEdit<PolicyHeaderEdit> get() = headers()
+val PolicyEdit.headers: PartsEdit<PolicyHeaderEdit>
+    get() = headers()
 
 /** Cookies. */
-val PolicyEdit.cookies: PartsEdit<PolicyCookieEdit> get() = cookies()
+val PolicyEdit.cookies: PartsEdit<PolicyCookieEdit>
+    get() = cookies()
 
 /** File types. */
-val PolicyEdit.filetypes: PartsEdit<PolicyFiletypeEdit> get() = filetypes()
+val PolicyEdit.filetypes: PartsEdit<PolicyFiletypeEdit>
+    get() = filetypes()
 
 /** Methods. */
-val PolicyEdit.methods: PartsEdit<PolicyMethodEdit> get() = methods()
+val PolicyEdit.methods: PartsEdit<PolicyMethodEdit>
+    get() = methods()
 
 /** Signature sets. */
-val PolicyEdit.signatureSets: PartsEdit<PolicySignatureSetEdit> get() = signatureSets()
+val PolicyEdit.signatureSets: PartsEdit<PolicySignatureSetEdit>
+    get() = signatureSets()
 
 /** Host names. */
-val PolicyEdit.hostNames: PartsEdit<PolicyHostNameEdit> get() = hostNames()
+val PolicyEdit.hostNames: PartsEdit<PolicyHostNameEdit>
+    get() = hostNames()
 
 /** Cookie name. Only a replacement of the object changes it. */
-val PolicyCookie.nameValue: String? get() = nameValue().orElse(null)
+val PolicyCookie.nameValue: String?
+    get() = nameValue().orElse(null)
 
 /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-val PolicyCookie.type: String? get() = type().orElse(null)
+val PolicyCookie.type: String?
+    get() = type().orElse(null)
 
 /** Enforcement type. Default: `allow`. */
-val PolicyCookie.enforcementType: String? get() = enforcementType().orElse(null)
+val PolicyCookie.enforcementType: String?
+    get() = enforcementType().orElse(null)
 
 /** Staging. */
-val PolicyCookie.performStaging: Boolean? get() = performStaging().orElse(null)
+val PolicyCookie.performStaging: Boolean?
+    get() = performStaging().orElse(null)
 
 /** Check attack signatures. Default: `true`. */
-val PolicyCookie.attackSignaturesCheck: Boolean? get() = attackSignaturesCheck().orElse(null)
+val PolicyCookie.attackSignaturesCheck: Boolean?
+    get() = attackSignaturesCheck().orElse(null)
 
 /** Insert SameSite attribute. */
-val PolicyCookie.insertSameSiteAttribute: String? get() = insertSameSiteAttribute().orElse(null)
+val PolicyCookie.insertSameSiteAttribute: String?
+    get() = insertSameSiteAttribute().orElse(null)
 
 /** Secure. */
-val PolicyCookie.securedOverHttpsConnection: Boolean? get() = securedOverHttpsConnection().orElse(null)
+val PolicyCookie.securedOverHttpsConnection: Boolean?
+    get() = securedOverHttpsConnection().orElse(null)
 
 /** HttpOnly. Default: `false`. */
-val PolicyCookie.accessibleOnlyThroughTheHttpProtocol: Boolean? get() = accessibleOnlyThroughTheHttpProtocol().orElse(null)
+val PolicyCookie.accessibleOnlyThroughTheHttpProtocol: Boolean?
+    get() = accessibleOnlyThroughTheHttpProtocol().orElse(null)
 
 /** Cookie name. Only a replacement of the object changes it. */
 var PolicyCookieEdit.nameValue: String
@@ -335,43 +244,56 @@ var PolicyCookieEdit.accessibleOnlyThroughTheHttpProtocol: Boolean
     set(value) = setAccessibleOnlyThroughTheHttpProtocol(value)
 
 /** File type. Only a replacement of the object changes it. */
-val PolicyFiletype.nameValue: String? get() = nameValue().orElse(null)
+val PolicyFiletype.nameValue: String?
+    get() = nameValue().orElse(null)
 
 /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-val PolicyFiletype.type: String? get() = type().orElse(null)
+val PolicyFiletype.type: String?
+    get() = type().orElse(null)
 
 /** Allowed. Default: `true`. */
-val PolicyFiletype.allowed: Boolean? get() = allowed().orElse(null)
+val PolicyFiletype.allowed: Boolean?
+    get() = allowed().orElse(null)
 
 /** Staging. */
-val PolicyFiletype.performStaging: Boolean? get() = performStaging().orElse(null)
+val PolicyFiletype.performStaging: Boolean?
+    get() = performStaging().orElse(null)
 
 /** Check URL length. Default: `true`. */
-val PolicyFiletype.checkUrlLength: Boolean? get() = checkUrlLength().orElse(null)
+val PolicyFiletype.checkUrlLength: Boolean?
+    get() = checkUrlLength().orElse(null)
 
 /** URL length. */
-val PolicyFiletype.urlLength: Long? get() = urlLength().orNull()
+val PolicyFiletype.urlLength: Long?
+    get() = urlLength().orNull()
 
 /** Check request length. Default: `true`. */
-val PolicyFiletype.checkRequestLength: Boolean? get() = checkRequestLength().orElse(null)
+val PolicyFiletype.checkRequestLength: Boolean?
+    get() = checkRequestLength().orElse(null)
 
 /** Request length. */
-val PolicyFiletype.requestLength: Long? get() = requestLength().orNull()
+val PolicyFiletype.requestLength: Long?
+    get() = requestLength().orNull()
 
 /** Check query string length. Default: `true`. */
-val PolicyFiletype.checkQueryStringLength: Boolean? get() = checkQueryStringLength().orElse(null)
+val PolicyFiletype.checkQueryStringLength: Boolean?
+    get() = checkQueryStringLength().orElse(null)
 
 /** Query string length. */
-val PolicyFiletype.queryStringLength: Long? get() = queryStringLength().orNull()
+val PolicyFiletype.queryStringLength: Long?
+    get() = queryStringLength().orNull()
 
 /** Check POST data length. Default: `true`. */
-val PolicyFiletype.checkPostDataLength: Boolean? get() = checkPostDataLength().orElse(null)
+val PolicyFiletype.checkPostDataLength: Boolean?
+    get() = checkPostDataLength().orElse(null)
 
 /** POST data length. */
-val PolicyFiletype.postDataLength: Long? get() = postDataLength().orNull()
+val PolicyFiletype.postDataLength: Long?
+    get() = postDataLength().orNull()
 
 /** Apply response signatures. Default: `false`. */
-val PolicyFiletype.responseCheck: Boolean? get() = responseCheck().orElse(null)
+val PolicyFiletype.responseCheck: Boolean?
+    get() = responseCheck().orElse(null)
 
 /** File type. Only a replacement of the object changes it. */
 var PolicyFiletypeEdit.nameValue: String
@@ -439,22 +361,28 @@ var PolicyFiletypeEdit.responseCheck: Boolean
     set(value) = setResponseCheck(value)
 
 /** Header name. Only a replacement of the object changes it. */
-val PolicyHeader.nameValue: String? get() = nameValue().orElse(null)
+val PolicyHeader.nameValue: String?
+    get() = nameValue().orElse(null)
 
 /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-val PolicyHeader.type: String? get() = type().orElse(null)
+val PolicyHeader.type: String?
+    get() = type().orElse(null)
 
 /** Mandatory. Default: `false`. */
-val PolicyHeader.mandatory: Boolean? get() = mandatory().orElse(null)
+val PolicyHeader.mandatory: Boolean?
+    get() = mandatory().orElse(null)
 
 /** Check signatures. Default: `true`. */
-val PolicyHeader.checkSignatures: Boolean? get() = checkSignatures().orElse(null)
+val PolicyHeader.checkSignatures: Boolean?
+    get() = checkSignatures().orElse(null)
 
 /** Allow repeated occurrences. */
-val PolicyHeader.allowRepeatedOccurrences: Boolean? get() = allowRepeatedOccurrences().orElse(null)
+val PolicyHeader.allowRepeatedOccurrences: Boolean?
+    get() = allowRepeatedOccurrences().orElse(null)
 
 /** Mask value in logs. Default: `false`. */
-val PolicyHeader.maskValueInLogs: Boolean? get() = maskValueInLogs().orElse(null)
+val PolicyHeader.maskValueInLogs: Boolean?
+    get() = maskValueInLogs().orElse(null)
 
 /** Header name. Only a replacement of the object changes it. */
 var PolicyHeaderEdit.nameValue: String
@@ -487,10 +415,12 @@ var PolicyHeaderEdit.maskValueInLogs: Boolean
     set(value) = setMaskValueInLogs(value)
 
 /** Host name. Only a replacement of the object changes it. */
-val PolicyHostName.nameValue: String? get() = nameValue().orElse(null)
+val PolicyHostName.nameValue: String?
+    get() = nameValue().orElse(null)
 
 /** Include subdomains. Default: `false`. */
-val PolicyHostName.includeSubdomains: Boolean? get() = includeSubdomains().orElse(null)
+val PolicyHostName.includeSubdomains: Boolean?
+    get() = includeSubdomains().orElse(null)
 
 /** Host name. Only a replacement of the object changes it. */
 var PolicyHostNameEdit.nameValue: String
@@ -503,10 +433,12 @@ var PolicyHostNameEdit.includeSubdomains: Boolean
     set(value) = setIncludeSubdomains(value)
 
 /** Method. Only a replacement of the object changes it. */
-val PolicyMethod.nameValue: String? get() = nameValue().orElse(null)
+val PolicyMethod.nameValue: String?
+    get() = nameValue().orElse(null)
 
 /** Act as method. Default: `GET`. */
-val PolicyMethod.actAsMethod: String? get() = actAsMethod().orElse(null)
+val PolicyMethod.actAsMethod: String?
+    get() = actAsMethod().orElse(null)
 
 /** Method. Only a replacement of the object changes it. */
 var PolicyMethodEdit.nameValue: String
@@ -519,40 +451,52 @@ var PolicyMethodEdit.actAsMethod: String
     set(value) = setActAsMethod(value)
 
 /** Parameter name. Only a replacement of the object changes it. */
-val PolicyParameter.nameValue: String? get() = nameValue().orElse(null)
+val PolicyParameter.nameValue: String?
+    get() = nameValue().orElse(null)
 
 /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-val PolicyParameter.type: String? get() = type().orElse(null)
+val PolicyParameter.type: String?
+    get() = type().orElse(null)
 
 /** Parameter level. Default: `global`. Only a replacement of the object changes it. */
-val PolicyParameter.level: String? get() = level().orElse(null)
+val PolicyParameter.level: String?
+    get() = level().orElse(null)
 
 /** Parameter value type. */
-val PolicyParameter.valueType: String? get() = valueType().orElse(null)
+val PolicyParameter.valueType: String?
+    get() = valueType().orElse(null)
 
 /** Parameter location. Default: `any`. */
-val PolicyParameter.parameterLocation: String? get() = parameterLocation().orElse(null)
+val PolicyParameter.parameterLocation: String?
+    get() = parameterLocation().orElse(null)
 
 /** Staging. */
-val PolicyParameter.performStaging: Boolean? get() = performStaging().orElse(null)
+val PolicyParameter.performStaging: Boolean?
+    get() = performStaging().orElse(null)
 
 /** Sensitive parameter. Default: `false`. */
-val PolicyParameter.sensitiveParameter: Boolean? get() = sensitiveParameter().orElse(null)
+val PolicyParameter.sensitiveParameter: Boolean?
+    get() = sensitiveParameter().orElse(null)
 
 /** Allow empty value. Default: `true`. */
-val PolicyParameter.allowEmptyValue: Boolean? get() = allowEmptyValue().orElse(null)
+val PolicyParameter.allowEmptyValue: Boolean?
+    get() = allowEmptyValue().orElse(null)
 
 /** Allow repeated occurrences. Default: `false`. */
-val PolicyParameter.allowRepeatedParameterName: Boolean? get() = allowRepeatedParameterName().orElse(null)
+val PolicyParameter.allowRepeatedParameterName: Boolean?
+    get() = allowRepeatedParameterName().orElse(null)
 
 /** Check attack signatures. Default: `true`. */
-val PolicyParameter.attackSignaturesCheck: Boolean? get() = attackSignaturesCheck().orElse(null)
+val PolicyParameter.attackSignaturesCheck: Boolean?
+    get() = attackSignaturesCheck().orElse(null)
 
 /** Check maximum length. Default: `false`. */
-val PolicyParameter.checkMaxValueLength: Boolean? get() = checkMaxValueLength().orElse(null)
+val PolicyParameter.checkMaxValueLength: Boolean?
+    get() = checkMaxValueLength().orElse(null)
 
 /** Check characters on this parameter name. Default: `false`. */
-val PolicyParameter.checkMetachars: Boolean? get() = checkMetachars().orElse(null)
+val PolicyParameter.checkMetachars: Boolean?
+    get() = checkMetachars().orElse(null)
 
 /** Parameter name. Only a replacement of the object changes it. */
 var PolicyParameterEdit.nameValue: String
@@ -615,16 +559,20 @@ var PolicyParameterEdit.checkMetachars: Boolean
     set(value) = setCheckMetachars(value)
 
 /** Signature set. Only a replacement of the object changes it. */
-val PolicySignatureSet.signatureSet: String? get() = signatureSet().orElse(null)
+val PolicySignatureSet.signatureSet: String?
+    get() = signatureSet().orElse(null)
 
 /** Alarm. Default: `true`. */
-val PolicySignatureSet.alarm: Boolean? get() = alarm().orElse(null)
+val PolicySignatureSet.alarm: Boolean?
+    get() = alarm().orElse(null)
 
 /** Block. Default: `true`. */
-val PolicySignatureSet.block: Boolean? get() = block().orElse(null)
+val PolicySignatureSet.block: Boolean?
+    get() = block().orElse(null)
 
 /** Learn. Default: `true`. */
-val PolicySignatureSet.learn: Boolean? get() = learn().orElse(null)
+val PolicySignatureSet.learn: Boolean?
+    get() = learn().orElse(null)
 
 /** Signature set. Only a replacement of the object changes it. */
 var PolicySignatureSetEdit.signatureSet: String
@@ -647,31 +595,40 @@ var PolicySignatureSetEdit.learn: Boolean
     set(value) = setLearn(value)
 
 /** Protocol. Only a replacement of the object changes it. */
-val PolicyUrl.protocol: String? get() = protocol().orElse(null)
+val PolicyUrl.protocol: String?
+    get() = protocol().orElse(null)
 
 /** URL. Only a replacement of the object changes it. */
-val PolicyUrl.nameValue: String? get() = nameValue().orElse(null)
+val PolicyUrl.nameValue: String?
+    get() = nameValue().orElse(null)
 
 /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-val PolicyUrl.type: String? get() = type().orElse(null)
+val PolicyUrl.type: String?
+    get() = type().orElse(null)
 
 /** Method. Default: `*`. */
-val PolicyUrl.method: String? get() = method().orElse(null)
+val PolicyUrl.method: String?
+    get() = method().orElse(null)
 
 /** Description. */
-val PolicyUrl.description: String? get() = description().orElse(null)
+val PolicyUrl.description: String?
+    get() = description().orElse(null)
 
 /** Allowed. Default: `true`. */
-val PolicyUrl.isAllowed: Boolean? get() = isAllowed().orElse(null)
+val PolicyUrl.isAllowed: Boolean?
+    get() = isAllowed().orElse(null)
 
 /** Staging. */
-val PolicyUrl.performStaging: Boolean? get() = performStaging().orElse(null)
+val PolicyUrl.performStaging: Boolean?
+    get() = performStaging().orElse(null)
 
 /** Check attack signatures. Default: `true`. */
-val PolicyUrl.attackSignaturesCheck: Boolean? get() = attackSignaturesCheck().orElse(null)
+val PolicyUrl.attackSignaturesCheck: Boolean?
+    get() = attackSignaturesCheck().orElse(null)
 
 /** Clickjacking protection. Default: `false`. */
-val PolicyUrl.clickjackingProtection: Boolean? get() = clickjackingProtection().orElse(null)
+val PolicyUrl.clickjackingProtection: Boolean?
+    get() = clickjackingProtection().orElse(null)
 
 /** Protocol. Only a replacement of the object changes it. */
 var PolicyUrlEdit.protocol: String

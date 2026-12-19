@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/classification/application.
@@ -31,7 +32,9 @@ public final class ClassificationApplication extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ClassificationApplication(Observation observation) { super(KIND, ACCESS, observation); }
+    public ClassificationApplication(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ClassificationApplication extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ClassificationApplication> allIn(View view) { return all(view, KIND, ClassificationApplication::new); }
+    public static Map<String, ClassificationApplication> allIn(View view) {
+        return all(view, KIND, ClassificationApplication::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class ClassificationApplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * application-id.
@@ -55,7 +62,9 @@ public final class ClassificationApplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong applicationId() { return readInteger("application-id"); }
+    public OptionalLong applicationId() {
+        return readInteger("application-id");
+    }
 
     /**
      * category.
@@ -63,7 +72,9 @@ public final class ClassificationApplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> category() { return readText("category"); }
+    public Optional<String> category() {
+        return readText("category");
+    }
 
     /**
      * deprecated. Default: <code>no</code>.
@@ -71,7 +82,9 @@ public final class ClassificationApplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> deprecated() { return readText("deprecated"); }
+    public Optional<String> deprecated() {
+        return readText("deprecated");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class ClassificationApplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -87,7 +102,9 @@ public final class ClassificationApplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * predefined. Default: <code>no</code>.
@@ -95,7 +112,9 @@ public final class ClassificationApplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> predefined() { return readText("predefined"); }
+    public Optional<String> predefined() {
+        return readText("predefined");
+    }
 
     /**
      * risk. Default: <code>0</code>.
@@ -103,7 +122,9 @@ public final class ClassificationApplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong risk() { return readInteger("risk"); }
+    public OptionalLong risk() {
+        return readInteger("risk");
+    }
 
     /**
      * status. Default: <code>enabled</code>.
@@ -111,5 +132,7 @@ public final class ClassificationApplication extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> status() { return readText("status"); }
+    public Optional<String> status() {
+        return readText("status");
+    }
 }

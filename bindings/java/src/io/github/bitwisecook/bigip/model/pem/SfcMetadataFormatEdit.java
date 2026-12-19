@@ -10,8 +10,8 @@ import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
 
 /**
- * The changes to one <code>pem/sfc/metadata-format</code> in a transaction. A setter sets a field, and a
- * <code>clear</code> method gives it back its default. The edits do no I/O.
+ * The changes to one <code>pem/sfc/metadata-format</code> in a transaction. A setter sets a field,
+ * and a <code>clear</code> method gives it back its default. The edits do no I/O.
  */
 public final class SfcMetadataFormatEdit extends Edit {
     /** The kind. */
@@ -24,7 +24,9 @@ public final class SfcMetadataFormatEdit extends Edit {
      * @param key key of the object
      * @throws IllegalArgumentException if the key has another kind
      */
-    public SfcMetadataFormatEdit(Draft tx, Key key) { super(KIND, tx, key); }
+    public SfcMetadataFormatEdit(Draft tx, Key key) {
+        super(KIND, tx, key);
+    }
 
     /**
      * Edits one part of an object, such as a member of a pool.
@@ -33,29 +35,35 @@ public final class SfcMetadataFormatEdit extends Edit {
      * @param field catalogue name of the parts
      * @param name name of the part
      */
-    public SfcMetadataFormatEdit(Edit owner, String field, String name) { super(owner, field, name); }
+    public SfcMetadataFormatEdit(Edit owner, String field, String name) {
+        super(owner, field, name);
+    }
 
     /**
      * Sets: Description.
      *
      * @param value the value. Null is refused: call <code>clearDescription</code>
      */
-    public void setDescription(String value) { change("description", value, "clearDescription"); }
+    public void setDescription(String value) {
+        change("description", value, "clearDescription");
+    }
 
-    /**
-     * Clears <code>description</code>: the field takes its default.
-     */
-    public void clearDescription() { clearField("description"); }
+    /** Clears <code>description</code>: the field takes its default. */
+    public void clearDescription() {
+        clearField("description");
+    }
 
     /**
      * Sets: Definition of the format.
      *
      * @param value the value. Null is refused: call <code>clearDefinition</code>
      */
-    public void setDefinition(String value) { change("definition", value, "clearDefinition"); }
+    public void setDefinition(String value) {
+        change("definition", value, "clearDefinition");
+    }
 
-    /**
-     * Clears <code>definition</code>: the field takes its default.
-     */
-    public void clearDefinition() { clearField("definition"); }
+    /** Clears <code>definition</code>: the field takes its default. */
+    public void clearDefinition() {
+        clearField("definition");
+    }
 }

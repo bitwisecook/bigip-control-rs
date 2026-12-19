@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * apm/aaa/oauth-provider.
@@ -30,7 +31,9 @@ public final class AaaOauthProvider extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AaaOauthProvider(Observation observation) { super(KIND, ACCESS, observation); }
+    public AaaOauthProvider(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class AaaOauthProvider extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, AaaOauthProvider> allIn(View view) { return all(view, KIND, AaaOauthProvider::new); }
+    public static Map<String, AaaOauthProvider> allIn(View view) {
+        return all(view, KIND, AaaOauthProvider::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class AaaOauthProvider extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * authentication-uri.
@@ -54,7 +61,9 @@ public final class AaaOauthProvider extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authenticationUri() { return readText("authentication-uri"); }
+    public Optional<String> authenticationUri() {
+        return readText("authentication-uri");
+    }
 
     /**
      * description.
@@ -62,7 +71,9 @@ public final class AaaOauthProvider extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -70,7 +81,9 @@ public final class AaaOauthProvider extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * token-uri.
@@ -78,7 +91,9 @@ public final class AaaOauthProvider extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tokenUri() { return readText("token-uri"); }
+    public Optional<String> tokenUri() {
+        return readText("token-uri");
+    }
 
     /**
      * token-validation-scope-uri.
@@ -86,7 +101,9 @@ public final class AaaOauthProvider extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tokenValidationScopeUri() { return readText("token-validation-scope-uri"); }
+    public Optional<String> tokenValidationScopeUri() {
+        return readText("token-validation-scope-uri");
+    }
 
     /**
      * type. Default: <code>f5</code>.
@@ -94,5 +111,7 @@ public final class AaaOauthProvider extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 }

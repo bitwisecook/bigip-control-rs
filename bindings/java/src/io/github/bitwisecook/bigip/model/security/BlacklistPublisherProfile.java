@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * security/blacklist-publisher/profile.
@@ -30,7 +31,9 @@ public final class BlacklistPublisherProfile extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public BlacklistPublisherProfile(Observation observation) { super(KIND, ACCESS, observation); }
+    public BlacklistPublisherProfile(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class BlacklistPublisherProfile extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, BlacklistPublisherProfile> allIn(View view) { return all(view, KIND, BlacklistPublisherProfile::new); }
+    public static Map<String, BlacklistPublisherProfile> allIn(View view) {
+        return all(view, KIND, BlacklistPublisherProfile::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class BlacklistPublisherProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -54,7 +61,9 @@ public final class BlacklistPublisherProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -62,7 +71,9 @@ public final class BlacklistPublisherProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * route-advertisement-nexthop.
@@ -70,7 +81,9 @@ public final class BlacklistPublisherProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> routeAdvertisementNexthop() { return readText("route-advertisement-nexthop"); }
+    public Optional<String> routeAdvertisementNexthop() {
+        return readText("route-advertisement-nexthop");
+    }
 
     /**
      * route-domain.
@@ -78,7 +91,9 @@ public final class BlacklistPublisherProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> routeDomain() { return readText("route-domain"); }
+    public Optional<String> routeDomain() {
+        return readText("route-domain");
+    }
 
     /**
      * traffic-group. Default: <code>none</code>.
@@ -86,5 +101,7 @@ public final class BlacklistPublisherProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trafficGroup() { return readText("traffic-group"); }
+    public Optional<String> trafficGroup() {
+        return readText("traffic-group");
+    }
 }

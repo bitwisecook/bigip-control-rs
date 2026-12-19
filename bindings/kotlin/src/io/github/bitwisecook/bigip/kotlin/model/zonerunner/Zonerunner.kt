@@ -24,16 +24,20 @@ import io.github.bitwisecook.bigip.model.zonerunner.Zone
 import io.github.bitwisecook.bigip.model.zonerunner.ZoneEdit
 
 /** Recursion. */
-val Options.recursion: Boolean? get() = recursion().orElse(null)
+val Options.recursion: Boolean?
+    get() = recursion().orElse(null)
 
 /** Version answer. */
-val Options.version: String? get() = version().orElse(null)
+val Options.version: String?
+    get() = version().orElse(null)
 
 /** Maximum journal size. */
-val Options.maxJournalSize: String? get() = maxJournalSize().orElse(null)
+val Options.maxJournalSize: String?
+    get() = maxJournalSize().orElse(null)
 
 /** Check integrity. */
-val Options.checkIntegrity: Boolean? get() = checkIntegrity().orElse(null)
+val Options.checkIntegrity: Boolean?
+    get() = checkIntegrity().orElse(null)
 
 /** Returns the edit of a `zonerunner/options` in this transaction. No I/O. */
 fun Transaction.edit(target: Options): OptionsEdit = edit(target.key(), ::OptionsEdit)
@@ -59,13 +63,16 @@ var OptionsEdit.checkIntegrity: Boolean
     set(value) = setCheckIntegrity(value)
 
 /** TTL. */
-val RecordObject.ttl: Long? get() = ttl().orNull()
+val RecordObject.ttl: Long?
+    get() = ttl().orNull()
 
 /** Data of each record, one on each line, in sorted order. */
-val RecordObject.data: String? get() = data().orElse(null)
+val RecordObject.data: String?
+    get() = data().orElse(null)
 
 /** Returns the edit of a `zonerunner/record` in this transaction. No I/O. */
-fun Transaction.edit(target: RecordObject): RecordObjectEdit = edit(target.key(), ::RecordObjectEdit)
+fun Transaction.edit(target: RecordObject): RecordObjectEdit =
+    edit(target.key(), ::RecordObjectEdit)
 
 /** TTL. */
 var RecordObjectEdit.ttl: Long
@@ -78,10 +85,12 @@ var RecordObjectEdit.data: String
     set(value) = setData(value)
 
 /** Clients that the view matches, after its own address. */
-val ViewObject.matchClients: String? get() = matchClients().orElse(null)
+val ViewObject.matchClients: String?
+    get() = matchClients().orElse(null)
 
 /** Loopback address of the view. The device sets it. */
-val ViewObject.address: Endpoint? get() = address().orElse(null)
+val ViewObject.address: Endpoint?
+    get() = address().orElse(null)
 
 /** Returns the edit of a `zonerunner/view` in this transaction. No I/O. */
 fun Transaction.edit(target: ViewObject): ViewObjectEdit = edit(target.key(), ::ViewObjectEdit)
@@ -92,19 +101,30 @@ var ViewObjectEdit.matchClients: String
     set(value) = setMatchClients(value)
 
 /** Zone type. Default: `master`. Only a replacement of the object changes it. */
-val Zone.type: String? get() = type().orElse(null)
+val Zone.type: String?
+    get() = type().orElse(null)
 
 /** Clients that can send a dynamic update. */
-val Zone.allowUpdate: String? get() = allowUpdate().orElse(null)
+val Zone.allowUpdate: String?
+    get() = allowUpdate().orElse(null)
 
-/** SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a replacement of the object changes it. */
-val Zone.soa: String? get() = soa().orElse(null)
+/**
+ * SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a
+ * replacement of the object changes it.
+ */
+val Zone.soa: String?
+    get() = soa().orElse(null)
 
-/** Name servers of the zone apex, with a space between them. Only a replacement of the object changes it. */
-val Zone.nameServers: String? get() = nameServers().orElse(null)
+/**
+ * Name servers of the zone apex, with a space between them. Only a replacement of the object
+ * changes it.
+ */
+val Zone.nameServers: String?
+    get() = nameServers().orElse(null)
 
 /** Zone file. The device sets it. */
-val Zone.file: String? get() = file().orElse(null)
+val Zone.file: String?
+    get() = file().orElse(null)
 
 /** Returns the edit of a `zonerunner/zone` in this transaction. No I/O. */
 fun Transaction.edit(target: Zone): ZoneEdit = edit(target.key(), ::ZoneEdit)
@@ -119,12 +139,18 @@ var ZoneEdit.allowUpdate: String
     get() = writeOnly("allow-update")
     set(value) = setAllowUpdate(value)
 
-/** SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a replacement of the object changes it. */
+/**
+ * SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a
+ * replacement of the object changes it.
+ */
 var ZoneEdit.soa: String
     get() = writeOnly("soa")
     set(value) = setSoa(value)
 
-/** Name servers of the zone apex, with a space between them. Only a replacement of the object changes it. */
+/**
+ * Name servers of the zone apex, with a space between them. Only a replacement of the object
+ * changes it.
+ */
 var ZoneEdit.nameServers: String
     get() = writeOnly("name-servers")
     set(value) = setNameServers(value)

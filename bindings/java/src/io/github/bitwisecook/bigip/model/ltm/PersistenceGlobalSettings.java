@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/persistence/global-settings.
@@ -31,7 +32,9 @@ public final class PersistenceGlobalSettings extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PersistenceGlobalSettings(Observation observation) { super(KIND, ACCESS, observation); }
+    public PersistenceGlobalSettings(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class PersistenceGlobalSettings extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PersistenceGlobalSettings> allIn(View view) { return all(view, KIND, PersistenceGlobalSettings::new); }
+    public static Map<String, PersistenceGlobalSettings> allIn(View view) {
+        return all(view, KIND, PersistenceGlobalSettings::new);
+    }
 
     /**
      * description.
@@ -47,7 +52,9 @@ public final class PersistenceGlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * dest-addr-limit-mode.
@@ -55,7 +62,9 @@ public final class PersistenceGlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> destAddrLimitMode() { return readText("dest-addr-limit-mode"); }
+    public Optional<String> destAddrLimitMode() {
+        return readText("dest-addr-limit-mode");
+    }
 
     /**
      * dest-addr-max.
@@ -63,7 +72,9 @@ public final class PersistenceGlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong destAddrMax() { return readInteger("dest-addr-max"); }
+    public OptionalLong destAddrMax() {
+        return readInteger("dest-addr-max");
+    }
 
     /**
      * proxy-group.
@@ -71,5 +82,7 @@ public final class PersistenceGlobalSettings extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proxyGroup() { return readText("proxy-group"); }
+    public Optional<String> proxyGroup() {
+        return readText("proxy-group");
+    }
 }

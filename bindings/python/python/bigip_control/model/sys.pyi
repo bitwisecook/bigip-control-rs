@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class Sys(Object):
     """sys.
 
@@ -19,7 +18,6 @@ class Sys(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class AirFilterReset(Object):
     """sys/air-filter-reset.
 
@@ -28,7 +26,6 @@ class AirFilterReset(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class AlertLcd(Object):
     """sys/alert/lcd.
@@ -41,7 +38,6 @@ class AlertLcd(Object):
     @property
     def priority(self) -> str | None:
         """priority. Default: ``warning``."""
-
 
 class Aom(Object):
     """sys/aom.
@@ -67,7 +63,6 @@ class Aom(Object):
     def webui(self) -> str | None:
         """webui."""
 
-
 class AppService(Object):
     """Declared application.
 
@@ -79,7 +74,6 @@ class AppService(Object):
     @property
     def declaration(self) -> str | None:
         """Declaration."""
-
 
 class AppServiceEdit(Edit):
     """The changes to one ``sys/app-service`` in a transaction. Assign a field to set it, and call
@@ -95,7 +89,6 @@ class AppServiceEdit(Edit):
     def clear_declaration(self) -> None:
         """Clears ``declaration``."""
 
-
 class AppiqConfig(Object):
     """sys/appiq/config.
 
@@ -110,7 +103,6 @@ class AppiqConfig(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class ApplicationAplScript(Object):
     """sys/application/apl-script.
@@ -154,7 +146,6 @@ class ApplicationAplScript(Object):
     def verification_status(self) -> str | None:
         """verification-status. Default: ``none``. The device sets it."""
 
-
 class ApplicationCustomStat(Object):
     """sys/application/custom-stat.
 
@@ -175,7 +166,6 @@ class ApplicationCustomStat(Object):
     @property
     def measure(self) -> str | None:
         """measure."""
-
 
 class ApplicationService(Object):
     """sys/application/service.
@@ -218,7 +208,6 @@ class ApplicationService(Object):
     @property
     def traffic_group(self) -> str | None:
         """traffic-group. Default: ``default``."""
-
 
 class ApplicationTemplate(Object):
     """sys/application/template.
@@ -274,7 +263,6 @@ class ApplicationTemplate(Object):
     def actions(self) -> str | None:
         """actions."""
 
-
 class ApplicationTemplateActions(Object):
     """sys/application/template/actions.
 
@@ -283,7 +271,6 @@ class ApplicationTemplateActions(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class AutoscaleGroup(Object):
     """sys/autoscale-group.
@@ -300,7 +287,6 @@ class AutoscaleGroup(Object):
     def description(self) -> str | None:
         """description."""
 
-
 class Availability(Object):
     """sys/availability.
 
@@ -309,7 +295,6 @@ class Availability(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ClassificationSignature(Object):
     """sys/classification-signature.
@@ -329,7 +314,6 @@ class ClassificationSignature(Object):
     def so_path(self) -> str | None:
         """so-path."""
 
-
 class Clock(Object):
     """sys/clock.
 
@@ -341,7 +325,6 @@ class Clock(Object):
     @property
     def time(self) -> str | None:
         """time."""
-
 
 class Cluster(Object):
     """sys/cluster.
@@ -361,7 +344,6 @@ class Cluster(Object):
     def min_up_members_enabled(self) -> str | None:
         """min-up-members-enabled. Default: ``no``."""
 
-
 class Config(Object):
     """sys/config.
 
@@ -371,7 +353,6 @@ class Config(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ConfigDiff(Object):
     """sys/config-diff.
 
@@ -380,7 +361,6 @@ class ConfigDiff(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Connection(Object):
     """sys/connection.
@@ -430,7 +410,6 @@ class Connection(Object):
     def type_(self) -> str | None:
         """type. Default: ``any``."""
 
-
 class Console(Object):
     """sys/console.
 
@@ -443,7 +422,6 @@ class Console(Object):
     def baud_rate(self) -> int | None:
         """baud-rate."""
 
-
 class Core(Object):
     """sys/core.
 
@@ -452,7 +430,6 @@ class Core(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Cpu(Object):
     """sys/cpu.
@@ -463,7 +440,6 @@ class Cpu(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class CryptoAccelerationStrategy(Object):
     """sys/crypto/acceleration-strategy.
 
@@ -472,7 +448,6 @@ class CryptoAccelerationStrategy(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class CryptoAcmeProvider(Object):
     """sys/crypto/acme-provider.
@@ -483,7 +458,6 @@ class CryptoAcmeProvider(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class CryptoAllowKeyExport(Object):
     """sys/crypto/allow-key-export.
 
@@ -492,7 +466,6 @@ class CryptoAllowKeyExport(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class CryptoCaBundleManager(Object):
     """sys/crypto/ca-bundle-manager.
@@ -541,7 +514,6 @@ class CryptoCaBundleManager(Object):
     @property
     def include_bundle(self) -> list[str] | None:
         """include-bundle."""
-
 
 class CryptoCert(Object):
     """sys/crypto/cert.
@@ -603,7 +575,6 @@ class CryptoCert(Object):
     def cert_validators(self) -> str | None:
         """cert-validators."""
 
-
 class CryptoCertOrderManager(Object):
     """sys/crypto/cert-order-manager.
 
@@ -612,7 +583,6 @@ class CryptoCertOrderManager(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class CryptoCertValidationResponseOcsp(Object):
     """sys/crypto/cert-validation-response/ocsp.
@@ -626,7 +596,6 @@ class CryptoCertValidationResponseOcsp(Object):
     def certificate(self) -> str | None:
         """certificate."""
 
-
 class CryptoCertValidatorCrl(Object):
     """sys/crypto/cert-validator/crl.
 
@@ -635,7 +604,6 @@ class CryptoCertValidatorCrl(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class CryptoCertValidatorOcsp(Object):
     """sys/crypto/cert-validator/ocsp.
@@ -703,7 +671,6 @@ class CryptoCertValidatorOcsp(Object):
     def trusted_responders(self) -> str | None:
         """trusted-responders."""
 
-
 class CryptoCertCertValidators(Object):
     """sys/crypto/cert/cert-validators.
 
@@ -712,7 +679,6 @@ class CryptoCertCertValidators(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class CryptoCheckCert(Object):
     """sys/crypto/check-cert.
@@ -734,7 +700,6 @@ class CryptoCheckCert(Object):
     @property
     def verbose(self) -> str | None:
         """verbose. Default: ``disabled``."""
-
 
 class CryptoClient(Object):
     """sys/crypto/client.
@@ -778,7 +743,6 @@ class CryptoClient(Object):
     def profiles(self) -> list[str] | None:
         """profiles."""
 
-
 class CryptoCrl(Object):
     """sys/crypto/crl.
 
@@ -799,7 +763,6 @@ class CryptoCrl(Object):
     @property
     def from_url(self) -> str | None:
         """from-url."""
-
 
 class CryptoCsr(Object):
     """sys/crypto/csr.
@@ -849,7 +812,6 @@ class CryptoCsr(Object):
     def subject_alternative_name(self) -> str | None:
         """subject-alternative-name."""
 
-
 class CryptoEncryptedAttributes(Object):
     """sys/crypto/encrypted-attributes.
 
@@ -859,7 +821,6 @@ class CryptoEncryptedAttributes(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class CryptoFipsByHandle(Object):
     """sys/crypto/fips/by-handle.
 
@@ -868,7 +829,6 @@ class CryptoFipsByHandle(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class CryptoFipsExternalHsm(Object):
     """sys/crypto/fips/external-hsm.
@@ -888,7 +848,6 @@ class CryptoFipsExternalHsm(Object):
     def vendor(self) -> str | None:
         """vendor."""
 
-
 class CryptoFipsKey(Object):
     """sys/crypto/fips/key.
 
@@ -898,7 +857,6 @@ class CryptoFipsKey(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class CryptoFipsNethsmPartition(Object):
     """sys/crypto/fips/nethsm-partition.
 
@@ -907,7 +865,6 @@ class CryptoFipsNethsmPartition(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class CryptoKey(Object):
     """sys/crypto/key.
@@ -978,7 +935,6 @@ class CryptoKey(Object):
     def subject_alternative_name(self) -> str | None:
         """subject-alternative-name."""
 
-
 class CryptoKeyAcmeProvider(Object):
     """sys/crypto/key/acme-provider.
 
@@ -987,7 +943,6 @@ class CryptoKeyAcmeProvider(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class CryptoKeyCertOrderManager(Object):
     """sys/crypto/key/cert-order-manager.
@@ -998,7 +953,6 @@ class CryptoKeyCertOrderManager(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class CryptoMasterKey(Object):
     """sys/crypto/master-key.
 
@@ -1007,7 +961,6 @@ class CryptoMasterKey(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class CryptoPkcs12(Object):
     """sys/crypto/pkcs12.
@@ -1045,7 +998,6 @@ class CryptoPkcs12(Object):
     def passphrase(self) -> str | None:
         """passphrase."""
 
-
 class CryptoServer(Object):
     """sys/crypto/server.
 
@@ -1076,7 +1028,6 @@ class CryptoServer(Object):
     def profiles(self) -> list[str] | None:
         """profiles."""
 
-
 class DaemonHa(Object):
     """sys/daemon-ha.
 
@@ -1104,7 +1055,6 @@ class DaemonHa(Object):
     def running_timeout(self) -> int | None:
         """running-timeout. Default: ``10``."""
 
-
 class DaemonLogSettingsClusterd(Object):
     """sys/daemon-log-settings/clusterd.
 
@@ -1116,7 +1066,6 @@ class DaemonLogSettingsClusterd(Object):
     @property
     def log_level(self) -> str | None:
         """log-level."""
-
 
 class DaemonLogSettingsCsyncd(Object):
     """sys/daemon-log-settings/csyncd.
@@ -1130,7 +1079,6 @@ class DaemonLogSettingsCsyncd(Object):
     def log_level(self) -> str | None:
         """log-level."""
 
-
 class DaemonLogSettingsIcrEventd(Object):
     """sys/daemon-log-settings/icr-eventd.
 
@@ -1142,7 +1090,6 @@ class DaemonLogSettingsIcrEventd(Object):
     @property
     def log_level(self) -> str | None:
         """log-level."""
-
 
 class DaemonLogSettingsIcrd(Object):
     """sys/daemon-log-settings/icrd.
@@ -1156,7 +1103,6 @@ class DaemonLogSettingsIcrd(Object):
     def audit(self) -> str | None:
         """audit."""
 
-
 class DaemonLogSettingsLind(Object):
     """sys/daemon-log-settings/lind.
 
@@ -1168,7 +1114,6 @@ class DaemonLogSettingsLind(Object):
     @property
     def log_level(self) -> str | None:
         """log-level."""
-
 
 class DaemonLogSettingsMcpd(Object):
     """sys/daemon-log-settings/mcpd.
@@ -1184,7 +1129,6 @@ class DaemonLogSettingsMcpd(Object):
     @property
     def log_level(self) -> str | None:
         """log-level."""
-
 
 class DaemonLogSettingsTmm(Object):
     """sys/daemon-log-settings/tmm.
@@ -1225,7 +1169,6 @@ class DaemonLogSettingsTmm(Object):
     def ssl_log_level(self) -> str | None:
         """ssl-log-level."""
 
-
 class Datastor(Object):
     """sys/datastor.
 
@@ -1259,7 +1202,6 @@ class Datastor(Object):
     def web_cache_weight(self) -> int | None:
         """web-cache-weight. Default: ``10``."""
 
-
 class Db(Object):
     """sys/db.
 
@@ -1281,7 +1223,6 @@ class Db(Object):
     def value_range(self) -> str | None:
         """value-range."""
 
-
 class DefaultConfig(Object):
     """sys/default-config.
 
@@ -1290,7 +1231,6 @@ class DefaultConfig(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class DiagsIhealth(Object):
     """sys/diags/ihealth.
@@ -1312,7 +1252,6 @@ class DiagsIhealth(Object):
     @property
     def user(self) -> str | None:
         """user."""
-
 
 class DiagsIhealthRequest(Object):
     """sys/diags/ihealth-request.
@@ -1368,7 +1307,6 @@ class DiagsIhealthRequest(Object):
     def type_(self) -> str | None:
         """type. Default: ``none``."""
 
-
 class DiagsIhealthResult(Object):
     """sys/diags/ihealth-result.
 
@@ -1411,7 +1349,6 @@ class DiagsIhealthResult(Object):
     def warnings(self) -> int | None:
         """warnings."""
 
-
 class DiskApplicationVolume(Object):
     """sys/disk/application-volume.
 
@@ -1439,7 +1376,6 @@ class DiskApplicationVolume(Object):
     def volume_set_visibility_restraint(self) -> str | None:
         """volume-set-visibility-restraint."""
 
-
 class DiskDirectory(Object):
     """sys/disk/directory.
 
@@ -1451,7 +1387,6 @@ class DiskDirectory(Object):
     @property
     def new_size(self) -> int | None:
         """new-size."""
-
 
 class DiskLogicalDisk(Object):
     """sys/disk/logical-disk.
@@ -1477,7 +1412,6 @@ class DiskLogicalDisk(Object):
     def vg_reserved(self) -> int | None:
         """vg-reserved."""
 
-
 class Dns(Object):
     """sys/dns.
 
@@ -1502,7 +1436,6 @@ class Dns(Object):
     def search(self) -> str | None:
         """search."""
 
-
 class DynadInstrumentation(Object):
     """sys/dynad/instrumentation.
 
@@ -1511,7 +1444,6 @@ class DynadInstrumentation(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class DynadKey(Object):
     """sys/dynad/key.
@@ -1522,7 +1454,6 @@ class DynadKey(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class DynadRpm(Object):
     """sys/dynad/rpm.
 
@@ -1531,7 +1462,6 @@ class DynadRpm(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class DynadSettings(Object):
     """sys/dynad/settings.
@@ -1542,7 +1472,6 @@ class DynadSettings(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class DynadStatus(Object):
     """sys/dynad/status.
 
@@ -1551,7 +1480,6 @@ class DynadStatus(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class EcmCloudProvider(Object):
     """sys/ecm/cloud-provider.
@@ -1570,7 +1498,6 @@ class EcmCloudProvider(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class EcmConfig(Object):
     """sys/ecm/config.
@@ -1638,7 +1565,6 @@ class EcmConfig(Object):
     def user_name(self) -> str | None:
         """user-name."""
 
-
 class EcmRegister(Object):
     """sys/ecm/register.
 
@@ -1647,7 +1573,6 @@ class EcmRegister(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Failover(Object):
     """sys/failover.
@@ -1679,7 +1604,6 @@ class Failover(Object):
     def traffic_group(self) -> str | None:
         """traffic-group."""
 
-
 class FeatureModule(Object):
     """sys/feature-module.
 
@@ -1697,7 +1621,6 @@ class FeatureModule(Object):
     @property
     def enabled(self) -> bool | None:
         """enabled. Default: ``false``."""
-
 
 class FileApacheSslCert(Object):
     """sys/file/apache-ssl-cert.
@@ -1792,7 +1715,6 @@ class FileApacheSslCert(Object):
     def bundle_certificates(self) -> str | None:
         """bundle-certificates. The device sets it."""
 
-
 class FileApacheSslCertBundleCertificates(Object):
     """sys/file/apache-ssl-cert/bundle-certificates.
 
@@ -1801,7 +1723,6 @@ class FileApacheSslCertBundleCertificates(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class FileBrowserCapabilitiesDb(Object):
     """sys/file/browser-capabilities-db.
@@ -1854,7 +1775,6 @@ class FileBrowserCapabilitiesDb(Object):
     def updated_by(self) -> str | None:
         """updated-by."""
 
-
 class FileDashboardViewset(Object):
     """sys/file/dashboard-viewset.
 
@@ -1905,7 +1825,6 @@ class FileDashboardViewset(Object):
     @property
     def updated_by(self) -> str | None:
         """updated-by."""
-
 
 class FileDataGroup(Object):
     """sys/file/data-group.
@@ -1964,7 +1883,6 @@ class FileDataGroup(Object):
     def updated_by(self) -> str | None:
         """updated-by."""
 
-
 class FileDeviceCapabilitiesDb(Object):
     """sys/file/device-capabilities-db.
 
@@ -2015,7 +1933,6 @@ class FileDeviceCapabilitiesDb(Object):
     @property
     def updated_by(self) -> str | None:
         """updated-by."""
-
 
 class FileExternalMonitor(Object):
     """sys/file/external-monitor.
@@ -2068,7 +1985,6 @@ class FileExternalMonitor(Object):
     def updated_by(self) -> str | None:
         """updated-by."""
 
-
 class FileIfile(Object):
     """sys/file/ifile.
 
@@ -2119,7 +2035,6 @@ class FileIfile(Object):
     @property
     def updated_by(self) -> str | None:
         """updated-by."""
-
 
 class FileLwtunneltbl(Object):
     """sys/file/lwtunneltbl.
@@ -2172,7 +2087,6 @@ class FileLwtunneltbl(Object):
     def updated_by(self) -> str | None:
         """updated-by."""
 
-
 class FileRewriteRule(Object):
     """sys/file/rewrite-rule.
 
@@ -2181,7 +2095,6 @@ class FileRewriteRule(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class FileSslCert(Object):
     """Certificate.
@@ -2284,7 +2197,6 @@ class FileSslCert(Object):
     @property
     def cert_validators(self) -> list[str] | None:
         """cert-validators."""
-
 
 class FileSslCertEdit(Edit):
     """The changes to one ``sys/file/ssl-cert`` in a transaction. Assign a field to set it, and call
@@ -2447,7 +2359,6 @@ class FileSslCertEdit(Edit):
     def clear_cert_validators(self) -> None:
         """Clears ``cert-validators``."""
 
-
 class FileSslCertBundleCertificates(Object):
     """Certificate in a bundle.
 
@@ -2478,14 +2389,12 @@ class FileSslCertBundleCertificates(Object):
     def fingerprint(self) -> str | None:
         """fingerprint. The device sets it."""
 
-
 class FileSslCertBundleCertificatesEdit(Edit):
     """The changes to one ``sys/file/ssl-cert/bundle-certificates`` in a transaction. Assign a field to set it, and call
     its ``clear_`` method to clear it.
     """
 
     KIND: ClassVar[str]
-
 
 class FileSslCertCertValidators(Object):
     """sys/file/ssl-cert/cert-validators.
@@ -2495,7 +2404,6 @@ class FileSslCertCertValidators(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class FileSslCrl(Object):
     """sys/file/ssl-crl.
@@ -2547,7 +2455,6 @@ class FileSslCrl(Object):
     @property
     def updated_by(self) -> str | None:
         """updated-by."""
-
 
 class FileSslCsr(Object):
     """sys/file/ssl-csr.
@@ -2627,7 +2534,6 @@ class FileSslCsr(Object):
     def version(self) -> int | None:
         """version."""
 
-
 class FileSslKey(Object):
     """sys/file/ssl-key.
 
@@ -2694,7 +2600,6 @@ class FileSslKey(Object):
     def updated_by(self) -> str | None:
         """updated-by."""
 
-
 class FileSslKeyAcmeProvider(Object):
     """sys/file/ssl-key/acme-provider.
 
@@ -2704,7 +2609,6 @@ class FileSslKeyAcmeProvider(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class FileSslKeyCertOrderManager(Object):
     """sys/file/ssl-key/cert-order-manager.
 
@@ -2713,7 +2617,6 @@ class FileSslKeyCertOrderManager(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class FileSystemSslCert(Object):
     """sys/file/system-ssl-cert.
@@ -2808,7 +2711,6 @@ class FileSystemSslCert(Object):
     def bundle_certificates(self) -> str | None:
         """bundle-certificates. The device sets it."""
 
-
 class FileSystemSslCertBundleCertificates(Object):
     """sys/file/system-ssl-cert/bundle-certificates.
 
@@ -2817,7 +2719,6 @@ class FileSystemSslCertBundleCertificates(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class FileSystemSslKey(Object):
     """sys/file/system-ssl-key.
@@ -2885,7 +2786,6 @@ class FileSystemSslKey(Object):
     def updated_by(self) -> str | None:
         """updated-by."""
 
-
 class FixConnection(Object):
     """sys/fix-connection.
 
@@ -2925,7 +2825,6 @@ class FixConnection(Object):
     def type_(self) -> str | None:
         """type. Default: ``any``."""
 
-
 class Folder(Object):
     """sys/folder.
 
@@ -2959,7 +2858,6 @@ class Folder(Object):
     def traffic_group(self) -> str | None:
         """traffic-group. Default: ``default``."""
 
-
 class FpgaFirmwareConfig(Object):
     """sys/fpga/firmware-config.
 
@@ -2971,7 +2869,6 @@ class FpgaFirmwareConfig(Object):
     @property
     def type_(self) -> str | None:
         """type. Default: ``standard-balanced-fpga``."""
-
 
 class FpgaInfo(Object):
     """sys/fpga/info.
@@ -2985,7 +2882,6 @@ class FpgaInfo(Object):
     def app_service(self) -> str | None:
         """app-service."""
 
-
 class FpgaTurboflexProfile(Object):
     """sys/fpga/turboflex-profile.
 
@@ -2995,7 +2891,6 @@ class FpgaTurboflexProfile(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class Geoip(Object):
     """sys/geoip.
 
@@ -3004,7 +2899,6 @@ class Geoip(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class GlobalSettings(Object):
     """sys/global-settings.
@@ -3087,7 +2981,6 @@ class GlobalSettings(Object):
     def username_prompt(self) -> str | None:
         """username-prompt."""
 
-
 class HaGroup(Object):
     """sys/ha-group.
 
@@ -3112,7 +3005,6 @@ class HaGroup(Object):
     def enabled(self) -> bool | None:
         """enabled. Default: ``true``."""
 
-
 class HaStatus(Object):
     """sys/ha-status.
 
@@ -3121,7 +3013,6 @@ class HaStatus(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Hardware(Object):
     """sys/hardware.
@@ -3132,7 +3023,6 @@ class Hardware(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class HostInfo(Object):
     """sys/host-info.
 
@@ -3141,7 +3031,6 @@ class HostInfo(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Httpd(Object):
     """sys/httpd.
@@ -3257,7 +3146,6 @@ class Httpd(Object):
     def ssl_verify_depth(self) -> int | None:
         """ssl-verify-depth."""
 
-
 class HypervisorInfo(Object):
     """sys/hypervisor-info.
 
@@ -3267,7 +3155,6 @@ class HypervisorInfo(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class IappRestrictedKey(Object):
     """sys/iapp-restricted-key.
 
@@ -3276,7 +3163,6 @@ class IappRestrictedKey(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class IcallEvent(Object):
     """sys/icall/event.
@@ -3289,7 +3175,6 @@ class IcallEvent(Object):
     @property
     def context(self) -> str | None:
         """context."""
-
 
 class IcallHandlerPeriodic(Object):
     """sys/icall/handler/periodic.
@@ -3324,7 +3209,6 @@ class IcallHandlerPeriodic(Object):
     def status(self) -> str | None:
         """status. Default: ``active``."""
 
-
 class IcallHandlerPerpetual(Object):
     """sys/icall/handler/perpetual.
 
@@ -3349,7 +3233,6 @@ class IcallHandlerPerpetual(Object):
     def subscriptions(self) -> str | None:
         """subscriptions."""
 
-
 class IcallHandlerPerpetualSubscriptions(Object):
     """sys/icall/handler/perpetual/subscriptions.
 
@@ -3358,7 +3241,6 @@ class IcallHandlerPerpetualSubscriptions(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class IcallHandlerTriggered(Object):
     """sys/icall/handler/triggered.
@@ -3384,7 +3266,6 @@ class IcallHandlerTriggered(Object):
     def subscriptions(self) -> str | None:
         """subscriptions."""
 
-
 class IcallHandlerTriggeredSubscriptions(Object):
     """sys/icall/handler/triggered/subscriptions.
 
@@ -3393,7 +3274,6 @@ class IcallHandlerTriggeredSubscriptions(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class IcallIstatsTrigger(Object):
     """sys/icall/istats-trigger.
@@ -3428,7 +3308,6 @@ class IcallIstatsTrigger(Object):
     def repeat(self) -> int | None:
         """repeat. Default: ``0``."""
 
-
 class IcallPublisher(Object):
     """sys/icall/publisher.
 
@@ -3443,7 +3322,6 @@ class IcallPublisher(Object):
     @property
     def description(self) -> str | None:
         """description."""
-
 
 class IcallScript(Object):
     """sys/icall/script.
@@ -3463,7 +3341,6 @@ class IcallScript(Object):
     def description(self) -> str | None:
         """description."""
 
-
 class IcmpStat(Object):
     """sys/icmp-stat.
 
@@ -3472,7 +3349,6 @@ class IcmpStat(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class IcontrolSoap(Object):
     """sys/icontrol-soap.
@@ -3486,7 +3362,6 @@ class IcontrolSoap(Object):
     def allow(self) -> str | None:
         """allow."""
 
-
 class IntegrityStatusCheck(Object):
     """sys/integrity/status-check.
 
@@ -3495,7 +3370,6 @@ class IntegrityStatusCheck(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class InternalProxy(Object):
     """sys/internal-proxy.
@@ -3506,7 +3380,6 @@ class InternalProxy(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class IpAddress(Object):
     """sys/ip-address.
 
@@ -3515,7 +3388,6 @@ class IpAddress(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class IpStat(Object):
     """sys/ip-stat.
@@ -3526,7 +3398,6 @@ class IpStat(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class IpfixDestination(Object):
     """sys/ipfix/destination.
 
@@ -3535,7 +3406,6 @@ class IpfixDestination(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class IpfixElement(Object):
     """sys/ipfix/element.
@@ -3564,7 +3434,6 @@ class IpfixElement(Object):
     def size(self) -> int | None:
         """size. Default: ``0``."""
 
-
 class IpfixIrules(Object):
     """sys/ipfix/irules.
 
@@ -3574,7 +3443,6 @@ class IpfixIrules(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class IprepStatus(Object):
     """sys/iprep-status.
 
@@ -3583,7 +3451,6 @@ class IprepStatus(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class License(Object):
     """sys/license.
@@ -3612,7 +3479,6 @@ class License(Object):
     def verbose(self) -> bool | None:
         """verbose."""
 
-
 class Log(Object):
     """sys/log.
 
@@ -3628,7 +3494,6 @@ class Log(Object):
     def range(self) -> str | None:
         """range."""
 
-
 class LogConfigDestinationAlertd(Object):
     """sys/log-config/destination/alertd.
 
@@ -3640,7 +3505,6 @@ class LogConfigDestinationAlertd(Object):
     @property
     def description(self) -> str | None:
         """description."""
-
 
 class LogConfigDestinationArcsight(Object):
     """sys/log-config/destination/arcsight.
@@ -3659,7 +3523,6 @@ class LogConfigDestinationArcsight(Object):
     @property
     def forward_to(self) -> str | None:
         """forward-to."""
-
 
 class LogConfigDestinationIpfix(Object):
     """sys/log-config/destination/ipfix.
@@ -3697,7 +3560,6 @@ class LogConfigDestinationIpfix(Object):
     def transport_profile(self) -> str | None:
         """transport-profile. Default: ``udp``."""
 
-
 class LogConfigDestinationLocalDatabase(Object):
     """sys/log-config/destination/local-database.
 
@@ -3709,7 +3571,6 @@ class LogConfigDestinationLocalDatabase(Object):
     @property
     def description(self) -> str | None:
         """description."""
-
 
 class LogConfigDestinationLocalSyslog(Object):
     """sys/log-config/destination/local-syslog.
@@ -3728,7 +3589,6 @@ class LogConfigDestinationLocalSyslog(Object):
     @property
     def description(self) -> str | None:
         """description."""
-
 
 class LogConfigDestinationManagementPort(Object):
     """sys/log-config/destination/management-port.
@@ -3754,7 +3614,6 @@ class LogConfigDestinationManagementPort(Object):
     def protocol(self) -> str | None:
         """protocol. Default: ``tcp``."""
 
-
 class LogConfigDestinationRemoteHighSpeedLog(Object):
     """sys/log-config/destination/remote-high-speed-log.
 
@@ -3778,7 +3637,6 @@ class LogConfigDestinationRemoteHighSpeedLog(Object):
     @property
     def protocol(self) -> str | None:
         """protocol. Default: ``tcp``."""
-
 
 class LogConfigDestinationRemoteSyslog(Object):
     """sys/log-config/destination/remote-syslog.
@@ -3807,7 +3665,6 @@ class LogConfigDestinationRemoteSyslog(Object):
     def remote_high_speed_log(self) -> str | None:
         """remote-high-speed-log."""
 
-
 class LogConfigDestinationSplunk(Object):
     """sys/log-config/destination/splunk.
 
@@ -3825,7 +3682,6 @@ class LogConfigDestinationSplunk(Object):
     @property
     def forward_to(self) -> str | None:
         """forward-to."""
-
 
 class LogConfigFilter(Object):
     """sys/log-config/filter.
@@ -3854,7 +3710,6 @@ class LogConfigFilter(Object):
     def source(self) -> str | None:
         """source. Default: ``all``."""
 
-
 class LogConfigPublisher(Object):
     """sys/log-config/publisher.
 
@@ -3869,7 +3724,6 @@ class LogConfigPublisher(Object):
     @property
     def description(self) -> str | None:
         """description."""
-
 
 class LogRotate(Object):
     """sys/log-rotate.
@@ -3919,7 +3773,6 @@ class LogRotate(Object):
     def wa_include(self) -> str | None:
         """wa-include."""
 
-
 class LtcfgClass(Object):
     """sys/ltcfg-class.
 
@@ -3928,7 +3781,6 @@ class LtcfgClass(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class LtcfgClassFields(Object):
     """sys/ltcfg-class/fields.
@@ -3990,7 +3842,6 @@ class LtcfgClassFields(Object):
     def type_info(self) -> str | None:
         """type-info."""
 
-
 class LtcfgInstance(Object):
     """sys/ltcfg-instance.
 
@@ -3999,7 +3850,6 @@ class LtcfgInstance(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class LtcfgInstanceFields(Object):
     """sys/ltcfg-instance/fields.
@@ -4028,7 +3878,6 @@ class LtcfgInstanceFields(Object):
     def value(self) -> str | None:
         """value."""
 
-
 class MacAddress(Object):
     """sys/mac-address.
 
@@ -4037,7 +3886,6 @@ class MacAddress(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ManagementDhcp(Object):
     """sys/management-dhcp.
@@ -4063,7 +3911,6 @@ class ManagementDhcp(Object):
     def send_options(self) -> str | None:
         """send-options."""
 
-
 class ManagementIp(Object):
     """sys/management-ip.
 
@@ -4081,7 +3928,6 @@ class ManagementIp(Object):
     @property
     def mtu(self) -> int | None:
         """mtu. Default: ``1500``."""
-
 
 class ManagementOvsdb(Object):
     """sys/management-ovsdb.
@@ -4134,7 +3980,6 @@ class ManagementOvsdb(Object):
     def tunnel_maintenance_mode(self) -> str | None:
         """tunnel-maintenance-mode. Default: ``active``."""
 
-
 class ManagementProxyConfig(Object):
     """sys/management-proxy-config.
 
@@ -4158,7 +4003,6 @@ class ManagementProxyConfig(Object):
     @property
     def username(self) -> str | None:
         """username."""
-
 
 class ManagementRoute(Object):
     """sys/management-route.
@@ -4187,7 +4031,6 @@ class ManagementRoute(Object):
     def type_(self) -> str | None:
         """type. Default: ``gateway``."""
 
-
 class McpState(Object):
     """sys/mcp-state.
 
@@ -4196,7 +4039,6 @@ class McpState(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Memory(Object):
     """sys/memory.
@@ -4207,7 +4049,6 @@ class Memory(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class NethsmAsyncQueueStat(Object):
     """sys/nethsm/async-queue-stat.
 
@@ -4216,7 +4057,6 @@ class NethsmAsyncQueueStat(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class NethsmPkcs11dStat(Object):
     """sys/nethsm/pkcs11d-stat.
@@ -4227,7 +4067,6 @@ class NethsmPkcs11dStat(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class NethsmSyncQueueStat(Object):
     """sys/nethsm/sync-queue-stat.
 
@@ -4236,7 +4075,6 @@ class NethsmSyncQueueStat(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Ntp(Object):
     """sys/ntp.
@@ -4261,7 +4099,6 @@ class Ntp(Object):
     @property
     def restrict(self) -> str | None:
         """restrict."""
-
 
 class NtpRestrict(Object):
     """sys/ntp/restrict.
@@ -4323,7 +4160,6 @@ class NtpRestrict(Object):
     def version(self) -> str | None:
         """version."""
 
-
 class OutboundSmtp(Object):
     """sys/outbound-smtp.
 
@@ -4345,7 +4181,6 @@ class OutboundSmtp(Object):
     def rewrite_domain(self) -> str | None:
         """rewrite-domain."""
 
-
 class PerformanceAllStats(Object):
     """sys/performance/all-stats.
 
@@ -4354,7 +4189,6 @@ class PerformanceAllStats(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PerformanceConnections(Object):
     """sys/performance/connections.
@@ -4365,7 +4199,6 @@ class PerformanceConnections(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PerformanceDnsexpress(Object):
     """sys/performance/dnsexpress.
 
@@ -4374,7 +4207,6 @@ class PerformanceDnsexpress(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PerformanceDnssec(Object):
     """sys/performance/dnssec.
@@ -4385,7 +4217,6 @@ class PerformanceDnssec(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PerformanceGtm(Object):
     """sys/performance/gtm.
 
@@ -4394,7 +4225,6 @@ class PerformanceGtm(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PerformanceRamcache(Object):
     """sys/performance/ramcache.
@@ -4405,7 +4235,6 @@ class PerformanceRamcache(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PerformanceSystem(Object):
     """sys/performance/system.
 
@@ -4415,7 +4244,6 @@ class PerformanceSystem(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PerformanceThroughput(Object):
     """sys/performance/throughput.
 
@@ -4424,7 +4252,6 @@ class PerformanceThroughput(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class PfmanConsumer(Object):
     """sys/pfman/consumer.
@@ -4447,7 +4274,6 @@ class PfmanConsumer(Object):
     def status(self) -> str | None:
         """status. Default: ``down``."""
 
-
 class PfmanDevice(Object):
     """sys/pfman/device.
 
@@ -4465,7 +4291,6 @@ class PfmanDevice(Object):
     @property
     def status(self) -> str | None:
         """status. Default: ``down``."""
-
 
 class PptpCallInfo(Object):
     """sys/pptp-call-info.
@@ -4494,7 +4319,6 @@ class PptpCallInfo(Object):
     def trans_ip(self) -> str | None:
         """trans-ip."""
 
-
 class ProcInfo(Object):
     """sys/proc-info.
 
@@ -4503,7 +4327,6 @@ class ProcInfo(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Provision(Object):
     """sys/provision.
@@ -4529,7 +4352,6 @@ class Provision(Object):
     def memory_ratio(self) -> int | None:
         """memory-ratio. Default: ``0``."""
 
-
 class PvaTraffic(Object):
     """sys/pva-traffic.
 
@@ -4538,7 +4360,6 @@ class PvaTraffic(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class RaidArray(Object):
     """sys/raid/array.
@@ -4549,7 +4370,6 @@ class RaidArray(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class RaidBay(Object):
     """sys/raid/bay.
 
@@ -4558,7 +4378,6 @@ class RaidBay(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class RaidDisk(Object):
     """sys/raid/disk.
@@ -4569,7 +4388,6 @@ class RaidDisk(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class Ready(Object):
     """sys/ready.
 
@@ -4578,7 +4396,6 @@ class Ready(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class RestrictedModule(Object):
     """sys/restricted-module.
@@ -4595,7 +4412,6 @@ class RestrictedModule(Object):
     def undefined(self) -> str | None:
         """undefined."""
 
-
 class Scriptd(Object):
     """sys/scriptd.
 
@@ -4610,7 +4426,6 @@ class Scriptd(Object):
     @property
     def max_script_run_time(self) -> int | None:
         """max-script-run-time. Default: ``300``."""
-
 
 class Service(Object):
     """sys/service.
@@ -4645,7 +4460,6 @@ class Service(Object):
     def remove(self) -> bool | None:
         """remove."""
 
-
 class SflowDataSourceHttp(Object):
     """sys/sflow/data-source/http.
 
@@ -4660,7 +4474,6 @@ class SflowDataSourceHttp(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class SflowDataSourceInterface(Object):
     """sys/sflow/data-source/interface.
@@ -4677,7 +4490,6 @@ class SflowDataSourceInterface(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
 
-
 class SflowDataSourceSystem(Object):
     """sys/sflow/data-source/system.
 
@@ -4686,7 +4498,6 @@ class SflowDataSourceSystem(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class SflowDataSourceVlan(Object):
     """sys/sflow/data-source/vlan.
@@ -4702,7 +4513,6 @@ class SflowDataSourceVlan(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class SflowGlobalSettingsHttp(Object):
     """sys/sflow/global-settings/http.
@@ -4722,7 +4532,6 @@ class SflowGlobalSettingsHttp(Object):
     def sampling_rate(self) -> int | None:
         """sampling-rate. Default: ``1024``."""
 
-
 class SflowGlobalSettingsInterface(Object):
     """sys/sflow/global-settings/interface.
 
@@ -4738,7 +4547,6 @@ class SflowGlobalSettingsInterface(Object):
     def poll_interval(self) -> int | None:
         """poll-interval. Default: ``10``."""
 
-
 class SflowGlobalSettingsSystem(Object):
     """sys/sflow/global-settings/system.
 
@@ -4753,7 +4561,6 @@ class SflowGlobalSettingsSystem(Object):
     @property
     def poll_interval(self) -> int | None:
         """poll-interval. Default: ``10``."""
-
 
 class SflowGlobalSettingsVlan(Object):
     """sys/sflow/global-settings/vlan.
@@ -4772,7 +4579,6 @@ class SflowGlobalSettingsVlan(Object):
     @property
     def sampling_rate(self) -> int | None:
         """sampling-rate. Default: ``2048``."""
-
 
 class SflowReceiver(Object):
     """sys/sflow/receiver.
@@ -4803,7 +4609,6 @@ class SflowReceiver(Object):
     @property
     def state(self) -> str | None:
         """state. Default: ``disabled``."""
-
 
 class SmtpServer(Object):
     """sys/smtp-server.
@@ -4849,7 +4654,6 @@ class SmtpServer(Object):
     @property
     def username(self) -> str | None:
         """username."""
-
 
 class Snmp(Object):
     """sys/snmp.
@@ -4923,7 +4727,6 @@ class Snmp(Object):
     def users(self) -> str | None:
         """users."""
 
-
 class SnmpCommunities(Object):
     """sys/snmp/communities.
 
@@ -4950,7 +4753,6 @@ class SnmpCommunities(Object):
     @property
     def source(self) -> str | None:
         """source."""
-
 
 class SnmpTraps(Object):
     """sys/snmp/traps.
@@ -5006,7 +4808,6 @@ class SnmpTraps(Object):
     def version(self) -> str | None:
         """version."""
 
-
 class SnmpUsers(Object):
     """sys/snmp/users.
 
@@ -5049,7 +4850,6 @@ class SnmpUsers(Object):
     def username(self) -> str | None:
         """username."""
 
-
 class SoftwareBlockDeviceHotfix(Object):
     """sys/software/block-device-hotfix.
 
@@ -5091,7 +4891,6 @@ class SoftwareBlockDeviceHotfix(Object):
     @property
     def volume(self) -> str | None:
         """volume."""
-
 
 class SoftwareBlockDeviceImage(Object):
     """sys/software/block-device-image.
@@ -5138,7 +4937,6 @@ class SoftwareBlockDeviceImage(Object):
     def volume(self) -> str | None:
         """volume."""
 
-
 class SoftwareDryRunHotfix(Object):
     """sys/software/dry-run/hotfix.
 
@@ -5148,7 +4946,6 @@ class SoftwareDryRunHotfix(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class SoftwareDryRunImage(Object):
     """sys/software/dry-run/image.
 
@@ -5157,7 +4954,6 @@ class SoftwareDryRunImage(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class SoftwareHotfix(Object):
     """sys/software/hotfix.
@@ -5191,7 +4987,6 @@ class SoftwareHotfix(Object):
     @property
     def volume(self) -> str | None:
         """volume."""
-
 
 class SoftwareImage(Object):
     """sys/software/image.
@@ -5229,7 +5024,6 @@ class SoftwareImage(Object):
     def volume(self) -> str | None:
         """volume."""
 
-
 class SoftwareSignature(Object):
     """sys/software/signature.
 
@@ -5239,7 +5033,6 @@ class SoftwareSignature(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class SoftwareStatus(Object):
     """sys/software/status.
 
@@ -5248,7 +5041,6 @@ class SoftwareStatus(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class SoftwareUpdate(Object):
     """sys/software/update.
@@ -5273,7 +5065,6 @@ class SoftwareUpdate(Object):
     @property
     def frequency(self) -> str | None:
         """frequency. Default: ``weekly``."""
-
 
 class SoftwareUpdateStatus(Object):
     """sys/software/update-status.
@@ -5320,7 +5111,6 @@ class SoftwareUpdateStatus(Object):
     def url_supplement(self) -> str | None:
         """url-supplement."""
 
-
 class SoftwareVolume(Object):
     """sys/software/volume.
 
@@ -5350,7 +5140,6 @@ class SoftwareVolume(Object):
     @property
     def version(self) -> str | None:
         """version."""
-
 
 class Sshd(Object):
     """sys/sshd.
@@ -5391,7 +5180,6 @@ class Sshd(Object):
     def port(self) -> int | None:
         """port."""
 
-
 class StateMirroring(Object):
     """sys/state-mirroring.
 
@@ -5416,7 +5204,6 @@ class StateMirroring(Object):
     def state(self) -> str | None:
         """state."""
 
-
 class SyncSysFiles(Object):
     """sys/sync-sys-files.
 
@@ -5428,7 +5215,6 @@ class SyncSysFiles(Object):
     @property
     def from_(self) -> str | None:
         """from."""
-
 
 class Syslog(Object):
     """sys/syslog.
@@ -5505,7 +5291,6 @@ class Syslog(Object):
     def user_log_to(self) -> str | None:
         """user-log-to."""
 
-
 class TmmInfo(Object):
     """sys/tmm-info.
 
@@ -5514,7 +5299,6 @@ class TmmInfo(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TmmTraffic(Object):
     """sys/tmm-traffic.
@@ -5525,7 +5309,6 @@ class TmmTraffic(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class Traffic(Object):
     """sys/traffic.
 
@@ -5534,7 +5317,6 @@ class Traffic(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TurboflexFeatures(Object):
     """sys/turboflex/features.
@@ -5545,7 +5327,6 @@ class TurboflexFeatures(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class TurboflexProfileConfig(Object):
     """sys/turboflex/profile-config.
 
@@ -5554,7 +5335,6 @@ class TurboflexProfileConfig(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TurboflexProfileAll(Object):
     """sys/turboflex/profile/all.
@@ -5565,7 +5345,6 @@ class TurboflexProfileAll(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class TurboflexProfileFeature(Object):
     """sys/turboflex/profile/feature.
 
@@ -5574,7 +5353,6 @@ class TurboflexProfileFeature(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class TurboflexWarning(Object):
     """sys/turboflex/warning.
@@ -5585,7 +5363,6 @@ class TurboflexWarning(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class Ucs(Object):
     """sys/ucs.
 
@@ -5594,7 +5371,6 @@ class Ucs(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class UrlDbDownloadResult(Object):
     """sys/url-db/download-result.
@@ -5619,7 +5395,6 @@ class UrlDbDownloadResult(Object):
     @property
     def ret_code(self) -> int | None:
         """ret-code."""
-
 
 class UrlDbDownloadSchedule(Object):
     """sys/url-db/download-schedule.
@@ -5653,7 +5428,6 @@ class UrlDbDownloadSchedule(Object):
     @property
     def use_proxy(self) -> str | None:
         """use-proxy. Default: ``false``."""
-
 
 class UrlDbUrlCategory(Object):
     """sys/url-db/url-category.
@@ -5706,7 +5480,6 @@ class UrlDbUrlCategory(Object):
     def severity_level(self) -> int | None:
         """severity-level."""
 
-
 class Version(Object):
     """sys/version.
 
@@ -5715,7 +5488,6 @@ class Version(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 __all__ = [
     "AirFilterReset",

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/ipsec/ike-peer.
@@ -31,7 +32,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public IpsecIkePeer(Observation observation) { super(KIND, ACCESS, observation); }
+    public IpsecIkePeer(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, IpsecIkePeer> allIn(View view) { return all(view, KIND, IpsecIkePeer::new); }
+    public static Map<String, IpsecIkePeer> allIn(View view) {
+        return all(view, KIND, IpsecIkePeer::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * ca-cert-file.
@@ -55,7 +62,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> caCertFile() { return readText("ca-cert-file"); }
+    public Optional<String> caCertFile() {
+        return readText("ca-cert-file");
+    }
 
     /**
      * crl-file.
@@ -63,7 +72,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> crlFile() { return readText("crl-file"); }
+    public Optional<String> crlFile() {
+        return readText("crl-file");
+    }
 
     /**
      * description.
@@ -71,7 +82,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * dpd-delay. Default: <code>30</code>.
@@ -79,7 +92,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong dpdDelay() { return readInteger("dpd-delay"); }
+    public OptionalLong dpdDelay() {
+        return readInteger("dpd-delay");
+    }
 
     /**
      * generate-policy. Default: <code>off</code>.
@@ -87,7 +102,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> generatePolicy() { return readText("generate-policy"); }
+    public Optional<String> generatePolicy() {
+        return readText("generate-policy");
+    }
 
     /**
      * lifetime. Default: <code>1440</code>.
@@ -95,7 +112,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong lifetime() { return readInteger("lifetime"); }
+    public OptionalLong lifetime() {
+        return readInteger("lifetime");
+    }
 
     /**
      * mode. Default: <code>main</code>.
@@ -103,7 +122,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mode() { return readText("mode"); }
+    public Optional<String> mode() {
+        return readText("mode");
+    }
 
     /**
      * my-cert-file.
@@ -111,7 +132,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> myCertFile() { return readText("my-cert-file"); }
+    public Optional<String> myCertFile() {
+        return readText("my-cert-file");
+    }
 
     /**
      * my-cert-key-file.
@@ -119,7 +142,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> myCertKeyFile() { return readText("my-cert-key-file"); }
+    public Optional<String> myCertKeyFile() {
+        return readText("my-cert-key-file");
+    }
 
     /**
      * my-cert-key-passphrase.
@@ -127,7 +152,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> myCertKeyPassphrase() { return readText("my-cert-key-passphrase"); }
+    public Optional<String> myCertKeyPassphrase() {
+        return readText("my-cert-key-passphrase");
+    }
 
     /**
      * my-id-type. Default: <code>address</code>.
@@ -135,7 +162,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> myIdType() { return readText("my-id-type"); }
+    public Optional<String> myIdType() {
+        return readText("my-id-type");
+    }
 
     /**
      * my-id-value.
@@ -143,7 +172,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> myIdValue() { return readText("my-id-value"); }
+    public Optional<String> myIdValue() {
+        return readText("my-id-value");
+    }
 
     /**
      * nat-traversal. Default: <code>off</code>.
@@ -151,7 +182,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> natTraversal() { return readText("nat-traversal"); }
+    public Optional<String> natTraversal() {
+        return readText("nat-traversal");
+    }
 
     /**
      * passive. Default: <code>false</code>.
@@ -159,7 +192,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> passive() { return readText("passive"); }
+    public Optional<String> passive() {
+        return readText("passive");
+    }
 
     /**
      * peers-cert-file.
@@ -167,7 +202,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> peersCertFile() { return readText("peers-cert-file"); }
+    public Optional<String> peersCertFile() {
+        return readText("peers-cert-file");
+    }
 
     /**
      * peers-cert-type. Default: <code>none</code>.
@@ -175,7 +212,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> peersCertType() { return readText("peers-cert-type"); }
+    public Optional<String> peersCertType() {
+        return readText("peers-cert-type");
+    }
 
     /**
      * peers-id-type. Default: <code>address</code>.
@@ -183,7 +222,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> peersIdType() { return readText("peers-id-type"); }
+    public Optional<String> peersIdType() {
+        return readText("peers-id-type");
+    }
 
     /**
      * peers-id-value.
@@ -191,7 +232,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> peersIdValue() { return readText("peers-id-value"); }
+    public Optional<String> peersIdValue() {
+        return readText("peers-id-value");
+    }
 
     /**
      * phase1-auth-method. Default: <code>rsa-signature</code>.
@@ -199,7 +242,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> phase1AuthMethod() { return readText("phase1-auth-method"); }
+    public Optional<String> phase1AuthMethod() {
+        return readText("phase1-auth-method");
+    }
 
     /**
      * phase1-encrypt-algorithm. Default: <code>3des</code>.
@@ -207,7 +252,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> phase1EncryptAlgorithm() { return readText("phase1-encrypt-algorithm"); }
+    public Optional<String> phase1EncryptAlgorithm() {
+        return readText("phase1-encrypt-algorithm");
+    }
 
     /**
      * phase1-hash-algorithm. Default: <code>sha256</code>.
@@ -215,7 +262,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> phase1HashAlgorithm() { return readText("phase1-hash-algorithm"); }
+    public Optional<String> phase1HashAlgorithm() {
+        return readText("phase1-hash-algorithm");
+    }
 
     /**
      * phase1-perfect-forward-secrecy. Default: <code>modp1024</code>.
@@ -223,7 +272,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> phase1PerfectForwardSecrecy() { return readText("phase1-perfect-forward-secrecy"); }
+    public Optional<String> phase1PerfectForwardSecrecy() {
+        return readText("phase1-perfect-forward-secrecy");
+    }
 
     /**
      * preshared-key.
@@ -231,7 +282,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> presharedKey() { return readText("preshared-key"); }
+    public Optional<String> presharedKey() {
+        return readText("preshared-key");
+    }
 
     /**
      * preshared-key-encrypted.
@@ -239,7 +292,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> presharedKeyEncrypted() { return readText("preshared-key-encrypted"); }
+    public Optional<String> presharedKeyEncrypted() {
+        return readText("preshared-key-encrypted");
+    }
 
     /**
      * prf. Default: <code>sha256</code>.
@@ -247,7 +302,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> prf() { return readText("prf"); }
+    public Optional<String> prf() {
+        return readText("prf");
+    }
 
     /**
      * proxy-support. Default: <code>enabled</code>.
@@ -255,7 +312,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proxySupport() { return readText("proxy-support"); }
+    public Optional<String> proxySupport() {
+        return readText("proxy-support");
+    }
 
     /**
      * remote-address.
@@ -263,7 +322,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> remoteAddress() { return readText("remote-address"); }
+    public Optional<String> remoteAddress() {
+        return readText("remote-address");
+    }
 
     /**
      * replay-window-size. Default: <code>64</code>.
@@ -271,7 +332,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong replayWindowSize() { return readInteger("replay-window-size"); }
+    public OptionalLong replayWindowSize() {
+        return readInteger("replay-window-size");
+    }
 
     /**
      * state. Default: <code>enabled</code>.
@@ -279,7 +342,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> state() { return readText("state"); }
+    public Optional<String> state() {
+        return readText("state");
+    }
 
     /**
      * traffic-selector.
@@ -287,7 +352,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trafficSelector() { return readText("traffic-selector"); }
+    public Optional<String> trafficSelector() {
+        return readText("traffic-selector");
+    }
 
     /**
      * verify-cert. Default: <code>false</code>.
@@ -295,7 +362,9 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> verifyCert() { return readText("verify-cert"); }
+    public Optional<String> verifyCert() {
+        return readText("verify-cert");
+    }
 
     /**
      * version. Default: <code>v1</code>.
@@ -303,5 +372,7 @@ public final class IpsecIkePeer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> version() { return readText("version"); }
+    public Optional<String> version() {
+        return readText("version");
+    }
 }

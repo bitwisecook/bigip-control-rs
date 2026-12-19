@@ -5,14 +5,15 @@
 
 package io.github.bitwisecook.bigip.model.gtm;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * gtm/listener.
@@ -32,7 +33,9 @@ public final class Listener extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Listener(Observation observation) { super(KIND, ACCESS, observation); }
+    public Listener(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -40,7 +43,9 @@ public final class Listener extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Listener> allIn(View view) { return all(view, KIND, Listener::new); }
+    public static Map<String, Listener> allIn(View view) {
+        return all(view, KIND, Listener::new);
+    }
 
     /**
      * address.
@@ -48,7 +53,9 @@ public final class Listener extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> address() { return readText("address"); }
+    public Optional<String> address() {
+        return readText("address");
+    }
 
     /**
      * advertise.
@@ -56,7 +63,9 @@ public final class Listener extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> advertise() { return readText("advertise"); }
+    public Optional<String> advertise() {
+        return readText("advertise");
+    }
 
     /**
      * app-service.
@@ -64,7 +73,9 @@ public final class Listener extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * auto-lasthop. Default: <code>default</code>.
@@ -72,7 +83,9 @@ public final class Listener extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> autoLasthop() { return readText("auto-lasthop"); }
+    public Optional<String> autoLasthop() {
+        return readText("auto-lasthop");
+    }
 
     /**
      * description.
@@ -80,7 +93,9 @@ public final class Listener extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * disabled. Default: <code>true</code>.
@@ -88,7 +103,9 @@ public final class Listener extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> disabled() { return readFlag("disabled"); }
+    public Optional<Boolean> disabled() {
+        return readFlag("disabled");
+    }
 
     /**
      * enabled. Default: <code>true</code>.
@@ -96,7 +113,9 @@ public final class Listener extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> enabled() { return readFlag("enabled"); }
+    public Optional<Boolean> enabled() {
+        return readFlag("enabled");
+    }
 
     /**
      * fallback-persistence.
@@ -104,7 +123,9 @@ public final class Listener extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fallbackPersistence() { return readText("fallback-persistence"); }
+    public Optional<String> fallbackPersistence() {
+        return readText("fallback-persistence");
+    }
 
     /**
      * ip-protocol.
@@ -112,7 +133,9 @@ public final class Listener extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipProtocol() { return readText("ip-protocol"); }
+    public Optional<String> ipProtocol() {
+        return readText("ip-protocol");
+    }
 
     /**
      * last-hop-pool.
@@ -120,7 +143,9 @@ public final class Listener extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lastHopPool() { return readText("last-hop-pool"); }
+    public Optional<String> lastHopPool() {
+        return readText("last-hop-pool");
+    }
 
     /**
      * mask. Default: <code>ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff</code>.
@@ -128,7 +153,9 @@ public final class Listener extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mask() { return readText("mask"); }
+    public Optional<String> mask() {
+        return readText("mask");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -136,7 +163,9 @@ public final class Listener extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * pool.
@@ -144,7 +173,9 @@ public final class Listener extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> pool() { return readText("pool"); }
+    public Optional<String> pool() {
+        return readText("pool");
+    }
 
     /**
      * port.
@@ -152,7 +183,9 @@ public final class Listener extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong port() { return readInteger("port"); }
+    public OptionalLong port() {
+        return readInteger("port");
+    }
 
     /**
      * source-port. Default: <code>preserve</code>.
@@ -160,7 +193,9 @@ public final class Listener extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sourcePort() { return readText("source-port"); }
+    public Optional<String> sourcePort() {
+        return readText("source-port");
+    }
 
     /**
      * translate-address. Default: <code>enabled</code>.
@@ -168,7 +203,9 @@ public final class Listener extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> translateAddress() { return readText("translate-address"); }
+    public Optional<String> translateAddress() {
+        return readText("translate-address");
+    }
 
     /**
      * translate-port. Default: <code>enabled</code>.
@@ -176,7 +213,9 @@ public final class Listener extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> translatePort() { return readText("translate-port"); }
+    public Optional<String> translatePort() {
+        return readText("translate-port");
+    }
 
     /**
      * vlans-disabled.
@@ -184,7 +223,9 @@ public final class Listener extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> vlansDisabled() { return readFlag("vlans-disabled"); }
+    public Optional<Boolean> vlansDisabled() {
+        return readFlag("vlans-disabled");
+    }
 
     /**
      * vlans-enabled.
@@ -192,7 +233,9 @@ public final class Listener extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> vlansEnabled() { return readFlag("vlans-enabled"); }
+    public Optional<Boolean> vlansEnabled() {
+        return readFlag("vlans-enabled");
+    }
 
     /**
      * profiles.
@@ -200,7 +243,9 @@ public final class Listener extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> profiles() { return readText("profiles"); }
+    public Optional<String> profiles() {
+        return readText("profiles");
+    }
 
     /**
      * rules.
@@ -208,7 +253,9 @@ public final class Listener extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> rules() { return readNames("rules"); }
+    public Optional<List<String>> rules() {
+        return readNames("rules");
+    }
 
     /**
      * vlans.
@@ -216,5 +263,7 @@ public final class Listener extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> vlans() { return readNames("vlans"); }
+    public Optional<List<String>> vlans() {
+        return readNames("vlans");
+    }
 }

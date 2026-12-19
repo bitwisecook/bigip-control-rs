@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * apm/sso/ntlmv1.
@@ -30,7 +31,9 @@ public final class SsoNtlmv1 extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SsoNtlmv1(Observation observation) { super(KIND, ACCESS, observation); }
+    public SsoNtlmv1(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class SsoNtlmv1 extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, SsoNtlmv1> allIn(View view) { return all(view, KIND, SsoNtlmv1::new); }
+    public static Map<String, SsoNtlmv1> allIn(View view) {
+        return all(view, KIND, SsoNtlmv1::new);
+    }
 
     /**
      * apm-log-config.
@@ -46,7 +51,9 @@ public final class SsoNtlmv1 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> apmLogConfig() { return readText("apm-log-config"); }
+    public Optional<String> apmLogConfig() {
+        return readText("apm-log-config");
+    }
 
     /**
      * app-service.
@@ -54,7 +61,9 @@ public final class SsoNtlmv1 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * domain-source. Default: <code>session.logon.last.domain</code>.
@@ -62,7 +71,9 @@ public final class SsoNtlmv1 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> domainSource() { return readText("domain-source"); }
+    public Optional<String> domainSource() {
+        return readText("domain-source");
+    }
 
     /**
      * external-access-management. Default: <code>none</code>.
@@ -70,7 +81,9 @@ public final class SsoNtlmv1 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> externalAccessManagement() { return readText("external-access-management"); }
+    public Optional<String> externalAccessManagement() {
+        return readText("external-access-management");
+    }
 
     /**
      * location-specific. Default: <code>false</code>.
@@ -78,7 +91,9 @@ public final class SsoNtlmv1 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> locationSpecific() { return readText("location-specific"); }
+    public Optional<String> locationSpecific() {
+        return readText("location-specific");
+    }
 
     /**
      * method. Default: <code>none</code>.
@@ -86,7 +101,9 @@ public final class SsoNtlmv1 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> method() { return readText("method"); }
+    public Optional<String> method() {
+        return readText("method");
+    }
 
     /**
      * ntlm-domain.
@@ -94,7 +111,9 @@ public final class SsoNtlmv1 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ntlmDomain() { return readText("ntlm-domain"); }
+    public Optional<String> ntlmDomain() {
+        return readText("ntlm-domain");
+    }
 
     /**
      * oam-server.
@@ -102,7 +121,9 @@ public final class SsoNtlmv1 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> oamServer() { return readText("oam-server"); }
+    public Optional<String> oamServer() {
+        return readText("oam-server");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -110,7 +131,9 @@ public final class SsoNtlmv1 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * password-source. Default: <code>session.sso.token.last.password</code>.
@@ -118,7 +141,9 @@ public final class SsoNtlmv1 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> passwordSource() { return readText("password-source"); }
+    public Optional<String> passwordSource() {
+        return readText("password-source");
+    }
 
     /**
      * username-conversion. Default: <code>disabled</code>.
@@ -126,7 +151,9 @@ public final class SsoNtlmv1 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> usernameConversion() { return readText("username-conversion"); }
+    public Optional<String> usernameConversion() {
+        return readText("username-conversion");
+    }
 
     /**
      * username-source. Default: <code>session.sso.token.last.username</code>.
@@ -134,5 +161,7 @@ public final class SsoNtlmv1 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> usernameSource() { return readText("username-source"); }
+    public Optional<String> usernameSource() {
+        return readText("username-source");
+    }
 }

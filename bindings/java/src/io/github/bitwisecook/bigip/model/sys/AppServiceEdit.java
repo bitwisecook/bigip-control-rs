@@ -24,7 +24,9 @@ public final class AppServiceEdit extends Edit {
      * @param key key of the object
      * @throws IllegalArgumentException if the key has another kind
      */
-    public AppServiceEdit(Draft tx, Key key) { super(KIND, tx, key); }
+    public AppServiceEdit(Draft tx, Key key) {
+        super(KIND, tx, key);
+    }
 
     /**
      * Edits one part of an object, such as a member of a pool.
@@ -33,17 +35,21 @@ public final class AppServiceEdit extends Edit {
      * @param field catalogue name of the parts
      * @param name name of the part
      */
-    public AppServiceEdit(Edit owner, String field, String name) { super(owner, field, name); }
+    public AppServiceEdit(Edit owner, String field, String name) {
+        super(owner, field, name);
+    }
 
     /**
      * Sets: Declaration.
      *
      * @param value the value. Null is refused: call <code>clearDeclaration</code>
      */
-    public void setDeclaration(String value) { change("declaration", value, "clearDeclaration"); }
+    public void setDeclaration(String value) {
+        change("declaration", value, "clearDeclaration");
+    }
 
-    /**
-     * Clears <code>declaration</code>: the field takes its default.
-     */
-    public void clearDeclaration() { clearField("declaration"); }
+    /** Clears <code>declaration</code>: the field takes its default. */
+    public void clearDeclaration() {
+        clearField("declaration");
+    }
 }

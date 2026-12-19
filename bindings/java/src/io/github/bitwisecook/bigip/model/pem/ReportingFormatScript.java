@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.pem;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * pem/reporting/format-script.
@@ -30,7 +31,9 @@ public final class ReportingFormatScript extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ReportingFormatScript(Observation observation) { super(KIND, ACCESS, observation); }
+    public ReportingFormatScript(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class ReportingFormatScript extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ReportingFormatScript> allIn(View view) { return all(view, KIND, ReportingFormatScript::new); }
+    public static Map<String, ReportingFormatScript> allIn(View view) {
+        return all(view, KIND, ReportingFormatScript::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class ReportingFormatScript extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * definition.
@@ -54,7 +61,9 @@ public final class ReportingFormatScript extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> definition() { return readText("definition"); }
+    public Optional<String> definition() {
+        return readText("definition");
+    }
 
     /**
      * description.
@@ -62,7 +71,9 @@ public final class ReportingFormatScript extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -70,5 +81,7 @@ public final class ReportingFormatScript extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 }

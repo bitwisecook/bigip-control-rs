@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class FileobjectSslCert(Object):
     """adc/fileobject/ssl-cert.
 
@@ -18,7 +17,6 @@ class FileobjectSslCert(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class FileobjectSslCrl(Object):
     """adc/fileobject/ssl-crl.
@@ -29,7 +27,6 @@ class FileobjectSslCrl(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class FileobjectSslCsr(Object):
     """adc/fileobject/ssl-csr.
 
@@ -39,7 +36,6 @@ class FileobjectSslCsr(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class FileobjectSslKey(Object):
     """adc/fileobject/ssl-key.
 
@@ -48,7 +44,6 @@ class FileobjectSslKey(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 __all__ = [
     "FileobjectSslCert",

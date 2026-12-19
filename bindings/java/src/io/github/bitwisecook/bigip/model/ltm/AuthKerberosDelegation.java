@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/auth/kerberos-delegation.
@@ -30,7 +31,9 @@ public final class AuthKerberosDelegation extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AuthKerberosDelegation(Observation observation) { super(KIND, ACCESS, observation); }
+    public AuthKerberosDelegation(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class AuthKerberosDelegation extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, AuthKerberosDelegation> allIn(View view) { return all(view, KIND, AuthKerberosDelegation::new); }
+    public static Map<String, AuthKerberosDelegation> allIn(View view) {
+        return all(view, KIND, AuthKerberosDelegation::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class AuthKerberosDelegation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * client-principal.
@@ -54,7 +61,9 @@ public final class AuthKerberosDelegation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientPrincipal() { return readText("client-principal"); }
+    public Optional<String> clientPrincipal() {
+        return readText("client-principal");
+    }
 
     /**
      * debug-logging. Default: <code>disabled</code>.
@@ -62,7 +71,9 @@ public final class AuthKerberosDelegation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> debugLogging() { return readText("debug-logging"); }
+    public Optional<String> debugLogging() {
+        return readText("debug-logging");
+    }
 
     /**
      * description.
@@ -70,7 +81,9 @@ public final class AuthKerberosDelegation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -78,7 +91,9 @@ public final class AuthKerberosDelegation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * protocol-transition. Default: <code>disabled</code>.
@@ -86,7 +101,9 @@ public final class AuthKerberosDelegation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> protocolTransition() { return readText("protocol-transition"); }
+    public Optional<String> protocolTransition() {
+        return readText("protocol-transition");
+    }
 
     /**
      * server-principal.
@@ -94,5 +111,7 @@ public final class AuthKerberosDelegation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> serverPrincipal() { return readText("server-principal"); }
+    public Optional<String> serverPrincipal() {
+        return readText("server-principal");
+    }
 }

@@ -5,14 +5,15 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/aaa/oauth-server.
@@ -32,7 +33,9 @@ public final class AaaOauthServer extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AaaOauthServer(Observation observation) { super(KIND, ACCESS, observation); }
+    public AaaOauthServer(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -40,7 +43,9 @@ public final class AaaOauthServer extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, AaaOauthServer> allIn(View view) { return all(view, KIND, AaaOauthServer::new); }
+    public static Map<String, AaaOauthServer> allIn(View view) {
+        return all(view, KIND, AaaOauthServer::new);
+    }
 
     /**
      * app-service.
@@ -48,7 +53,9 @@ public final class AaaOauthServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * client-id.
@@ -56,7 +63,9 @@ public final class AaaOauthServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientId() { return readText("client-id"); }
+    public Optional<String> clientId() {
+        return readText("client-id");
+    }
 
     /**
      * client-secret.
@@ -64,7 +73,9 @@ public final class AaaOauthServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientSecret() { return readText("client-secret"); }
+    public Optional<String> clientSecret() {
+        return readText("client-secret");
+    }
 
     /**
      * client-serverssl-profile-name.
@@ -72,7 +83,9 @@ public final class AaaOauthServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientServersslProfileName() { return readText("client-serverssl-profile-name"); }
+    public Optional<String> clientServersslProfileName() {
+        return readText("client-serverssl-profile-name");
+    }
 
     /**
      * dns-resolver-name.
@@ -80,7 +93,9 @@ public final class AaaOauthServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dnsResolverName() { return readText("dns-resolver-name"); }
+    public Optional<String> dnsResolverName() {
+        return readText("dns-resolver-name");
+    }
 
     /**
      * mode. Default: <code>client</code>.
@@ -88,7 +103,9 @@ public final class AaaOauthServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mode() { return readText("mode"); }
+    public Optional<String> mode() {
+        return readText("mode");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -96,7 +113,9 @@ public final class AaaOauthServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * provider-name.
@@ -104,7 +123,9 @@ public final class AaaOauthServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> providerName() { return readText("provider-name"); }
+    public Optional<String> providerName() {
+        return readText("provider-name");
+    }
 
     /**
      * resource-server-id.
@@ -112,7 +133,9 @@ public final class AaaOauthServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> resourceServerId() { return readText("resource-server-id"); }
+    public Optional<String> resourceServerId() {
+        return readText("resource-server-id");
+    }
 
     /**
      * resource-server-secret.
@@ -120,7 +143,9 @@ public final class AaaOauthServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> resourceServerSecret() { return readText("resource-server-secret"); }
+    public Optional<String> resourceServerSecret() {
+        return readText("resource-server-secret");
+    }
 
     /**
      * resource-serverssl-profile-name.
@@ -128,7 +153,9 @@ public final class AaaOauthServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> resourceServersslProfileName() { return readText("resource-serverssl-profile-name"); }
+    public Optional<String> resourceServersslProfileName() {
+        return readText("resource-serverssl-profile-name");
+    }
 
     /**
      * token-validation-interval. Default: <code>60</code>.
@@ -136,7 +163,9 @@ public final class AaaOauthServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong tokenValidationInterval() { return readInteger("token-validation-interval"); }
+    public OptionalLong tokenValidationInterval() {
+        return readInteger("token-validation-interval");
+    }
 
     /**
      * rules.
@@ -144,5 +173,7 @@ public final class AaaOauthServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> rules() { return readNames("rules"); }
+    public Optional<List<String>> rules() {
+        return readNames("rules");
+    }
 }

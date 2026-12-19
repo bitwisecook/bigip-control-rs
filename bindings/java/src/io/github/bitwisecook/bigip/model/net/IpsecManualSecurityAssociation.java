@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/ipsec/manual-security-association.
@@ -31,7 +32,9 @@ public final class IpsecManualSecurityAssociation extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public IpsecManualSecurityAssociation(Observation observation) { super(KIND, ACCESS, observation); }
+    public IpsecManualSecurityAssociation(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class IpsecManualSecurityAssociation extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, IpsecManualSecurityAssociation> allIn(View view) { return all(view, KIND, IpsecManualSecurityAssociation::new); }
+    public static Map<String, IpsecManualSecurityAssociation> allIn(View view) {
+        return all(view, KIND, IpsecManualSecurityAssociation::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class IpsecManualSecurityAssociation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * auth-algorithm. Default: <code>sha1</code>.
@@ -55,7 +62,9 @@ public final class IpsecManualSecurityAssociation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authAlgorithm() { return readText("auth-algorithm"); }
+    public Optional<String> authAlgorithm() {
+        return readText("auth-algorithm");
+    }
 
     /**
      * auth-key.
@@ -63,7 +72,9 @@ public final class IpsecManualSecurityAssociation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authKey() { return readText("auth-key"); }
+    public Optional<String> authKey() {
+        return readText("auth-key");
+    }
 
     /**
      * auth-key-encrypted.
@@ -71,7 +82,9 @@ public final class IpsecManualSecurityAssociation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authKeyEncrypted() { return readText("auth-key-encrypted"); }
+    public Optional<String> authKeyEncrypted() {
+        return readText("auth-key-encrypted");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class IpsecManualSecurityAssociation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * destination-address.
@@ -87,7 +102,9 @@ public final class IpsecManualSecurityAssociation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> destinationAddress() { return readText("destination-address"); }
+    public Optional<String> destinationAddress() {
+        return readText("destination-address");
+    }
 
     /**
      * encrypt-algorithm. Default: <code>3des</code>.
@@ -95,7 +112,9 @@ public final class IpsecManualSecurityAssociation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> encryptAlgorithm() { return readText("encrypt-algorithm"); }
+    public Optional<String> encryptAlgorithm() {
+        return readText("encrypt-algorithm");
+    }
 
     /**
      * encrypt-key.
@@ -103,7 +122,9 @@ public final class IpsecManualSecurityAssociation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> encryptKey() { return readText("encrypt-key"); }
+    public Optional<String> encryptKey() {
+        return readText("encrypt-key");
+    }
 
     /**
      * encrypt-key-encrypted.
@@ -111,7 +132,9 @@ public final class IpsecManualSecurityAssociation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> encryptKeyEncrypted() { return readText("encrypt-key-encrypted"); }
+    public Optional<String> encryptKeyEncrypted() {
+        return readText("encrypt-key-encrypted");
+    }
 
     /**
      * ipsec-policy.
@@ -119,7 +142,9 @@ public final class IpsecManualSecurityAssociation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipsecPolicy() { return readText("ipsec-policy"); }
+    public Optional<String> ipsecPolicy() {
+        return readText("ipsec-policy");
+    }
 
     /**
      * protocol. Default: <code>esp</code>.
@@ -127,7 +152,9 @@ public final class IpsecManualSecurityAssociation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> protocol() { return readText("protocol"); }
+    public Optional<String> protocol() {
+        return readText("protocol");
+    }
 
     /**
      * source-address.
@@ -135,7 +162,9 @@ public final class IpsecManualSecurityAssociation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sourceAddress() { return readText("source-address"); }
+    public Optional<String> sourceAddress() {
+        return readText("source-address");
+    }
 
     /**
      * spi.
@@ -143,5 +172,7 @@ public final class IpsecManualSecurityAssociation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong spi() { return readInteger("spi"); }
+    public OptionalLong spi() {
+        return readInteger("spi");
+    }
 }

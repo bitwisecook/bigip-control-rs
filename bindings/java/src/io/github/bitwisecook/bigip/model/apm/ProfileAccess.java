@@ -5,14 +5,15 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/profile/access.
@@ -32,7 +33,9 @@ public final class ProfileAccess extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileAccess(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileAccess(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -40,7 +43,9 @@ public final class ProfileAccess extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileAccess> allIn(View view) { return all(view, KIND, ProfileAccess::new); }
+    public static Map<String, ProfileAccess> allIn(View view) {
+        return all(view, KIND, ProfileAccess::new);
+    }
 
     /**
      * Access policy.
@@ -48,7 +53,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> accessPolicy() { return readText("access-policy"); }
+    public Optional<String> accessPolicy() {
+        return readText("access-policy");
+    }
 
     /**
      * Active generation. Default: <code>0</code>. The device sets it.
@@ -56,7 +63,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong tmGeneration() { return readInteger("tm-generation"); }
+    public OptionalLong tmGeneration() {
+        return readInteger("tm-generation");
+    }
 
     /**
      * Inactivity timeout. Default: <code>900</code>.
@@ -64,7 +73,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong inactivityTimeout() { return readInteger("inactivity-timeout"); }
+    public OptionalLong inactivityTimeout() {
+        return readInteger("inactivity-timeout");
+    }
 
     /**
      * Access policy timeout. Default: <code>300</code>.
@@ -72,7 +83,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong accessPolicyTimeout() { return readInteger("access-policy-timeout"); }
+    public OptionalLong accessPolicyTimeout() {
+        return readInteger("access-policy-timeout");
+    }
 
     /**
      * Maximum session timeout. Default: <code>604800</code>.
@@ -80,7 +93,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxSessionTimeout() { return readInteger("max-session-timeout"); }
+    public OptionalLong maxSessionTimeout() {
+        return readInteger("max-session-timeout");
+    }
 
     /**
      * accept-languages.
@@ -88,7 +103,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> acceptLanguages() { return readText("accept-languages"); }
+    public Optional<String> acceptLanguages() {
+        return readText("accept-languages");
+    }
 
     /**
      * app-service.
@@ -96,7 +113,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * customization-group.
@@ -104,7 +123,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> customizationGroup() { return readText("customization-group"); }
+    public Optional<String> customizationGroup() {
+        return readText("customization-group");
+    }
 
     /**
      * default-language.
@@ -112,7 +133,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultLanguage() { return readText("default-language"); }
+    public Optional<String> defaultLanguage() {
+        return readText("default-language");
+    }
 
     /**
      * defaults-from.
@@ -120,7 +143,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * domain-cookie.
@@ -128,7 +153,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> domainCookie() { return readText("domain-cookie"); }
+    public Optional<String> domainCookie() {
+        return readText("domain-cookie");
+    }
 
     /**
      * domain-mode. Default: <code>single-domain</code>.
@@ -136,7 +163,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> domainMode() { return readText("domain-mode"); }
+    public Optional<String> domainMode() {
+        return readText("domain-mode");
+    }
 
     /**
      * eps-group.
@@ -144,7 +173,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> epsGroup() { return readText("eps-group"); }
+    public Optional<String> epsGroup() {
+        return readText("eps-group");
+    }
 
     /**
      * errormap-group.
@@ -152,7 +183,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> errormapGroup() { return readText("errormap-group"); }
+    public Optional<String> errormapGroup() {
+        return readText("errormap-group");
+    }
 
     /**
      * exchange-profile.
@@ -160,7 +193,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> exchangeProfile() { return readText("exchange-profile"); }
+    public Optional<String> exchangeProfile() {
+        return readText("exchange-profile");
+    }
 
     /**
      * framework-installation-group.
@@ -168,7 +203,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> frameworkInstallationGroup() { return readText("framework-installation-group"); }
+    public Optional<String> frameworkInstallationGroup() {
+        return readText("framework-installation-group");
+    }
 
     /**
      * general-ui-group.
@@ -176,7 +213,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> generalUiGroup() { return readText("general-ui-group"); }
+    public Optional<String> generalUiGroup() {
+        return readText("general-ui-group");
+    }
 
     /**
      * generation-action. Default: <code>noop</code>.
@@ -184,7 +223,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> generationAction() { return readText("generation-action"); }
+    public Optional<String> generationAction() {
+        return readText("generation-action");
+    }
 
     /**
      * httponly-cookie. Default: <code>false</code>.
@@ -192,7 +233,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> httponlyCookie() { return readText("httponly-cookie"); }
+    public Optional<String> httponlyCookie() {
+        return readText("httponly-cookie");
+    }
 
     /**
      * logout-uri-include.
@@ -200,7 +243,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logoutUriInclude() { return readText("logout-uri-include"); }
+    public Optional<String> logoutUriInclude() {
+        return readText("logout-uri-include");
+    }
 
     /**
      * logout-uri-timeout. Default: <code>5</code>.
@@ -208,7 +253,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong logoutUriTimeout() { return readInteger("logout-uri-timeout"); }
+    public OptionalLong logoutUriTimeout() {
+        return readInteger("logout-uri-timeout");
+    }
 
     /**
      * max-concurrent-sessions. Default: <code>0</code>.
@@ -216,7 +263,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxConcurrentSessions() { return readInteger("max-concurrent-sessions"); }
+    public OptionalLong maxConcurrentSessions() {
+        return readInteger("max-concurrent-sessions");
+    }
 
     /**
      * max-concurrent-users. Default: <code>0</code>.
@@ -224,7 +273,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxConcurrentUsers() { return readInteger("max-concurrent-users"); }
+    public OptionalLong maxConcurrentUsers() {
+        return readInteger("max-concurrent-users");
+    }
 
     /**
      * max-failure-delay. Default: <code>5</code>.
@@ -232,7 +283,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxFailureDelay() { return readInteger("max-failure-delay"); }
+    public OptionalLong maxFailureDelay() {
+        return readInteger("max-failure-delay");
+    }
 
     /**
      * max-in-progress-sessions. Default: <code>128</code>.
@@ -240,7 +293,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxInProgressSessions() { return readInteger("max-in-progress-sessions"); }
+    public OptionalLong maxInProgressSessions() {
+        return readInteger("max-in-progress-sessions");
+    }
 
     /**
      * min-failure-delay. Default: <code>2</code>.
@@ -248,7 +303,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong minFailureDelay() { return readInteger("min-failure-delay"); }
+    public OptionalLong minFailureDelay() {
+        return readInteger("min-failure-delay");
+    }
 
     /**
      * modified-since-last-policy-sync. Default: <code>true</code>.
@@ -256,7 +313,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> modifiedSinceLastPolicySync() { return readText("modified-since-last-policy-sync"); }
+    public Optional<String> modifiedSinceLastPolicySync() {
+        return readText("modified-since-last-policy-sync");
+    }
 
     /**
      * ntlm-auth-name.
@@ -264,7 +323,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ntlmAuthName() { return readText("ntlm-auth-name"); }
+    public Optional<String> ntlmAuthName() {
+        return readText("ntlm-auth-name");
+    }
 
     /**
      * oauth-profile.
@@ -272,7 +333,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> oauthProfile() { return readText("oauth-profile"); }
+    public Optional<String> oauthProfile() {
+        return readText("oauth-profile");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -280,7 +343,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * persistent-cookie. Default: <code>false</code>.
@@ -288,7 +353,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> persistentCookie() { return readText("persistent-cookie"); }
+    public Optional<String> persistentCookie() {
+        return readText("persistent-cookie");
+    }
 
     /**
      * primary-auth-service.
@@ -296,7 +363,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> primaryAuthService() { return readText("primary-auth-service"); }
+    public Optional<String> primaryAuthService() {
+        return readText("primary-auth-service");
+    }
 
     /**
      * restrict-to-single-client-ip. Default: <code>false</code>.
@@ -304,7 +373,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> restrictToSingleClientIp() { return readText("restrict-to-single-client-ip"); }
+    public Optional<String> restrictToSingleClientIp() {
+        return readText("restrict-to-single-client-ip");
+    }
 
     /**
      * scope. Default: <code>profile</code>.
@@ -312,7 +383,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> scope() { return readText("scope"); }
+    public Optional<String> scope() {
+        return readText("scope");
+    }
 
     /**
      * secure-cookie. Default: <code>true</code>.
@@ -320,7 +393,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> secureCookie() { return readText("secure-cookie"); }
+    public Optional<String> secureCookie() {
+        return readText("secure-cookie");
+    }
 
     /**
      * null. The device sets it.
@@ -328,7 +403,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> null_() { return readText("null"); }
+    public Optional<String> null_() {
+        return readText("null");
+    }
 
     /**
      * sso-name.
@@ -336,7 +413,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ssoName() { return readText("sso-name"); }
+    public Optional<String> ssoName() {
+        return readText("sso-name");
+    }
 
     /**
      * type. Default: <code>all</code>.
@@ -344,7 +423,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 
     /**
      * use-http-503-on-error. Default: <code>false</code>.
@@ -352,7 +433,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> useHttp503OnError() { return readText("use-http-503-on-error"); }
+    public Optional<String> useHttp503OnError() {
+        return readText("use-http-503-on-error");
+    }
 
     /**
      * user-identity-method. Default: <code>http</code>.
@@ -360,7 +443,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> userIdentityMethod() { return readText("user-identity-method"); }
+    public Optional<String> userIdentityMethod() {
+        return readText("user-identity-method");
+    }
 
     /**
      * domain-groups.
@@ -368,7 +453,9 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> domainGroups() { return readText("domain-groups"); }
+    public Optional<String> domainGroups() {
+        return readText("domain-groups");
+    }
 
     /**
      * log-settings.
@@ -376,5 +463,7 @@ public final class ProfileAccess extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> logSettings() { return readNames("log-settings"); }
+    public Optional<List<String>> logSettings() {
+        return readNames("log-settings");
+    }
 }

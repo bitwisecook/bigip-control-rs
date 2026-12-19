@@ -30,13 +30,14 @@ class ServicesIapp;
  * Kind `cloud/cm/device-group`. Access: refer.
  */
 class CmDeviceGroup : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cloud/cm/device-group";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit CmDeviceGroup(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "CmDeviceGroup") {}
+    explicit CmDeviceGroup(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "CmDeviceGroup") {}
 };
 
 /**
@@ -45,13 +46,14 @@ public:
  * Kind `cloud/ltm/node-addresses`. Access: refer.
  */
 class LtmNodeAddresses : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cloud/ltm/node-addresses";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LtmNodeAddresses(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LtmNodeAddresses") {}
+    explicit LtmNodeAddresses(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LtmNodeAddresses") {}
 };
 
 /**
@@ -60,13 +62,14 @@ public:
  * Kind `cloud/ltm/pool-members`. Access: refer.
  */
 class LtmPoolMembers : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cloud/ltm/pool-members";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LtmPoolMembers(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LtmPoolMembers") {}
+    explicit LtmPoolMembers(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LtmPoolMembers") {}
 };
 
 /**
@@ -75,7 +78,7 @@ public:
  * Kind `cloud/ltm/pools`. Access: refer.
  */
 class LtmPools : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cloud/ltm/pools";
     /** What a program can do with the objects of the kind. */
@@ -90,13 +93,14 @@ public:
  * Kind `cloud/ltm/virtual-servers`. Access: refer.
  */
 class LtmVirtualServers : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cloud/ltm/virtual-servers";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LtmVirtualServers(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LtmVirtualServers") {}
+    explicit LtmVirtualServers(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "LtmVirtualServers") {}
 };
 
 /**
@@ -105,15 +109,16 @@ public:
  * Kind `cloud/services/iapp`. Access: refer.
  */
 class ServicesIapp : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cloud/services/iapp";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ServicesIapp(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ServicesIapp") {}
+    explicit ServicesIapp(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ServicesIapp") {}
 };
 
-}
+} // namespace bigip::model::cloud
 
 #endif

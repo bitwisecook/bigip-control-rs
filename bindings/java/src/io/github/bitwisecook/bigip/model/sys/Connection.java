@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/connection.
@@ -31,7 +32,9 @@ public final class Connection extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Connection(Observation observation) { super(KIND, ACCESS, observation); }
+    public Connection(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class Connection extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Connection> allIn(View view) { return all(view, KIND, Connection::new); }
+    public static Map<String, Connection> allIn(View view) {
+        return all(view, KIND, Connection::new);
+    }
 
     /**
      * age.
@@ -47,7 +52,9 @@ public final class Connection extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong age() { return readInteger("age"); }
+    public OptionalLong age() {
+        return readInteger("age");
+    }
 
     /**
      * connection-id.
@@ -55,7 +62,9 @@ public final class Connection extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong connectionId() { return readInteger("connection-id"); }
+    public OptionalLong connectionId() {
+        return readInteger("connection-id");
+    }
 
     /**
      * cs-client-addr.
@@ -63,7 +72,9 @@ public final class Connection extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> csClientAddr() { return readText("cs-client-addr"); }
+    public Optional<String> csClientAddr() {
+        return readText("cs-client-addr");
+    }
 
     /**
      * cs-client-port.
@@ -71,7 +82,9 @@ public final class Connection extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong csClientPort() { return readInteger("cs-client-port"); }
+    public OptionalLong csClientPort() {
+        return readInteger("cs-client-port");
+    }
 
     /**
      * cs-server-addr.
@@ -79,7 +92,9 @@ public final class Connection extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> csServerAddr() { return readText("cs-server-addr"); }
+    public Optional<String> csServerAddr() {
+        return readText("cs-server-addr");
+    }
 
     /**
      * cs-server-port.
@@ -87,7 +102,9 @@ public final class Connection extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong csServerPort() { return readInteger("cs-server-port"); }
+    public OptionalLong csServerPort() {
+        return readInteger("cs-server-port");
+    }
 
     /**
      * idle-timeout.
@@ -95,7 +112,9 @@ public final class Connection extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong idleTimeout() { return readInteger("idle-timeout"); }
+    public OptionalLong idleTimeout() {
+        return readInteger("idle-timeout");
+    }
 
     /**
      * protocol.
@@ -103,7 +122,9 @@ public final class Connection extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> protocol() { return readText("protocol"); }
+    public Optional<String> protocol() {
+        return readText("protocol");
+    }
 
     /**
      * ss-client-addr.
@@ -111,7 +132,9 @@ public final class Connection extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ssClientAddr() { return readText("ss-client-addr"); }
+    public Optional<String> ssClientAddr() {
+        return readText("ss-client-addr");
+    }
 
     /**
      * ss-client-port.
@@ -119,7 +142,9 @@ public final class Connection extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ssClientPort() { return readInteger("ss-client-port"); }
+    public OptionalLong ssClientPort() {
+        return readInteger("ss-client-port");
+    }
 
     /**
      * ss-server-addr.
@@ -127,7 +152,9 @@ public final class Connection extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ssServerAddr() { return readText("ss-server-addr"); }
+    public Optional<String> ssServerAddr() {
+        return readText("ss-server-addr");
+    }
 
     /**
      * ss-server-port.
@@ -135,7 +162,9 @@ public final class Connection extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ssServerPort() { return readInteger("ss-server-port"); }
+    public OptionalLong ssServerPort() {
+        return readInteger("ss-server-port");
+    }
 
     /**
      * type. Default: <code>any</code>.
@@ -143,5 +172,7 @@ public final class Connection extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 }

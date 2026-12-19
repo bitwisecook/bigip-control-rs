@@ -5,15 +5,16 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Endpoint;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * Pool member.
@@ -33,7 +34,9 @@ public final class PoolMembers extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PoolMembers(Observation observation) { super(KIND, ACCESS, observation); }
+    public PoolMembers(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -41,7 +44,9 @@ public final class PoolMembers extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PoolMembers> allIn(View view) { return all(view, KIND, PoolMembers::new); }
+    public static Map<String, PoolMembers> allIn(View view) {
+        return all(view, KIND, PoolMembers::new);
+    }
 
     /**
      * Node.
@@ -49,7 +54,9 @@ public final class PoolMembers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> node() { return readText("node"); }
+    public Optional<String> node() {
+        return readText("node");
+    }
 
     /**
      * Address. Only a replacement of the object changes it.
@@ -57,7 +64,9 @@ public final class PoolMembers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Endpoint> address() { return readEndpoint("address"); }
+    public Optional<Endpoint> address() {
+        return readEndpoint("address");
+    }
 
     /**
      * Description.
@@ -65,7 +74,9 @@ public final class PoolMembers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * Priority group. Default: <code>0</code>.
@@ -73,7 +84,9 @@ public final class PoolMembers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong priorityGroup() { return readInteger("priority-group"); }
+    public OptionalLong priorityGroup() {
+        return readInteger("priority-group");
+    }
 
     /**
      * Ratio. Default: <code>1</code>.
@@ -81,7 +94,9 @@ public final class PoolMembers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ratio() { return readInteger("ratio"); }
+    public OptionalLong ratio() {
+        return readInteger("ratio");
+    }
 
     /**
      * Health monitors. Default: <code>default</code>.
@@ -89,7 +104,9 @@ public final class PoolMembers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> monitor() { return readText("monitor"); }
+    public Optional<String> monitor() {
+        return readText("monitor");
+    }
 
     /**
      * Session. Default: <code>user-enabled</code>.
@@ -97,7 +114,9 @@ public final class PoolMembers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> session() { return readText("session"); }
+    public Optional<String> session() {
+        return readText("session");
+    }
 
     /**
      * app-service.
@@ -105,7 +124,9 @@ public final class PoolMembers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * connection-limit. Default: <code>0</code>.
@@ -113,7 +134,9 @@ public final class PoolMembers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong connectionLimit() { return readInteger("connection-limit"); }
+    public OptionalLong connectionLimit() {
+        return readInteger("connection-limit");
+    }
 
     /**
      * dynamic-ratio. Default: <code>1</code>.
@@ -121,7 +144,9 @@ public final class PoolMembers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong dynamicRatio() { return readInteger("dynamic-ratio"); }
+    public OptionalLong dynamicRatio() {
+        return readInteger("dynamic-ratio");
+    }
 
     /**
      * ephemeral. Default: <code>false</code>. The device sets it.
@@ -129,7 +154,9 @@ public final class PoolMembers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ephemeral() { return readText("ephemeral"); }
+    public Optional<String> ephemeral() {
+        return readText("ephemeral");
+    }
 
     /**
      * inherit-profile. Default: <code>enabled</code>.
@@ -137,7 +164,9 @@ public final class PoolMembers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> inheritProfile() { return readText("inherit-profile"); }
+    public Optional<String> inheritProfile() {
+        return readText("inherit-profile");
+    }
 
     /**
      * logging. Default: <code>disabled</code>.
@@ -145,7 +174,9 @@ public final class PoolMembers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logging() { return readText("logging"); }
+    public Optional<String> logging() {
+        return readText("logging");
+    }
 
     /**
      * rate-limit. Default: <code>0</code>.
@@ -153,7 +184,9 @@ public final class PoolMembers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rateLimit() { return readText("rate-limit"); }
+    public Optional<String> rateLimit() {
+        return readText("rate-limit");
+    }
 
     /**
      * state.
@@ -161,7 +194,9 @@ public final class PoolMembers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> state() { return readText("state"); }
+    public Optional<String> state() {
+        return readText("state");
+    }
 
     /**
      * traffic-acceleration-status. Default: <code>none</code>.
@@ -169,7 +204,9 @@ public final class PoolMembers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trafficAccelerationStatus() { return readText("traffic-acceleration-status"); }
+    public Optional<String> trafficAccelerationStatus() {
+        return readText("traffic-acceleration-status");
+    }
 
     /**
      * profiles.
@@ -177,5 +214,7 @@ public final class PoolMembers extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> profiles() { return readNames("profiles"); }
+    public Optional<List<String>> profiles() {
+        return readNames("profiles");
+    }
 }

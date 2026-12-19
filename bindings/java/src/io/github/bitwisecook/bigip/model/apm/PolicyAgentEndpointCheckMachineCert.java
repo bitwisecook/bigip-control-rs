@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * apm/policy/agent/endpoint-check-machine-cert.
@@ -30,7 +31,9 @@ public final class PolicyAgentEndpointCheckMachineCert extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyAgentEndpointCheckMachineCert(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicyAgentEndpointCheckMachineCert(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class PolicyAgentEndpointCheckMachineCert extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicyAgentEndpointCheckMachineCert> allIn(View view) { return all(view, KIND, PolicyAgentEndpointCheckMachineCert::new); }
+    public static Map<String, PolicyAgentEndpointCheckMachineCert> allIn(View view) {
+        return all(view, KIND, PolicyAgentEndpointCheckMachineCert::new);
+    }
 
     /**
      * allow-elevation. Default: <code>true</code>.
@@ -46,7 +51,9 @@ public final class PolicyAgentEndpointCheckMachineCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> allowElevation() { return readText("allow-elevation"); }
+    public Optional<String> allowElevation() {
+        return readText("allow-elevation");
+    }
 
     /**
      * app-service.
@@ -54,7 +61,9 @@ public final class PolicyAgentEndpointCheckMachineCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * ca-profile-name.
@@ -62,7 +71,9 @@ public final class PolicyAgentEndpointCheckMachineCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> caProfileName() { return readText("ca-profile-name"); }
+    public Optional<String> caProfileName() {
+        return readText("ca-profile-name");
+    }
 
     /**
      * issuer.
@@ -70,7 +81,9 @@ public final class PolicyAgentEndpointCheckMachineCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> issuer() { return readText("issuer"); }
+    public Optional<String> issuer() {
+        return readText("issuer");
+    }
 
     /**
      * ocsp-responder-name.
@@ -78,7 +91,9 @@ public final class PolicyAgentEndpointCheckMachineCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ocspResponderName() { return readText("ocsp-responder-name"); }
+    public Optional<String> ocspResponderName() {
+        return readText("ocsp-responder-name");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -86,7 +101,9 @@ public final class PolicyAgentEndpointCheckMachineCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * save-cert. Default: <code>false</code>.
@@ -94,7 +111,9 @@ public final class PolicyAgentEndpointCheckMachineCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> saveCert() { return readText("save-cert"); }
+    public Optional<String> saveCert() {
+        return readText("save-cert");
+    }
 
     /**
      * serial-number.
@@ -102,7 +121,9 @@ public final class PolicyAgentEndpointCheckMachineCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> serialNumber() { return readText("serial-number"); }
+    public Optional<String> serialNumber() {
+        return readText("serial-number");
+    }
 
     /**
      * store-location. Default: <code>machine</code>.
@@ -110,7 +131,9 @@ public final class PolicyAgentEndpointCheckMachineCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> storeLocation() { return readText("store-location"); }
+    public Optional<String> storeLocation() {
+        return readText("store-location");
+    }
 
     /**
      * store-name.
@@ -118,7 +141,9 @@ public final class PolicyAgentEndpointCheckMachineCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> storeName() { return readText("store-name"); }
+    public Optional<String> storeName() {
+        return readText("store-name");
+    }
 
     /**
      * subject-alt-name.
@@ -126,7 +151,9 @@ public final class PolicyAgentEndpointCheckMachineCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> subjectAltName() { return readText("subject-alt-name"); }
+    public Optional<String> subjectAltName() {
+        return readText("subject-alt-name");
+    }
 
     /**
      * subject-match-fqdn. Default: <code>false</code>.
@@ -134,5 +161,7 @@ public final class PolicyAgentEndpointCheckMachineCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> subjectMatchFqdn() { return readText("subject-match-fqdn"); }
+    public Optional<String> subjectMatchFqdn() {
+        return readText("subject-match-fqdn");
+    }
 }

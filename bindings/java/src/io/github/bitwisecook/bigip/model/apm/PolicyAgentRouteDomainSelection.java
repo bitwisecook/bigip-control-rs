@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * apm/policy/agent/route-domain-selection.
@@ -30,7 +31,9 @@ public final class PolicyAgentRouteDomainSelection extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyAgentRouteDomainSelection(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicyAgentRouteDomainSelection(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class PolicyAgentRouteDomainSelection extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicyAgentRouteDomainSelection> allIn(View view) { return all(view, KIND, PolicyAgentRouteDomainSelection::new); }
+    public static Map<String, PolicyAgentRouteDomainSelection> allIn(View view) {
+        return all(view, KIND, PolicyAgentRouteDomainSelection::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class PolicyAgentRouteDomainSelection extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * location-specific. Default: <code>true</code>.
@@ -54,7 +61,9 @@ public final class PolicyAgentRouteDomainSelection extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> locationSpecific() { return readText("location-specific"); }
+    public Optional<String> locationSpecific() {
+        return readText("location-specific");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -62,7 +71,9 @@ public final class PolicyAgentRouteDomainSelection extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * route-domain.
@@ -70,7 +81,9 @@ public final class PolicyAgentRouteDomainSelection extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> routeDomain() { return readText("route-domain"); }
+    public Optional<String> routeDomain() {
+        return readText("route-domain");
+    }
 
     /**
      * snat. Default: <code>automap</code>.
@@ -78,7 +91,9 @@ public final class PolicyAgentRouteDomainSelection extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> snat() { return readText("snat"); }
+    public Optional<String> snat() {
+        return readText("snat");
+    }
 
     /**
      * snatpool.
@@ -86,5 +101,7 @@ public final class PolicyAgentRouteDomainSelection extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> snatpool() { return readText("snatpool"); }
+    public Optional<String> snatpool() {
+        return readText("snatpool");
+    }
 }

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/log-rotate.
@@ -31,7 +32,9 @@ public final class LogRotate extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public LogRotate(Observation observation) { super(KIND, ACCESS, observation); }
+    public LogRotate(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class LogRotate extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, LogRotate> allIn(View view) { return all(view, KIND, LogRotate::new); }
+    public static Map<String, LogRotate> allIn(View view) {
+        return all(view, KIND, LogRotate::new);
+    }
 
     /**
      * common-backlogs.
@@ -47,7 +52,9 @@ public final class LogRotate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong commonBacklogs() { return readInteger("common-backlogs"); }
+    public OptionalLong commonBacklogs() {
+        return readInteger("common-backlogs");
+    }
 
     /**
      * common-include.
@@ -55,7 +62,9 @@ public final class LogRotate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> commonInclude() { return readText("common-include"); }
+    public Optional<String> commonInclude() {
+        return readText("common-include");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class LogRotate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * ilx-include.
@@ -71,7 +82,9 @@ public final class LogRotate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ilxInclude() { return readText("ilx-include"); }
+    public Optional<String> ilxInclude() {
+        return readText("ilx-include");
+    }
 
     /**
      * ilx-rotations.
@@ -79,7 +92,9 @@ public final class LogRotate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ilxRotations() { return readText("ilx-rotations"); }
+    public Optional<String> ilxRotations() {
+        return readText("ilx-rotations");
+    }
 
     /**
      * ilx-schedule.
@@ -87,7 +102,9 @@ public final class LogRotate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ilxSchedule() { return readText("ilx-schedule"); }
+    public Optional<String> ilxSchedule() {
+        return readText("ilx-schedule");
+    }
 
     /**
      * ilx-size.
@@ -95,7 +112,9 @@ public final class LogRotate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ilxSize() { return readText("ilx-size"); }
+    public Optional<String> ilxSize() {
+        return readText("ilx-size");
+    }
 
     /**
      * include.
@@ -103,7 +122,9 @@ public final class LogRotate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> include() { return readText("include"); }
+    public Optional<String> include() {
+        return readText("include");
+    }
 
     /**
      * max-file-size.
@@ -111,7 +132,9 @@ public final class LogRotate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxFileSize() { return readInteger("max-file-size"); }
+    public OptionalLong maxFileSize() {
+        return readInteger("max-file-size");
+    }
 
     /**
      * mysql-include.
@@ -119,7 +142,9 @@ public final class LogRotate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mysqlInclude() { return readText("mysql-include"); }
+    public Optional<String> mysqlInclude() {
+        return readText("mysql-include");
+    }
 
     /**
      * syslog-include.
@@ -127,7 +152,9 @@ public final class LogRotate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> syslogInclude() { return readText("syslog-include"); }
+    public Optional<String> syslogInclude() {
+        return readText("syslog-include");
+    }
 
     /**
      * tomcat-include.
@@ -135,7 +162,9 @@ public final class LogRotate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tomcatInclude() { return readText("tomcat-include"); }
+    public Optional<String> tomcatInclude() {
+        return readText("tomcat-include");
+    }
 
     /**
      * wa-include.
@@ -143,5 +172,7 @@ public final class LogRotate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> waInclude() { return readText("wa-include"); }
+    public Optional<String> waInclude() {
+        return readText("wa-include");
+    }
 }

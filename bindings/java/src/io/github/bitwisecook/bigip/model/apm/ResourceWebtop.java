@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * apm/resource/webtop.
@@ -30,7 +31,9 @@ public final class ResourceWebtop extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ResourceWebtop(Observation observation) { super(KIND, ACCESS, observation); }
+    public ResourceWebtop(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class ResourceWebtop extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ResourceWebtop> allIn(View view) { return all(view, KIND, ResourceWebtop::new); }
+    public static Map<String, ResourceWebtop> allIn(View view) {
+        return all(view, KIND, ResourceWebtop::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class ResourceWebtop extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * customization-group.
@@ -54,7 +61,9 @@ public final class ResourceWebtop extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> customizationGroup() { return readText("customization-group"); }
+    public Optional<String> customizationGroup() {
+        return readText("customization-group");
+    }
 
     /**
      * description.
@@ -62,7 +71,9 @@ public final class ResourceWebtop extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * fallback-section-initial-state. Default: <code>expanded</code>.
@@ -70,7 +81,9 @@ public final class ResourceWebtop extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fallbackSectionInitialState() { return readText("fallback-section-initial-state"); }
+    public Optional<String> fallbackSectionInitialState() {
+        return readText("fallback-section-initial-state");
+    }
 
     /**
      * link-type. Default: <code>uri</code>.
@@ -78,7 +91,9 @@ public final class ResourceWebtop extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> linkType() { return readText("link-type"); }
+    public Optional<String> linkType() {
+        return readText("link-type");
+    }
 
     /**
      * location-specific. Default: <code>false</code>.
@@ -86,7 +101,9 @@ public final class ResourceWebtop extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> locationSpecific() { return readText("location-specific"); }
+    public Optional<String> locationSpecific() {
+        return readText("location-specific");
+    }
 
     /**
      * minimize-to-tray. Default: <code>true</code>.
@@ -94,7 +111,9 @@ public final class ResourceWebtop extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> minimizeToTray() { return readText("minimize-to-tray"); }
+    public Optional<String> minimizeToTray() {
+        return readText("minimize-to-tray");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -102,7 +121,9 @@ public final class ResourceWebtop extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * portal-access-start-uri.
@@ -110,7 +131,9 @@ public final class ResourceWebtop extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> portalAccessStartUri() { return readText("portal-access-start-uri"); }
+    public Optional<String> portalAccessStartUri() {
+        return readText("portal-access-start-uri");
+    }
 
     /**
      * sandbox-file.
@@ -118,7 +141,9 @@ public final class ResourceWebtop extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sandboxFile() { return readText("sandbox-file"); }
+    public Optional<String> sandboxFile() {
+        return readText("sandbox-file");
+    }
 
     /**
      * show-search. Default: <code>true</code>.
@@ -126,7 +151,9 @@ public final class ResourceWebtop extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> showSearch() { return readText("show-search"); }
+    public Optional<String> showSearch() {
+        return readText("show-search");
+    }
 
     /**
      * show-url-entry-field. Default: <code>true</code>.
@@ -134,7 +161,9 @@ public final class ResourceWebtop extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> showUrlEntryField() { return readText("show-url-entry-field"); }
+    public Optional<String> showUrlEntryField() {
+        return readText("show-url-entry-field");
+    }
 
     /**
      * warn-when-closed. Default: <code>true</code>.
@@ -142,7 +171,9 @@ public final class ResourceWebtop extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> warnWhenClosed() { return readText("warn-when-closed"); }
+    public Optional<String> warnWhenClosed() {
+        return readText("warn-when-closed");
+    }
 
     /**
      * webtop-type. Default: <code>last</code>.
@@ -150,5 +181,7 @@ public final class ResourceWebtop extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> webtopType() { return readText("webtop-type"); }
+    public Optional<String> webtopType() {
+        return readText("webtop-type");
+    }
 }

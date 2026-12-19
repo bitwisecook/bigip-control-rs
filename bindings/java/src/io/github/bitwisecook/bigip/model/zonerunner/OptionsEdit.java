@@ -25,7 +25,9 @@ public final class OptionsEdit extends Edit {
      * @param key key of the object
      * @throws IllegalArgumentException if the key has another kind
      */
-    public OptionsEdit(Draft tx, Key key) { super(KIND, tx, key); }
+    public OptionsEdit(Draft tx, Key key) {
+        super(KIND, tx, key);
+    }
 
     /**
      * Edits one part of an object, such as a member of a pool.
@@ -34,53 +36,63 @@ public final class OptionsEdit extends Edit {
      * @param field catalogue name of the parts
      * @param name name of the part
      */
-    public OptionsEdit(Edit owner, String field, String name) { super(owner, field, name); }
+    public OptionsEdit(Edit owner, String field, String name) {
+        super(owner, field, name);
+    }
 
     /**
      * Sets: Recursion.
      *
      * @param value the value
      */
-    public void setRecursion(boolean value) { change("recursion", Value.of(value)); }
+    public void setRecursion(boolean value) {
+        change("recursion", Value.of(value));
+    }
 
-    /**
-     * Clears <code>recursion</code>: the field takes its default.
-     */
-    public void clearRecursion() { clearField("recursion"); }
+    /** Clears <code>recursion</code>: the field takes its default. */
+    public void clearRecursion() {
+        clearField("recursion");
+    }
 
     /**
      * Sets: Version answer.
      *
      * @param value the value. Null is refused: call <code>clearVersion</code>
      */
-    public void setVersion(String value) { change("version", value, "clearVersion"); }
+    public void setVersion(String value) {
+        change("version", value, "clearVersion");
+    }
 
-    /**
-     * Clears <code>version</code>: the field takes its default.
-     */
-    public void clearVersion() { clearField("version"); }
+    /** Clears <code>version</code>: the field takes its default. */
+    public void clearVersion() {
+        clearField("version");
+    }
 
     /**
      * Sets: Maximum journal size.
      *
      * @param value the value. Null is refused: call <code>clearMaxJournalSize</code>
      */
-    public void setMaxJournalSize(String value) { change("max-journal-size", value, "clearMaxJournalSize"); }
+    public void setMaxJournalSize(String value) {
+        change("max-journal-size", value, "clearMaxJournalSize");
+    }
 
-    /**
-     * Clears <code>max-journal-size</code>: the field takes its default.
-     */
-    public void clearMaxJournalSize() { clearField("max-journal-size"); }
+    /** Clears <code>max-journal-size</code>: the field takes its default. */
+    public void clearMaxJournalSize() {
+        clearField("max-journal-size");
+    }
 
     /**
      * Sets: Check integrity.
      *
      * @param value the value
      */
-    public void setCheckIntegrity(boolean value) { change("check-integrity", Value.of(value)); }
+    public void setCheckIntegrity(boolean value) {
+        change("check-integrity", Value.of(value));
+    }
 
-    /**
-     * Clears <code>check-integrity</code>: the field takes its default.
-     */
-    public void clearCheckIntegrity() { clearField("check-integrity"); }
+    /** Clears <code>check-integrity</code>: the field takes its default. */
+    public void clearCheckIntegrity() {
+        clearField("check-integrity");
+    }
 }

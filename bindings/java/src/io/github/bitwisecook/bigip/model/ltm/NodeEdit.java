@@ -11,8 +11,8 @@ import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
 
 /**
- * The changes to one <code>ltm/node</code> in a transaction. A setter sets a field, and a
- * <code>clear</code> method gives it back its default. The edits do no I/O.
+ * The changes to one <code>ltm/node</code> in a transaction. A setter sets a field, and a <code>
+ * clear</code> method gives it back its default. The edits do no I/O.
  */
 public final class NodeEdit extends Edit {
     /** The kind. */
@@ -25,7 +25,9 @@ public final class NodeEdit extends Edit {
      * @param key key of the object
      * @throws IllegalArgumentException if the key has another kind
      */
-    public NodeEdit(Draft tx, Key key) { super(KIND, tx, key); }
+    public NodeEdit(Draft tx, Key key) {
+        super(KIND, tx, key);
+    }
 
     /**
      * Edits one part of an object, such as a member of a pool.
@@ -34,149 +36,179 @@ public final class NodeEdit extends Edit {
      * @param field catalogue name of the parts
      * @param name name of the part
      */
-    public NodeEdit(Edit owner, String field, String name) { super(owner, field, name); }
+    public NodeEdit(Edit owner, String field, String name) {
+        super(owner, field, name);
+    }
 
     /**
      * Sets: Address. Only a replacement of the object changes it.
      *
      * @param value the value. Null is refused: call <code>clearAddress</code>
      */
-    public void setAddress(String value) { change("address", new Value.Address(java.util.Objects.requireNonNull(value, "address: null is not a value; call clearAddress"))); }
+    public void setAddress(String value) {
+        change(
+                "address",
+                new Value.Address(
+                        java.util.Objects.requireNonNull(
+                                value, "address: null is not a value; call clearAddress")));
+    }
 
-    /**
-     * Clears <code>address</code>: the field takes its default.
-     */
-    public void clearAddress() { clearField("address"); }
+    /** Clears <code>address</code>: the field takes its default. */
+    public void clearAddress() {
+        clearField("address");
+    }
 
     /**
      * Sets: Description.
      *
      * @param value the value. Null is refused: call <code>clearDescription</code>
      */
-    public void setDescription(String value) { change("description", value, "clearDescription"); }
+    public void setDescription(String value) {
+        change("description", value, "clearDescription");
+    }
 
-    /**
-     * Clears <code>description</code>: the field takes its default.
-     */
-    public void clearDescription() { clearField("description"); }
+    /** Clears <code>description</code>: the field takes its default. */
+    public void clearDescription() {
+        clearField("description");
+    }
 
     /**
      * Sets: Health monitors. Default: <code>default</code>.
      *
      * @param value the value. Null is refused: call <code>clearMonitor</code>
      */
-    public void setMonitor(String value) { change("monitor", value, "clearMonitor"); }
+    public void setMonitor(String value) {
+        change("monitor", value, "clearMonitor");
+    }
 
-    /**
-     * Clears <code>monitor</code>: the field takes its default.
-     */
-    public void clearMonitor() { clearField("monitor"); }
+    /** Clears <code>monitor</code>: the field takes its default. */
+    public void clearMonitor() {
+        clearField("monitor");
+    }
 
     /**
      * Sets: Ratio. Default: <code>1</code>.
      *
      * @param value the value
      */
-    public void setRatio(long value) { change("ratio", Value.of(value)); }
+    public void setRatio(long value) {
+        change("ratio", Value.of(value));
+    }
 
-    /**
-     * Clears <code>ratio</code>: the field takes its default.
-     */
-    public void clearRatio() { clearField("ratio"); }
+    /** Clears <code>ratio</code>: the field takes its default. */
+    public void clearRatio() {
+        clearField("ratio");
+    }
 
     /**
      * Sets: app-service.
      *
      * @param value the value. Null is refused: call <code>clearAppService</code>
      */
-    public void setAppService(String value) { change("app-service", value, "clearAppService"); }
+    public void setAppService(String value) {
+        change("app-service", value, "clearAppService");
+    }
 
-    /**
-     * Clears <code>app-service</code>: the field takes its default.
-     */
-    public void clearAppService() { clearField("app-service"); }
+    /** Clears <code>app-service</code>: the field takes its default. */
+    public void clearAppService() {
+        clearField("app-service");
+    }
 
     /**
      * Sets: connection-limit. Default: <code>0</code>.
      *
      * @param value the value
      */
-    public void setConnectionLimit(long value) { change("connection-limit", Value.of(value)); }
+    public void setConnectionLimit(long value) {
+        change("connection-limit", Value.of(value));
+    }
 
-    /**
-     * Clears <code>connection-limit</code>: the field takes its default.
-     */
-    public void clearConnectionLimit() { clearField("connection-limit"); }
+    /** Clears <code>connection-limit</code>: the field takes its default. */
+    public void clearConnectionLimit() {
+        clearField("connection-limit");
+    }
 
     /**
      * Sets: dynamic-ratio. Default: <code>1</code>.
      *
      * @param value the value
      */
-    public void setDynamicRatio(long value) { change("dynamic-ratio", Value.of(value)); }
+    public void setDynamicRatio(long value) {
+        change("dynamic-ratio", Value.of(value));
+    }
 
-    /**
-     * Clears <code>dynamic-ratio</code>: the field takes its default.
-     */
-    public void clearDynamicRatio() { clearField("dynamic-ratio"); }
+    /** Clears <code>dynamic-ratio</code>: the field takes its default. */
+    public void clearDynamicRatio() {
+        clearField("dynamic-ratio");
+    }
 
     /**
      * Sets: logging. Default: <code>disabled</code>.
      *
      * @param value the value. Null is refused: call <code>clearLogging</code>
      */
-    public void setLogging(String value) { change("logging", value, "clearLogging"); }
+    public void setLogging(String value) {
+        change("logging", value, "clearLogging");
+    }
 
-    /**
-     * Clears <code>logging</code>: the field takes its default.
-     */
-    public void clearLogging() { clearField("logging"); }
+    /** Clears <code>logging</code>: the field takes its default. */
+    public void clearLogging() {
+        clearField("logging");
+    }
 
     /**
      * Sets: tm-partition. Default: <code>Common</code>.
      *
      * @param value the value. Null is refused: call <code>clearTmPartition</code>
      */
-    public void setTmPartition(String value) { change("tm-partition", value, "clearTmPartition"); }
+    public void setTmPartition(String value) {
+        change("tm-partition", value, "clearTmPartition");
+    }
 
-    /**
-     * Clears <code>tm-partition</code>: the field takes its default.
-     */
-    public void clearTmPartition() { clearField("tm-partition"); }
+    /** Clears <code>tm-partition</code>: the field takes its default. */
+    public void clearTmPartition() {
+        clearField("tm-partition");
+    }
 
     /**
      * Sets: rate-limit. Default: <code>0</code>.
      *
      * @param value the value. Null is refused: call <code>clearRateLimit</code>
      */
-    public void setRateLimit(String value) { change("rate-limit", value, "clearRateLimit"); }
+    public void setRateLimit(String value) {
+        change("rate-limit", value, "clearRateLimit");
+    }
 
-    /**
-     * Clears <code>rate-limit</code>: the field takes its default.
-     */
-    public void clearRateLimit() { clearField("rate-limit"); }
+    /** Clears <code>rate-limit</code>: the field takes its default. */
+    public void clearRateLimit() {
+        clearField("rate-limit");
+    }
 
     /**
      * Sets: session. Default: <code>user-enabled</code>.
      *
      * @param value the value. Null is refused: call <code>clearSession</code>
      */
-    public void setSession(String value) { change("session", value, "clearSession"); }
+    public void setSession(String value) {
+        change("session", value, "clearSession");
+    }
 
-    /**
-     * Clears <code>session</code>: the field takes its default.
-     */
-    public void clearSession() { clearField("session"); }
+    /** Clears <code>session</code>: the field takes its default. */
+    public void clearSession() {
+        clearField("session");
+    }
 
     /**
      * Sets: state.
      *
      * @param value the value. Null is refused: call <code>clearState</code>
      */
-    public void setState(String value) { change("state", value, "clearState"); }
+    public void setState(String value) {
+        change("state", value, "clearState");
+    }
 
-    /**
-     * Clears <code>state</code>: the field takes its default.
-     */
-    public void clearState() { clearField("state"); }
+    /** Clears <code>state</code>: the field takes its default. */
+    public void clearState() {
+        clearField("state");
+    }
 }

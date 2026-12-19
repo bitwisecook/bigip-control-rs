@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/policy/agent/aaa-rsa-aa.
@@ -31,7 +32,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyAgentAaaRsaAa(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicyAgentAaaRsaAa(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicyAgentAaaRsaAa> allIn(View view) { return all(view, KIND, PolicyAgentAaaRsaAa::new); }
+    public static Map<String, PolicyAgentAaaRsaAa> allIn(View view) {
+        return all(view, KIND, PolicyAgentAaaRsaAa::new);
+    }
 
     /**
      * answer-complexity-check. Default: <code>true</code>.
@@ -47,7 +52,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> answerComplexityCheck() { return readText("answer-complexity-check"); }
+    public Optional<String> answerComplexityCheck() {
+        return readText("answer-complexity-check");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * device-auth-option. Default: <code>nobind</code>.
@@ -63,7 +72,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> deviceAuthOption() { return readText("device-auth-option"); }
+    public Optional<String> deviceAuthOption() {
+        return readText("device-auth-option");
+    }
 
     /**
      * device-auth-option-remember-me. Default: <code>false</code>.
@@ -71,7 +82,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> deviceAuthOptionRememberMe() { return readText("device-auth-option-remember-me"); }
+    public Optional<String> deviceAuthOptionRememberMe() {
+        return readText("device-auth-option-remember-me");
+    }
 
     /**
      * enroll-action. Default: <code>collect</code>.
@@ -79,7 +92,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> enrollAction() { return readText("enroll-action"); }
+    public Optional<String> enrollAction() {
+        return readText("enroll-action");
+    }
 
     /**
      * enrollment-max-risk-score. Default: <code>1000</code>.
@@ -87,7 +102,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong enrollmentMaxRiskScore() { return readInteger("enrollment-max-risk-score"); }
+    public OptionalLong enrollmentMaxRiskScore() {
+        return readInteger("enrollment-max-risk-score");
+    }
 
     /**
      * max-logon-attempt. Default: <code>3</code>.
@@ -95,7 +112,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxLogonAttempt() { return readInteger("max-logon-attempt"); }
+    public OptionalLong maxLogonAttempt() {
+        return readInteger("max-logon-attempt");
+    }
 
     /**
      * noresponse-challenge-action. Default: <code>deny</code>.
@@ -103,7 +122,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> noresponseChallengeAction() { return readText("noresponse-challenge-action"); }
+    public Optional<String> noresponseChallengeAction() {
+        return readText("noresponse-challenge-action");
+    }
 
     /**
      * noresponse-enroll-action. Default: <code>allow</code>.
@@ -111,7 +132,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> noresponseEnrollAction() { return readText("noresponse-enroll-action"); }
+    public Optional<String> noresponseEnrollAction() {
+        return readText("noresponse-enroll-action");
+    }
 
     /**
      * noresponse-logon-action. Default: <code>deny</code>.
@@ -119,7 +142,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> noresponseLogonAction() { return readText("noresponse-logon-action"); }
+    public Optional<String> noresponseLogonAction() {
+        return readText("noresponse-logon-action");
+    }
 
     /**
      * out-of-band-phone. Default: <code>false</code>.
@@ -127,7 +152,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> outOfBandPhone() { return readText("out-of-band-phone"); }
+    public Optional<String> outOfBandPhone() {
+        return readText("out-of-band-phone");
+    }
 
     /**
      * out-of-band-phone-delay. Default: <code>5</code>.
@@ -135,7 +162,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong outOfBandPhoneDelay() { return readInteger("out-of-band-phone-delay"); }
+    public OptionalLong outOfBandPhoneDelay() {
+        return readInteger("out-of-band-phone-delay");
+    }
 
     /**
      * out-of-band-phone-max-phone-num. Default: <code>2</code>.
@@ -143,7 +172,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong outOfBandPhoneMaxPhoneNum() { return readInteger("out-of-band-phone-max-phone-num"); }
+    public OptionalLong outOfBandPhoneMaxPhoneNum() {
+        return readInteger("out-of-band-phone-max-phone-num");
+    }
 
     /**
      * out-of-band-phone-max-retries. Default: <code>60</code>.
@@ -151,7 +182,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong outOfBandPhoneMaxRetries() { return readInteger("out-of-band-phone-max-retries"); }
+    public OptionalLong outOfBandPhoneMaxRetries() {
+        return readInteger("out-of-band-phone-max-retries");
+    }
 
     /**
      * out-of-band-phone-min-phone-num. Default: <code>1</code>.
@@ -159,7 +192,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong outOfBandPhoneMinPhoneNum() { return readInteger("out-of-band-phone-min-phone-num"); }
+    public OptionalLong outOfBandPhoneMinPhoneNum() {
+        return readInteger("out-of-band-phone-min-phone-num");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -167,7 +202,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * security-question. Default: <code>true</code>.
@@ -175,7 +212,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> securityQuestion() { return readText("security-question"); }
+    public Optional<String> securityQuestion() {
+        return readText("security-question");
+    }
 
     /**
      * security-question-challenge-num. Default: <code>1</code>.
@@ -183,7 +222,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong securityQuestionChallengeNum() { return readInteger("security-question-challenge-num"); }
+    public OptionalLong securityQuestionChallengeNum() {
+        return readInteger("security-question-challenge-num");
+    }
 
     /**
      * security-question-collect-num. Default: <code>3</code>.
@@ -191,7 +232,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong securityQuestionCollectNum() { return readInteger("security-question-collect-num"); }
+    public OptionalLong securityQuestionCollectNum() {
+        return readInteger("security-question-collect-num");
+    }
 
     /**
      * security-question-dropdown-display-num. Default: <code>10</code>.
@@ -199,7 +242,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong securityQuestionDropdownDisplayNum() { return readInteger("security-question-dropdown-display-num"); }
+    public OptionalLong securityQuestionDropdownDisplayNum() {
+        return readInteger("security-question-dropdown-display-num");
+    }
 
     /**
      * security-question-max-answer-len. Default: <code>30</code>.
@@ -207,7 +252,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong securityQuestionMaxAnswerLen() { return readInteger("security-question-max-answer-len"); }
+    public OptionalLong securityQuestionMaxAnswerLen() {
+        return readInteger("security-question-max-answer-len");
+    }
 
     /**
      * security-question-min-answer-len. Default: <code>2</code>.
@@ -215,7 +262,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong securityQuestionMinAnswerLen() { return readInteger("security-question-min-answer-len"); }
+    public OptionalLong securityQuestionMinAnswerLen() {
+        return readInteger("security-question-min-answer-len");
+    }
 
     /**
      * security-question-rotate-on-error. Default: <code>true</code>.
@@ -223,7 +272,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> securityQuestionRotateOnError() { return readText("security-question-rotate-on-error"); }
+    public Optional<String> securityQuestionRotateOnError() {
+        return readText("security-question-rotate-on-error");
+    }
 
     /**
      * server.
@@ -231,7 +282,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> server() { return readText("server"); }
+    public Optional<String> server() {
+        return readText("server");
+    }
 
     /**
      * show-extended-error. Default: <code>false</code>.
@@ -239,7 +292,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> showExtendedError() { return readText("show-extended-error"); }
+    public Optional<String> showExtendedError() {
+        return readText("show-extended-error");
+    }
 
     /**
      * user-enrollment. Default: <code>false</code>.
@@ -247,7 +302,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> userEnrollment() { return readText("user-enrollment"); }
+    public Optional<String> userEnrollment() {
+        return readText("user-enrollment");
+    }
 
     /**
      * username-case-senstive. Default: <code>false</code>.
@@ -255,5 +312,7 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> usernameCaseSenstive() { return readText("username-case-senstive"); }
+    public Optional<String> usernameCaseSenstive() {
+        return readText("username-case-senstive");
+    }
 }

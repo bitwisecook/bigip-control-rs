@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * apm/policy/agent/endpoint-windows-check-registry.
@@ -30,7 +31,9 @@ public final class PolicyAgentEndpointWindowsCheckRegistry extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyAgentEndpointWindowsCheckRegistry(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicyAgentEndpointWindowsCheckRegistry(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class PolicyAgentEndpointWindowsCheckRegistry extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicyAgentEndpointWindowsCheckRegistry> allIn(View view) { return all(view, KIND, PolicyAgentEndpointWindowsCheckRegistry::new); }
+    public static Map<String, PolicyAgentEndpointWindowsCheckRegistry> allIn(View view) {
+        return all(view, KIND, PolicyAgentEndpointWindowsCheckRegistry::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class PolicyAgentEndpointWindowsCheckRegistry extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * continuous-check. Default: <code>false</code>.
@@ -54,7 +61,9 @@ public final class PolicyAgentEndpointWindowsCheckRegistry extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> continuousCheck() { return readText("continuous-check"); }
+    public Optional<String> continuousCheck() {
+        return readText("continuous-check");
+    }
 
     /**
      * expression.
@@ -62,7 +71,9 @@ public final class PolicyAgentEndpointWindowsCheckRegistry extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> expression() { return readText("expression"); }
+    public Optional<String> expression() {
+        return readText("expression");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -70,5 +81,7 @@ public final class PolicyAgentEndpointWindowsCheckRegistry extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 }

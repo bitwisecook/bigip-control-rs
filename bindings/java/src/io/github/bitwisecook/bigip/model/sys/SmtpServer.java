@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/smtp-server.
@@ -31,7 +32,9 @@ public final class SmtpServer extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SmtpServer(Observation observation) { super(KIND, ACCESS, observation); }
+    public SmtpServer(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class SmtpServer extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, SmtpServer> allIn(View view) { return all(view, KIND, SmtpServer::new); }
+    public static Map<String, SmtpServer> allIn(View view) {
+        return all(view, KIND, SmtpServer::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class SmtpServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * authentication-disabled. Default: <code>false</code>.
@@ -55,7 +62,9 @@ public final class SmtpServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> authenticationDisabled() { return readFlag("authentication-disabled"); }
+    public Optional<Boolean> authenticationDisabled() {
+        return readFlag("authentication-disabled");
+    }
 
     /**
      * authentication-enabled. Default: <code>false</code>.
@@ -63,7 +72,9 @@ public final class SmtpServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> authenticationEnabled() { return readFlag("authentication-enabled"); }
+    public Optional<Boolean> authenticationEnabled() {
+        return readFlag("authentication-enabled");
+    }
 
     /**
      * encrypted-connection. Default: <code>none</code>.
@@ -71,7 +82,9 @@ public final class SmtpServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> encryptedConnection() { return readText("encrypted-connection"); }
+    public Optional<String> encryptedConnection() {
+        return readText("encrypted-connection");
+    }
 
     /**
      * from-address.
@@ -79,7 +92,9 @@ public final class SmtpServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fromAddress() { return readText("from-address"); }
+    public Optional<String> fromAddress() {
+        return readText("from-address");
+    }
 
     /**
      * local-host-name.
@@ -87,7 +102,9 @@ public final class SmtpServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> localHostName() { return readText("local-host-name"); }
+    public Optional<String> localHostName() {
+        return readText("local-host-name");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -95,7 +112,9 @@ public final class SmtpServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * password.
@@ -103,7 +122,9 @@ public final class SmtpServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> password() { return readText("password"); }
+    public Optional<String> password() {
+        return readText("password");
+    }
 
     /**
      * password-encrypted.
@@ -111,7 +132,9 @@ public final class SmtpServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> passwordEncrypted() { return readText("password-encrypted"); }
+    public Optional<String> passwordEncrypted() {
+        return readText("password-encrypted");
+    }
 
     /**
      * smtp-server-host-name.
@@ -119,7 +142,9 @@ public final class SmtpServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> smtpServerHostName() { return readText("smtp-server-host-name"); }
+    public Optional<String> smtpServerHostName() {
+        return readText("smtp-server-host-name");
+    }
 
     /**
      * smtp-server-port. Default: <code>25</code>.
@@ -127,7 +152,9 @@ public final class SmtpServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong smtpServerPort() { return readInteger("smtp-server-port"); }
+    public OptionalLong smtpServerPort() {
+        return readInteger("smtp-server-port");
+    }
 
     /**
      * username.
@@ -135,5 +162,7 @@ public final class SmtpServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> username() { return readText("username"); }
+    public Optional<String> username() {
+        return readText("username");
+    }
 }

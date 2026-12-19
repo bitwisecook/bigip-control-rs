@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.auth;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * auth/tacacs.
@@ -31,7 +32,9 @@ public final class Tacacs extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Tacacs(Observation observation) { super(KIND, ACCESS, observation); }
+    public Tacacs(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class Tacacs extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Tacacs> allIn(View view) { return all(view, KIND, Tacacs::new); }
+    public static Map<String, Tacacs> allIn(View view) {
+        return all(view, KIND, Tacacs::new);
+    }
 
     /**
      * accounting. Default: <code>send-to-first-server</code>.
@@ -47,7 +52,9 @@ public final class Tacacs extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> accounting() { return readText("accounting"); }
+    public Optional<String> accounting() {
+        return readText("accounting");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class Tacacs extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * authentication. Default: <code>use-first-server</code>.
@@ -63,7 +72,9 @@ public final class Tacacs extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authentication() { return readText("authentication"); }
+    public Optional<String> authentication() {
+        return readText("authentication");
+    }
 
     /**
      * debug. Default: <code>disabled</code>.
@@ -71,7 +82,9 @@ public final class Tacacs extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> debug() { return readText("debug"); }
+    public Optional<String> debug() {
+        return readText("debug");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class Tacacs extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * encryption. Default: <code>enabled</code>.
@@ -87,7 +102,9 @@ public final class Tacacs extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> encryption() { return readText("encryption"); }
+    public Optional<String> encryption() {
+        return readText("encryption");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -95,7 +112,9 @@ public final class Tacacs extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * protocol.
@@ -103,7 +122,9 @@ public final class Tacacs extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> protocol() { return readText("protocol"); }
+    public Optional<String> protocol() {
+        return readText("protocol");
+    }
 
     /**
      * secret.
@@ -111,7 +132,9 @@ public final class Tacacs extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> secret() { return readText("secret"); }
+    public Optional<String> secret() {
+        return readText("secret");
+    }
 
     /**
      * servers.
@@ -119,7 +142,9 @@ public final class Tacacs extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> servers() { return readText("servers"); }
+    public Optional<String> servers() {
+        return readText("servers");
+    }
 
     /**
      * service.
@@ -127,7 +152,9 @@ public final class Tacacs extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> service() { return readText("service"); }
+    public Optional<String> service() {
+        return readText("service");
+    }
 
     /**
      * timeout. Default: <code>10</code>.
@@ -135,5 +162,7 @@ public final class Tacacs extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong timeout() { return readInteger("timeout"); }
+    public OptionalLong timeout() {
+        return readInteger("timeout");
+    }
 }

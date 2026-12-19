@@ -38,13 +38,14 @@ class Server;
  * Kind `api-protection`. Access: refer.
  */
 class ApiProtection : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "api-protection";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApiProtection(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ApiProtection") {}
+    explicit ApiProtection(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ApiProtection") {}
 };
 
 /**
@@ -53,13 +54,14 @@ public:
  * Kind `api-protection/profile/apiprotection`. Access: refer.
  */
 class ProfileApiprotection : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "api-protection/profile/apiprotection";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileApiprotection(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfileApiprotection") {}
+    explicit ProfileApiprotection(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileApiprotection") {}
 };
 
 /**
@@ -68,13 +70,14 @@ public:
  * Kind `api-protection/profile/apiprotection/black-white-lists`. Access: refer.
  */
 class ProfileApiprotectionBlackWhiteLists : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "api-protection/profile/apiprotection/black-white-lists";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileApiprotectionBlackWhiteLists(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfileApiprotectionBlackWhiteLists") {}
+    explicit ProfileApiprotectionBlackWhiteLists(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileApiprotectionBlackWhiteLists") {}
 };
 
 /**
@@ -83,13 +86,14 @@ public:
  * Kind `api-protection/profile/apiprotection/paths`. Access: refer.
  */
 class ProfileApiprotectionPaths : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "api-protection/profile/apiprotection/paths";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileApiprotectionPaths(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfileApiprotectionPaths") {}
+    explicit ProfileApiprotectionPaths(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileApiprotectionPaths") {}
 };
 
 /**
@@ -98,13 +102,14 @@ public:
  * Kind `api-protection/profile/apiprotection/rate-limiting-configs`. Access: refer.
  */
 class ProfileApiprotectionRateLimitingConfigs : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "api-protection/profile/apiprotection/rate-limiting-configs";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileApiprotectionRateLimitingConfigs(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfileApiprotectionRateLimitingConfigs") {}
+    explicit ProfileApiprotectionRateLimitingConfigs(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileApiprotectionRateLimitingConfigs") {}
 };
 
 /**
@@ -113,13 +118,14 @@ public:
  * Kind `api-protection/profile/apiprotection/rate-limiting-keys`. Access: refer.
  */
 class ProfileApiprotectionRateLimitingKeys : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "api-protection/profile/apiprotection/rate-limiting-keys";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileApiprotectionRateLimitingKeys(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfileApiprotectionRateLimitingKeys") {}
+    explicit ProfileApiprotectionRateLimitingKeys(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileApiprotectionRateLimitingKeys") {}
 };
 
 /**
@@ -128,13 +134,14 @@ public:
  * Kind `api-protection/profile/apiprotection/responses`. Access: refer.
  */
 class ProfileApiprotectionResponses : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "api-protection/profile/apiprotection/responses";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileApiprotectionResponses(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfileApiprotectionResponses") {}
+    explicit ProfileApiprotectionResponses(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileApiprotectionResponses") {}
 };
 
 /**
@@ -143,13 +150,14 @@ public:
  * Kind `api-protection/profile/apiprotection/servers`. Access: refer.
  */
 class ProfileApiprotectionServers : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "api-protection/profile/apiprotection/servers";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProfileApiprotectionServers(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfileApiprotectionServers") {}
+    explicit ProfileApiprotectionServers(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileApiprotectionServers") {}
 };
 
 /**
@@ -158,13 +166,14 @@ public:
  * Kind `api-protection/rate-limiting-config`. Access: refer.
  */
 class RateLimitingConfig : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "api-protection/rate-limiting-config";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RateLimitingConfig(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "RateLimitingConfig") {}
+    explicit RateLimitingConfig(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "RateLimitingConfig") {}
 };
 
 /**
@@ -173,13 +182,14 @@ public:
  * Kind `api-protection/rate-limiting-config/keys`. Access: refer.
  */
 class RateLimitingConfigKeys : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "api-protection/rate-limiting-config/keys";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RateLimitingConfigKeys(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "RateLimitingConfigKeys") {}
+    explicit RateLimitingConfigKeys(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "RateLimitingConfigKeys") {}
 };
 
 /**
@@ -188,13 +198,14 @@ public:
  * Kind `api-protection/rate-limiting-key`. Access: refer.
  */
 class RateLimitingKey : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "api-protection/rate-limiting-key";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RateLimitingKey(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "RateLimitingKey") {}
+    explicit RateLimitingKey(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "RateLimitingKey") {}
 };
 
 /**
@@ -203,7 +214,7 @@ public:
  * Kind `api-protection/response`. Access: refer.
  */
 class Response : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "api-protection/response";
     /** What a program can do with the objects of the kind. */
@@ -218,13 +229,14 @@ public:
  * Kind `api-protection/response/headers`. Access: refer.
  */
 class ResponseHeaders : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "api-protection/response/headers";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ResponseHeaders(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ResponseHeaders") {}
+    explicit ResponseHeaders(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ResponseHeaders") {}
 };
 
 /**
@@ -233,7 +245,7 @@ public:
  * Kind `api-protection/server`. Access: refer.
  */
 class Server : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "api-protection/server";
     /** What a program can do with the objects of the kind. */
@@ -242,6 +254,6 @@ public:
     explicit Server(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Server") {}
 };
 
-}
+} // namespace bigip::model::api_protection
 
 #endif

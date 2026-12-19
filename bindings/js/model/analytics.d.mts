@@ -149,8 +149,10 @@ export class ApplicationSecurityAnomaliesReport extends $kinds.KindObject {
  *
  * Kind `analytics/application-security-anomalies/scheduled-report`. Access: read.
  */
-export class ApplicationSecurityAnomaliesScheduledReport extends $kinds.KindObject {
-  static readonly KIND: "analytics/application-security-anomalies/scheduled-report";
+export class ApplicationSecurityAnomaliesScheduledReport
+  extends $kinds.KindObject {
+  static readonly KIND:
+    "analytics/application-security-anomalies/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
@@ -263,8 +265,10 @@ export class ApplicationSecurityNetworkReport extends $kinds.KindObject {
  *
  * Kind `analytics/application-security-network/scheduled-report`. Access: read.
  */
-export class ApplicationSecurityNetworkScheduledReport extends $kinds.KindObject {
-  static readonly KIND: "analytics/application-security-network/scheduled-report";
+export class ApplicationSecurityNetworkScheduledReport
+  extends $kinds.KindObject {
+  static readonly KIND:
+    "analytics/application-security-network/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
@@ -2655,8 +2659,10 @@ export class SslOrchestratorServiceVirtualReport extends $kinds.KindObject {
  *
  * Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report`. Access: refer.
  */
-export class SslOrchestratorServiceVirtualScheduledReport extends $kinds.KindObject {
-  static readonly KIND: "analytics/ssl-orchestrator-service-virtual/scheduled-report";
+export class SslOrchestratorServiceVirtualScheduledReport
+  extends $kinds.KindObject {
+  static readonly KIND:
+    "analytics/ssl-orchestrator-service-virtual/scheduled-report";
   static readonly ACCESS: "refer";
 }
 

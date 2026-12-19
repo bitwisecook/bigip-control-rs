@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.zonerunner;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ZoneRunner options.
@@ -30,7 +31,9 @@ public final class Options extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Options(Observation observation) { super(KIND, ACCESS, observation); }
+    public Options(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class Options extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Options> allIn(View view) { return all(view, KIND, Options::new); }
+    public static Map<String, Options> allIn(View view) {
+        return all(view, KIND, Options::new);
+    }
 
     /**
      * Recursion.
@@ -46,7 +51,9 @@ public final class Options extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> recursion() { return readFlag("recursion"); }
+    public Optional<Boolean> recursion() {
+        return readFlag("recursion");
+    }
 
     /**
      * Version answer.
@@ -54,7 +61,9 @@ public final class Options extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> version() { return readText("version"); }
+    public Optional<String> version() {
+        return readText("version");
+    }
 
     /**
      * Maximum journal size.
@@ -62,7 +71,9 @@ public final class Options extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> maxJournalSize() { return readText("max-journal-size"); }
+    public Optional<String> maxJournalSize() {
+        return readText("max-journal-size");
+    }
 
     /**
      * Check integrity.
@@ -70,5 +81,7 @@ public final class Options extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> checkIntegrity() { return readFlag("check-integrity"); }
+    public Optional<Boolean> checkIntegrity() {
+        return readFlag("check-integrity");
+    }
 }

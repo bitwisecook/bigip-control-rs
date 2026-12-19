@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/saml/artifact-resolution-service.
@@ -31,7 +32,9 @@ public final class SamlArtifactResolutionService extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SamlArtifactResolutionService(Observation observation) { super(KIND, ACCESS, observation); }
+    public SamlArtifactResolutionService(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class SamlArtifactResolutionService extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, SamlArtifactResolutionService> allIn(View view) { return all(view, KIND, SamlArtifactResolutionService::new); }
+    public static Map<String, SamlArtifactResolutionService> allIn(View view) {
+        return all(view, KIND, SamlArtifactResolutionService::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class SamlArtifactResolutionService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * artifact-resolution-service-host.
@@ -55,7 +62,9 @@ public final class SamlArtifactResolutionService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> artifactResolutionServiceHost() { return readText("artifact-resolution-service-host"); }
+    public Optional<String> artifactResolutionServiceHost() {
+        return readText("artifact-resolution-service-host");
+    }
 
     /**
      * artifact-resolution-service-port. Default: <code>443</code>.
@@ -63,7 +72,9 @@ public final class SamlArtifactResolutionService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong artifactResolutionServicePort() { return readInteger("artifact-resolution-service-port"); }
+    public OptionalLong artifactResolutionServicePort() {
+        return readInteger("artifact-resolution-service-port");
+    }
 
     /**
      * artifact-send-method. Default: <code>http-redirect</code>.
@@ -71,7 +82,9 @@ public final class SamlArtifactResolutionService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> artifactSendMethod() { return readText("artifact-send-method"); }
+    public Optional<String> artifactSendMethod() {
+        return readText("artifact-send-method");
+    }
 
     /**
      * artifact-validity. Default: <code>60</code>.
@@ -79,7 +92,9 @@ public final class SamlArtifactResolutionService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong artifactValidity() { return readInteger("artifact-validity"); }
+    public OptionalLong artifactValidity() {
+        return readInteger("artifact-validity");
+    }
 
     /**
      * basic-auth-password.
@@ -87,7 +102,9 @@ public final class SamlArtifactResolutionService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> basicAuthPassword() { return readText("basic-auth-password"); }
+    public Optional<String> basicAuthPassword() {
+        return readText("basic-auth-password");
+    }
 
     /**
      * basic-auth-username.
@@ -95,7 +112,9 @@ public final class SamlArtifactResolutionService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> basicAuthUsername() { return readText("basic-auth-username"); }
+    public Optional<String> basicAuthUsername() {
+        return readText("basic-auth-username");
+    }
 
     /**
      * description.
@@ -103,7 +122,9 @@ public final class SamlArtifactResolutionService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * location-specific. Default: <code>true</code>.
@@ -111,7 +132,9 @@ public final class SamlArtifactResolutionService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> locationSpecific() { return readText("location-specific"); }
+    public Optional<String> locationSpecific() {
+        return readText("location-specific");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -119,7 +142,9 @@ public final class SamlArtifactResolutionService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * virtual-server-name.
@@ -127,7 +152,9 @@ public final class SamlArtifactResolutionService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> virtualServerName() { return readText("virtual-server-name"); }
+    public Optional<String> virtualServerName() {
+        return readText("virtual-server-name");
+    }
 
     /**
      * want-artifact-resolution-rq-encrypted. Default: <code>false</code>.
@@ -135,7 +162,9 @@ public final class SamlArtifactResolutionService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> wantArtifactResolutionRqEncrypted() { return readText("want-artifact-resolution-rq-encrypted"); }
+    public Optional<String> wantArtifactResolutionRqEncrypted() {
+        return readText("want-artifact-resolution-rq-encrypted");
+    }
 
     /**
      * want-artifact-resolution-rq-signed. Default: <code>true</code>.
@@ -143,5 +172,7 @@ public final class SamlArtifactResolutionService extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> wantArtifactResolutionRqSigned() { return readText("want-artifact-resolution-rq-signed"); }
+    public Optional<String> wantArtifactResolutionRqSigned() {
+        return readText("want-artifact-resolution-rq-signed");
+    }
 }

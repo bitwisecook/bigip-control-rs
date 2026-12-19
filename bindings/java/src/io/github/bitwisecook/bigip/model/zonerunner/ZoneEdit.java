@@ -24,7 +24,9 @@ public final class ZoneEdit extends Edit {
      * @param key key of the object
      * @throws IllegalArgumentException if the key has another kind
      */
-    public ZoneEdit(Draft tx, Key key) { super(KIND, tx, key); }
+    public ZoneEdit(Draft tx, Key key) {
+        super(KIND, tx, key);
+    }
 
     /**
      * Edits one part of an object, such as a member of a pool.
@@ -33,53 +35,65 @@ public final class ZoneEdit extends Edit {
      * @param field catalogue name of the parts
      * @param name name of the part
      */
-    public ZoneEdit(Edit owner, String field, String name) { super(owner, field, name); }
+    public ZoneEdit(Edit owner, String field, String name) {
+        super(owner, field, name);
+    }
 
     /**
      * Sets: Zone type. Default: <code>master</code>. Only a replacement of the object changes it.
      *
      * @param value the value. Null is refused: call <code>clearType</code>
      */
-    public void setType(String value) { change("type", value, "clearType"); }
+    public void setType(String value) {
+        change("type", value, "clearType");
+    }
 
-    /**
-     * Clears <code>type</code>: the field takes its default.
-     */
-    public void clearType() { clearField("type"); }
+    /** Clears <code>type</code>: the field takes its default. */
+    public void clearType() {
+        clearField("type");
+    }
 
     /**
      * Sets: Clients that can send a dynamic update.
      *
      * @param value the value. Null is refused: call <code>clearAllowUpdate</code>
      */
-    public void setAllowUpdate(String value) { change("allow-update", value, "clearAllowUpdate"); }
+    public void setAllowUpdate(String value) {
+        change("allow-update", value, "clearAllowUpdate");
+    }
+
+    /** Clears <code>allow-update</code>: the field takes its default. */
+    public void clearAllowUpdate() {
+        clearField("allow-update");
+    }
 
     /**
-     * Clears <code>allow-update</code>: the field takes its default.
-     */
-    public void clearAllowUpdate() { clearField("allow-update"); }
-
-    /**
-     * Sets: SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a replacement of the object changes it.
+     * Sets: SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum.
+     * Only a replacement of the object changes it.
      *
      * @param value the value. Null is refused: call <code>clearSoa</code>
      */
-    public void setSoa(String value) { change("soa", value, "clearSoa"); }
+    public void setSoa(String value) {
+        change("soa", value, "clearSoa");
+    }
+
+    /** Clears <code>soa</code>: the field takes its default. */
+    public void clearSoa() {
+        clearField("soa");
+    }
 
     /**
-     * Clears <code>soa</code>: the field takes its default.
-     */
-    public void clearSoa() { clearField("soa"); }
-
-    /**
-     * Sets: Name servers of the zone apex, with a space between them. Only a replacement of the object changes it.
+     * Sets: Name servers of the zone apex, with a space between them. Only a replacement of the
+     * object changes it.
      *
      * @param value the value. Null is refused: call <code>clearNameServers</code>
      */
-    public void setNameServers(String value) { change("name-servers", value, "clearNameServers"); }
+    public void setNameServers(String value) {
+        change("name-servers", value, "clearNameServers");
+    }
 
-    /**
-     * Clears <code>name-servers</code>: the field takes its default.
-     */
-    public void clearNameServers() { clearField("name-servers"); }
+    /** Clears <code>name-servers</code>: the field takes its default. */
+    public void clearNameServers() {
+        clearField("name-servers");
+    }
 }

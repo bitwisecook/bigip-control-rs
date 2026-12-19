@@ -9,6 +9,3 @@
  */
 
 package io.github.bitwisecook.bigip.kotlin.model.transaction
-
-import io.github.bitwisecook.bigip.model.transaction.Commands
-import io.github.bitwisecook.bigip.model.transaction.TransactionObject

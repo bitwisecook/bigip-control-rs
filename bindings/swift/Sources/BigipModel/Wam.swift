@@ -50,7 +50,9 @@ extension Wam {
 
         /// ad-insertion-order. Default: `sequential`.
         public var adInsertionOrder: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ad-insertion-order") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ad-insertion-order")
+            }
         }
 
         /// app-service.
@@ -99,12 +101,16 @@ extension Wam {
 
         /// collect-roi-statistics. Default: `disabled`.
         public var collectRoiStatistics: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "collect-roi-statistics") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "collect-roi-statistics")
+            }
         }
 
         /// content-expiration-time.
         public var contentExpirationTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "content-expiration-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "content-expiration-time")
+            }
         }
 
         /// description.
@@ -119,12 +125,16 @@ extension Wam {
 
         /// ibr-adaptive-lifetime. Default: `864000`.
         public var ibrAdaptiveLifetime: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ibr-adaptive-lifetime") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "ibr-adaptive-lifetime")
+            }
         }
 
         /// ibr-default-lifetime. Default: `15724800`.
         public var ibrDefaultLifetime: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ibr-default-lifetime") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "ibr-default-lifetime")
+            }
         }
 
         /// ibr-prefix. Default: `;wa`.
@@ -154,7 +164,9 @@ extension Wam {
 
         /// perf-monitor-data-retention-period. Default: `30`.
         public var perfMonitorDataRetentionPeriod: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "perf-monitor-data-retention-period") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "perf-monitor-data-retention-period")
+            }
         }
 
         /// policy.
@@ -169,17 +181,23 @@ extension Wam {
 
         /// roi-report-collect-statistics.
         public var roiReportCollectStatistics: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "roi-report-collect-statistics") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "roi-report-collect-statistics")
+            }
         }
 
         /// roi-report-email-addresses.
         public var roiReportEmailAddresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "roi-report-email-addresses") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "roi-report-email-addresses")
+            }
         }
 
         /// roi-report-frequency. Default: `every-month`.
         public var roiReportFrequency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "roi-report-frequency") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "roi-report-frequency")
+            }
         }
 
         /// roi-report-name. Default: `wam_roi_report`.
@@ -189,12 +207,16 @@ extension Wam {
 
         /// roi-report-next-time.
         public var roiReportNextTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "roi-report-next-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "roi-report-next-time")
+            }
         }
 
         /// roi-report-smtp-config.
         public var roiReportSmtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "roi-report-smtp-config") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "roi-report-smtp-config")
+            }
         }
 
         /// send-metadata. Default: `always`.
@@ -277,7 +299,9 @@ extension Wam {
 
         /// symmetric-compression.
         public var symmetricCompression: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "symmetric-compression") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "symmetric-compression")
+            }
         }
     }
 
@@ -508,32 +532,44 @@ extension Wam {
 
         /// request-data-alias.
         public var requestDataAlias: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "request-data-alias") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "request-data-alias")
+            }
         }
 
         /// request-data-direction. Default: `left-to-right`.
         public var requestDataDirection: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "request-data-direction") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "request-data-direction")
+            }
         }
 
         /// request-data-name.
         public var requestDataName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "request-data-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "request-data-name")
+            }
         }
 
         /// request-data-ordinal. Default: `0`.
         public var requestDataOrdinal: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "request-data-ordinal") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "request-data-ordinal")
+            }
         }
 
         /// request-data-type. Default: `undefined`.
         public var requestDataType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "request-data-type") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "request-data-type")
+            }
         }
 
         /// value-case-sensitive. Default: `no`.
         public var valueCaseSensitive: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "value-case-sensitive") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "value-case-sensitive")
+            }
         }
     }
 
@@ -587,7 +623,9 @@ extension Wam {
 
         /// value-case-sensitive. Default: `no`.
         public var valueCaseSensitive: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "value-case-sensitive") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "value-case-sensitive")
+            }
         }
     }
 
@@ -641,7 +679,9 @@ extension Wam {
 
         /// value-case-sensitive. Default: `no`.
         public var valueCaseSensitive: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "value-case-sensitive") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "value-case-sensitive")
+            }
         }
     }
 
@@ -695,7 +735,9 @@ extension Wam {
 
         /// value-case-sensitive. Default: `no`.
         public var valueCaseSensitive: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "value-case-sensitive") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "value-case-sensitive")
+            }
         }
     }
 
@@ -749,7 +791,9 @@ extension Wam {
 
         /// value-case-sensitive. Default: `no`.
         public var valueCaseSensitive: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "value-case-sensitive") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "value-case-sensitive")
+            }
         }
     }
 
@@ -877,7 +921,9 @@ extension Wam {
 
         /// arg-ambiguous-as-unnamed. Default: `no`.
         public var argAmbiguousAsUnnamed: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "arg-ambiguous-as-unnamed") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "arg-ambiguous-as-unnamed")
+            }
         }
 
         /// arg-direction. Default: `left-to-right`.
@@ -902,7 +948,9 @@ extension Wam {
 
         /// value-case-sensitive. Default: `no`.
         public var valueCaseSensitive: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "value-case-sensitive") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "value-case-sensitive")
+            }
         }
     }
 

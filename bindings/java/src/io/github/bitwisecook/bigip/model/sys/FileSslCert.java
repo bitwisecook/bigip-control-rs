@@ -5,14 +5,15 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * Certificate.
@@ -32,7 +33,9 @@ public final class FileSslCert extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public FileSslCert(Observation observation) { super(KIND, ACCESS, observation); }
+    public FileSslCert(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -40,7 +43,9 @@ public final class FileSslCert extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, FileSslCert> allIn(View view) { return all(view, KIND, FileSslCert::new); }
+    public static Map<String, FileSslCert> allIn(View view) {
+        return all(view, KIND, FileSslCert::new);
+    }
 
     /**
      * Subject. The device sets it.
@@ -48,7 +53,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> subject() { return readText("subject"); }
+    public Optional<String> subject() {
+        return readText("subject");
+    }
 
     /**
      * Issuer. The device sets it.
@@ -56,7 +63,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> issuer() { return readText("issuer"); }
+    public Optional<String> issuer() {
+        return readText("issuer");
+    }
 
     /**
      * Expires. Unit: seconds since 1970. The device sets it.
@@ -64,7 +73,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong expirationDate() { return readInteger("expiration-date"); }
+    public OptionalLong expirationDate() {
+        return readInteger("expiration-date");
+    }
 
     /**
      * Key type. Default: <code>rsa-private</code>. The device sets it.
@@ -72,7 +83,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> keyType() { return readText("key-type"); }
+    public Optional<String> keyType() {
+        return readText("key-type");
+    }
 
     /**
      * Key size. Unit: bits. The device sets it.
@@ -80,7 +93,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong certificateKeySize() { return readInteger("certificate-key-size"); }
+    public OptionalLong certificateKeySize() {
+        return readInteger("certificate-key-size");
+    }
 
     /**
      * Curve. Default: <code>none</code>. The device sets it.
@@ -88,7 +103,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> certificateKeyCurveName() { return readText("certificate-key-curve-name"); }
+    public Optional<String> certificateKeyCurveName() {
+        return readText("certificate-key-curve-name");
+    }
 
     /**
      * Fingerprint. The device sets it.
@@ -96,7 +113,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fingerprint() { return readText("fingerprint"); }
+    public Optional<String> fingerprint() {
+        return readText("fingerprint");
+    }
 
     /**
      * Cache path.
@@ -104,7 +123,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cachePath() { return readText("cache-path"); }
+    public Optional<String> cachePath() {
+        return readText("cache-path");
+    }
 
     /**
      * System path. The device sets it.
@@ -112,14 +133,18 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> systemPath() { return readText("system-path"); }
+    public Optional<String> systemPath() {
+        return readText("system-path");
+    }
 
     /**
      * Certificates in the bundle. The device sets it.
      *
      * @return each part by its name, in order
      */
-    public Map<String, FileSslCertBundleCertificates> bundleCertificates() { return readParts(FileSslCertBundleCertificates.KIND, FileSslCertBundleCertificates::new); }
+    public Map<String, FileSslCertBundleCertificates> bundleCertificates() {
+        return readParts(FileSslCertBundleCertificates.KIND, FileSslCertBundleCertificates::new);
+    }
 
     /**
      * app-service.
@@ -127,7 +152,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * cert-validation-options. Default: <code>0</code>.
@@ -135,7 +162,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> certValidationOptions() { return readText("cert-validation-options"); }
+    public Optional<String> certValidationOptions() {
+        return readText("cert-validation-options");
+    }
 
     /**
      * checksum.
@@ -143,7 +172,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> checksum() { return readText("checksum"); }
+    public Optional<String> checksum() {
+        return readText("checksum");
+    }
 
     /**
      * create-time.
@@ -151,7 +182,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> createTime() { return readText("create-time"); }
+    public Optional<String> createTime() {
+        return readText("create-time");
+    }
 
     /**
      * created-by.
@@ -159,7 +192,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> createdBy() { return readText("created-by"); }
+    public Optional<String> createdBy() {
+        return readText("created-by");
+    }
 
     /**
      * email.
@@ -167,7 +202,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> email() { return readText("email"); }
+    public Optional<String> email() {
+        return readText("email");
+    }
 
     /**
      * expiration-string.
@@ -175,7 +212,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> expirationString() { return readText("expiration-string"); }
+    public Optional<String> expirationString() {
+        return readText("expiration-string");
+    }
 
     /**
      * is-bundle. Default: <code>false</code>.
@@ -183,7 +222,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> isBundle() { return readText("is-bundle"); }
+    public Optional<String> isBundle() {
+        return readText("is-bundle");
+    }
 
     /**
      * is-dynamic. Default: <code>false</code>.
@@ -191,7 +232,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> isDynamic() { return readText("is-dynamic"); }
+    public Optional<String> isDynamic() {
+        return readText("is-dynamic");
+    }
 
     /**
      * issuer-cert.
@@ -199,7 +242,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> issuerCert() { return readText("issuer-cert"); }
+    public Optional<String> issuerCert() {
+        return readText("issuer-cert");
+    }
 
     /**
      * last-update-time.
@@ -207,7 +252,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lastUpdateTime() { return readText("last-update-time"); }
+    public Optional<String> lastUpdateTime() {
+        return readText("last-update-time");
+    }
 
     /**
      * mode. Default: <code>0</code>.
@@ -215,7 +262,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong mode() { return readInteger("mode"); }
+    public OptionalLong mode() {
+        return readInteger("mode");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -223,7 +272,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * revision. Default: <code>0</code>.
@@ -231,7 +282,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong revision() { return readInteger("revision"); }
+    public OptionalLong revision() {
+        return readInteger("revision");
+    }
 
     /**
      * serial-number.
@@ -239,7 +292,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> serialNumber() { return readText("serial-number"); }
+    public Optional<String> serialNumber() {
+        return readText("serial-number");
+    }
 
     /**
      * size.
@@ -247,7 +302,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong size() { return readInteger("size"); }
+    public OptionalLong size() {
+        return readInteger("size");
+    }
 
     /**
      * source-path.
@@ -255,7 +312,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sourcePath() { return readText("source-path"); }
+    public Optional<String> sourcePath() {
+        return readText("source-path");
+    }
 
     /**
      * subject-alternative-name.
@@ -263,7 +322,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> subjectAlternativeName() { return readText("subject-alternative-name"); }
+    public Optional<String> subjectAlternativeName() {
+        return readText("subject-alternative-name");
+    }
 
     /**
      * updated-by.
@@ -271,7 +332,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> updatedBy() { return readText("updated-by"); }
+    public Optional<String> updatedBy() {
+        return readText("updated-by");
+    }
 
     /**
      * version.
@@ -279,7 +342,9 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong version() { return readInteger("version"); }
+    public OptionalLong version() {
+        return readInteger("version");
+    }
 
     /**
      * cert-validators.
@@ -287,5 +352,7 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> certValidators() { return readNames("cert-validators"); }
+    public Optional<List<String>> certValidators() {
+        return readNames("cert-validators");
+    }
 }

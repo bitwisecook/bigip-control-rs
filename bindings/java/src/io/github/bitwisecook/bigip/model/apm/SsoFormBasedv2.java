@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * apm/sso/form-basedv2.
@@ -30,7 +31,9 @@ public final class SsoFormBasedv2 extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SsoFormBasedv2(Observation observation) { super(KIND, ACCESS, observation); }
+    public SsoFormBasedv2(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class SsoFormBasedv2 extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, SsoFormBasedv2> allIn(View view) { return all(view, KIND, SsoFormBasedv2::new); }
+    public static Map<String, SsoFormBasedv2> allIn(View view) {
+        return all(view, KIND, SsoFormBasedv2::new);
+    }
 
     /**
      * apm-log-config.
@@ -46,7 +51,9 @@ public final class SsoFormBasedv2 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> apmLogConfig() { return readText("apm-log-config"); }
+    public Optional<String> apmLogConfig() {
+        return readText("apm-log-config");
+    }
 
     /**
      * app-service.
@@ -54,7 +61,9 @@ public final class SsoFormBasedv2 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -62,7 +71,9 @@ public final class SsoFormBasedv2 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * log-level. Default: <code>notice</code>.
@@ -70,7 +81,9 @@ public final class SsoFormBasedv2 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logLevel() { return readText("log-level"); }
+    public Optional<String> logLevel() {
+        return readText("log-level");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -78,7 +91,9 @@ public final class SsoFormBasedv2 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * passthrough-mode. Default: <code>false</code>.
@@ -86,7 +101,9 @@ public final class SsoFormBasedv2 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> passthroughMode() { return readText("passthrough-mode"); }
+    public Optional<String> passthroughMode() {
+        return readText("passthrough-mode");
+    }
 
     /**
      * forms.
@@ -94,5 +111,7 @@ public final class SsoFormBasedv2 extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> forms() { return readText("forms"); }
+    public Optional<String> forms() {
+        return readText("forms");
+    }
 }

@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * apm/policy/agent/aaa-managed-endpoint-query.
@@ -30,7 +31,9 @@ public final class PolicyAgentAaaManagedEndpointQuery extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyAgentAaaManagedEndpointQuery(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicyAgentAaaManagedEndpointQuery(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class PolicyAgentAaaManagedEndpointQuery extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicyAgentAaaManagedEndpointQuery> allIn(View view) { return all(view, KIND, PolicyAgentAaaManagedEndpointQuery::new); }
+    public static Map<String, PolicyAgentAaaManagedEndpointQuery> allIn(View view) {
+        return all(view, KIND, PolicyAgentAaaManagedEndpointQuery::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class PolicyAgentAaaManagedEndpointQuery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * apps-info. Default: <code>false</code>.
@@ -54,7 +61,9 @@ public final class PolicyAgentAaaManagedEndpointQuery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appsInfo() { return readText("apps-info"); }
+    public Optional<String> appsInfo() {
+        return readText("apps-info");
+    }
 
     /**
      * location-info. Default: <code>false</code>.
@@ -62,7 +71,9 @@ public final class PolicyAgentAaaManagedEndpointQuery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> locationInfo() { return readText("location-info"); }
+    public Optional<String> locationInfo() {
+        return readText("location-info");
+    }
 
     /**
      * network-info. Default: <code>false</code>.
@@ -70,7 +81,9 @@ public final class PolicyAgentAaaManagedEndpointQuery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> networkInfo() { return readText("network-info"); }
+    public Optional<String> networkInfo() {
+        return readText("network-info");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -78,7 +91,9 @@ public final class PolicyAgentAaaManagedEndpointQuery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * security-info. Default: <code>false</code>.
@@ -86,7 +101,9 @@ public final class PolicyAgentAaaManagedEndpointQuery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> securityInfo() { return readText("security-info"); }
+    public Optional<String> securityInfo() {
+        return readText("security-info");
+    }
 
     /**
      * server.
@@ -94,7 +111,9 @@ public final class PolicyAgentAaaManagedEndpointQuery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> server() { return readText("server"); }
+    public Optional<String> server() {
+        return readText("server");
+    }
 
     /**
      * user-info. Default: <code>false</code>.
@@ -102,5 +121,7 @@ public final class PolicyAgentAaaManagedEndpointQuery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> userInfo() { return readText("user-info"); }
+    public Optional<String> userInfo() {
+        return readText("user-info");
+    }
 }

@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * security/dns/profile.
@@ -30,7 +31,9 @@ public final class DnsProfile extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DnsProfile(Observation observation) { super(KIND, ACCESS, observation); }
+    public DnsProfile(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class DnsProfile extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DnsProfile> allIn(View view) { return all(view, KIND, DnsProfile::new); }
+    public static Map<String, DnsProfile> allIn(View view) {
+        return all(view, KIND, DnsProfile::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class DnsProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * header-opcode-exclusion.
@@ -54,7 +61,9 @@ public final class DnsProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> headerOpcodeExclusion() { return readText("header-opcode-exclusion"); }
+    public Optional<String> headerOpcodeExclusion() {
+        return readText("header-opcode-exclusion");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -62,7 +71,9 @@ public final class DnsProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * query-type-filter.
@@ -70,7 +81,9 @@ public final class DnsProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> queryTypeFilter() { return readText("query-type-filter"); }
+    public Optional<String> queryTypeFilter() {
+        return readText("query-type-filter");
+    }
 
     /**
      * query-type-inclusion. Default: <code>no</code>.
@@ -78,5 +91,7 @@ public final class DnsProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> queryTypeInclusion() { return readText("query-type-inclusion"); }
+    public Optional<String> queryTypeInclusion() {
+        return readText("query-type-inclusion");
+    }
 }

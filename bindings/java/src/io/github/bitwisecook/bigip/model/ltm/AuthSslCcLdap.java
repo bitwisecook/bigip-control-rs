@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/auth/ssl-cc-ldap.
@@ -31,7 +32,9 @@ public final class AuthSslCcLdap extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AuthSslCcLdap(Observation observation) { super(KIND, ACCESS, observation); }
+    public AuthSslCcLdap(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class AuthSslCcLdap extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, AuthSslCcLdap> allIn(View view) { return all(view, KIND, AuthSslCcLdap::new); }
+    public static Map<String, AuthSslCcLdap> allIn(View view) {
+        return all(view, KIND, AuthSslCcLdap::new);
+    }
 
     /**
      * admin-dn.
@@ -47,7 +52,9 @@ public final class AuthSslCcLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> adminDn() { return readText("admin-dn"); }
+    public Optional<String> adminDn() {
+        return readText("admin-dn");
+    }
 
     /**
      * admin-password.
@@ -55,7 +62,9 @@ public final class AuthSslCcLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> adminPassword() { return readText("admin-password"); }
+    public Optional<String> adminPassword() {
+        return readText("admin-password");
+    }
 
     /**
      * app-service.
@@ -63,7 +72,9 @@ public final class AuthSslCcLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * cache-size. Default: <code>20000</code>.
@@ -71,7 +82,9 @@ public final class AuthSslCcLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong cacheSize() { return readInteger("cache-size"); }
+    public OptionalLong cacheSize() {
+        return readInteger("cache-size");
+    }
 
     /**
      * cache-timeout. Default: <code>300</code>.
@@ -79,7 +92,9 @@ public final class AuthSslCcLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong cacheTimeout() { return readInteger("cache-timeout"); }
+    public OptionalLong cacheTimeout() {
+        return readInteger("cache-timeout");
+    }
 
     /**
      * certmap-base.
@@ -87,7 +102,9 @@ public final class AuthSslCcLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> certmapBase() { return readText("certmap-base"); }
+    public Optional<String> certmapBase() {
+        return readText("certmap-base");
+    }
 
     /**
      * certmap-key.
@@ -95,7 +112,9 @@ public final class AuthSslCcLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> certmapKey() { return readText("certmap-key"); }
+    public Optional<String> certmapKey() {
+        return readText("certmap-key");
+    }
 
     /**
      * certmap-user-serial. Default: <code>no</code>.
@@ -103,7 +122,9 @@ public final class AuthSslCcLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> certmapUserSerial() { return readText("certmap-user-serial"); }
+    public Optional<String> certmapUserSerial() {
+        return readText("certmap-user-serial");
+    }
 
     /**
      * description.
@@ -111,7 +132,9 @@ public final class AuthSslCcLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * group-base.
@@ -119,7 +142,9 @@ public final class AuthSslCcLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> groupBase() { return readText("group-base"); }
+    public Optional<String> groupBase() {
+        return readText("group-base");
+    }
 
     /**
      * group-key.
@@ -127,7 +152,9 @@ public final class AuthSslCcLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> groupKey() { return readText("group-key"); }
+    public Optional<String> groupKey() {
+        return readText("group-key");
+    }
 
     /**
      * group-member-key.
@@ -135,7 +162,9 @@ public final class AuthSslCcLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> groupMemberKey() { return readText("group-member-key"); }
+    public Optional<String> groupMemberKey() {
+        return readText("group-member-key");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -143,7 +172,9 @@ public final class AuthSslCcLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * role-key.
@@ -151,7 +182,9 @@ public final class AuthSslCcLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> roleKey() { return readText("role-key"); }
+    public Optional<String> roleKey() {
+        return readText("role-key");
+    }
 
     /**
      * search-type. Default: <code>user</code>.
@@ -159,7 +192,9 @@ public final class AuthSslCcLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> searchType() { return readText("search-type"); }
+    public Optional<String> searchType() {
+        return readText("search-type");
+    }
 
     /**
      * secure. Default: <code>no</code>.
@@ -167,7 +202,9 @@ public final class AuthSslCcLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> secure() { return readText("secure"); }
+    public Optional<String> secure() {
+        return readText("secure");
+    }
 
     /**
      * servers.
@@ -175,7 +212,9 @@ public final class AuthSslCcLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> servers() { return readText("servers"); }
+    public Optional<String> servers() {
+        return readText("servers");
+    }
 
     /**
      * user-base.
@@ -183,7 +222,9 @@ public final class AuthSslCcLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> userBase() { return readText("user-base"); }
+    public Optional<String> userBase() {
+        return readText("user-base");
+    }
 
     /**
      * user-class.
@@ -191,7 +232,9 @@ public final class AuthSslCcLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> userClass() { return readText("user-class"); }
+    public Optional<String> userClass() {
+        return readText("user-class");
+    }
 
     /**
      * user-key.
@@ -199,7 +242,9 @@ public final class AuthSslCcLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> userKey() { return readText("user-key"); }
+    public Optional<String> userKey() {
+        return readText("user-key");
+    }
 
     /**
      * valid-groups.
@@ -207,7 +252,9 @@ public final class AuthSslCcLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> validGroups() { return readText("valid-groups"); }
+    public Optional<String> validGroups() {
+        return readText("valid-groups");
+    }
 
     /**
      * valid-roles.
@@ -215,5 +262,7 @@ public final class AuthSslCcLdap extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> validRoles() { return readText("valid-roles"); }
+    public Optional<String> validRoles() {
+        return readText("valid-roles");
+    }
 }

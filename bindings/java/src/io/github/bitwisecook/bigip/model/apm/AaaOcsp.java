@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/aaa/ocsp.
@@ -31,7 +32,9 @@ public final class AaaOcsp extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AaaOcsp(Observation observation) { super(KIND, ACCESS, observation); }
+    public AaaOcsp(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class AaaOcsp extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, AaaOcsp> allIn(View view) { return all(view, KIND, AaaOcsp::new); }
+    public static Map<String, AaaOcsp> allIn(View view) {
+        return all(view, KIND, AaaOcsp::new);
+    }
 
     /**
      * allow-certs. Default: <code>true</code>.
@@ -47,7 +52,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> allowCerts() { return readText("allow-certs"); }
+    public Optional<String> allowCerts() {
+        return readText("allow-certs");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * ca-file.
@@ -63,7 +72,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> caFile() { return readText("ca-file"); }
+    public Optional<String> caFile() {
+        return readText("ca-file");
+    }
 
     /**
      * ca-path.
@@ -71,7 +82,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> caPath() { return readText("ca-path"); }
+    public Optional<String> caPath() {
+        return readText("ca-path");
+    }
 
     /**
      * cert-id-digest. Default: <code>sha1</code>.
@@ -79,7 +92,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> certIdDigest() { return readText("cert-id-digest"); }
+    public Optional<String> certIdDigest() {
+        return readText("cert-id-digest");
+    }
 
     /**
      * chain. Default: <code>true</code>.
@@ -87,7 +102,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> chain() { return readText("chain"); }
+    public Optional<String> chain() {
+        return readText("chain");
+    }
 
     /**
      * check-certs. Default: <code>true</code>.
@@ -95,7 +112,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> checkCerts() { return readText("check-certs"); }
+    public Optional<String> checkCerts() {
+        return readText("check-certs");
+    }
 
     /**
      * description.
@@ -103,7 +122,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * explicit-ocsp. Default: <code>true</code>.
@@ -111,7 +132,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> explicitOcsp() { return readText("explicit-ocsp"); }
+    public Optional<String> explicitOcsp() {
+        return readText("explicit-ocsp");
+    }
 
     /**
      * ignore-aia. Default: <code>false</code>.
@@ -119,7 +142,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ignoreAia() { return readText("ignore-aia"); }
+    public Optional<String> ignoreAia() {
+        return readText("ignore-aia");
+    }
 
     /**
      * intern. Default: <code>true</code>.
@@ -127,7 +152,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> intern() { return readText("intern"); }
+    public Optional<String> intern() {
+        return readText("intern");
+    }
 
     /**
      * location-specific. Default: <code>true</code>.
@@ -135,7 +162,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> locationSpecific() { return readText("location-specific"); }
+    public Optional<String> locationSpecific() {
+        return readText("location-specific");
+    }
 
     /**
      * nonce. Default: <code>true</code>.
@@ -143,7 +172,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> nonce() { return readText("nonce"); }
+    public Optional<String> nonce() {
+        return readText("nonce");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -151,7 +182,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * sign-digest. Default: <code>sha1</code>.
@@ -159,7 +192,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> signDigest() { return readText("sign-digest"); }
+    public Optional<String> signDigest() {
+        return readText("sign-digest");
+    }
 
     /**
      * sign-key.
@@ -167,7 +202,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> signKey() { return readText("sign-key"); }
+    public Optional<String> signKey() {
+        return readText("sign-key");
+    }
 
     /**
      * sign-key-passphrase.
@@ -175,7 +212,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> signKeyPassphrase() { return readText("sign-key-passphrase"); }
+    public Optional<String> signKeyPassphrase() {
+        return readText("sign-key-passphrase");
+    }
 
     /**
      * sign-other.
@@ -183,7 +222,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> signOther() { return readText("sign-other"); }
+    public Optional<String> signOther() {
+        return readText("sign-other");
+    }
 
     /**
      * signer.
@@ -191,7 +232,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> signer() { return readText("signer"); }
+    public Optional<String> signer() {
+        return readText("signer");
+    }
 
     /**
      * status-age. Default: <code>0</code>.
@@ -199,7 +242,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong statusAge() { return readInteger("status-age"); }
+    public OptionalLong statusAge() {
+        return readInteger("status-age");
+    }
 
     /**
      * trust-other. Default: <code>false</code>.
@@ -207,7 +252,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trustOther() { return readText("trust-other"); }
+    public Optional<String> trustOther() {
+        return readText("trust-other");
+    }
 
     /**
      * url.
@@ -215,7 +262,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> url() { return readText("url"); }
+    public Optional<String> url() {
+        return readText("url");
+    }
 
     /**
      * va-file.
@@ -223,7 +272,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> vaFile() { return readText("va-file"); }
+    public Optional<String> vaFile() {
+        return readText("va-file");
+    }
 
     /**
      * validity-period. Default: <code>300</code>.
@@ -231,7 +282,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong validityPeriod() { return readInteger("validity-period"); }
+    public OptionalLong validityPeriod() {
+        return readInteger("validity-period");
+    }
 
     /**
      * verify. Default: <code>true</code>.
@@ -239,7 +292,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> verify() { return readText("verify"); }
+    public Optional<String> verify() {
+        return readText("verify");
+    }
 
     /**
      * verify-cert. Default: <code>true</code>.
@@ -247,7 +302,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> verifyCert() { return readText("verify-cert"); }
+    public Optional<String> verifyCert() {
+        return readText("verify-cert");
+    }
 
     /**
      * verify-other.
@@ -255,7 +312,9 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> verifyOther() { return readText("verify-other"); }
+    public Optional<String> verifyOther() {
+        return readText("verify-other");
+    }
 
     /**
      * verify-sig. Default: <code>true</code>.
@@ -263,5 +322,7 @@ public final class AaaOcsp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> verifySig() { return readText("verify-sig"); }
+    public Optional<String> verifySig() {
+        return readText("verify-sig");
+    }
 }

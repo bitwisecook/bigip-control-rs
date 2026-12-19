@@ -5,14 +5,15 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/dns/dnssec/zone.
@@ -32,7 +33,9 @@ public final class DnsDnssecZone extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DnsDnssecZone(Observation observation) { super(KIND, ACCESS, observation); }
+    public DnsDnssecZone(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -40,7 +43,9 @@ public final class DnsDnssecZone extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DnsDnssecZone> allIn(View view) { return all(view, KIND, DnsDnssecZone::new); }
+    public static Map<String, DnsDnssecZone> allIn(View view) {
+        return all(view, KIND, DnsDnssecZone::new);
+    }
 
     /**
      * app-service.
@@ -48,7 +53,9 @@ public final class DnsDnssecZone extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -56,7 +63,9 @@ public final class DnsDnssecZone extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * disabled. Default: <code>true</code>.
@@ -64,7 +73,9 @@ public final class DnsDnssecZone extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> disabled() { return readFlag("disabled"); }
+    public Optional<Boolean> disabled() {
+        return readFlag("disabled");
+    }
 
     /**
      * ds-algorithm. Default: <code>sha1</code>.
@@ -72,7 +83,9 @@ public final class DnsDnssecZone extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dsAlgorithm() { return readText("ds-algorithm"); }
+    public Optional<String> dsAlgorithm() {
+        return readText("ds-algorithm");
+    }
 
     /**
      * enabled. Default: <code>true</code>.
@@ -80,7 +93,9 @@ public final class DnsDnssecZone extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> enabled() { return readFlag("enabled"); }
+    public Optional<Boolean> enabled() {
+        return readFlag("enabled");
+    }
 
     /**
      * indicate-authenticated. Default: <code>disabled</code>.
@@ -88,7 +103,9 @@ public final class DnsDnssecZone extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> indicateAuthenticated() { return readText("indicate-authenticated"); }
+    public Optional<String> indicateAuthenticated() {
+        return readText("indicate-authenticated");
+    }
 
     /**
      * nsec3-algorithm. Default: <code>sha1</code>.
@@ -96,7 +113,9 @@ public final class DnsDnssecZone extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> nsec3Algorithm() { return readText("nsec3-algorithm"); }
+    public Optional<String> nsec3Algorithm() {
+        return readText("nsec3-algorithm");
+    }
 
     /**
      * nsec3-iterations. Default: <code>1</code>.
@@ -104,7 +123,9 @@ public final class DnsDnssecZone extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong nsec3Iterations() { return readInteger("nsec3-iterations"); }
+    public OptionalLong nsec3Iterations() {
+        return readInteger("nsec3-iterations");
+    }
 
     /**
      * seps.
@@ -112,7 +133,9 @@ public final class DnsDnssecZone extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> seps() { return readText("seps"); }
+    public Optional<String> seps() {
+        return readText("seps");
+    }
 
     /**
      * xfr-primary-soa-serial. Default: <code>-1</code>.
@@ -120,7 +143,9 @@ public final class DnsDnssecZone extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong xfrPrimarySoaSerial() { return readInteger("xfr-primary-soa-serial"); }
+    public OptionalLong xfrPrimarySoaSerial() {
+        return readInteger("xfr-primary-soa-serial");
+    }
 
     /**
      * xfr-soa-serial. Default: <code>-1</code>.
@@ -128,7 +153,9 @@ public final class DnsDnssecZone extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong xfrSoaSerial() { return readInteger("xfr-soa-serial"); }
+    public OptionalLong xfrSoaSerial() {
+        return readInteger("xfr-soa-serial");
+    }
 
     /**
      * keys.
@@ -136,5 +163,7 @@ public final class DnsDnssecZone extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> keys() { return readNames("keys"); }
+    public Optional<List<String>> keys() {
+        return readNames("keys");
+    }
 }

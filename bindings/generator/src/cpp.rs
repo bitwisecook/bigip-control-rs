@@ -157,7 +157,7 @@ fn module_file(interface: &Interface, module: &Module) -> String {
 
 fn read_class(out: &mut String, later: &mut String, interface: &Interface, kind: &Kind) {
     let class = kind.class(CPP);
-    out.push_str(&block_doc(&kind.doc(), ""));
+    out.push_str(&block_doc(&kind.doc()));
     let _ = writeln!(
         out,
         "class {class} : public ::bigip::model::Object {{\npublic:\n    \

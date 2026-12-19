@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * sys/software/hotfix.
@@ -30,7 +31,9 @@ public final class SoftwareHotfix extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SoftwareHotfix(Observation observation) { super(KIND, ACCESS, observation); }
+    public SoftwareHotfix(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class SoftwareHotfix extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, SoftwareHotfix> allIn(View view) { return all(view, KIND, SoftwareHotfix::new); }
+    public static Map<String, SoftwareHotfix> allIn(View view) {
+        return all(view, KIND, SoftwareHotfix::new);
+    }
 
     /**
      * build.
@@ -46,7 +51,9 @@ public final class SoftwareHotfix extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> build() { return readText("build"); }
+    public Optional<String> build() {
+        return readText("build");
+    }
 
     /**
      * checksum.
@@ -54,7 +61,9 @@ public final class SoftwareHotfix extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> checksum() { return readText("checksum"); }
+    public Optional<String> checksum() {
+        return readText("checksum");
+    }
 
     /**
      * id.
@@ -62,7 +71,9 @@ public final class SoftwareHotfix extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> id() { return readText("id"); }
+    public Optional<String> id() {
+        return readText("id");
+    }
 
     /**
      * product.
@@ -70,7 +81,9 @@ public final class SoftwareHotfix extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> product() { return readText("product"); }
+    public Optional<String> product() {
+        return readText("product");
+    }
 
     /**
      * title.
@@ -78,7 +91,9 @@ public final class SoftwareHotfix extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> title() { return readText("title"); }
+    public Optional<String> title() {
+        return readText("title");
+    }
 
     /**
      * verified.
@@ -86,7 +101,9 @@ public final class SoftwareHotfix extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> verified() { return readText("verified"); }
+    public Optional<String> verified() {
+        return readText("verified");
+    }
 
     /**
      * version.
@@ -94,7 +111,9 @@ public final class SoftwareHotfix extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> version() { return readText("version"); }
+    public Optional<String> version() {
+        return readText("version");
+    }
 
     /**
      * volume.
@@ -102,5 +121,7 @@ public final class SoftwareHotfix extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> volume() { return readText("volume"); }
+    public Optional<String> volume() {
+        return readText("volume");
+    }
 }

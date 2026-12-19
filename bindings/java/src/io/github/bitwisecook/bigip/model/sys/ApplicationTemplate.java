@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * sys/application/template.
@@ -30,7 +31,9 @@ public final class ApplicationTemplate extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ApplicationTemplate(Observation observation) { super(KIND, ACCESS, observation); }
+    public ApplicationTemplate(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class ApplicationTemplate extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ApplicationTemplate> allIn(View view) { return all(view, KIND, ApplicationTemplate::new); }
+    public static Map<String, ApplicationTemplate> allIn(View view) {
+        return all(view, KIND, ApplicationTemplate::new);
+    }
 
     /**
      * description.
@@ -46,7 +51,9 @@ public final class ApplicationTemplate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * ignore-verification. Default: <code>false</code>.
@@ -54,7 +61,9 @@ public final class ApplicationTemplate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ignoreVerification() { return readText("ignore-verification"); }
+    public Optional<String> ignoreVerification() {
+        return readText("ignore-verification");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -62,7 +71,9 @@ public final class ApplicationTemplate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * prerequisite-errors.
@@ -70,7 +81,9 @@ public final class ApplicationTemplate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> prerequisiteErrors() { return readText("prerequisite-errors"); }
+    public Optional<String> prerequisiteErrors() {
+        return readText("prerequisite-errors");
+    }
 
     /**
      * public-cert.
@@ -78,7 +91,9 @@ public final class ApplicationTemplate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> publicCert() { return readText("public-cert"); }
+    public Optional<String> publicCert() {
+        return readText("public-cert");
+    }
 
     /**
      * requires-bigip-version-max.
@@ -86,7 +101,9 @@ public final class ApplicationTemplate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> requiresBigipVersionMax() { return readText("requires-bigip-version-max"); }
+    public Optional<String> requiresBigipVersionMax() {
+        return readText("requires-bigip-version-max");
+    }
 
     /**
      * requires-bigip-version-min.
@@ -94,7 +111,9 @@ public final class ApplicationTemplate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> requiresBigipVersionMin() { return readText("requires-bigip-version-min"); }
+    public Optional<String> requiresBigipVersionMin() {
+        return readText("requires-bigip-version-min");
+    }
 
     /**
      * requires-modules.
@@ -102,7 +121,9 @@ public final class ApplicationTemplate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> requiresModules() { return readText("requires-modules"); }
+    public Optional<String> requiresModules() {
+        return readText("requires-modules");
+    }
 
     /**
      * signing-action. Default: <code>none</code>.
@@ -110,7 +131,9 @@ public final class ApplicationTemplate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> signingAction() { return readText("signing-action"); }
+    public Optional<String> signingAction() {
+        return readText("signing-action");
+    }
 
     /**
      * signing-key.
@@ -118,7 +141,9 @@ public final class ApplicationTemplate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> signingKey() { return readText("signing-key"); }
+    public Optional<String> signingKey() {
+        return readText("signing-key");
+    }
 
     /**
      * tmpl-checksum.
@@ -126,7 +151,9 @@ public final class ApplicationTemplate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmplChecksum() { return readText("tmpl-checksum"); }
+    public Optional<String> tmplChecksum() {
+        return readText("tmpl-checksum");
+    }
 
     /**
      * tmpl-signature.
@@ -134,7 +161,9 @@ public final class ApplicationTemplate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmplSignature() { return readText("tmpl-signature"); }
+    public Optional<String> tmplSignature() {
+        return readText("tmpl-signature");
+    }
 
     /**
      * total-signing-status. Default: <code>init</code>. The device sets it.
@@ -142,7 +171,9 @@ public final class ApplicationTemplate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> totalSigningStatus() { return readText("total-signing-status"); }
+    public Optional<String> totalSigningStatus() {
+        return readText("total-signing-status");
+    }
 
     /**
      * verification-status. Default: <code>none</code>. The device sets it.
@@ -150,7 +181,9 @@ public final class ApplicationTemplate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> verificationStatus() { return readText("verification-status"); }
+    public Optional<String> verificationStatus() {
+        return readText("verification-status");
+    }
 
     /**
      * actions.
@@ -158,5 +191,7 @@ public final class ApplicationTemplate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> actions() { return readText("actions"); }
+    public Optional<String> actions() {
+        return readText("actions");
+    }
 }

@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class ApmEpsecEpsecPackage(Object):
     """task/apm/epsec/epsec-package.
 
@@ -18,7 +17,6 @@ class ApmEpsecEpsecPackage(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class CliScript(Object):
     """task/cli/script.
@@ -29,7 +27,6 @@ class CliScript(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class CmAddToTrust(Object):
     """task/cm/add-to-trust.
 
@@ -38,7 +35,6 @@ class CmAddToTrust(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class CmConfigSync(Object):
     """task/cm/config-sync.
@@ -49,7 +45,6 @@ class CmConfigSync(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class CmRemoveFromTrust(Object):
     """task/cm/remove-from-trust.
 
@@ -58,7 +53,6 @@ class CmRemoveFromTrust(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class IlxPlugin(Object):
     """task/ilx/plugin.
@@ -69,7 +63,6 @@ class IlxPlugin(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class LtmClassificationSignatures(Object):
     """task/ltm/classification/signatures.
 
@@ -78,7 +71,6 @@ class LtmClassificationSignatures(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class LtmClassificationUpdateSignatures(Object):
     """task/ltm/classification/update-signatures.
@@ -89,7 +81,6 @@ class LtmClassificationUpdateSignatures(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class LtmClassificationUrldbFeedList(Object):
     """task/ltm/classification/urldb-feed-list.
 
@@ -98,7 +89,6 @@ class LtmClassificationUrldbFeedList(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class LtmDnsDnsExpressDb(Object):
     """task/ltm/dns/dns-express-db.
@@ -109,7 +99,6 @@ class LtmDnsDnsExpressDb(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class LtmRuleProfiler(Object):
     """task/ltm/rule-profiler.
 
@@ -118,7 +107,6 @@ class LtmRuleProfiler(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class LtmTacdbCustomdb(Object):
     """task/ltm/tacdb/customdb.
@@ -129,7 +117,6 @@ class LtmTacdbCustomdb(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class PemSubscribers(Object):
     """task/pem/subscribers.
 
@@ -138,7 +125,6 @@ class PemSubscribers(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class SecurityAntiFraudEngineUpdate(Object):
     """task/security/anti-fraud/engine-update.
@@ -149,7 +135,6 @@ class SecurityAntiFraudEngineUpdate(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class SecurityAntiFraudSignaturesUpdate(Object):
     """task/security/anti-fraud/signatures-update.
 
@@ -158,7 +143,6 @@ class SecurityAntiFraudSignaturesUpdate(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class SecurityFirewallFqdnEntity(Object):
     """task/security/firewall/fqdn-entity.
@@ -169,7 +153,6 @@ class SecurityFirewallFqdnEntity(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class SecurityIpIntelligenceFeedList(Object):
     """task/security/ip-intelligence/feed-list.
 
@@ -178,7 +161,6 @@ class SecurityIpIntelligenceFeedList(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class SysClassificationSignature(Object):
     """task/sys/classification-signature.
@@ -189,7 +171,6 @@ class SysClassificationSignature(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class SysConfig(Object):
     """task/sys/config.
 
@@ -198,7 +179,6 @@ class SysConfig(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class SysFailover(Object):
     """task/sys/failover.
@@ -209,7 +189,6 @@ class SysFailover(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class SysGeoip(Object):
     """task/sys/geoip.
 
@@ -218,7 +197,6 @@ class SysGeoip(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class SysRollback(Object):
     """task/sys/rollback.
@@ -229,7 +207,6 @@ class SysRollback(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class SysUcs(Object):
     """task/sys/ucs.
 
@@ -238,7 +215,6 @@ class SysUcs(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class UtilIhealth(Object):
     """task/util/ihealth.
@@ -249,7 +225,6 @@ class UtilIhealth(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class UtilQkcloud(Object):
     """task/util/qkcloud.
 
@@ -258,7 +233,6 @@ class UtilQkcloud(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class VcmpGuest(Object):
     """task/vcmp/guest.
@@ -269,7 +243,6 @@ class VcmpGuest(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class WamPolicy(Object):
     """task/wam/policy.
 
@@ -278,7 +251,6 @@ class WamPolicy(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class WomDiagnoseConn(Object):
     """task/wom/diagnose-conn.
@@ -289,7 +261,6 @@ class WomDiagnoseConn(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class WomVerifyConfig(Object):
     """task/wom/verify-config.
 
@@ -298,7 +269,6 @@ class WomVerifyConfig(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 __all__ = [
     "ApmEpsecEpsecPackage",

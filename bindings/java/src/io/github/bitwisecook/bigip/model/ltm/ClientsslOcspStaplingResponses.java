@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/clientssl/ocsp-stapling-responses.
@@ -30,7 +31,9 @@ public final class ClientsslOcspStaplingResponses extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ClientsslOcspStaplingResponses(Observation observation) { super(KIND, ACCESS, observation); }
+    public ClientsslOcspStaplingResponses(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class ClientsslOcspStaplingResponses extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ClientsslOcspStaplingResponses> allIn(View view) { return all(view, KIND, ClientsslOcspStaplingResponses::new); }
+    public static Map<String, ClientsslOcspStaplingResponses> allIn(View view) {
+        return all(view, KIND, ClientsslOcspStaplingResponses::new);
+    }
 
     /**
      * clientssl-profile.
@@ -46,7 +51,9 @@ public final class ClientsslOcspStaplingResponses extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientsslProfile() { return readText("clientssl-profile"); }
+    public Optional<String> clientsslProfile() {
+        return readText("clientssl-profile");
+    }
 
     /**
      * virtual.
@@ -54,5 +61,7 @@ public final class ClientsslOcspStaplingResponses extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> virtual() { return readText("virtual"); }
+    public Optional<String> virtual() {
+        return readText("virtual");
+    }
 }

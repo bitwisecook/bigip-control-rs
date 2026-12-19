@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class ApiProtection(Object):
     """api-protection.
 
@@ -18,7 +17,6 @@ class ApiProtection(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProfileApiprotection(Object):
     """api-protection/profile/apiprotection.
@@ -29,7 +27,6 @@ class ProfileApiprotection(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ProfileApiprotectionBlackWhiteLists(Object):
     """api-protection/profile/apiprotection/black-white-lists.
 
@@ -38,7 +35,6 @@ class ProfileApiprotectionBlackWhiteLists(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProfileApiprotectionPaths(Object):
     """api-protection/profile/apiprotection/paths.
@@ -49,7 +45,6 @@ class ProfileApiprotectionPaths(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ProfileApiprotectionRateLimitingConfigs(Object):
     """api-protection/profile/apiprotection/rate-limiting-configs.
 
@@ -58,7 +53,6 @@ class ProfileApiprotectionRateLimitingConfigs(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProfileApiprotectionRateLimitingKeys(Object):
     """api-protection/profile/apiprotection/rate-limiting-keys.
@@ -69,7 +63,6 @@ class ProfileApiprotectionRateLimitingKeys(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ProfileApiprotectionResponses(Object):
     """api-protection/profile/apiprotection/responses.
 
@@ -78,7 +71,6 @@ class ProfileApiprotectionResponses(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ProfileApiprotectionServers(Object):
     """api-protection/profile/apiprotection/servers.
@@ -89,7 +81,6 @@ class ProfileApiprotectionServers(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class RateLimitingConfig(Object):
     """api-protection/rate-limiting-config.
 
@@ -98,7 +89,6 @@ class RateLimitingConfig(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class RateLimitingConfigKeys(Object):
     """api-protection/rate-limiting-config/keys.
@@ -109,7 +99,6 @@ class RateLimitingConfigKeys(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class RateLimitingKey(Object):
     """api-protection/rate-limiting-key.
 
@@ -118,7 +107,6 @@ class RateLimitingKey(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class Response(Object):
     """api-protection/response.
@@ -129,7 +117,6 @@ class Response(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ResponseHeaders(Object):
     """api-protection/response/headers.
 
@@ -139,7 +126,6 @@ class ResponseHeaders(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class Server(Object):
     """api-protection/server.
 
@@ -148,7 +134,6 @@ class Server(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 __all__ = [
     "ApiProtection",

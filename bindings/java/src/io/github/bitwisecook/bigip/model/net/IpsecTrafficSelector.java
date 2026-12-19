@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/ipsec/traffic-selector.
@@ -31,7 +32,9 @@ public final class IpsecTrafficSelector extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public IpsecTrafficSelector(Observation observation) { super(KIND, ACCESS, observation); }
+    public IpsecTrafficSelector(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class IpsecTrafficSelector extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, IpsecTrafficSelector> allIn(View view) { return all(view, KIND, IpsecTrafficSelector::new); }
+    public static Map<String, IpsecTrafficSelector> allIn(View view) {
+        return all(view, KIND, IpsecTrafficSelector::new);
+    }
 
     /**
      * action. Default: <code>protect</code>.
@@ -47,7 +52,9 @@ public final class IpsecTrafficSelector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> action() { return readText("action"); }
+    public Optional<String> action() {
+        return readText("action");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class IpsecTrafficSelector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class IpsecTrafficSelector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * destination-address.
@@ -71,7 +82,9 @@ public final class IpsecTrafficSelector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> destinationAddress() { return readText("destination-address"); }
+    public Optional<String> destinationAddress() {
+        return readText("destination-address");
+    }
 
     /**
      * destination-port.
@@ -79,7 +92,9 @@ public final class IpsecTrafficSelector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong destinationPort() { return readInteger("destination-port"); }
+    public OptionalLong destinationPort() {
+        return readInteger("destination-port");
+    }
 
     /**
      * direction. Default: <code>both</code>.
@@ -87,7 +102,9 @@ public final class IpsecTrafficSelector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> direction() { return readText("direction"); }
+    public Optional<String> direction() {
+        return readText("direction");
+    }
 
     /**
      * ip-protocol. Default: <code>255</code>.
@@ -95,7 +112,9 @@ public final class IpsecTrafficSelector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ipProtocol() { return readInteger("ip-protocol"); }
+    public OptionalLong ipProtocol() {
+        return readInteger("ip-protocol");
+    }
 
     /**
      * ipsec-policy.
@@ -103,7 +122,9 @@ public final class IpsecTrafficSelector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipsecPolicy() { return readText("ipsec-policy"); }
+    public Optional<String> ipsecPolicy() {
+        return readText("ipsec-policy");
+    }
 
     /**
      * order.
@@ -111,7 +132,9 @@ public final class IpsecTrafficSelector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong order() { return readInteger("order"); }
+    public OptionalLong order() {
+        return readInteger("order");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -119,7 +142,9 @@ public final class IpsecTrafficSelector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * source-address.
@@ -127,7 +152,9 @@ public final class IpsecTrafficSelector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sourceAddress() { return readText("source-address"); }
+    public Optional<String> sourceAddress() {
+        return readText("source-address");
+    }
 
     /**
      * source-port.
@@ -135,5 +162,7 @@ public final class IpsecTrafficSelector extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong sourcePort() { return readInteger("source-port"); }
+    public OptionalLong sourcePort() {
+        return readInteger("source-port");
+    }
 }

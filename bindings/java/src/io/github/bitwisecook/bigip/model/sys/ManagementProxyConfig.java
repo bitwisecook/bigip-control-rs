@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/management-proxy-config.
@@ -31,7 +32,9 @@ public final class ManagementProxyConfig extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ManagementProxyConfig(Observation observation) { super(KIND, ACCESS, observation); }
+    public ManagementProxyConfig(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ManagementProxyConfig extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ManagementProxyConfig> allIn(View view) { return all(view, KIND, ManagementProxyConfig::new); }
+    public static Map<String, ManagementProxyConfig> allIn(View view) {
+        return all(view, KIND, ManagementProxyConfig::new);
+    }
 
     /**
      * description.
@@ -47,7 +52,9 @@ public final class ManagementProxyConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * password.
@@ -55,7 +62,9 @@ public final class ManagementProxyConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> password() { return readText("password"); }
+    public Optional<String> password() {
+        return readText("password");
+    }
 
     /**
      * proxy-ip-addr.
@@ -63,7 +72,9 @@ public final class ManagementProxyConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proxyIpAddr() { return readText("proxy-ip-addr"); }
+    public Optional<String> proxyIpAddr() {
+        return readText("proxy-ip-addr");
+    }
 
     /**
      * proxy-port. Default: <code>3128</code>.
@@ -71,7 +82,9 @@ public final class ManagementProxyConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong proxyPort() { return readInteger("proxy-port"); }
+    public OptionalLong proxyPort() {
+        return readInteger("proxy-port");
+    }
 
     /**
      * username.
@@ -79,5 +92,7 @@ public final class ManagementProxyConfig extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> username() { return readText("username"); }
+    public Optional<String> username() {
+        return readText("username");
+    }
 }

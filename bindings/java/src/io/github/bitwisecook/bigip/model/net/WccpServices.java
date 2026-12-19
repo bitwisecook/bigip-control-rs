@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/wccp/services.
@@ -31,7 +32,9 @@ public final class WccpServices extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public WccpServices(Observation observation) { super(KIND, ACCESS, observation); }
+    public WccpServices(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class WccpServices extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, WccpServices> allIn(View view) { return all(view, KIND, WccpServices::new); }
+    public static Map<String, WccpServices> allIn(View view) {
+        return all(view, KIND, WccpServices::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class WccpServices extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * hash-fields.
@@ -55,7 +62,9 @@ public final class WccpServices extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> hashFields() { return readText("hash-fields"); }
+    public Optional<String> hashFields() {
+        return readText("hash-fields");
+    }
 
     /**
      * password.
@@ -63,7 +72,9 @@ public final class WccpServices extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> password() { return readText("password"); }
+    public Optional<String> password() {
+        return readText("password");
+    }
 
     /**
      * port-type. Default: <code>none</code>.
@@ -71,7 +82,9 @@ public final class WccpServices extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> portType() { return readText("port-type"); }
+    public Optional<String> portType() {
+        return readText("port-type");
+    }
 
     /**
      * ports.
@@ -79,7 +92,9 @@ public final class WccpServices extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ports() { return readInteger("ports"); }
+    public OptionalLong ports() {
+        return readInteger("ports");
+    }
 
     /**
      * priority. Default: <code>100</code>.
@@ -87,7 +102,9 @@ public final class WccpServices extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong priority() { return readInteger("priority"); }
+    public OptionalLong priority() {
+        return readInteger("priority");
+    }
 
     /**
      * protocol. Default: <code>tcp</code>.
@@ -95,7 +112,9 @@ public final class WccpServices extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> protocol() { return readText("protocol"); }
+    public Optional<String> protocol() {
+        return readText("protocol");
+    }
 
     /**
      * redirection-method. Default: <code>gre</code>.
@@ -103,7 +122,9 @@ public final class WccpServices extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> redirectionMethod() { return readText("redirection-method"); }
+    public Optional<String> redirectionMethod() {
+        return readText("redirection-method");
+    }
 
     /**
      * return-method. Default: <code>gre</code>.
@@ -111,7 +132,9 @@ public final class WccpServices extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> returnMethod() { return readText("return-method"); }
+    public Optional<String> returnMethod() {
+        return readText("return-method");
+    }
 
     /**
      * routers.
@@ -119,7 +142,9 @@ public final class WccpServices extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> routers() { return readText("routers"); }
+    public Optional<String> routers() {
+        return readText("routers");
+    }
 
     /**
      * traffic-assign. Default: <code>hash</code>.
@@ -127,7 +152,9 @@ public final class WccpServices extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trafficAssign() { return readText("traffic-assign"); }
+    public Optional<String> trafficAssign() {
+        return readText("traffic-assign");
+    }
 
     /**
      * tunnel-local-address.
@@ -135,7 +162,9 @@ public final class WccpServices extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tunnelLocalAddress() { return readText("tunnel-local-address"); }
+    public Optional<String> tunnelLocalAddress() {
+        return readText("tunnel-local-address");
+    }
 
     /**
      * tunnel-remote-addresses.
@@ -143,7 +172,9 @@ public final class WccpServices extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tunnelRemoteAddresses() { return readText("tunnel-remote-addresses"); }
+    public Optional<String> tunnelRemoteAddresses() {
+        return readText("tunnel-remote-addresses");
+    }
 
     /**
      * weight. Default: <code>50</code>.
@@ -151,5 +182,7 @@ public final class WccpServices extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong weight() { return readInteger("weight"); }
+    public OptionalLong weight() {
+        return readInteger("weight");
+    }
 }

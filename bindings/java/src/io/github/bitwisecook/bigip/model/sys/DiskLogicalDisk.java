@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/disk/logical-disk.
@@ -31,7 +32,9 @@ public final class DiskLogicalDisk extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DiskLogicalDisk(Observation observation) { super(KIND, ACCESS, observation); }
+    public DiskLogicalDisk(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class DiskLogicalDisk extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DiskLogicalDisk> allIn(View view) { return all(view, KIND, DiskLogicalDisk::new); }
+    public static Map<String, DiskLogicalDisk> allIn(View view) {
+        return all(view, KIND, DiskLogicalDisk::new);
+    }
 
     /**
      * mode. Default: <code>none</code>.
@@ -47,7 +52,9 @@ public final class DiskLogicalDisk extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mode() { return readText("mode"); }
+    public Optional<String> mode() {
+        return readText("mode");
+    }
 
     /**
      * size.
@@ -55,7 +62,9 @@ public final class DiskLogicalDisk extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong size() { return readInteger("size"); }
+    public OptionalLong size() {
+        return readInteger("size");
+    }
 
     /**
      * vg-free.
@@ -63,7 +72,9 @@ public final class DiskLogicalDisk extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong vgFree() { return readInteger("vg-free"); }
+    public OptionalLong vgFree() {
+        return readInteger("vg-free");
+    }
 
     /**
      * vg-in-use.
@@ -71,7 +82,9 @@ public final class DiskLogicalDisk extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong vgInUse() { return readInteger("vg-in-use"); }
+    public OptionalLong vgInUse() {
+        return readInteger("vg-in-use");
+    }
 
     /**
      * vg-reserved.
@@ -79,5 +92,7 @@ public final class DiskLogicalDisk extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong vgReserved() { return readInteger("vg-reserved"); }
+    public OptionalLong vgReserved() {
+        return readInteger("vg-reserved");
+    }
 }

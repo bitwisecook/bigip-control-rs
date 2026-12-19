@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * security/firewall/matching-rule.
@@ -31,7 +32,9 @@ public final class FirewallMatchingRule extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public FirewallMatchingRule(Observation observation) { super(KIND, ACCESS, observation); }
+    public FirewallMatchingRule(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class FirewallMatchingRule extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, FirewallMatchingRule> allIn(View view) { return all(view, KIND, FirewallMatchingRule::new); }
+    public static Map<String, FirewallMatchingRule> allIn(View view) {
+        return all(view, KIND, FirewallMatchingRule::new);
+    }
 
     /**
      * dest-addr.
@@ -47,7 +52,9 @@ public final class FirewallMatchingRule extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> destAddr() { return readText("dest-addr"); }
+    public Optional<String> destAddr() {
+        return readText("dest-addr");
+    }
 
     /**
      * dest-port.
@@ -55,7 +62,9 @@ public final class FirewallMatchingRule extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong destPort() { return readInteger("dest-port"); }
+    public OptionalLong destPort() {
+        return readInteger("dest-port");
+    }
 
     /**
      * protocol.
@@ -63,7 +72,9 @@ public final class FirewallMatchingRule extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> protocol() { return readText("protocol"); }
+    public Optional<String> protocol() {
+        return readText("protocol");
+    }
 
     /**
      * source-addr.
@@ -71,7 +82,9 @@ public final class FirewallMatchingRule extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sourceAddr() { return readText("source-addr"); }
+    public Optional<String> sourceAddr() {
+        return readText("source-addr");
+    }
 
     /**
      * source-port.
@@ -79,7 +92,9 @@ public final class FirewallMatchingRule extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong sourcePort() { return readInteger("source-port"); }
+    public OptionalLong sourcePort() {
+        return readInteger("source-port");
+    }
 
     /**
      * vlan. Default: <code>unset</code>.
@@ -87,5 +102,7 @@ public final class FirewallMatchingRule extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> vlan() { return readText("vlan"); }
+    public Optional<String> vlan() {
+        return readText("vlan");
+    }
 }

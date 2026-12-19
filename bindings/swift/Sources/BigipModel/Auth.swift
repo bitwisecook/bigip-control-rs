@@ -119,7 +119,9 @@ extension Auth {
 
         /// check-roles-group. Default: `disabled`.
         public var checkRolesGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "check-roles-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "check-roles-group")
+            }
         }
 
         /// debug. Default: `disabled`.
@@ -144,12 +146,16 @@ extension Auth {
 
         /// ignore-auth-info-unavail. Default: `no`.
         public var ignoreAuthInfoUnavail: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-auth-info-unavail") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-auth-info-unavail")
+            }
         }
 
         /// ignore-unknown-user. Default: `disabled`.
         public var ignoreUnknownUser: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-unknown-user") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-unknown-user")
+            }
         }
 
         /// login-attribute.
@@ -189,7 +195,9 @@ extension Auth {
 
         /// search-timeout. Default: `30`.
         public var searchTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "search-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "search-timeout")
+            }
         }
 
         /// servers.
@@ -234,7 +242,9 @@ extension Auth {
 
         /// ssl-cname-otheroid.
         public var sslCnameOtheroid: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ssl-cname-otheroid") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ssl-cname-otheroid")
+            }
         }
 
         /// sso. Default: `off`.
@@ -298,7 +308,9 @@ extension Auth {
 
         /// check-roles-group. Default: `disabled`.
         public var checkRolesGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "check-roles-group") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "check-roles-group")
+            }
         }
 
         /// debug. Default: `disabled`.
@@ -323,7 +335,9 @@ extension Auth {
 
         /// group-member-attribute.
         public var groupMemberAttribute: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "group-member-attribute") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "group-member-attribute")
+            }
         }
 
         /// idle-timeout. Default: `3600`.
@@ -333,12 +347,16 @@ extension Auth {
 
         /// ignore-auth-info-unavail. Default: `no`.
         public var ignoreAuthInfoUnavail: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-auth-info-unavail") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-auth-info-unavail")
+            }
         }
 
         /// ignore-unknown-user. Default: `disabled`.
         public var ignoreUnknownUser: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ignore-unknown-user") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "ignore-unknown-user")
+            }
         }
 
         /// login-attribute.
@@ -368,7 +386,9 @@ extension Auth {
 
         /// search-timeout. Default: `30`.
         public var searchTimeout: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "search-timeout") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "search-timeout")
+            }
         }
 
         /// servers.
@@ -466,7 +486,9 @@ extension Auth {
 
         /// default-route-domain. Default: `0`.
         public var defaultRouteDomain: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "default-route-domain") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "default-route-domain")
+            }
         }
 
         /// description.
@@ -524,7 +546,9 @@ extension Auth {
 
         /// expiration-warning.
         public var expirationWarning: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "expiration-warning") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "expiration-warning")
+            }
         }
 
         /// max-duration.
@@ -534,7 +558,9 @@ extension Auth {
 
         /// max-login-failures.
         public var maxLoginFailures: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-login-failures") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "max-login-failures")
+            }
         }
 
         /// min-duration.
@@ -544,37 +570,51 @@ extension Auth {
 
         /// minimum-length.
         public var minimumLength: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "minimum-length") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "minimum-length")
+            }
         }
 
         /// password-memory.
         public var passwordMemory: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "password-memory") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "password-memory")
+            }
         }
 
         /// policy-enforcement.
         public var policyEnforcement: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "policy-enforcement") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "policy-enforcement")
+            }
         }
 
         /// required-lowercase.
         public var requiredLowercase: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "required-lowercase") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "required-lowercase")
+            }
         }
 
         /// required-numeric.
         public var requiredNumeric: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "required-numeric") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "required-numeric")
+            }
         }
 
         /// required-special.
         public var requiredSpecial: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "required-special") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "required-special")
+            }
         }
 
         /// required-uppercase.
         public var requiredUppercase: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "required-uppercase") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "required-uppercase")
+            }
         }
     }
 
@@ -799,7 +839,9 @@ extension Auth {
 
         /// default-partition.
         public var defaultPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "default-partition") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "default-partition")
+            }
         }
 
         /// default-role.
@@ -814,7 +856,9 @@ extension Auth {
 
         /// remote-console-access.
         public var remoteConsoleAccess: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "remote-console-access") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "remote-console-access")
+            }
         }
     }
 
@@ -956,7 +1000,9 @@ extension Auth {
 
         /// encrypted-password.
         public var encryptedPassword: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "encrypted-password") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "encrypted-password")
+            }
         }
 
         /// tm-partition.
@@ -971,7 +1017,9 @@ extension Auth {
 
         /// prompt-for-password.
         public var promptForPassword: Swift.Bool? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "prompt-for-password") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "prompt-for-password")
+            }
         }
 
         /// shell.

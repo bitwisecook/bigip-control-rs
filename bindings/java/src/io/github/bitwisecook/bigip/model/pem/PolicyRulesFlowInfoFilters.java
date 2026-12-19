@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.pem;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * pem/policy/rules/flow-info-filters.
@@ -31,7 +32,9 @@ public final class PolicyRulesFlowInfoFilters extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyRulesFlowInfoFilters(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicyRulesFlowInfoFilters(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class PolicyRulesFlowInfoFilters extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicyRulesFlowInfoFilters> allIn(View view) { return all(view, KIND, PolicyRulesFlowInfoFilters::new); }
+    public static Map<String, PolicyRulesFlowInfoFilters> allIn(View view) {
+        return all(view, KIND, PolicyRulesFlowInfoFilters::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class PolicyRulesFlowInfoFilters extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * dscp-code. Default: <code>64</code>.
@@ -55,7 +62,9 @@ public final class PolicyRulesFlowInfoFilters extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dscpCode() { return readText("dscp-code"); }
+    public Optional<String> dscpCode() {
+        return readText("dscp-code");
+    }
 
     /**
      * dst-ip-addr.
@@ -63,7 +72,9 @@ public final class PolicyRulesFlowInfoFilters extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dstIpAddr() { return readText("dst-ip-addr"); }
+    public Optional<String> dstIpAddr() {
+        return readText("dst-ip-addr");
+    }
 
     /**
      * dst-port. Default: <code>0</code>.
@@ -71,7 +82,9 @@ public final class PolicyRulesFlowInfoFilters extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong dstPort() { return readInteger("dst-port"); }
+    public OptionalLong dstPort() {
+        return readInteger("dst-port");
+    }
 
     /**
      * from-vlan.
@@ -79,7 +92,9 @@ public final class PolicyRulesFlowInfoFilters extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fromVlan() { return readText("from-vlan"); }
+    public Optional<String> fromVlan() {
+        return readText("from-vlan");
+    }
 
     /**
      * ip-addr-type. Default: <code>any</code>.
@@ -87,7 +102,9 @@ public final class PolicyRulesFlowInfoFilters extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipAddrType() { return readText("ip-addr-type"); }
+    public Optional<String> ipAddrType() {
+        return readText("ip-addr-type");
+    }
 
     /**
      * l2-endpoint. Default: <code>disabled</code>.
@@ -95,7 +112,9 @@ public final class PolicyRulesFlowInfoFilters extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> l2Endpoint() { return readText("l2-endpoint"); }
+    public Optional<String> l2Endpoint() {
+        return readText("l2-endpoint");
+    }
 
     /**
      * operation. Default: <code>match</code>.
@@ -103,7 +122,9 @@ public final class PolicyRulesFlowInfoFilters extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> operation() { return readText("operation"); }
+    public Optional<String> operation() {
+        return readText("operation");
+    }
 
     /**
      * proto. Default: <code>any</code>.
@@ -111,7 +132,9 @@ public final class PolicyRulesFlowInfoFilters extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proto() { return readText("proto"); }
+    public Optional<String> proto() {
+        return readText("proto");
+    }
 
     /**
      * src-ip-addr.
@@ -119,7 +142,9 @@ public final class PolicyRulesFlowInfoFilters extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> srcIpAddr() { return readText("src-ip-addr"); }
+    public Optional<String> srcIpAddr() {
+        return readText("src-ip-addr");
+    }
 
     /**
      * src-port. Default: <code>0</code>.
@@ -127,5 +152,7 @@ public final class PolicyRulesFlowInfoFilters extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong srcPort() { return readInteger("src-port"); }
+    public OptionalLong srcPort() {
+        return readInteger("src-port");
+    }
 }

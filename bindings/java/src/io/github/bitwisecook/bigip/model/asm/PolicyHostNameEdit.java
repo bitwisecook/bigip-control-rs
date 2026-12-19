@@ -11,8 +11,8 @@ import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
 
 /**
- * The changes to one <code>asm/policy/host-name</code> in a transaction. A setter sets a field, and a
- * <code>clear</code> method gives it back its default. The edits do no I/O.
+ * The changes to one <code>asm/policy/host-name</code> in a transaction. A setter sets a field, and
+ * a <code>clear</code> method gives it back its default. The edits do no I/O.
  */
 public final class PolicyHostNameEdit extends Edit {
     /** The kind. */
@@ -25,7 +25,9 @@ public final class PolicyHostNameEdit extends Edit {
      * @param key key of the object
      * @throws IllegalArgumentException if the key has another kind
      */
-    public PolicyHostNameEdit(Draft tx, Key key) { super(KIND, tx, key); }
+    public PolicyHostNameEdit(Draft tx, Key key) {
+        super(KIND, tx, key);
+    }
 
     /**
      * Edits one part of an object, such as a member of a pool.
@@ -34,29 +36,35 @@ public final class PolicyHostNameEdit extends Edit {
      * @param field catalogue name of the parts
      * @param name name of the part
      */
-    public PolicyHostNameEdit(Edit owner, String field, String name) { super(owner, field, name); }
+    public PolicyHostNameEdit(Edit owner, String field, String name) {
+        super(owner, field, name);
+    }
 
     /**
      * Sets: Host name. Only a replacement of the object changes it.
      *
      * @param value the value. Null is refused: call <code>clearName</code>
      */
-    public void setNameValue(String value) { change("name", value, "clearName"); }
+    public void setNameValue(String value) {
+        change("name", value, "clearName");
+    }
 
-    /**
-     * Clears <code>name</code>: the field takes its default.
-     */
-    public void clearName() { clearField("name"); }
+    /** Clears <code>name</code>: the field takes its default. */
+    public void clearName() {
+        clearField("name");
+    }
 
     /**
      * Sets: Include subdomains. Default: <code>false</code>.
      *
      * @param value the value
      */
-    public void setIncludeSubdomains(boolean value) { change("include-subdomains", Value.of(value)); }
+    public void setIncludeSubdomains(boolean value) {
+        change("include-subdomains", Value.of(value));
+    }
 
-    /**
-     * Clears <code>include-subdomains</code>: the field takes its default.
-     */
-    public void clearIncludeSubdomains() { clearField("include-subdomains"); }
+    /** Clears <code>include-subdomains</code>: the field takes its default. */
+    public void clearIncludeSubdomains() {
+        clearField("include-subdomains");
+    }
 }

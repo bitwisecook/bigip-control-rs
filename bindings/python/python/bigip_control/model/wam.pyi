@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class Wam(Object):
     """wam.
 
@@ -18,7 +17,6 @@ class Wam(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class AdPolicy(Object):
     """wam/ad-policy.
@@ -40,7 +38,6 @@ class AdPolicy(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class Application(Object):
     """wam/application.
@@ -120,7 +117,6 @@ class Application(Object):
     def send_metadata(self) -> str | None:
         """send-metadata. Default: ``always``."""
 
-
 class DomainList(Object):
     """wam/domain/list.
 
@@ -129,7 +125,6 @@ class DomainList(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ObjectType(Object):
     """wam/object-type.
@@ -163,7 +158,6 @@ class ObjectType(Object):
     @property
     def symmetric_compression(self) -> str | None:
         """symmetric-compression."""
-
 
 class Policy(Object):
     """wam/policy.
@@ -210,7 +204,6 @@ class Policy(Object):
     def nodes(self) -> str | None:
         """nodes."""
 
-
 class PolicyNodes(Object):
     """wam/policy/nodes.
 
@@ -238,7 +231,6 @@ class PolicyNodes(Object):
     def variation(self) -> str | None:
         """variation."""
 
-
 class PolicyNodesInvalidations(Object):
     """wam/policy/nodes/invalidations.
 
@@ -265,7 +257,6 @@ class PolicyNodesInvalidations(Object):
     @property
     def request(self) -> str | None:
         """request."""
-
 
 class PolicyNodesInvalidationsCacheContent(Object):
     """wam/policy/nodes/invalidations/cache-content.
@@ -312,7 +303,6 @@ class PolicyNodesInvalidationsCacheContent(Object):
     def value_case_sensitive(self) -> str | None:
         """value-case-sensitive. Default: ``no``."""
 
-
 class PolicyNodesInvalidationsRequest(Object):
     """wam/policy/nodes/invalidations/request.
 
@@ -342,7 +332,6 @@ class PolicyNodesInvalidationsRequest(Object):
     @property
     def value_case_sensitive(self) -> str | None:
         """value-case-sensitive. Default: ``no``."""
-
 
 class PolicyNodesMatching(Object):
     """wam/policy/nodes/matching.
@@ -374,7 +363,6 @@ class PolicyNodesMatching(Object):
     def value_case_sensitive(self) -> str | None:
         """value-case-sensitive. Default: ``no``."""
 
-
 class PolicyNodesProxy(Object):
     """wam/policy/nodes/proxy.
 
@@ -405,7 +393,6 @@ class PolicyNodesProxy(Object):
     def value_case_sensitive(self) -> str | None:
         """value-case-sensitive. Default: ``no``."""
 
-
 class PolicyNodesProxyOverride(Object):
     """wam/policy/nodes/proxy-override.
 
@@ -435,7 +422,6 @@ class PolicyNodesProxyOverride(Object):
     @property
     def value_case_sensitive(self) -> str | None:
         """value-case-sensitive. Default: ``no``."""
-
 
 class PolicyNodesSubstitutions(Object):
     """wam/policy/nodes/substitutions.
@@ -488,7 +474,6 @@ class PolicyNodesSubstitutions(Object):
     def src_url(self) -> str | None:
         """src-url. Default: ``absolute``."""
 
-
 class PolicyNodesVariation(Object):
     """wam/policy/nodes/variation.
 
@@ -525,7 +510,6 @@ class PolicyNodesVariation(Object):
     def value_case_sensitive(self) -> str | None:
         """value-case-sensitive. Default: ``no``."""
 
-
 class ResourceConcatSet(Object):
     """wam/resource/concat-set.
 
@@ -550,7 +534,6 @@ class ResourceConcatSet(Object):
     def url(self) -> str | None:
         """url."""
 
-
 class ResourceDomainList(Object):
     """wam/resource/domain-list.
 
@@ -571,7 +554,6 @@ class ResourceDomainList(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-
 
 class ResourceUrl(Object):
     """wam/resource/url.
@@ -594,7 +576,6 @@ class ResourceUrl(Object):
     def url(self) -> str | None:
         """url."""
 
-
 class RoiStatistics(Object):
     """wam/roi-statistics.
 
@@ -606,7 +587,6 @@ class RoiStatistics(Object):
     @property
     def app_service(self) -> str | None:
         """app-service."""
-
 
 __all__ = [
     "AdPolicy",

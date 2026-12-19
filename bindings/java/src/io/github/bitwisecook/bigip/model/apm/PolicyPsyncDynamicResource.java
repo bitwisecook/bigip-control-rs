@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * apm/policy/psync-dynamic-resource.
@@ -30,7 +31,9 @@ public final class PolicyPsyncDynamicResource extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyPsyncDynamicResource(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicyPsyncDynamicResource(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class PolicyPsyncDynamicResource extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicyPsyncDynamicResource> allIn(View view) { return all(view, KIND, PolicyPsyncDynamicResource::new); }
+    public static Map<String, PolicyPsyncDynamicResource> allIn(View view) {
+        return all(view, KIND, PolicyPsyncDynamicResource::new);
+    }
 
     /**
      * access-profile.
@@ -46,7 +51,9 @@ public final class PolicyPsyncDynamicResource extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> accessProfile() { return readText("access-profile"); }
+    public Optional<String> accessProfile() {
+        return readText("access-profile");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -54,7 +61,9 @@ public final class PolicyPsyncDynamicResource extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * resource-name.
@@ -62,7 +71,9 @@ public final class PolicyPsyncDynamicResource extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> resourceName() { return readText("resource-name"); }
+    public Optional<String> resourceName() {
+        return readText("resource-name");
+    }
 
     /**
      * resource-type.
@@ -70,5 +81,7 @@ public final class PolicyPsyncDynamicResource extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> resourceType() { return readText("resource-type"); }
+    public Optional<String> resourceType() {
+        return readText("resource-type");
+    }
 }

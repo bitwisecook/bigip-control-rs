@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.cm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * cm/trust-domain.
@@ -30,7 +31,9 @@ public final class TrustDomain extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public TrustDomain(Observation observation) { super(KIND, ACCESS, observation); }
+    public TrustDomain(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class TrustDomain extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, TrustDomain> allIn(View view) { return all(view, KIND, TrustDomain::new); }
+    public static Map<String, TrustDomain> allIn(View view) {
+        return all(view, KIND, TrustDomain::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class TrustDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * ca-cert.
@@ -54,7 +61,9 @@ public final class TrustDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> caCert() { return readText("ca-cert"); }
+    public Optional<String> caCert() {
+        return readText("ca-cert");
+    }
 
     /**
      * ca-cert-bundle.
@@ -62,7 +71,9 @@ public final class TrustDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> caCertBundle() { return readText("ca-cert-bundle"); }
+    public Optional<String> caCertBundle() {
+        return readText("ca-cert-bundle");
+    }
 
     /**
      * ca-devices.
@@ -70,7 +81,9 @@ public final class TrustDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> caDevices() { return readText("ca-devices"); }
+    public Optional<String> caDevices() {
+        return readText("ca-devices");
+    }
 
     /**
      * ca-key.
@@ -78,7 +91,9 @@ public final class TrustDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> caKey() { return readText("ca-key"); }
+    public Optional<String> caKey() {
+        return readText("ca-key");
+    }
 
     /**
      * devices.
@@ -86,7 +101,9 @@ public final class TrustDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> devices() { return readText("devices"); }
+    public Optional<String> devices() {
+        return readText("devices");
+    }
 
     /**
      * guid.
@@ -94,7 +111,9 @@ public final class TrustDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> guid() { return readText("guid"); }
+    public Optional<String> guid() {
+        return readText("guid");
+    }
 
     /**
      * md5-fingerprint.
@@ -102,7 +121,9 @@ public final class TrustDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> md5Fingerprint() { return readText("md5-fingerprint"); }
+    public Optional<String> md5Fingerprint() {
+        return readText("md5-fingerprint");
+    }
 
     /**
      * tm-name.
@@ -110,7 +131,9 @@ public final class TrustDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmName() { return readText("tm-name"); }
+    public Optional<String> tmName() {
+        return readText("tm-name");
+    }
 
     /**
      * non-ca-devices.
@@ -118,7 +141,9 @@ public final class TrustDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> nonCaDevices() { return readText("non-ca-devices"); }
+    public Optional<String> nonCaDevices() {
+        return readText("non-ca-devices");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -126,7 +151,9 @@ public final class TrustDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * password.
@@ -134,7 +161,9 @@ public final class TrustDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> password() { return readText("password"); }
+    public Optional<String> password() {
+        return readText("password");
+    }
 
     /**
      * remove-device.
@@ -142,7 +171,9 @@ public final class TrustDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> removeDevice() { return readText("remove-device"); }
+    public Optional<String> removeDevice() {
+        return readText("remove-device");
+    }
 
     /**
      * serial.
@@ -150,7 +181,9 @@ public final class TrustDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> serial() { return readText("serial"); }
+    public Optional<String> serial() {
+        return readText("serial");
+    }
 
     /**
      * sha1-fingerprint.
@@ -158,7 +191,9 @@ public final class TrustDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sha1Fingerprint() { return readText("sha1-fingerprint"); }
+    public Optional<String> sha1Fingerprint() {
+        return readText("sha1-fingerprint");
+    }
 
     /**
      * signature.
@@ -166,7 +201,9 @@ public final class TrustDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> signature() { return readText("signature"); }
+    public Optional<String> signature() {
+        return readText("signature");
+    }
 
     /**
      * status. Default: <code>not-set</code>.
@@ -174,7 +211,9 @@ public final class TrustDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> status() { return readText("status"); }
+    public Optional<String> status() {
+        return readText("status");
+    }
 
     /**
      * trust-group.
@@ -182,7 +221,9 @@ public final class TrustDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trustGroup() { return readText("trust-group"); }
+    public Optional<String> trustGroup() {
+        return readText("trust-group");
+    }
 
     /**
      * username.
@@ -190,5 +231,7 @@ public final class TrustDomain extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> username() { return readText("username"); }
+    public Optional<String> username() {
+        return readText("username");
+    }
 }

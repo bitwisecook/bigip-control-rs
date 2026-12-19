@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/certificate-authority.
@@ -31,7 +32,9 @@ public final class ProfileCertificateAuthority extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileCertificateAuthority(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileCertificateAuthority(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ProfileCertificateAuthority extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileCertificateAuthority> allIn(View view) { return all(view, KIND, ProfileCertificateAuthority::new); }
+    public static Map<String, ProfileCertificateAuthority> allIn(View view) {
+        return all(view, KIND, ProfileCertificateAuthority::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class ProfileCertificateAuthority extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * authenticate-depth.
@@ -55,7 +62,9 @@ public final class ProfileCertificateAuthority extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong authenticateDepth() { return readInteger("authenticate-depth"); }
+    public OptionalLong authenticateDepth() {
+        return readInteger("authenticate-depth");
+    }
 
     /**
      * ca-file.
@@ -63,7 +72,9 @@ public final class ProfileCertificateAuthority extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> caFile() { return readText("ca-file"); }
+    public Optional<String> caFile() {
+        return readText("ca-file");
+    }
 
     /**
      * crl-file.
@@ -71,7 +82,9 @@ public final class ProfileCertificateAuthority extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> crlFile() { return readText("crl-file"); }
+    public Optional<String> crlFile() {
+        return readText("crl-file");
+    }
 
     /**
      * defaults-from.
@@ -79,7 +92,9 @@ public final class ProfileCertificateAuthority extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -87,7 +102,9 @@ public final class ProfileCertificateAuthority extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * location-specific. Default: <code>false</code>.
@@ -95,7 +112,9 @@ public final class ProfileCertificateAuthority extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> locationSpecific() { return readText("location-specific"); }
+    public Optional<String> locationSpecific() {
+        return readText("location-specific");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -103,7 +122,9 @@ public final class ProfileCertificateAuthority extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * update-crl.
@@ -111,5 +132,7 @@ public final class ProfileCertificateAuthority extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> updateCrl() { return readText("update-crl"); }
+    public Optional<String> updateCrl() {
+        return readText("update-crl");
+    }
 }

@@ -180,27 +180,33 @@ static inline bool bigip_auth_of(const bigip_observation *observation, bigip_aut
 /** The access to `auth/apm-auth`: `read`. */
 #define BIGIP_AUTH_APM_AUTH_ACCESS "read"
 /** True, and the object, if the observation has the kind `auth/apm-auth`. */
-static inline bool bigip_auth_apm_auth_of(const bigip_observation *observation, bigip_auth_apm_auth *object) {
+static inline bool bigip_auth_apm_auth_of(const bigip_observation *observation,
+                                          bigip_auth_apm_auth *object) {
     return bigip_model_of(observation, "auth/apm-auth", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_auth_apm_auth_get_app_service(bigip_auth_apm_auth object, const char **value) {
+static inline bigip_got bigip_auth_apm_auth_get_app_service(bigip_auth_apm_auth object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** debug. Default: `disabled`. */
-static inline bigip_got bigip_auth_apm_auth_get_debug(bigip_auth_apm_auth object, const char **value) {
+static inline bigip_got bigip_auth_apm_auth_get_debug(bigip_auth_apm_auth object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "debug", value);
 }
 /** description. */
-static inline bigip_got bigip_auth_apm_auth_get_description(bigip_auth_apm_auth object, const char **value) {
+static inline bigip_got bigip_auth_apm_auth_get_description(bigip_auth_apm_auth object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_auth_apm_auth_get_tm_partition(bigip_auth_apm_auth object, const char **value) {
+static inline bigip_got bigip_auth_apm_auth_get_tm_partition(bigip_auth_apm_auth object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** profile-access. */
-static inline bigip_got bigip_auth_apm_auth_get_profile_access(bigip_auth_apm_auth object, const char **value) {
+static inline bigip_got bigip_auth_apm_auth_get_profile_access(bigip_auth_apm_auth object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "profile-access", value);
 }
 
@@ -211,71 +217,88 @@ static inline bigip_got bigip_auth_apm_auth_get_profile_access(bigip_auth_apm_au
 /** The access to `auth/cert-ldap`: `read`. */
 #define BIGIP_AUTH_CERT_LDAP_ACCESS "read"
 /** True, and the object, if the observation has the kind `auth/cert-ldap`. */
-static inline bool bigip_auth_cert_ldap_of(const bigip_observation *observation, bigip_auth_cert_ldap *object) {
+static inline bool bigip_auth_cert_ldap_of(const bigip_observation *observation,
+                                           bigip_auth_cert_ldap *object) {
     return bigip_model_of(observation, "auth/cert-ldap", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_auth_cert_ldap_get_app_service(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_app_service(bigip_auth_cert_ldap object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** bind-dn. */
-static inline bigip_got bigip_auth_cert_ldap_get_bind_dn(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_bind_dn(bigip_auth_cert_ldap object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "bind-dn", value);
 }
 /** bind-pw. */
-static inline bigip_got bigip_auth_cert_ldap_get_bind_pw(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_bind_pw(bigip_auth_cert_ldap object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "bind-pw", value);
 }
 /** bind-timeout. Default: `30`. */
-static inline bigip_got bigip_auth_cert_ldap_get_bind_timeout(bigip_auth_cert_ldap object, int64_t *value) {
+static inline bigip_got bigip_auth_cert_ldap_get_bind_timeout(bigip_auth_cert_ldap object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "bind-timeout", value);
 }
 /** check-host-attr. Default: `disabled`. */
-static inline bigip_got bigip_auth_cert_ldap_get_check_host_attr(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_check_host_attr(bigip_auth_cert_ldap object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "check-host-attr", value);
 }
 /** check-roles-group. Default: `disabled`. */
-static inline bigip_got bigip_auth_cert_ldap_get_check_roles_group(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_check_roles_group(bigip_auth_cert_ldap object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "check-roles-group", value);
 }
 /** debug. Default: `disabled`. */
-static inline bigip_got bigip_auth_cert_ldap_get_debug(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_debug(bigip_auth_cert_ldap object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "debug", value);
 }
 /** description. */
-static inline bigip_got bigip_auth_cert_ldap_get_description(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_description(bigip_auth_cert_ldap object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** filter. */
-static inline bigip_got bigip_auth_cert_ldap_get_filter(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_filter(bigip_auth_cert_ldap object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "filter", value);
 }
 /** idle-timeout. Default: `3600`. */
-static inline bigip_got bigip_auth_cert_ldap_get_idle_timeout(bigip_auth_cert_ldap object, int64_t *value) {
+static inline bigip_got bigip_auth_cert_ldap_get_idle_timeout(bigip_auth_cert_ldap object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "idle-timeout", value);
 }
 /** ignore-auth-info-unavail. Default: `no`. */
-static inline bigip_got bigip_auth_cert_ldap_get_ignore_auth_info_unavail(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got
+bigip_auth_cert_ldap_get_ignore_auth_info_unavail(bigip_auth_cert_ldap object, const char **value) {
     return bigip_model_text(object.observation, "ignore-auth-info-unavail", value);
 }
 /** ignore-unknown-user. Default: `disabled`. */
-static inline bigip_got bigip_auth_cert_ldap_get_ignore_unknown_user(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_ignore_unknown_user(bigip_auth_cert_ldap object,
+                                                                     const char **value) {
     return bigip_model_text(object.observation, "ignore-unknown-user", value);
 }
 /** login-attribute. */
-static inline bigip_got bigip_auth_cert_ldap_get_login_attribute(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_login_attribute(bigip_auth_cert_ldap object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "login-attribute", value);
 }
 /** login-filter. */
-static inline bigip_got bigip_auth_cert_ldap_get_login_filter(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_login_filter(bigip_auth_cert_ldap object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "login-filter", value);
 }
 /** login-name. */
-static inline bigip_got bigip_auth_cert_ldap_get_login_name(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_login_name(bigip_auth_cert_ldap object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "login-name", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_auth_cert_ldap_get_tm_partition(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_tm_partition(bigip_auth_cert_ldap object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** port. Default: `389`. */
@@ -283,63 +306,78 @@ static inline bigip_got bigip_auth_cert_ldap_get_port(bigip_auth_cert_ldap objec
     return bigip_model_integer(object.observation, "port", value);
 }
 /** scope. Default: `sub`. */
-static inline bigip_got bigip_auth_cert_ldap_get_scope(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_scope(bigip_auth_cert_ldap object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "scope", value);
 }
 /** search-base-dn. */
-static inline bigip_got bigip_auth_cert_ldap_get_search_base_dn(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_search_base_dn(bigip_auth_cert_ldap object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "search-base-dn", value);
 }
 /** search-timeout. Default: `30`. */
-static inline bigip_got bigip_auth_cert_ldap_get_search_timeout(bigip_auth_cert_ldap object, int64_t *value) {
+static inline bigip_got bigip_auth_cert_ldap_get_search_timeout(bigip_auth_cert_ldap object,
+                                                                int64_t *value) {
     return bigip_model_integer(object.observation, "search-timeout", value);
 }
 /** servers. */
-static inline bigip_got bigip_auth_cert_ldap_get_servers(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_servers(bigip_auth_cert_ldap object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "servers", value);
 }
 /** ssl. Default: `disabled`. */
-static inline bigip_got bigip_auth_cert_ldap_get_ssl(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_ssl(bigip_auth_cert_ldap object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "ssl", value);
 }
 /** ssl-ca-cert-file. */
-static inline bigip_got bigip_auth_cert_ldap_get_ssl_ca_cert_file(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_ssl_ca_cert_file(bigip_auth_cert_ldap object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "ssl-ca-cert-file", value);
 }
 /** ssl-check-peer. Default: `disabled`. */
-static inline bigip_got bigip_auth_cert_ldap_get_ssl_check_peer(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_ssl_check_peer(bigip_auth_cert_ldap object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "ssl-check-peer", value);
 }
 /** ssl-ciphers. */
-static inline bigip_got bigip_auth_cert_ldap_get_ssl_ciphers(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_ssl_ciphers(bigip_auth_cert_ldap object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "ssl-ciphers", value);
 }
 /** ssl-client-cert. */
-static inline bigip_got bigip_auth_cert_ldap_get_ssl_client_cert(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_ssl_client_cert(bigip_auth_cert_ldap object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "ssl-client-cert", value);
 }
 /** ssl-client-key. */
-static inline bigip_got bigip_auth_cert_ldap_get_ssl_client_key(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_ssl_client_key(bigip_auth_cert_ldap object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "ssl-client-key", value);
 }
 /** ssl-cname-field. Default: `subjectname-cn`. */
-static inline bigip_got bigip_auth_cert_ldap_get_ssl_cname_field(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_ssl_cname_field(bigip_auth_cert_ldap object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "ssl-cname-field", value);
 }
 /** ssl-cname-otheroid. */
-static inline bigip_got bigip_auth_cert_ldap_get_ssl_cname_otheroid(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_ssl_cname_otheroid(bigip_auth_cert_ldap object,
+                                                                    const char **value) {
     return bigip_model_text(object.observation, "ssl-cname-otheroid", value);
 }
 /** sso. Default: `off`. */
-static inline bigip_got bigip_auth_cert_ldap_get_sso(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_sso(bigip_auth_cert_ldap object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "sso", value);
 }
 /** version. Default: `3`. */
-static inline bigip_got bigip_auth_cert_ldap_get_version(bigip_auth_cert_ldap object, int64_t *value) {
+static inline bigip_got bigip_auth_cert_ldap_get_version(bigip_auth_cert_ldap object,
+                                                         int64_t *value) {
     return bigip_model_integer(object.observation, "version", value);
 }
 /** warnings. Default: `enabled`. */
-static inline bigip_got bigip_auth_cert_ldap_get_warnings(bigip_auth_cert_ldap object, const char **value) {
+static inline bigip_got bigip_auth_cert_ldap_get_warnings(bigip_auth_cert_ldap object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "warnings", value);
 }
 
@@ -350,11 +388,13 @@ static inline bigip_got bigip_auth_cert_ldap_get_warnings(bigip_auth_cert_ldap o
 /** The access to `auth/ldap`: `read`. */
 #define BIGIP_AUTH_LDAP_ACCESS "read"
 /** True, and the object, if the observation has the kind `auth/ldap`. */
-static inline bool bigip_auth_ldap_of(const bigip_observation *observation, bigip_auth_ldap *object) {
+static inline bool bigip_auth_ldap_of(const bigip_observation *observation,
+                                      bigip_auth_ldap *object) {
     return bigip_model_of(observation, "auth/ldap", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_auth_ldap_get_app_service(bigip_auth_ldap object, const char **value) {
+static inline bigip_got bigip_auth_ldap_get_app_service(bigip_auth_ldap object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** bind-dn. */
@@ -370,11 +410,13 @@ static inline bigip_got bigip_auth_ldap_get_bind_timeout(bigip_auth_ldap object,
     return bigip_model_integer(object.observation, "bind-timeout", value);
 }
 /** check-host-attr. Default: `disabled`. */
-static inline bigip_got bigip_auth_ldap_get_check_host_attr(bigip_auth_ldap object, const char **value) {
+static inline bigip_got bigip_auth_ldap_get_check_host_attr(bigip_auth_ldap object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "check-host-attr", value);
 }
 /** check-roles-group. Default: `disabled`. */
-static inline bigip_got bigip_auth_ldap_get_check_roles_group(bigip_auth_ldap object, const char **value) {
+static inline bigip_got bigip_auth_ldap_get_check_roles_group(bigip_auth_ldap object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "check-roles-group", value);
 }
 /** debug. Default: `disabled`. */
@@ -382,7 +424,8 @@ static inline bigip_got bigip_auth_ldap_get_debug(bigip_auth_ldap object, const 
     return bigip_model_text(object.observation, "debug", value);
 }
 /** description. */
-static inline bigip_got bigip_auth_ldap_get_description(bigip_auth_ldap object, const char **value) {
+static inline bigip_got bigip_auth_ldap_get_description(bigip_auth_ldap object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** filter. */
@@ -394,7 +437,8 @@ static inline bigip_got bigip_auth_ldap_get_group_dn(bigip_auth_ldap object, con
     return bigip_model_text(object.observation, "group-dn", value);
 }
 /** group-member-attribute. */
-static inline bigip_got bigip_auth_ldap_get_group_member_attribute(bigip_auth_ldap object, const char **value) {
+static inline bigip_got bigip_auth_ldap_get_group_member_attribute(bigip_auth_ldap object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "group-member-attribute", value);
 }
 /** idle-timeout. Default: `3600`. */
@@ -402,19 +446,23 @@ static inline bigip_got bigip_auth_ldap_get_idle_timeout(bigip_auth_ldap object,
     return bigip_model_integer(object.observation, "idle-timeout", value);
 }
 /** ignore-auth-info-unavail. Default: `no`. */
-static inline bigip_got bigip_auth_ldap_get_ignore_auth_info_unavail(bigip_auth_ldap object, const char **value) {
+static inline bigip_got bigip_auth_ldap_get_ignore_auth_info_unavail(bigip_auth_ldap object,
+                                                                     const char **value) {
     return bigip_model_text(object.observation, "ignore-auth-info-unavail", value);
 }
 /** ignore-unknown-user. Default: `disabled`. */
-static inline bigip_got bigip_auth_ldap_get_ignore_unknown_user(bigip_auth_ldap object, const char **value) {
+static inline bigip_got bigip_auth_ldap_get_ignore_unknown_user(bigip_auth_ldap object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "ignore-unknown-user", value);
 }
 /** login-attribute. */
-static inline bigip_got bigip_auth_ldap_get_login_attribute(bigip_auth_ldap object, const char **value) {
+static inline bigip_got bigip_auth_ldap_get_login_attribute(bigip_auth_ldap object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "login-attribute", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_auth_ldap_get_tm_partition(bigip_auth_ldap object, const char **value) {
+static inline bigip_got bigip_auth_ldap_get_tm_partition(bigip_auth_ldap object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** port. Default: `389`. */
@@ -426,7 +474,8 @@ static inline bigip_got bigip_auth_ldap_get_scope(bigip_auth_ldap object, const 
     return bigip_model_text(object.observation, "scope", value);
 }
 /** search-base-dn. */
-static inline bigip_got bigip_auth_ldap_get_search_base_dn(bigip_auth_ldap object, const char **value) {
+static inline bigip_got bigip_auth_ldap_get_search_base_dn(bigip_auth_ldap object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "search-base-dn", value);
 }
 /** search-timeout. Default: `30`. */
@@ -442,27 +491,33 @@ static inline bigip_got bigip_auth_ldap_get_ssl(bigip_auth_ldap object, const ch
     return bigip_model_text(object.observation, "ssl", value);
 }
 /** ssl-ca-cert-file. */
-static inline bigip_got bigip_auth_ldap_get_ssl_ca_cert_file(bigip_auth_ldap object, const char **value) {
+static inline bigip_got bigip_auth_ldap_get_ssl_ca_cert_file(bigip_auth_ldap object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "ssl-ca-cert-file", value);
 }
 /** ssl-check-peer. Default: `disabled`. */
-static inline bigip_got bigip_auth_ldap_get_ssl_check_peer(bigip_auth_ldap object, const char **value) {
+static inline bigip_got bigip_auth_ldap_get_ssl_check_peer(bigip_auth_ldap object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "ssl-check-peer", value);
 }
 /** ssl-ciphers. */
-static inline bigip_got bigip_auth_ldap_get_ssl_ciphers(bigip_auth_ldap object, const char **value) {
+static inline bigip_got bigip_auth_ldap_get_ssl_ciphers(bigip_auth_ldap object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "ssl-ciphers", value);
 }
 /** ssl-client-cert. */
-static inline bigip_got bigip_auth_ldap_get_ssl_client_cert(bigip_auth_ldap object, const char **value) {
+static inline bigip_got bigip_auth_ldap_get_ssl_client_cert(bigip_auth_ldap object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "ssl-client-cert", value);
 }
 /** ssl-client-key. */
-static inline bigip_got bigip_auth_ldap_get_ssl_client_key(bigip_auth_ldap object, const char **value) {
+static inline bigip_got bigip_auth_ldap_get_ssl_client_key(bigip_auth_ldap object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "ssl-client-key", value);
 }
 /** user-template. */
-static inline bigip_got bigip_auth_ldap_get_user_template(bigip_auth_ldap object, const char **value) {
+static inline bigip_got bigip_auth_ldap_get_user_template(bigip_auth_ldap object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "user-template", value);
 }
 /** version. Default: `3`. */
@@ -481,11 +536,13 @@ static inline bigip_got bigip_auth_ldap_get_warnings(bigip_auth_ldap object, con
 /** The access to `auth/login-failures`: `read`. */
 #define BIGIP_AUTH_LOGIN_FAILURES_ACCESS "read"
 /** True, and the object, if the observation has the kind `auth/login-failures`. */
-static inline bool bigip_auth_login_failures_of(const bigip_observation *observation, bigip_auth_login_failures *object) {
+static inline bool bigip_auth_login_failures_of(const bigip_observation *observation,
+                                                bigip_auth_login_failures *object) {
     return bigip_model_of(observation, "auth/login-failures", &object->observation);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_auth_login_failures_get_tm_partition(bigip_auth_login_failures object, const char **value) {
+static inline bigip_got bigip_auth_login_failures_get_tm_partition(bigip_auth_login_failures object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 
@@ -496,15 +553,18 @@ static inline bigip_got bigip_auth_login_failures_get_tm_partition(bigip_auth_lo
 /** The access to `auth/partition`: `read`. */
 #define BIGIP_AUTH_PARTITION_ACCESS "read"
 /** True, and the object, if the observation has the kind `auth/partition`. */
-static inline bool bigip_auth_partition_of(const bigip_observation *observation, bigip_auth_partition *object) {
+static inline bool bigip_auth_partition_of(const bigip_observation *observation,
+                                           bigip_auth_partition *object) {
     return bigip_model_of(observation, "auth/partition", &object->observation);
 }
 /** default-route-domain. Default: `0`. */
-static inline bigip_got bigip_auth_partition_get_default_route_domain(bigip_auth_partition object, int64_t *value) {
+static inline bigip_got bigip_auth_partition_get_default_route_domain(bigip_auth_partition object,
+                                                                      int64_t *value) {
     return bigip_model_integer(object.observation, "default-route-domain", value);
 }
 /** description. */
-static inline bigip_got bigip_auth_partition_get_description(bigip_auth_partition object, const char **value) {
+static inline bigip_got bigip_auth_partition_get_description(bigip_auth_partition object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 
@@ -515,11 +575,13 @@ static inline bigip_got bigip_auth_partition_get_description(bigip_auth_partitio
 /** The access to `auth/password`: `read`. */
 #define BIGIP_AUTH_PASSWORD_ACCESS "read"
 /** True, and the object, if the observation has the kind `auth/password`. */
-static inline bool bigip_auth_password_of(const bigip_observation *observation, bigip_auth_password *object) {
+static inline bool bigip_auth_password_of(const bigip_observation *observation,
+                                          bigip_auth_password *object) {
     return bigip_model_of(observation, "auth/password", &object->observation);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_auth_password_get_tm_partition(bigip_auth_password object, const char **value) {
+static inline bigip_got bigip_auth_password_get_tm_partition(bigip_auth_password object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 
@@ -530,55 +592,73 @@ static inline bigip_got bigip_auth_password_get_tm_partition(bigip_auth_password
 /** The access to `auth/password-policy`: `read`. */
 #define BIGIP_AUTH_PASSWORD_POLICY_ACCESS "read"
 /** True, and the object, if the observation has the kind `auth/password-policy`. */
-static inline bool bigip_auth_password_policy_of(const bigip_observation *observation, bigip_auth_password_policy *object) {
+static inline bool bigip_auth_password_policy_of(const bigip_observation *observation,
+                                                 bigip_auth_password_policy *object) {
     return bigip_model_of(observation, "auth/password-policy", &object->observation);
 }
 /** description. */
-static inline bigip_got bigip_auth_password_policy_get_description(bigip_auth_password_policy object, const char **value) {
+static inline bigip_got
+bigip_auth_password_policy_get_description(bigip_auth_password_policy object, const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** expiration-warning. */
-static inline bigip_got bigip_auth_password_policy_get_expiration_warning(bigip_auth_password_policy object, int64_t *value) {
+static inline bigip_got
+bigip_auth_password_policy_get_expiration_warning(bigip_auth_password_policy object,
+                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "expiration-warning", value);
 }
 /** max-duration. */
-static inline bigip_got bigip_auth_password_policy_get_max_duration(bigip_auth_password_policy object, int64_t *value) {
+static inline bigip_got
+bigip_auth_password_policy_get_max_duration(bigip_auth_password_policy object, int64_t *value) {
     return bigip_model_integer(object.observation, "max-duration", value);
 }
 /** max-login-failures. */
-static inline bigip_got bigip_auth_password_policy_get_max_login_failures(bigip_auth_password_policy object, int64_t *value) {
+static inline bigip_got
+bigip_auth_password_policy_get_max_login_failures(bigip_auth_password_policy object,
+                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "max-login-failures", value);
 }
 /** min-duration. */
-static inline bigip_got bigip_auth_password_policy_get_min_duration(bigip_auth_password_policy object, int64_t *value) {
+static inline bigip_got
+bigip_auth_password_policy_get_min_duration(bigip_auth_password_policy object, int64_t *value) {
     return bigip_model_integer(object.observation, "min-duration", value);
 }
 /** minimum-length. */
-static inline bigip_got bigip_auth_password_policy_get_minimum_length(bigip_auth_password_policy object, int64_t *value) {
+static inline bigip_got
+bigip_auth_password_policy_get_minimum_length(bigip_auth_password_policy object, int64_t *value) {
     return bigip_model_integer(object.observation, "minimum-length", value);
 }
 /** password-memory. */
-static inline bigip_got bigip_auth_password_policy_get_password_memory(bigip_auth_password_policy object, int64_t *value) {
+static inline bigip_got
+bigip_auth_password_policy_get_password_memory(bigip_auth_password_policy object, int64_t *value) {
     return bigip_model_integer(object.observation, "password-memory", value);
 }
 /** policy-enforcement. */
-static inline bigip_got bigip_auth_password_policy_get_policy_enforcement(bigip_auth_password_policy object, const char **value) {
+static inline bigip_got
+bigip_auth_password_policy_get_policy_enforcement(bigip_auth_password_policy object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "policy-enforcement", value);
 }
 /** required-lowercase. */
-static inline bigip_got bigip_auth_password_policy_get_required_lowercase(bigip_auth_password_policy object, int64_t *value) {
+static inline bigip_got
+bigip_auth_password_policy_get_required_lowercase(bigip_auth_password_policy object,
+                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "required-lowercase", value);
 }
 /** required-numeric. */
-static inline bigip_got bigip_auth_password_policy_get_required_numeric(bigip_auth_password_policy object, int64_t *value) {
+static inline bigip_got
+bigip_auth_password_policy_get_required_numeric(bigip_auth_password_policy object, int64_t *value) {
     return bigip_model_integer(object.observation, "required-numeric", value);
 }
 /** required-special. */
-static inline bigip_got bigip_auth_password_policy_get_required_special(bigip_auth_password_policy object, int64_t *value) {
+static inline bigip_got
+bigip_auth_password_policy_get_required_special(bigip_auth_password_policy object, int64_t *value) {
     return bigip_model_integer(object.observation, "required-special", value);
 }
 /** required-uppercase. */
-static inline bigip_got bigip_auth_password_policy_get_required_uppercase(bigip_auth_password_policy object, int64_t *value) {
+static inline bigip_got
+bigip_auth_password_policy_get_required_uppercase(bigip_auth_password_policy object,
+                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "required-uppercase", value);
 }
 
@@ -589,19 +669,23 @@ static inline bigip_got bigip_auth_password_policy_get_required_uppercase(bigip_
 /** The access to `auth/radius`: `read`. */
 #define BIGIP_AUTH_RADIUS_ACCESS "read"
 /** True, and the object, if the observation has the kind `auth/radius`. */
-static inline bool bigip_auth_radius_of(const bigip_observation *observation, bigip_auth_radius *object) {
+static inline bool bigip_auth_radius_of(const bigip_observation *observation,
+                                        bigip_auth_radius *object) {
     return bigip_model_of(observation, "auth/radius", &object->observation);
 }
 /** accounting-bug. Default: `disabled`. */
-static inline bigip_got bigip_auth_radius_get_accounting_bug(bigip_auth_radius object, const char **value) {
+static inline bigip_got bigip_auth_radius_get_accounting_bug(bigip_auth_radius object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "accounting-bug", value);
 }
 /** app-service. */
-static inline bigip_got bigip_auth_radius_get_app_service(bigip_auth_radius object, const char **value) {
+static inline bigip_got bigip_auth_radius_get_app_service(bigip_auth_radius object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** client-id. */
-static inline bigip_got bigip_auth_radius_get_client_id(bigip_auth_radius object, const char **value) {
+static inline bigip_got bigip_auth_radius_get_client_id(bigip_auth_radius object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "client-id", value);
 }
 /** debug. Default: `disabled`. */
@@ -609,11 +693,13 @@ static inline bigip_got bigip_auth_radius_get_debug(bigip_auth_radius object, co
     return bigip_model_text(object.observation, "debug", value);
 }
 /** description. */
-static inline bigip_got bigip_auth_radius_get_description(bigip_auth_radius object, const char **value) {
+static inline bigip_got bigip_auth_radius_get_description(bigip_auth_radius object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_auth_radius_get_tm_partition(bigip_auth_radius object, const char **value) {
+static inline bigip_got bigip_auth_radius_get_tm_partition(bigip_auth_radius object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** retries. Default: `3`. */
@@ -621,11 +707,13 @@ static inline bigip_got bigip_auth_radius_get_retries(bigip_auth_radius object, 
     return bigip_model_integer(object.observation, "retries", value);
 }
 /** service-type. Default: `authenticate-only`. */
-static inline bigip_got bigip_auth_radius_get_service_type(bigip_auth_radius object, const char **value) {
+static inline bigip_got bigip_auth_radius_get_service_type(bigip_auth_radius object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "service-type", value);
 }
 /** servers. */
-static inline bigip_got bigip_auth_radius_get_servers(bigip_auth_radius object, bigip_links *value) {
+static inline bigip_got bigip_auth_radius_get_servers(bigip_auth_radius object,
+                                                      bigip_links *value) {
     return bigip_model_links(object.observation, "servers", value);
 }
 
@@ -636,35 +724,43 @@ static inline bigip_got bigip_auth_radius_get_servers(bigip_auth_radius object, 
 /** The access to `auth/radius-server`: `read`. */
 #define BIGIP_AUTH_RADIUS_SERVER_ACCESS "read"
 /** True, and the object, if the observation has the kind `auth/radius-server`. */
-static inline bool bigip_auth_radius_server_of(const bigip_observation *observation, bigip_auth_radius_server *object) {
+static inline bool bigip_auth_radius_server_of(const bigip_observation *observation,
+                                               bigip_auth_radius_server *object) {
     return bigip_model_of(observation, "auth/radius-server", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_auth_radius_server_get_app_service(bigip_auth_radius_server object, const char **value) {
+static inline bigip_got bigip_auth_radius_server_get_app_service(bigip_auth_radius_server object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_auth_radius_server_get_description(bigip_auth_radius_server object, const char **value) {
+static inline bigip_got bigip_auth_radius_server_get_description(bigip_auth_radius_server object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_auth_radius_server_get_tm_partition(bigip_auth_radius_server object, const char **value) {
+static inline bigip_got bigip_auth_radius_server_get_tm_partition(bigip_auth_radius_server object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** port. Default: `1812`. */
-static inline bigip_got bigip_auth_radius_server_get_port(bigip_auth_radius_server object, int64_t *value) {
+static inline bigip_got bigip_auth_radius_server_get_port(bigip_auth_radius_server object,
+                                                          int64_t *value) {
     return bigip_model_integer(object.observation, "port", value);
 }
 /** secret. */
-static inline bigip_got bigip_auth_radius_server_get_secret(bigip_auth_radius_server object, const char **value) {
+static inline bigip_got bigip_auth_radius_server_get_secret(bigip_auth_radius_server object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "secret", value);
 }
 /** server. */
-static inline bigip_got bigip_auth_radius_server_get_server(bigip_auth_radius_server object, const char **value) {
+static inline bigip_got bigip_auth_radius_server_get_server(bigip_auth_radius_server object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "server", value);
 }
 /** timeout. Default: `3`. */
-static inline bigip_got bigip_auth_radius_server_get_timeout(bigip_auth_radius_server object, int64_t *value) {
+static inline bigip_got bigip_auth_radius_server_get_timeout(bigip_auth_radius_server object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 
@@ -675,15 +771,18 @@ static inline bigip_got bigip_auth_radius_server_get_timeout(bigip_auth_radius_s
 /** The access to `auth/remote-role`: `read`. */
 #define BIGIP_AUTH_REMOTE_ROLE_ACCESS "read"
 /** True, and the object, if the observation has the kind `auth/remote-role`. */
-static inline bool bigip_auth_remote_role_of(const bigip_observation *observation, bigip_auth_remote_role *object) {
+static inline bool bigip_auth_remote_role_of(const bigip_observation *observation,
+                                             bigip_auth_remote_role *object) {
     return bigip_model_of(observation, "auth/remote-role", &object->observation);
 }
 /** description. */
-static inline bigip_got bigip_auth_remote_role_get_description(bigip_auth_remote_role object, const char **value) {
+static inline bigip_got bigip_auth_remote_role_get_description(bigip_auth_remote_role object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** role-info. */
-static inline bigip_got bigip_auth_remote_role_get_role_info(bigip_auth_remote_role object, const char **value) {
+static inline bigip_got bigip_auth_remote_role_get_role_info(bigip_auth_remote_role object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "role-info", value);
 }
 
@@ -694,35 +793,50 @@ static inline bigip_got bigip_auth_remote_role_get_role_info(bigip_auth_remote_r
 /** The access to `auth/remote-role/role-info`: `read`. */
 #define BIGIP_AUTH_REMOTE_ROLE_ROLE_INFO_ACCESS "read"
 /** True, and the object, if the observation has the kind `auth/remote-role/role-info`. */
-static inline bool bigip_auth_remote_role_role_info_of(const bigip_observation *observation, bigip_auth_remote_role_role_info *object) {
+static inline bool bigip_auth_remote_role_role_info_of(const bigip_observation *observation,
+                                                       bigip_auth_remote_role_role_info *object) {
     return bigip_model_of(observation, "auth/remote-role/role-info", &object->observation);
 }
 /** attribute. */
-static inline bigip_got bigip_auth_remote_role_role_info_get_attribute(bigip_auth_remote_role_role_info object, const char **value) {
+static inline bigip_got
+bigip_auth_remote_role_role_info_get_attribute(bigip_auth_remote_role_role_info object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "attribute", value);
 }
 /** console. */
-static inline bigip_got bigip_auth_remote_role_role_info_get_console(bigip_auth_remote_role_role_info object, const char **value) {
+static inline bigip_got
+bigip_auth_remote_role_role_info_get_console(bigip_auth_remote_role_role_info object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "console", value);
 }
 /** deny. */
-static inline bigip_got bigip_auth_remote_role_role_info_get_deny(bigip_auth_remote_role_role_info object, const char **value) {
+static inline bigip_got
+bigip_auth_remote_role_role_info_get_deny(bigip_auth_remote_role_role_info object,
+                                          const char **value) {
     return bigip_model_text(object.observation, "deny", value);
 }
 /** description. */
-static inline bigip_got bigip_auth_remote_role_role_info_get_description(bigip_auth_remote_role_role_info object, const char **value) {
+static inline bigip_got
+bigip_auth_remote_role_role_info_get_description(bigip_auth_remote_role_role_info object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** line-order. */
-static inline bigip_got bigip_auth_remote_role_role_info_get_line_order(bigip_auth_remote_role_role_info object, int64_t *value) {
+static inline bigip_got
+bigip_auth_remote_role_role_info_get_line_order(bigip_auth_remote_role_role_info object,
+                                                int64_t *value) {
     return bigip_model_integer(object.observation, "line-order", value);
 }
 /** role. */
-static inline bigip_got bigip_auth_remote_role_role_info_get_role(bigip_auth_remote_role_role_info object, const char **value) {
+static inline bigip_got
+bigip_auth_remote_role_role_info_get_role(bigip_auth_remote_role_role_info object,
+                                          const char **value) {
     return bigip_model_text(object.observation, "role", value);
 }
 /** user-partition. */
-static inline bigip_got bigip_auth_remote_role_role_info_get_user_partition(bigip_auth_remote_role_role_info object, const char **value) {
+static inline bigip_got
+bigip_auth_remote_role_role_info_get_user_partition(bigip_auth_remote_role_role_info object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "user-partition", value);
 }
 
@@ -733,23 +847,29 @@ static inline bigip_got bigip_auth_remote_role_role_info_get_user_partition(bigi
 /** The access to `auth/remote-user`: `read`. */
 #define BIGIP_AUTH_REMOTE_USER_ACCESS "read"
 /** True, and the object, if the observation has the kind `auth/remote-user`. */
-static inline bool bigip_auth_remote_user_of(const bigip_observation *observation, bigip_auth_remote_user *object) {
+static inline bool bigip_auth_remote_user_of(const bigip_observation *observation,
+                                             bigip_auth_remote_user *object) {
     return bigip_model_of(observation, "auth/remote-user", &object->observation);
 }
 /** default-partition. */
-static inline bigip_got bigip_auth_remote_user_get_default_partition(bigip_auth_remote_user object, const char **value) {
+static inline bigip_got bigip_auth_remote_user_get_default_partition(bigip_auth_remote_user object,
+                                                                     const char **value) {
     return bigip_model_text(object.observation, "default-partition", value);
 }
 /** default-role. */
-static inline bigip_got bigip_auth_remote_user_get_default_role(bigip_auth_remote_user object, const char **value) {
+static inline bigip_got bigip_auth_remote_user_get_default_role(bigip_auth_remote_user object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "default-role", value);
 }
 /** description. */
-static inline bigip_got bigip_auth_remote_user_get_description(bigip_auth_remote_user object, const char **value) {
+static inline bigip_got bigip_auth_remote_user_get_description(bigip_auth_remote_user object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** remote-console-access. */
-static inline bigip_got bigip_auth_remote_user_get_remote_console_access(bigip_auth_remote_user object, const char **value) {
+static inline bigip_got
+bigip_auth_remote_user_get_remote_console_access(bigip_auth_remote_user object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "remote-console-access", value);
 }
 
@@ -760,15 +880,18 @@ static inline bigip_got bigip_auth_remote_user_get_remote_console_access(bigip_a
 /** The access to `auth/source`: `read`. */
 #define BIGIP_AUTH_SOURCE_ACCESS "read"
 /** True, and the object, if the observation has the kind `auth/source`. */
-static inline bool bigip_auth_source_of(const bigip_observation *observation, bigip_auth_source *object) {
+static inline bool bigip_auth_source_of(const bigip_observation *observation,
+                                        bigip_auth_source *object) {
     return bigip_model_of(observation, "auth/source", &object->observation);
 }
 /** description. */
-static inline bigip_got bigip_auth_source_get_description(bigip_auth_source object, const char **value) {
+static inline bigip_got bigip_auth_source_get_description(bigip_auth_source object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** fallback. */
-static inline bigip_got bigip_auth_source_get_fallback(bigip_auth_source object, const char **value) {
+static inline bigip_got bigip_auth_source_get_fallback(bigip_auth_source object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "fallback", value);
 }
 /** type. */
@@ -783,19 +906,23 @@ static inline bigip_got bigip_auth_source_get_type(bigip_auth_source object, con
 /** The access to `auth/tacacs`: `read`. */
 #define BIGIP_AUTH_TACACS_ACCESS "read"
 /** True, and the object, if the observation has the kind `auth/tacacs`. */
-static inline bool bigip_auth_tacacs_of(const bigip_observation *observation, bigip_auth_tacacs *object) {
+static inline bool bigip_auth_tacacs_of(const bigip_observation *observation,
+                                        bigip_auth_tacacs *object) {
     return bigip_model_of(observation, "auth/tacacs", &object->observation);
 }
 /** accounting. Default: `send-to-first-server`. */
-static inline bigip_got bigip_auth_tacacs_get_accounting(bigip_auth_tacacs object, const char **value) {
+static inline bigip_got bigip_auth_tacacs_get_accounting(bigip_auth_tacacs object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "accounting", value);
 }
 /** app-service. */
-static inline bigip_got bigip_auth_tacacs_get_app_service(bigip_auth_tacacs object, const char **value) {
+static inline bigip_got bigip_auth_tacacs_get_app_service(bigip_auth_tacacs object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** authentication. Default: `use-first-server`. */
-static inline bigip_got bigip_auth_tacacs_get_authentication(bigip_auth_tacacs object, const char **value) {
+static inline bigip_got bigip_auth_tacacs_get_authentication(bigip_auth_tacacs object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "authentication", value);
 }
 /** debug. Default: `disabled`. */
@@ -803,19 +930,23 @@ static inline bigip_got bigip_auth_tacacs_get_debug(bigip_auth_tacacs object, co
     return bigip_model_text(object.observation, "debug", value);
 }
 /** description. */
-static inline bigip_got bigip_auth_tacacs_get_description(bigip_auth_tacacs object, const char **value) {
+static inline bigip_got bigip_auth_tacacs_get_description(bigip_auth_tacacs object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** encryption. Default: `enabled`. */
-static inline bigip_got bigip_auth_tacacs_get_encryption(bigip_auth_tacacs object, const char **value) {
+static inline bigip_got bigip_auth_tacacs_get_encryption(bigip_auth_tacacs object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "encryption", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_auth_tacacs_get_tm_partition(bigip_auth_tacacs object, const char **value) {
+static inline bigip_got bigip_auth_tacacs_get_tm_partition(bigip_auth_tacacs object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** protocol. */
-static inline bigip_got bigip_auth_tacacs_get_protocol(bigip_auth_tacacs object, const char **value) {
+static inline bigip_got bigip_auth_tacacs_get_protocol(bigip_auth_tacacs object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "protocol", value);
 }
 /** secret. */
@@ -823,11 +954,13 @@ static inline bigip_got bigip_auth_tacacs_get_secret(bigip_auth_tacacs object, c
     return bigip_model_text(object.observation, "secret", value);
 }
 /** servers. */
-static inline bigip_got bigip_auth_tacacs_get_servers(bigip_auth_tacacs object, const char **value) {
+static inline bigip_got bigip_auth_tacacs_get_servers(bigip_auth_tacacs object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "servers", value);
 }
 /** service. */
-static inline bigip_got bigip_auth_tacacs_get_service(bigip_auth_tacacs object, const char **value) {
+static inline bigip_got bigip_auth_tacacs_get_service(bigip_auth_tacacs object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "service", value);
 }
 /** timeout. Default: `10`. */
@@ -842,19 +975,23 @@ static inline bigip_got bigip_auth_tacacs_get_timeout(bigip_auth_tacacs object, 
 /** The access to `auth/user`: `read`. */
 #define BIGIP_AUTH_USER_ACCESS "read"
 /** True, and the object, if the observation has the kind `auth/user`. */
-static inline bool bigip_auth_user_of(const bigip_observation *observation, bigip_auth_user *object) {
+static inline bool bigip_auth_user_of(const bigip_observation *observation,
+                                      bigip_auth_user *object) {
     return bigip_model_of(observation, "auth/user", &object->observation);
 }
 /** description. */
-static inline bigip_got bigip_auth_user_get_description(bigip_auth_user object, const char **value) {
+static inline bigip_got bigip_auth_user_get_description(bigip_auth_user object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** encrypted-password. */
-static inline bigip_got bigip_auth_user_get_encrypted_password(bigip_auth_user object, const char **value) {
+static inline bigip_got bigip_auth_user_get_encrypted_password(bigip_auth_user object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "encrypted-password", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_auth_user_get_tm_partition(bigip_auth_user object, const char **value) {
+static inline bigip_got bigip_auth_user_get_tm_partition(bigip_auth_user object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** password. */
@@ -862,7 +999,8 @@ static inline bigip_got bigip_auth_user_get_password(bigip_auth_user object, con
     return bigip_model_text(object.observation, "password", value);
 }
 /** prompt-for-password. */
-static inline bigip_got bigip_auth_user_get_prompt_for_password(bigip_auth_user object, bool *value) {
+static inline bigip_got bigip_auth_user_get_prompt_for_password(bigip_auth_user object,
+                                                                bool *value) {
     return bigip_model_flag(object.observation, "prompt-for-password", value);
 }
 /** shell. */

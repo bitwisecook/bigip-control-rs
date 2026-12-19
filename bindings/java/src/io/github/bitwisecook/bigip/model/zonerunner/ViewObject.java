@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.zonerunner;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Endpoint;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * ZoneRunner view.
@@ -31,7 +32,9 @@ public final class ViewObject extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ViewObject(Observation observation) { super(KIND, ACCESS, observation); }
+    public ViewObject(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ViewObject extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ViewObject> allIn(View view) { return all(view, KIND, ViewObject::new); }
+    public static Map<String, ViewObject> allIn(View view) {
+        return all(view, KIND, ViewObject::new);
+    }
 
     /**
      * Clients that the view matches, after its own address.
@@ -47,7 +52,9 @@ public final class ViewObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> matchClients() { return readText("match-clients"); }
+    public Optional<String> matchClients() {
+        return readText("match-clients");
+    }
 
     /**
      * Loopback address of the view. The device sets it.
@@ -55,5 +62,7 @@ public final class ViewObject extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Endpoint> address() { return readEndpoint("address"); }
+    public Optional<Endpoint> address() {
+        return readEndpoint("address");
+    }
 }

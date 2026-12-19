@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/map-t.
@@ -31,7 +32,9 @@ public final class ProfileMapT extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileMapT(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileMapT(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ProfileMapT extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileMapT> allIn(View view) { return all(view, KIND, ProfileMapT::new); }
+    public static Map<String, ProfileMapT> allIn(View view) {
+        return all(view, KIND, ProfileMapT::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class ProfileMapT extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * br-pfx-ignore. Default: <code>disabled</code>.
@@ -55,7 +62,9 @@ public final class ProfileMapT extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> brPfxIgnore() { return readText("br-pfx-ignore"); }
+    public Optional<String> brPfxIgnore() {
+        return readText("br-pfx-ignore");
+    }
 
     /**
      * br-prefix.
@@ -63,7 +72,9 @@ public final class ProfileMapT extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> brPrefix() { return readText("br-prefix"); }
+    public Optional<String> brPrefix() {
+        return readText("br-prefix");
+    }
 
     /**
      * defaults-from.
@@ -71,7 +82,9 @@ public final class ProfileMapT extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class ProfileMapT extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * draft-mode. Default: <code>disabled</code>.
@@ -87,7 +102,9 @@ public final class ProfileMapT extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> draftMode() { return readText("draft-mode"); }
+    public Optional<String> draftMode() {
+        return readText("draft-mode");
+    }
 
     /**
      * ea-bits-length. Default: <code>32</code>.
@@ -95,7 +112,9 @@ public final class ProfileMapT extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong eaBitsLength() { return readInteger("ea-bits-length"); }
+    public OptionalLong eaBitsLength() {
+        return readInteger("ea-bits-length");
+    }
 
     /**
      * ip4-prefix.
@@ -103,7 +122,9 @@ public final class ProfileMapT extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ip4Prefix() { return readText("ip4-prefix"); }
+    public Optional<String> ip4Prefix() {
+        return readText("ip4-prefix");
+    }
 
     /**
      * ip6-prefix.
@@ -111,7 +132,9 @@ public final class ProfileMapT extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ip6Prefix() { return readText("ip6-prefix"); }
+    public Optional<String> ip6Prefix() {
+        return readText("ip6-prefix");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -119,7 +142,9 @@ public final class ProfileMapT extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * port-offset. Default: <code>6</code>.
@@ -127,7 +152,9 @@ public final class ProfileMapT extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong portOffset() { return readInteger("port-offset"); }
+    public OptionalLong portOffset() {
+        return readInteger("port-offset");
+    }
 
     /**
      * psid. Default: <code>0</code>.
@@ -135,5 +162,7 @@ public final class ProfileMapT extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong psid() { return readInteger("psid"); }
+    public OptionalLong psid() {
+        return readInteger("psid");
+    }
 }

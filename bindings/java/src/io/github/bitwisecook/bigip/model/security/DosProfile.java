@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * security/dos/profile.
@@ -30,7 +31,9 @@ public final class DosProfile extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DosProfile(Observation observation) { super(KIND, ACCESS, observation); }
+    public DosProfile(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class DosProfile extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DosProfile> allIn(View view) { return all(view, KIND, DosProfile::new); }
+    public static Map<String, DosProfile> allIn(View view) {
+        return all(view, KIND, DosProfile::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class DosProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -54,7 +61,9 @@ public final class DosProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * http-whitelist.
@@ -62,7 +71,9 @@ public final class DosProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> httpWhitelist() { return readText("http-whitelist"); }
+    public Optional<String> httpWhitelist() {
+        return readText("http-whitelist");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -70,7 +81,9 @@ public final class DosProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * threshold-sensitivity. Default: <code>medium</code>.
@@ -78,7 +91,9 @@ public final class DosProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> thresholdSensitivity() { return readText("threshold-sensitivity"); }
+    public Optional<String> thresholdSensitivity() {
+        return readText("threshold-sensitivity");
+    }
 
     /**
      * whitelist.
@@ -86,7 +101,9 @@ public final class DosProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> whitelist() { return readText("whitelist"); }
+    public Optional<String> whitelist() {
+        return readText("whitelist");
+    }
 
     /**
      * application.
@@ -94,7 +111,9 @@ public final class DosProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> application() { return readText("application"); }
+    public Optional<String> application() {
+        return readText("application");
+    }
 
     /**
      * dos-network.
@@ -102,7 +121,9 @@ public final class DosProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dosNetwork() { return readText("dos-network"); }
+    public Optional<String> dosNetwork() {
+        return readText("dos-network");
+    }
 
     /**
      * protocol-dns.
@@ -110,7 +131,9 @@ public final class DosProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> protocolDns() { return readText("protocol-dns"); }
+    public Optional<String> protocolDns() {
+        return readText("protocol-dns");
+    }
 
     /**
      * protocol-sip.
@@ -118,5 +141,7 @@ public final class DosProfile extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> protocolSip() { return readText("protocol-sip"); }
+    public Optional<String> protocolSip() {
+        return readText("protocol-sip");
+    }
 }

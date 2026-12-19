@@ -5,20 +5,23 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.Map;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
+
 /**
  * security/flowspec-route-injector/flowspec-advertised-route-info.
  *
- * <p>Kind <code>security/flowspec-route-injector/flowspec-advertised-route-info</code>. Access: refer.
+ * <p>Kind <code>security/flowspec-route-injector/flowspec-advertised-route-info</code>. Access:
+ * refer.
  */
 public final class FlowspecRouteInjectorFlowspecAdvertisedRouteInfo extends TypedObject {
     /** The kind. */
-    public static final String KIND = "security/flowspec-route-injector/flowspec-advertised-route-info";
+    public static final String KIND =
+            "security/flowspec-route-injector/flowspec-advertised-route-info";
 
     /** What a program can do with the kind. */
     public static final Access ACCESS = Access.REFER;
@@ -29,7 +32,9 @@ public final class FlowspecRouteInjectorFlowspecAdvertisedRouteInfo extends Type
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public FlowspecRouteInjectorFlowspecAdvertisedRouteInfo(Observation observation) { super(KIND, ACCESS, observation); }
+    public FlowspecRouteInjectorFlowspecAdvertisedRouteInfo(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -37,5 +42,7 @@ public final class FlowspecRouteInjectorFlowspecAdvertisedRouteInfo extends Type
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, FlowspecRouteInjectorFlowspecAdvertisedRouteInfo> allIn(View view) { return all(view, KIND, FlowspecRouteInjectorFlowspecAdvertisedRouteInfo::new); }
+    public static Map<String, FlowspecRouteInjectorFlowspecAdvertisedRouteInfo> allIn(View view) {
+        return all(view, KIND, FlowspecRouteInjectorFlowspecAdvertisedRouteInfo::new);
+    }
 }

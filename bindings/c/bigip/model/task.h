@@ -286,7 +286,9 @@ typedef struct bigip_task_wom_verify_config {
 /** The access to `task/apm/epsec/epsec-package`: `refer`. */
 #define BIGIP_TASK_APM_EPSEC_EPSEC_PACKAGE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/apm/epsec/epsec-package`. */
-static inline bool bigip_task_apm_epsec_epsec_package_of(const bigip_observation *observation, bigip_task_apm_epsec_epsec_package *object) {
+static inline bool
+bigip_task_apm_epsec_epsec_package_of(const bigip_observation *observation,
+                                      bigip_task_apm_epsec_epsec_package *object) {
     return bigip_model_of(observation, "task/apm/epsec/epsec-package", &object->observation);
 }
 
@@ -297,7 +299,8 @@ static inline bool bigip_task_apm_epsec_epsec_package_of(const bigip_observation
 /** The access to `task/cli/script`: `refer`. */
 #define BIGIP_TASK_CLI_SCRIPT_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/cli/script`. */
-static inline bool bigip_task_cli_script_of(const bigip_observation *observation, bigip_task_cli_script *object) {
+static inline bool bigip_task_cli_script_of(const bigip_observation *observation,
+                                            bigip_task_cli_script *object) {
     return bigip_model_of(observation, "task/cli/script", &object->observation);
 }
 
@@ -308,7 +311,8 @@ static inline bool bigip_task_cli_script_of(const bigip_observation *observation
 /** The access to `task/cm/add-to-trust`: `refer`. */
 #define BIGIP_TASK_CM_ADD_TO_TRUST_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/cm/add-to-trust`. */
-static inline bool bigip_task_cm_add_to_trust_of(const bigip_observation *observation, bigip_task_cm_add_to_trust *object) {
+static inline bool bigip_task_cm_add_to_trust_of(const bigip_observation *observation,
+                                                 bigip_task_cm_add_to_trust *object) {
     return bigip_model_of(observation, "task/cm/add-to-trust", &object->observation);
 }
 
@@ -319,7 +323,8 @@ static inline bool bigip_task_cm_add_to_trust_of(const bigip_observation *observ
 /** The access to `task/cm/config-sync`: `refer`. */
 #define BIGIP_TASK_CM_CONFIG_SYNC_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/cm/config-sync`. */
-static inline bool bigip_task_cm_config_sync_of(const bigip_observation *observation, bigip_task_cm_config_sync *object) {
+static inline bool bigip_task_cm_config_sync_of(const bigip_observation *observation,
+                                                bigip_task_cm_config_sync *object) {
     return bigip_model_of(observation, "task/cm/config-sync", &object->observation);
 }
 
@@ -330,7 +335,8 @@ static inline bool bigip_task_cm_config_sync_of(const bigip_observation *observa
 /** The access to `task/cm/remove-from-trust`: `refer`. */
 #define BIGIP_TASK_CM_REMOVE_FROM_TRUST_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/cm/remove-from-trust`. */
-static inline bool bigip_task_cm_remove_from_trust_of(const bigip_observation *observation, bigip_task_cm_remove_from_trust *object) {
+static inline bool bigip_task_cm_remove_from_trust_of(const bigip_observation *observation,
+                                                      bigip_task_cm_remove_from_trust *object) {
     return bigip_model_of(observation, "task/cm/remove-from-trust", &object->observation);
 }
 
@@ -341,7 +347,8 @@ static inline bool bigip_task_cm_remove_from_trust_of(const bigip_observation *o
 /** The access to `task/ilx/plugin`: `refer`. */
 #define BIGIP_TASK_ILX_PLUGIN_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/ilx/plugin`. */
-static inline bool bigip_task_ilx_plugin_of(const bigip_observation *observation, bigip_task_ilx_plugin *object) {
+static inline bool bigip_task_ilx_plugin_of(const bigip_observation *observation,
+                                            bigip_task_ilx_plugin *object) {
     return bigip_model_of(observation, "task/ilx/plugin", &object->observation);
 }
 
@@ -352,19 +359,25 @@ static inline bool bigip_task_ilx_plugin_of(const bigip_observation *observation
 /** The access to `task/ltm/classification/signatures`: `refer`. */
 #define BIGIP_TASK_LTM_CLASSIFICATION_SIGNATURES_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/ltm/classification/signatures`. */
-static inline bool bigip_task_ltm_classification_signatures_of(const bigip_observation *observation, bigip_task_ltm_classification_signatures *object) {
+static inline bool
+bigip_task_ltm_classification_signatures_of(const bigip_observation *observation,
+                                            bigip_task_ltm_classification_signatures *object) {
     return bigip_model_of(observation, "task/ltm/classification/signatures", &object->observation);
 }
 
 // task/ltm/classification/update-signatures
 
 /** The kind `task/ltm/classification/update-signatures`. */
-#define BIGIP_TASK_LTM_CLASSIFICATION_UPDATE_SIGNATURES_KIND "task/ltm/classification/update-signatures"
+#define BIGIP_TASK_LTM_CLASSIFICATION_UPDATE_SIGNATURES_KIND                                       \
+    "task/ltm/classification/update-signatures"
 /** The access to `task/ltm/classification/update-signatures`: `refer`. */
 #define BIGIP_TASK_LTM_CLASSIFICATION_UPDATE_SIGNATURES_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/ltm/classification/update-signatures`. */
-static inline bool bigip_task_ltm_classification_update_signatures_of(const bigip_observation *observation, bigip_task_ltm_classification_update_signatures *object) {
-    return bigip_model_of(observation, "task/ltm/classification/update-signatures", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `task/ltm/classification/update-signatures`. */
+static inline bool bigip_task_ltm_classification_update_signatures_of(
+    const bigip_observation *observation, bigip_task_ltm_classification_update_signatures *object) {
+    return bigip_model_of(observation, "task/ltm/classification/update-signatures",
+                          &object->observation);
 }
 
 // task/ltm/classification/urldb-feed-list
@@ -373,9 +386,12 @@ static inline bool bigip_task_ltm_classification_update_signatures_of(const bigi
 #define BIGIP_TASK_LTM_CLASSIFICATION_URLDB_FEED_LIST_KIND "task/ltm/classification/urldb-feed-list"
 /** The access to `task/ltm/classification/urldb-feed-list`: `refer`. */
 #define BIGIP_TASK_LTM_CLASSIFICATION_URLDB_FEED_LIST_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/ltm/classification/urldb-feed-list`. */
-static inline bool bigip_task_ltm_classification_urldb_feed_list_of(const bigip_observation *observation, bigip_task_ltm_classification_urldb_feed_list *object) {
-    return bigip_model_of(observation, "task/ltm/classification/urldb-feed-list", &object->observation);
+/** True, and the object, if the observation has the kind `task/ltm/classification/urldb-feed-list`.
+ */
+static inline bool bigip_task_ltm_classification_urldb_feed_list_of(
+    const bigip_observation *observation, bigip_task_ltm_classification_urldb_feed_list *object) {
+    return bigip_model_of(observation, "task/ltm/classification/urldb-feed-list",
+                          &object->observation);
 }
 
 // task/ltm/dns/dns-express-db
@@ -385,7 +401,8 @@ static inline bool bigip_task_ltm_classification_urldb_feed_list_of(const bigip_
 /** The access to `task/ltm/dns/dns-express-db`: `refer`. */
 #define BIGIP_TASK_LTM_DNS_DNS_EXPRESS_DB_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/ltm/dns/dns-express-db`. */
-static inline bool bigip_task_ltm_dns_dns_express_db_of(const bigip_observation *observation, bigip_task_ltm_dns_dns_express_db *object) {
+static inline bool bigip_task_ltm_dns_dns_express_db_of(const bigip_observation *observation,
+                                                        bigip_task_ltm_dns_dns_express_db *object) {
     return bigip_model_of(observation, "task/ltm/dns/dns-express-db", &object->observation);
 }
 
@@ -396,7 +413,8 @@ static inline bool bigip_task_ltm_dns_dns_express_db_of(const bigip_observation 
 /** The access to `task/ltm/rule-profiler`: `refer`. */
 #define BIGIP_TASK_LTM_RULE_PROFILER_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/ltm/rule-profiler`. */
-static inline bool bigip_task_ltm_rule_profiler_of(const bigip_observation *observation, bigip_task_ltm_rule_profiler *object) {
+static inline bool bigip_task_ltm_rule_profiler_of(const bigip_observation *observation,
+                                                   bigip_task_ltm_rule_profiler *object) {
     return bigip_model_of(observation, "task/ltm/rule-profiler", &object->observation);
 }
 
@@ -407,7 +425,8 @@ static inline bool bigip_task_ltm_rule_profiler_of(const bigip_observation *obse
 /** The access to `task/ltm/tacdb/customdb`: `refer`. */
 #define BIGIP_TASK_LTM_TACDB_CUSTOMDB_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/ltm/tacdb/customdb`. */
-static inline bool bigip_task_ltm_tacdb_customdb_of(const bigip_observation *observation, bigip_task_ltm_tacdb_customdb *object) {
+static inline bool bigip_task_ltm_tacdb_customdb_of(const bigip_observation *observation,
+                                                    bigip_task_ltm_tacdb_customdb *object) {
     return bigip_model_of(observation, "task/ltm/tacdb/customdb", &object->observation);
 }
 
@@ -418,7 +437,8 @@ static inline bool bigip_task_ltm_tacdb_customdb_of(const bigip_observation *obs
 /** The access to `task/pem/subscribers`: `refer`. */
 #define BIGIP_TASK_PEM_SUBSCRIBERS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/pem/subscribers`. */
-static inline bool bigip_task_pem_subscribers_of(const bigip_observation *observation, bigip_task_pem_subscribers *object) {
+static inline bool bigip_task_pem_subscribers_of(const bigip_observation *observation,
+                                                 bigip_task_pem_subscribers *object) {
     return bigip_model_of(observation, "task/pem/subscribers", &object->observation);
 }
 
@@ -428,20 +448,28 @@ static inline bool bigip_task_pem_subscribers_of(const bigip_observation *observ
 #define BIGIP_TASK_SECURITY_ANTI_FRAUD_ENGINE_UPDATE_KIND "task/security/anti-fraud/engine-update"
 /** The access to `task/security/anti-fraud/engine-update`: `refer`. */
 #define BIGIP_TASK_SECURITY_ANTI_FRAUD_ENGINE_UPDATE_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/security/anti-fraud/engine-update`. */
-static inline bool bigip_task_security_anti_fraud_engine_update_of(const bigip_observation *observation, bigip_task_security_anti_fraud_engine_update *object) {
-    return bigip_model_of(observation, "task/security/anti-fraud/engine-update", &object->observation);
+/** True, and the object, if the observation has the kind `task/security/anti-fraud/engine-update`.
+ */
+static inline bool bigip_task_security_anti_fraud_engine_update_of(
+    const bigip_observation *observation, bigip_task_security_anti_fraud_engine_update *object) {
+    return bigip_model_of(observation, "task/security/anti-fraud/engine-update",
+                          &object->observation);
 }
 
 // task/security/anti-fraud/signatures-update
 
 /** The kind `task/security/anti-fraud/signatures-update`. */
-#define BIGIP_TASK_SECURITY_ANTI_FRAUD_SIGNATURES_UPDATE_KIND "task/security/anti-fraud/signatures-update"
+#define BIGIP_TASK_SECURITY_ANTI_FRAUD_SIGNATURES_UPDATE_KIND                                      \
+    "task/security/anti-fraud/signatures-update"
 /** The access to `task/security/anti-fraud/signatures-update`: `refer`. */
 #define BIGIP_TASK_SECURITY_ANTI_FRAUD_SIGNATURES_UPDATE_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/security/anti-fraud/signatures-update`. */
-static inline bool bigip_task_security_anti_fraud_signatures_update_of(const bigip_observation *observation, bigip_task_security_anti_fraud_signatures_update *object) {
-    return bigip_model_of(observation, "task/security/anti-fraud/signatures-update", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `task/security/anti-fraud/signatures-update`. */
+static inline bool bigip_task_security_anti_fraud_signatures_update_of(
+    const bigip_observation *observation,
+    bigip_task_security_anti_fraud_signatures_update *object) {
+    return bigip_model_of(observation, "task/security/anti-fraud/signatures-update",
+                          &object->observation);
 }
 
 // task/security/firewall/fqdn-entity
@@ -451,7 +479,9 @@ static inline bool bigip_task_security_anti_fraud_signatures_update_of(const big
 /** The access to `task/security/firewall/fqdn-entity`: `refer`. */
 #define BIGIP_TASK_SECURITY_FIREWALL_FQDN_ENTITY_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/security/firewall/fqdn-entity`. */
-static inline bool bigip_task_security_firewall_fqdn_entity_of(const bigip_observation *observation, bigip_task_security_firewall_fqdn_entity *object) {
+static inline bool
+bigip_task_security_firewall_fqdn_entity_of(const bigip_observation *observation,
+                                            bigip_task_security_firewall_fqdn_entity *object) {
     return bigip_model_of(observation, "task/security/firewall/fqdn-entity", &object->observation);
 }
 
@@ -461,9 +491,12 @@ static inline bool bigip_task_security_firewall_fqdn_entity_of(const bigip_obser
 #define BIGIP_TASK_SECURITY_IP_INTELLIGENCE_FEED_LIST_KIND "task/security/ip-intelligence/feed-list"
 /** The access to `task/security/ip-intelligence/feed-list`: `refer`. */
 #define BIGIP_TASK_SECURITY_IP_INTELLIGENCE_FEED_LIST_ACCESS "refer"
-/** True, and the object, if the observation has the kind `task/security/ip-intelligence/feed-list`. */
-static inline bool bigip_task_security_ip_intelligence_feed_list_of(const bigip_observation *observation, bigip_task_security_ip_intelligence_feed_list *object) {
-    return bigip_model_of(observation, "task/security/ip-intelligence/feed-list", &object->observation);
+/** True, and the object, if the observation has the kind `task/security/ip-intelligence/feed-list`.
+ */
+static inline bool bigip_task_security_ip_intelligence_feed_list_of(
+    const bigip_observation *observation, bigip_task_security_ip_intelligence_feed_list *object) {
+    return bigip_model_of(observation, "task/security/ip-intelligence/feed-list",
+                          &object->observation);
 }
 
 // task/sys/classification-signature
@@ -473,7 +506,9 @@ static inline bool bigip_task_security_ip_intelligence_feed_list_of(const bigip_
 /** The access to `task/sys/classification-signature`: `refer`. */
 #define BIGIP_TASK_SYS_CLASSIFICATION_SIGNATURE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/sys/classification-signature`. */
-static inline bool bigip_task_sys_classification_signature_of(const bigip_observation *observation, bigip_task_sys_classification_signature *object) {
+static inline bool
+bigip_task_sys_classification_signature_of(const bigip_observation *observation,
+                                           bigip_task_sys_classification_signature *object) {
     return bigip_model_of(observation, "task/sys/classification-signature", &object->observation);
 }
 
@@ -484,7 +519,8 @@ static inline bool bigip_task_sys_classification_signature_of(const bigip_observ
 /** The access to `task/sys/config`: `refer`. */
 #define BIGIP_TASK_SYS_CONFIG_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/sys/config`. */
-static inline bool bigip_task_sys_config_of(const bigip_observation *observation, bigip_task_sys_config *object) {
+static inline bool bigip_task_sys_config_of(const bigip_observation *observation,
+                                            bigip_task_sys_config *object) {
     return bigip_model_of(observation, "task/sys/config", &object->observation);
 }
 
@@ -495,7 +531,8 @@ static inline bool bigip_task_sys_config_of(const bigip_observation *observation
 /** The access to `task/sys/failover`: `refer`. */
 #define BIGIP_TASK_SYS_FAILOVER_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/sys/failover`. */
-static inline bool bigip_task_sys_failover_of(const bigip_observation *observation, bigip_task_sys_failover *object) {
+static inline bool bigip_task_sys_failover_of(const bigip_observation *observation,
+                                              bigip_task_sys_failover *object) {
     return bigip_model_of(observation, "task/sys/failover", &object->observation);
 }
 
@@ -506,7 +543,8 @@ static inline bool bigip_task_sys_failover_of(const bigip_observation *observati
 /** The access to `task/sys/geoip`: `refer`. */
 #define BIGIP_TASK_SYS_GEOIP_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/sys/geoip`. */
-static inline bool bigip_task_sys_geoip_of(const bigip_observation *observation, bigip_task_sys_geoip *object) {
+static inline bool bigip_task_sys_geoip_of(const bigip_observation *observation,
+                                           bigip_task_sys_geoip *object) {
     return bigip_model_of(observation, "task/sys/geoip", &object->observation);
 }
 
@@ -517,7 +555,8 @@ static inline bool bigip_task_sys_geoip_of(const bigip_observation *observation,
 /** The access to `task/sys/rollback`: `refer`. */
 #define BIGIP_TASK_SYS_ROLLBACK_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/sys/rollback`. */
-static inline bool bigip_task_sys_rollback_of(const bigip_observation *observation, bigip_task_sys_rollback *object) {
+static inline bool bigip_task_sys_rollback_of(const bigip_observation *observation,
+                                              bigip_task_sys_rollback *object) {
     return bigip_model_of(observation, "task/sys/rollback", &object->observation);
 }
 
@@ -528,7 +567,8 @@ static inline bool bigip_task_sys_rollback_of(const bigip_observation *observati
 /** The access to `task/sys/ucs`: `refer`. */
 #define BIGIP_TASK_SYS_UCS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/sys/ucs`. */
-static inline bool bigip_task_sys_ucs_of(const bigip_observation *observation, bigip_task_sys_ucs *object) {
+static inline bool bigip_task_sys_ucs_of(const bigip_observation *observation,
+                                         bigip_task_sys_ucs *object) {
     return bigip_model_of(observation, "task/sys/ucs", &object->observation);
 }
 
@@ -539,7 +579,8 @@ static inline bool bigip_task_sys_ucs_of(const bigip_observation *observation, b
 /** The access to `task/util/ihealth`: `refer`. */
 #define BIGIP_TASK_UTIL_IHEALTH_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/util/ihealth`. */
-static inline bool bigip_task_util_ihealth_of(const bigip_observation *observation, bigip_task_util_ihealth *object) {
+static inline bool bigip_task_util_ihealth_of(const bigip_observation *observation,
+                                              bigip_task_util_ihealth *object) {
     return bigip_model_of(observation, "task/util/ihealth", &object->observation);
 }
 
@@ -550,7 +591,8 @@ static inline bool bigip_task_util_ihealth_of(const bigip_observation *observati
 /** The access to `task/util/qkcloud`: `refer`. */
 #define BIGIP_TASK_UTIL_QKCLOUD_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/util/qkcloud`. */
-static inline bool bigip_task_util_qkcloud_of(const bigip_observation *observation, bigip_task_util_qkcloud *object) {
+static inline bool bigip_task_util_qkcloud_of(const bigip_observation *observation,
+                                              bigip_task_util_qkcloud *object) {
     return bigip_model_of(observation, "task/util/qkcloud", &object->observation);
 }
 
@@ -561,7 +603,8 @@ static inline bool bigip_task_util_qkcloud_of(const bigip_observation *observati
 /** The access to `task/vcmp/guest`: `refer`. */
 #define BIGIP_TASK_VCMP_GUEST_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/vcmp/guest`. */
-static inline bool bigip_task_vcmp_guest_of(const bigip_observation *observation, bigip_task_vcmp_guest *object) {
+static inline bool bigip_task_vcmp_guest_of(const bigip_observation *observation,
+                                            bigip_task_vcmp_guest *object) {
     return bigip_model_of(observation, "task/vcmp/guest", &object->observation);
 }
 
@@ -572,7 +615,8 @@ static inline bool bigip_task_vcmp_guest_of(const bigip_observation *observation
 /** The access to `task/wam/policy`: `refer`. */
 #define BIGIP_TASK_WAM_POLICY_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/wam/policy`. */
-static inline bool bigip_task_wam_policy_of(const bigip_observation *observation, bigip_task_wam_policy *object) {
+static inline bool bigip_task_wam_policy_of(const bigip_observation *observation,
+                                            bigip_task_wam_policy *object) {
     return bigip_model_of(observation, "task/wam/policy", &object->observation);
 }
 
@@ -583,7 +627,8 @@ static inline bool bigip_task_wam_policy_of(const bigip_observation *observation
 /** The access to `task/wom/diagnose-conn`: `refer`. */
 #define BIGIP_TASK_WOM_DIAGNOSE_CONN_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/wom/diagnose-conn`. */
-static inline bool bigip_task_wom_diagnose_conn_of(const bigip_observation *observation, bigip_task_wom_diagnose_conn *object) {
+static inline bool bigip_task_wom_diagnose_conn_of(const bigip_observation *observation,
+                                                   bigip_task_wom_diagnose_conn *object) {
     return bigip_model_of(observation, "task/wom/diagnose-conn", &object->observation);
 }
 
@@ -594,7 +639,8 @@ static inline bool bigip_task_wom_diagnose_conn_of(const bigip_observation *obse
 /** The access to `task/wom/verify-config`: `refer`. */
 #define BIGIP_TASK_WOM_VERIFY_CONFIG_ACCESS "refer"
 /** True, and the object, if the observation has the kind `task/wom/verify-config`. */
-static inline bool bigip_task_wom_verify_config_of(const bigip_observation *observation, bigip_task_wom_verify_config *object) {
+static inline bool bigip_task_wom_verify_config_of(const bigip_observation *observation,
+                                                   bigip_task_wom_verify_config *object) {
     return bigip_model_of(observation, "task/wom/verify-config", &object->observation);
 }
 

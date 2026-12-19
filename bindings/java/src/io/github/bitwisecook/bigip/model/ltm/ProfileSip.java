@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/sip.
@@ -31,7 +32,9 @@ public final class ProfileSip extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileSip(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileSip(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ProfileSip extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileSip> allIn(View view) { return all(view, KIND, ProfileSip::new); }
+    public static Map<String, ProfileSip> allIn(View view) {
+        return all(view, KIND, ProfileSip::new);
+    }
 
     /**
      * alg-enable. Default: <code>disabled</code>.
@@ -47,7 +52,9 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> algEnable() { return readText("alg-enable"); }
+    public Optional<String> algEnable() {
+        return readText("alg-enable");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * community.
@@ -63,7 +72,9 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> community() { return readText("community"); }
+    public Optional<String> community() {
+        return readText("community");
+    }
 
     /**
      * defaults-from.
@@ -71,7 +82,9 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * dialog-aware. Default: <code>disabled</code>.
@@ -87,7 +102,9 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dialogAware() { return readText("dialog-aware"); }
+    public Optional<String> dialogAware() {
+        return readText("dialog-aware");
+    }
 
     /**
      * dialog-establishment-timeout. Default: <code>10</code>.
@@ -95,7 +112,9 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong dialogEstablishmentTimeout() { return readInteger("dialog-establishment-timeout"); }
+    public OptionalLong dialogEstablishmentTimeout() {
+        return readInteger("dialog-establishment-timeout");
+    }
 
     /**
      * enable-sip-firewall. Default: <code>no</code>.
@@ -103,7 +122,9 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> enableSipFirewall() { return readText("enable-sip-firewall"); }
+    public Optional<String> enableSipFirewall() {
+        return readText("enable-sip-firewall");
+    }
 
     /**
      * insert-record-route-header. Default: <code>disabled</code>.
@@ -111,7 +132,9 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> insertRecordRouteHeader() { return readText("insert-record-route-header"); }
+    public Optional<String> insertRecordRouteHeader() {
+        return readText("insert-record-route-header");
+    }
 
     /**
      * insert-via-header. Default: <code>disabled</code>.
@@ -119,7 +142,9 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> insertViaHeader() { return readText("insert-via-header"); }
+    public Optional<String> insertViaHeader() {
+        return readText("insert-via-header");
+    }
 
     /**
      * log-profile.
@@ -127,7 +152,9 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logProfile() { return readText("log-profile"); }
+    public Optional<String> logProfile() {
+        return readText("log-profile");
+    }
 
     /**
      * log-publisher.
@@ -135,7 +162,9 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logPublisher() { return readText("log-publisher"); }
+    public Optional<String> logPublisher() {
+        return readText("log-publisher");
+    }
 
     /**
      * max-media-sessions. Default: <code>6</code>.
@@ -143,7 +172,9 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxMediaSessions() { return readInteger("max-media-sessions"); }
+    public OptionalLong maxMediaSessions() {
+        return readInteger("max-media-sessions");
+    }
 
     /**
      * max-registrations. Default: <code>100</code>.
@@ -151,7 +182,9 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxRegistrations() { return readInteger("max-registrations"); }
+    public OptionalLong maxRegistrations() {
+        return readInteger("max-registrations");
+    }
 
     /**
      * max-sessions-per-registration. Default: <code>50</code>.
@@ -159,7 +192,9 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxSessionsPerRegistration() { return readInteger("max-sessions-per-registration"); }
+    public OptionalLong maxSessionsPerRegistration() {
+        return readInteger("max-sessions-per-registration");
+    }
 
     /**
      * max-size. Default: <code>65535</code>.
@@ -167,7 +202,9 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxSize() { return readInteger("max-size"); }
+    public OptionalLong maxSize() {
+        return readInteger("max-size");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -175,7 +212,9 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * registration-timeout. Default: <code>3600</code>.
@@ -183,7 +222,9 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong registrationTimeout() { return readInteger("registration-timeout"); }
+    public OptionalLong registrationTimeout() {
+        return readInteger("registration-timeout");
+    }
 
     /**
      * rtp-proxy-style. Default: <code>symmetric</code>.
@@ -191,7 +232,9 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rtpProxyStyle() { return readText("rtp-proxy-style"); }
+    public Optional<String> rtpProxyStyle() {
+        return readText("rtp-proxy-style");
+    }
 
     /**
      * secure-via-header. Default: <code>disabled</code>.
@@ -199,7 +242,9 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> secureViaHeader() { return readText("secure-via-header"); }
+    public Optional<String> secureViaHeader() {
+        return readText("secure-via-header");
+    }
 
     /**
      * security.
@@ -207,7 +252,9 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> security() { return readText("security"); }
+    public Optional<String> security() {
+        return readText("security");
+    }
 
     /**
      * sip-session-timeout. Default: <code>300</code>.
@@ -215,7 +262,9 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong sipSessionTimeout() { return readInteger("sip-session-timeout"); }
+    public OptionalLong sipSessionTimeout() {
+        return readInteger("sip-session-timeout");
+    }
 
     /**
      * terminate-on-bye. Default: <code>enabled</code>.
@@ -223,7 +272,9 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> terminateOnBye() { return readText("terminate-on-bye"); }
+    public Optional<String> terminateOnBye() {
+        return readText("terminate-on-bye");
+    }
 
     /**
      * user-via-header.
@@ -231,5 +282,7 @@ public final class ProfileSip extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> userViaHeader() { return readText("user-via-header"); }
+    public Optional<String> userViaHeader() {
+        return readText("user-via-header");
+    }
 }

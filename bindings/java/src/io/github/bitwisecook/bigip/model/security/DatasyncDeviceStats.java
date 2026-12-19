@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * security/datasync/device-stats.
@@ -31,7 +32,9 @@ public final class DatasyncDeviceStats extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DatasyncDeviceStats(Observation observation) { super(KIND, ACCESS, observation); }
+    public DatasyncDeviceStats(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class DatasyncDeviceStats extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DatasyncDeviceStats> allIn(View view) { return all(view, KIND, DatasyncDeviceStats::new); }
+    public static Map<String, DatasyncDeviceStats> allIn(View view) {
+        return all(view, KIND, DatasyncDeviceStats::new);
+    }
 
     /**
      * activation-epoch.
@@ -47,7 +52,9 @@ public final class DatasyncDeviceStats extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong activationEpoch() { return readInteger("activation-epoch"); }
+    public OptionalLong activationEpoch() {
+        return readInteger("activation-epoch");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class DatasyncDeviceStats extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * device.
@@ -63,7 +72,9 @@ public final class DatasyncDeviceStats extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> device() { return readText("device"); }
+    public Optional<String> device() {
+        return readText("device");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -71,7 +82,9 @@ public final class DatasyncDeviceStats extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * profile-chksum.
@@ -79,7 +92,9 @@ public final class DatasyncDeviceStats extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong profileChksum() { return readInteger("profile-chksum"); }
+    public OptionalLong profileChksum() {
+        return readInteger("profile-chksum");
+    }
 
     /**
      * rows-available.
@@ -87,7 +102,9 @@ public final class DatasyncDeviceStats extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong rowsAvailable() { return readInteger("rows-available"); }
+    public OptionalLong rowsAvailable() {
+        return readInteger("rows-available");
+    }
 
     /**
      * rows-in-use.
@@ -95,7 +112,9 @@ public final class DatasyncDeviceStats extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong rowsInUse() { return readInteger("rows-in-use"); }
+    public OptionalLong rowsInUse() {
+        return readInteger("rows-in-use");
+    }
 
     /**
      * table. Default: <code>error</code>.
@@ -103,5 +122,7 @@ public final class DatasyncDeviceStats extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> table() { return readText("table"); }
+    public Optional<String> table() {
+        return readText("table");
+    }
 }

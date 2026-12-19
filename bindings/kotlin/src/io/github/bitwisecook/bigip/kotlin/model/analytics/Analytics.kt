@@ -13,8 +13,6 @@ package io.github.bitwisecook.bigip.kotlin.model.analytics
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.model.analytics.AfmSweeperReport
 import io.github.bitwisecook.bigip.model.analytics.AfmSweeperScheduledReport
-import io.github.bitwisecook.bigip.model.analytics.Analytics
-import io.github.bitwisecook.bigip.model.analytics.ApmApiProtectionScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.ApplicationSecurityAnomaliesReport
 import io.github.bitwisecook.bigip.model.analytics.ApplicationSecurityAnomaliesScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.ApplicationSecurityIncidentsReport
@@ -31,23 +29,15 @@ import io.github.bitwisecook.bigip.model.analytics.AsmLearningSuggestionsReport
 import io.github.bitwisecook.bigip.model.analytics.AsmMemoryReport
 import io.github.bitwisecook.bigip.model.analytics.AsmMemoryScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.AsmPolicyChangesReport
-import io.github.bitwisecook.bigip.model.analytics.AsmViolationReport
-import io.github.bitwisecook.bigip.model.analytics.AsmViolationScheduledReport
-import io.github.bitwisecook.bigip.model.analytics.BotDefenseEventReport
-import io.github.bitwisecook.bigip.model.analytics.CpuPerVipReport
 import io.github.bitwisecook.bigip.model.analytics.CpuReport
 import io.github.bitwisecook.bigip.model.analytics.CpuScheduledReport
-import io.github.bitwisecook.bigip.model.analytics.DeviceTrafficReport
-import io.github.bitwisecook.bigip.model.analytics.DeviceTrafficScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.DiskInfoReport
 import io.github.bitwisecook.bigip.model.analytics.DiskInfoScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.DnsCacheResolverReport
 import io.github.bitwisecook.bigip.model.analytics.DnsDosReport
 import io.github.bitwisecook.bigip.model.analytics.DnsProfileReport
 import io.github.bitwisecook.bigip.model.analytics.DnsProtocolReport
-import io.github.bitwisecook.bigip.model.analytics.DnsProtocolScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.DnsReport
-import io.github.bitwisecook.bigip.model.analytics.DnsRpzReport
 import io.github.bitwisecook.bigip.model.analytics.DnsScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.DosL3Report
 import io.github.bitwisecook.bigip.model.analytics.DosL3ScheduledReport
@@ -55,8 +45,6 @@ import io.github.bitwisecook.bigip.model.analytics.DosL7Report
 import io.github.bitwisecook.bigip.model.analytics.DosVisAttacksReport
 import io.github.bitwisecook.bigip.model.analytics.DosVisCommonReport
 import io.github.bitwisecook.bigip.model.analytics.DosVisVipsReport
-import io.github.bitwisecook.bigip.model.analytics.FwNatReport
-import io.github.bitwisecook.bigip.model.analytics.FwNatScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.GlobalSettings
 import io.github.bitwisecook.bigip.model.analytics.GtmWideipReport
 import io.github.bitwisecook.bigip.model.analytics.GuiWidget
@@ -68,7 +56,6 @@ import io.github.bitwisecook.bigip.model.analytics.IpLayerReport
 import io.github.bitwisecook.bigip.model.analytics.IpLayerScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.LsnPoolReport
 import io.github.bitwisecook.bigip.model.analytics.LsnPoolScheduledReport
-import io.github.bitwisecook.bigip.model.analytics.MemoryPerProcessReport
 import io.github.bitwisecook.bigip.model.analytics.MemoryReport
 import io.github.bitwisecook.bigip.model.analytics.MemoryScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.NetworkReport
@@ -81,7 +68,6 @@ import io.github.bitwisecook.bigip.model.analytics.PoolTrafficScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.PredefinedReport
 import io.github.bitwisecook.bigip.model.analytics.ProcCpuReport
 import io.github.bitwisecook.bigip.model.analytics.ProcCpuScheduledReport
-import io.github.bitwisecook.bigip.model.analytics.ProtocolInspectionReport
 import io.github.bitwisecook.bigip.model.analytics.ProtocolSecurityHttpReport
 import io.github.bitwisecook.bigip.model.analytics.ProtocolSecurityHttpScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.ProtocolSecurityReport
@@ -93,8 +79,6 @@ import io.github.bitwisecook.bigip.model.analytics.SipReport
 import io.github.bitwisecook.bigip.model.analytics.SipScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.SslOrchestratorReport
 import io.github.bitwisecook.bigip.model.analytics.SslOrchestratorScheduledReport
-import io.github.bitwisecook.bigip.model.analytics.SslOrchestratorServiceVirtualReport
-import io.github.bitwisecook.bigip.model.analytics.SslOrchestratorServiceVirtualScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.SwgBlockedReport
 import io.github.bitwisecook.bigip.model.analytics.SwgBlockedScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.SwgReport
@@ -109,3593 +93,4787 @@ import io.github.bitwisecook.bigip.model.analytics.TrafficClassificationReport
 import io.github.bitwisecook.bigip.model.analytics.TrafficClassificationScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.UdpReport
 import io.github.bitwisecook.bigip.model.analytics.UdpScheduledReport
-import io.github.bitwisecook.bigip.model.analytics.UriType
 import io.github.bitwisecook.bigip.model.analytics.VcmpReport
 import io.github.bitwisecook.bigip.model.analytics.VcmpScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.VirtualReport
 import io.github.bitwisecook.bigip.model.analytics.VirtualScheduledReport
 
 /** device. */
-val AfmSweeperReport.device: String? get() = device().orElse(null)
+val AfmSweeperReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val AfmSweeperReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val AfmSweeperReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val AfmSweeperReport.deviceList: String? get() = deviceList().orElse(null)
+val AfmSweeperReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val AfmSweeperReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val AfmSweeperReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val AfmSweeperReport.drilldown: String? get() = drilldown().orElse(null)
+val AfmSweeperReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val AfmSweeperReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val AfmSweeperReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val AfmSweeperReport.file: String? get() = file().orElse(null)
+val AfmSweeperReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val AfmSweeperReport.format: String? get() = format().orElse(null)
+val AfmSweeperReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val AfmSweeperReport.limit: Long? get() = limit().orNull()
+val AfmSweeperReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val AfmSweeperReport.measures: String? get() = measures().orElse(null)
+val AfmSweeperReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val AfmSweeperReport.orderBy: String? get() = orderBy().orElse(null)
+val AfmSweeperReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val AfmSweeperReport.range: String? get() = range().orElse(null)
+val AfmSweeperReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val AfmSweeperReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val AfmSweeperReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val AfmSweeperReport.viewBy: String? get() = viewBy().orElse(null)
+val AfmSweeperReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val AfmSweeperScheduledReport.appService: String? get() = appService().orElse(null)
+val AfmSweeperScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val AfmSweeperScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val AfmSweeperScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val AfmSweeperScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val AfmSweeperScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val AfmSweeperScheduledReport.frequency: String? get() = frequency().orElse(null)
+val AfmSweeperScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val AfmSweeperScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val AfmSweeperScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val AfmSweeperScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val AfmSweeperScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val AfmSweeperScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val AfmSweeperScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val AfmSweeperScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val AfmSweeperScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val AfmSweeperScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val AfmSweeperScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val AfmSweeperScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val AfmSweeperScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val AfmSweeperScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val AfmSweeperScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val AfmSweeperScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val AfmSweeperScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val AfmSweeperScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val AfmSweeperScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val AfmSweeperScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val AfmSweeperScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val ApplicationSecurityAnomaliesReport.device: String? get() = device().orElse(null)
+val ApplicationSecurityAnomaliesReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val ApplicationSecurityAnomaliesReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val ApplicationSecurityAnomaliesReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val ApplicationSecurityAnomaliesReport.deviceList: String? get() = deviceList().orElse(null)
+val ApplicationSecurityAnomaliesReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val ApplicationSecurityAnomaliesReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val ApplicationSecurityAnomaliesReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val ApplicationSecurityAnomaliesReport.drilldown: String? get() = drilldown().orElse(null)
+val ApplicationSecurityAnomaliesReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val ApplicationSecurityAnomaliesReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val ApplicationSecurityAnomaliesReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val ApplicationSecurityAnomaliesReport.file: String? get() = file().orElse(null)
+val ApplicationSecurityAnomaliesReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val ApplicationSecurityAnomaliesReport.format: String? get() = format().orElse(null)
+val ApplicationSecurityAnomaliesReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val ApplicationSecurityAnomaliesReport.limit: Long? get() = limit().orNull()
+val ApplicationSecurityAnomaliesReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val ApplicationSecurityAnomaliesReport.measures: String? get() = measures().orElse(null)
+val ApplicationSecurityAnomaliesReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val ApplicationSecurityAnomaliesReport.orderBy: String? get() = orderBy().orElse(null)
+val ApplicationSecurityAnomaliesReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val ApplicationSecurityAnomaliesReport.range: String? get() = range().orElse(null)
+val ApplicationSecurityAnomaliesReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val ApplicationSecurityAnomaliesReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val ApplicationSecurityAnomaliesReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val ApplicationSecurityAnomaliesReport.viewBy: String? get() = viewBy().orElse(null)
+val ApplicationSecurityAnomaliesReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val ApplicationSecurityAnomaliesScheduledReport.appService: String? get() = appService().orElse(null)
+val ApplicationSecurityAnomaliesScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val ApplicationSecurityAnomaliesScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val ApplicationSecurityAnomaliesScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val ApplicationSecurityAnomaliesScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val ApplicationSecurityAnomaliesScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val ApplicationSecurityAnomaliesScheduledReport.frequency: String? get() = frequency().orElse(null)
+val ApplicationSecurityAnomaliesScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val ApplicationSecurityAnomaliesScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val ApplicationSecurityAnomaliesScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val ApplicationSecurityAnomaliesScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val ApplicationSecurityAnomaliesScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val ApplicationSecurityAnomaliesScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val ApplicationSecurityAnomaliesScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val ApplicationSecurityAnomaliesScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val ApplicationSecurityAnomaliesScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val ApplicationSecurityAnomaliesScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val ApplicationSecurityAnomaliesScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val ApplicationSecurityAnomaliesScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val ApplicationSecurityAnomaliesScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val ApplicationSecurityAnomaliesScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val ApplicationSecurityAnomaliesScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ApplicationSecurityAnomaliesScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val ApplicationSecurityAnomaliesScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val ApplicationSecurityAnomaliesScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val ApplicationSecurityAnomaliesScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val ApplicationSecurityAnomaliesScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val ApplicationSecurityAnomaliesScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val ApplicationSecurityIncidentsReport.device: String? get() = device().orElse(null)
+val ApplicationSecurityIncidentsReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val ApplicationSecurityIncidentsReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val ApplicationSecurityIncidentsReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val ApplicationSecurityIncidentsReport.deviceList: String? get() = deviceList().orElse(null)
+val ApplicationSecurityIncidentsReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val ApplicationSecurityIncidentsReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val ApplicationSecurityIncidentsReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val ApplicationSecurityIncidentsReport.drilldown: String? get() = drilldown().orElse(null)
+val ApplicationSecurityIncidentsReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val ApplicationSecurityIncidentsReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val ApplicationSecurityIncidentsReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val ApplicationSecurityIncidentsReport.file: String? get() = file().orElse(null)
+val ApplicationSecurityIncidentsReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val ApplicationSecurityIncidentsReport.format: String? get() = format().orElse(null)
+val ApplicationSecurityIncidentsReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val ApplicationSecurityIncidentsReport.limit: Long? get() = limit().orNull()
+val ApplicationSecurityIncidentsReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val ApplicationSecurityIncidentsReport.measures: String? get() = measures().orElse(null)
+val ApplicationSecurityIncidentsReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val ApplicationSecurityIncidentsReport.orderBy: String? get() = orderBy().orElse(null)
+val ApplicationSecurityIncidentsReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val ApplicationSecurityIncidentsReport.range: String? get() = range().orElse(null)
+val ApplicationSecurityIncidentsReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val ApplicationSecurityIncidentsReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val ApplicationSecurityIncidentsReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val ApplicationSecurityIncidentsReport.viewBy: String? get() = viewBy().orElse(null)
+val ApplicationSecurityIncidentsReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
-val ApplicationSecurityNetworkReport.device: String? get() = device().orElse(null)
+val ApplicationSecurityNetworkReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val ApplicationSecurityNetworkReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val ApplicationSecurityNetworkReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val ApplicationSecurityNetworkReport.deviceList: String? get() = deviceList().orElse(null)
+val ApplicationSecurityNetworkReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val ApplicationSecurityNetworkReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val ApplicationSecurityNetworkReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val ApplicationSecurityNetworkReport.drilldown: String? get() = drilldown().orElse(null)
+val ApplicationSecurityNetworkReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val ApplicationSecurityNetworkReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val ApplicationSecurityNetworkReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val ApplicationSecurityNetworkReport.file: String? get() = file().orElse(null)
+val ApplicationSecurityNetworkReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val ApplicationSecurityNetworkReport.format: String? get() = format().orElse(null)
+val ApplicationSecurityNetworkReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val ApplicationSecurityNetworkReport.limit: Long? get() = limit().orNull()
+val ApplicationSecurityNetworkReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val ApplicationSecurityNetworkReport.measures: String? get() = measures().orElse(null)
+val ApplicationSecurityNetworkReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val ApplicationSecurityNetworkReport.orderBy: String? get() = orderBy().orElse(null)
+val ApplicationSecurityNetworkReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val ApplicationSecurityNetworkReport.range: String? get() = range().orElse(null)
+val ApplicationSecurityNetworkReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val ApplicationSecurityNetworkReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val ApplicationSecurityNetworkReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val ApplicationSecurityNetworkReport.viewBy: String? get() = viewBy().orElse(null)
+val ApplicationSecurityNetworkReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val ApplicationSecurityNetworkScheduledReport.appService: String? get() = appService().orElse(null)
+val ApplicationSecurityNetworkScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val ApplicationSecurityNetworkScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val ApplicationSecurityNetworkScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val ApplicationSecurityNetworkScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val ApplicationSecurityNetworkScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val ApplicationSecurityNetworkScheduledReport.frequency: String? get() = frequency().orElse(null)
+val ApplicationSecurityNetworkScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val ApplicationSecurityNetworkScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val ApplicationSecurityNetworkScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val ApplicationSecurityNetworkScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val ApplicationSecurityNetworkScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val ApplicationSecurityNetworkScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val ApplicationSecurityNetworkScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val ApplicationSecurityNetworkScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val ApplicationSecurityNetworkScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val ApplicationSecurityNetworkScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val ApplicationSecurityNetworkScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val ApplicationSecurityNetworkScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val ApplicationSecurityNetworkScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val ApplicationSecurityNetworkScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val ApplicationSecurityNetworkScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ApplicationSecurityNetworkScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val ApplicationSecurityNetworkScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val ApplicationSecurityNetworkScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val ApplicationSecurityNetworkScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val ApplicationSecurityNetworkScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val ApplicationSecurityNetworkScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val ApplicationSecurityReport.device: String? get() = device().orElse(null)
+val ApplicationSecurityReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val ApplicationSecurityReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val ApplicationSecurityReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val ApplicationSecurityReport.deviceList: String? get() = deviceList().orElse(null)
+val ApplicationSecurityReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val ApplicationSecurityReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val ApplicationSecurityReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val ApplicationSecurityReport.drilldown: String? get() = drilldown().orElse(null)
+val ApplicationSecurityReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val ApplicationSecurityReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val ApplicationSecurityReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val ApplicationSecurityReport.file: String? get() = file().orElse(null)
+val ApplicationSecurityReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val ApplicationSecurityReport.format: String? get() = format().orElse(null)
+val ApplicationSecurityReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val ApplicationSecurityReport.limit: Long? get() = limit().orNull()
+val ApplicationSecurityReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val ApplicationSecurityReport.measures: String? get() = measures().orElse(null)
+val ApplicationSecurityReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val ApplicationSecurityReport.orderBy: String? get() = orderBy().orElse(null)
+val ApplicationSecurityReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val ApplicationSecurityReport.range: String? get() = range().orElse(null)
+val ApplicationSecurityReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val ApplicationSecurityReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val ApplicationSecurityReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val ApplicationSecurityReport.viewBy: String? get() = viewBy().orElse(null)
+val ApplicationSecurityReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val ApplicationSecurityScheduledReport.appService: String? get() = appService().orElse(null)
+val ApplicationSecurityScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val ApplicationSecurityScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val ApplicationSecurityScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val ApplicationSecurityScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val ApplicationSecurityScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val ApplicationSecurityScheduledReport.frequency: String? get() = frequency().orElse(null)
+val ApplicationSecurityScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val ApplicationSecurityScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val ApplicationSecurityScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val ApplicationSecurityScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val ApplicationSecurityScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val ApplicationSecurityScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val ApplicationSecurityScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val ApplicationSecurityScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val ApplicationSecurityScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val ApplicationSecurityScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val ApplicationSecurityScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val ApplicationSecurityScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val ApplicationSecurityScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val ApplicationSecurityScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val ApplicationSecurityScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ApplicationSecurityScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val ApplicationSecurityScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val ApplicationSecurityScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val ApplicationSecurityScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val ApplicationSecurityScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val ApplicationSecurityScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val AsmBypassReport.device: String? get() = device().orElse(null)
+val AsmBypassReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val AsmBypassReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val AsmBypassReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val AsmBypassReport.deviceList: String? get() = deviceList().orElse(null)
+val AsmBypassReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val AsmBypassReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val AsmBypassReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val AsmBypassReport.drilldown: String? get() = drilldown().orElse(null)
+val AsmBypassReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val AsmBypassReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val AsmBypassReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val AsmBypassReport.file: String? get() = file().orElse(null)
+val AsmBypassReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val AsmBypassReport.format: String? get() = format().orElse(null)
+val AsmBypassReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val AsmBypassReport.limit: Long? get() = limit().orNull()
+val AsmBypassReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val AsmBypassReport.measures: String? get() = measures().orElse(null)
+val AsmBypassReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val AsmBypassReport.orderBy: String? get() = orderBy().orElse(null)
+val AsmBypassReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val AsmBypassReport.range: String? get() = range().orElse(null)
+val AsmBypassReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val AsmBypassReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val AsmBypassReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val AsmBypassReport.viewBy: String? get() = viewBy().orElse(null)
+val AsmBypassReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val AsmBypassScheduledReport.appService: String? get() = appService().orElse(null)
+val AsmBypassScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val AsmBypassScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val AsmBypassScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val AsmBypassScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val AsmBypassScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val AsmBypassScheduledReport.frequency: String? get() = frequency().orElse(null)
+val AsmBypassScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val AsmBypassScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val AsmBypassScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val AsmBypassScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val AsmBypassScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val AsmBypassScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val AsmBypassScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val AsmBypassScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val AsmBypassScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val AsmBypassScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val AsmBypassScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val AsmBypassScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val AsmBypassScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val AsmBypassScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val AsmBypassScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val AsmBypassScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val AsmBypassScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val AsmBypassScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val AsmBypassScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val AsmBypassScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val AsmBypassScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val AsmCpuReport.device: String? get() = device().orElse(null)
+val AsmCpuReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val AsmCpuReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val AsmCpuReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val AsmCpuReport.deviceList: String? get() = deviceList().orElse(null)
+val AsmCpuReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val AsmCpuReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val AsmCpuReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val AsmCpuReport.drilldown: String? get() = drilldown().orElse(null)
+val AsmCpuReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val AsmCpuReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val AsmCpuReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val AsmCpuReport.file: String? get() = file().orElse(null)
+val AsmCpuReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val AsmCpuReport.format: String? get() = format().orElse(null)
+val AsmCpuReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val AsmCpuReport.limit: Long? get() = limit().orNull()
+val AsmCpuReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val AsmCpuReport.measures: String? get() = measures().orElse(null)
+val AsmCpuReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val AsmCpuReport.orderBy: String? get() = orderBy().orElse(null)
+val AsmCpuReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val AsmCpuReport.range: String? get() = range().orElse(null)
+val AsmCpuReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val AsmCpuReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val AsmCpuReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val AsmCpuReport.viewBy: String? get() = viewBy().orElse(null)
+val AsmCpuReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val AsmCpuScheduledReport.appService: String? get() = appService().orElse(null)
+val AsmCpuScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val AsmCpuScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val AsmCpuScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val AsmCpuScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val AsmCpuScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val AsmCpuScheduledReport.frequency: String? get() = frequency().orElse(null)
+val AsmCpuScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val AsmCpuScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val AsmCpuScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val AsmCpuScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val AsmCpuScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val AsmCpuScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val AsmCpuScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val AsmCpuScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val AsmCpuScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val AsmCpuScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val AsmCpuScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val AsmCpuScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val AsmCpuScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val AsmCpuScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val AsmCpuScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val AsmCpuScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val AsmCpuScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val AsmCpuScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val AsmCpuScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val AsmCpuScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val AsmCpuScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val AsmEnforcedEntitiesReport.device: String? get() = device().orElse(null)
+val AsmEnforcedEntitiesReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val AsmEnforcedEntitiesReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val AsmEnforcedEntitiesReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val AsmEnforcedEntitiesReport.deviceList: String? get() = deviceList().orElse(null)
+val AsmEnforcedEntitiesReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val AsmEnforcedEntitiesReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val AsmEnforcedEntitiesReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val AsmEnforcedEntitiesReport.drilldown: String? get() = drilldown().orElse(null)
+val AsmEnforcedEntitiesReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val AsmEnforcedEntitiesReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val AsmEnforcedEntitiesReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val AsmEnforcedEntitiesReport.file: String? get() = file().orElse(null)
+val AsmEnforcedEntitiesReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val AsmEnforcedEntitiesReport.format: String? get() = format().orElse(null)
+val AsmEnforcedEntitiesReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val AsmEnforcedEntitiesReport.limit: Long? get() = limit().orNull()
+val AsmEnforcedEntitiesReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val AsmEnforcedEntitiesReport.measures: String? get() = measures().orElse(null)
+val AsmEnforcedEntitiesReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val AsmEnforcedEntitiesReport.orderBy: String? get() = orderBy().orElse(null)
+val AsmEnforcedEntitiesReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val AsmEnforcedEntitiesReport.range: String? get() = range().orElse(null)
+val AsmEnforcedEntitiesReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val AsmEnforcedEntitiesReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val AsmEnforcedEntitiesReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val AsmEnforcedEntitiesReport.viewBy: String? get() = viewBy().orElse(null)
+val AsmEnforcedEntitiesReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
-val AsmLearningSuggestionsReport.device: String? get() = device().orElse(null)
+val AsmLearningSuggestionsReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val AsmLearningSuggestionsReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val AsmLearningSuggestionsReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val AsmLearningSuggestionsReport.deviceList: String? get() = deviceList().orElse(null)
+val AsmLearningSuggestionsReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val AsmLearningSuggestionsReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val AsmLearningSuggestionsReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val AsmLearningSuggestionsReport.drilldown: String? get() = drilldown().orElse(null)
+val AsmLearningSuggestionsReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val AsmLearningSuggestionsReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val AsmLearningSuggestionsReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val AsmLearningSuggestionsReport.file: String? get() = file().orElse(null)
+val AsmLearningSuggestionsReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val AsmLearningSuggestionsReport.format: String? get() = format().orElse(null)
+val AsmLearningSuggestionsReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val AsmLearningSuggestionsReport.limit: Long? get() = limit().orNull()
+val AsmLearningSuggestionsReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val AsmLearningSuggestionsReport.measures: String? get() = measures().orElse(null)
+val AsmLearningSuggestionsReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val AsmLearningSuggestionsReport.orderBy: String? get() = orderBy().orElse(null)
+val AsmLearningSuggestionsReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val AsmLearningSuggestionsReport.range: String? get() = range().orElse(null)
+val AsmLearningSuggestionsReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val AsmLearningSuggestionsReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val AsmLearningSuggestionsReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val AsmLearningSuggestionsReport.viewBy: String? get() = viewBy().orElse(null)
+val AsmLearningSuggestionsReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
-val AsmMemoryReport.device: String? get() = device().orElse(null)
+val AsmMemoryReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val AsmMemoryReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val AsmMemoryReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val AsmMemoryReport.deviceList: String? get() = deviceList().orElse(null)
+val AsmMemoryReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val AsmMemoryReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val AsmMemoryReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val AsmMemoryReport.drilldown: String? get() = drilldown().orElse(null)
+val AsmMemoryReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val AsmMemoryReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val AsmMemoryReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val AsmMemoryReport.file: String? get() = file().orElse(null)
+val AsmMemoryReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val AsmMemoryReport.format: String? get() = format().orElse(null)
+val AsmMemoryReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val AsmMemoryReport.limit: Long? get() = limit().orNull()
+val AsmMemoryReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val AsmMemoryReport.measures: String? get() = measures().orElse(null)
+val AsmMemoryReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val AsmMemoryReport.orderBy: String? get() = orderBy().orElse(null)
+val AsmMemoryReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val AsmMemoryReport.range: String? get() = range().orElse(null)
+val AsmMemoryReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val AsmMemoryReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val AsmMemoryReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val AsmMemoryReport.viewBy: String? get() = viewBy().orElse(null)
+val AsmMemoryReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val AsmMemoryScheduledReport.appService: String? get() = appService().orElse(null)
+val AsmMemoryScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val AsmMemoryScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val AsmMemoryScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val AsmMemoryScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val AsmMemoryScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val AsmMemoryScheduledReport.frequency: String? get() = frequency().orElse(null)
+val AsmMemoryScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val AsmMemoryScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val AsmMemoryScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val AsmMemoryScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val AsmMemoryScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val AsmMemoryScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val AsmMemoryScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val AsmMemoryScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val AsmMemoryScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val AsmMemoryScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val AsmMemoryScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val AsmMemoryScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val AsmMemoryScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val AsmMemoryScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val AsmMemoryScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val AsmMemoryScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val AsmMemoryScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val AsmMemoryScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val AsmMemoryScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val AsmMemoryScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val AsmMemoryScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val AsmPolicyChangesReport.device: String? get() = device().orElse(null)
+val AsmPolicyChangesReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val AsmPolicyChangesReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val AsmPolicyChangesReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val AsmPolicyChangesReport.deviceList: String? get() = deviceList().orElse(null)
+val AsmPolicyChangesReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val AsmPolicyChangesReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val AsmPolicyChangesReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val AsmPolicyChangesReport.drilldown: String? get() = drilldown().orElse(null)
+val AsmPolicyChangesReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val AsmPolicyChangesReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val AsmPolicyChangesReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val AsmPolicyChangesReport.file: String? get() = file().orElse(null)
+val AsmPolicyChangesReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val AsmPolicyChangesReport.format: String? get() = format().orElse(null)
+val AsmPolicyChangesReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val AsmPolicyChangesReport.limit: Long? get() = limit().orNull()
+val AsmPolicyChangesReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val AsmPolicyChangesReport.measures: String? get() = measures().orElse(null)
+val AsmPolicyChangesReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val AsmPolicyChangesReport.orderBy: String? get() = orderBy().orElse(null)
+val AsmPolicyChangesReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val AsmPolicyChangesReport.range: String? get() = range().orElse(null)
+val AsmPolicyChangesReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val AsmPolicyChangesReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val AsmPolicyChangesReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val AsmPolicyChangesReport.viewBy: String? get() = viewBy().orElse(null)
+val AsmPolicyChangesReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
-val CpuReport.device: String? get() = device().orElse(null)
+val CpuReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val CpuReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val CpuReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val CpuReport.deviceList: String? get() = deviceList().orElse(null)
+val CpuReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val CpuReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val CpuReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val CpuReport.drilldown: String? get() = drilldown().orElse(null)
+val CpuReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val CpuReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val CpuReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val CpuReport.file: String? get() = file().orElse(null)
+val CpuReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val CpuReport.format: String? get() = format().orElse(null)
+val CpuReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val CpuReport.limit: Long? get() = limit().orNull()
+val CpuReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val CpuReport.measures: String? get() = measures().orElse(null)
+val CpuReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val CpuReport.orderBy: String? get() = orderBy().orElse(null)
+val CpuReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val CpuReport.range: String? get() = range().orElse(null)
+val CpuReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val CpuReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val CpuReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val CpuReport.viewBy: String? get() = viewBy().orElse(null)
+val CpuReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val CpuScheduledReport.appService: String? get() = appService().orElse(null)
+val CpuScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val CpuScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val CpuScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val CpuScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val CpuScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val CpuScheduledReport.frequency: String? get() = frequency().orElse(null)
+val CpuScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val CpuScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val CpuScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val CpuScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val CpuScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val CpuScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val CpuScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val CpuScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val CpuScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val CpuScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val CpuScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val CpuScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val CpuScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val CpuScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val CpuScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val CpuScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val CpuScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val CpuScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val CpuScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val CpuScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val CpuScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val DiskInfoReport.device: String? get() = device().orElse(null)
+val DiskInfoReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val DiskInfoReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val DiskInfoReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val DiskInfoReport.deviceList: String? get() = deviceList().orElse(null)
+val DiskInfoReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val DiskInfoReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val DiskInfoReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val DiskInfoReport.drilldown: String? get() = drilldown().orElse(null)
+val DiskInfoReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val DiskInfoReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val DiskInfoReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val DiskInfoReport.file: String? get() = file().orElse(null)
+val DiskInfoReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DiskInfoReport.format: String? get() = format().orElse(null)
+val DiskInfoReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val DiskInfoReport.limit: Long? get() = limit().orNull()
+val DiskInfoReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val DiskInfoReport.measures: String? get() = measures().orElse(null)
+val DiskInfoReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val DiskInfoReport.orderBy: String? get() = orderBy().orElse(null)
+val DiskInfoReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val DiskInfoReport.range: String? get() = range().orElse(null)
+val DiskInfoReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DiskInfoReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val DiskInfoReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val DiskInfoReport.viewBy: String? get() = viewBy().orElse(null)
+val DiskInfoReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val DiskInfoScheduledReport.appService: String? get() = appService().orElse(null)
+val DiskInfoScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val DiskInfoScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val DiskInfoScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val DiskInfoScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val DiskInfoScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val DiskInfoScheduledReport.frequency: String? get() = frequency().orElse(null)
+val DiskInfoScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val DiskInfoScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val DiskInfoScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val DiskInfoScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val DiskInfoScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val DiskInfoScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val DiskInfoScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val DiskInfoScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val DiskInfoScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val DiskInfoScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val DiskInfoScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val DiskInfoScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val DiskInfoScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val DiskInfoScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val DiskInfoScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val DiskInfoScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val DiskInfoScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val DiskInfoScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val DiskInfoScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val DiskInfoScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val DiskInfoScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val DnsCacheResolverReport.device: String? get() = device().orElse(null)
+val DnsCacheResolverReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val DnsCacheResolverReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val DnsCacheResolverReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val DnsCacheResolverReport.deviceList: String? get() = deviceList().orElse(null)
+val DnsCacheResolverReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val DnsCacheResolverReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val DnsCacheResolverReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val DnsCacheResolverReport.drilldown: String? get() = drilldown().orElse(null)
+val DnsCacheResolverReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val DnsCacheResolverReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val DnsCacheResolverReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val DnsCacheResolverReport.file: String? get() = file().orElse(null)
+val DnsCacheResolverReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DnsCacheResolverReport.format: String? get() = format().orElse(null)
+val DnsCacheResolverReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val DnsCacheResolverReport.limit: Long? get() = limit().orNull()
+val DnsCacheResolverReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val DnsCacheResolverReport.measures: String? get() = measures().orElse(null)
+val DnsCacheResolverReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val DnsCacheResolverReport.orderBy: String? get() = orderBy().orElse(null)
+val DnsCacheResolverReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val DnsCacheResolverReport.range: String? get() = range().orElse(null)
+val DnsCacheResolverReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DnsCacheResolverReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val DnsCacheResolverReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val DnsCacheResolverReport.viewBy: String? get() = viewBy().orElse(null)
+val DnsCacheResolverReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
-val DnsDosReport.device: String? get() = device().orElse(null)
+val DnsDosReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val DnsDosReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val DnsDosReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val DnsDosReport.deviceList: String? get() = deviceList().orElse(null)
+val DnsDosReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val DnsDosReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val DnsDosReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val DnsDosReport.drilldown: String? get() = drilldown().orElse(null)
+val DnsDosReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val DnsDosReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val DnsDosReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val DnsDosReport.file: String? get() = file().orElse(null)
+val DnsDosReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DnsDosReport.format: String? get() = format().orElse(null)
+val DnsDosReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val DnsDosReport.limit: Long? get() = limit().orNull()
+val DnsDosReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val DnsDosReport.measures: String? get() = measures().orElse(null)
+val DnsDosReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val DnsDosReport.orderBy: String? get() = orderBy().orElse(null)
+val DnsDosReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val DnsDosReport.range: String? get() = range().orElse(null)
+val DnsDosReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DnsDosReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val DnsDosReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val DnsDosReport.viewBy: String? get() = viewBy().orElse(null)
+val DnsDosReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
-val DnsProfileReport.device: String? get() = device().orElse(null)
+val DnsProfileReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val DnsProfileReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val DnsProfileReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val DnsProfileReport.deviceList: String? get() = deviceList().orElse(null)
+val DnsProfileReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val DnsProfileReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val DnsProfileReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val DnsProfileReport.drilldown: String? get() = drilldown().orElse(null)
+val DnsProfileReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val DnsProfileReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val DnsProfileReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val DnsProfileReport.file: String? get() = file().orElse(null)
+val DnsProfileReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DnsProfileReport.format: String? get() = format().orElse(null)
+val DnsProfileReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val DnsProfileReport.limit: Long? get() = limit().orNull()
+val DnsProfileReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val DnsProfileReport.measures: String? get() = measures().orElse(null)
+val DnsProfileReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val DnsProfileReport.orderBy: String? get() = orderBy().orElse(null)
+val DnsProfileReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val DnsProfileReport.range: String? get() = range().orElse(null)
+val DnsProfileReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DnsProfileReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val DnsProfileReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val DnsProfileReport.viewBy: String? get() = viewBy().orElse(null)
+val DnsProfileReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
-val DnsProtocolReport.device: String? get() = device().orElse(null)
+val DnsProtocolReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val DnsProtocolReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val DnsProtocolReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val DnsProtocolReport.deviceList: String? get() = deviceList().orElse(null)
+val DnsProtocolReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val DnsProtocolReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val DnsProtocolReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val DnsProtocolReport.drilldown: String? get() = drilldown().orElse(null)
+val DnsProtocolReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val DnsProtocolReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val DnsProtocolReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val DnsProtocolReport.file: String? get() = file().orElse(null)
+val DnsProtocolReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DnsProtocolReport.format: String? get() = format().orElse(null)
+val DnsProtocolReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val DnsProtocolReport.limit: Long? get() = limit().orNull()
+val DnsProtocolReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val DnsProtocolReport.measures: String? get() = measures().orElse(null)
+val DnsProtocolReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val DnsProtocolReport.orderBy: String? get() = orderBy().orElse(null)
+val DnsProtocolReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val DnsProtocolReport.range: String? get() = range().orElse(null)
+val DnsProtocolReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DnsProtocolReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val DnsProtocolReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val DnsProtocolReport.viewBy: String? get() = viewBy().orElse(null)
+val DnsProtocolReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
-val DnsReport.device: String? get() = device().orElse(null)
+val DnsReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val DnsReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val DnsReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val DnsReport.deviceList: String? get() = deviceList().orElse(null)
+val DnsReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val DnsReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val DnsReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val DnsReport.drilldown: String? get() = drilldown().orElse(null)
+val DnsReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val DnsReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val DnsReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val DnsReport.file: String? get() = file().orElse(null)
+val DnsReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DnsReport.format: String? get() = format().orElse(null)
+val DnsReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val DnsReport.limit: Long? get() = limit().orNull()
+val DnsReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val DnsReport.measures: String? get() = measures().orElse(null)
+val DnsReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val DnsReport.orderBy: String? get() = orderBy().orElse(null)
+val DnsReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val DnsReport.range: String? get() = range().orElse(null)
+val DnsReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DnsReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val DnsReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val DnsReport.viewBy: String? get() = viewBy().orElse(null)
+val DnsReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val DnsScheduledReport.appService: String? get() = appService().orElse(null)
+val DnsScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val DnsScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val DnsScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val DnsScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val DnsScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val DnsScheduledReport.frequency: String? get() = frequency().orElse(null)
+val DnsScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val DnsScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val DnsScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val DnsScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val DnsScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val DnsScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val DnsScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val DnsScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val DnsScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val DnsScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val DnsScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val DnsScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val DnsScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val DnsScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val DnsScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val DnsScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val DnsScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val DnsScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val DnsScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val DnsScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val DnsScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val DosL3Report.device: String? get() = device().orElse(null)
+val DosL3Report.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val DosL3Report.deviceGroup: String? get() = deviceGroup().orElse(null)
+val DosL3Report.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val DosL3Report.deviceList: String? get() = deviceList().orElse(null)
+val DosL3Report.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val DosL3Report.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val DosL3Report.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val DosL3Report.drilldown: String? get() = drilldown().orElse(null)
+val DosL3Report.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val DosL3Report.emailAddresses: String? get() = emailAddresses().orElse(null)
+val DosL3Report.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val DosL3Report.file: String? get() = file().orElse(null)
+val DosL3Report.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DosL3Report.format: String? get() = format().orElse(null)
+val DosL3Report.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val DosL3Report.limit: Long? get() = limit().orNull()
+val DosL3Report.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val DosL3Report.measures: String? get() = measures().orElse(null)
+val DosL3Report.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val DosL3Report.orderBy: String? get() = orderBy().orElse(null)
+val DosL3Report.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val DosL3Report.range: String? get() = range().orElse(null)
+val DosL3Report.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DosL3Report.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val DosL3Report.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val DosL3Report.viewBy: String? get() = viewBy().orElse(null)
+val DosL3Report.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val DosL3ScheduledReport.appService: String? get() = appService().orElse(null)
+val DosL3ScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val DosL3ScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val DosL3ScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val DosL3ScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val DosL3ScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val DosL3ScheduledReport.frequency: String? get() = frequency().orElse(null)
+val DosL3ScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val DosL3ScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val DosL3ScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val DosL3ScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val DosL3ScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val DosL3ScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val DosL3ScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val DosL3ScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val DosL3ScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val DosL3ScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val DosL3ScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val DosL3ScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val DosL3ScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val DosL3ScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val DosL3ScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val DosL3ScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val DosL3ScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val DosL3ScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val DosL3ScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val DosL3ScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val DosL3ScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val DosL7Report.device: String? get() = device().orElse(null)
+val DosL7Report.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val DosL7Report.deviceGroup: String? get() = deviceGroup().orElse(null)
+val DosL7Report.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val DosL7Report.deviceList: String? get() = deviceList().orElse(null)
+val DosL7Report.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val DosL7Report.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val DosL7Report.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val DosL7Report.drilldown: String? get() = drilldown().orElse(null)
+val DosL7Report.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val DosL7Report.emailAddresses: String? get() = emailAddresses().orElse(null)
+val DosL7Report.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val DosL7Report.file: String? get() = file().orElse(null)
+val DosL7Report.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DosL7Report.format: String? get() = format().orElse(null)
+val DosL7Report.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val DosL7Report.limit: Long? get() = limit().orNull()
+val DosL7Report.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val DosL7Report.measures: String? get() = measures().orElse(null)
+val DosL7Report.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val DosL7Report.orderBy: String? get() = orderBy().orElse(null)
+val DosL7Report.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val DosL7Report.range: String? get() = range().orElse(null)
+val DosL7Report.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DosL7Report.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val DosL7Report.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val DosL7Report.viewBy: String? get() = viewBy().orElse(null)
+val DosL7Report.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
-val DosVisAttacksReport.device: String? get() = device().orElse(null)
+val DosVisAttacksReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val DosVisAttacksReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val DosVisAttacksReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val DosVisAttacksReport.deviceList: String? get() = deviceList().orElse(null)
+val DosVisAttacksReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val DosVisAttacksReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val DosVisAttacksReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val DosVisAttacksReport.drilldown: String? get() = drilldown().orElse(null)
+val DosVisAttacksReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val DosVisAttacksReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val DosVisAttacksReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val DosVisAttacksReport.file: String? get() = file().orElse(null)
+val DosVisAttacksReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DosVisAttacksReport.format: String? get() = format().orElse(null)
+val DosVisAttacksReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val DosVisAttacksReport.limit: Long? get() = limit().orNull()
+val DosVisAttacksReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val DosVisAttacksReport.measures: String? get() = measures().orElse(null)
+val DosVisAttacksReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val DosVisAttacksReport.orderBy: String? get() = orderBy().orElse(null)
+val DosVisAttacksReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val DosVisAttacksReport.range: String? get() = range().orElse(null)
+val DosVisAttacksReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DosVisAttacksReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val DosVisAttacksReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val DosVisAttacksReport.viewBy: String? get() = viewBy().orElse(null)
+val DosVisAttacksReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
-val DosVisCommonReport.device: String? get() = device().orElse(null)
+val DosVisCommonReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val DosVisCommonReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val DosVisCommonReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val DosVisCommonReport.deviceList: String? get() = deviceList().orElse(null)
+val DosVisCommonReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val DosVisCommonReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val DosVisCommonReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val DosVisCommonReport.drilldown: String? get() = drilldown().orElse(null)
+val DosVisCommonReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val DosVisCommonReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val DosVisCommonReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val DosVisCommonReport.file: String? get() = file().orElse(null)
+val DosVisCommonReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DosVisCommonReport.format: String? get() = format().orElse(null)
+val DosVisCommonReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val DosVisCommonReport.limit: Long? get() = limit().orNull()
+val DosVisCommonReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val DosVisCommonReport.measures: String? get() = measures().orElse(null)
+val DosVisCommonReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val DosVisCommonReport.orderBy: String? get() = orderBy().orElse(null)
+val DosVisCommonReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val DosVisCommonReport.range: String? get() = range().orElse(null)
+val DosVisCommonReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DosVisCommonReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val DosVisCommonReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val DosVisCommonReport.viewBy: String? get() = viewBy().orElse(null)
+val DosVisCommonReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
-val DosVisVipsReport.device: String? get() = device().orElse(null)
+val DosVisVipsReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val DosVisVipsReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val DosVisVipsReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val DosVisVipsReport.deviceList: String? get() = deviceList().orElse(null)
+val DosVisVipsReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val DosVisVipsReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val DosVisVipsReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val DosVisVipsReport.drilldown: String? get() = drilldown().orElse(null)
+val DosVisVipsReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val DosVisVipsReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val DosVisVipsReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val DosVisVipsReport.file: String? get() = file().orElse(null)
+val DosVisVipsReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DosVisVipsReport.format: String? get() = format().orElse(null)
+val DosVisVipsReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val DosVisVipsReport.limit: Long? get() = limit().orNull()
+val DosVisVipsReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val DosVisVipsReport.measures: String? get() = measures().orElse(null)
+val DosVisVipsReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val DosVisVipsReport.orderBy: String? get() = orderBy().orElse(null)
+val DosVisVipsReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val DosVisVipsReport.range: String? get() = range().orElse(null)
+val DosVisVipsReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DosVisVipsReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val DosVisVipsReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val DosVisVipsReport.viewBy: String? get() = viewBy().orElse(null)
+val DosVisVipsReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** avrd-debug-mode. Default: `disabled`. */
-val GlobalSettings.avrdDebugMode: String? get() = avrdDebugMode().orElse(null)
+val GlobalSettings.avrdDebugMode: String?
+    get() = avrdDebugMode().orElse(null)
 
 /** avrd-interval. Default: `300`. */
-val GlobalSettings.avrdInterval: Long? get() = avrdInterval().orNull()
+val GlobalSettings.avrdInterval: Long?
+    get() = avrdInterval().orNull()
 
 /** disable-all-internal-logging. Default: `disabled`. */
-val GlobalSettings.disableAllInternalLogging: String? get() = disableAllInternalLogging().orElse(null)
+val GlobalSettings.disableAllInternalLogging: String?
+    get() = disableAllInternalLogging().orElse(null)
 
 /** ecm-address. */
-val GlobalSettings.ecmAddress: String? get() = ecmAddress().orElse(null)
+val GlobalSettings.ecmAddress: String?
+    get() = ecmAddress().orElse(null)
 
 /** ecm-port. */
-val GlobalSettings.ecmPort: Long? get() = ecmPort().orNull()
+val GlobalSettings.ecmPort: Long?
+    get() = ecmPort().orNull()
 
 /** external-logging-publisher. */
-val GlobalSettings.externalLoggingPublisher: String? get() = externalLoggingPublisher().orElse(null)
+val GlobalSettings.externalLoggingPublisher: String?
+    get() = externalLoggingPublisher().orElse(null)
 
 /** tm-name. */
-val GlobalSettings.tmName: String? get() = tmName().orElse(null)
+val GlobalSettings.tmName: String?
+    get() = tmName().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val GlobalSettings.tmPartition: String? get() = tmPartition().orElse(null)
+val GlobalSettings.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** use-ecm. Default: `disabled`. */
-val GlobalSettings.useEcm: String? get() = useEcm().orElse(null)
+val GlobalSettings.useEcm: String?
+    get() = useEcm().orElse(null)
 
 /** use-hsl. Default: `disabled`. */
-val GlobalSettings.useHsl: String? get() = useHsl().orElse(null)
+val GlobalSettings.useHsl: String?
+    get() = useHsl().orElse(null)
 
 /** use-offbox. Default: `disabled`. */
-val GlobalSettings.useOffbox: String? get() = useOffbox().orElse(null)
+val GlobalSettings.useOffbox: String?
+    get() = useOffbox().orElse(null)
 
 /** device. */
-val GtmWideipReport.device: String? get() = device().orElse(null)
+val GtmWideipReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val GtmWideipReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val GtmWideipReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val GtmWideipReport.deviceList: String? get() = deviceList().orElse(null)
+val GtmWideipReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val GtmWideipReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val GtmWideipReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val GtmWideipReport.drilldown: String? get() = drilldown().orElse(null)
+val GtmWideipReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val GtmWideipReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val GtmWideipReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val GtmWideipReport.file: String? get() = file().orElse(null)
+val GtmWideipReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val GtmWideipReport.format: String? get() = format().orElse(null)
+val GtmWideipReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val GtmWideipReport.limit: Long? get() = limit().orNull()
+val GtmWideipReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val GtmWideipReport.measures: String? get() = measures().orElse(null)
+val GtmWideipReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val GtmWideipReport.orderBy: String? get() = orderBy().orElse(null)
+val GtmWideipReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val GtmWideipReport.range: String? get() = range().orElse(null)
+val GtmWideipReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val GtmWideipReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val GtmWideipReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val GtmWideipReport.viewBy: String? get() = viewBy().orElse(null)
+val GtmWideipReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val GuiWidget.appService: String? get() = appService().orElse(null)
+val GuiWidget.appService: String?
+    get() = appService().orElse(null)
 
 /** cent-report-destination-id. */
-val GuiWidget.centReportDestinationId: String? get() = centReportDestinationId().orElse(null)
+val GuiWidget.centReportDestinationId: String?
+    get() = centReportDestinationId().orElse(null)
 
 /** cent-report-destination-type. Default: `none`. */
-val GuiWidget.centReportDestinationType: String? get() = centReportDestinationType().orElse(null)
+val GuiWidget.centReportDestinationType: String?
+    get() = centReportDestinationType().orElse(null)
 
 /** drilldown-entities. */
-val GuiWidget.drilldownEntities: String? get() = drilldownEntities().orElse(null)
+val GuiWidget.drilldownEntities: String?
+    get() = drilldownEntities().orElse(null)
 
 /** drilldown-values. */
-val GuiWidget.drilldownValues: String? get() = drilldownValues().orElse(null)
+val GuiWidget.drilldownValues: String?
+    get() = drilldownValues().orElse(null)
 
 /** entity-show-count. Default: `10`. */
-val GuiWidget.entityShowCount: Long? get() = entityShowCount().orNull()
+val GuiWidget.entityShowCount: Long?
+    get() = entityShowCount().orNull()
 
 /** gui-pagecode. */
-val GuiWidget.guiPagecode: String? get() = guiPagecode().orElse(null)
+val GuiWidget.guiPagecode: String?
+    get() = guiPagecode().orElse(null)
 
 /** metrics. */
-val GuiWidget.metrics: String? get() = metrics().orElse(null)
+val GuiWidget.metrics: String?
+    get() = metrics().orElse(null)
 
 /** module. */
-val GuiWidget.module: String? get() = module().orElse(null)
+val GuiWidget.module: String?
+    get() = module().orElse(null)
 
 /** order-on-page. */
-val GuiWidget.orderOnPage: Long? get() = orderOnPage().orNull()
+val GuiWidget.orderOnPage: Long?
+    get() = orderOnPage().orNull()
 
 /** period. */
-val GuiWidget.period: Long? get() = period().orNull()
+val GuiWidget.period: Long?
+    get() = period().orNull()
 
 /** username. */
-val GuiWidget.username: String? get() = username().orElse(null)
+val GuiWidget.username: String?
+    get() = username().orElse(null)
 
 /** view-by. */
-val GuiWidget.viewBy: String? get() = viewBy().orElse(null)
+val GuiWidget.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** widget-type. */
-val GuiWidget.widgetType: Long? get() = widgetType().orNull()
+val GuiWidget.widgetType: Long?
+    get() = widgetType().orNull()
 
 /** device. */
-val HttpReport.device: String? get() = device().orElse(null)
+val HttpReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val HttpReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val HttpReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val HttpReport.deviceList: String? get() = deviceList().orElse(null)
+val HttpReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val HttpReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val HttpReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val HttpReport.drilldown: String? get() = drilldown().orElse(null)
+val HttpReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val HttpReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val HttpReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val HttpReport.file: String? get() = file().orElse(null)
+val HttpReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val HttpReport.format: String? get() = format().orElse(null)
+val HttpReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val HttpReport.limit: Long? get() = limit().orNull()
+val HttpReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val HttpReport.measures: String? get() = measures().orElse(null)
+val HttpReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val HttpReport.orderBy: String? get() = orderBy().orElse(null)
+val HttpReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val HttpReport.range: String? get() = range().orElse(null)
+val HttpReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val HttpReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val HttpReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val HttpReport.viewBy: String? get() = viewBy().orElse(null)
+val HttpReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val HttpScheduledReport.appService: String? get() = appService().orElse(null)
+val HttpScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val HttpScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val HttpScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val HttpScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val HttpScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val HttpScheduledReport.frequency: String? get() = frequency().orElse(null)
+val HttpScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val HttpScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val HttpScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val HttpScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val HttpScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val HttpScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val HttpScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val HttpScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val HttpScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val HttpScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val HttpScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val HttpScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val HttpScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val HttpScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val HttpScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val HttpScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val HttpScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val HttpScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val HttpScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val HttpScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val HttpScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val IpIntelligenceReport.device: String? get() = device().orElse(null)
+val IpIntelligenceReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val IpIntelligenceReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val IpIntelligenceReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val IpIntelligenceReport.deviceList: String? get() = deviceList().orElse(null)
+val IpIntelligenceReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val IpIntelligenceReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val IpIntelligenceReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val IpIntelligenceReport.drilldown: String? get() = drilldown().orElse(null)
+val IpIntelligenceReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val IpIntelligenceReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val IpIntelligenceReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val IpIntelligenceReport.file: String? get() = file().orElse(null)
+val IpIntelligenceReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val IpIntelligenceReport.format: String? get() = format().orElse(null)
+val IpIntelligenceReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val IpIntelligenceReport.limit: Long? get() = limit().orNull()
+val IpIntelligenceReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val IpIntelligenceReport.measures: String? get() = measures().orElse(null)
+val IpIntelligenceReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val IpIntelligenceReport.orderBy: String? get() = orderBy().orElse(null)
+val IpIntelligenceReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val IpIntelligenceReport.range: String? get() = range().orElse(null)
+val IpIntelligenceReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val IpIntelligenceReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val IpIntelligenceReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val IpIntelligenceReport.viewBy: String? get() = viewBy().orElse(null)
+val IpIntelligenceReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val IpIntelligenceScheduledReport.appService: String? get() = appService().orElse(null)
+val IpIntelligenceScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val IpIntelligenceScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val IpIntelligenceScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val IpIntelligenceScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val IpIntelligenceScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val IpIntelligenceScheduledReport.frequency: String? get() = frequency().orElse(null)
+val IpIntelligenceScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val IpIntelligenceScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val IpIntelligenceScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val IpIntelligenceScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val IpIntelligenceScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val IpIntelligenceScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val IpIntelligenceScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val IpIntelligenceScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val IpIntelligenceScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val IpIntelligenceScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val IpIntelligenceScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val IpIntelligenceScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val IpIntelligenceScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val IpIntelligenceScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val IpIntelligenceScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val IpIntelligenceScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val IpIntelligenceScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val IpIntelligenceScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val IpIntelligenceScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val IpIntelligenceScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val IpIntelligenceScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val IpLayerReport.device: String? get() = device().orElse(null)
+val IpLayerReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val IpLayerReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val IpLayerReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val IpLayerReport.deviceList: String? get() = deviceList().orElse(null)
+val IpLayerReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val IpLayerReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val IpLayerReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val IpLayerReport.drilldown: String? get() = drilldown().orElse(null)
+val IpLayerReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val IpLayerReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val IpLayerReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val IpLayerReport.file: String? get() = file().orElse(null)
+val IpLayerReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val IpLayerReport.format: String? get() = format().orElse(null)
+val IpLayerReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val IpLayerReport.limit: Long? get() = limit().orNull()
+val IpLayerReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val IpLayerReport.measures: String? get() = measures().orElse(null)
+val IpLayerReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val IpLayerReport.orderBy: String? get() = orderBy().orElse(null)
+val IpLayerReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val IpLayerReport.range: String? get() = range().orElse(null)
+val IpLayerReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val IpLayerReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val IpLayerReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val IpLayerReport.viewBy: String? get() = viewBy().orElse(null)
+val IpLayerReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val IpLayerScheduledReport.appService: String? get() = appService().orElse(null)
+val IpLayerScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val IpLayerScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val IpLayerScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val IpLayerScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val IpLayerScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val IpLayerScheduledReport.frequency: String? get() = frequency().orElse(null)
+val IpLayerScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val IpLayerScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val IpLayerScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val IpLayerScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val IpLayerScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val IpLayerScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val IpLayerScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val IpLayerScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val IpLayerScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val IpLayerScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val IpLayerScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val IpLayerScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val IpLayerScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val IpLayerScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val IpLayerScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val IpLayerScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val IpLayerScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val IpLayerScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val IpLayerScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val IpLayerScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val IpLayerScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val LsnPoolReport.device: String? get() = device().orElse(null)
+val LsnPoolReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val LsnPoolReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val LsnPoolReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val LsnPoolReport.deviceList: String? get() = deviceList().orElse(null)
+val LsnPoolReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val LsnPoolReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val LsnPoolReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val LsnPoolReport.drilldown: String? get() = drilldown().orElse(null)
+val LsnPoolReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val LsnPoolReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val LsnPoolReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val LsnPoolReport.file: String? get() = file().orElse(null)
+val LsnPoolReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val LsnPoolReport.format: String? get() = format().orElse(null)
+val LsnPoolReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val LsnPoolReport.limit: Long? get() = limit().orNull()
+val LsnPoolReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val LsnPoolReport.measures: String? get() = measures().orElse(null)
+val LsnPoolReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val LsnPoolReport.orderBy: String? get() = orderBy().orElse(null)
+val LsnPoolReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val LsnPoolReport.range: String? get() = range().orElse(null)
+val LsnPoolReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val LsnPoolReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val LsnPoolReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val LsnPoolReport.viewBy: String? get() = viewBy().orElse(null)
+val LsnPoolReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val LsnPoolScheduledReport.appService: String? get() = appService().orElse(null)
+val LsnPoolScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val LsnPoolScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val LsnPoolScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val LsnPoolScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val LsnPoolScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val LsnPoolScheduledReport.frequency: String? get() = frequency().orElse(null)
+val LsnPoolScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val LsnPoolScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val LsnPoolScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val LsnPoolScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val LsnPoolScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val LsnPoolScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val LsnPoolScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val LsnPoolScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val LsnPoolScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val LsnPoolScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val LsnPoolScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val LsnPoolScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val LsnPoolScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val LsnPoolScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val LsnPoolScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val LsnPoolScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val LsnPoolScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val LsnPoolScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val LsnPoolScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val LsnPoolScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val LsnPoolScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val MemoryReport.device: String? get() = device().orElse(null)
+val MemoryReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val MemoryReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val MemoryReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val MemoryReport.deviceList: String? get() = deviceList().orElse(null)
+val MemoryReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val MemoryReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val MemoryReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val MemoryReport.drilldown: String? get() = drilldown().orElse(null)
+val MemoryReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val MemoryReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val MemoryReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val MemoryReport.file: String? get() = file().orElse(null)
+val MemoryReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val MemoryReport.format: String? get() = format().orElse(null)
+val MemoryReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val MemoryReport.limit: Long? get() = limit().orNull()
+val MemoryReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val MemoryReport.measures: String? get() = measures().orElse(null)
+val MemoryReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val MemoryReport.orderBy: String? get() = orderBy().orElse(null)
+val MemoryReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val MemoryReport.range: String? get() = range().orElse(null)
+val MemoryReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val MemoryReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val MemoryReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val MemoryReport.viewBy: String? get() = viewBy().orElse(null)
+val MemoryReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val MemoryScheduledReport.appService: String? get() = appService().orElse(null)
+val MemoryScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val MemoryScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val MemoryScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val MemoryScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val MemoryScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val MemoryScheduledReport.frequency: String? get() = frequency().orElse(null)
+val MemoryScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val MemoryScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val MemoryScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val MemoryScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val MemoryScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val MemoryScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val MemoryScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val MemoryScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val MemoryScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val MemoryScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val MemoryScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val MemoryScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val MemoryScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val MemoryScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val MemoryScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val MemoryScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val MemoryScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val MemoryScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val MemoryScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val MemoryScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val MemoryScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val NetworkReport.device: String? get() = device().orElse(null)
+val NetworkReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val NetworkReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val NetworkReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val NetworkReport.deviceList: String? get() = deviceList().orElse(null)
+val NetworkReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val NetworkReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val NetworkReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val NetworkReport.drilldown: String? get() = drilldown().orElse(null)
+val NetworkReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val NetworkReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val NetworkReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val NetworkReport.file: String? get() = file().orElse(null)
+val NetworkReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val NetworkReport.format: String? get() = format().orElse(null)
+val NetworkReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val NetworkReport.limit: Long? get() = limit().orNull()
+val NetworkReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val NetworkReport.measures: String? get() = measures().orElse(null)
+val NetworkReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val NetworkReport.orderBy: String? get() = orderBy().orElse(null)
+val NetworkReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val NetworkReport.range: String? get() = range().orElse(null)
+val NetworkReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val NetworkReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val NetworkReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val NetworkReport.viewBy: String? get() = viewBy().orElse(null)
+val NetworkReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val NetworkScheduledReport.appService: String? get() = appService().orElse(null)
+val NetworkScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val NetworkScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val NetworkScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val NetworkScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val NetworkScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val NetworkScheduledReport.frequency: String? get() = frequency().orElse(null)
+val NetworkScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val NetworkScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val NetworkScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val NetworkScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val NetworkScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val NetworkScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val NetworkScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val NetworkScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val NetworkScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val NetworkScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val NetworkScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val NetworkScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val NetworkScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val NetworkScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val NetworkScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val NetworkScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val NetworkScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val NetworkScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val NetworkScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val NetworkScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val NetworkScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** drilldown. */
-val NetworkStaleRules.drilldown: String? get() = drilldown().orElse(null)
+val NetworkStaleRules.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** first-rule-number. */
-val NetworkStaleRules.firstRuleNumber: Long? get() = firstRuleNumber().orNull()
+val NetworkStaleRules.firstRuleNumber: Long?
+    get() = firstRuleNumber().orNull()
 
 /** number-of-rules. */
-val NetworkStaleRules.numberOfRules: Long? get() = numberOfRules().orNull()
+val NetworkStaleRules.numberOfRules: Long?
+    get() = numberOfRules().orNull()
 
 /** range. */
-val NetworkStaleRules.range: String? get() = range().orElse(null)
+val NetworkStaleRules.range: String?
+    get() = range().orElse(null)
 
 /** type. Default: `enforced`. */
-val NetworkStaleRules.type: String? get() = type().orElse(null)
+val NetworkStaleRules.type: String?
+    get() = type().orElse(null)
 
 /** device. */
-val PemReport.device: String? get() = device().orElse(null)
+val PemReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val PemReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val PemReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val PemReport.deviceList: String? get() = deviceList().orElse(null)
+val PemReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val PemReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val PemReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val PemReport.drilldown: String? get() = drilldown().orElse(null)
+val PemReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val PemReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val PemReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val PemReport.file: String? get() = file().orElse(null)
+val PemReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val PemReport.format: String? get() = format().orElse(null)
+val PemReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val PemReport.limit: Long? get() = limit().orNull()
+val PemReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val PemReport.measures: String? get() = measures().orElse(null)
+val PemReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val PemReport.orderBy: String? get() = orderBy().orElse(null)
+val PemReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val PemReport.range: String? get() = range().orElse(null)
+val PemReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val PemReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val PemReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val PemReport.viewBy: String? get() = viewBy().orElse(null)
+val PemReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val PemScheduledReport.appService: String? get() = appService().orElse(null)
+val PemScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val PemScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val PemScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val PemScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val PemScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val PemScheduledReport.frequency: String? get() = frequency().orElse(null)
+val PemScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val PemScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val PemScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val PemScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val PemScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val PemScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val PemScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val PemScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val PemScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val PemScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val PemScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val PemScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val PemScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val PemScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val PemScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val PemScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val PemScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val PemScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val PemScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val PemScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val PemScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val PoolTrafficReport.device: String? get() = device().orElse(null)
+val PoolTrafficReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val PoolTrafficReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val PoolTrafficReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val PoolTrafficReport.deviceList: String? get() = deviceList().orElse(null)
+val PoolTrafficReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val PoolTrafficReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val PoolTrafficReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val PoolTrafficReport.drilldown: String? get() = drilldown().orElse(null)
+val PoolTrafficReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val PoolTrafficReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val PoolTrafficReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val PoolTrafficReport.file: String? get() = file().orElse(null)
+val PoolTrafficReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val PoolTrafficReport.format: String? get() = format().orElse(null)
+val PoolTrafficReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val PoolTrafficReport.limit: Long? get() = limit().orNull()
+val PoolTrafficReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val PoolTrafficReport.measures: String? get() = measures().orElse(null)
+val PoolTrafficReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val PoolTrafficReport.orderBy: String? get() = orderBy().orElse(null)
+val PoolTrafficReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val PoolTrafficReport.range: String? get() = range().orElse(null)
+val PoolTrafficReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val PoolTrafficReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val PoolTrafficReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val PoolTrafficReport.viewBy: String? get() = viewBy().orElse(null)
+val PoolTrafficReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val PoolTrafficScheduledReport.appService: String? get() = appService().orElse(null)
+val PoolTrafficScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val PoolTrafficScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val PoolTrafficScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val PoolTrafficScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val PoolTrafficScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val PoolTrafficScheduledReport.frequency: String? get() = frequency().orElse(null)
+val PoolTrafficScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val PoolTrafficScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val PoolTrafficScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val PoolTrafficScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val PoolTrafficScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val PoolTrafficScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val PoolTrafficScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val PoolTrafficScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val PoolTrafficScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val PoolTrafficScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val PoolTrafficScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val PoolTrafficScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val PoolTrafficScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val PoolTrafficScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val PoolTrafficScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val PoolTrafficScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val PoolTrafficScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val PoolTrafficScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val PoolTrafficScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val PoolTrafficScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val PoolTrafficScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** absolute-time-range. */
-val PredefinedReport.absoluteTimeRange: String? get() = absoluteTimeRange().orElse(null)
+val PredefinedReport.absoluteTimeRange: String?
+    get() = absoluteTimeRange().orElse(null)
 
 /** app-service. */
-val PredefinedReport.appService: String? get() = appService().orElse(null)
+val PredefinedReport.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val PredefinedReport.description: String? get() = description().orElse(null)
+val PredefinedReport.description: String?
+    get() = description().orElse(null)
 
 /** drilldown. */
-val PredefinedReport.drilldown: String? get() = drilldown().orElse(null)
+val PredefinedReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** filters. */
-val PredefinedReport.filters: String? get() = filters().orElse(null)
+val PredefinedReport.filters: String?
+    get() = filters().orElse(null)
 
 /** has-irrelevant-proxy-log-fields. Default: `disabled`. */
-val PredefinedReport.hasIrrelevantProxyLogFields: String? get() = hasIrrelevantProxyLogFields().orElse(null)
+val PredefinedReport.hasIrrelevantProxyLogFields: String?
+    get() = hasIrrelevantProxyLogFields().orElse(null)
 
 /** irrelevant-fields-msg. */
-val PredefinedReport.irrelevantFieldsMsg: String? get() = irrelevantFieldsMsg().orElse(null)
+val PredefinedReport.irrelevantFieldsMsg: String?
+    get() = irrelevantFieldsMsg().orElse(null)
 
 /** is-proxy-log-filter. Default: `disabled`. */
-val PredefinedReport.isProxyLogFilter: String? get() = isProxyLogFilter().orElse(null)
+val PredefinedReport.isProxyLogFilter: String?
+    get() = isProxyLogFilter().orElse(null)
 
 /** limit. Default: `10`. */
-val PredefinedReport.limit: Long? get() = limit().orNull()
+val PredefinedReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val PredefinedReport.measures: String? get() = measures().orElse(null)
+val PredefinedReport.measures: String?
+    get() = measures().orElse(null)
 
 /** module. Default: `asm`. */
-val PredefinedReport.module: String? get() = module().orElse(null)
+val PredefinedReport.module: String?
+    get() = module().orElse(null)
 
 /** module-name. */
-val PredefinedReport.moduleName: String? get() = moduleName().orElse(null)
+val PredefinedReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** order-by. */
-val PredefinedReport.orderBy: String? get() = orderBy().orElse(null)
+val PredefinedReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val PredefinedReport.tmPartition: String? get() = tmPartition().orElse(null)
+val PredefinedReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** relative-time-range. Default: `0`. */
-val PredefinedReport.relativeTimeRange: Long? get() = relativeTimeRange().orNull()
+val PredefinedReport.relativeTimeRange: Long?
+    get() = relativeTimeRange().orNull()
 
 /** request-type. Default: `regular`. */
-val PredefinedReport.requestType: String? get() = requestType().orElse(null)
+val PredefinedReport.requestType: String?
+    get() = requestType().orElse(null)
 
 /** view-by. */
-val PredefinedReport.viewBy: String? get() = viewBy().orElse(null)
+val PredefinedReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
-val ProcCpuReport.device: String? get() = device().orElse(null)
+val ProcCpuReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val ProcCpuReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val ProcCpuReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val ProcCpuReport.deviceList: String? get() = deviceList().orElse(null)
+val ProcCpuReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val ProcCpuReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val ProcCpuReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val ProcCpuReport.drilldown: String? get() = drilldown().orElse(null)
+val ProcCpuReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val ProcCpuReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val ProcCpuReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val ProcCpuReport.file: String? get() = file().orElse(null)
+val ProcCpuReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val ProcCpuReport.format: String? get() = format().orElse(null)
+val ProcCpuReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val ProcCpuReport.limit: Long? get() = limit().orNull()
+val ProcCpuReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val ProcCpuReport.measures: String? get() = measures().orElse(null)
+val ProcCpuReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val ProcCpuReport.orderBy: String? get() = orderBy().orElse(null)
+val ProcCpuReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val ProcCpuReport.range: String? get() = range().orElse(null)
+val ProcCpuReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val ProcCpuReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val ProcCpuReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val ProcCpuReport.viewBy: String? get() = viewBy().orElse(null)
+val ProcCpuReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val ProcCpuScheduledReport.appService: String? get() = appService().orElse(null)
+val ProcCpuScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val ProcCpuScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val ProcCpuScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val ProcCpuScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val ProcCpuScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val ProcCpuScheduledReport.frequency: String? get() = frequency().orElse(null)
+val ProcCpuScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val ProcCpuScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val ProcCpuScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val ProcCpuScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val ProcCpuScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val ProcCpuScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val ProcCpuScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val ProcCpuScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val ProcCpuScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val ProcCpuScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val ProcCpuScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val ProcCpuScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val ProcCpuScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val ProcCpuScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val ProcCpuScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProcCpuScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val ProcCpuScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val ProcCpuScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val ProcCpuScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val ProcCpuScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val ProcCpuScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val ProtocolSecurityHttpReport.device: String? get() = device().orElse(null)
+val ProtocolSecurityHttpReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val ProtocolSecurityHttpReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val ProtocolSecurityHttpReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val ProtocolSecurityHttpReport.deviceList: String? get() = deviceList().orElse(null)
+val ProtocolSecurityHttpReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val ProtocolSecurityHttpReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val ProtocolSecurityHttpReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val ProtocolSecurityHttpReport.drilldown: String? get() = drilldown().orElse(null)
+val ProtocolSecurityHttpReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val ProtocolSecurityHttpReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val ProtocolSecurityHttpReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val ProtocolSecurityHttpReport.file: String? get() = file().orElse(null)
+val ProtocolSecurityHttpReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val ProtocolSecurityHttpReport.format: String? get() = format().orElse(null)
+val ProtocolSecurityHttpReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val ProtocolSecurityHttpReport.limit: Long? get() = limit().orNull()
+val ProtocolSecurityHttpReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val ProtocolSecurityHttpReport.measures: String? get() = measures().orElse(null)
+val ProtocolSecurityHttpReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val ProtocolSecurityHttpReport.orderBy: String? get() = orderBy().orElse(null)
+val ProtocolSecurityHttpReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val ProtocolSecurityHttpReport.range: String? get() = range().orElse(null)
+val ProtocolSecurityHttpReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val ProtocolSecurityHttpReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val ProtocolSecurityHttpReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val ProtocolSecurityHttpReport.viewBy: String? get() = viewBy().orElse(null)
+val ProtocolSecurityHttpReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val ProtocolSecurityHttpScheduledReport.appService: String? get() = appService().orElse(null)
+val ProtocolSecurityHttpScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val ProtocolSecurityHttpScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val ProtocolSecurityHttpScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val ProtocolSecurityHttpScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val ProtocolSecurityHttpScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val ProtocolSecurityHttpScheduledReport.frequency: String? get() = frequency().orElse(null)
+val ProtocolSecurityHttpScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val ProtocolSecurityHttpScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val ProtocolSecurityHttpScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val ProtocolSecurityHttpScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val ProtocolSecurityHttpScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val ProtocolSecurityHttpScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val ProtocolSecurityHttpScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val ProtocolSecurityHttpScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val ProtocolSecurityHttpScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val ProtocolSecurityHttpScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val ProtocolSecurityHttpScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val ProtocolSecurityHttpScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val ProtocolSecurityHttpScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val ProtocolSecurityHttpScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val ProtocolSecurityHttpScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProtocolSecurityHttpScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val ProtocolSecurityHttpScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val ProtocolSecurityHttpScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val ProtocolSecurityHttpScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val ProtocolSecurityHttpScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val ProtocolSecurityHttpScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val ProtocolSecurityReport.device: String? get() = device().orElse(null)
+val ProtocolSecurityReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val ProtocolSecurityReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val ProtocolSecurityReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val ProtocolSecurityReport.deviceList: String? get() = deviceList().orElse(null)
+val ProtocolSecurityReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val ProtocolSecurityReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val ProtocolSecurityReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val ProtocolSecurityReport.drilldown: String? get() = drilldown().orElse(null)
+val ProtocolSecurityReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val ProtocolSecurityReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val ProtocolSecurityReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val ProtocolSecurityReport.file: String? get() = file().orElse(null)
+val ProtocolSecurityReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val ProtocolSecurityReport.format: String? get() = format().orElse(null)
+val ProtocolSecurityReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val ProtocolSecurityReport.limit: Long? get() = limit().orNull()
+val ProtocolSecurityReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val ProtocolSecurityReport.measures: String? get() = measures().orElse(null)
+val ProtocolSecurityReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val ProtocolSecurityReport.orderBy: String? get() = orderBy().orElse(null)
+val ProtocolSecurityReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val ProtocolSecurityReport.range: String? get() = range().orElse(null)
+val ProtocolSecurityReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val ProtocolSecurityReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val ProtocolSecurityReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val ProtocolSecurityReport.viewBy: String? get() = viewBy().orElse(null)
+val ProtocolSecurityReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val ProtocolSecurityScheduledReport.appService: String? get() = appService().orElse(null)
+val ProtocolSecurityScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val ProtocolSecurityScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val ProtocolSecurityScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val ProtocolSecurityScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val ProtocolSecurityScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val ProtocolSecurityScheduledReport.frequency: String? get() = frequency().orElse(null)
+val ProtocolSecurityScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val ProtocolSecurityScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val ProtocolSecurityScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val ProtocolSecurityScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val ProtocolSecurityScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val ProtocolSecurityScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val ProtocolSecurityScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val ProtocolSecurityScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val ProtocolSecurityScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val ProtocolSecurityScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val ProtocolSecurityScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val ProtocolSecurityScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val ProtocolSecurityScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val ProtocolSecurityScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val ProtocolSecurityScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProtocolSecurityScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val ProtocolSecurityScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val ProtocolSecurityScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val ProtocolSecurityScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val ProtocolSecurityScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val ProtocolSecurityScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val Report.device: String? get() = device().orElse(null)
+val Report.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val Report.deviceGroup: String? get() = deviceGroup().orElse(null)
+val Report.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val Report.deviceList: String? get() = deviceList().orElse(null)
+val Report.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val Report.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val Report.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val Report.drilldown: String? get() = drilldown().orElse(null)
+val Report.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val Report.emailAddresses: String? get() = emailAddresses().orElse(null)
+val Report.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val Report.file: String? get() = file().orElse(null)
+val Report.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val Report.format: String? get() = format().orElse(null)
+val Report.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val Report.limit: Long? get() = limit().orNull()
+val Report.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val Report.measures: String? get() = measures().orElse(null)
+val Report.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val Report.orderBy: String? get() = orderBy().orElse(null)
+val Report.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val Report.range: String? get() = range().orElse(null)
+val Report.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val Report.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val Report.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val Report.viewBy: String? get() = viewBy().orElse(null)
+val Report.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
-val SipDosReport.device: String? get() = device().orElse(null)
+val SipDosReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val SipDosReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val SipDosReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val SipDosReport.deviceList: String? get() = deviceList().orElse(null)
+val SipDosReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val SipDosReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val SipDosReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val SipDosReport.drilldown: String? get() = drilldown().orElse(null)
+val SipDosReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val SipDosReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val SipDosReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val SipDosReport.file: String? get() = file().orElse(null)
+val SipDosReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val SipDosReport.format: String? get() = format().orElse(null)
+val SipDosReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val SipDosReport.limit: Long? get() = limit().orNull()
+val SipDosReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val SipDosReport.measures: String? get() = measures().orElse(null)
+val SipDosReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val SipDosReport.orderBy: String? get() = orderBy().orElse(null)
+val SipDosReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val SipDosReport.range: String? get() = range().orElse(null)
+val SipDosReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val SipDosReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val SipDosReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val SipDosReport.viewBy: String? get() = viewBy().orElse(null)
+val SipDosReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val SipDosScheduledReport.appService: String? get() = appService().orElse(null)
+val SipDosScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val SipDosScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val SipDosScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val SipDosScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val SipDosScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val SipDosScheduledReport.frequency: String? get() = frequency().orElse(null)
+val SipDosScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val SipDosScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val SipDosScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val SipDosScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val SipDosScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val SipDosScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val SipDosScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val SipDosScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val SipDosScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val SipDosScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val SipDosScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val SipDosScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val SipDosScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val SipDosScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val SipDosScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val SipDosScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val SipDosScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val SipDosScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val SipDosScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val SipDosScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val SipDosScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val SipReport.device: String? get() = device().orElse(null)
+val SipReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val SipReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val SipReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val SipReport.deviceList: String? get() = deviceList().orElse(null)
+val SipReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val SipReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val SipReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val SipReport.drilldown: String? get() = drilldown().orElse(null)
+val SipReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val SipReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val SipReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val SipReport.file: String? get() = file().orElse(null)
+val SipReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val SipReport.format: String? get() = format().orElse(null)
+val SipReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val SipReport.limit: Long? get() = limit().orNull()
+val SipReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val SipReport.measures: String? get() = measures().orElse(null)
+val SipReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val SipReport.orderBy: String? get() = orderBy().orElse(null)
+val SipReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val SipReport.range: String? get() = range().orElse(null)
+val SipReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val SipReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val SipReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val SipReport.viewBy: String? get() = viewBy().orElse(null)
+val SipReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val SipScheduledReport.appService: String? get() = appService().orElse(null)
+val SipScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val SipScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val SipScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val SipScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val SipScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val SipScheduledReport.frequency: String? get() = frequency().orElse(null)
+val SipScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val SipScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val SipScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val SipScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val SipScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val SipScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val SipScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val SipScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val SipScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val SipScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val SipScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val SipScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val SipScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val SipScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val SipScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val SipScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val SipScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val SipScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val SipScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val SipScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val SipScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val SslOrchestratorReport.device: String? get() = device().orElse(null)
+val SslOrchestratorReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val SslOrchestratorReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val SslOrchestratorReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val SslOrchestratorReport.deviceList: String? get() = deviceList().orElse(null)
+val SslOrchestratorReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val SslOrchestratorReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val SslOrchestratorReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val SslOrchestratorReport.drilldown: String? get() = drilldown().orElse(null)
+val SslOrchestratorReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val SslOrchestratorReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val SslOrchestratorReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val SslOrchestratorReport.file: String? get() = file().orElse(null)
+val SslOrchestratorReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val SslOrchestratorReport.format: String? get() = format().orElse(null)
+val SslOrchestratorReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val SslOrchestratorReport.limit: Long? get() = limit().orNull()
+val SslOrchestratorReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val SslOrchestratorReport.measures: String? get() = measures().orElse(null)
+val SslOrchestratorReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val SslOrchestratorReport.orderBy: String? get() = orderBy().orElse(null)
+val SslOrchestratorReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val SslOrchestratorReport.range: String? get() = range().orElse(null)
+val SslOrchestratorReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val SslOrchestratorReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val SslOrchestratorReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val SslOrchestratorReport.viewBy: String? get() = viewBy().orElse(null)
+val SslOrchestratorReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val SslOrchestratorScheduledReport.appService: String? get() = appService().orElse(null)
+val SslOrchestratorScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val SslOrchestratorScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val SslOrchestratorScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val SslOrchestratorScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val SslOrchestratorScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val SslOrchestratorScheduledReport.frequency: String? get() = frequency().orElse(null)
+val SslOrchestratorScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val SslOrchestratorScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val SslOrchestratorScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val SslOrchestratorScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val SslOrchestratorScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val SslOrchestratorScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val SslOrchestratorScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val SslOrchestratorScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val SslOrchestratorScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val SslOrchestratorScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val SslOrchestratorScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val SslOrchestratorScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val SslOrchestratorScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val SslOrchestratorScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val SslOrchestratorScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val SslOrchestratorScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val SslOrchestratorScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val SslOrchestratorScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val SslOrchestratorScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val SslOrchestratorScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val SslOrchestratorScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val SwgBlockedReport.device: String? get() = device().orElse(null)
+val SwgBlockedReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val SwgBlockedReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val SwgBlockedReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val SwgBlockedReport.deviceList: String? get() = deviceList().orElse(null)
+val SwgBlockedReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val SwgBlockedReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val SwgBlockedReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val SwgBlockedReport.drilldown: String? get() = drilldown().orElse(null)
+val SwgBlockedReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val SwgBlockedReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val SwgBlockedReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val SwgBlockedReport.file: String? get() = file().orElse(null)
+val SwgBlockedReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val SwgBlockedReport.format: String? get() = format().orElse(null)
+val SwgBlockedReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val SwgBlockedReport.limit: Long? get() = limit().orNull()
+val SwgBlockedReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val SwgBlockedReport.measures: String? get() = measures().orElse(null)
+val SwgBlockedReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val SwgBlockedReport.orderBy: String? get() = orderBy().orElse(null)
+val SwgBlockedReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val SwgBlockedReport.range: String? get() = range().orElse(null)
+val SwgBlockedReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val SwgBlockedReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val SwgBlockedReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val SwgBlockedReport.viewBy: String? get() = viewBy().orElse(null)
+val SwgBlockedReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val SwgBlockedScheduledReport.appService: String? get() = appService().orElse(null)
+val SwgBlockedScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val SwgBlockedScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val SwgBlockedScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val SwgBlockedScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val SwgBlockedScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val SwgBlockedScheduledReport.frequency: String? get() = frequency().orElse(null)
+val SwgBlockedScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val SwgBlockedScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val SwgBlockedScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val SwgBlockedScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val SwgBlockedScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val SwgBlockedScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val SwgBlockedScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val SwgBlockedScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val SwgBlockedScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val SwgBlockedScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val SwgBlockedScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val SwgBlockedScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val SwgBlockedScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val SwgBlockedScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val SwgBlockedScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val SwgBlockedScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val SwgBlockedScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val SwgBlockedScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val SwgBlockedScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val SwgBlockedScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val SwgBlockedScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val SwgReport.device: String? get() = device().orElse(null)
+val SwgReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val SwgReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val SwgReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val SwgReport.deviceList: String? get() = deviceList().orElse(null)
+val SwgReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val SwgReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val SwgReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val SwgReport.drilldown: String? get() = drilldown().orElse(null)
+val SwgReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val SwgReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val SwgReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val SwgReport.file: String? get() = file().orElse(null)
+val SwgReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val SwgReport.format: String? get() = format().orElse(null)
+val SwgReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val SwgReport.limit: Long? get() = limit().orNull()
+val SwgReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val SwgReport.measures: String? get() = measures().orElse(null)
+val SwgReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val SwgReport.orderBy: String? get() = orderBy().orElse(null)
+val SwgReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val SwgReport.range: String? get() = range().orElse(null)
+val SwgReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val SwgReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val SwgReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val SwgReport.viewBy: String? get() = viewBy().orElse(null)
+val SwgReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val SwgScheduledReport.appService: String? get() = appService().orElse(null)
+val SwgScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val SwgScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val SwgScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val SwgScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val SwgScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val SwgScheduledReport.frequency: String? get() = frequency().orElse(null)
+val SwgScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val SwgScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val SwgScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val SwgScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val SwgScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val SwgScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val SwgScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val SwgScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val SwgScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val SwgScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val SwgScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val SwgScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val SwgScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val SwgScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val SwgScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val SwgScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val SwgScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val SwgScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val SwgScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val SwgScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val SwgScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val SystemMonitorReport.device: String? get() = device().orElse(null)
+val SystemMonitorReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val SystemMonitorReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val SystemMonitorReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val SystemMonitorReport.deviceList: String? get() = deviceList().orElse(null)
+val SystemMonitorReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val SystemMonitorReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val SystemMonitorReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val SystemMonitorReport.drilldown: String? get() = drilldown().orElse(null)
+val SystemMonitorReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val SystemMonitorReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val SystemMonitorReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val SystemMonitorReport.file: String? get() = file().orElse(null)
+val SystemMonitorReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val SystemMonitorReport.format: String? get() = format().orElse(null)
+val SystemMonitorReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val SystemMonitorReport.limit: Long? get() = limit().orNull()
+val SystemMonitorReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val SystemMonitorReport.measures: String? get() = measures().orElse(null)
+val SystemMonitorReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val SystemMonitorReport.orderBy: String? get() = orderBy().orElse(null)
+val SystemMonitorReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val SystemMonitorReport.range: String? get() = range().orElse(null)
+val SystemMonitorReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val SystemMonitorReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val SystemMonitorReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val SystemMonitorReport.viewBy: String? get() = viewBy().orElse(null)
+val SystemMonitorReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
-val TcpAnalyticsReport.device: String? get() = device().orElse(null)
+val TcpAnalyticsReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val TcpAnalyticsReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val TcpAnalyticsReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val TcpAnalyticsReport.deviceList: String? get() = deviceList().orElse(null)
+val TcpAnalyticsReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val TcpAnalyticsReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val TcpAnalyticsReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val TcpAnalyticsReport.drilldown: String? get() = drilldown().orElse(null)
+val TcpAnalyticsReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val TcpAnalyticsReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val TcpAnalyticsReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val TcpAnalyticsReport.file: String? get() = file().orElse(null)
+val TcpAnalyticsReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val TcpAnalyticsReport.format: String? get() = format().orElse(null)
+val TcpAnalyticsReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val TcpAnalyticsReport.limit: Long? get() = limit().orNull()
+val TcpAnalyticsReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val TcpAnalyticsReport.measures: String? get() = measures().orElse(null)
+val TcpAnalyticsReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val TcpAnalyticsReport.orderBy: String? get() = orderBy().orElse(null)
+val TcpAnalyticsReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val TcpAnalyticsReport.range: String? get() = range().orElse(null)
+val TcpAnalyticsReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val TcpAnalyticsReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val TcpAnalyticsReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val TcpAnalyticsReport.viewBy: String? get() = viewBy().orElse(null)
+val TcpAnalyticsReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val TcpAnalyticsScheduledReport.appService: String? get() = appService().orElse(null)
+val TcpAnalyticsScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val TcpAnalyticsScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val TcpAnalyticsScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val TcpAnalyticsScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val TcpAnalyticsScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val TcpAnalyticsScheduledReport.frequency: String? get() = frequency().orElse(null)
+val TcpAnalyticsScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val TcpAnalyticsScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val TcpAnalyticsScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val TcpAnalyticsScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val TcpAnalyticsScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val TcpAnalyticsScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val TcpAnalyticsScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val TcpAnalyticsScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val TcpAnalyticsScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val TcpAnalyticsScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val TcpAnalyticsScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val TcpAnalyticsScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val TcpAnalyticsScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val TcpAnalyticsScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val TcpAnalyticsScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val TcpAnalyticsScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val TcpAnalyticsScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val TcpAnalyticsScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val TcpAnalyticsScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val TcpAnalyticsScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val TcpAnalyticsScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val TcpReport.device: String? get() = device().orElse(null)
+val TcpReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val TcpReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val TcpReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val TcpReport.deviceList: String? get() = deviceList().orElse(null)
+val TcpReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val TcpReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val TcpReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val TcpReport.drilldown: String? get() = drilldown().orElse(null)
+val TcpReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val TcpReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val TcpReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val TcpReport.file: String? get() = file().orElse(null)
+val TcpReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val TcpReport.format: String? get() = format().orElse(null)
+val TcpReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val TcpReport.limit: Long? get() = limit().orNull()
+val TcpReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val TcpReport.measures: String? get() = measures().orElse(null)
+val TcpReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val TcpReport.orderBy: String? get() = orderBy().orElse(null)
+val TcpReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val TcpReport.range: String? get() = range().orElse(null)
+val TcpReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val TcpReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val TcpReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val TcpReport.viewBy: String? get() = viewBy().orElse(null)
+val TcpReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val TcpScheduledReport.appService: String? get() = appService().orElse(null)
+val TcpScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val TcpScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val TcpScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val TcpScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val TcpScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val TcpScheduledReport.frequency: String? get() = frequency().orElse(null)
+val TcpScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val TcpScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val TcpScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val TcpScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val TcpScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val TcpScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val TcpScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val TcpScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val TcpScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val TcpScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val TcpScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val TcpScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val TcpScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val TcpScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val TcpScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val TcpScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val TcpScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val TcpScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val TcpScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val TcpScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val TcpScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val TmmDnsZoneReport.device: String? get() = device().orElse(null)
+val TmmDnsZoneReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val TmmDnsZoneReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val TmmDnsZoneReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val TmmDnsZoneReport.deviceList: String? get() = deviceList().orElse(null)
+val TmmDnsZoneReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val TmmDnsZoneReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val TmmDnsZoneReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val TmmDnsZoneReport.drilldown: String? get() = drilldown().orElse(null)
+val TmmDnsZoneReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val TmmDnsZoneReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val TmmDnsZoneReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val TmmDnsZoneReport.file: String? get() = file().orElse(null)
+val TmmDnsZoneReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val TmmDnsZoneReport.format: String? get() = format().orElse(null)
+val TmmDnsZoneReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val TmmDnsZoneReport.limit: Long? get() = limit().orNull()
+val TmmDnsZoneReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val TmmDnsZoneReport.measures: String? get() = measures().orElse(null)
+val TmmDnsZoneReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val TmmDnsZoneReport.orderBy: String? get() = orderBy().orElse(null)
+val TmmDnsZoneReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val TmmDnsZoneReport.range: String? get() = range().orElse(null)
+val TmmDnsZoneReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val TmmDnsZoneReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val TmmDnsZoneReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val TmmDnsZoneReport.viewBy: String? get() = viewBy().orElse(null)
+val TmmDnsZoneReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
-val TrafficClassificationReport.device: String? get() = device().orElse(null)
+val TrafficClassificationReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val TrafficClassificationReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val TrafficClassificationReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val TrafficClassificationReport.deviceList: String? get() = deviceList().orElse(null)
+val TrafficClassificationReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val TrafficClassificationReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val TrafficClassificationReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val TrafficClassificationReport.drilldown: String? get() = drilldown().orElse(null)
+val TrafficClassificationReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val TrafficClassificationReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val TrafficClassificationReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val TrafficClassificationReport.file: String? get() = file().orElse(null)
+val TrafficClassificationReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val TrafficClassificationReport.format: String? get() = format().orElse(null)
+val TrafficClassificationReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val TrafficClassificationReport.limit: Long? get() = limit().orNull()
+val TrafficClassificationReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val TrafficClassificationReport.measures: String? get() = measures().orElse(null)
+val TrafficClassificationReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val TrafficClassificationReport.orderBy: String? get() = orderBy().orElse(null)
+val TrafficClassificationReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val TrafficClassificationReport.range: String? get() = range().orElse(null)
+val TrafficClassificationReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val TrafficClassificationReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val TrafficClassificationReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val TrafficClassificationReport.viewBy: String? get() = viewBy().orElse(null)
+val TrafficClassificationReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val TrafficClassificationScheduledReport.appService: String? get() = appService().orElse(null)
+val TrafficClassificationScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val TrafficClassificationScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val TrafficClassificationScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val TrafficClassificationScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val TrafficClassificationScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val TrafficClassificationScheduledReport.frequency: String? get() = frequency().orElse(null)
+val TrafficClassificationScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val TrafficClassificationScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val TrafficClassificationScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val TrafficClassificationScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val TrafficClassificationScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val TrafficClassificationScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val TrafficClassificationScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val TrafficClassificationScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val TrafficClassificationScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val TrafficClassificationScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val TrafficClassificationScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val TrafficClassificationScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val TrafficClassificationScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val TrafficClassificationScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val TrafficClassificationScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val TrafficClassificationScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val TrafficClassificationScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val TrafficClassificationScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val TrafficClassificationScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val TrafficClassificationScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val TrafficClassificationScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val UdpReport.device: String? get() = device().orElse(null)
+val UdpReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val UdpReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val UdpReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val UdpReport.deviceList: String? get() = deviceList().orElse(null)
+val UdpReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val UdpReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val UdpReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val UdpReport.drilldown: String? get() = drilldown().orElse(null)
+val UdpReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val UdpReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val UdpReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val UdpReport.file: String? get() = file().orElse(null)
+val UdpReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val UdpReport.format: String? get() = format().orElse(null)
+val UdpReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val UdpReport.limit: Long? get() = limit().orNull()
+val UdpReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val UdpReport.measures: String? get() = measures().orElse(null)
+val UdpReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val UdpReport.orderBy: String? get() = orderBy().orElse(null)
+val UdpReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val UdpReport.range: String? get() = range().orElse(null)
+val UdpReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val UdpReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val UdpReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val UdpReport.viewBy: String? get() = viewBy().orElse(null)
+val UdpReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val UdpScheduledReport.appService: String? get() = appService().orElse(null)
+val UdpScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val UdpScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val UdpScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val UdpScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val UdpScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val UdpScheduledReport.frequency: String? get() = frequency().orElse(null)
+val UdpScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val UdpScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val UdpScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val UdpScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val UdpScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val UdpScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val UdpScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val UdpScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val UdpScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val UdpScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val UdpScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val UdpScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val UdpScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val UdpScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val UdpScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val UdpScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val UdpScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val UdpScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val UdpScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val UdpScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val UdpScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val VcmpReport.device: String? get() = device().orElse(null)
+val VcmpReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val VcmpReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val VcmpReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val VcmpReport.deviceList: String? get() = deviceList().orElse(null)
+val VcmpReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val VcmpReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val VcmpReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val VcmpReport.drilldown: String? get() = drilldown().orElse(null)
+val VcmpReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val VcmpReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val VcmpReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val VcmpReport.file: String? get() = file().orElse(null)
+val VcmpReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val VcmpReport.format: String? get() = format().orElse(null)
+val VcmpReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val VcmpReport.limit: Long? get() = limit().orNull()
+val VcmpReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val VcmpReport.measures: String? get() = measures().orElse(null)
+val VcmpReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val VcmpReport.orderBy: String? get() = orderBy().orElse(null)
+val VcmpReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val VcmpReport.range: String? get() = range().orElse(null)
+val VcmpReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val VcmpReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val VcmpReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val VcmpReport.viewBy: String? get() = viewBy().orElse(null)
+val VcmpReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val VcmpScheduledReport.appService: String? get() = appService().orElse(null)
+val VcmpScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val VcmpScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val VcmpScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val VcmpScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val VcmpScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val VcmpScheduledReport.frequency: String? get() = frequency().orElse(null)
+val VcmpScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val VcmpScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val VcmpScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val VcmpScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val VcmpScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val VcmpScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val VcmpScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val VcmpScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val VcmpScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val VcmpScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val VcmpScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val VcmpScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val VcmpScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val VcmpScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val VcmpScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val VcmpScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val VcmpScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val VcmpScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val VcmpScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val VcmpScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val VcmpScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** device. */
-val VirtualReport.device: String? get() = device().orElse(null)
+val VirtualReport.device: String?
+    get() = device().orElse(null)
 
 /** device-group. */
-val VirtualReport.deviceGroup: String? get() = deviceGroup().orElse(null)
+val VirtualReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
 
 /** device-list. */
-val VirtualReport.deviceList: String? get() = deviceList().orElse(null)
+val VirtualReport.deviceList: String?
+    get() = deviceList().orElse(null)
 
 /** displayed-measure. */
-val VirtualReport.displayedMeasure: String? get() = displayedMeasure().orElse(null)
+val VirtualReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
 
 /** drilldown. */
-val VirtualReport.drilldown: String? get() = drilldown().orElse(null)
+val VirtualReport.drilldown: String?
+    get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val VirtualReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val VirtualReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** file. */
-val VirtualReport.file: String? get() = file().orElse(null)
+val VirtualReport.file: String?
+    get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val VirtualReport.format: String? get() = format().orElse(null)
+val VirtualReport.format: String?
+    get() = format().orElse(null)
 
 /** limit. */
-val VirtualReport.limit: Long? get() = limit().orNull()
+val VirtualReport.limit: Long?
+    get() = limit().orNull()
 
 /** measures. */
-val VirtualReport.measures: String? get() = measures().orElse(null)
+val VirtualReport.measures: String?
+    get() = measures().orElse(null)
 
 /** order-by. */
-val VirtualReport.orderBy: String? get() = orderBy().orElse(null)
+val VirtualReport.orderBy: String?
+    get() = orderBy().orElse(null)
 
 /** range. */
-val VirtualReport.range: String? get() = range().orElse(null)
+val VirtualReport.range: String?
+    get() = range().orElse(null)
 
 /** smtp-config-override. */
-val VirtualReport.smtpConfigOverride: String? get() = smtpConfigOverride().orElse(null)
+val VirtualReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val VirtualReport.viewBy: String? get() = viewBy().orElse(null)
+val VirtualReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
-val VirtualScheduledReport.appService: String? get() = appService().orElse(null)
+val VirtualScheduledReport.appService: String?
+    get() = appService().orElse(null)
 
 /** email-addresses. */
-val VirtualScheduledReport.emailAddresses: String? get() = emailAddresses().orElse(null)
+val VirtualScheduledReport.emailAddresses: String?
+    get() = emailAddresses().orElse(null)
 
 /** first-time. */
-val VirtualScheduledReport.firstTime: String? get() = firstTime().orElse(null)
+val VirtualScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
 
 /** frequency. */
-val VirtualScheduledReport.frequency: String? get() = frequency().orElse(null)
+val VirtualScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val VirtualScheduledReport.includeTotal: String? get() = includeTotal().orElse(null)
+val VirtualScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
-val VirtualScheduledReport.lastFailureTime: String? get() = lastFailureTime().orElse(null)
+val VirtualScheduledReport.lastFailureTime: String?
+    get() = lastFailureTime().orElse(null)
 
 /** last-run-error-message. */
-val VirtualScheduledReport.lastRunErrorMessage: String? get() = lastRunErrorMessage().orElse(null)
+val VirtualScheduledReport.lastRunErrorMessage: String?
+    get() = lastRunErrorMessage().orElse(null)
 
 /** last-run-status. Default: `none`. */
-val VirtualScheduledReport.lastRunStatus: String? get() = lastRunStatus().orElse(null)
+val VirtualScheduledReport.lastRunStatus: String?
+    get() = lastRunStatus().orElse(null)
 
 /** last-sent-time. Default: `0`. */
-val VirtualScheduledReport.lastSentTime: String? get() = lastSentTime().orElse(null)
+val VirtualScheduledReport.lastSentTime: String?
+    get() = lastSentTime().orElse(null)
 
 /** module-name. */
-val VirtualScheduledReport.moduleName: String? get() = moduleName().orElse(null)
+val VirtualScheduledReport.moduleName: String?
+    get() = moduleName().orElse(null)
 
 /** next-time. */
-val VirtualScheduledReport.nextTime: String? get() = nextTime().orElse(null)
+val VirtualScheduledReport.nextTime: String?
+    get() = nextTime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val VirtualScheduledReport.tmPartition: String? get() = tmPartition().orElse(null)
+val VirtualScheduledReport.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined-report-name. */
-val VirtualScheduledReport.predefinedReportName: String? get() = predefinedReportName().orElse(null)
+val VirtualScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val VirtualScheduledReport.smtpConfig: String? get() = smtpConfig().orElse(null)
+val VirtualScheduledReport.smtpConfig: String?
+    get() = smtpConfig().orElse(null)

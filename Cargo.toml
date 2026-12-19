@@ -13,6 +13,8 @@ repository = "https://github.com/bitwisecook/bigip-control-rs"
 authors = ["tcl-lsp contributors", "bigip-control-rs contributors"]
 
 [workspace.dependencies]
+serde_yaml_ng = "0.10"
+html-escape = "0.2"
 base64 = "0.23"
 bigip-secrets = { path = "crates/secrets" }
 bigip-archive = { path = "../bigip-archive-rs/crates/bigip-archive" }

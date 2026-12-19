@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.gtm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * gtm/pool/a.
@@ -31,7 +32,9 @@ public final class PoolA extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PoolA(Observation observation) { super(KIND, ACCESS, observation); }
+    public PoolA(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class PoolA extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PoolA> allIn(View view) { return all(view, KIND, PoolA::new); }
+    public static Map<String, PoolA> allIn(View view) {
+        return all(view, KIND, PoolA::new);
+    }
 
     /**
      * alternate-mode. Default: <code>round-robin</code>.
@@ -47,7 +52,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> alternateMode() { return readText("alternate-mode"); }
+    public Optional<String> alternateMode() {
+        return readText("alternate-mode");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * disabled. Default: <code>true</code>.
@@ -71,7 +82,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> disabled() { return readFlag("disabled"); }
+    public Optional<Boolean> disabled() {
+        return readFlag("disabled");
+    }
 
     /**
      * dynamic-ratio. Default: <code>disabled</code>.
@@ -79,7 +92,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dynamicRatio() { return readText("dynamic-ratio"); }
+    public Optional<String> dynamicRatio() {
+        return readText("dynamic-ratio");
+    }
 
     /**
      * enabled. Default: <code>true</code>.
@@ -87,7 +102,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> enabled() { return readFlag("enabled"); }
+    public Optional<Boolean> enabled() {
+        return readFlag("enabled");
+    }
 
     /**
      * fallback-ip. Default: <code>0.0.0.0</code>.
@@ -95,7 +112,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fallbackIp() { return readText("fallback-ip"); }
+    public Optional<String> fallbackIp() {
+        return readText("fallback-ip");
+    }
 
     /**
      * fallback-mode. Default: <code>return-to-dns</code>.
@@ -103,7 +122,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fallbackMode() { return readText("fallback-mode"); }
+    public Optional<String> fallbackMode() {
+        return readText("fallback-mode");
+    }
 
     /**
      * limit-max-bps.
@@ -111,7 +132,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong limitMaxBps() { return readInteger("limit-max-bps"); }
+    public OptionalLong limitMaxBps() {
+        return readInteger("limit-max-bps");
+    }
 
     /**
      * limit-max-bps-status. Default: <code>disabled</code>.
@@ -119,7 +142,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> limitMaxBpsStatus() { return readText("limit-max-bps-status"); }
+    public Optional<String> limitMaxBpsStatus() {
+        return readText("limit-max-bps-status");
+    }
 
     /**
      * limit-max-connections.
@@ -127,7 +152,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong limitMaxConnections() { return readInteger("limit-max-connections"); }
+    public OptionalLong limitMaxConnections() {
+        return readInteger("limit-max-connections");
+    }
 
     /**
      * limit-max-connections-status. Default: <code>disabled</code>.
@@ -135,7 +162,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> limitMaxConnectionsStatus() { return readText("limit-max-connections-status"); }
+    public Optional<String> limitMaxConnectionsStatus() {
+        return readText("limit-max-connections-status");
+    }
 
     /**
      * limit-max-pps.
@@ -143,7 +172,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong limitMaxPps() { return readInteger("limit-max-pps"); }
+    public OptionalLong limitMaxPps() {
+        return readInteger("limit-max-pps");
+    }
 
     /**
      * limit-max-pps-status. Default: <code>disabled</code>.
@@ -151,7 +182,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> limitMaxPpsStatus() { return readText("limit-max-pps-status"); }
+    public Optional<String> limitMaxPpsStatus() {
+        return readText("limit-max-pps-status");
+    }
 
     /**
      * load-balancing-mode. Default: <code>round-robin</code>.
@@ -159,7 +192,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> loadBalancingMode() { return readText("load-balancing-mode"); }
+    public Optional<String> loadBalancingMode() {
+        return readText("load-balancing-mode");
+    }
 
     /**
      * manual-resume. Default: <code>disabled</code>.
@@ -167,7 +202,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> manualResume() { return readText("manual-resume"); }
+    public Optional<String> manualResume() {
+        return readText("manual-resume");
+    }
 
     /**
      * max-answers-returned. Default: <code>1</code>.
@@ -175,7 +212,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxAnswersReturned() { return readInteger("max-answers-returned"); }
+    public OptionalLong maxAnswersReturned() {
+        return readInteger("max-answers-returned");
+    }
 
     /**
      * monitor.
@@ -183,7 +222,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> monitor() { return readText("monitor"); }
+    public Optional<String> monitor() {
+        return readText("monitor");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -191,7 +232,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * qos-hit-ratio. Default: <code>5</code>.
@@ -199,7 +242,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong qosHitRatio() { return readInteger("qos-hit-ratio"); }
+    public OptionalLong qosHitRatio() {
+        return readInteger("qos-hit-ratio");
+    }
 
     /**
      * qos-hops. Default: <code>0</code>.
@@ -207,7 +252,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong qosHops() { return readInteger("qos-hops"); }
+    public OptionalLong qosHops() {
+        return readInteger("qos-hops");
+    }
 
     /**
      * qos-kilobytes-second. Default: <code>3</code>.
@@ -215,7 +262,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong qosKilobytesSecond() { return readInteger("qos-kilobytes-second"); }
+    public OptionalLong qosKilobytesSecond() {
+        return readInteger("qos-kilobytes-second");
+    }
 
     /**
      * qos-lcs. Default: <code>30</code>.
@@ -223,7 +272,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong qosLcs() { return readInteger("qos-lcs"); }
+    public OptionalLong qosLcs() {
+        return readInteger("qos-lcs");
+    }
 
     /**
      * qos-packet-rate. Default: <code>1</code>.
@@ -231,7 +282,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong qosPacketRate() { return readInteger("qos-packet-rate"); }
+    public OptionalLong qosPacketRate() {
+        return readInteger("qos-packet-rate");
+    }
 
     /**
      * qos-rtt. Default: <code>50</code>.
@@ -239,7 +292,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong qosRtt() { return readInteger("qos-rtt"); }
+    public OptionalLong qosRtt() {
+        return readInteger("qos-rtt");
+    }
 
     /**
      * qos-topology. Default: <code>0</code>.
@@ -247,7 +302,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong qosTopology() { return readInteger("qos-topology"); }
+    public OptionalLong qosTopology() {
+        return readInteger("qos-topology");
+    }
 
     /**
      * qos-vs-capacity. Default: <code>0</code>.
@@ -255,7 +312,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong qosVsCapacity() { return readInteger("qos-vs-capacity"); }
+    public OptionalLong qosVsCapacity() {
+        return readInteger("qos-vs-capacity");
+    }
 
     /**
      * qos-vs-score. Default: <code>0</code>.
@@ -263,7 +322,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong qosVsScore() { return readInteger("qos-vs-score"); }
+    public OptionalLong qosVsScore() {
+        return readInteger("qos-vs-score");
+    }
 
     /**
      * ttl. Default: <code>30</code>.
@@ -271,7 +332,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ttl() { return readInteger("ttl"); }
+    public OptionalLong ttl() {
+        return readInteger("ttl");
+    }
 
     /**
      * type.
@@ -279,7 +342,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 
     /**
      * verify-member-availability. Default: <code>enabled</code>.
@@ -287,7 +352,9 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> verifyMemberAvailability() { return readText("verify-member-availability"); }
+    public Optional<String> verifyMemberAvailability() {
+        return readText("verify-member-availability");
+    }
 
     /**
      * members.
@@ -295,5 +362,7 @@ public final class PoolA extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> members() { return readText("members"); }
+    public Optional<String> members() {
+        return readText("members");
+    }
 }

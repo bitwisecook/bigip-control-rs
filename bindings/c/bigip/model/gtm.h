@@ -787,23 +787,28 @@ static inline bool bigip_gtm_of(const bigip_observation *observation, bigip_gtm 
 /** The access to `gtm/datacenter`: `read`. */
 #define BIGIP_GTM_DATACENTER_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/datacenter`. */
-static inline bool bigip_gtm_datacenter_of(const bigip_observation *observation, bigip_gtm_datacenter *object) {
+static inline bool bigip_gtm_datacenter_of(const bigip_observation *observation,
+                                           bigip_gtm_datacenter *object) {
     return bigip_model_of(observation, "gtm/datacenter", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_datacenter_get_app_service(bigip_gtm_datacenter object, const char **value) {
+static inline bigip_got bigip_gtm_datacenter_get_app_service(bigip_gtm_datacenter object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** contact. */
-static inline bigip_got bigip_gtm_datacenter_get_contact(bigip_gtm_datacenter object, const char **value) {
+static inline bigip_got bigip_gtm_datacenter_get_contact(bigip_gtm_datacenter object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "contact", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_datacenter_get_description(bigip_gtm_datacenter object, const char **value) {
+static inline bigip_got bigip_gtm_datacenter_get_description(bigip_gtm_datacenter object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** disabled. Default: `true`. */
-static inline bigip_got bigip_gtm_datacenter_get_disabled(bigip_gtm_datacenter object, bool *value) {
+static inline bigip_got bigip_gtm_datacenter_get_disabled(bigip_gtm_datacenter object,
+                                                          bool *value) {
     return bigip_model_flag(object.observation, "disabled", value);
 }
 /** enabled. Default: `true`. */
@@ -811,19 +816,23 @@ static inline bigip_got bigip_gtm_datacenter_get_enabled(bigip_gtm_datacenter ob
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** location. */
-static inline bigip_got bigip_gtm_datacenter_get_location(bigip_gtm_datacenter object, const char **value) {
+static inline bigip_got bigip_gtm_datacenter_get_location(bigip_gtm_datacenter object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "location", value);
 }
 /** prober-fallback. Default: `any-available`. */
-static inline bigip_got bigip_gtm_datacenter_get_prober_fallback(bigip_gtm_datacenter object, const char **value) {
+static inline bigip_got bigip_gtm_datacenter_get_prober_fallback(bigip_gtm_datacenter object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "prober-fallback", value);
 }
 /** prober-pool. */
-static inline bigip_got bigip_gtm_datacenter_get_prober_pool(bigip_gtm_datacenter object, const char **value) {
+static inline bigip_got bigip_gtm_datacenter_get_prober_pool(bigip_gtm_datacenter object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "prober-pool", value);
 }
 /** prober-preference. Default: `inside-datacenter`. */
-static inline bigip_got bigip_gtm_datacenter_get_prober_preference(bigip_gtm_datacenter object, const char **value) {
+static inline bigip_got bigip_gtm_datacenter_get_prober_preference(bigip_gtm_datacenter object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "prober-preference", value);
 }
 
@@ -834,39 +843,49 @@ static inline bigip_got bigip_gtm_datacenter_get_prober_preference(bigip_gtm_dat
 /** The access to `gtm/distributed-app`: `read`. */
 #define BIGIP_GTM_DISTRIBUTED_APP_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/distributed-app`. */
-static inline bool bigip_gtm_distributed_app_of(const bigip_observation *observation, bigip_gtm_distributed_app *object) {
+static inline bool bigip_gtm_distributed_app_of(const bigip_observation *observation,
+                                                bigip_gtm_distributed_app *object) {
     return bigip_model_of(observation, "gtm/distributed-app", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_distributed_app_get_app_service(bigip_gtm_distributed_app object, const char **value) {
+static inline bigip_got bigip_gtm_distributed_app_get_app_service(bigip_gtm_distributed_app object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** dependency-level. Default: `none`. */
-static inline bigip_got bigip_gtm_distributed_app_get_dependency_level(bigip_gtm_distributed_app object, const char **value) {
+static inline bigip_got
+bigip_gtm_distributed_app_get_dependency_level(bigip_gtm_distributed_app object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "dependency-level", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_distributed_app_get_description(bigip_gtm_distributed_app object, const char **value) {
+static inline bigip_got bigip_gtm_distributed_app_get_description(bigip_gtm_distributed_app object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_gtm_distributed_app_get_tm_partition(bigip_gtm_distributed_app object, const char **value) {
+static inline bigip_got bigip_gtm_distributed_app_get_tm_partition(bigip_gtm_distributed_app object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** persist-cidr-ipv4. Default: `32`. */
-static inline bigip_got bigip_gtm_distributed_app_get_persist_cidr_ipv4(bigip_gtm_distributed_app object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_distributed_app_get_persist_cidr_ipv4(bigip_gtm_distributed_app object, int64_t *value) {
     return bigip_model_integer(object.observation, "persist-cidr-ipv4", value);
 }
 /** persist-cidr-ipv6. Default: `128`. */
-static inline bigip_got bigip_gtm_distributed_app_get_persist_cidr_ipv6(bigip_gtm_distributed_app object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_distributed_app_get_persist_cidr_ipv6(bigip_gtm_distributed_app object, int64_t *value) {
     return bigip_model_integer(object.observation, "persist-cidr-ipv6", value);
 }
 /** persistence. Default: `disabled`. */
-static inline bigip_got bigip_gtm_distributed_app_get_persistence(bigip_gtm_distributed_app object, const char **value) {
+static inline bigip_got bigip_gtm_distributed_app_get_persistence(bigip_gtm_distributed_app object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "persistence", value);
 }
 /** ttl-persistence. Default: `3600`. */
-static inline bigip_got bigip_gtm_distributed_app_get_ttl_persistence(bigip_gtm_distributed_app object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_distributed_app_get_ttl_persistence(bigip_gtm_distributed_app object, int64_t *value) {
     return bigip_model_integer(object.observation, "ttl-persistence", value);
 }
 
@@ -877,95 +896,128 @@ static inline bigip_got bigip_gtm_distributed_app_get_ttl_persistence(bigip_gtm_
 /** The access to `gtm/global-settings/general`: `read`. */
 #define BIGIP_GTM_GLOBAL_SETTINGS_GENERAL_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/global-settings/general`. */
-static inline bool bigip_gtm_global_settings_general_of(const bigip_observation *observation, bigip_gtm_global_settings_general *object) {
+static inline bool bigip_gtm_global_settings_general_of(const bigip_observation *observation,
+                                                        bigip_gtm_global_settings_general *object) {
     return bigip_model_of(observation, "gtm/global-settings/general", &object->observation);
 }
 /** auto-discovery. Default: `yes`. */
-static inline bigip_got bigip_gtm_global_settings_general_get_auto_discovery(bigip_gtm_global_settings_general object, const char **value) {
+static inline bigip_got
+bigip_gtm_global_settings_general_get_auto_discovery(bigip_gtm_global_settings_general object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "auto-discovery", value);
 }
 /** auto-discovery-interval. Default: `30`. */
-static inline bigip_got bigip_gtm_global_settings_general_get_auto_discovery_interval(bigip_gtm_global_settings_general object, int64_t *value) {
+static inline bigip_got bigip_gtm_global_settings_general_get_auto_discovery_interval(
+    bigip_gtm_global_settings_general object, int64_t *value) {
     return bigip_model_integer(object.observation, "auto-discovery-interval", value);
 }
 /** automatic-configuration-save-timeout. Default: `15`. */
-static inline bigip_got bigip_gtm_global_settings_general_get_automatic_configuration_save_timeout(bigip_gtm_global_settings_general object, int64_t *value) {
+static inline bigip_got bigip_gtm_global_settings_general_get_automatic_configuration_save_timeout(
+    bigip_gtm_global_settings_general object, int64_t *value) {
     return bigip_model_integer(object.observation, "automatic-configuration-save-timeout", value);
 }
 /** cache-ldns-servers. Default: `yes`. */
-static inline bigip_got bigip_gtm_global_settings_general_get_cache_ldns_servers(bigip_gtm_global_settings_general object, const char **value) {
+static inline bigip_got
+bigip_gtm_global_settings_general_get_cache_ldns_servers(bigip_gtm_global_settings_general object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "cache-ldns-servers", value);
 }
 /** domain-name-check. Default: `allow-underscore`. */
-static inline bigip_got bigip_gtm_global_settings_general_get_domain_name_check(bigip_gtm_global_settings_general object, const char **value) {
+static inline bigip_got
+bigip_gtm_global_settings_general_get_domain_name_check(bigip_gtm_global_settings_general object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "domain-name-check", value);
 }
 /** drain-persistent-requests. Default: `yes`. */
-static inline bigip_got bigip_gtm_global_settings_general_get_drain_persistent_requests(bigip_gtm_global_settings_general object, const char **value) {
+static inline bigip_got bigip_gtm_global_settings_general_get_drain_persistent_requests(
+    bigip_gtm_global_settings_general object, const char **value) {
     return bigip_model_text(object.observation, "drain-persistent-requests", value);
 }
 /** forward-status. Default: `disabled`. */
-static inline bigip_got bigip_gtm_global_settings_general_get_forward_status(bigip_gtm_global_settings_general object, const char **value) {
+static inline bigip_got
+bigip_gtm_global_settings_general_get_forward_status(bigip_gtm_global_settings_general object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "forward-status", value);
 }
 /** gtm-sets-recursion. Default: `no`. */
-static inline bigip_got bigip_gtm_global_settings_general_get_gtm_sets_recursion(bigip_gtm_global_settings_general object, const char **value) {
+static inline bigip_got
+bigip_gtm_global_settings_general_get_gtm_sets_recursion(bigip_gtm_global_settings_general object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "gtm-sets-recursion", value);
 }
 /** heartbeat-interval. Default: `10`. */
-static inline bigip_got bigip_gtm_global_settings_general_get_heartbeat_interval(bigip_gtm_global_settings_general object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_global_settings_general_get_heartbeat_interval(bigip_gtm_global_settings_general object,
+                                                         int64_t *value) {
     return bigip_model_integer(object.observation, "heartbeat-interval", value);
 }
 /** monitor-disabled-objects. Default: `no`. */
-static inline bigip_got bigip_gtm_global_settings_general_get_monitor_disabled_objects(bigip_gtm_global_settings_general object, const char **value) {
+static inline bigip_got bigip_gtm_global_settings_general_get_monitor_disabled_objects(
+    bigip_gtm_global_settings_general object, const char **value) {
     return bigip_model_text(object.observation, "monitor-disabled-objects", value);
 }
 /** nethsm-timeout. Default: `20`. */
-static inline bigip_got bigip_gtm_global_settings_general_get_nethsm_timeout(bigip_gtm_global_settings_general object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_global_settings_general_get_nethsm_timeout(bigip_gtm_global_settings_general object,
+                                                     int64_t *value) {
     return bigip_model_integer(object.observation, "nethsm-timeout", value);
 }
 /** peer-leader. */
-static inline bigip_got bigip_gtm_global_settings_general_get_peer_leader(bigip_gtm_global_settings_general object, const char **value) {
+static inline bigip_got
+bigip_gtm_global_settings_general_get_peer_leader(bigip_gtm_global_settings_general object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "peer-leader", value);
 }
 /** send-wildcard-rrs. Default: `disabled`. */
-static inline bigip_got bigip_gtm_global_settings_general_get_send_wildcard_rrs(bigip_gtm_global_settings_general object, const char **value) {
+static inline bigip_got
+bigip_gtm_global_settings_general_get_send_wildcard_rrs(bigip_gtm_global_settings_general object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "send-wildcard-rrs", value);
 }
 /** static-persist-cidr-ipv4. Default: `32`. */
-static inline bigip_got bigip_gtm_global_settings_general_get_static_persist_cidr_ipv4(bigip_gtm_global_settings_general object, int64_t *value) {
+static inline bigip_got bigip_gtm_global_settings_general_get_static_persist_cidr_ipv4(
+    bigip_gtm_global_settings_general object, int64_t *value) {
     return bigip_model_integer(object.observation, "static-persist-cidr-ipv4", value);
 }
 /** static-persist-cidr-ipv6. Default: `128`. */
-static inline bigip_got bigip_gtm_global_settings_general_get_static_persist_cidr_ipv6(bigip_gtm_global_settings_general object, int64_t *value) {
+static inline bigip_got bigip_gtm_global_settings_general_get_static_persist_cidr_ipv6(
+    bigip_gtm_global_settings_general object, int64_t *value) {
     return bigip_model_integer(object.observation, "static-persist-cidr-ipv6", value);
 }
 /** synchronization. Default: `no`. */
-static inline bigip_got bigip_gtm_global_settings_general_get_synchronization(bigip_gtm_global_settings_general object, const char **value) {
+static inline bigip_got
+bigip_gtm_global_settings_general_get_synchronization(bigip_gtm_global_settings_general object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "synchronization", value);
 }
 /** synchronization-group-name. Default: `default`. */
-static inline bigip_got bigip_gtm_global_settings_general_get_synchronization_group_name(bigip_gtm_global_settings_general object, const char **value) {
+static inline bigip_got bigip_gtm_global_settings_general_get_synchronization_group_name(
+    bigip_gtm_global_settings_general object, const char **value) {
     return bigip_model_text(object.observation, "synchronization-group-name", value);
 }
 /** synchronization-time-tolerance. Default: `10`. */
-static inline bigip_got bigip_gtm_global_settings_general_get_synchronization_time_tolerance(bigip_gtm_global_settings_general object, int64_t *value) {
+static inline bigip_got bigip_gtm_global_settings_general_get_synchronization_time_tolerance(
+    bigip_gtm_global_settings_general object, int64_t *value) {
     return bigip_model_integer(object.observation, "synchronization-time-tolerance", value);
 }
 /** synchronization-timeout. Default: `180`. */
-static inline bigip_got bigip_gtm_global_settings_general_get_synchronization_timeout(bigip_gtm_global_settings_general object, int64_t *value) {
+static inline bigip_got bigip_gtm_global_settings_general_get_synchronization_timeout(
+    bigip_gtm_global_settings_general object, int64_t *value) {
     return bigip_model_integer(object.observation, "synchronization-timeout", value);
 }
 /** synchronize-zone-files. Default: `no`. */
-static inline bigip_got bigip_gtm_global_settings_general_get_synchronize_zone_files(bigip_gtm_global_settings_general object, const char **value) {
+static inline bigip_got bigip_gtm_global_settings_general_get_synchronize_zone_files(
+    bigip_gtm_global_settings_general object, const char **value) {
     return bigip_model_text(object.observation, "synchronize-zone-files", value);
 }
 /** synchronize-zone-files-timeout. Default: `300`. */
-static inline bigip_got bigip_gtm_global_settings_general_get_synchronize_zone_files_timeout(bigip_gtm_global_settings_general object, int64_t *value) {
+static inline bigip_got bigip_gtm_global_settings_general_get_synchronize_zone_files_timeout(
+    bigip_gtm_global_settings_general object, int64_t *value) {
     return bigip_model_integer(object.observation, "synchronize-zone-files-timeout", value);
 }
 /** virtuals-depend-on-server-state. Default: `yes`. */
-static inline bigip_got bigip_gtm_global_settings_general_get_virtuals_depend_on_server_state(bigip_gtm_global_settings_general object, const char **value) {
+static inline bigip_got bigip_gtm_global_settings_general_get_virtuals_depend_on_server_state(
+    bigip_gtm_global_settings_general object, const char **value) {
     return bigip_model_text(object.observation, "virtuals-depend-on-server-state", value);
 }
 
@@ -976,75 +1028,94 @@ static inline bigip_got bigip_gtm_global_settings_general_get_virtuals_depend_on
 /** The access to `gtm/global-settings/load-balancing`: `read`. */
 #define BIGIP_GTM_GLOBAL_SETTINGS_LOAD_BALANCING_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/global-settings/load-balancing`. */
-static inline bool bigip_gtm_global_settings_load_balancing_of(const bigip_observation *observation, bigip_gtm_global_settings_load_balancing *object) {
+static inline bool
+bigip_gtm_global_settings_load_balancing_of(const bigip_observation *observation,
+                                            bigip_gtm_global_settings_load_balancing *object) {
     return bigip_model_of(observation, "gtm/global-settings/load-balancing", &object->observation);
 }
 /** failure-rcode. Default: `noerror`. */
-static inline bigip_got bigip_gtm_global_settings_load_balancing_get_failure_rcode(bigip_gtm_global_settings_load_balancing object, const char **value) {
+static inline bigip_got bigip_gtm_global_settings_load_balancing_get_failure_rcode(
+    bigip_gtm_global_settings_load_balancing object, const char **value) {
     return bigip_model_text(object.observation, "failure-rcode", value);
 }
 /** failure-rcode-response. Default: `disabled`. */
-static inline bigip_got bigip_gtm_global_settings_load_balancing_get_failure_rcode_response(bigip_gtm_global_settings_load_balancing object, const char **value) {
+static inline bigip_got bigip_gtm_global_settings_load_balancing_get_failure_rcode_response(
+    bigip_gtm_global_settings_load_balancing object, const char **value) {
     return bigip_model_text(object.observation, "failure-rcode-response", value);
 }
 /** failure-rcode-ttl. Default: `0`. */
-static inline bigip_got bigip_gtm_global_settings_load_balancing_get_failure_rcode_ttl(bigip_gtm_global_settings_load_balancing object, int64_t *value) {
+static inline bigip_got bigip_gtm_global_settings_load_balancing_get_failure_rcode_ttl(
+    bigip_gtm_global_settings_load_balancing object, int64_t *value) {
     return bigip_model_integer(object.observation, "failure-rcode-ttl", value);
 }
 /** ignore-path-ttl. Default: `no`. */
-static inline bigip_got bigip_gtm_global_settings_load_balancing_get_ignore_path_ttl(bigip_gtm_global_settings_load_balancing object, const char **value) {
+static inline bigip_got bigip_gtm_global_settings_load_balancing_get_ignore_path_ttl(
+    bigip_gtm_global_settings_load_balancing object, const char **value) {
     return bigip_model_text(object.observation, "ignore-path-ttl", value);
 }
 /** qos-factor-bps. Default: `1000000`. */
-static inline bigip_got bigip_gtm_global_settings_load_balancing_get_qos_factor_bps(bigip_gtm_global_settings_load_balancing object, int64_t *value) {
+static inline bigip_got bigip_gtm_global_settings_load_balancing_get_qos_factor_bps(
+    bigip_gtm_global_settings_load_balancing object, int64_t *value) {
     return bigip_model_integer(object.observation, "qos-factor-bps", value);
 }
 /** qos-factor-hit-ratio. Default: `10000`. */
-static inline bigip_got bigip_gtm_global_settings_load_balancing_get_qos_factor_hit_ratio(bigip_gtm_global_settings_load_balancing object, int64_t *value) {
+static inline bigip_got bigip_gtm_global_settings_load_balancing_get_qos_factor_hit_ratio(
+    bigip_gtm_global_settings_load_balancing object, int64_t *value) {
     return bigip_model_integer(object.observation, "qos-factor-hit-ratio", value);
 }
 /** qos-factor-hops. Default: `25`. */
-static inline bigip_got bigip_gtm_global_settings_load_balancing_get_qos_factor_hops(bigip_gtm_global_settings_load_balancing object, int64_t *value) {
+static inline bigip_got bigip_gtm_global_settings_load_balancing_get_qos_factor_hops(
+    bigip_gtm_global_settings_load_balancing object, int64_t *value) {
     return bigip_model_integer(object.observation, "qos-factor-hops", value);
 }
 /** qos-factor-link-capacity. Default: `1`. */
-static inline bigip_got bigip_gtm_global_settings_load_balancing_get_qos_factor_link_capacity(bigip_gtm_global_settings_load_balancing object, int64_t *value) {
+static inline bigip_got bigip_gtm_global_settings_load_balancing_get_qos_factor_link_capacity(
+    bigip_gtm_global_settings_load_balancing object, int64_t *value) {
     return bigip_model_integer(object.observation, "qos-factor-link-capacity", value);
 }
 /** qos-factor-packet-rate. Default: `10000`. */
-static inline bigip_got bigip_gtm_global_settings_load_balancing_get_qos_factor_packet_rate(bigip_gtm_global_settings_load_balancing object, int64_t *value) {
+static inline bigip_got bigip_gtm_global_settings_load_balancing_get_qos_factor_packet_rate(
+    bigip_gtm_global_settings_load_balancing object, int64_t *value) {
     return bigip_model_integer(object.observation, "qos-factor-packet-rate", value);
 }
 /** qos-factor-rtt. Default: `10000`. */
-static inline bigip_got bigip_gtm_global_settings_load_balancing_get_qos_factor_rtt(bigip_gtm_global_settings_load_balancing object, int64_t *value) {
+static inline bigip_got bigip_gtm_global_settings_load_balancing_get_qos_factor_rtt(
+    bigip_gtm_global_settings_load_balancing object, int64_t *value) {
     return bigip_model_integer(object.observation, "qos-factor-rtt", value);
 }
 /** qos-factor-topology. Default: `10`. */
-static inline bigip_got bigip_gtm_global_settings_load_balancing_get_qos_factor_topology(bigip_gtm_global_settings_load_balancing object, int64_t *value) {
+static inline bigip_got bigip_gtm_global_settings_load_balancing_get_qos_factor_topology(
+    bigip_gtm_global_settings_load_balancing object, int64_t *value) {
     return bigip_model_integer(object.observation, "qos-factor-topology", value);
 }
 /** qos-factor-vs-capacity. Default: `1`. */
-static inline bigip_got bigip_gtm_global_settings_load_balancing_get_qos_factor_vs_capacity(bigip_gtm_global_settings_load_balancing object, int64_t *value) {
+static inline bigip_got bigip_gtm_global_settings_load_balancing_get_qos_factor_vs_capacity(
+    bigip_gtm_global_settings_load_balancing object, int64_t *value) {
     return bigip_model_integer(object.observation, "qos-factor-vs-capacity", value);
 }
 /** qos-factor-vs-score. Default: `1`. */
-static inline bigip_got bigip_gtm_global_settings_load_balancing_get_qos_factor_vs_score(bigip_gtm_global_settings_load_balancing object, int64_t *value) {
+static inline bigip_got bigip_gtm_global_settings_load_balancing_get_qos_factor_vs_score(
+    bigip_gtm_global_settings_load_balancing object, int64_t *value) {
     return bigip_model_integer(object.observation, "qos-factor-vs-score", value);
 }
 /** respect-fallback-dependency. Default: `no`. */
-static inline bigip_got bigip_gtm_global_settings_load_balancing_get_respect_fallback_dependency(bigip_gtm_global_settings_load_balancing object, const char **value) {
+static inline bigip_got bigip_gtm_global_settings_load_balancing_get_respect_fallback_dependency(
+    bigip_gtm_global_settings_load_balancing object, const char **value) {
     return bigip_model_text(object.observation, "respect-fallback-dependency", value);
 }
 /** topology-allow-zero-scores. Default: `yes`. */
-static inline bigip_got bigip_gtm_global_settings_load_balancing_get_topology_allow_zero_scores(bigip_gtm_global_settings_load_balancing object, const char **value) {
+static inline bigip_got bigip_gtm_global_settings_load_balancing_get_topology_allow_zero_scores(
+    bigip_gtm_global_settings_load_balancing object, const char **value) {
     return bigip_model_text(object.observation, "topology-allow-zero-scores", value);
 }
 /** topology-longest-match. Default: `yes`. */
-static inline bigip_got bigip_gtm_global_settings_load_balancing_get_topology_longest_match(bigip_gtm_global_settings_load_balancing object, const char **value) {
+static inline bigip_got bigip_gtm_global_settings_load_balancing_get_topology_longest_match(
+    bigip_gtm_global_settings_load_balancing object, const char **value) {
     return bigip_model_text(object.observation, "topology-longest-match", value);
 }
 /** verify-vs-availability. Default: `yes`. */
-static inline bigip_got bigip_gtm_global_settings_load_balancing_get_verify_vs_availability(bigip_gtm_global_settings_load_balancing object, const char **value) {
+static inline bigip_got bigip_gtm_global_settings_load_balancing_get_verify_vs_availability(
+    bigip_gtm_global_settings_load_balancing object, const char **value) {
     return bigip_model_text(object.observation, "verify-vs-availability", value);
 }
 
@@ -1055,59 +1126,84 @@ static inline bigip_got bigip_gtm_global_settings_load_balancing_get_verify_vs_a
 /** The access to `gtm/global-settings/metrics`: `read`. */
 #define BIGIP_GTM_GLOBAL_SETTINGS_METRICS_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/global-settings/metrics`. */
-static inline bool bigip_gtm_global_settings_metrics_of(const bigip_observation *observation, bigip_gtm_global_settings_metrics *object) {
+static inline bool bigip_gtm_global_settings_metrics_of(const bigip_observation *observation,
+                                                        bigip_gtm_global_settings_metrics *object) {
     return bigip_model_of(observation, "gtm/global-settings/metrics", &object->observation);
 }
 /** default-probe-limit. Default: `12`. */
-static inline bigip_got bigip_gtm_global_settings_metrics_get_default_probe_limit(bigip_gtm_global_settings_metrics object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_global_settings_metrics_get_default_probe_limit(bigip_gtm_global_settings_metrics object,
+                                                          int64_t *value) {
     return bigip_model_integer(object.observation, "default-probe-limit", value);
 }
 /** hops-packet-length. Default: `64`. */
-static inline bigip_got bigip_gtm_global_settings_metrics_get_hops_packet_length(bigip_gtm_global_settings_metrics object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_global_settings_metrics_get_hops_packet_length(bigip_gtm_global_settings_metrics object,
+                                                         int64_t *value) {
     return bigip_model_integer(object.observation, "hops-packet-length", value);
 }
 /** hops-sample-count. Default: `3`. */
-static inline bigip_got bigip_gtm_global_settings_metrics_get_hops_sample_count(bigip_gtm_global_settings_metrics object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_global_settings_metrics_get_hops_sample_count(bigip_gtm_global_settings_metrics object,
+                                                        int64_t *value) {
     return bigip_model_integer(object.observation, "hops-sample-count", value);
 }
 /** hops-timeout. Default: `3`. */
-static inline bigip_got bigip_gtm_global_settings_metrics_get_hops_timeout(bigip_gtm_global_settings_metrics object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_global_settings_metrics_get_hops_timeout(bigip_gtm_global_settings_metrics object,
+                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "hops-timeout", value);
 }
 /** hops-ttl. Default: `604800`. */
-static inline bigip_got bigip_gtm_global_settings_metrics_get_hops_ttl(bigip_gtm_global_settings_metrics object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_global_settings_metrics_get_hops_ttl(bigip_gtm_global_settings_metrics object,
+                                               int64_t *value) {
     return bigip_model_integer(object.observation, "hops-ttl", value);
 }
 /** inactive-ldns-ttl. Default: `2419200`. */
-static inline bigip_got bigip_gtm_global_settings_metrics_get_inactive_ldns_ttl(bigip_gtm_global_settings_metrics object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_global_settings_metrics_get_inactive_ldns_ttl(bigip_gtm_global_settings_metrics object,
+                                                        int64_t *value) {
     return bigip_model_integer(object.observation, "inactive-ldns-ttl", value);
 }
 /** inactive-paths-ttl. Default: `604800`. */
-static inline bigip_got bigip_gtm_global_settings_metrics_get_inactive_paths_ttl(bigip_gtm_global_settings_metrics object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_global_settings_metrics_get_inactive_paths_ttl(bigip_gtm_global_settings_metrics object,
+                                                         int64_t *value) {
     return bigip_model_integer(object.observation, "inactive-paths-ttl", value);
 }
 /** ldns-update-interval. Default: `20`. */
-static inline bigip_got bigip_gtm_global_settings_metrics_get_ldns_update_interval(bigip_gtm_global_settings_metrics object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_global_settings_metrics_get_ldns_update_interval(bigip_gtm_global_settings_metrics object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "ldns-update-interval", value);
 }
 /** max-synchronous-monitor-requests. Default: `20`. */
-static inline bigip_got bigip_gtm_global_settings_metrics_get_max_synchronous_monitor_requests(bigip_gtm_global_settings_metrics object, int64_t *value) {
+static inline bigip_got bigip_gtm_global_settings_metrics_get_max_synchronous_monitor_requests(
+    bigip_gtm_global_settings_metrics object, int64_t *value) {
     return bigip_model_integer(object.observation, "max-synchronous-monitor-requests", value);
 }
 /** metrics-caching. Default: `3600`. */
-static inline bigip_got bigip_gtm_global_settings_metrics_get_metrics_caching(bigip_gtm_global_settings_metrics object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_global_settings_metrics_get_metrics_caching(bigip_gtm_global_settings_metrics object,
+                                                      int64_t *value) {
     return bigip_model_integer(object.observation, "metrics-caching", value);
 }
 /** metrics-collection-protocols. Default: `icmp`. */
-static inline bigip_got bigip_gtm_global_settings_metrics_get_metrics_collection_protocols(bigip_gtm_global_settings_metrics object, const char **value) {
+static inline bigip_got bigip_gtm_global_settings_metrics_get_metrics_collection_protocols(
+    bigip_gtm_global_settings_metrics object, const char **value) {
     return bigip_model_text(object.observation, "metrics-collection-protocols", value);
 }
 /** path-ttl. Default: `2400`. */
-static inline bigip_got bigip_gtm_global_settings_metrics_get_path_ttl(bigip_gtm_global_settings_metrics object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_global_settings_metrics_get_path_ttl(bigip_gtm_global_settings_metrics object,
+                                               int64_t *value) {
     return bigip_model_integer(object.observation, "path-ttl", value);
 }
 /** paths-retry. Default: `120`. */
-static inline bigip_got bigip_gtm_global_settings_metrics_get_paths_retry(bigip_gtm_global_settings_metrics object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_global_settings_metrics_get_paths_retry(bigip_gtm_global_settings_metrics object,
+                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "paths-retry", value);
 }
 
@@ -1117,12 +1213,16 @@ static inline bigip_got bigip_gtm_global_settings_metrics_get_paths_retry(bigip_
 #define BIGIP_GTM_GLOBAL_SETTINGS_METRICS_EXCLUSIONS_KIND "gtm/global-settings/metrics-exclusions"
 /** The access to `gtm/global-settings/metrics-exclusions`: `read`. */
 #define BIGIP_GTM_GLOBAL_SETTINGS_METRICS_EXCLUSIONS_ACCESS "read"
-/** True, and the object, if the observation has the kind `gtm/global-settings/metrics-exclusions`. */
-static inline bool bigip_gtm_global_settings_metrics_exclusions_of(const bigip_observation *observation, bigip_gtm_global_settings_metrics_exclusions *object) {
-    return bigip_model_of(observation, "gtm/global-settings/metrics-exclusions", &object->observation);
+/** True, and the object, if the observation has the kind `gtm/global-settings/metrics-exclusions`.
+ */
+static inline bool bigip_gtm_global_settings_metrics_exclusions_of(
+    const bigip_observation *observation, bigip_gtm_global_settings_metrics_exclusions *object) {
+    return bigip_model_of(observation, "gtm/global-settings/metrics-exclusions",
+                          &object->observation);
 }
 /** addresses. */
-static inline bigip_got bigip_gtm_global_settings_metrics_exclusions_get_addresses(bigip_gtm_global_settings_metrics_exclusions object, const char **value) {
+static inline bigip_got bigip_gtm_global_settings_metrics_exclusions_get_addresses(
+    bigip_gtm_global_settings_metrics_exclusions object, const char **value) {
     return bigip_model_text(object.observation, "addresses", value);
 }
 
@@ -1133,7 +1233,8 @@ static inline bigip_got bigip_gtm_global_settings_metrics_exclusions_get_address
 /** The access to `gtm/iquery`: `refer`. */
 #define BIGIP_GTM_IQUERY_ACCESS "refer"
 /** True, and the object, if the observation has the kind `gtm/iquery`. */
-static inline bool bigip_gtm_iquery_of(const bigip_observation *observation, bigip_gtm_iquery *object) {
+static inline bool bigip_gtm_iquery_of(const bigip_observation *observation,
+                                       bigip_gtm_iquery *object) {
     return bigip_model_of(observation, "gtm/iquery", &object->observation);
 }
 
@@ -1163,7 +1264,8 @@ static inline bigip_got bigip_gtm_link_get_app_service(bigip_gtm_link object, co
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** cost-segments. */
-static inline bigip_got bigip_gtm_link_get_cost_segments(bigip_gtm_link object, const char **value) {
+static inline bigip_got bigip_gtm_link_get_cost_segments(bigip_gtm_link object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "cost-segments", value);
 }
 /** datacenter. */
@@ -1179,7 +1281,8 @@ static inline bigip_got bigip_gtm_link_get_disabled(bigip_gtm_link object, bool 
     return bigip_model_flag(object.observation, "disabled", value);
 }
 /** duplex-billing. Default: `enabled`. */
-static inline bigip_got bigip_gtm_link_get_duplex_billing(bigip_gtm_link object, const char **value) {
+static inline bigip_got bigip_gtm_link_get_duplex_billing(bigip_gtm_link object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "duplex-billing", value);
 }
 /** enabled. Default: `true`. */
@@ -1187,27 +1290,33 @@ static inline bigip_got bigip_gtm_link_get_enabled(bigip_gtm_link object, bool *
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** limit-max-inbound-bps. */
-static inline bigip_got bigip_gtm_link_get_limit_max_inbound_bps(bigip_gtm_link object, int64_t *value) {
+static inline bigip_got bigip_gtm_link_get_limit_max_inbound_bps(bigip_gtm_link object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "limit-max-inbound-bps", value);
 }
 /** limit-max-inbound-bps-status. Default: `disabled`. */
-static inline bigip_got bigip_gtm_link_get_limit_max_inbound_bps_status(bigip_gtm_link object, const char **value) {
+static inline bigip_got bigip_gtm_link_get_limit_max_inbound_bps_status(bigip_gtm_link object,
+                                                                        const char **value) {
     return bigip_model_text(object.observation, "limit-max-inbound-bps-status", value);
 }
 /** limit-max-outbound-bps. */
-static inline bigip_got bigip_gtm_link_get_limit_max_outbound_bps(bigip_gtm_link object, int64_t *value) {
+static inline bigip_got bigip_gtm_link_get_limit_max_outbound_bps(bigip_gtm_link object,
+                                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "limit-max-outbound-bps", value);
 }
 /** limit-max-outbound-bps-status. Default: `disabled`. */
-static inline bigip_got bigip_gtm_link_get_limit_max_outbound_bps_status(bigip_gtm_link object, const char **value) {
+static inline bigip_got bigip_gtm_link_get_limit_max_outbound_bps_status(bigip_gtm_link object,
+                                                                         const char **value) {
     return bigip_model_text(object.observation, "limit-max-outbound-bps-status", value);
 }
 /** limit-max-total-bps. */
-static inline bigip_got bigip_gtm_link_get_limit_max_total_bps(bigip_gtm_link object, int64_t *value) {
+static inline bigip_got bigip_gtm_link_get_limit_max_total_bps(bigip_gtm_link object,
+                                                               int64_t *value) {
     return bigip_model_integer(object.observation, "limit-max-total-bps", value);
 }
 /** limit-max-total-bps-status. Default: `disabled`. */
-static inline bigip_got bigip_gtm_link_get_limit_max_total_bps_status(bigip_gtm_link object, const char **value) {
+static inline bigip_got bigip_gtm_link_get_limit_max_total_bps_status(bigip_gtm_link object,
+                                                                      const char **value) {
     return bigip_model_text(object.observation, "limit-max-total-bps-status", value);
 }
 /** link-ratio. Default: `1`. */
@@ -1223,11 +1332,13 @@ static inline bigip_got bigip_gtm_link_get_prepaid_segment(bigip_gtm_link object
     return bigip_model_integer(object.observation, "prepaid-segment", value);
 }
 /** service-provider. */
-static inline bigip_got bigip_gtm_link_get_service_provider(bigip_gtm_link object, const char **value) {
+static inline bigip_got bigip_gtm_link_get_service_provider(bigip_gtm_link object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "service-provider", value);
 }
 /** uplink-address. */
-static inline bigip_got bigip_gtm_link_get_uplink_address(bigip_gtm_link object, const char **value) {
+static inline bigip_got bigip_gtm_link_get_uplink_address(bigip_gtm_link object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "uplink-address", value);
 }
 /** weighting. Default: `ratio`. */
@@ -1242,27 +1353,33 @@ static inline bigip_got bigip_gtm_link_get_weighting(bigip_gtm_link object, cons
 /** The access to `gtm/listener`: `read`. */
 #define BIGIP_GTM_LISTENER_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/listener`. */
-static inline bool bigip_gtm_listener_of(const bigip_observation *observation, bigip_gtm_listener *object) {
+static inline bool bigip_gtm_listener_of(const bigip_observation *observation,
+                                         bigip_gtm_listener *object) {
     return bigip_model_of(observation, "gtm/listener", &object->observation);
 }
 /** address. */
-static inline bigip_got bigip_gtm_listener_get_address(bigip_gtm_listener object, const char **value) {
+static inline bigip_got bigip_gtm_listener_get_address(bigip_gtm_listener object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "address", value);
 }
 /** advertise. */
-static inline bigip_got bigip_gtm_listener_get_advertise(bigip_gtm_listener object, const char **value) {
+static inline bigip_got bigip_gtm_listener_get_advertise(bigip_gtm_listener object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "advertise", value);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_listener_get_app_service(bigip_gtm_listener object, const char **value) {
+static inline bigip_got bigip_gtm_listener_get_app_service(bigip_gtm_listener object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** auto-lasthop. Default: `default`. */
-static inline bigip_got bigip_gtm_listener_get_auto_lasthop(bigip_gtm_listener object, const char **value) {
+static inline bigip_got bigip_gtm_listener_get_auto_lasthop(bigip_gtm_listener object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "auto-lasthop", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_listener_get_description(bigip_gtm_listener object, const char **value) {
+static inline bigip_got bigip_gtm_listener_get_description(bigip_gtm_listener object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** disabled. Default: `true`. */
@@ -1274,15 +1391,18 @@ static inline bigip_got bigip_gtm_listener_get_enabled(bigip_gtm_listener object
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** fallback-persistence. */
-static inline bigip_got bigip_gtm_listener_get_fallback_persistence(bigip_gtm_listener object, const char **value) {
+static inline bigip_got bigip_gtm_listener_get_fallback_persistence(bigip_gtm_listener object,
+                                                                    const char **value) {
     return bigip_model_text(object.observation, "fallback-persistence", value);
 }
 /** ip-protocol. */
-static inline bigip_got bigip_gtm_listener_get_ip_protocol(bigip_gtm_listener object, const char **value) {
+static inline bigip_got bigip_gtm_listener_get_ip_protocol(bigip_gtm_listener object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "ip-protocol", value);
 }
 /** last-hop-pool. */
-static inline bigip_got bigip_gtm_listener_get_last_hop_pool(bigip_gtm_listener object, const char **value) {
+static inline bigip_got bigip_gtm_listener_get_last_hop_pool(bigip_gtm_listener object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "last-hop-pool", value);
 }
 /** mask. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
@@ -1290,7 +1410,8 @@ static inline bigip_got bigip_gtm_listener_get_mask(bigip_gtm_listener object, c
     return bigip_model_text(object.observation, "mask", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_gtm_listener_get_tm_partition(bigip_gtm_listener object, const char **value) {
+static inline bigip_got bigip_gtm_listener_get_tm_partition(bigip_gtm_listener object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** pool. */
@@ -1302,35 +1423,43 @@ static inline bigip_got bigip_gtm_listener_get_port(bigip_gtm_listener object, i
     return bigip_model_integer(object.observation, "port", value);
 }
 /** source-port. Default: `preserve`. */
-static inline bigip_got bigip_gtm_listener_get_source_port(bigip_gtm_listener object, const char **value) {
+static inline bigip_got bigip_gtm_listener_get_source_port(bigip_gtm_listener object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "source-port", value);
 }
 /** translate-address. Default: `enabled`. */
-static inline bigip_got bigip_gtm_listener_get_translate_address(bigip_gtm_listener object, const char **value) {
+static inline bigip_got bigip_gtm_listener_get_translate_address(bigip_gtm_listener object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "translate-address", value);
 }
 /** translate-port. Default: `enabled`. */
-static inline bigip_got bigip_gtm_listener_get_translate_port(bigip_gtm_listener object, const char **value) {
+static inline bigip_got bigip_gtm_listener_get_translate_port(bigip_gtm_listener object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "translate-port", value);
 }
 /** vlans-disabled. */
-static inline bigip_got bigip_gtm_listener_get_vlans_disabled(bigip_gtm_listener object, bool *value) {
+static inline bigip_got bigip_gtm_listener_get_vlans_disabled(bigip_gtm_listener object,
+                                                              bool *value) {
     return bigip_model_flag(object.observation, "vlans-disabled", value);
 }
 /** vlans-enabled. */
-static inline bigip_got bigip_gtm_listener_get_vlans_enabled(bigip_gtm_listener object, bool *value) {
+static inline bigip_got bigip_gtm_listener_get_vlans_enabled(bigip_gtm_listener object,
+                                                             bool *value) {
     return bigip_model_flag(object.observation, "vlans-enabled", value);
 }
 /** profiles. */
-static inline bigip_got bigip_gtm_listener_get_profiles(bigip_gtm_listener object, const char **value) {
+static inline bigip_got bigip_gtm_listener_get_profiles(bigip_gtm_listener object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "profiles", value);
 }
 /** rules. */
-static inline bigip_got bigip_gtm_listener_get_rules(bigip_gtm_listener object, bigip_links *value) {
+static inline bigip_got bigip_gtm_listener_get_rules(bigip_gtm_listener object,
+                                                     bigip_links *value) {
     return bigip_model_links(object.observation, "rules", value);
 }
 /** vlans. */
-static inline bigip_got bigip_gtm_listener_get_vlans(bigip_gtm_listener object, bigip_links *value) {
+static inline bigip_got bigip_gtm_listener_get_vlans(bigip_gtm_listener object,
+                                                     bigip_links *value) {
     return bigip_model_links(object.observation, "vlans", value);
 }
 
@@ -1341,7 +1470,8 @@ static inline bigip_got bigip_gtm_listener_get_vlans(bigip_gtm_listener object, 
 /** The access to `gtm/listener-doh-proxy`: `refer`. */
 #define BIGIP_GTM_LISTENER_DOH_PROXY_ACCESS "refer"
 /** True, and the object, if the observation has the kind `gtm/listener-doh-proxy`. */
-static inline bool bigip_gtm_listener_doh_proxy_of(const bigip_observation *observation, bigip_gtm_listener_doh_proxy *object) {
+static inline bool bigip_gtm_listener_doh_proxy_of(const bigip_observation *observation,
+                                                   bigip_gtm_listener_doh_proxy *object) {
     return bigip_model_of(observation, "gtm/listener-doh-proxy", &object->observation);
 }
 
@@ -1352,7 +1482,9 @@ static inline bool bigip_gtm_listener_doh_proxy_of(const bigip_observation *obse
 /** The access to `gtm/listener-doh-proxy/profiles`: `refer`. */
 #define BIGIP_GTM_LISTENER_DOH_PROXY_PROFILES_ACCESS "refer"
 /** True, and the object, if the observation has the kind `gtm/listener-doh-proxy/profiles`. */
-static inline bool bigip_gtm_listener_doh_proxy_profiles_of(const bigip_observation *observation, bigip_gtm_listener_doh_proxy_profiles *object) {
+static inline bool
+bigip_gtm_listener_doh_proxy_profiles_of(const bigip_observation *observation,
+                                         bigip_gtm_listener_doh_proxy_profiles *object) {
     return bigip_model_of(observation, "gtm/listener-doh-proxy/profiles", &object->observation);
 }
 
@@ -1363,7 +1495,8 @@ static inline bool bigip_gtm_listener_doh_proxy_profiles_of(const bigip_observat
 /** The access to `gtm/listener-doh-server`: `refer`. */
 #define BIGIP_GTM_LISTENER_DOH_SERVER_ACCESS "refer"
 /** True, and the object, if the observation has the kind `gtm/listener-doh-server`. */
-static inline bool bigip_gtm_listener_doh_server_of(const bigip_observation *observation, bigip_gtm_listener_doh_server *object) {
+static inline bool bigip_gtm_listener_doh_server_of(const bigip_observation *observation,
+                                                    bigip_gtm_listener_doh_server *object) {
     return bigip_model_of(observation, "gtm/listener-doh-server", &object->observation);
 }
 
@@ -1374,7 +1507,9 @@ static inline bool bigip_gtm_listener_doh_server_of(const bigip_observation *obs
 /** The access to `gtm/listener-doh-server/profiles`: `refer`. */
 #define BIGIP_GTM_LISTENER_DOH_SERVER_PROFILES_ACCESS "refer"
 /** True, and the object, if the observation has the kind `gtm/listener-doh-server/profiles`. */
-static inline bool bigip_gtm_listener_doh_server_profiles_of(const bigip_observation *observation, bigip_gtm_listener_doh_server_profiles *object) {
+static inline bool
+bigip_gtm_listener_doh_server_profiles_of(const bigip_observation *observation,
+                                          bigip_gtm_listener_doh_server_profiles *object) {
     return bigip_model_of(observation, "gtm/listener-doh-server/profiles", &object->observation);
 }
 
@@ -1385,11 +1520,13 @@ static inline bool bigip_gtm_listener_doh_server_profiles_of(const bigip_observa
 /** The access to `gtm/listener/profiles`: `read`. */
 #define BIGIP_GTM_LISTENER_PROFILES_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/listener/profiles`. */
-static inline bool bigip_gtm_listener_profiles_of(const bigip_observation *observation, bigip_gtm_listener_profiles *object) {
+static inline bool bigip_gtm_listener_profiles_of(const bigip_observation *observation,
+                                                  bigip_gtm_listener_profiles *object) {
     return bigip_model_of(observation, "gtm/listener/profiles", &object->observation);
 }
 /** context. Default: `all`. */
-static inline bigip_got bigip_gtm_listener_profiles_get_context(bigip_gtm_listener_profiles object, const char **value) {
+static inline bigip_got bigip_gtm_listener_profiles_get_context(bigip_gtm_listener_profiles object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "context", value);
 }
 
@@ -1400,43 +1537,55 @@ static inline bigip_got bigip_gtm_listener_profiles_get_context(bigip_gtm_listen
 /** The access to `gtm/monitor/bigip`: `read`. */
 #define BIGIP_GTM_MONITOR_BIGIP_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/bigip`. */
-static inline bool bigip_gtm_monitor_bigip_of(const bigip_observation *observation, bigip_gtm_monitor_bigip *object) {
+static inline bool bigip_gtm_monitor_bigip_of(const bigip_observation *observation,
+                                              bigip_gtm_monitor_bigip *object) {
     return bigip_model_of(observation, "gtm/monitor/bigip", &object->observation);
 }
 /** aggregate-dynamic-ratios. Default: `none`. */
-static inline bigip_got bigip_gtm_monitor_bigip_get_aggregate_dynamic_ratios(bigip_gtm_monitor_bigip object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_bigip_get_aggregate_dynamic_ratios(bigip_gtm_monitor_bigip object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "aggregate-dynamic-ratios", value);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_bigip_get_app_service(bigip_gtm_monitor_bigip object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_bigip_get_app_service(bigip_gtm_monitor_bigip object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_bigip_get_defaults_from(bigip_gtm_monitor_bigip object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_bigip_get_defaults_from(bigip_gtm_monitor_bigip object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_bigip_get_description(bigip_gtm_monitor_bigip object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_bigip_get_description(bigip_gtm_monitor_bigip object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_bigip_get_destination(bigip_gtm_monitor_bigip object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_bigip_get_destination(bigip_gtm_monitor_bigip object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_bigip_get_ignore_down_response(bigip_gtm_monitor_bigip object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_bigip_get_ignore_down_response(bigip_gtm_monitor_bigip object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_bigip_get_interval(bigip_gtm_monitor_bigip object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_bigip_get_interval(bigip_gtm_monitor_bigip object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_bigip_get_tm_partition(bigip_gtm_monitor_bigip object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_bigip_get_tm_partition(bigip_gtm_monitor_bigip object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_bigip_get_timeout(bigip_gtm_monitor_bigip object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_bigip_get_timeout(bigip_gtm_monitor_bigip object,
+                                                            int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 
@@ -1447,39 +1596,54 @@ static inline bigip_got bigip_gtm_monitor_bigip_get_timeout(bigip_gtm_monitor_bi
 /** The access to `gtm/monitor/bigip-link`: `read`. */
 #define BIGIP_GTM_MONITOR_BIGIP_LINK_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/bigip-link`. */
-static inline bool bigip_gtm_monitor_bigip_link_of(const bigip_observation *observation, bigip_gtm_monitor_bigip_link *object) {
+static inline bool bigip_gtm_monitor_bigip_link_of(const bigip_observation *observation,
+                                                   bigip_gtm_monitor_bigip_link *object) {
     return bigip_model_of(observation, "gtm/monitor/bigip-link", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_bigip_link_get_app_service(bigip_gtm_monitor_bigip_link object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_bigip_link_get_app_service(bigip_gtm_monitor_bigip_link object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_bigip_link_get_defaults_from(bigip_gtm_monitor_bigip_link object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_bigip_link_get_defaults_from(bigip_gtm_monitor_bigip_link object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_bigip_link_get_description(bigip_gtm_monitor_bigip_link object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_bigip_link_get_description(bigip_gtm_monitor_bigip_link object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_bigip_link_get_destination(bigip_gtm_monitor_bigip_link object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_bigip_link_get_destination(bigip_gtm_monitor_bigip_link object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_bigip_link_get_ignore_down_response(bigip_gtm_monitor_bigip_link object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_bigip_link_get_ignore_down_response(bigip_gtm_monitor_bigip_link object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_bigip_link_get_interval(bigip_gtm_monitor_bigip_link object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_bigip_link_get_interval(bigip_gtm_monitor_bigip_link object, int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_bigip_link_get_tm_partition(bigip_gtm_monitor_bigip_link object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_bigip_link_get_tm_partition(bigip_gtm_monitor_bigip_link object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_bigip_link_get_timeout(bigip_gtm_monitor_bigip_link object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_bigip_link_get_timeout(bigip_gtm_monitor_bigip_link object, int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 
@@ -1490,55 +1654,70 @@ static inline bigip_got bigip_gtm_monitor_bigip_link_get_timeout(bigip_gtm_monit
 /** The access to `gtm/monitor/external`: `read`. */
 #define BIGIP_GTM_MONITOR_EXTERNAL_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/external`. */
-static inline bool bigip_gtm_monitor_external_of(const bigip_observation *observation, bigip_gtm_monitor_external *object) {
+static inline bool bigip_gtm_monitor_external_of(const bigip_observation *observation,
+                                                 bigip_gtm_monitor_external *object) {
     return bigip_model_of(observation, "gtm/monitor/external", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_external_get_app_service(bigip_gtm_monitor_external object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_external_get_app_service(bigip_gtm_monitor_external object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** args. */
-static inline bigip_got bigip_gtm_monitor_external_get_args(bigip_gtm_monitor_external object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_external_get_args(bigip_gtm_monitor_external object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "args", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_external_get_defaults_from(bigip_gtm_monitor_external object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_external_get_defaults_from(bigip_gtm_monitor_external object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_external_get_description(bigip_gtm_monitor_external object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_external_get_description(bigip_gtm_monitor_external object, const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_external_get_destination(bigip_gtm_monitor_external object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_external_get_destination(bigip_gtm_monitor_external object, const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_external_get_ignore_down_response(bigip_gtm_monitor_external object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_external_get_ignore_down_response(bigip_gtm_monitor_external object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_external_get_interval(bigip_gtm_monitor_external object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_external_get_interval(bigip_gtm_monitor_external object,
+                                                                int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_external_get_tm_partition(bigip_gtm_monitor_external object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_external_get_tm_partition(bigip_gtm_monitor_external object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_external_get_probe_timeout(bigip_gtm_monitor_external object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_external_get_probe_timeout(bigip_gtm_monitor_external object, int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** run. */
-static inline bigip_got bigip_gtm_monitor_external_get_run(bigip_gtm_monitor_external object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_external_get_run(bigip_gtm_monitor_external object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "run", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_external_get_timeout(bigip_gtm_monitor_external object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_external_get_timeout(bigip_gtm_monitor_external object,
+                                                               int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** user-defined. */
-static inline bigip_got bigip_gtm_monitor_external_get_user_defined(bigip_gtm_monitor_external object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_external_get_user_defined(bigip_gtm_monitor_external object, const char **value) {
     return bigip_model_text(object.observation, "user-defined", value);
 }
 
@@ -1549,63 +1728,82 @@ static inline bigip_got bigip_gtm_monitor_external_get_user_defined(bigip_gtm_mo
 /** The access to `gtm/monitor/firepass`: `read`. */
 #define BIGIP_GTM_MONITOR_FIREPASS_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/firepass`. */
-static inline bool bigip_gtm_monitor_firepass_of(const bigip_observation *observation, bigip_gtm_monitor_firepass *object) {
+static inline bool bigip_gtm_monitor_firepass_of(const bigip_observation *observation,
+                                                 bigip_gtm_monitor_firepass *object) {
     return bigip_model_of(observation, "gtm/monitor/firepass", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_firepass_get_app_service(bigip_gtm_monitor_firepass object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_firepass_get_app_service(bigip_gtm_monitor_firepass object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** cipherlist. */
-static inline bigip_got bigip_gtm_monitor_firepass_get_cipherlist(bigip_gtm_monitor_firepass object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_firepass_get_cipherlist(bigip_gtm_monitor_firepass object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "cipherlist", value);
 }
 /** concurrency-limit. */
-static inline bigip_got bigip_gtm_monitor_firepass_get_concurrency_limit(bigip_gtm_monitor_firepass object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_firepass_get_concurrency_limit(bigip_gtm_monitor_firepass object,
+                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "concurrency-limit", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_firepass_get_defaults_from(bigip_gtm_monitor_firepass object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_firepass_get_defaults_from(bigip_gtm_monitor_firepass object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_firepass_get_description(bigip_gtm_monitor_firepass object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_firepass_get_description(bigip_gtm_monitor_firepass object, const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_firepass_get_destination(bigip_gtm_monitor_firepass object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_firepass_get_destination(bigip_gtm_monitor_firepass object, const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_firepass_get_ignore_down_response(bigip_gtm_monitor_firepass object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_firepass_get_ignore_down_response(bigip_gtm_monitor_firepass object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_firepass_get_interval(bigip_gtm_monitor_firepass object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_firepass_get_interval(bigip_gtm_monitor_firepass object,
+                                                                int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** max-load-average. */
-static inline bigip_got bigip_gtm_monitor_firepass_get_max_load_average(bigip_gtm_monitor_firepass object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_firepass_get_max_load_average(bigip_gtm_monitor_firepass object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "max-load-average", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_firepass_get_tm_partition(bigip_gtm_monitor_firepass object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_firepass_get_tm_partition(bigip_gtm_monitor_firepass object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** password. */
-static inline bigip_got bigip_gtm_monitor_firepass_get_password(bigip_gtm_monitor_firepass object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_firepass_get_password(bigip_gtm_monitor_firepass object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "password", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_firepass_get_probe_timeout(bigip_gtm_monitor_firepass object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_firepass_get_probe_timeout(bigip_gtm_monitor_firepass object, int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_firepass_get_timeout(bigip_gtm_monitor_firepass object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_firepass_get_timeout(bigip_gtm_monitor_firepass object,
+                                                               int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** username. */
-static inline bigip_got bigip_gtm_monitor_firepass_get_username(bigip_gtm_monitor_firepass object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_firepass_get_username(bigip_gtm_monitor_firepass object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
 
@@ -1616,63 +1814,78 @@ static inline bigip_got bigip_gtm_monitor_firepass_get_username(bigip_gtm_monito
 /** The access to `gtm/monitor/ftp`: `read`. */
 #define BIGIP_GTM_MONITOR_FTP_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/ftp`. */
-static inline bool bigip_gtm_monitor_ftp_of(const bigip_observation *observation, bigip_gtm_monitor_ftp *object) {
+static inline bool bigip_gtm_monitor_ftp_of(const bigip_observation *observation,
+                                            bigip_gtm_monitor_ftp *object) {
     return bigip_model_of(observation, "gtm/monitor/ftp", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_ftp_get_app_service(bigip_gtm_monitor_ftp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_ftp_get_app_service(bigip_gtm_monitor_ftp object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** debug. */
-static inline bigip_got bigip_gtm_monitor_ftp_get_debug(bigip_gtm_monitor_ftp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_ftp_get_debug(bigip_gtm_monitor_ftp object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "debug", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_ftp_get_defaults_from(bigip_gtm_monitor_ftp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_ftp_get_defaults_from(bigip_gtm_monitor_ftp object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_ftp_get_description(bigip_gtm_monitor_ftp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_ftp_get_description(bigip_gtm_monitor_ftp object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_ftp_get_destination(bigip_gtm_monitor_ftp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_ftp_get_destination(bigip_gtm_monitor_ftp object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** filename. */
-static inline bigip_got bigip_gtm_monitor_ftp_get_filename(bigip_gtm_monitor_ftp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_ftp_get_filename(bigip_gtm_monitor_ftp object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "filename", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_ftp_get_ignore_down_response(bigip_gtm_monitor_ftp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_ftp_get_ignore_down_response(bigip_gtm_monitor_ftp object,
+                                                                       const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_ftp_get_interval(bigip_gtm_monitor_ftp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_ftp_get_interval(bigip_gtm_monitor_ftp object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** mode. */
-static inline bigip_got bigip_gtm_monitor_ftp_get_mode(bigip_gtm_monitor_ftp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_ftp_get_mode(bigip_gtm_monitor_ftp object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "mode", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_ftp_get_tm_partition(bigip_gtm_monitor_ftp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_ftp_get_tm_partition(bigip_gtm_monitor_ftp object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** password. */
-static inline bigip_got bigip_gtm_monitor_ftp_get_password(bigip_gtm_monitor_ftp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_ftp_get_password(bigip_gtm_monitor_ftp object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "password", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_ftp_get_probe_timeout(bigip_gtm_monitor_ftp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_ftp_get_probe_timeout(bigip_gtm_monitor_ftp object,
+                                                                int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_ftp_get_timeout(bigip_gtm_monitor_ftp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_ftp_get_timeout(bigip_gtm_monitor_ftp object,
+                                                          int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** username. */
-static inline bigip_got bigip_gtm_monitor_ftp_get_username(bigip_gtm_monitor_ftp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_ftp_get_username(bigip_gtm_monitor_ftp object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
 
@@ -1683,55 +1896,78 @@ static inline bigip_got bigip_gtm_monitor_ftp_get_username(bigip_gtm_monitor_ftp
 /** The access to `gtm/monitor/gateway-icmp`: `read`. */
 #define BIGIP_GTM_MONITOR_GATEWAY_ICMP_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/gateway-icmp`. */
-static inline bool bigip_gtm_monitor_gateway_icmp_of(const bigip_observation *observation, bigip_gtm_monitor_gateway_icmp *object) {
+static inline bool bigip_gtm_monitor_gateway_icmp_of(const bigip_observation *observation,
+                                                     bigip_gtm_monitor_gateway_icmp *object) {
     return bigip_model_of(observation, "gtm/monitor/gateway-icmp", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_gateway_icmp_get_app_service(bigip_gtm_monitor_gateway_icmp object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_gateway_icmp_get_app_service(bigip_gtm_monitor_gateway_icmp object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_gateway_icmp_get_defaults_from(bigip_gtm_monitor_gateway_icmp object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_gateway_icmp_get_defaults_from(bigip_gtm_monitor_gateway_icmp object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_gateway_icmp_get_description(bigip_gtm_monitor_gateway_icmp object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_gateway_icmp_get_description(bigip_gtm_monitor_gateway_icmp object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_gateway_icmp_get_destination(bigip_gtm_monitor_gateway_icmp object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_gateway_icmp_get_destination(bigip_gtm_monitor_gateway_icmp object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_gateway_icmp_get_ignore_down_response(bigip_gtm_monitor_gateway_icmp object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_gateway_icmp_get_ignore_down_response(bigip_gtm_monitor_gateway_icmp object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_gateway_icmp_get_interval(bigip_gtm_monitor_gateway_icmp object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_gateway_icmp_get_interval(bigip_gtm_monitor_gateway_icmp object, int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_gateway_icmp_get_tm_partition(bigip_gtm_monitor_gateway_icmp object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_gateway_icmp_get_tm_partition(bigip_gtm_monitor_gateway_icmp object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** probe-attempts. */
-static inline bigip_got bigip_gtm_monitor_gateway_icmp_get_probe_attempts(bigip_gtm_monitor_gateway_icmp object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_gateway_icmp_get_probe_attempts(bigip_gtm_monitor_gateway_icmp object,
+                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "probe-attempts", value);
 }
 /** probe-interval. */
-static inline bigip_got bigip_gtm_monitor_gateway_icmp_get_probe_interval(bigip_gtm_monitor_gateway_icmp object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_gateway_icmp_get_probe_interval(bigip_gtm_monitor_gateway_icmp object,
+                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "probe-interval", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_gateway_icmp_get_probe_timeout(bigip_gtm_monitor_gateway_icmp object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_gateway_icmp_get_probe_timeout(bigip_gtm_monitor_gateway_icmp object,
+                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_gateway_icmp_get_timeout(bigip_gtm_monitor_gateway_icmp object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_gateway_icmp_get_timeout(bigip_gtm_monitor_gateway_icmp object, int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** transparent. */
-static inline bigip_got bigip_gtm_monitor_gateway_icmp_get_transparent(bigip_gtm_monitor_gateway_icmp object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_gateway_icmp_get_transparent(bigip_gtm_monitor_gateway_icmp object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "transparent", value);
 }
 
@@ -1742,55 +1978,68 @@ static inline bigip_got bigip_gtm_monitor_gateway_icmp_get_transparent(bigip_gtm
 /** The access to `gtm/monitor/gtp`: `read`. */
 #define BIGIP_GTM_MONITOR_GTP_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/gtp`. */
-static inline bool bigip_gtm_monitor_gtp_of(const bigip_observation *observation, bigip_gtm_monitor_gtp *object) {
+static inline bool bigip_gtm_monitor_gtp_of(const bigip_observation *observation,
+                                            bigip_gtm_monitor_gtp *object) {
     return bigip_model_of(observation, "gtm/monitor/gtp", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_gtp_get_app_service(bigip_gtm_monitor_gtp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_gtp_get_app_service(bigip_gtm_monitor_gtp object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_gtp_get_defaults_from(bigip_gtm_monitor_gtp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_gtp_get_defaults_from(bigip_gtm_monitor_gtp object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_gtp_get_description(bigip_gtm_monitor_gtp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_gtp_get_description(bigip_gtm_monitor_gtp object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_gtp_get_destination(bigip_gtm_monitor_gtp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_gtp_get_destination(bigip_gtm_monitor_gtp object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_gtp_get_ignore_down_response(bigip_gtm_monitor_gtp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_gtp_get_ignore_down_response(bigip_gtm_monitor_gtp object,
+                                                                       const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_gtp_get_interval(bigip_gtm_monitor_gtp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_gtp_get_interval(bigip_gtm_monitor_gtp object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_gtp_get_tm_partition(bigip_gtm_monitor_gtp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_gtp_get_tm_partition(bigip_gtm_monitor_gtp object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** probe-attempts. */
-static inline bigip_got bigip_gtm_monitor_gtp_get_probe_attempts(bigip_gtm_monitor_gtp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_gtp_get_probe_attempts(bigip_gtm_monitor_gtp object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "probe-attempts", value);
 }
 /** probe-interval. */
-static inline bigip_got bigip_gtm_monitor_gtp_get_probe_interval(bigip_gtm_monitor_gtp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_gtp_get_probe_interval(bigip_gtm_monitor_gtp object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "probe-interval", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_gtp_get_probe_timeout(bigip_gtm_monitor_gtp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_gtp_get_probe_timeout(bigip_gtm_monitor_gtp object,
+                                                                int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** protocol-version. */
-static inline bigip_got bigip_gtm_monitor_gtp_get_protocol_version(bigip_gtm_monitor_gtp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_gtp_get_protocol_version(bigip_gtm_monitor_gtp object,
+                                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "protocol-version", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_gtp_get_timeout(bigip_gtm_monitor_gtp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_gtp_get_timeout(bigip_gtm_monitor_gtp object,
+                                                          int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 
@@ -1801,67 +2050,83 @@ static inline bigip_got bigip_gtm_monitor_gtp_get_timeout(bigip_gtm_monitor_gtp 
 /** The access to `gtm/monitor/http`: `read`. */
 #define BIGIP_GTM_MONITOR_HTTP_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/http`. */
-static inline bool bigip_gtm_monitor_http_of(const bigip_observation *observation, bigip_gtm_monitor_http *object) {
+static inline bool bigip_gtm_monitor_http_of(const bigip_observation *observation,
+                                             bigip_gtm_monitor_http *object) {
     return bigip_model_of(observation, "gtm/monitor/http", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_http_get_app_service(bigip_gtm_monitor_http object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_http_get_app_service(bigip_gtm_monitor_http object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_http_get_defaults_from(bigip_gtm_monitor_http object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_http_get_defaults_from(bigip_gtm_monitor_http object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_http_get_description(bigip_gtm_monitor_http object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_http_get_description(bigip_gtm_monitor_http object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_http_get_destination(bigip_gtm_monitor_http object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_http_get_destination(bigip_gtm_monitor_http object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_http_get_ignore_down_response(bigip_gtm_monitor_http object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_http_get_ignore_down_response(bigip_gtm_monitor_http object, const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_http_get_interval(bigip_gtm_monitor_http object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_http_get_interval(bigip_gtm_monitor_http object,
+                                                            int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_http_get_tm_partition(bigip_gtm_monitor_http object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_http_get_tm_partition(bigip_gtm_monitor_http object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** password. */
-static inline bigip_got bigip_gtm_monitor_http_get_password(bigip_gtm_monitor_http object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_http_get_password(bigip_gtm_monitor_http object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "password", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_http_get_probe_timeout(bigip_gtm_monitor_http object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_http_get_probe_timeout(bigip_gtm_monitor_http object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** recv. */
-static inline bigip_got bigip_gtm_monitor_http_get_recv(bigip_gtm_monitor_http object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_http_get_recv(bigip_gtm_monitor_http object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "recv", value);
 }
 /** reverse. */
-static inline bigip_got bigip_gtm_monitor_http_get_reverse(bigip_gtm_monitor_http object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_http_get_reverse(bigip_gtm_monitor_http object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "reverse", value);
 }
 /** send. */
-static inline bigip_got bigip_gtm_monitor_http_get_send(bigip_gtm_monitor_http object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_http_get_send(bigip_gtm_monitor_http object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "send", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_http_get_timeout(bigip_gtm_monitor_http object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_http_get_timeout(bigip_gtm_monitor_http object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** transparent. */
-static inline bigip_got bigip_gtm_monitor_http_get_transparent(bigip_gtm_monitor_http object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_http_get_transparent(bigip_gtm_monitor_http object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "transparent", value);
 }
 /** username. */
-static inline bigip_got bigip_gtm_monitor_http_get_username(bigip_gtm_monitor_http object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_http_get_username(bigip_gtm_monitor_http object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
 
@@ -1872,83 +2137,104 @@ static inline bigip_got bigip_gtm_monitor_http_get_username(bigip_gtm_monitor_ht
 /** The access to `gtm/monitor/https`: `read`. */
 #define BIGIP_GTM_MONITOR_HTTPS_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/https`. */
-static inline bool bigip_gtm_monitor_https_of(const bigip_observation *observation, bigip_gtm_monitor_https *object) {
+static inline bool bigip_gtm_monitor_https_of(const bigip_observation *observation,
+                                              bigip_gtm_monitor_https *object) {
     return bigip_model_of(observation, "gtm/monitor/https", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_https_get_app_service(bigip_gtm_monitor_https object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_https_get_app_service(bigip_gtm_monitor_https object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** cert. */
-static inline bigip_got bigip_gtm_monitor_https_get_cert(bigip_gtm_monitor_https object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_https_get_cert(bigip_gtm_monitor_https object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "cert", value);
 }
 /** cipherlist. */
-static inline bigip_got bigip_gtm_monitor_https_get_cipherlist(bigip_gtm_monitor_https object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_https_get_cipherlist(bigip_gtm_monitor_https object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "cipherlist", value);
 }
 /** compatibility. */
-static inline bigip_got bigip_gtm_monitor_https_get_compatibility(bigip_gtm_monitor_https object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_https_get_compatibility(bigip_gtm_monitor_https object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "compatibility", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_https_get_defaults_from(bigip_gtm_monitor_https object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_https_get_defaults_from(bigip_gtm_monitor_https object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_https_get_description(bigip_gtm_monitor_https object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_https_get_description(bigip_gtm_monitor_https object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_https_get_destination(bigip_gtm_monitor_https object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_https_get_destination(bigip_gtm_monitor_https object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_https_get_ignore_down_response(bigip_gtm_monitor_https object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_https_get_ignore_down_response(bigip_gtm_monitor_https object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_https_get_interval(bigip_gtm_monitor_https object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_https_get_interval(bigip_gtm_monitor_https object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** key. */
-static inline bigip_got bigip_gtm_monitor_https_get_key_value(bigip_gtm_monitor_https object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_https_get_key_value(bigip_gtm_monitor_https object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "key", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_https_get_tm_partition(bigip_gtm_monitor_https object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_https_get_tm_partition(bigip_gtm_monitor_https object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** password. */
-static inline bigip_got bigip_gtm_monitor_https_get_password(bigip_gtm_monitor_https object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_https_get_password(bigip_gtm_monitor_https object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "password", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_https_get_probe_timeout(bigip_gtm_monitor_https object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_https_get_probe_timeout(bigip_gtm_monitor_https object,
+                                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** recv. */
-static inline bigip_got bigip_gtm_monitor_https_get_recv(bigip_gtm_monitor_https object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_https_get_recv(bigip_gtm_monitor_https object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "recv", value);
 }
 /** reverse. */
-static inline bigip_got bigip_gtm_monitor_https_get_reverse(bigip_gtm_monitor_https object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_https_get_reverse(bigip_gtm_monitor_https object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "reverse", value);
 }
 /** send. */
-static inline bigip_got bigip_gtm_monitor_https_get_send(bigip_gtm_monitor_https object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_https_get_send(bigip_gtm_monitor_https object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "send", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_https_get_timeout(bigip_gtm_monitor_https object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_https_get_timeout(bigip_gtm_monitor_https object,
+                                                            int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** transparent. */
-static inline bigip_got bigip_gtm_monitor_https_get_transparent(bigip_gtm_monitor_https object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_https_get_transparent(bigip_gtm_monitor_https object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "transparent", value);
 }
 /** username. */
-static inline bigip_got bigip_gtm_monitor_https_get_username(bigip_gtm_monitor_https object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_https_get_username(bigip_gtm_monitor_https object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
 
@@ -1959,59 +2245,73 @@ static inline bigip_got bigip_gtm_monitor_https_get_username(bigip_gtm_monitor_h
 /** The access to `gtm/monitor/imap`: `read`. */
 #define BIGIP_GTM_MONITOR_IMAP_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/imap`. */
-static inline bool bigip_gtm_monitor_imap_of(const bigip_observation *observation, bigip_gtm_monitor_imap *object) {
+static inline bool bigip_gtm_monitor_imap_of(const bigip_observation *observation,
+                                             bigip_gtm_monitor_imap *object) {
     return bigip_model_of(observation, "gtm/monitor/imap", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_imap_get_app_service(bigip_gtm_monitor_imap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_imap_get_app_service(bigip_gtm_monitor_imap object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** debug. */
-static inline bigip_got bigip_gtm_monitor_imap_get_debug(bigip_gtm_monitor_imap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_imap_get_debug(bigip_gtm_monitor_imap object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "debug", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_imap_get_defaults_from(bigip_gtm_monitor_imap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_imap_get_defaults_from(bigip_gtm_monitor_imap object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_imap_get_description(bigip_gtm_monitor_imap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_imap_get_description(bigip_gtm_monitor_imap object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_imap_get_destination(bigip_gtm_monitor_imap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_imap_get_destination(bigip_gtm_monitor_imap object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** folder. */
-static inline bigip_got bigip_gtm_monitor_imap_get_folder(bigip_gtm_monitor_imap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_imap_get_folder(bigip_gtm_monitor_imap object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "folder", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_imap_get_ignore_down_response(bigip_gtm_monitor_imap object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_imap_get_ignore_down_response(bigip_gtm_monitor_imap object, const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_imap_get_interval(bigip_gtm_monitor_imap object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_imap_get_interval(bigip_gtm_monitor_imap object,
+                                                            int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_imap_get_tm_partition(bigip_gtm_monitor_imap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_imap_get_tm_partition(bigip_gtm_monitor_imap object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** password. */
-static inline bigip_got bigip_gtm_monitor_imap_get_password(bigip_gtm_monitor_imap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_imap_get_password(bigip_gtm_monitor_imap object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "password", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_imap_get_probe_timeout(bigip_gtm_monitor_imap object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_imap_get_probe_timeout(bigip_gtm_monitor_imap object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_imap_get_timeout(bigip_gtm_monitor_imap object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_imap_get_timeout(bigip_gtm_monitor_imap object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** username. */
-static inline bigip_got bigip_gtm_monitor_imap_get_username(bigip_gtm_monitor_imap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_imap_get_username(bigip_gtm_monitor_imap object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
 
@@ -2022,75 +2322,93 @@ static inline bigip_got bigip_gtm_monitor_imap_get_username(bigip_gtm_monitor_im
 /** The access to `gtm/monitor/ldap`: `read`. */
 #define BIGIP_GTM_MONITOR_LDAP_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/ldap`. */
-static inline bool bigip_gtm_monitor_ldap_of(const bigip_observation *observation, bigip_gtm_monitor_ldap *object) {
+static inline bool bigip_gtm_monitor_ldap_of(const bigip_observation *observation,
+                                             bigip_gtm_monitor_ldap *object) {
     return bigip_model_of(observation, "gtm/monitor/ldap", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_ldap_get_app_service(bigip_gtm_monitor_ldap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_ldap_get_app_service(bigip_gtm_monitor_ldap object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** base. */
-static inline bigip_got bigip_gtm_monitor_ldap_get_base(bigip_gtm_monitor_ldap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_ldap_get_base(bigip_gtm_monitor_ldap object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "base", value);
 }
 /** chase-referrals. */
-static inline bigip_got bigip_gtm_monitor_ldap_get_chase_referrals(bigip_gtm_monitor_ldap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_ldap_get_chase_referrals(bigip_gtm_monitor_ldap object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "chase-referrals", value);
 }
 /** debug. */
-static inline bigip_got bigip_gtm_monitor_ldap_get_debug(bigip_gtm_monitor_ldap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_ldap_get_debug(bigip_gtm_monitor_ldap object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "debug", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_ldap_get_defaults_from(bigip_gtm_monitor_ldap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_ldap_get_defaults_from(bigip_gtm_monitor_ldap object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_ldap_get_description(bigip_gtm_monitor_ldap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_ldap_get_description(bigip_gtm_monitor_ldap object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_ldap_get_destination(bigip_gtm_monitor_ldap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_ldap_get_destination(bigip_gtm_monitor_ldap object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** filter. */
-static inline bigip_got bigip_gtm_monitor_ldap_get_filter(bigip_gtm_monitor_ldap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_ldap_get_filter(bigip_gtm_monitor_ldap object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "filter", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_ldap_get_ignore_down_response(bigip_gtm_monitor_ldap object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_ldap_get_ignore_down_response(bigip_gtm_monitor_ldap object, const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_ldap_get_interval(bigip_gtm_monitor_ldap object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_ldap_get_interval(bigip_gtm_monitor_ldap object,
+                                                            int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** mandatory-attributes. */
-static inline bigip_got bigip_gtm_monitor_ldap_get_mandatory_attributes(bigip_gtm_monitor_ldap object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_ldap_get_mandatory_attributes(bigip_gtm_monitor_ldap object, const char **value) {
     return bigip_model_text(object.observation, "mandatory-attributes", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_ldap_get_tm_partition(bigip_gtm_monitor_ldap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_ldap_get_tm_partition(bigip_gtm_monitor_ldap object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** password. */
-static inline bigip_got bigip_gtm_monitor_ldap_get_password(bigip_gtm_monitor_ldap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_ldap_get_password(bigip_gtm_monitor_ldap object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "password", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_ldap_get_probe_timeout(bigip_gtm_monitor_ldap object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_ldap_get_probe_timeout(bigip_gtm_monitor_ldap object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** security. */
-static inline bigip_got bigip_gtm_monitor_ldap_get_security(bigip_gtm_monitor_ldap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_ldap_get_security(bigip_gtm_monitor_ldap object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "security", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_ldap_get_timeout(bigip_gtm_monitor_ldap object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_ldap_get_timeout(bigip_gtm_monitor_ldap object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** username. */
-static inline bigip_got bigip_gtm_monitor_ldap_get_username(bigip_gtm_monitor_ldap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_ldap_get_username(bigip_gtm_monitor_ldap object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
 
@@ -2101,79 +2419,99 @@ static inline bigip_got bigip_gtm_monitor_ldap_get_username(bigip_gtm_monitor_ld
 /** The access to `gtm/monitor/mssql`: `read`. */
 #define BIGIP_GTM_MONITOR_MSSQL_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/mssql`. */
-static inline bool bigip_gtm_monitor_mssql_of(const bigip_observation *observation, bigip_gtm_monitor_mssql *object) {
+static inline bool bigip_gtm_monitor_mssql_of(const bigip_observation *observation,
+                                              bigip_gtm_monitor_mssql *object) {
     return bigip_model_of(observation, "gtm/monitor/mssql", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_mssql_get_app_service(bigip_gtm_monitor_mssql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mssql_get_app_service(bigip_gtm_monitor_mssql object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** count. */
-static inline bigip_got bigip_gtm_monitor_mssql_get_count(bigip_gtm_monitor_mssql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mssql_get_count(bigip_gtm_monitor_mssql object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "count", value);
 }
 /** database. */
-static inline bigip_got bigip_gtm_monitor_mssql_get_database(bigip_gtm_monitor_mssql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mssql_get_database(bigip_gtm_monitor_mssql object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "database", value);
 }
 /** debug. */
-static inline bigip_got bigip_gtm_monitor_mssql_get_debug(bigip_gtm_monitor_mssql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mssql_get_debug(bigip_gtm_monitor_mssql object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "debug", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_mssql_get_defaults_from(bigip_gtm_monitor_mssql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mssql_get_defaults_from(bigip_gtm_monitor_mssql object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_mssql_get_description(bigip_gtm_monitor_mssql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mssql_get_description(bigip_gtm_monitor_mssql object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_mssql_get_destination(bigip_gtm_monitor_mssql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mssql_get_destination(bigip_gtm_monitor_mssql object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_mssql_get_ignore_down_response(bigip_gtm_monitor_mssql object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_mssql_get_ignore_down_response(bigip_gtm_monitor_mssql object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_mssql_get_interval(bigip_gtm_monitor_mssql object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_mssql_get_interval(bigip_gtm_monitor_mssql object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_mssql_get_tm_partition(bigip_gtm_monitor_mssql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mssql_get_tm_partition(bigip_gtm_monitor_mssql object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** password. */
-static inline bigip_got bigip_gtm_monitor_mssql_get_password(bigip_gtm_monitor_mssql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mssql_get_password(bigip_gtm_monitor_mssql object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "password", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_mssql_get_probe_timeout(bigip_gtm_monitor_mssql object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_mssql_get_probe_timeout(bigip_gtm_monitor_mssql object,
+                                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** recv. */
-static inline bigip_got bigip_gtm_monitor_mssql_get_recv(bigip_gtm_monitor_mssql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mssql_get_recv(bigip_gtm_monitor_mssql object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "recv", value);
 }
 /** recv-column. */
-static inline bigip_got bigip_gtm_monitor_mssql_get_recv_column(bigip_gtm_monitor_mssql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mssql_get_recv_column(bigip_gtm_monitor_mssql object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "recv-column", value);
 }
 /** recv-row. */
-static inline bigip_got bigip_gtm_monitor_mssql_get_recv_row(bigip_gtm_monitor_mssql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mssql_get_recv_row(bigip_gtm_monitor_mssql object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "recv-row", value);
 }
 /** send. */
-static inline bigip_got bigip_gtm_monitor_mssql_get_send(bigip_gtm_monitor_mssql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mssql_get_send(bigip_gtm_monitor_mssql object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "send", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_mssql_get_timeout(bigip_gtm_monitor_mssql object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_mssql_get_timeout(bigip_gtm_monitor_mssql object,
+                                                            int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** username. */
-static inline bigip_got bigip_gtm_monitor_mssql_get_username(bigip_gtm_monitor_mssql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mssql_get_username(bigip_gtm_monitor_mssql object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
 
@@ -2184,79 +2522,99 @@ static inline bigip_got bigip_gtm_monitor_mssql_get_username(bigip_gtm_monitor_m
 /** The access to `gtm/monitor/mysql`: `read`. */
 #define BIGIP_GTM_MONITOR_MYSQL_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/mysql`. */
-static inline bool bigip_gtm_monitor_mysql_of(const bigip_observation *observation, bigip_gtm_monitor_mysql *object) {
+static inline bool bigip_gtm_monitor_mysql_of(const bigip_observation *observation,
+                                              bigip_gtm_monitor_mysql *object) {
     return bigip_model_of(observation, "gtm/monitor/mysql", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_mysql_get_app_service(bigip_gtm_monitor_mysql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mysql_get_app_service(bigip_gtm_monitor_mysql object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** count. */
-static inline bigip_got bigip_gtm_monitor_mysql_get_count(bigip_gtm_monitor_mysql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mysql_get_count(bigip_gtm_monitor_mysql object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "count", value);
 }
 /** database. */
-static inline bigip_got bigip_gtm_monitor_mysql_get_database(bigip_gtm_monitor_mysql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mysql_get_database(bigip_gtm_monitor_mysql object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "database", value);
 }
 /** debug. */
-static inline bigip_got bigip_gtm_monitor_mysql_get_debug(bigip_gtm_monitor_mysql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mysql_get_debug(bigip_gtm_monitor_mysql object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "debug", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_mysql_get_defaults_from(bigip_gtm_monitor_mysql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mysql_get_defaults_from(bigip_gtm_monitor_mysql object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_mysql_get_description(bigip_gtm_monitor_mysql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mysql_get_description(bigip_gtm_monitor_mysql object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_mysql_get_destination(bigip_gtm_monitor_mysql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mysql_get_destination(bigip_gtm_monitor_mysql object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_mysql_get_ignore_down_response(bigip_gtm_monitor_mysql object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_mysql_get_ignore_down_response(bigip_gtm_monitor_mysql object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_mysql_get_interval(bigip_gtm_monitor_mysql object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_mysql_get_interval(bigip_gtm_monitor_mysql object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_mysql_get_tm_partition(bigip_gtm_monitor_mysql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mysql_get_tm_partition(bigip_gtm_monitor_mysql object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** password. */
-static inline bigip_got bigip_gtm_monitor_mysql_get_password(bigip_gtm_monitor_mysql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mysql_get_password(bigip_gtm_monitor_mysql object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "password", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_mysql_get_probe_timeout(bigip_gtm_monitor_mysql object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_mysql_get_probe_timeout(bigip_gtm_monitor_mysql object,
+                                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** recv. */
-static inline bigip_got bigip_gtm_monitor_mysql_get_recv(bigip_gtm_monitor_mysql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mysql_get_recv(bigip_gtm_monitor_mysql object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "recv", value);
 }
 /** recv-column. */
-static inline bigip_got bigip_gtm_monitor_mysql_get_recv_column(bigip_gtm_monitor_mysql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mysql_get_recv_column(bigip_gtm_monitor_mysql object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "recv-column", value);
 }
 /** recv-row. */
-static inline bigip_got bigip_gtm_monitor_mysql_get_recv_row(bigip_gtm_monitor_mysql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mysql_get_recv_row(bigip_gtm_monitor_mysql object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "recv-row", value);
 }
 /** send. */
-static inline bigip_got bigip_gtm_monitor_mysql_get_send(bigip_gtm_monitor_mysql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mysql_get_send(bigip_gtm_monitor_mysql object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "send", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_mysql_get_timeout(bigip_gtm_monitor_mysql object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_mysql_get_timeout(bigip_gtm_monitor_mysql object,
+                                                            int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** username. */
-static inline bigip_got bigip_gtm_monitor_mysql_get_username(bigip_gtm_monitor_mysql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_mysql_get_username(bigip_gtm_monitor_mysql object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
 
@@ -2267,59 +2625,73 @@ static inline bigip_got bigip_gtm_monitor_mysql_get_username(bigip_gtm_monitor_m
 /** The access to `gtm/monitor/nntp`: `read`. */
 #define BIGIP_GTM_MONITOR_NNTP_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/nntp`. */
-static inline bool bigip_gtm_monitor_nntp_of(const bigip_observation *observation, bigip_gtm_monitor_nntp *object) {
+static inline bool bigip_gtm_monitor_nntp_of(const bigip_observation *observation,
+                                             bigip_gtm_monitor_nntp *object) {
     return bigip_model_of(observation, "gtm/monitor/nntp", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_nntp_get_app_service(bigip_gtm_monitor_nntp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_nntp_get_app_service(bigip_gtm_monitor_nntp object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** debug. */
-static inline bigip_got bigip_gtm_monitor_nntp_get_debug(bigip_gtm_monitor_nntp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_nntp_get_debug(bigip_gtm_monitor_nntp object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "debug", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_nntp_get_defaults_from(bigip_gtm_monitor_nntp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_nntp_get_defaults_from(bigip_gtm_monitor_nntp object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_nntp_get_description(bigip_gtm_monitor_nntp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_nntp_get_description(bigip_gtm_monitor_nntp object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_nntp_get_destination(bigip_gtm_monitor_nntp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_nntp_get_destination(bigip_gtm_monitor_nntp object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_nntp_get_ignore_down_response(bigip_gtm_monitor_nntp object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_nntp_get_ignore_down_response(bigip_gtm_monitor_nntp object, const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_nntp_get_interval(bigip_gtm_monitor_nntp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_nntp_get_interval(bigip_gtm_monitor_nntp object,
+                                                            int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** newsgroup. */
-static inline bigip_got bigip_gtm_monitor_nntp_get_newsgroup(bigip_gtm_monitor_nntp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_nntp_get_newsgroup(bigip_gtm_monitor_nntp object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "newsgroup", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_nntp_get_tm_partition(bigip_gtm_monitor_nntp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_nntp_get_tm_partition(bigip_gtm_monitor_nntp object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** password. */
-static inline bigip_got bigip_gtm_monitor_nntp_get_password(bigip_gtm_monitor_nntp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_nntp_get_password(bigip_gtm_monitor_nntp object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "password", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_nntp_get_probe_timeout(bigip_gtm_monitor_nntp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_nntp_get_probe_timeout(bigip_gtm_monitor_nntp object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_nntp_get_timeout(bigip_gtm_monitor_nntp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_nntp_get_timeout(bigip_gtm_monitor_nntp object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** username. */
-static inline bigip_got bigip_gtm_monitor_nntp_get_username(bigip_gtm_monitor_nntp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_nntp_get_username(bigip_gtm_monitor_nntp object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
 
@@ -2330,47 +2702,58 @@ static inline bigip_got bigip_gtm_monitor_nntp_get_username(bigip_gtm_monitor_nn
 /** The access to `gtm/monitor/none`: `read`. */
 #define BIGIP_GTM_MONITOR_NONE_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/none`. */
-static inline bool bigip_gtm_monitor_none_of(const bigip_observation *observation, bigip_gtm_monitor_none *object) {
+static inline bool bigip_gtm_monitor_none_of(const bigip_observation *observation,
+                                             bigip_gtm_monitor_none *object) {
     return bigip_model_of(observation, "gtm/monitor/none", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_none_get_app_service(bigip_gtm_monitor_none object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_none_get_app_service(bigip_gtm_monitor_none object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_none_get_defaults_from(bigip_gtm_monitor_none object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_none_get_defaults_from(bigip_gtm_monitor_none object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_none_get_destination(bigip_gtm_monitor_none object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_none_get_destination(bigip_gtm_monitor_none object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_none_get_ignore_down_response(bigip_gtm_monitor_none object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_none_get_ignore_down_response(bigip_gtm_monitor_none object, const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_none_get_interval(bigip_gtm_monitor_none object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_none_get_interval(bigip_gtm_monitor_none object,
+                                                            int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_none_get_tm_partition(bigip_gtm_monitor_none object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_none_get_tm_partition(bigip_gtm_monitor_none object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_none_get_probe_timeout(bigip_gtm_monitor_none object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_none_get_probe_timeout(bigip_gtm_monitor_none object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** time-until-up. */
-static inline bigip_got bigip_gtm_monitor_none_get_time_until_up(bigip_gtm_monitor_none object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_none_get_time_until_up(bigip_gtm_monitor_none object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "time-until-up", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_none_get_timeout(bigip_gtm_monitor_none object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_none_get_timeout(bigip_gtm_monitor_none object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** up-interval. */
-static inline bigip_got bigip_gtm_monitor_none_get_up_interval(bigip_gtm_monitor_none object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_none_get_up_interval(bigip_gtm_monitor_none object,
+                                                               int64_t *value) {
     return bigip_model_integer(object.observation, "up-interval", value);
 }
 
@@ -2381,79 +2764,99 @@ static inline bigip_got bigip_gtm_monitor_none_get_up_interval(bigip_gtm_monitor
 /** The access to `gtm/monitor/oracle`: `read`. */
 #define BIGIP_GTM_MONITOR_ORACLE_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/oracle`. */
-static inline bool bigip_gtm_monitor_oracle_of(const bigip_observation *observation, bigip_gtm_monitor_oracle *object) {
+static inline bool bigip_gtm_monitor_oracle_of(const bigip_observation *observation,
+                                               bigip_gtm_monitor_oracle *object) {
     return bigip_model_of(observation, "gtm/monitor/oracle", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_oracle_get_app_service(bigip_gtm_monitor_oracle object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_oracle_get_app_service(bigip_gtm_monitor_oracle object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** count. */
-static inline bigip_got bigip_gtm_monitor_oracle_get_count(bigip_gtm_monitor_oracle object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_oracle_get_count(bigip_gtm_monitor_oracle object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "count", value);
 }
 /** database. */
-static inline bigip_got bigip_gtm_monitor_oracle_get_database(bigip_gtm_monitor_oracle object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_oracle_get_database(bigip_gtm_monitor_oracle object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "database", value);
 }
 /** debug. */
-static inline bigip_got bigip_gtm_monitor_oracle_get_debug(bigip_gtm_monitor_oracle object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_oracle_get_debug(bigip_gtm_monitor_oracle object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "debug", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_oracle_get_defaults_from(bigip_gtm_monitor_oracle object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_oracle_get_defaults_from(bigip_gtm_monitor_oracle object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_oracle_get_description(bigip_gtm_monitor_oracle object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_oracle_get_description(bigip_gtm_monitor_oracle object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_oracle_get_destination(bigip_gtm_monitor_oracle object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_oracle_get_destination(bigip_gtm_monitor_oracle object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_oracle_get_ignore_down_response(bigip_gtm_monitor_oracle object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_oracle_get_ignore_down_response(bigip_gtm_monitor_oracle object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_oracle_get_interval(bigip_gtm_monitor_oracle object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_oracle_get_interval(bigip_gtm_monitor_oracle object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_oracle_get_tm_partition(bigip_gtm_monitor_oracle object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_oracle_get_tm_partition(bigip_gtm_monitor_oracle object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** password. */
-static inline bigip_got bigip_gtm_monitor_oracle_get_password(bigip_gtm_monitor_oracle object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_oracle_get_password(bigip_gtm_monitor_oracle object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "password", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_oracle_get_probe_timeout(bigip_gtm_monitor_oracle object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_oracle_get_probe_timeout(bigip_gtm_monitor_oracle object,
+                                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** recv. */
-static inline bigip_got bigip_gtm_monitor_oracle_get_recv(bigip_gtm_monitor_oracle object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_oracle_get_recv(bigip_gtm_monitor_oracle object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "recv", value);
 }
 /** recv-column. */
-static inline bigip_got bigip_gtm_monitor_oracle_get_recv_column(bigip_gtm_monitor_oracle object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_oracle_get_recv_column(bigip_gtm_monitor_oracle object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "recv-column", value);
 }
 /** recv-row. */
-static inline bigip_got bigip_gtm_monitor_oracle_get_recv_row(bigip_gtm_monitor_oracle object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_oracle_get_recv_row(bigip_gtm_monitor_oracle object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "recv-row", value);
 }
 /** send. */
-static inline bigip_got bigip_gtm_monitor_oracle_get_send(bigip_gtm_monitor_oracle object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_oracle_get_send(bigip_gtm_monitor_oracle object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "send", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_oracle_get_timeout(bigip_gtm_monitor_oracle object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_oracle_get_timeout(bigip_gtm_monitor_oracle object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** username. */
-static inline bigip_got bigip_gtm_monitor_oracle_get_username(bigip_gtm_monitor_oracle object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_oracle_get_username(bigip_gtm_monitor_oracle object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
 
@@ -2464,55 +2867,68 @@ static inline bigip_got bigip_gtm_monitor_oracle_get_username(bigip_gtm_monitor_
 /** The access to `gtm/monitor/pop3`: `read`. */
 #define BIGIP_GTM_MONITOR_POP3_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/pop3`. */
-static inline bool bigip_gtm_monitor_pop3_of(const bigip_observation *observation, bigip_gtm_monitor_pop3 *object) {
+static inline bool bigip_gtm_monitor_pop3_of(const bigip_observation *observation,
+                                             bigip_gtm_monitor_pop3 *object) {
     return bigip_model_of(observation, "gtm/monitor/pop3", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_pop3_get_app_service(bigip_gtm_monitor_pop3 object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_pop3_get_app_service(bigip_gtm_monitor_pop3 object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** debug. */
-static inline bigip_got bigip_gtm_monitor_pop3_get_debug(bigip_gtm_monitor_pop3 object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_pop3_get_debug(bigip_gtm_monitor_pop3 object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "debug", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_pop3_get_defaults_from(bigip_gtm_monitor_pop3 object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_pop3_get_defaults_from(bigip_gtm_monitor_pop3 object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_pop3_get_description(bigip_gtm_monitor_pop3 object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_pop3_get_description(bigip_gtm_monitor_pop3 object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_pop3_get_destination(bigip_gtm_monitor_pop3 object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_pop3_get_destination(bigip_gtm_monitor_pop3 object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_pop3_get_ignore_down_response(bigip_gtm_monitor_pop3 object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_pop3_get_ignore_down_response(bigip_gtm_monitor_pop3 object, const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_pop3_get_interval(bigip_gtm_monitor_pop3 object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_pop3_get_interval(bigip_gtm_monitor_pop3 object,
+                                                            int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_pop3_get_tm_partition(bigip_gtm_monitor_pop3 object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_pop3_get_tm_partition(bigip_gtm_monitor_pop3 object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** password. */
-static inline bigip_got bigip_gtm_monitor_pop3_get_password(bigip_gtm_monitor_pop3 object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_pop3_get_password(bigip_gtm_monitor_pop3 object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "password", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_pop3_get_probe_timeout(bigip_gtm_monitor_pop3 object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_pop3_get_probe_timeout(bigip_gtm_monitor_pop3 object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_pop3_get_timeout(bigip_gtm_monitor_pop3 object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_pop3_get_timeout(bigip_gtm_monitor_pop3 object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** username. */
-static inline bigip_got bigip_gtm_monitor_pop3_get_username(bigip_gtm_monitor_pop3 object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_pop3_get_username(bigip_gtm_monitor_pop3 object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
 
@@ -2523,79 +2939,106 @@ static inline bigip_got bigip_gtm_monitor_pop3_get_username(bigip_gtm_monitor_po
 /** The access to `gtm/monitor/postgresql`: `read`. */
 #define BIGIP_GTM_MONITOR_POSTGRESQL_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/postgresql`. */
-static inline bool bigip_gtm_monitor_postgresql_of(const bigip_observation *observation, bigip_gtm_monitor_postgresql *object) {
+static inline bool bigip_gtm_monitor_postgresql_of(const bigip_observation *observation,
+                                                   bigip_gtm_monitor_postgresql *object) {
     return bigip_model_of(observation, "gtm/monitor/postgresql", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_postgresql_get_app_service(bigip_gtm_monitor_postgresql object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_postgresql_get_app_service(bigip_gtm_monitor_postgresql object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** count. */
-static inline bigip_got bigip_gtm_monitor_postgresql_get_count(bigip_gtm_monitor_postgresql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_postgresql_get_count(bigip_gtm_monitor_postgresql object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "count", value);
 }
 /** database. */
-static inline bigip_got bigip_gtm_monitor_postgresql_get_database(bigip_gtm_monitor_postgresql object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_postgresql_get_database(bigip_gtm_monitor_postgresql object, const char **value) {
     return bigip_model_text(object.observation, "database", value);
 }
 /** debug. */
-static inline bigip_got bigip_gtm_monitor_postgresql_get_debug(bigip_gtm_monitor_postgresql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_postgresql_get_debug(bigip_gtm_monitor_postgresql object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "debug", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_postgresql_get_defaults_from(bigip_gtm_monitor_postgresql object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_postgresql_get_defaults_from(bigip_gtm_monitor_postgresql object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_postgresql_get_description(bigip_gtm_monitor_postgresql object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_postgresql_get_description(bigip_gtm_monitor_postgresql object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_postgresql_get_destination(bigip_gtm_monitor_postgresql object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_postgresql_get_destination(bigip_gtm_monitor_postgresql object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_postgresql_get_ignore_down_response(bigip_gtm_monitor_postgresql object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_postgresql_get_ignore_down_response(bigip_gtm_monitor_postgresql object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_postgresql_get_interval(bigip_gtm_monitor_postgresql object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_postgresql_get_interval(bigip_gtm_monitor_postgresql object, int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_postgresql_get_tm_partition(bigip_gtm_monitor_postgresql object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_postgresql_get_tm_partition(bigip_gtm_monitor_postgresql object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** password. */
-static inline bigip_got bigip_gtm_monitor_postgresql_get_password(bigip_gtm_monitor_postgresql object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_postgresql_get_password(bigip_gtm_monitor_postgresql object, const char **value) {
     return bigip_model_text(object.observation, "password", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_postgresql_get_probe_timeout(bigip_gtm_monitor_postgresql object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_postgresql_get_probe_timeout(bigip_gtm_monitor_postgresql object,
+                                               int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** recv. */
-static inline bigip_got bigip_gtm_monitor_postgresql_get_recv(bigip_gtm_monitor_postgresql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_postgresql_get_recv(bigip_gtm_monitor_postgresql object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "recv", value);
 }
 /** recv-column. */
-static inline bigip_got bigip_gtm_monitor_postgresql_get_recv_column(bigip_gtm_monitor_postgresql object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_postgresql_get_recv_column(bigip_gtm_monitor_postgresql object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "recv-column", value);
 }
 /** recv-row. */
-static inline bigip_got bigip_gtm_monitor_postgresql_get_recv_row(bigip_gtm_monitor_postgresql object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_postgresql_get_recv_row(bigip_gtm_monitor_postgresql object, const char **value) {
     return bigip_model_text(object.observation, "recv-row", value);
 }
 /** send. */
-static inline bigip_got bigip_gtm_monitor_postgresql_get_send(bigip_gtm_monitor_postgresql object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_postgresql_get_send(bigip_gtm_monitor_postgresql object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "send", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_postgresql_get_timeout(bigip_gtm_monitor_postgresql object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_postgresql_get_timeout(bigip_gtm_monitor_postgresql object, int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** username. */
-static inline bigip_got bigip_gtm_monitor_postgresql_get_username(bigip_gtm_monitor_postgresql object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_postgresql_get_username(bigip_gtm_monitor_postgresql object, const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
 
@@ -2606,63 +3049,79 @@ static inline bigip_got bigip_gtm_monitor_postgresql_get_username(bigip_gtm_moni
 /** The access to `gtm/monitor/radius`: `read`. */
 #define BIGIP_GTM_MONITOR_RADIUS_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/radius`. */
-static inline bool bigip_gtm_monitor_radius_of(const bigip_observation *observation, bigip_gtm_monitor_radius *object) {
+static inline bool bigip_gtm_monitor_radius_of(const bigip_observation *observation,
+                                               bigip_gtm_monitor_radius *object) {
     return bigip_model_of(observation, "gtm/monitor/radius", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_radius_get_app_service(bigip_gtm_monitor_radius object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_radius_get_app_service(bigip_gtm_monitor_radius object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** debug. */
-static inline bigip_got bigip_gtm_monitor_radius_get_debug(bigip_gtm_monitor_radius object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_radius_get_debug(bigip_gtm_monitor_radius object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "debug", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_radius_get_defaults_from(bigip_gtm_monitor_radius object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_radius_get_defaults_from(bigip_gtm_monitor_radius object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_radius_get_description(bigip_gtm_monitor_radius object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_radius_get_description(bigip_gtm_monitor_radius object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_radius_get_destination(bigip_gtm_monitor_radius object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_radius_get_destination(bigip_gtm_monitor_radius object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_radius_get_ignore_down_response(bigip_gtm_monitor_radius object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_radius_get_ignore_down_response(bigip_gtm_monitor_radius object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_radius_get_interval(bigip_gtm_monitor_radius object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_radius_get_interval(bigip_gtm_monitor_radius object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** nas-ip-address. */
-static inline bigip_got bigip_gtm_monitor_radius_get_nas_ip_address(bigip_gtm_monitor_radius object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_radius_get_nas_ip_address(bigip_gtm_monitor_radius object,
+                                                                    const char **value) {
     return bigip_model_text(object.observation, "nas-ip-address", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_radius_get_tm_partition(bigip_gtm_monitor_radius object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_radius_get_tm_partition(bigip_gtm_monitor_radius object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** password. */
-static inline bigip_got bigip_gtm_monitor_radius_get_password(bigip_gtm_monitor_radius object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_radius_get_password(bigip_gtm_monitor_radius object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "password", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_radius_get_probe_timeout(bigip_gtm_monitor_radius object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_radius_get_probe_timeout(bigip_gtm_monitor_radius object,
+                                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** secret. */
-static inline bigip_got bigip_gtm_monitor_radius_get_secret(bigip_gtm_monitor_radius object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_radius_get_secret(bigip_gtm_monitor_radius object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "secret", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_radius_get_timeout(bigip_gtm_monitor_radius object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_radius_get_timeout(bigip_gtm_monitor_radius object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** username. */
-static inline bigip_got bigip_gtm_monitor_radius_get_username(bigip_gtm_monitor_radius object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_radius_get_username(bigip_gtm_monitor_radius object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
 
@@ -2673,59 +3132,86 @@ static inline bigip_got bigip_gtm_monitor_radius_get_username(bigip_gtm_monitor_
 /** The access to `gtm/monitor/radius-accounting`: `read`. */
 #define BIGIP_GTM_MONITOR_RADIUS_ACCOUNTING_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/radius-accounting`. */
-static inline bool bigip_gtm_monitor_radius_accounting_of(const bigip_observation *observation, bigip_gtm_monitor_radius_accounting *object) {
+static inline bool
+bigip_gtm_monitor_radius_accounting_of(const bigip_observation *observation,
+                                       bigip_gtm_monitor_radius_accounting *object) {
     return bigip_model_of(observation, "gtm/monitor/radius-accounting", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_radius_accounting_get_app_service(bigip_gtm_monitor_radius_accounting object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_radius_accounting_get_app_service(bigip_gtm_monitor_radius_accounting object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** debug. */
-static inline bigip_got bigip_gtm_monitor_radius_accounting_get_debug(bigip_gtm_monitor_radius_accounting object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_radius_accounting_get_debug(bigip_gtm_monitor_radius_accounting object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "debug", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_radius_accounting_get_defaults_from(bigip_gtm_monitor_radius_accounting object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_radius_accounting_get_defaults_from(bigip_gtm_monitor_radius_accounting object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_radius_accounting_get_description(bigip_gtm_monitor_radius_accounting object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_radius_accounting_get_description(bigip_gtm_monitor_radius_accounting object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_radius_accounting_get_destination(bigip_gtm_monitor_radius_accounting object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_radius_accounting_get_destination(bigip_gtm_monitor_radius_accounting object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_radius_accounting_get_ignore_down_response(bigip_gtm_monitor_radius_accounting object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_radius_accounting_get_ignore_down_response(
+    bigip_gtm_monitor_radius_accounting object, const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_radius_accounting_get_interval(bigip_gtm_monitor_radius_accounting object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_radius_accounting_get_interval(bigip_gtm_monitor_radius_accounting object,
+                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** nas-ip-address. */
-static inline bigip_got bigip_gtm_monitor_radius_accounting_get_nas_ip_address(bigip_gtm_monitor_radius_accounting object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_radius_accounting_get_nas_ip_address(bigip_gtm_monitor_radius_accounting object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "nas-ip-address", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_radius_accounting_get_tm_partition(bigip_gtm_monitor_radius_accounting object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_radius_accounting_get_tm_partition(bigip_gtm_monitor_radius_accounting object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_radius_accounting_get_probe_timeout(bigip_gtm_monitor_radius_accounting object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_radius_accounting_get_probe_timeout(bigip_gtm_monitor_radius_accounting object,
+                                                      int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** secret. */
-static inline bigip_got bigip_gtm_monitor_radius_accounting_get_secret(bigip_gtm_monitor_radius_accounting object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_radius_accounting_get_secret(bigip_gtm_monitor_radius_accounting object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "secret", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_radius_accounting_get_timeout(bigip_gtm_monitor_radius_accounting object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_radius_accounting_get_timeout(bigip_gtm_monitor_radius_accounting object,
+                                                int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** username. */
-static inline bigip_got bigip_gtm_monitor_radius_accounting_get_username(bigip_gtm_monitor_radius_accounting object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_radius_accounting_get_username(bigip_gtm_monitor_radius_accounting object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
 
@@ -2736,59 +3222,82 @@ static inline bigip_got bigip_gtm_monitor_radius_accounting_get_username(bigip_g
 /** The access to `gtm/monitor/real-server`: `read`. */
 #define BIGIP_GTM_MONITOR_REAL_SERVER_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/real-server`. */
-static inline bool bigip_gtm_monitor_real_server_of(const bigip_observation *observation, bigip_gtm_monitor_real_server *object) {
+static inline bool bigip_gtm_monitor_real_server_of(const bigip_observation *observation,
+                                                    bigip_gtm_monitor_real_server *object) {
     return bigip_model_of(observation, "gtm/monitor/real-server", &object->observation);
 }
 /** agent. */
-static inline bigip_got bigip_gtm_monitor_real_server_get_agent(bigip_gtm_monitor_real_server object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_real_server_get_agent(bigip_gtm_monitor_real_server object, const char **value) {
     return bigip_model_text(object.observation, "agent", value);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_real_server_get_app_service(bigip_gtm_monitor_real_server object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_real_server_get_app_service(bigip_gtm_monitor_real_server object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** tm-command. */
-static inline bigip_got bigip_gtm_monitor_real_server_get_tm_command(bigip_gtm_monitor_real_server object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_real_server_get_tm_command(bigip_gtm_monitor_real_server object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "tm-command", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_real_server_get_defaults_from(bigip_gtm_monitor_real_server object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_real_server_get_defaults_from(bigip_gtm_monitor_real_server object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_real_server_get_description(bigip_gtm_monitor_real_server object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_real_server_get_description(bigip_gtm_monitor_real_server object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_real_server_get_destination(bigip_gtm_monitor_real_server object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_real_server_get_destination(bigip_gtm_monitor_real_server object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_real_server_get_ignore_down_response(bigip_gtm_monitor_real_server object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_real_server_get_ignore_down_response(bigip_gtm_monitor_real_server object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_real_server_get_interval(bigip_gtm_monitor_real_server object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_real_server_get_interval(bigip_gtm_monitor_real_server object, int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** method. */
-static inline bigip_got bigip_gtm_monitor_real_server_get_method(bigip_gtm_monitor_real_server object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_real_server_get_method(bigip_gtm_monitor_real_server object, const char **value) {
     return bigip_model_text(object.observation, "method", value);
 }
 /** metrics. */
-static inline bigip_got bigip_gtm_monitor_real_server_get_metrics(bigip_gtm_monitor_real_server object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_real_server_get_metrics(bigip_gtm_monitor_real_server object,
+                                          const char **value) {
     return bigip_model_text(object.observation, "metrics", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_real_server_get_tm_partition(bigip_gtm_monitor_real_server object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_real_server_get_tm_partition(bigip_gtm_monitor_real_server object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_real_server_get_probe_timeout(bigip_gtm_monitor_real_server object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_real_server_get_probe_timeout(bigip_gtm_monitor_real_server object,
+                                                int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_real_server_get_timeout(bigip_gtm_monitor_real_server object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_real_server_get_timeout(bigip_gtm_monitor_real_server object, int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 
@@ -2799,51 +3308,65 @@ static inline bigip_got bigip_gtm_monitor_real_server_get_timeout(bigip_gtm_moni
 /** The access to `gtm/monitor/scripted`: `read`. */
 #define BIGIP_GTM_MONITOR_SCRIPTED_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/scripted`. */
-static inline bool bigip_gtm_monitor_scripted_of(const bigip_observation *observation, bigip_gtm_monitor_scripted *object) {
+static inline bool bigip_gtm_monitor_scripted_of(const bigip_observation *observation,
+                                                 bigip_gtm_monitor_scripted *object) {
     return bigip_model_of(observation, "gtm/monitor/scripted", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_scripted_get_app_service(bigip_gtm_monitor_scripted object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_scripted_get_app_service(bigip_gtm_monitor_scripted object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** debug. */
-static inline bigip_got bigip_gtm_monitor_scripted_get_debug(bigip_gtm_monitor_scripted object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_scripted_get_debug(bigip_gtm_monitor_scripted object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "debug", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_scripted_get_defaults_from(bigip_gtm_monitor_scripted object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_scripted_get_defaults_from(bigip_gtm_monitor_scripted object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_scripted_get_description(bigip_gtm_monitor_scripted object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_scripted_get_description(bigip_gtm_monitor_scripted object, const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_scripted_get_destination(bigip_gtm_monitor_scripted object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_scripted_get_destination(bigip_gtm_monitor_scripted object, const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** filename. */
-static inline bigip_got bigip_gtm_monitor_scripted_get_filename(bigip_gtm_monitor_scripted object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_scripted_get_filename(bigip_gtm_monitor_scripted object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "filename", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_scripted_get_ignore_down_response(bigip_gtm_monitor_scripted object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_scripted_get_ignore_down_response(bigip_gtm_monitor_scripted object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_scripted_get_interval(bigip_gtm_monitor_scripted object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_scripted_get_interval(bigip_gtm_monitor_scripted object,
+                                                                int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_scripted_get_tm_partition(bigip_gtm_monitor_scripted object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_scripted_get_tm_partition(bigip_gtm_monitor_scripted object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_scripted_get_probe_timeout(bigip_gtm_monitor_scripted object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_scripted_get_probe_timeout(bigip_gtm_monitor_scripted object, int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_scripted_get_timeout(bigip_gtm_monitor_scripted object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_scripted_get_timeout(bigip_gtm_monitor_scripted object,
+                                                               int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 
@@ -2854,83 +3377,103 @@ static inline bigip_got bigip_gtm_monitor_scripted_get_timeout(bigip_gtm_monitor
 /** The access to `gtm/monitor/sip`: `read`. */
 #define BIGIP_GTM_MONITOR_SIP_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/sip`. */
-static inline bool bigip_gtm_monitor_sip_of(const bigip_observation *observation, bigip_gtm_monitor_sip *object) {
+static inline bool bigip_gtm_monitor_sip_of(const bigip_observation *observation,
+                                            bigip_gtm_monitor_sip *object) {
     return bigip_model_of(observation, "gtm/monitor/sip", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_sip_get_app_service(bigip_gtm_monitor_sip object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_sip_get_app_service(bigip_gtm_monitor_sip object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** cert. */
-static inline bigip_got bigip_gtm_monitor_sip_get_cert(bigip_gtm_monitor_sip object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_sip_get_cert(bigip_gtm_monitor_sip object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "cert", value);
 }
 /** cipherlist. */
-static inline bigip_got bigip_gtm_monitor_sip_get_cipherlist(bigip_gtm_monitor_sip object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_sip_get_cipherlist(bigip_gtm_monitor_sip object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "cipherlist", value);
 }
 /** compatibility. */
-static inline bigip_got bigip_gtm_monitor_sip_get_compatibility(bigip_gtm_monitor_sip object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_sip_get_compatibility(bigip_gtm_monitor_sip object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "compatibility", value);
 }
 /** debug. */
-static inline bigip_got bigip_gtm_monitor_sip_get_debug(bigip_gtm_monitor_sip object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_sip_get_debug(bigip_gtm_monitor_sip object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "debug", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_sip_get_defaults_from(bigip_gtm_monitor_sip object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_sip_get_defaults_from(bigip_gtm_monitor_sip object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_sip_get_description(bigip_gtm_monitor_sip object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_sip_get_description(bigip_gtm_monitor_sip object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_sip_get_destination(bigip_gtm_monitor_sip object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_sip_get_destination(bigip_gtm_monitor_sip object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** filter. */
-static inline bigip_got bigip_gtm_monitor_sip_get_filter(bigip_gtm_monitor_sip object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_sip_get_filter(bigip_gtm_monitor_sip object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "filter", value);
 }
 /** filter-neg. */
-static inline bigip_got bigip_gtm_monitor_sip_get_filter_neg(bigip_gtm_monitor_sip object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_sip_get_filter_neg(bigip_gtm_monitor_sip object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "filter-neg", value);
 }
 /** headers. */
-static inline bigip_got bigip_gtm_monitor_sip_get_headers(bigip_gtm_monitor_sip object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_sip_get_headers(bigip_gtm_monitor_sip object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "headers", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_sip_get_ignore_down_response(bigip_gtm_monitor_sip object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_sip_get_ignore_down_response(bigip_gtm_monitor_sip object,
+                                                                       const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_sip_get_interval(bigip_gtm_monitor_sip object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_sip_get_interval(bigip_gtm_monitor_sip object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** key. */
-static inline bigip_got bigip_gtm_monitor_sip_get_key_value(bigip_gtm_monitor_sip object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_sip_get_key_value(bigip_gtm_monitor_sip object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "key", value);
 }
 /** mode. */
-static inline bigip_got bigip_gtm_monitor_sip_get_mode(bigip_gtm_monitor_sip object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_sip_get_mode(bigip_gtm_monitor_sip object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "mode", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_sip_get_tm_partition(bigip_gtm_monitor_sip object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_sip_get_tm_partition(bigip_gtm_monitor_sip object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_sip_get_probe_timeout(bigip_gtm_monitor_sip object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_sip_get_probe_timeout(bigip_gtm_monitor_sip object,
+                                                                int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** request. */
-static inline bigip_got bigip_gtm_monitor_sip_get_request(bigip_gtm_monitor_sip object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_sip_get_request(bigip_gtm_monitor_sip object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "request", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_sip_get_timeout(bigip_gtm_monitor_sip object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_sip_get_timeout(bigip_gtm_monitor_sip object,
+                                                          int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 
@@ -2941,51 +3484,63 @@ static inline bigip_got bigip_gtm_monitor_sip_get_timeout(bigip_gtm_monitor_sip 
 /** The access to `gtm/monitor/smtp`: `read`. */
 #define BIGIP_GTM_MONITOR_SMTP_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/smtp`. */
-static inline bool bigip_gtm_monitor_smtp_of(const bigip_observation *observation, bigip_gtm_monitor_smtp *object) {
+static inline bool bigip_gtm_monitor_smtp_of(const bigip_observation *observation,
+                                             bigip_gtm_monitor_smtp *object) {
     return bigip_model_of(observation, "gtm/monitor/smtp", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_smtp_get_app_service(bigip_gtm_monitor_smtp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_smtp_get_app_service(bigip_gtm_monitor_smtp object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** debug. */
-static inline bigip_got bigip_gtm_monitor_smtp_get_debug(bigip_gtm_monitor_smtp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_smtp_get_debug(bigip_gtm_monitor_smtp object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "debug", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_smtp_get_defaults_from(bigip_gtm_monitor_smtp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_smtp_get_defaults_from(bigip_gtm_monitor_smtp object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_smtp_get_description(bigip_gtm_monitor_smtp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_smtp_get_description(bigip_gtm_monitor_smtp object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_smtp_get_destination(bigip_gtm_monitor_smtp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_smtp_get_destination(bigip_gtm_monitor_smtp object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** domain. */
-static inline bigip_got bigip_gtm_monitor_smtp_get_domain(bigip_gtm_monitor_smtp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_smtp_get_domain(bigip_gtm_monitor_smtp object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "domain", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_smtp_get_ignore_down_response(bigip_gtm_monitor_smtp object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_smtp_get_ignore_down_response(bigip_gtm_monitor_smtp object, const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_smtp_get_interval(bigip_gtm_monitor_smtp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_smtp_get_interval(bigip_gtm_monitor_smtp object,
+                                                            int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_smtp_get_tm_partition(bigip_gtm_monitor_smtp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_smtp_get_tm_partition(bigip_gtm_monitor_smtp object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_smtp_get_probe_timeout(bigip_gtm_monitor_smtp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_smtp_get_probe_timeout(bigip_gtm_monitor_smtp object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_smtp_get_timeout(bigip_gtm_monitor_smtp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_smtp_get_timeout(bigip_gtm_monitor_smtp object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 
@@ -2996,63 +3551,78 @@ static inline bigip_got bigip_gtm_monitor_smtp_get_timeout(bigip_gtm_monitor_smt
 /** The access to `gtm/monitor/snmp`: `read`. */
 #define BIGIP_GTM_MONITOR_SNMP_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/snmp`. */
-static inline bool bigip_gtm_monitor_snmp_of(const bigip_observation *observation, bigip_gtm_monitor_snmp *object) {
+static inline bool bigip_gtm_monitor_snmp_of(const bigip_observation *observation,
+                                             bigip_gtm_monitor_snmp *object) {
     return bigip_model_of(observation, "gtm/monitor/snmp", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_snmp_get_app_service(bigip_gtm_monitor_snmp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_snmp_get_app_service(bigip_gtm_monitor_snmp object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** community. */
-static inline bigip_got bigip_gtm_monitor_snmp_get_community(bigip_gtm_monitor_snmp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_snmp_get_community(bigip_gtm_monitor_snmp object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "community", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_snmp_get_defaults_from(bigip_gtm_monitor_snmp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_snmp_get_defaults_from(bigip_gtm_monitor_snmp object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_snmp_get_description(bigip_gtm_monitor_snmp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_snmp_get_description(bigip_gtm_monitor_snmp object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_snmp_get_destination(bigip_gtm_monitor_snmp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_snmp_get_destination(bigip_gtm_monitor_snmp object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_snmp_get_ignore_down_response(bigip_gtm_monitor_snmp object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_snmp_get_ignore_down_response(bigip_gtm_monitor_snmp object, const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_snmp_get_interval(bigip_gtm_monitor_snmp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_snmp_get_interval(bigip_gtm_monitor_snmp object,
+                                                            int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_snmp_get_tm_partition(bigip_gtm_monitor_snmp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_snmp_get_tm_partition(bigip_gtm_monitor_snmp object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** port. */
-static inline bigip_got bigip_gtm_monitor_snmp_get_port(bigip_gtm_monitor_snmp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_snmp_get_port(bigip_gtm_monitor_snmp object,
+                                                        int64_t *value) {
     return bigip_model_integer(object.observation, "port", value);
 }
 /** probe-attempts. */
-static inline bigip_got bigip_gtm_monitor_snmp_get_probe_attempts(bigip_gtm_monitor_snmp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_snmp_get_probe_attempts(bigip_gtm_monitor_snmp object,
+                                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "probe-attempts", value);
 }
 /** probe-interval. */
-static inline bigip_got bigip_gtm_monitor_snmp_get_probe_interval(bigip_gtm_monitor_snmp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_snmp_get_probe_interval(bigip_gtm_monitor_snmp object,
+                                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "probe-interval", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_snmp_get_probe_timeout(bigip_gtm_monitor_snmp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_snmp_get_probe_timeout(bigip_gtm_monitor_snmp object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_snmp_get_timeout(bigip_gtm_monitor_snmp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_snmp_get_timeout(bigip_gtm_monitor_snmp object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** version. */
-static inline bigip_got bigip_gtm_monitor_snmp_get_version(bigip_gtm_monitor_snmp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_snmp_get_version(bigip_gtm_monitor_snmp object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "version", value);
 }
 
@@ -3063,63 +3633,84 @@ static inline bigip_got bigip_gtm_monitor_snmp_get_version(bigip_gtm_monitor_snm
 /** The access to `gtm/monitor/snmp-link`: `read`. */
 #define BIGIP_GTM_MONITOR_SNMP_LINK_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/snmp-link`. */
-static inline bool bigip_gtm_monitor_snmp_link_of(const bigip_observation *observation, bigip_gtm_monitor_snmp_link *object) {
+static inline bool bigip_gtm_monitor_snmp_link_of(const bigip_observation *observation,
+                                                  bigip_gtm_monitor_snmp_link *object) {
     return bigip_model_of(observation, "gtm/monitor/snmp-link", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_snmp_link_get_app_service(bigip_gtm_monitor_snmp_link object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_snmp_link_get_app_service(bigip_gtm_monitor_snmp_link object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** community. */
-static inline bigip_got bigip_gtm_monitor_snmp_link_get_community(bigip_gtm_monitor_snmp_link object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_snmp_link_get_community(bigip_gtm_monitor_snmp_link object, const char **value) {
     return bigip_model_text(object.observation, "community", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_snmp_link_get_defaults_from(bigip_gtm_monitor_snmp_link object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_snmp_link_get_defaults_from(bigip_gtm_monitor_snmp_link object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_snmp_link_get_description(bigip_gtm_monitor_snmp_link object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_snmp_link_get_description(bigip_gtm_monitor_snmp_link object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_snmp_link_get_destination(bigip_gtm_monitor_snmp_link object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_snmp_link_get_destination(bigip_gtm_monitor_snmp_link object,
+                                            const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_snmp_link_get_ignore_down_response(bigip_gtm_monitor_snmp_link object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_snmp_link_get_ignore_down_response(bigip_gtm_monitor_snmp_link object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_snmp_link_get_interval(bigip_gtm_monitor_snmp_link object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_snmp_link_get_interval(bigip_gtm_monitor_snmp_link object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_snmp_link_get_tm_partition(bigip_gtm_monitor_snmp_link object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_snmp_link_get_tm_partition(bigip_gtm_monitor_snmp_link object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** port. */
-static inline bigip_got bigip_gtm_monitor_snmp_link_get_port(bigip_gtm_monitor_snmp_link object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_snmp_link_get_port(bigip_gtm_monitor_snmp_link object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "port", value);
 }
 /** probe-attempts. */
-static inline bigip_got bigip_gtm_monitor_snmp_link_get_probe_attempts(bigip_gtm_monitor_snmp_link object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_snmp_link_get_probe_attempts(bigip_gtm_monitor_snmp_link object, int64_t *value) {
     return bigip_model_integer(object.observation, "probe-attempts", value);
 }
 /** probe-interval. */
-static inline bigip_got bigip_gtm_monitor_snmp_link_get_probe_interval(bigip_gtm_monitor_snmp_link object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_snmp_link_get_probe_interval(bigip_gtm_monitor_snmp_link object, int64_t *value) {
     return bigip_model_integer(object.observation, "probe-interval", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_snmp_link_get_probe_timeout(bigip_gtm_monitor_snmp_link object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_snmp_link_get_probe_timeout(bigip_gtm_monitor_snmp_link object, int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_snmp_link_get_timeout(bigip_gtm_monitor_snmp_link object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_snmp_link_get_timeout(bigip_gtm_monitor_snmp_link object,
+                                                                int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** version. */
-static inline bigip_got bigip_gtm_monitor_snmp_link_get_version(bigip_gtm_monitor_snmp_link object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_snmp_link_get_version(bigip_gtm_monitor_snmp_link object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "version", value);
 }
 
@@ -3130,99 +3721,123 @@ static inline bigip_got bigip_gtm_monitor_snmp_link_get_version(bigip_gtm_monito
 /** The access to `gtm/monitor/soap`: `read`. */
 #define BIGIP_GTM_MONITOR_SOAP_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/soap`. */
-static inline bool bigip_gtm_monitor_soap_of(const bigip_observation *observation, bigip_gtm_monitor_soap *object) {
+static inline bool bigip_gtm_monitor_soap_of(const bigip_observation *observation,
+                                             bigip_gtm_monitor_soap *object) {
     return bigip_model_of(observation, "gtm/monitor/soap", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_soap_get_app_service(bigip_gtm_monitor_soap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_soap_get_app_service(bigip_gtm_monitor_soap object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** debug. */
-static inline bigip_got bigip_gtm_monitor_soap_get_debug(bigip_gtm_monitor_soap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_soap_get_debug(bigip_gtm_monitor_soap object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "debug", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_soap_get_defaults_from(bigip_gtm_monitor_soap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_soap_get_defaults_from(bigip_gtm_monitor_soap object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_soap_get_description(bigip_gtm_monitor_soap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_soap_get_description(bigip_gtm_monitor_soap object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_soap_get_destination(bigip_gtm_monitor_soap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_soap_get_destination(bigip_gtm_monitor_soap object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** expect-fault. */
-static inline bigip_got bigip_gtm_monitor_soap_get_expect_fault(bigip_gtm_monitor_soap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_soap_get_expect_fault(bigip_gtm_monitor_soap object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "expect-fault", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_soap_get_ignore_down_response(bigip_gtm_monitor_soap object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_soap_get_ignore_down_response(bigip_gtm_monitor_soap object, const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_soap_get_interval(bigip_gtm_monitor_soap object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_soap_get_interval(bigip_gtm_monitor_soap object,
+                                                            int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** method. */
-static inline bigip_got bigip_gtm_monitor_soap_get_method(bigip_gtm_monitor_soap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_soap_get_method(bigip_gtm_monitor_soap object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "method", value);
 }
 /** namespace. */
-static inline bigip_got bigip_gtm_monitor_soap_get_namespace(bigip_gtm_monitor_soap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_soap_get_namespace(bigip_gtm_monitor_soap object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "namespace", value);
 }
 /** parameter-name. */
-static inline bigip_got bigip_gtm_monitor_soap_get_parameter_name(bigip_gtm_monitor_soap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_soap_get_parameter_name(bigip_gtm_monitor_soap object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "parameter-name", value);
 }
 /** parameter-type. */
-static inline bigip_got bigip_gtm_monitor_soap_get_parameter_type(bigip_gtm_monitor_soap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_soap_get_parameter_type(bigip_gtm_monitor_soap object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "parameter-type", value);
 }
 /** parameter-value. */
-static inline bigip_got bigip_gtm_monitor_soap_get_parameter_value(bigip_gtm_monitor_soap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_soap_get_parameter_value(bigip_gtm_monitor_soap object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "parameter-value", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_soap_get_tm_partition(bigip_gtm_monitor_soap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_soap_get_tm_partition(bigip_gtm_monitor_soap object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** password. */
-static inline bigip_got bigip_gtm_monitor_soap_get_password(bigip_gtm_monitor_soap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_soap_get_password(bigip_gtm_monitor_soap object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "password", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_soap_get_probe_timeout(bigip_gtm_monitor_soap object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_soap_get_probe_timeout(bigip_gtm_monitor_soap object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** protocol. */
-static inline bigip_got bigip_gtm_monitor_soap_get_protocol(bigip_gtm_monitor_soap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_soap_get_protocol(bigip_gtm_monitor_soap object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "protocol", value);
 }
 /** return-type. */
-static inline bigip_got bigip_gtm_monitor_soap_get_return_type(bigip_gtm_monitor_soap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_soap_get_return_type(bigip_gtm_monitor_soap object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "return-type", value);
 }
 /** return-value. */
-static inline bigip_got bigip_gtm_monitor_soap_get_return_value(bigip_gtm_monitor_soap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_soap_get_return_value(bigip_gtm_monitor_soap object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "return-value", value);
 }
 /** soap-action. */
-static inline bigip_got bigip_gtm_monitor_soap_get_soap_action(bigip_gtm_monitor_soap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_soap_get_soap_action(bigip_gtm_monitor_soap object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "soap-action", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_soap_get_timeout(bigip_gtm_monitor_soap object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_soap_get_timeout(bigip_gtm_monitor_soap object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** url-path. */
-static inline bigip_got bigip_gtm_monitor_soap_get_url_path(bigip_gtm_monitor_soap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_soap_get_url_path(bigip_gtm_monitor_soap object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "url-path", value);
 }
 /** username. */
-static inline bigip_got bigip_gtm_monitor_soap_get_username(bigip_gtm_monitor_soap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_soap_get_username(bigip_gtm_monitor_soap object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
 
@@ -3233,59 +3848,73 @@ static inline bigip_got bigip_gtm_monitor_soap_get_username(bigip_gtm_monitor_so
 /** The access to `gtm/monitor/tcp`: `read`. */
 #define BIGIP_GTM_MONITOR_TCP_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/tcp`. */
-static inline bool bigip_gtm_monitor_tcp_of(const bigip_observation *observation, bigip_gtm_monitor_tcp *object) {
+static inline bool bigip_gtm_monitor_tcp_of(const bigip_observation *observation,
+                                            bigip_gtm_monitor_tcp *object) {
     return bigip_model_of(observation, "gtm/monitor/tcp", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_tcp_get_app_service(bigip_gtm_monitor_tcp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_tcp_get_app_service(bigip_gtm_monitor_tcp object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_tcp_get_defaults_from(bigip_gtm_monitor_tcp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_tcp_get_defaults_from(bigip_gtm_monitor_tcp object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_tcp_get_description(bigip_gtm_monitor_tcp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_tcp_get_description(bigip_gtm_monitor_tcp object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_tcp_get_destination(bigip_gtm_monitor_tcp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_tcp_get_destination(bigip_gtm_monitor_tcp object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_tcp_get_ignore_down_response(bigip_gtm_monitor_tcp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_tcp_get_ignore_down_response(bigip_gtm_monitor_tcp object,
+                                                                       const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_tcp_get_interval(bigip_gtm_monitor_tcp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_tcp_get_interval(bigip_gtm_monitor_tcp object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_tcp_get_tm_partition(bigip_gtm_monitor_tcp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_tcp_get_tm_partition(bigip_gtm_monitor_tcp object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_tcp_get_probe_timeout(bigip_gtm_monitor_tcp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_tcp_get_probe_timeout(bigip_gtm_monitor_tcp object,
+                                                                int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** recv. */
-static inline bigip_got bigip_gtm_monitor_tcp_get_recv(bigip_gtm_monitor_tcp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_tcp_get_recv(bigip_gtm_monitor_tcp object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "recv", value);
 }
 /** reverse. */
-static inline bigip_got bigip_gtm_monitor_tcp_get_reverse(bigip_gtm_monitor_tcp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_tcp_get_reverse(bigip_gtm_monitor_tcp object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "reverse", value);
 }
 /** send. */
-static inline bigip_got bigip_gtm_monitor_tcp_get_send(bigip_gtm_monitor_tcp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_tcp_get_send(bigip_gtm_monitor_tcp object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "send", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_tcp_get_timeout(bigip_gtm_monitor_tcp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_tcp_get_timeout(bigip_gtm_monitor_tcp object,
+                                                          int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** transparent. */
-static inline bigip_got bigip_gtm_monitor_tcp_get_transparent(bigip_gtm_monitor_tcp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_tcp_get_transparent(bigip_gtm_monitor_tcp object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "transparent", value);
 }
 
@@ -3296,55 +3925,80 @@ static inline bigip_got bigip_gtm_monitor_tcp_get_transparent(bigip_gtm_monitor_
 /** The access to `gtm/monitor/tcp-half-open`: `read`. */
 #define BIGIP_GTM_MONITOR_TCP_HALF_OPEN_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/tcp-half-open`. */
-static inline bool bigip_gtm_monitor_tcp_half_open_of(const bigip_observation *observation, bigip_gtm_monitor_tcp_half_open *object) {
+static inline bool bigip_gtm_monitor_tcp_half_open_of(const bigip_observation *observation,
+                                                      bigip_gtm_monitor_tcp_half_open *object) {
     return bigip_model_of(observation, "gtm/monitor/tcp-half-open", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_tcp_half_open_get_app_service(bigip_gtm_monitor_tcp_half_open object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_tcp_half_open_get_app_service(bigip_gtm_monitor_tcp_half_open object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_tcp_half_open_get_defaults_from(bigip_gtm_monitor_tcp_half_open object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_tcp_half_open_get_defaults_from(bigip_gtm_monitor_tcp_half_open object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_tcp_half_open_get_description(bigip_gtm_monitor_tcp_half_open object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_tcp_half_open_get_description(bigip_gtm_monitor_tcp_half_open object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_tcp_half_open_get_destination(bigip_gtm_monitor_tcp_half_open object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_tcp_half_open_get_destination(bigip_gtm_monitor_tcp_half_open object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_tcp_half_open_get_ignore_down_response(bigip_gtm_monitor_tcp_half_open object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_tcp_half_open_get_ignore_down_response(bigip_gtm_monitor_tcp_half_open object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_tcp_half_open_get_interval(bigip_gtm_monitor_tcp_half_open object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_tcp_half_open_get_interval(bigip_gtm_monitor_tcp_half_open object,
+                                             int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_tcp_half_open_get_tm_partition(bigip_gtm_monitor_tcp_half_open object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_tcp_half_open_get_tm_partition(bigip_gtm_monitor_tcp_half_open object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** probe-attempts. */
-static inline bigip_got bigip_gtm_monitor_tcp_half_open_get_probe_attempts(bigip_gtm_monitor_tcp_half_open object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_tcp_half_open_get_probe_attempts(bigip_gtm_monitor_tcp_half_open object,
+                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "probe-attempts", value);
 }
 /** probe-interval. */
-static inline bigip_got bigip_gtm_monitor_tcp_half_open_get_probe_interval(bigip_gtm_monitor_tcp_half_open object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_tcp_half_open_get_probe_interval(bigip_gtm_monitor_tcp_half_open object,
+                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "probe-interval", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_tcp_half_open_get_probe_timeout(bigip_gtm_monitor_tcp_half_open object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_tcp_half_open_get_probe_timeout(bigip_gtm_monitor_tcp_half_open object,
+                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_tcp_half_open_get_timeout(bigip_gtm_monitor_tcp_half_open object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_monitor_tcp_half_open_get_timeout(bigip_gtm_monitor_tcp_half_open object,
+                                            int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** transparent. */
-static inline bigip_got bigip_gtm_monitor_tcp_half_open_get_transparent(bigip_gtm_monitor_tcp_half_open object, const char **value) {
+static inline bigip_got
+bigip_gtm_monitor_tcp_half_open_get_transparent(bigip_gtm_monitor_tcp_half_open object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "transparent", value);
 }
 
@@ -3355,67 +4009,83 @@ static inline bigip_got bigip_gtm_monitor_tcp_half_open_get_transparent(bigip_gt
 /** The access to `gtm/monitor/udp`: `read`. */
 #define BIGIP_GTM_MONITOR_UDP_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/udp`. */
-static inline bool bigip_gtm_monitor_udp_of(const bigip_observation *observation, bigip_gtm_monitor_udp *object) {
+static inline bool bigip_gtm_monitor_udp_of(const bigip_observation *observation,
+                                            bigip_gtm_monitor_udp *object) {
     return bigip_model_of(observation, "gtm/monitor/udp", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_udp_get_app_service(bigip_gtm_monitor_udp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_udp_get_app_service(bigip_gtm_monitor_udp object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** debug. */
-static inline bigip_got bigip_gtm_monitor_udp_get_debug(bigip_gtm_monitor_udp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_udp_get_debug(bigip_gtm_monitor_udp object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "debug", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_udp_get_defaults_from(bigip_gtm_monitor_udp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_udp_get_defaults_from(bigip_gtm_monitor_udp object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_udp_get_description(bigip_gtm_monitor_udp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_udp_get_description(bigip_gtm_monitor_udp object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_udp_get_destination(bigip_gtm_monitor_udp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_udp_get_destination(bigip_gtm_monitor_udp object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_udp_get_ignore_down_response(bigip_gtm_monitor_udp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_udp_get_ignore_down_response(bigip_gtm_monitor_udp object,
+                                                                       const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_udp_get_interval(bigip_gtm_monitor_udp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_udp_get_interval(bigip_gtm_monitor_udp object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_udp_get_tm_partition(bigip_gtm_monitor_udp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_udp_get_tm_partition(bigip_gtm_monitor_udp object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** probe-attempts. */
-static inline bigip_got bigip_gtm_monitor_udp_get_probe_attempts(bigip_gtm_monitor_udp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_udp_get_probe_attempts(bigip_gtm_monitor_udp object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "probe-attempts", value);
 }
 /** probe-interval. */
-static inline bigip_got bigip_gtm_monitor_udp_get_probe_interval(bigip_gtm_monitor_udp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_udp_get_probe_interval(bigip_gtm_monitor_udp object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "probe-interval", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_udp_get_probe_timeout(bigip_gtm_monitor_udp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_udp_get_probe_timeout(bigip_gtm_monitor_udp object,
+                                                                int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** reverse. */
-static inline bigip_got bigip_gtm_monitor_udp_get_reverse(bigip_gtm_monitor_udp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_udp_get_reverse(bigip_gtm_monitor_udp object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "reverse", value);
 }
 /** send. */
-static inline bigip_got bigip_gtm_monitor_udp_get_send(bigip_gtm_monitor_udp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_udp_get_send(bigip_gtm_monitor_udp object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "send", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_udp_get_timeout(bigip_gtm_monitor_udp object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_udp_get_timeout(bigip_gtm_monitor_udp object,
+                                                          int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** transparent. */
-static inline bigip_got bigip_gtm_monitor_udp_get_transparent(bigip_gtm_monitor_udp object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_udp_get_transparent(bigip_gtm_monitor_udp object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "transparent", value);
 }
 
@@ -3426,83 +4096,103 @@ static inline bigip_got bigip_gtm_monitor_udp_get_transparent(bigip_gtm_monitor_
 /** The access to `gtm/monitor/wap`: `read`. */
 #define BIGIP_GTM_MONITOR_WAP_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/wap`. */
-static inline bool bigip_gtm_monitor_wap_of(const bigip_observation *observation, bigip_gtm_monitor_wap *object) {
+static inline bool bigip_gtm_monitor_wap_of(const bigip_observation *observation,
+                                            bigip_gtm_monitor_wap *object) {
     return bigip_model_of(observation, "gtm/monitor/wap", &object->observation);
 }
 /** accounting-node. */
-static inline bigip_got bigip_gtm_monitor_wap_get_accounting_node(bigip_gtm_monitor_wap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wap_get_accounting_node(bigip_gtm_monitor_wap object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "accounting-node", value);
 }
 /** accounting-port. */
-static inline bigip_got bigip_gtm_monitor_wap_get_accounting_port(bigip_gtm_monitor_wap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wap_get_accounting_port(bigip_gtm_monitor_wap object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "accounting-port", value);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_wap_get_app_service(bigip_gtm_monitor_wap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wap_get_app_service(bigip_gtm_monitor_wap object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** call-id. */
-static inline bigip_got bigip_gtm_monitor_wap_get_call_id(bigip_gtm_monitor_wap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wap_get_call_id(bigip_gtm_monitor_wap object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "call-id", value);
 }
 /** debug. */
-static inline bigip_got bigip_gtm_monitor_wap_get_debug(bigip_gtm_monitor_wap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wap_get_debug(bigip_gtm_monitor_wap object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "debug", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_wap_get_defaults_from(bigip_gtm_monitor_wap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wap_get_defaults_from(bigip_gtm_monitor_wap object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_wap_get_description(bigip_gtm_monitor_wap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wap_get_description(bigip_gtm_monitor_wap object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_wap_get_destination(bigip_gtm_monitor_wap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wap_get_destination(bigip_gtm_monitor_wap object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** framed-address. */
-static inline bigip_got bigip_gtm_monitor_wap_get_framed_address(bigip_gtm_monitor_wap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wap_get_framed_address(bigip_gtm_monitor_wap object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "framed-address", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_wap_get_ignore_down_response(bigip_gtm_monitor_wap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wap_get_ignore_down_response(bigip_gtm_monitor_wap object,
+                                                                       const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_wap_get_interval(bigip_gtm_monitor_wap object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_wap_get_interval(bigip_gtm_monitor_wap object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_wap_get_tm_partition(bigip_gtm_monitor_wap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wap_get_tm_partition(bigip_gtm_monitor_wap object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_wap_get_probe_timeout(bigip_gtm_monitor_wap object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_wap_get_probe_timeout(bigip_gtm_monitor_wap object,
+                                                                int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** recv. */
-static inline bigip_got bigip_gtm_monitor_wap_get_recv(bigip_gtm_monitor_wap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wap_get_recv(bigip_gtm_monitor_wap object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "recv", value);
 }
 /** secret. */
-static inline bigip_got bigip_gtm_monitor_wap_get_secret(bigip_gtm_monitor_wap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wap_get_secret(bigip_gtm_monitor_wap object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "secret", value);
 }
 /** send. */
-static inline bigip_got bigip_gtm_monitor_wap_get_send(bigip_gtm_monitor_wap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wap_get_send(bigip_gtm_monitor_wap object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "send", value);
 }
 /** server-id. */
-static inline bigip_got bigip_gtm_monitor_wap_get_server_id(bigip_gtm_monitor_wap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wap_get_server_id(bigip_gtm_monitor_wap object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "server-id", value);
 }
 /** session-id. */
-static inline bigip_got bigip_gtm_monitor_wap_get_session_id(bigip_gtm_monitor_wap object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wap_get_session_id(bigip_gtm_monitor_wap object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "session-id", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_wap_get_timeout(bigip_gtm_monitor_wap object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_wap_get_timeout(bigip_gtm_monitor_wap object,
+                                                          int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 
@@ -3513,75 +4203,93 @@ static inline bigip_got bigip_gtm_monitor_wap_get_timeout(bigip_gtm_monitor_wap 
 /** The access to `gtm/monitor/wmi`: `read`. */
 #define BIGIP_GTM_MONITOR_WMI_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/monitor/wmi`. */
-static inline bool bigip_gtm_monitor_wmi_of(const bigip_observation *observation, bigip_gtm_monitor_wmi *object) {
+static inline bool bigip_gtm_monitor_wmi_of(const bigip_observation *observation,
+                                            bigip_gtm_monitor_wmi *object) {
     return bigip_model_of(observation, "gtm/monitor/wmi", &object->observation);
 }
 /** agent. */
-static inline bigip_got bigip_gtm_monitor_wmi_get_agent(bigip_gtm_monitor_wmi object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wmi_get_agent(bigip_gtm_monitor_wmi object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "agent", value);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_monitor_wmi_get_app_service(bigip_gtm_monitor_wmi object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wmi_get_app_service(bigip_gtm_monitor_wmi object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** tm-command. */
-static inline bigip_got bigip_gtm_monitor_wmi_get_tm_command(bigip_gtm_monitor_wmi object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wmi_get_tm_command(bigip_gtm_monitor_wmi object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "tm-command", value);
 }
 /** defaults-from. */
-static inline bigip_got bigip_gtm_monitor_wmi_get_defaults_from(bigip_gtm_monitor_wmi object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wmi_get_defaults_from(bigip_gtm_monitor_wmi object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "defaults-from", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_monitor_wmi_get_description(bigip_gtm_monitor_wmi object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wmi_get_description(bigip_gtm_monitor_wmi object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_monitor_wmi_get_destination(bigip_gtm_monitor_wmi object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wmi_get_destination(bigip_gtm_monitor_wmi object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** ignore-down-response. */
-static inline bigip_got bigip_gtm_monitor_wmi_get_ignore_down_response(bigip_gtm_monitor_wmi object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wmi_get_ignore_down_response(bigip_gtm_monitor_wmi object,
+                                                                       const char **value) {
     return bigip_model_text(object.observation, "ignore-down-response", value);
 }
 /** interval. */
-static inline bigip_got bigip_gtm_monitor_wmi_get_interval(bigip_gtm_monitor_wmi object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_wmi_get_interval(bigip_gtm_monitor_wmi object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "interval", value);
 }
 /** method. */
-static inline bigip_got bigip_gtm_monitor_wmi_get_method(bigip_gtm_monitor_wmi object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wmi_get_method(bigip_gtm_monitor_wmi object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "method", value);
 }
 /** metrics. */
-static inline bigip_got bigip_gtm_monitor_wmi_get_metrics(bigip_gtm_monitor_wmi object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wmi_get_metrics(bigip_gtm_monitor_wmi object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "metrics", value);
 }
 /** tm-partition. */
-static inline bigip_got bigip_gtm_monitor_wmi_get_tm_partition(bigip_gtm_monitor_wmi object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wmi_get_tm_partition(bigip_gtm_monitor_wmi object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** password. */
-static inline bigip_got bigip_gtm_monitor_wmi_get_password(bigip_gtm_monitor_wmi object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wmi_get_password(bigip_gtm_monitor_wmi object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "password", value);
 }
 /** post. */
-static inline bigip_got bigip_gtm_monitor_wmi_get_post(bigip_gtm_monitor_wmi object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wmi_get_post(bigip_gtm_monitor_wmi object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "post", value);
 }
 /** probe-timeout. */
-static inline bigip_got bigip_gtm_monitor_wmi_get_probe_timeout(bigip_gtm_monitor_wmi object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_wmi_get_probe_timeout(bigip_gtm_monitor_wmi object,
+                                                                int64_t *value) {
     return bigip_model_integer(object.observation, "probe-timeout", value);
 }
 /** timeout. */
-static inline bigip_got bigip_gtm_monitor_wmi_get_timeout(bigip_gtm_monitor_wmi object, int64_t *value) {
+static inline bigip_got bigip_gtm_monitor_wmi_get_timeout(bigip_gtm_monitor_wmi object,
+                                                          int64_t *value) {
     return bigip_model_integer(object.observation, "timeout", value);
 }
 /** url. */
-static inline bigip_got bigip_gtm_monitor_wmi_get_url(bigip_gtm_monitor_wmi object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wmi_get_url(bigip_gtm_monitor_wmi object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "url", value);
 }
 /** username. */
-static inline bigip_got bigip_gtm_monitor_wmi_get_username(bigip_gtm_monitor_wmi object, const char **value) {
+static inline bigip_got bigip_gtm_monitor_wmi_get_username(bigip_gtm_monitor_wmi object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
 
@@ -3603,15 +4311,18 @@ static inline bool bigip_gtm_path_of(const bigip_observation *observation, bigip
 /** The access to `gtm/persist`: `read`. */
 #define BIGIP_GTM_PERSIST_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/persist`. */
-static inline bool bigip_gtm_persist_of(const bigip_observation *observation, bigip_gtm_persist *object) {
+static inline bool bigip_gtm_persist_of(const bigip_observation *observation,
+                                        bigip_gtm_persist *object) {
     return bigip_model_of(observation, "gtm/persist", &object->observation);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_persist_get_destination(bigip_gtm_persist object, const char **value) {
+static inline bigip_got bigip_gtm_persist_get_destination(bigip_gtm_persist object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** key. */
-static inline bigip_got bigip_gtm_persist_get_key_value(bigip_gtm_persist object, const char **value) {
+static inline bigip_got bigip_gtm_persist_get_key_value(bigip_gtm_persist object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "key", value);
 }
 /** level. Default: `datacenter`. */
@@ -3619,15 +4330,18 @@ static inline bigip_got bigip_gtm_persist_get_level(bigip_gtm_persist object, co
     return bigip_model_text(object.observation, "level", value);
 }
 /** max-results. Default: `1000`. */
-static inline bigip_got bigip_gtm_persist_get_max_results(bigip_gtm_persist object, int64_t *value) {
+static inline bigip_got bigip_gtm_persist_get_max_results(bigip_gtm_persist object,
+                                                          int64_t *value) {
     return bigip_model_integer(object.observation, "max-results", value);
 }
 /** target-name. */
-static inline bigip_got bigip_gtm_persist_get_target_name(bigip_gtm_persist object, const char **value) {
+static inline bigip_got bigip_gtm_persist_get_target_name(bigip_gtm_persist object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "target-name", value);
 }
 /** target-type. Default: `datacenter`. */
-static inline bigip_got bigip_gtm_persist_get_target_type(bigip_gtm_persist object, const char **value) {
+static inline bigip_got bigip_gtm_persist_get_target_type(bigip_gtm_persist object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "target-type", value);
 }
 
@@ -3638,19 +4352,23 @@ static inline bigip_got bigip_gtm_persist_get_target_type(bigip_gtm_persist obje
 /** The access to `gtm/pool/a`: `read`. */
 #define BIGIP_GTM_POOL_A_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/pool/a`. */
-static inline bool bigip_gtm_pool_a_of(const bigip_observation *observation, bigip_gtm_pool_a *object) {
+static inline bool bigip_gtm_pool_a_of(const bigip_observation *observation,
+                                       bigip_gtm_pool_a *object) {
     return bigip_model_of(observation, "gtm/pool/a", &object->observation);
 }
 /** alternate-mode. Default: `round-robin`. */
-static inline bigip_got bigip_gtm_pool_a_get_alternate_mode(bigip_gtm_pool_a object, const char **value) {
+static inline bigip_got bigip_gtm_pool_a_get_alternate_mode(bigip_gtm_pool_a object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "alternate-mode", value);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_pool_a_get_app_service(bigip_gtm_pool_a object, const char **value) {
+static inline bigip_got bigip_gtm_pool_a_get_app_service(bigip_gtm_pool_a object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_pool_a_get_description(bigip_gtm_pool_a object, const char **value) {
+static inline bigip_got bigip_gtm_pool_a_get_description(bigip_gtm_pool_a object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** disabled. Default: `true`. */
@@ -3658,7 +4376,8 @@ static inline bigip_got bigip_gtm_pool_a_get_disabled(bigip_gtm_pool_a object, b
     return bigip_model_flag(object.observation, "disabled", value);
 }
 /** dynamic-ratio. Default: `disabled`. */
-static inline bigip_got bigip_gtm_pool_a_get_dynamic_ratio(bigip_gtm_pool_a object, const char **value) {
+static inline bigip_got bigip_gtm_pool_a_get_dynamic_ratio(bigip_gtm_pool_a object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "dynamic-ratio", value);
 }
 /** enabled. Default: `true`. */
@@ -3666,47 +4385,58 @@ static inline bigip_got bigip_gtm_pool_a_get_enabled(bigip_gtm_pool_a object, bo
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** fallback-ip. Default: `0.0.0.0`. */
-static inline bigip_got bigip_gtm_pool_a_get_fallback_ip(bigip_gtm_pool_a object, const char **value) {
+static inline bigip_got bigip_gtm_pool_a_get_fallback_ip(bigip_gtm_pool_a object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "fallback-ip", value);
 }
 /** fallback-mode. Default: `return-to-dns`. */
-static inline bigip_got bigip_gtm_pool_a_get_fallback_mode(bigip_gtm_pool_a object, const char **value) {
+static inline bigip_got bigip_gtm_pool_a_get_fallback_mode(bigip_gtm_pool_a object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "fallback-mode", value);
 }
 /** limit-max-bps. */
-static inline bigip_got bigip_gtm_pool_a_get_limit_max_bps(bigip_gtm_pool_a object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_a_get_limit_max_bps(bigip_gtm_pool_a object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "limit-max-bps", value);
 }
 /** limit-max-bps-status. Default: `disabled`. */
-static inline bigip_got bigip_gtm_pool_a_get_limit_max_bps_status(bigip_gtm_pool_a object, const char **value) {
+static inline bigip_got bigip_gtm_pool_a_get_limit_max_bps_status(bigip_gtm_pool_a object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "limit-max-bps-status", value);
 }
 /** limit-max-connections. */
-static inline bigip_got bigip_gtm_pool_a_get_limit_max_connections(bigip_gtm_pool_a object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_a_get_limit_max_connections(bigip_gtm_pool_a object,
+                                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "limit-max-connections", value);
 }
 /** limit-max-connections-status. Default: `disabled`. */
-static inline bigip_got bigip_gtm_pool_a_get_limit_max_connections_status(bigip_gtm_pool_a object, const char **value) {
+static inline bigip_got bigip_gtm_pool_a_get_limit_max_connections_status(bigip_gtm_pool_a object,
+                                                                          const char **value) {
     return bigip_model_text(object.observation, "limit-max-connections-status", value);
 }
 /** limit-max-pps. */
-static inline bigip_got bigip_gtm_pool_a_get_limit_max_pps(bigip_gtm_pool_a object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_a_get_limit_max_pps(bigip_gtm_pool_a object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "limit-max-pps", value);
 }
 /** limit-max-pps-status. Default: `disabled`. */
-static inline bigip_got bigip_gtm_pool_a_get_limit_max_pps_status(bigip_gtm_pool_a object, const char **value) {
+static inline bigip_got bigip_gtm_pool_a_get_limit_max_pps_status(bigip_gtm_pool_a object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "limit-max-pps-status", value);
 }
 /** load-balancing-mode. Default: `round-robin`. */
-static inline bigip_got bigip_gtm_pool_a_get_load_balancing_mode(bigip_gtm_pool_a object, const char **value) {
+static inline bigip_got bigip_gtm_pool_a_get_load_balancing_mode(bigip_gtm_pool_a object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "load-balancing-mode", value);
 }
 /** manual-resume. Default: `disabled`. */
-static inline bigip_got bigip_gtm_pool_a_get_manual_resume(bigip_gtm_pool_a object, const char **value) {
+static inline bigip_got bigip_gtm_pool_a_get_manual_resume(bigip_gtm_pool_a object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "manual-resume", value);
 }
 /** max-answers-returned. Default: `1`. */
-static inline bigip_got bigip_gtm_pool_a_get_max_answers_returned(bigip_gtm_pool_a object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_a_get_max_answers_returned(bigip_gtm_pool_a object,
+                                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "max-answers-returned", value);
 }
 /** monitor. */
@@ -3714,11 +4444,13 @@ static inline bigip_got bigip_gtm_pool_a_get_monitor(bigip_gtm_pool_a object, co
     return bigip_model_text(object.observation, "monitor", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_gtm_pool_a_get_tm_partition(bigip_gtm_pool_a object, const char **value) {
+static inline bigip_got bigip_gtm_pool_a_get_tm_partition(bigip_gtm_pool_a object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** qos-hit-ratio. Default: `5`. */
-static inline bigip_got bigip_gtm_pool_a_get_qos_hit_ratio(bigip_gtm_pool_a object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_a_get_qos_hit_ratio(bigip_gtm_pool_a object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "qos-hit-ratio", value);
 }
 /** qos-hops. Default: `0`. */
@@ -3726,7 +4458,8 @@ static inline bigip_got bigip_gtm_pool_a_get_qos_hops(bigip_gtm_pool_a object, i
     return bigip_model_integer(object.observation, "qos-hops", value);
 }
 /** qos-kilobytes-second. Default: `3`. */
-static inline bigip_got bigip_gtm_pool_a_get_qos_kilobytes_second(bigip_gtm_pool_a object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_a_get_qos_kilobytes_second(bigip_gtm_pool_a object,
+                                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "qos-kilobytes-second", value);
 }
 /** qos-lcs. Default: `30`. */
@@ -3734,7 +4467,8 @@ static inline bigip_got bigip_gtm_pool_a_get_qos_lcs(bigip_gtm_pool_a object, in
     return bigip_model_integer(object.observation, "qos-lcs", value);
 }
 /** qos-packet-rate. Default: `1`. */
-static inline bigip_got bigip_gtm_pool_a_get_qos_packet_rate(bigip_gtm_pool_a object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_a_get_qos_packet_rate(bigip_gtm_pool_a object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "qos-packet-rate", value);
 }
 /** qos-rtt. Default: `50`. */
@@ -3746,7 +4480,8 @@ static inline bigip_got bigip_gtm_pool_a_get_qos_topology(bigip_gtm_pool_a objec
     return bigip_model_integer(object.observation, "qos-topology", value);
 }
 /** qos-vs-capacity. Default: `0`. */
-static inline bigip_got bigip_gtm_pool_a_get_qos_vs_capacity(bigip_gtm_pool_a object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_a_get_qos_vs_capacity(bigip_gtm_pool_a object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "qos-vs-capacity", value);
 }
 /** qos-vs-score. Default: `0`. */
@@ -3762,7 +4497,8 @@ static inline bigip_got bigip_gtm_pool_a_get_type(bigip_gtm_pool_a object, const
     return bigip_model_text(object.observation, "type", value);
 }
 /** verify-member-availability. Default: `enabled`. */
-static inline bigip_got bigip_gtm_pool_a_get_verify_member_availability(bigip_gtm_pool_a object, const char **value) {
+static inline bigip_got bigip_gtm_pool_a_get_verify_member_availability(bigip_gtm_pool_a object,
+                                                                        const char **value) {
     return bigip_model_text(object.observation, "verify-member-availability", value);
 }
 /** members. */
@@ -3777,7 +4513,8 @@ static inline bigip_got bigip_gtm_pool_a_get_members(bigip_gtm_pool_a object, co
 /** The access to `gtm/pool/a/members`: `refer`. */
 #define BIGIP_GTM_POOL_A_MEMBERS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `gtm/pool/a/members`. */
-static inline bool bigip_gtm_pool_a_members_of(const bigip_observation *observation, bigip_gtm_pool_a_members *object) {
+static inline bool bigip_gtm_pool_a_members_of(const bigip_observation *observation,
+                                               bigip_gtm_pool_a_members *object) {
     return bigip_model_of(observation, "gtm/pool/a/members", &object->observation);
 }
 
@@ -3788,19 +4525,23 @@ static inline bool bigip_gtm_pool_a_members_of(const bigip_observation *observat
 /** The access to `gtm/pool/aaaa`: `read`. */
 #define BIGIP_GTM_POOL_AAAA_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/pool/aaaa`. */
-static inline bool bigip_gtm_pool_aaaa_of(const bigip_observation *observation, bigip_gtm_pool_aaaa *object) {
+static inline bool bigip_gtm_pool_aaaa_of(const bigip_observation *observation,
+                                          bigip_gtm_pool_aaaa *object) {
     return bigip_model_of(observation, "gtm/pool/aaaa", &object->observation);
 }
 /** alternate-mode. Default: `round-robin`. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_alternate_mode(bigip_gtm_pool_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_alternate_mode(bigip_gtm_pool_aaaa object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "alternate-mode", value);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_app_service(bigip_gtm_pool_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_app_service(bigip_gtm_pool_aaaa object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_description(bigip_gtm_pool_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_description(bigip_gtm_pool_aaaa object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** disabled. Default: `true`. */
@@ -3808,7 +4549,8 @@ static inline bigip_got bigip_gtm_pool_aaaa_get_disabled(bigip_gtm_pool_aaaa obj
     return bigip_model_flag(object.observation, "disabled", value);
 }
 /** dynamic-ratio. Default: `disabled`. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_dynamic_ratio(bigip_gtm_pool_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_dynamic_ratio(bigip_gtm_pool_aaaa object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "dynamic-ratio", value);
 }
 /** enabled. Default: `true`. */
@@ -3816,91 +4558,114 @@ static inline bigip_got bigip_gtm_pool_aaaa_get_enabled(bigip_gtm_pool_aaaa obje
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** fallback-ip. Default: `0.0.0.0`. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_fallback_ip(bigip_gtm_pool_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_fallback_ip(bigip_gtm_pool_aaaa object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "fallback-ip", value);
 }
 /** fallback-mode. Default: `return-to-dns`. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_fallback_mode(bigip_gtm_pool_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_fallback_mode(bigip_gtm_pool_aaaa object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "fallback-mode", value);
 }
 /** limit-max-bps. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_limit_max_bps(bigip_gtm_pool_aaaa object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_limit_max_bps(bigip_gtm_pool_aaaa object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "limit-max-bps", value);
 }
 /** limit-max-bps-status. Default: `disabled`. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_limit_max_bps_status(bigip_gtm_pool_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_limit_max_bps_status(bigip_gtm_pool_aaaa object,
+                                                                     const char **value) {
     return bigip_model_text(object.observation, "limit-max-bps-status", value);
 }
 /** limit-max-connections. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_limit_max_connections(bigip_gtm_pool_aaaa object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_limit_max_connections(bigip_gtm_pool_aaaa object,
+                                                                      int64_t *value) {
     return bigip_model_integer(object.observation, "limit-max-connections", value);
 }
 /** limit-max-connections-status. Default: `disabled`. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_limit_max_connections_status(bigip_gtm_pool_aaaa object, const char **value) {
+static inline bigip_got
+bigip_gtm_pool_aaaa_get_limit_max_connections_status(bigip_gtm_pool_aaaa object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "limit-max-connections-status", value);
 }
 /** limit-max-pps. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_limit_max_pps(bigip_gtm_pool_aaaa object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_limit_max_pps(bigip_gtm_pool_aaaa object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "limit-max-pps", value);
 }
 /** limit-max-pps-status. Default: `disabled`. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_limit_max_pps_status(bigip_gtm_pool_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_limit_max_pps_status(bigip_gtm_pool_aaaa object,
+                                                                     const char **value) {
     return bigip_model_text(object.observation, "limit-max-pps-status", value);
 }
 /** load-balancing-mode. Default: `round-robin`. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_load_balancing_mode(bigip_gtm_pool_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_load_balancing_mode(bigip_gtm_pool_aaaa object,
+                                                                    const char **value) {
     return bigip_model_text(object.observation, "load-balancing-mode", value);
 }
 /** manual-resume. Default: `disabled`. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_manual_resume(bigip_gtm_pool_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_manual_resume(bigip_gtm_pool_aaaa object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "manual-resume", value);
 }
 /** max-answers-returned. Default: `1`. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_max_answers_returned(bigip_gtm_pool_aaaa object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_max_answers_returned(bigip_gtm_pool_aaaa object,
+                                                                     int64_t *value) {
     return bigip_model_integer(object.observation, "max-answers-returned", value);
 }
 /** monitor. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_monitor(bigip_gtm_pool_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_monitor(bigip_gtm_pool_aaaa object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "monitor", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_tm_partition(bigip_gtm_pool_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_tm_partition(bigip_gtm_pool_aaaa object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** qos-hit-ratio. Default: `5`. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_qos_hit_ratio(bigip_gtm_pool_aaaa object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_qos_hit_ratio(bigip_gtm_pool_aaaa object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "qos-hit-ratio", value);
 }
 /** qos-hops. Default: `0`. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_qos_hops(bigip_gtm_pool_aaaa object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_qos_hops(bigip_gtm_pool_aaaa object,
+                                                         int64_t *value) {
     return bigip_model_integer(object.observation, "qos-hops", value);
 }
 /** qos-kilobytes-second. Default: `3`. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_qos_kilobytes_second(bigip_gtm_pool_aaaa object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_qos_kilobytes_second(bigip_gtm_pool_aaaa object,
+                                                                     int64_t *value) {
     return bigip_model_integer(object.observation, "qos-kilobytes-second", value);
 }
 /** qos-lcs. Default: `30`. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_qos_lcs(bigip_gtm_pool_aaaa object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_qos_lcs(bigip_gtm_pool_aaaa object,
+                                                        int64_t *value) {
     return bigip_model_integer(object.observation, "qos-lcs", value);
 }
 /** qos-packet-rate. Default: `1`. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_qos_packet_rate(bigip_gtm_pool_aaaa object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_qos_packet_rate(bigip_gtm_pool_aaaa object,
+                                                                int64_t *value) {
     return bigip_model_integer(object.observation, "qos-packet-rate", value);
 }
 /** qos-rtt. Default: `50`. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_qos_rtt(bigip_gtm_pool_aaaa object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_qos_rtt(bigip_gtm_pool_aaaa object,
+                                                        int64_t *value) {
     return bigip_model_integer(object.observation, "qos-rtt", value);
 }
 /** qos-topology. Default: `0`. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_qos_topology(bigip_gtm_pool_aaaa object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_qos_topology(bigip_gtm_pool_aaaa object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "qos-topology", value);
 }
 /** qos-vs-capacity. Default: `0`. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_qos_vs_capacity(bigip_gtm_pool_aaaa object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_qos_vs_capacity(bigip_gtm_pool_aaaa object,
+                                                                int64_t *value) {
     return bigip_model_integer(object.observation, "qos-vs-capacity", value);
 }
 /** qos-vs-score. Default: `0`. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_qos_vs_score(bigip_gtm_pool_aaaa object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_qos_vs_score(bigip_gtm_pool_aaaa object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "qos-vs-score", value);
 }
 /** ttl. Default: `30`. */
@@ -3908,15 +4673,18 @@ static inline bigip_got bigip_gtm_pool_aaaa_get_ttl(bigip_gtm_pool_aaaa object, 
     return bigip_model_integer(object.observation, "ttl", value);
 }
 /** type. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_type(bigip_gtm_pool_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_type(bigip_gtm_pool_aaaa object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "type", value);
 }
 /** verify-member-availability. Default: `enabled`. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_verify_member_availability(bigip_gtm_pool_aaaa object, const char **value) {
+static inline bigip_got
+bigip_gtm_pool_aaaa_get_verify_member_availability(bigip_gtm_pool_aaaa object, const char **value) {
     return bigip_model_text(object.observation, "verify-member-availability", value);
 }
 /** members. */
-static inline bigip_got bigip_gtm_pool_aaaa_get_members(bigip_gtm_pool_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_pool_aaaa_get_members(bigip_gtm_pool_aaaa object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "members", value);
 }
 
@@ -3927,7 +4695,8 @@ static inline bigip_got bigip_gtm_pool_aaaa_get_members(bigip_gtm_pool_aaaa obje
 /** The access to `gtm/pool/aaaa/members`: `refer`. */
 #define BIGIP_GTM_POOL_AAAA_MEMBERS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `gtm/pool/aaaa/members`. */
-static inline bool bigip_gtm_pool_aaaa_members_of(const bigip_observation *observation, bigip_gtm_pool_aaaa_members *object) {
+static inline bool bigip_gtm_pool_aaaa_members_of(const bigip_observation *observation,
+                                                  bigip_gtm_pool_aaaa_members *object) {
     return bigip_model_of(observation, "gtm/pool/aaaa/members", &object->observation);
 }
 
@@ -3938,27 +4707,33 @@ static inline bool bigip_gtm_pool_aaaa_members_of(const bigip_observation *obser
 /** The access to `gtm/pool/cname`: `read`. */
 #define BIGIP_GTM_POOL_CNAME_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/pool/cname`. */
-static inline bool bigip_gtm_pool_cname_of(const bigip_observation *observation, bigip_gtm_pool_cname *object) {
+static inline bool bigip_gtm_pool_cname_of(const bigip_observation *observation,
+                                           bigip_gtm_pool_cname *object) {
     return bigip_model_of(observation, "gtm/pool/cname", &object->observation);
 }
 /** alternate-mode. Default: `round-robin`. */
-static inline bigip_got bigip_gtm_pool_cname_get_alternate_mode(bigip_gtm_pool_cname object, const char **value) {
+static inline bigip_got bigip_gtm_pool_cname_get_alternate_mode(bigip_gtm_pool_cname object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "alternate-mode", value);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_pool_cname_get_app_service(bigip_gtm_pool_cname object, const char **value) {
+static inline bigip_got bigip_gtm_pool_cname_get_app_service(bigip_gtm_pool_cname object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_pool_cname_get_description(bigip_gtm_pool_cname object, const char **value) {
+static inline bigip_got bigip_gtm_pool_cname_get_description(bigip_gtm_pool_cname object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** disabled. Default: `true`. */
-static inline bigip_got bigip_gtm_pool_cname_get_disabled(bigip_gtm_pool_cname object, bool *value) {
+static inline bigip_got bigip_gtm_pool_cname_get_disabled(bigip_gtm_pool_cname object,
+                                                          bool *value) {
     return bigip_model_flag(object.observation, "disabled", value);
 }
 /** dynamic-ratio. Default: `disabled`. */
-static inline bigip_got bigip_gtm_pool_cname_get_dynamic_ratio(bigip_gtm_pool_cname object, const char **value) {
+static inline bigip_got bigip_gtm_pool_cname_get_dynamic_ratio(bigip_gtm_pool_cname object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "dynamic-ratio", value);
 }
 /** enabled. Default: `true`. */
@@ -3966,55 +4741,68 @@ static inline bigip_got bigip_gtm_pool_cname_get_enabled(bigip_gtm_pool_cname ob
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** fallback-mode. Default: `return-to-dns`. */
-static inline bigip_got bigip_gtm_pool_cname_get_fallback_mode(bigip_gtm_pool_cname object, const char **value) {
+static inline bigip_got bigip_gtm_pool_cname_get_fallback_mode(bigip_gtm_pool_cname object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "fallback-mode", value);
 }
 /** load-balancing-mode. Default: `round-robin`. */
-static inline bigip_got bigip_gtm_pool_cname_get_load_balancing_mode(bigip_gtm_pool_cname object, const char **value) {
+static inline bigip_got bigip_gtm_pool_cname_get_load_balancing_mode(bigip_gtm_pool_cname object,
+                                                                     const char **value) {
     return bigip_model_text(object.observation, "load-balancing-mode", value);
 }
 /** manual-resume. Default: `disabled`. */
-static inline bigip_got bigip_gtm_pool_cname_get_manual_resume(bigip_gtm_pool_cname object, const char **value) {
+static inline bigip_got bigip_gtm_pool_cname_get_manual_resume(bigip_gtm_pool_cname object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "manual-resume", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_gtm_pool_cname_get_tm_partition(bigip_gtm_pool_cname object, const char **value) {
+static inline bigip_got bigip_gtm_pool_cname_get_tm_partition(bigip_gtm_pool_cname object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** qos-hit-ratio. Default: `5`. */
-static inline bigip_got bigip_gtm_pool_cname_get_qos_hit_ratio(bigip_gtm_pool_cname object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_cname_get_qos_hit_ratio(bigip_gtm_pool_cname object,
+                                                               int64_t *value) {
     return bigip_model_integer(object.observation, "qos-hit-ratio", value);
 }
 /** qos-hops. Default: `0`. */
-static inline bigip_got bigip_gtm_pool_cname_get_qos_hops(bigip_gtm_pool_cname object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_cname_get_qos_hops(bigip_gtm_pool_cname object,
+                                                          int64_t *value) {
     return bigip_model_integer(object.observation, "qos-hops", value);
 }
 /** qos-kilobytes-second. Default: `3`. */
-static inline bigip_got bigip_gtm_pool_cname_get_qos_kilobytes_second(bigip_gtm_pool_cname object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_cname_get_qos_kilobytes_second(bigip_gtm_pool_cname object,
+                                                                      int64_t *value) {
     return bigip_model_integer(object.observation, "qos-kilobytes-second", value);
 }
 /** qos-lcs. Default: `30`. */
-static inline bigip_got bigip_gtm_pool_cname_get_qos_lcs(bigip_gtm_pool_cname object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_cname_get_qos_lcs(bigip_gtm_pool_cname object,
+                                                         int64_t *value) {
     return bigip_model_integer(object.observation, "qos-lcs", value);
 }
 /** qos-packet-rate. Default: `1`. */
-static inline bigip_got bigip_gtm_pool_cname_get_qos_packet_rate(bigip_gtm_pool_cname object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_cname_get_qos_packet_rate(bigip_gtm_pool_cname object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "qos-packet-rate", value);
 }
 /** qos-rtt. Default: `50`. */
-static inline bigip_got bigip_gtm_pool_cname_get_qos_rtt(bigip_gtm_pool_cname object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_cname_get_qos_rtt(bigip_gtm_pool_cname object,
+                                                         int64_t *value) {
     return bigip_model_integer(object.observation, "qos-rtt", value);
 }
 /** qos-topology. Default: `0`. */
-static inline bigip_got bigip_gtm_pool_cname_get_qos_topology(bigip_gtm_pool_cname object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_cname_get_qos_topology(bigip_gtm_pool_cname object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "qos-topology", value);
 }
 /** qos-vs-capacity. Default: `0`. */
-static inline bigip_got bigip_gtm_pool_cname_get_qos_vs_capacity(bigip_gtm_pool_cname object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_cname_get_qos_vs_capacity(bigip_gtm_pool_cname object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "qos-vs-capacity", value);
 }
 /** qos-vs-score. Default: `0`. */
-static inline bigip_got bigip_gtm_pool_cname_get_qos_vs_score(bigip_gtm_pool_cname object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_cname_get_qos_vs_score(bigip_gtm_pool_cname object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "qos-vs-score", value);
 }
 /** ttl. Default: `30`. */
@@ -4022,15 +4810,19 @@ static inline bigip_got bigip_gtm_pool_cname_get_ttl(bigip_gtm_pool_cname object
     return bigip_model_integer(object.observation, "ttl", value);
 }
 /** type. */
-static inline bigip_got bigip_gtm_pool_cname_get_type(bigip_gtm_pool_cname object, const char **value) {
+static inline bigip_got bigip_gtm_pool_cname_get_type(bigip_gtm_pool_cname object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "type", value);
 }
 /** verify-member-availability. Default: `enabled`. */
-static inline bigip_got bigip_gtm_pool_cname_get_verify_member_availability(bigip_gtm_pool_cname object, const char **value) {
+static inline bigip_got
+bigip_gtm_pool_cname_get_verify_member_availability(bigip_gtm_pool_cname object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "verify-member-availability", value);
 }
 /** members. */
-static inline bigip_got bigip_gtm_pool_cname_get_members(bigip_gtm_pool_cname object, const char **value) {
+static inline bigip_got bigip_gtm_pool_cname_get_members(bigip_gtm_pool_cname object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "members", value);
 }
 
@@ -4041,7 +4833,8 @@ static inline bigip_got bigip_gtm_pool_cname_get_members(bigip_gtm_pool_cname ob
 /** The access to `gtm/pool/cname/members`: `refer`. */
 #define BIGIP_GTM_POOL_CNAME_MEMBERS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `gtm/pool/cname/members`. */
-static inline bool bigip_gtm_pool_cname_members_of(const bigip_observation *observation, bigip_gtm_pool_cname_members *object) {
+static inline bool bigip_gtm_pool_cname_members_of(const bigip_observation *observation,
+                                                   bigip_gtm_pool_cname_members *object) {
     return bigip_model_of(observation, "gtm/pool/cname/members", &object->observation);
 }
 
@@ -4052,7 +4845,8 @@ static inline bool bigip_gtm_pool_cname_members_of(const bigip_observation *obse
 /** The access to `gtm/pool/https`: `refer`. */
 #define BIGIP_GTM_POOL_HTTPS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `gtm/pool/https`. */
-static inline bool bigip_gtm_pool_https_of(const bigip_observation *observation, bigip_gtm_pool_https *object) {
+static inline bool bigip_gtm_pool_https_of(const bigip_observation *observation,
+                                           bigip_gtm_pool_https *object) {
     return bigip_model_of(observation, "gtm/pool/https", &object->observation);
 }
 
@@ -4063,7 +4857,8 @@ static inline bool bigip_gtm_pool_https_of(const bigip_observation *observation,
 /** The access to `gtm/pool/https/members`: `refer`. */
 #define BIGIP_GTM_POOL_HTTPS_MEMBERS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `gtm/pool/https/members`. */
-static inline bool bigip_gtm_pool_https_members_of(const bigip_observation *observation, bigip_gtm_pool_https_members *object) {
+static inline bool bigip_gtm_pool_https_members_of(const bigip_observation *observation,
+                                                   bigip_gtm_pool_https_members *object) {
     return bigip_model_of(observation, "gtm/pool/https/members", &object->observation);
 }
 
@@ -4074,19 +4869,23 @@ static inline bool bigip_gtm_pool_https_members_of(const bigip_observation *obse
 /** The access to `gtm/pool/mx`: `read`. */
 #define BIGIP_GTM_POOL_MX_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/pool/mx`. */
-static inline bool bigip_gtm_pool_mx_of(const bigip_observation *observation, bigip_gtm_pool_mx *object) {
+static inline bool bigip_gtm_pool_mx_of(const bigip_observation *observation,
+                                        bigip_gtm_pool_mx *object) {
     return bigip_model_of(observation, "gtm/pool/mx", &object->observation);
 }
 /** alternate-mode. Default: `round-robin`. */
-static inline bigip_got bigip_gtm_pool_mx_get_alternate_mode(bigip_gtm_pool_mx object, const char **value) {
+static inline bigip_got bigip_gtm_pool_mx_get_alternate_mode(bigip_gtm_pool_mx object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "alternate-mode", value);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_pool_mx_get_app_service(bigip_gtm_pool_mx object, const char **value) {
+static inline bigip_got bigip_gtm_pool_mx_get_app_service(bigip_gtm_pool_mx object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_pool_mx_get_description(bigip_gtm_pool_mx object, const char **value) {
+static inline bigip_got bigip_gtm_pool_mx_get_description(bigip_gtm_pool_mx object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** disabled. Default: `true`. */
@@ -4094,7 +4893,8 @@ static inline bigip_got bigip_gtm_pool_mx_get_disabled(bigip_gtm_pool_mx object,
     return bigip_model_flag(object.observation, "disabled", value);
 }
 /** dynamic-ratio. Default: `disabled`. */
-static inline bigip_got bigip_gtm_pool_mx_get_dynamic_ratio(bigip_gtm_pool_mx object, const char **value) {
+static inline bigip_got bigip_gtm_pool_mx_get_dynamic_ratio(bigip_gtm_pool_mx object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "dynamic-ratio", value);
 }
 /** enabled. Default: `true`. */
@@ -4102,27 +4902,33 @@ static inline bigip_got bigip_gtm_pool_mx_get_enabled(bigip_gtm_pool_mx object, 
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** fallback-mode. Default: `return-to-dns`. */
-static inline bigip_got bigip_gtm_pool_mx_get_fallback_mode(bigip_gtm_pool_mx object, const char **value) {
+static inline bigip_got bigip_gtm_pool_mx_get_fallback_mode(bigip_gtm_pool_mx object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "fallback-mode", value);
 }
 /** load-balancing-mode. Default: `round-robin`. */
-static inline bigip_got bigip_gtm_pool_mx_get_load_balancing_mode(bigip_gtm_pool_mx object, const char **value) {
+static inline bigip_got bigip_gtm_pool_mx_get_load_balancing_mode(bigip_gtm_pool_mx object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "load-balancing-mode", value);
 }
 /** manual-resume. Default: `disabled`. */
-static inline bigip_got bigip_gtm_pool_mx_get_manual_resume(bigip_gtm_pool_mx object, const char **value) {
+static inline bigip_got bigip_gtm_pool_mx_get_manual_resume(bigip_gtm_pool_mx object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "manual-resume", value);
 }
 /** max-answers-returned. Default: `1`. */
-static inline bigip_got bigip_gtm_pool_mx_get_max_answers_returned(bigip_gtm_pool_mx object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_mx_get_max_answers_returned(bigip_gtm_pool_mx object,
+                                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "max-answers-returned", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_gtm_pool_mx_get_tm_partition(bigip_gtm_pool_mx object, const char **value) {
+static inline bigip_got bigip_gtm_pool_mx_get_tm_partition(bigip_gtm_pool_mx object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** qos-hit-ratio. Default: `5`. */
-static inline bigip_got bigip_gtm_pool_mx_get_qos_hit_ratio(bigip_gtm_pool_mx object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_mx_get_qos_hit_ratio(bigip_gtm_pool_mx object,
+                                                            int64_t *value) {
     return bigip_model_integer(object.observation, "qos-hit-ratio", value);
 }
 /** qos-hops. Default: `0`. */
@@ -4130,7 +4936,8 @@ static inline bigip_got bigip_gtm_pool_mx_get_qos_hops(bigip_gtm_pool_mx object,
     return bigip_model_integer(object.observation, "qos-hops", value);
 }
 /** qos-kilobytes-second. Default: `3`. */
-static inline bigip_got bigip_gtm_pool_mx_get_qos_kilobytes_second(bigip_gtm_pool_mx object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_mx_get_qos_kilobytes_second(bigip_gtm_pool_mx object,
+                                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "qos-kilobytes-second", value);
 }
 /** qos-lcs. Default: `30`. */
@@ -4138,7 +4945,8 @@ static inline bigip_got bigip_gtm_pool_mx_get_qos_lcs(bigip_gtm_pool_mx object, 
     return bigip_model_integer(object.observation, "qos-lcs", value);
 }
 /** qos-packet-rate. Default: `1`. */
-static inline bigip_got bigip_gtm_pool_mx_get_qos_packet_rate(bigip_gtm_pool_mx object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_mx_get_qos_packet_rate(bigip_gtm_pool_mx object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "qos-packet-rate", value);
 }
 /** qos-rtt. Default: `50`. */
@@ -4146,15 +4954,18 @@ static inline bigip_got bigip_gtm_pool_mx_get_qos_rtt(bigip_gtm_pool_mx object, 
     return bigip_model_integer(object.observation, "qos-rtt", value);
 }
 /** qos-topology. Default: `0`. */
-static inline bigip_got bigip_gtm_pool_mx_get_qos_topology(bigip_gtm_pool_mx object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_mx_get_qos_topology(bigip_gtm_pool_mx object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "qos-topology", value);
 }
 /** qos-vs-capacity. Default: `0`. */
-static inline bigip_got bigip_gtm_pool_mx_get_qos_vs_capacity(bigip_gtm_pool_mx object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_mx_get_qos_vs_capacity(bigip_gtm_pool_mx object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "qos-vs-capacity", value);
 }
 /** qos-vs-score. Default: `0`. */
-static inline bigip_got bigip_gtm_pool_mx_get_qos_vs_score(bigip_gtm_pool_mx object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_mx_get_qos_vs_score(bigip_gtm_pool_mx object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "qos-vs-score", value);
 }
 /** ttl. Default: `30`. */
@@ -4166,11 +4977,13 @@ static inline bigip_got bigip_gtm_pool_mx_get_type(bigip_gtm_pool_mx object, con
     return bigip_model_text(object.observation, "type", value);
 }
 /** verify-member-availability. Default: `enabled`. */
-static inline bigip_got bigip_gtm_pool_mx_get_verify_member_availability(bigip_gtm_pool_mx object, const char **value) {
+static inline bigip_got bigip_gtm_pool_mx_get_verify_member_availability(bigip_gtm_pool_mx object,
+                                                                         const char **value) {
     return bigip_model_text(object.observation, "verify-member-availability", value);
 }
 /** members. */
-static inline bigip_got bigip_gtm_pool_mx_get_members(bigip_gtm_pool_mx object, const char **value) {
+static inline bigip_got bigip_gtm_pool_mx_get_members(bigip_gtm_pool_mx object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "members", value);
 }
 
@@ -4181,7 +4994,8 @@ static inline bigip_got bigip_gtm_pool_mx_get_members(bigip_gtm_pool_mx object, 
 /** The access to `gtm/pool/mx/members`: `refer`. */
 #define BIGIP_GTM_POOL_MX_MEMBERS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `gtm/pool/mx/members`. */
-static inline bool bigip_gtm_pool_mx_members_of(const bigip_observation *observation, bigip_gtm_pool_mx_members *object) {
+static inline bool bigip_gtm_pool_mx_members_of(const bigip_observation *observation,
+                                                bigip_gtm_pool_mx_members *object) {
     return bigip_model_of(observation, "gtm/pool/mx/members", &object->observation);
 }
 
@@ -4192,27 +5006,33 @@ static inline bool bigip_gtm_pool_mx_members_of(const bigip_observation *observa
 /** The access to `gtm/pool/naptr`: `read`. */
 #define BIGIP_GTM_POOL_NAPTR_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/pool/naptr`. */
-static inline bool bigip_gtm_pool_naptr_of(const bigip_observation *observation, bigip_gtm_pool_naptr *object) {
+static inline bool bigip_gtm_pool_naptr_of(const bigip_observation *observation,
+                                           bigip_gtm_pool_naptr *object) {
     return bigip_model_of(observation, "gtm/pool/naptr", &object->observation);
 }
 /** alternate-mode. Default: `round-robin`. */
-static inline bigip_got bigip_gtm_pool_naptr_get_alternate_mode(bigip_gtm_pool_naptr object, const char **value) {
+static inline bigip_got bigip_gtm_pool_naptr_get_alternate_mode(bigip_gtm_pool_naptr object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "alternate-mode", value);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_pool_naptr_get_app_service(bigip_gtm_pool_naptr object, const char **value) {
+static inline bigip_got bigip_gtm_pool_naptr_get_app_service(bigip_gtm_pool_naptr object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_pool_naptr_get_description(bigip_gtm_pool_naptr object, const char **value) {
+static inline bigip_got bigip_gtm_pool_naptr_get_description(bigip_gtm_pool_naptr object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** disabled. Default: `true`. */
-static inline bigip_got bigip_gtm_pool_naptr_get_disabled(bigip_gtm_pool_naptr object, bool *value) {
+static inline bigip_got bigip_gtm_pool_naptr_get_disabled(bigip_gtm_pool_naptr object,
+                                                          bool *value) {
     return bigip_model_flag(object.observation, "disabled", value);
 }
 /** dynamic-ratio. Default: `disabled`. */
-static inline bigip_got bigip_gtm_pool_naptr_get_dynamic_ratio(bigip_gtm_pool_naptr object, const char **value) {
+static inline bigip_got bigip_gtm_pool_naptr_get_dynamic_ratio(bigip_gtm_pool_naptr object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "dynamic-ratio", value);
 }
 /** enabled. Default: `true`. */
@@ -4220,59 +5040,73 @@ static inline bigip_got bigip_gtm_pool_naptr_get_enabled(bigip_gtm_pool_naptr ob
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** fallback-mode. Default: `return-to-dns`. */
-static inline bigip_got bigip_gtm_pool_naptr_get_fallback_mode(bigip_gtm_pool_naptr object, const char **value) {
+static inline bigip_got bigip_gtm_pool_naptr_get_fallback_mode(bigip_gtm_pool_naptr object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "fallback-mode", value);
 }
 /** load-balancing-mode. Default: `round-robin`. */
-static inline bigip_got bigip_gtm_pool_naptr_get_load_balancing_mode(bigip_gtm_pool_naptr object, const char **value) {
+static inline bigip_got bigip_gtm_pool_naptr_get_load_balancing_mode(bigip_gtm_pool_naptr object,
+                                                                     const char **value) {
     return bigip_model_text(object.observation, "load-balancing-mode", value);
 }
 /** manual-resume. Default: `disabled`. */
-static inline bigip_got bigip_gtm_pool_naptr_get_manual_resume(bigip_gtm_pool_naptr object, const char **value) {
+static inline bigip_got bigip_gtm_pool_naptr_get_manual_resume(bigip_gtm_pool_naptr object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "manual-resume", value);
 }
 /** max-answers-returned. Default: `1`. */
-static inline bigip_got bigip_gtm_pool_naptr_get_max_answers_returned(bigip_gtm_pool_naptr object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_naptr_get_max_answers_returned(bigip_gtm_pool_naptr object,
+                                                                      int64_t *value) {
     return bigip_model_integer(object.observation, "max-answers-returned", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_gtm_pool_naptr_get_tm_partition(bigip_gtm_pool_naptr object, const char **value) {
+static inline bigip_got bigip_gtm_pool_naptr_get_tm_partition(bigip_gtm_pool_naptr object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** qos-hit-ratio. Default: `5`. */
-static inline bigip_got bigip_gtm_pool_naptr_get_qos_hit_ratio(bigip_gtm_pool_naptr object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_naptr_get_qos_hit_ratio(bigip_gtm_pool_naptr object,
+                                                               int64_t *value) {
     return bigip_model_integer(object.observation, "qos-hit-ratio", value);
 }
 /** qos-hops. Default: `0`. */
-static inline bigip_got bigip_gtm_pool_naptr_get_qos_hops(bigip_gtm_pool_naptr object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_naptr_get_qos_hops(bigip_gtm_pool_naptr object,
+                                                          int64_t *value) {
     return bigip_model_integer(object.observation, "qos-hops", value);
 }
 /** qos-kilobytes-second. Default: `3`. */
-static inline bigip_got bigip_gtm_pool_naptr_get_qos_kilobytes_second(bigip_gtm_pool_naptr object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_naptr_get_qos_kilobytes_second(bigip_gtm_pool_naptr object,
+                                                                      int64_t *value) {
     return bigip_model_integer(object.observation, "qos-kilobytes-second", value);
 }
 /** qos-lcs. Default: `30`. */
-static inline bigip_got bigip_gtm_pool_naptr_get_qos_lcs(bigip_gtm_pool_naptr object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_naptr_get_qos_lcs(bigip_gtm_pool_naptr object,
+                                                         int64_t *value) {
     return bigip_model_integer(object.observation, "qos-lcs", value);
 }
 /** qos-packet-rate. Default: `1`. */
-static inline bigip_got bigip_gtm_pool_naptr_get_qos_packet_rate(bigip_gtm_pool_naptr object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_naptr_get_qos_packet_rate(bigip_gtm_pool_naptr object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "qos-packet-rate", value);
 }
 /** qos-rtt. Default: `50`. */
-static inline bigip_got bigip_gtm_pool_naptr_get_qos_rtt(bigip_gtm_pool_naptr object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_naptr_get_qos_rtt(bigip_gtm_pool_naptr object,
+                                                         int64_t *value) {
     return bigip_model_integer(object.observation, "qos-rtt", value);
 }
 /** qos-topology. Default: `0`. */
-static inline bigip_got bigip_gtm_pool_naptr_get_qos_topology(bigip_gtm_pool_naptr object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_naptr_get_qos_topology(bigip_gtm_pool_naptr object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "qos-topology", value);
 }
 /** qos-vs-capacity. Default: `0`. */
-static inline bigip_got bigip_gtm_pool_naptr_get_qos_vs_capacity(bigip_gtm_pool_naptr object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_naptr_get_qos_vs_capacity(bigip_gtm_pool_naptr object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "qos-vs-capacity", value);
 }
 /** qos-vs-score. Default: `0`. */
-static inline bigip_got bigip_gtm_pool_naptr_get_qos_vs_score(bigip_gtm_pool_naptr object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_naptr_get_qos_vs_score(bigip_gtm_pool_naptr object,
+                                                              int64_t *value) {
     return bigip_model_integer(object.observation, "qos-vs-score", value);
 }
 /** ttl. Default: `30`. */
@@ -4280,15 +5114,19 @@ static inline bigip_got bigip_gtm_pool_naptr_get_ttl(bigip_gtm_pool_naptr object
     return bigip_model_integer(object.observation, "ttl", value);
 }
 /** type. */
-static inline bigip_got bigip_gtm_pool_naptr_get_type(bigip_gtm_pool_naptr object, const char **value) {
+static inline bigip_got bigip_gtm_pool_naptr_get_type(bigip_gtm_pool_naptr object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "type", value);
 }
 /** verify-member-availability. Default: `enabled`. */
-static inline bigip_got bigip_gtm_pool_naptr_get_verify_member_availability(bigip_gtm_pool_naptr object, const char **value) {
+static inline bigip_got
+bigip_gtm_pool_naptr_get_verify_member_availability(bigip_gtm_pool_naptr object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "verify-member-availability", value);
 }
 /** members. */
-static inline bigip_got bigip_gtm_pool_naptr_get_members(bigip_gtm_pool_naptr object, const char **value) {
+static inline bigip_got bigip_gtm_pool_naptr_get_members(bigip_gtm_pool_naptr object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "members", value);
 }
 
@@ -4299,7 +5137,8 @@ static inline bigip_got bigip_gtm_pool_naptr_get_members(bigip_gtm_pool_naptr ob
 /** The access to `gtm/pool/naptr/members`: `refer`. */
 #define BIGIP_GTM_POOL_NAPTR_MEMBERS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `gtm/pool/naptr/members`. */
-static inline bool bigip_gtm_pool_naptr_members_of(const bigip_observation *observation, bigip_gtm_pool_naptr_members *object) {
+static inline bool bigip_gtm_pool_naptr_members_of(const bigip_observation *observation,
+                                                   bigip_gtm_pool_naptr_members *object) {
     return bigip_model_of(observation, "gtm/pool/naptr/members", &object->observation);
 }
 
@@ -4310,19 +5149,23 @@ static inline bool bigip_gtm_pool_naptr_members_of(const bigip_observation *obse
 /** The access to `gtm/pool/srv`: `read`. */
 #define BIGIP_GTM_POOL_SRV_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/pool/srv`. */
-static inline bool bigip_gtm_pool_srv_of(const bigip_observation *observation, bigip_gtm_pool_srv *object) {
+static inline bool bigip_gtm_pool_srv_of(const bigip_observation *observation,
+                                         bigip_gtm_pool_srv *object) {
     return bigip_model_of(observation, "gtm/pool/srv", &object->observation);
 }
 /** alternate-mode. Default: `round-robin`. */
-static inline bigip_got bigip_gtm_pool_srv_get_alternate_mode(bigip_gtm_pool_srv object, const char **value) {
+static inline bigip_got bigip_gtm_pool_srv_get_alternate_mode(bigip_gtm_pool_srv object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "alternate-mode", value);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_pool_srv_get_app_service(bigip_gtm_pool_srv object, const char **value) {
+static inline bigip_got bigip_gtm_pool_srv_get_app_service(bigip_gtm_pool_srv object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_pool_srv_get_description(bigip_gtm_pool_srv object, const char **value) {
+static inline bigip_got bigip_gtm_pool_srv_get_description(bigip_gtm_pool_srv object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** disabled. Default: `true`. */
@@ -4330,7 +5173,8 @@ static inline bigip_got bigip_gtm_pool_srv_get_disabled(bigip_gtm_pool_srv objec
     return bigip_model_flag(object.observation, "disabled", value);
 }
 /** dynamic-ratio. Default: `disabled`. */
-static inline bigip_got bigip_gtm_pool_srv_get_dynamic_ratio(bigip_gtm_pool_srv object, const char **value) {
+static inline bigip_got bigip_gtm_pool_srv_get_dynamic_ratio(bigip_gtm_pool_srv object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "dynamic-ratio", value);
 }
 /** enabled. Default: `true`. */
@@ -4338,27 +5182,33 @@ static inline bigip_got bigip_gtm_pool_srv_get_enabled(bigip_gtm_pool_srv object
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** fallback-mode. Default: `return-to-dns`. */
-static inline bigip_got bigip_gtm_pool_srv_get_fallback_mode(bigip_gtm_pool_srv object, const char **value) {
+static inline bigip_got bigip_gtm_pool_srv_get_fallback_mode(bigip_gtm_pool_srv object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "fallback-mode", value);
 }
 /** load-balancing-mode. Default: `round-robin`. */
-static inline bigip_got bigip_gtm_pool_srv_get_load_balancing_mode(bigip_gtm_pool_srv object, const char **value) {
+static inline bigip_got bigip_gtm_pool_srv_get_load_balancing_mode(bigip_gtm_pool_srv object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "load-balancing-mode", value);
 }
 /** manual-resume. Default: `disabled`. */
-static inline bigip_got bigip_gtm_pool_srv_get_manual_resume(bigip_gtm_pool_srv object, const char **value) {
+static inline bigip_got bigip_gtm_pool_srv_get_manual_resume(bigip_gtm_pool_srv object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "manual-resume", value);
 }
 /** max-answers-returned. Default: `1`. */
-static inline bigip_got bigip_gtm_pool_srv_get_max_answers_returned(bigip_gtm_pool_srv object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_srv_get_max_answers_returned(bigip_gtm_pool_srv object,
+                                                                    int64_t *value) {
     return bigip_model_integer(object.observation, "max-answers-returned", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_gtm_pool_srv_get_tm_partition(bigip_gtm_pool_srv object, const char **value) {
+static inline bigip_got bigip_gtm_pool_srv_get_tm_partition(bigip_gtm_pool_srv object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** qos-hit-ratio. Default: `5`. */
-static inline bigip_got bigip_gtm_pool_srv_get_qos_hit_ratio(bigip_gtm_pool_srv object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_srv_get_qos_hit_ratio(bigip_gtm_pool_srv object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "qos-hit-ratio", value);
 }
 /** qos-hops. Default: `0`. */
@@ -4366,7 +5216,8 @@ static inline bigip_got bigip_gtm_pool_srv_get_qos_hops(bigip_gtm_pool_srv objec
     return bigip_model_integer(object.observation, "qos-hops", value);
 }
 /** qos-kilobytes-second. Default: `3`. */
-static inline bigip_got bigip_gtm_pool_srv_get_qos_kilobytes_second(bigip_gtm_pool_srv object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_srv_get_qos_kilobytes_second(bigip_gtm_pool_srv object,
+                                                                    int64_t *value) {
     return bigip_model_integer(object.observation, "qos-kilobytes-second", value);
 }
 /** qos-lcs. Default: `30`. */
@@ -4374,7 +5225,8 @@ static inline bigip_got bigip_gtm_pool_srv_get_qos_lcs(bigip_gtm_pool_srv object
     return bigip_model_integer(object.observation, "qos-lcs", value);
 }
 /** qos-packet-rate. Default: `1`. */
-static inline bigip_got bigip_gtm_pool_srv_get_qos_packet_rate(bigip_gtm_pool_srv object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_srv_get_qos_packet_rate(bigip_gtm_pool_srv object,
+                                                               int64_t *value) {
     return bigip_model_integer(object.observation, "qos-packet-rate", value);
 }
 /** qos-rtt. Default: `50`. */
@@ -4382,15 +5234,18 @@ static inline bigip_got bigip_gtm_pool_srv_get_qos_rtt(bigip_gtm_pool_srv object
     return bigip_model_integer(object.observation, "qos-rtt", value);
 }
 /** qos-topology. Default: `0`. */
-static inline bigip_got bigip_gtm_pool_srv_get_qos_topology(bigip_gtm_pool_srv object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_srv_get_qos_topology(bigip_gtm_pool_srv object,
+                                                            int64_t *value) {
     return bigip_model_integer(object.observation, "qos-topology", value);
 }
 /** qos-vs-capacity. Default: `0`. */
-static inline bigip_got bigip_gtm_pool_srv_get_qos_vs_capacity(bigip_gtm_pool_srv object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_srv_get_qos_vs_capacity(bigip_gtm_pool_srv object,
+                                                               int64_t *value) {
     return bigip_model_integer(object.observation, "qos-vs-capacity", value);
 }
 /** qos-vs-score. Default: `0`. */
-static inline bigip_got bigip_gtm_pool_srv_get_qos_vs_score(bigip_gtm_pool_srv object, int64_t *value) {
+static inline bigip_got bigip_gtm_pool_srv_get_qos_vs_score(bigip_gtm_pool_srv object,
+                                                            int64_t *value) {
     return bigip_model_integer(object.observation, "qos-vs-score", value);
 }
 /** ttl. Default: `30`. */
@@ -4402,11 +5257,13 @@ static inline bigip_got bigip_gtm_pool_srv_get_type(bigip_gtm_pool_srv object, c
     return bigip_model_text(object.observation, "type", value);
 }
 /** verify-member-availability. Default: `enabled`. */
-static inline bigip_got bigip_gtm_pool_srv_get_verify_member_availability(bigip_gtm_pool_srv object, const char **value) {
+static inline bigip_got bigip_gtm_pool_srv_get_verify_member_availability(bigip_gtm_pool_srv object,
+                                                                          const char **value) {
     return bigip_model_text(object.observation, "verify-member-availability", value);
 }
 /** members. */
-static inline bigip_got bigip_gtm_pool_srv_get_members(bigip_gtm_pool_srv object, const char **value) {
+static inline bigip_got bigip_gtm_pool_srv_get_members(bigip_gtm_pool_srv object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "members", value);
 }
 
@@ -4417,7 +5274,8 @@ static inline bigip_got bigip_gtm_pool_srv_get_members(bigip_gtm_pool_srv object
 /** The access to `gtm/pool/srv/members`: `refer`. */
 #define BIGIP_GTM_POOL_SRV_MEMBERS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `gtm/pool/srv/members`. */
-static inline bool bigip_gtm_pool_srv_members_of(const bigip_observation *observation, bigip_gtm_pool_srv_members *object) {
+static inline bool bigip_gtm_pool_srv_members_of(const bigip_observation *observation,
+                                                 bigip_gtm_pool_srv_members *object) {
     return bigip_model_of(observation, "gtm/pool/srv/members", &object->observation);
 }
 
@@ -4428,7 +5286,8 @@ static inline bool bigip_gtm_pool_srv_members_of(const bigip_observation *observ
 /** The access to `gtm/pool/svcb`: `refer`. */
 #define BIGIP_GTM_POOL_SVCB_ACCESS "refer"
 /** True, and the object, if the observation has the kind `gtm/pool/svcb`. */
-static inline bool bigip_gtm_pool_svcb_of(const bigip_observation *observation, bigip_gtm_pool_svcb *object) {
+static inline bool bigip_gtm_pool_svcb_of(const bigip_observation *observation,
+                                          bigip_gtm_pool_svcb *object) {
     return bigip_model_of(observation, "gtm/pool/svcb", &object->observation);
 }
 
@@ -4439,7 +5298,8 @@ static inline bool bigip_gtm_pool_svcb_of(const bigip_observation *observation, 
 /** The access to `gtm/pool/svcb/members`: `refer`. */
 #define BIGIP_GTM_POOL_SVCB_MEMBERS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `gtm/pool/svcb/members`. */
-static inline bool bigip_gtm_pool_svcb_members_of(const bigip_observation *observation, bigip_gtm_pool_svcb_members *object) {
+static inline bool bigip_gtm_pool_svcb_members_of(const bigip_observation *observation,
+                                                  bigip_gtm_pool_svcb_members *object) {
     return bigip_model_of(observation, "gtm/pool/svcb/members", &object->observation);
 }
 
@@ -4450,31 +5310,38 @@ static inline bool bigip_gtm_pool_svcb_members_of(const bigip_observation *obser
 /** The access to `gtm/prober-pool`: `read`. */
 #define BIGIP_GTM_PROBER_POOL_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/prober-pool`. */
-static inline bool bigip_gtm_prober_pool_of(const bigip_observation *observation, bigip_gtm_prober_pool *object) {
+static inline bool bigip_gtm_prober_pool_of(const bigip_observation *observation,
+                                            bigip_gtm_prober_pool *object) {
     return bigip_model_of(observation, "gtm/prober-pool", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_prober_pool_get_app_service(bigip_gtm_prober_pool object, const char **value) {
+static inline bigip_got bigip_gtm_prober_pool_get_app_service(bigip_gtm_prober_pool object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_prober_pool_get_description(bigip_gtm_prober_pool object, const char **value) {
+static inline bigip_got bigip_gtm_prober_pool_get_description(bigip_gtm_prober_pool object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** disabled. Default: `true`. */
-static inline bigip_got bigip_gtm_prober_pool_get_disabled(bigip_gtm_prober_pool object, bool *value) {
+static inline bigip_got bigip_gtm_prober_pool_get_disabled(bigip_gtm_prober_pool object,
+                                                           bool *value) {
     return bigip_model_flag(object.observation, "disabled", value);
 }
 /** enabled. Default: `true`. */
-static inline bigip_got bigip_gtm_prober_pool_get_enabled(bigip_gtm_prober_pool object, bool *value) {
+static inline bigip_got bigip_gtm_prober_pool_get_enabled(bigip_gtm_prober_pool object,
+                                                          bool *value) {
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** load-balancing-mode. Default: `global-availability`. */
-static inline bigip_got bigip_gtm_prober_pool_get_load_balancing_mode(bigip_gtm_prober_pool object, const char **value) {
+static inline bigip_got bigip_gtm_prober_pool_get_load_balancing_mode(bigip_gtm_prober_pool object,
+                                                                      const char **value) {
     return bigip_model_text(object.observation, "load-balancing-mode", value);
 }
 /** members. */
-static inline bigip_got bigip_gtm_prober_pool_get_members(bigip_gtm_prober_pool object, const char **value) {
+static inline bigip_got bigip_gtm_prober_pool_get_members(bigip_gtm_prober_pool object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "members", value);
 }
 
@@ -4485,27 +5352,35 @@ static inline bigip_got bigip_gtm_prober_pool_get_members(bigip_gtm_prober_pool 
 /** The access to `gtm/prober-pool/members`: `read`. */
 #define BIGIP_GTM_PROBER_POOL_MEMBERS_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/prober-pool/members`. */
-static inline bool bigip_gtm_prober_pool_members_of(const bigip_observation *observation, bigip_gtm_prober_pool_members *object) {
+static inline bool bigip_gtm_prober_pool_members_of(const bigip_observation *observation,
+                                                    bigip_gtm_prober_pool_members *object) {
     return bigip_model_of(observation, "gtm/prober-pool/members", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_prober_pool_members_get_app_service(bigip_gtm_prober_pool_members object, const char **value) {
+static inline bigip_got
+bigip_gtm_prober_pool_members_get_app_service(bigip_gtm_prober_pool_members object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_prober_pool_members_get_description(bigip_gtm_prober_pool_members object, const char **value) {
+static inline bigip_got
+bigip_gtm_prober_pool_members_get_description(bigip_gtm_prober_pool_members object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** disabled. Default: `true`. */
-static inline bigip_got bigip_gtm_prober_pool_members_get_disabled(bigip_gtm_prober_pool_members object, bool *value) {
+static inline bigip_got
+bigip_gtm_prober_pool_members_get_disabled(bigip_gtm_prober_pool_members object, bool *value) {
     return bigip_model_flag(object.observation, "disabled", value);
 }
 /** enabled. Default: `true`. */
-static inline bigip_got bigip_gtm_prober_pool_members_get_enabled(bigip_gtm_prober_pool_members object, bool *value) {
+static inline bigip_got
+bigip_gtm_prober_pool_members_get_enabled(bigip_gtm_prober_pool_members object, bool *value) {
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** order. */
-static inline bigip_got bigip_gtm_prober_pool_members_get_order(bigip_gtm_prober_pool_members object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_prober_pool_members_get_order(bigip_gtm_prober_pool_members object, int64_t *value) {
     return bigip_model_integer(object.observation, "order", value);
 }
 
@@ -4516,11 +5391,13 @@ static inline bigip_got bigip_gtm_prober_pool_members_get_order(bigip_gtm_prober
 /** The access to `gtm/region`: `read`. */
 #define BIGIP_GTM_REGION_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/region`. */
-static inline bool bigip_gtm_region_of(const bigip_observation *observation, bigip_gtm_region *object) {
+static inline bool bigip_gtm_region_of(const bigip_observation *observation,
+                                       bigip_gtm_region *object) {
     return bigip_model_of(observation, "gtm/region", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_region_get_app_service(bigip_gtm_region object, const char **value) {
+static inline bigip_got bigip_gtm_region_get_app_service(bigip_gtm_region object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** db-type. Default: `user`. */
@@ -4528,7 +5405,8 @@ static inline bigip_got bigip_gtm_region_get_db_type(bigip_gtm_region object, co
     return bigip_model_text(object.observation, "db-type", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_region_get_description(bigip_gtm_region object, const char **value) {
+static inline bigip_got bigip_gtm_region_get_description(bigip_gtm_region object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 
@@ -4563,48 +5441,60 @@ static inline bigip_got bigip_gtm_rule_get_when(bigip_gtm_rule object, const cha
     return bigip_model_text(object.observation, "when", value);
 }
 
-/** True, and the edit, if the key has the kind `gtm/rule`. The edit borrows the transaction and the key. */
-static inline bool bigip_gtm_rule_edit_of(bigip_transaction *transaction, const bigip_key *key, bigip_gtm_rule_edit *edit) {
+/** True, and the edit, if the key has the kind `gtm/rule`. The edit borrows the transaction and the
+ * key. */
+static inline bool bigip_gtm_rule_edit_of(bigip_transaction *transaction, const bigip_key *key,
+                                          bigip_gtm_rule_edit *edit) {
     return bigip_model_edit(transaction, key, "gtm/rule", &edit->edit);
 }
 /** Sets `definition`. */
-static inline bigip_result bigip_gtm_rule_set_definition(bigip_gtm_rule_edit edit, const char *value, bigip_error **error) {
+static inline bigip_result bigip_gtm_rule_set_definition(bigip_gtm_rule_edit edit,
+                                                         const char *value, bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "definition", value, error);
 }
 /** Gives `definition` back its default. */
-static inline bigip_result bigip_gtm_rule_clear_definition(bigip_gtm_rule_edit edit, bigip_error **error) {
+static inline bigip_result bigip_gtm_rule_clear_definition(bigip_gtm_rule_edit edit,
+                                                           bigip_error **error) {
     return bigip_model_clear(&edit.edit, "definition", error);
 }
 /** Sets `app-service`. */
-static inline bigip_result bigip_gtm_rule_set_app_service(bigip_gtm_rule_edit edit, const char *value, bigip_error **error) {
+static inline bigip_result bigip_gtm_rule_set_app_service(bigip_gtm_rule_edit edit,
+                                                          const char *value, bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "app-service", value, error);
 }
 /** Gives `app-service` back its default. */
-static inline bigip_result bigip_gtm_rule_clear_app_service(bigip_gtm_rule_edit edit, bigip_error **error) {
+static inline bigip_result bigip_gtm_rule_clear_app_service(bigip_gtm_rule_edit edit,
+                                                            bigip_error **error) {
     return bigip_model_clear(&edit.edit, "app-service", error);
 }
 /** Sets `check`. */
-static inline bigip_result bigip_gtm_rule_set_check(bigip_gtm_rule_edit edit, const char *value, bigip_error **error) {
+static inline bigip_result bigip_gtm_rule_set_check(bigip_gtm_rule_edit edit, const char *value,
+                                                    bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "check", value, error);
 }
 /** Gives `check` back its default. */
-static inline bigip_result bigip_gtm_rule_clear_check(bigip_gtm_rule_edit edit, bigip_error **error) {
+static inline bigip_result bigip_gtm_rule_clear_check(bigip_gtm_rule_edit edit,
+                                                      bigip_error **error) {
     return bigip_model_clear(&edit.edit, "check", error);
 }
 /** Sets `tm-partition`. */
-static inline bigip_result bigip_gtm_rule_set_tm_partition(bigip_gtm_rule_edit edit, const char *value, bigip_error **error) {
+static inline bigip_result bigip_gtm_rule_set_tm_partition(bigip_gtm_rule_edit edit,
+                                                           const char *value, bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "tm-partition", value, error);
 }
 /** Gives `tm-partition` back its default. */
-static inline bigip_result bigip_gtm_rule_clear_tm_partition(bigip_gtm_rule_edit edit, bigip_error **error) {
+static inline bigip_result bigip_gtm_rule_clear_tm_partition(bigip_gtm_rule_edit edit,
+                                                             bigip_error **error) {
     return bigip_model_clear(&edit.edit, "tm-partition", error);
 }
 /** Sets `when`. */
-static inline bigip_result bigip_gtm_rule_set_when(bigip_gtm_rule_edit edit, const char *value, bigip_error **error) {
+static inline bigip_result bigip_gtm_rule_set_when(bigip_gtm_rule_edit edit, const char *value,
+                                                   bigip_error **error) {
     return bigip_model_set_text(&edit.edit, "when", value, error);
 }
 /** Gives `when` back its default. */
-static inline bigip_result bigip_gtm_rule_clear_when(bigip_gtm_rule_edit edit, bigip_error **error) {
+static inline bigip_result bigip_gtm_rule_clear_when(bigip_gtm_rule_edit edit,
+                                                     bigip_error **error) {
     return bigip_model_clear(&edit.edit, "when", error);
 }
 
@@ -4615,19 +5505,23 @@ static inline bigip_result bigip_gtm_rule_clear_when(bigip_gtm_rule_edit edit, b
 /** The access to `gtm/server`: `read`. */
 #define BIGIP_GTM_SERVER_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/server`. */
-static inline bool bigip_gtm_server_of(const bigip_observation *observation, bigip_gtm_server *object) {
+static inline bool bigip_gtm_server_of(const bigip_observation *observation,
+                                       bigip_gtm_server *object) {
     return bigip_model_of(observation, "gtm/server", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_server_get_app_service(bigip_gtm_server object, const char **value) {
+static inline bigip_got bigip_gtm_server_get_app_service(bigip_gtm_server object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** datacenter. */
-static inline bigip_got bigip_gtm_server_get_datacenter(bigip_gtm_server object, const char **value) {
+static inline bigip_got bigip_gtm_server_get_datacenter(bigip_gtm_server object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "datacenter", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_server_get_description(bigip_gtm_server object, const char **value) {
+static inline bigip_got bigip_gtm_server_get_description(bigip_gtm_server object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** disabled. Default: `true`. */
@@ -4639,63 +5533,78 @@ static inline bigip_got bigip_gtm_server_get_enabled(bigip_gtm_server object, bo
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** expose-route-domains. Default: `no`. */
-static inline bigip_got bigip_gtm_server_get_expose_route_domains(bigip_gtm_server object, const char **value) {
+static inline bigip_got bigip_gtm_server_get_expose_route_domains(bigip_gtm_server object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "expose-route-domains", value);
 }
 /** iq-allow-path. Default: `yes`. */
-static inline bigip_got bigip_gtm_server_get_iq_allow_path(bigip_gtm_server object, const char **value) {
+static inline bigip_got bigip_gtm_server_get_iq_allow_path(bigip_gtm_server object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "iq-allow-path", value);
 }
 /** iq-allow-service-check. Default: `yes`. */
-static inline bigip_got bigip_gtm_server_get_iq_allow_service_check(bigip_gtm_server object, const char **value) {
+static inline bigip_got bigip_gtm_server_get_iq_allow_service_check(bigip_gtm_server object,
+                                                                    const char **value) {
     return bigip_model_text(object.observation, "iq-allow-service-check", value);
 }
 /** iq-allow-snmp. Default: `yes`. */
-static inline bigip_got bigip_gtm_server_get_iq_allow_snmp(bigip_gtm_server object, const char **value) {
+static inline bigip_got bigip_gtm_server_get_iq_allow_snmp(bigip_gtm_server object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "iq-allow-snmp", value);
 }
 /** limit-cpu-usage. */
-static inline bigip_got bigip_gtm_server_get_limit_cpu_usage(bigip_gtm_server object, int64_t *value) {
+static inline bigip_got bigip_gtm_server_get_limit_cpu_usage(bigip_gtm_server object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "limit-cpu-usage", value);
 }
 /** limit-cpu-usage-status. Default: `disabled`. */
-static inline bigip_got bigip_gtm_server_get_limit_cpu_usage_status(bigip_gtm_server object, const char **value) {
+static inline bigip_got bigip_gtm_server_get_limit_cpu_usage_status(bigip_gtm_server object,
+                                                                    const char **value) {
     return bigip_model_text(object.observation, "limit-cpu-usage-status", value);
 }
 /** limit-max-bps. */
-static inline bigip_got bigip_gtm_server_get_limit_max_bps(bigip_gtm_server object, int64_t *value) {
+static inline bigip_got bigip_gtm_server_get_limit_max_bps(bigip_gtm_server object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "limit-max-bps", value);
 }
 /** limit-max-bps-status. Default: `disabled`. */
-static inline bigip_got bigip_gtm_server_get_limit_max_bps_status(bigip_gtm_server object, const char **value) {
+static inline bigip_got bigip_gtm_server_get_limit_max_bps_status(bigip_gtm_server object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "limit-max-bps-status", value);
 }
 /** limit-max-connections. */
-static inline bigip_got bigip_gtm_server_get_limit_max_connections(bigip_gtm_server object, int64_t *value) {
+static inline bigip_got bigip_gtm_server_get_limit_max_connections(bigip_gtm_server object,
+                                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "limit-max-connections", value);
 }
 /** limit-max-connections-status. Default: `disabled`. */
-static inline bigip_got bigip_gtm_server_get_limit_max_connections_status(bigip_gtm_server object, const char **value) {
+static inline bigip_got bigip_gtm_server_get_limit_max_connections_status(bigip_gtm_server object,
+                                                                          const char **value) {
     return bigip_model_text(object.observation, "limit-max-connections-status", value);
 }
 /** limit-max-pps. */
-static inline bigip_got bigip_gtm_server_get_limit_max_pps(bigip_gtm_server object, int64_t *value) {
+static inline bigip_got bigip_gtm_server_get_limit_max_pps(bigip_gtm_server object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "limit-max-pps", value);
 }
 /** limit-max-pps-status. Default: `disabled`. */
-static inline bigip_got bigip_gtm_server_get_limit_max_pps_status(bigip_gtm_server object, const char **value) {
+static inline bigip_got bigip_gtm_server_get_limit_max_pps_status(bigip_gtm_server object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "limit-max-pps-status", value);
 }
 /** limit-mem-avail. */
-static inline bigip_got bigip_gtm_server_get_limit_mem_avail(bigip_gtm_server object, int64_t *value) {
+static inline bigip_got bigip_gtm_server_get_limit_mem_avail(bigip_gtm_server object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "limit-mem-avail", value);
 }
 /** limit-mem-avail-status. Default: `disabled`. */
-static inline bigip_got bigip_gtm_server_get_limit_mem_avail_status(bigip_gtm_server object, const char **value) {
+static inline bigip_got bigip_gtm_server_get_limit_mem_avail_status(bigip_gtm_server object,
+                                                                    const char **value) {
     return bigip_model_text(object.observation, "limit-mem-avail-status", value);
 }
 /** link-discovery. Default: `disabled`. */
-static inline bigip_got bigip_gtm_server_get_link_discovery(bigip_gtm_server object, const char **value) {
+static inline bigip_got bigip_gtm_server_get_link_discovery(bigip_gtm_server object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "link-discovery", value);
 }
 /** monitor. */
@@ -4703,15 +5612,18 @@ static inline bigip_got bigip_gtm_server_get_monitor(bigip_gtm_server object, co
     return bigip_model_text(object.observation, "monitor", value);
 }
 /** prober-fallback. Default: `inherit`. */
-static inline bigip_got bigip_gtm_server_get_prober_fallback(bigip_gtm_server object, const char **value) {
+static inline bigip_got bigip_gtm_server_get_prober_fallback(bigip_gtm_server object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "prober-fallback", value);
 }
 /** prober-pool. */
-static inline bigip_got bigip_gtm_server_get_prober_pool(bigip_gtm_server object, const char **value) {
+static inline bigip_got bigip_gtm_server_get_prober_pool(bigip_gtm_server object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "prober-pool", value);
 }
 /** prober-preference. Default: `inherit`. */
-static inline bigip_got bigip_gtm_server_get_prober_preference(bigip_gtm_server object, const char **value) {
+static inline bigip_got bigip_gtm_server_get_prober_preference(bigip_gtm_server object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "prober-preference", value);
 }
 /** product. Default: `single-bigip`. */
@@ -4719,7 +5631,8 @@ static inline bigip_got bigip_gtm_server_get_product(bigip_gtm_server object, co
     return bigip_model_text(object.observation, "product", value);
 }
 /** virtual-server-discovery. Default: `disabled`. */
-static inline bigip_got bigip_gtm_server_get_virtual_server_discovery(bigip_gtm_server object, const char **value) {
+static inline bigip_got bigip_gtm_server_get_virtual_server_discovery(bigip_gtm_server object,
+                                                                      const char **value) {
     return bigip_model_text(object.observation, "virtual-server-discovery", value);
 }
 /** devices. */
@@ -4727,7 +5640,8 @@ static inline bigip_got bigip_gtm_server_get_devices(bigip_gtm_server object, co
     return bigip_model_text(object.observation, "devices", value);
 }
 /** virtual-servers. */
-static inline bigip_got bigip_gtm_server_get_virtual_servers(bigip_gtm_server object, const char **value) {
+static inline bigip_got bigip_gtm_server_get_virtual_servers(bigip_gtm_server object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "virtual-servers", value);
 }
 
@@ -4738,7 +5652,8 @@ static inline bigip_got bigip_gtm_server_get_virtual_servers(bigip_gtm_server ob
 /** The access to `gtm/server/devices`: `refer`. */
 #define BIGIP_GTM_SERVER_DEVICES_ACCESS "refer"
 /** True, and the object, if the observation has the kind `gtm/server/devices`. */
-static inline bool bigip_gtm_server_devices_of(const bigip_observation *observation, bigip_gtm_server_devices *object) {
+static inline bool bigip_gtm_server_devices_of(const bigip_observation *observation,
+                                               bigip_gtm_server_devices *object) {
     return bigip_model_of(observation, "gtm/server/devices", &object->observation);
 }
 
@@ -4749,71 +5664,102 @@ static inline bool bigip_gtm_server_devices_of(const bigip_observation *observat
 /** The access to `gtm/server/virtual-servers`: `read`. */
 #define BIGIP_GTM_SERVER_VIRTUAL_SERVERS_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/server/virtual-servers`. */
-static inline bool bigip_gtm_server_virtual_servers_of(const bigip_observation *observation, bigip_gtm_server_virtual_servers *object) {
+static inline bool bigip_gtm_server_virtual_servers_of(const bigip_observation *observation,
+                                                       bigip_gtm_server_virtual_servers *object) {
     return bigip_model_of(observation, "gtm/server/virtual-servers", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_server_virtual_servers_get_app_service(bigip_gtm_server_virtual_servers object, const char **value) {
+static inline bigip_got
+bigip_gtm_server_virtual_servers_get_app_service(bigip_gtm_server_virtual_servers object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_server_virtual_servers_get_description(bigip_gtm_server_virtual_servers object, const char **value) {
+static inline bigip_got
+bigip_gtm_server_virtual_servers_get_description(bigip_gtm_server_virtual_servers object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** destination. */
-static inline bigip_got bigip_gtm_server_virtual_servers_get_destination(bigip_gtm_server_virtual_servers object, const char **value) {
+static inline bigip_got
+bigip_gtm_server_virtual_servers_get_destination(bigip_gtm_server_virtual_servers object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
 /** disabled. Default: `true`. */
-static inline bigip_got bigip_gtm_server_virtual_servers_get_disabled(bigip_gtm_server_virtual_servers object, bool *value) {
+static inline bigip_got
+bigip_gtm_server_virtual_servers_get_disabled(bigip_gtm_server_virtual_servers object,
+                                              bool *value) {
     return bigip_model_flag(object.observation, "disabled", value);
 }
 /** enabled. Default: `true`. */
-static inline bigip_got bigip_gtm_server_virtual_servers_get_enabled(bigip_gtm_server_virtual_servers object, bool *value) {
+static inline bigip_got
+bigip_gtm_server_virtual_servers_get_enabled(bigip_gtm_server_virtual_servers object, bool *value) {
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** explicit-link-name. */
-static inline bigip_got bigip_gtm_server_virtual_servers_get_explicit_link_name(bigip_gtm_server_virtual_servers object, const char **value) {
+static inline bigip_got
+bigip_gtm_server_virtual_servers_get_explicit_link_name(bigip_gtm_server_virtual_servers object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "explicit-link-name", value);
 }
 /** limit-max-bps. */
-static inline bigip_got bigip_gtm_server_virtual_servers_get_limit_max_bps(bigip_gtm_server_virtual_servers object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_server_virtual_servers_get_limit_max_bps(bigip_gtm_server_virtual_servers object,
+                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "limit-max-bps", value);
 }
 /** limit-max-bps-status. Default: `disabled`. */
-static inline bigip_got bigip_gtm_server_virtual_servers_get_limit_max_bps_status(bigip_gtm_server_virtual_servers object, const char **value) {
+static inline bigip_got
+bigip_gtm_server_virtual_servers_get_limit_max_bps_status(bigip_gtm_server_virtual_servers object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "limit-max-bps-status", value);
 }
 /** limit-max-connections. */
-static inline bigip_got bigip_gtm_server_virtual_servers_get_limit_max_connections(bigip_gtm_server_virtual_servers object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_server_virtual_servers_get_limit_max_connections(bigip_gtm_server_virtual_servers object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "limit-max-connections", value);
 }
 /** limit-max-connections-status. Default: `disabled`. */
-static inline bigip_got bigip_gtm_server_virtual_servers_get_limit_max_connections_status(bigip_gtm_server_virtual_servers object, const char **value) {
+static inline bigip_got bigip_gtm_server_virtual_servers_get_limit_max_connections_status(
+    bigip_gtm_server_virtual_servers object, const char **value) {
     return bigip_model_text(object.observation, "limit-max-connections-status", value);
 }
 /** limit-max-pps. */
-static inline bigip_got bigip_gtm_server_virtual_servers_get_limit_max_pps(bigip_gtm_server_virtual_servers object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_server_virtual_servers_get_limit_max_pps(bigip_gtm_server_virtual_servers object,
+                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "limit-max-pps", value);
 }
 /** limit-max-pps-status. Default: `disabled`. */
-static inline bigip_got bigip_gtm_server_virtual_servers_get_limit_max_pps_status(bigip_gtm_server_virtual_servers object, const char **value) {
+static inline bigip_got
+bigip_gtm_server_virtual_servers_get_limit_max_pps_status(bigip_gtm_server_virtual_servers object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "limit-max-pps-status", value);
 }
 /** ltm-name. */
-static inline bigip_got bigip_gtm_server_virtual_servers_get_ltm_name(bigip_gtm_server_virtual_servers object, const char **value) {
+static inline bigip_got
+bigip_gtm_server_virtual_servers_get_ltm_name(bigip_gtm_server_virtual_servers object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "ltm-name", value);
 }
 /** monitor. */
-static inline bigip_got bigip_gtm_server_virtual_servers_get_monitor(bigip_gtm_server_virtual_servers object, const char **value) {
+static inline bigip_got
+bigip_gtm_server_virtual_servers_get_monitor(bigip_gtm_server_virtual_servers object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "monitor", value);
 }
 /** translation-address. */
-static inline bigip_got bigip_gtm_server_virtual_servers_get_translation_address(bigip_gtm_server_virtual_servers object, const char **value) {
+static inline bigip_got
+bigip_gtm_server_virtual_servers_get_translation_address(bigip_gtm_server_virtual_servers object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "translation-address", value);
 }
 /** translation-port. Default: `0`. */
-static inline bigip_got bigip_gtm_server_virtual_servers_get_translation_port(bigip_gtm_server_virtual_servers object, int64_t *value) {
+static inline bigip_got
+bigip_gtm_server_virtual_servers_get_translation_port(bigip_gtm_server_virtual_servers object,
+                                                      int64_t *value) {
     return bigip_model_integer(object.observation, "translation-port", value);
 }
 
@@ -4824,15 +5770,18 @@ static inline bigip_got bigip_gtm_server_virtual_servers_get_translation_port(bi
 /** The access to `gtm/topology`: `read`. */
 #define BIGIP_GTM_TOPOLOGY_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/topology`. */
-static inline bool bigip_gtm_topology_of(const bigip_observation *observation, bigip_gtm_topology *object) {
+static inline bool bigip_gtm_topology_of(const bigip_observation *observation,
+                                         bigip_gtm_topology *object) {
     return bigip_model_of(observation, "gtm/topology", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_topology_get_app_service(bigip_gtm_topology object, const char **value) {
+static inline bigip_got bigip_gtm_topology_get_app_service(bigip_gtm_topology object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_topology_get_description(bigip_gtm_topology object, const char **value) {
+static inline bigip_got bigip_gtm_topology_get_description(bigip_gtm_topology object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** order. Default: `0`. */
@@ -4851,7 +5800,8 @@ static inline bigip_got bigip_gtm_topology_get_score(bigip_gtm_topology object, 
 /** The access to `gtm/traffic`: `refer`. */
 #define BIGIP_GTM_TRAFFIC_ACCESS "refer"
 /** True, and the object, if the observation has the kind `gtm/traffic`. */
-static inline bool bigip_gtm_traffic_of(const bigip_observation *observation, bigip_gtm_traffic *object) {
+static inline bool bigip_gtm_traffic_of(const bigip_observation *observation,
+                                        bigip_gtm_traffic *object) {
     return bigip_model_of(observation, "gtm/traffic", &object->observation);
 }
 
@@ -4862,15 +5812,18 @@ static inline bool bigip_gtm_traffic_of(const bigip_observation *observation, bi
 /** The access to `gtm/wideip/a`: `read`. */
 #define BIGIP_GTM_WIDEIP_A_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/wideip/a`. */
-static inline bool bigip_gtm_wideip_a_of(const bigip_observation *observation, bigip_gtm_wideip_a *object) {
+static inline bool bigip_gtm_wideip_a_of(const bigip_observation *observation,
+                                         bigip_gtm_wideip_a *object) {
     return bigip_model_of(observation, "gtm/wideip/a", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_wideip_a_get_app_service(bigip_gtm_wideip_a object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_a_get_app_service(bigip_gtm_wideip_a object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_wideip_a_get_description(bigip_gtm_wideip_a object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_a_get_description(bigip_gtm_wideip_a object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** disabled. Default: `true`. */
@@ -4882,51 +5835,64 @@ static inline bigip_got bigip_gtm_wideip_a_get_enabled(bigip_gtm_wideip_a object
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** failure-rcode. Default: `noerror`. */
-static inline bigip_got bigip_gtm_wideip_a_get_failure_rcode(bigip_gtm_wideip_a object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_a_get_failure_rcode(bigip_gtm_wideip_a object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "failure-rcode", value);
 }
 /** failure-rcode-response. Default: `disabled`. */
-static inline bigip_got bigip_gtm_wideip_a_get_failure_rcode_response(bigip_gtm_wideip_a object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_a_get_failure_rcode_response(bigip_gtm_wideip_a object,
+                                                                      const char **value) {
     return bigip_model_text(object.observation, "failure-rcode-response", value);
 }
 /** failure-rcode-ttl. Default: `0`. */
-static inline bigip_got bigip_gtm_wideip_a_get_failure_rcode_ttl(bigip_gtm_wideip_a object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_a_get_failure_rcode_ttl(bigip_gtm_wideip_a object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "failure-rcode-ttl", value);
 }
 /** last-resort-pool. */
-static inline bigip_got bigip_gtm_wideip_a_get_last_resort_pool(bigip_gtm_wideip_a object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_a_get_last_resort_pool(bigip_gtm_wideip_a object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "last-resort-pool", value);
 }
 /** load-balancing-decision-log-verbosity. Default: `0`. */
-static inline bigip_got bigip_gtm_wideip_a_get_load_balancing_decision_log_verbosity(bigip_gtm_wideip_a object, const char **value) {
+static inline bigip_got
+bigip_gtm_wideip_a_get_load_balancing_decision_log_verbosity(bigip_gtm_wideip_a object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "load-balancing-decision-log-verbosity", value);
 }
 /** minimal-response. Default: `enabled`. */
-static inline bigip_got bigip_gtm_wideip_a_get_minimal_response(bigip_gtm_wideip_a object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_a_get_minimal_response(bigip_gtm_wideip_a object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "minimal-response", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_gtm_wideip_a_get_tm_partition(bigip_gtm_wideip_a object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_a_get_tm_partition(bigip_gtm_wideip_a object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** persist-cidr-ipv4. Default: `32`. */
-static inline bigip_got bigip_gtm_wideip_a_get_persist_cidr_ipv4(bigip_gtm_wideip_a object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_a_get_persist_cidr_ipv4(bigip_gtm_wideip_a object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "persist-cidr-ipv4", value);
 }
 /** persist-cidr-ipv6. Default: `128`. */
-static inline bigip_got bigip_gtm_wideip_a_get_persist_cidr_ipv6(bigip_gtm_wideip_a object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_a_get_persist_cidr_ipv6(bigip_gtm_wideip_a object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "persist-cidr-ipv6", value);
 }
 /** persistence. Default: `disabled`. */
-static inline bigip_got bigip_gtm_wideip_a_get_persistence(bigip_gtm_wideip_a object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_a_get_persistence(bigip_gtm_wideip_a object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "persistence", value);
 }
 /** pool-lb-mode. Default: `round-robin`. */
-static inline bigip_got bigip_gtm_wideip_a_get_pool_lb_mode(bigip_gtm_wideip_a object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_a_get_pool_lb_mode(bigip_gtm_wideip_a object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "pool-lb-mode", value);
 }
 /** ttl-persistence. Default: `3600`. */
-static inline bigip_got bigip_gtm_wideip_a_get_ttl_persistence(bigip_gtm_wideip_a object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_a_get_ttl_persistence(bigip_gtm_wideip_a object,
+                                                               int64_t *value) {
     return bigip_model_integer(object.observation, "ttl-persistence", value);
 }
 /** type. */
@@ -4934,11 +5900,13 @@ static inline bigip_got bigip_gtm_wideip_a_get_type(bigip_gtm_wideip_a object, c
     return bigip_model_text(object.observation, "type", value);
 }
 /** undefined. */
-static inline bigip_got bigip_gtm_wideip_a_get_undefined(bigip_gtm_wideip_a object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_a_get_undefined(bigip_gtm_wideip_a object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "undefined", value);
 }
 /** rules. */
-static inline bigip_got bigip_gtm_wideip_a_get_rules(bigip_gtm_wideip_a object, bigip_links *value) {
+static inline bigip_got bigip_gtm_wideip_a_get_rules(bigip_gtm_wideip_a object,
+                                                     bigip_links *value) {
     return bigip_model_links(object.observation, "rules", value);
 }
 
@@ -4949,83 +5917,104 @@ static inline bigip_got bigip_gtm_wideip_a_get_rules(bigip_gtm_wideip_a object, 
 /** The access to `gtm/wideip/aaaa`: `read`. */
 #define BIGIP_GTM_WIDEIP_AAAA_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/wideip/aaaa`. */
-static inline bool bigip_gtm_wideip_aaaa_of(const bigip_observation *observation, bigip_gtm_wideip_aaaa *object) {
+static inline bool bigip_gtm_wideip_aaaa_of(const bigip_observation *observation,
+                                            bigip_gtm_wideip_aaaa *object) {
     return bigip_model_of(observation, "gtm/wideip/aaaa", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_wideip_aaaa_get_app_service(bigip_gtm_wideip_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_aaaa_get_app_service(bigip_gtm_wideip_aaaa object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_wideip_aaaa_get_description(bigip_gtm_wideip_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_aaaa_get_description(bigip_gtm_wideip_aaaa object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** disabled. Default: `true`. */
-static inline bigip_got bigip_gtm_wideip_aaaa_get_disabled(bigip_gtm_wideip_aaaa object, bool *value) {
+static inline bigip_got bigip_gtm_wideip_aaaa_get_disabled(bigip_gtm_wideip_aaaa object,
+                                                           bool *value) {
     return bigip_model_flag(object.observation, "disabled", value);
 }
 /** enabled. Default: `true`. */
-static inline bigip_got bigip_gtm_wideip_aaaa_get_enabled(bigip_gtm_wideip_aaaa object, bool *value) {
+static inline bigip_got bigip_gtm_wideip_aaaa_get_enabled(bigip_gtm_wideip_aaaa object,
+                                                          bool *value) {
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** failure-rcode. Default: `noerror`. */
-static inline bigip_got bigip_gtm_wideip_aaaa_get_failure_rcode(bigip_gtm_wideip_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_aaaa_get_failure_rcode(bigip_gtm_wideip_aaaa object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "failure-rcode", value);
 }
 /** failure-rcode-response. Default: `disabled`. */
-static inline bigip_got bigip_gtm_wideip_aaaa_get_failure_rcode_response(bigip_gtm_wideip_aaaa object, const char **value) {
+static inline bigip_got
+bigip_gtm_wideip_aaaa_get_failure_rcode_response(bigip_gtm_wideip_aaaa object, const char **value) {
     return bigip_model_text(object.observation, "failure-rcode-response", value);
 }
 /** failure-rcode-ttl. Default: `0`. */
-static inline bigip_got bigip_gtm_wideip_aaaa_get_failure_rcode_ttl(bigip_gtm_wideip_aaaa object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_aaaa_get_failure_rcode_ttl(bigip_gtm_wideip_aaaa object,
+                                                                    int64_t *value) {
     return bigip_model_integer(object.observation, "failure-rcode-ttl", value);
 }
 /** last-resort-pool. */
-static inline bigip_got bigip_gtm_wideip_aaaa_get_last_resort_pool(bigip_gtm_wideip_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_aaaa_get_last_resort_pool(bigip_gtm_wideip_aaaa object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "last-resort-pool", value);
 }
 /** load-balancing-decision-log-verbosity. Default: `0`. */
-static inline bigip_got bigip_gtm_wideip_aaaa_get_load_balancing_decision_log_verbosity(bigip_gtm_wideip_aaaa object, const char **value) {
+static inline bigip_got
+bigip_gtm_wideip_aaaa_get_load_balancing_decision_log_verbosity(bigip_gtm_wideip_aaaa object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "load-balancing-decision-log-verbosity", value);
 }
 /** minimal-response. Default: `enabled`. */
-static inline bigip_got bigip_gtm_wideip_aaaa_get_minimal_response(bigip_gtm_wideip_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_aaaa_get_minimal_response(bigip_gtm_wideip_aaaa object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "minimal-response", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_gtm_wideip_aaaa_get_tm_partition(bigip_gtm_wideip_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_aaaa_get_tm_partition(bigip_gtm_wideip_aaaa object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** persist-cidr-ipv4. Default: `32`. */
-static inline bigip_got bigip_gtm_wideip_aaaa_get_persist_cidr_ipv4(bigip_gtm_wideip_aaaa object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_aaaa_get_persist_cidr_ipv4(bigip_gtm_wideip_aaaa object,
+                                                                    int64_t *value) {
     return bigip_model_integer(object.observation, "persist-cidr-ipv4", value);
 }
 /** persist-cidr-ipv6. Default: `128`. */
-static inline bigip_got bigip_gtm_wideip_aaaa_get_persist_cidr_ipv6(bigip_gtm_wideip_aaaa object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_aaaa_get_persist_cidr_ipv6(bigip_gtm_wideip_aaaa object,
+                                                                    int64_t *value) {
     return bigip_model_integer(object.observation, "persist-cidr-ipv6", value);
 }
 /** persistence. Default: `disabled`. */
-static inline bigip_got bigip_gtm_wideip_aaaa_get_persistence(bigip_gtm_wideip_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_aaaa_get_persistence(bigip_gtm_wideip_aaaa object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "persistence", value);
 }
 /** pool-lb-mode. Default: `round-robin`. */
-static inline bigip_got bigip_gtm_wideip_aaaa_get_pool_lb_mode(bigip_gtm_wideip_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_aaaa_get_pool_lb_mode(bigip_gtm_wideip_aaaa object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "pool-lb-mode", value);
 }
 /** ttl-persistence. Default: `3600`. */
-static inline bigip_got bigip_gtm_wideip_aaaa_get_ttl_persistence(bigip_gtm_wideip_aaaa object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_aaaa_get_ttl_persistence(bigip_gtm_wideip_aaaa object,
+                                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "ttl-persistence", value);
 }
 /** type. */
-static inline bigip_got bigip_gtm_wideip_aaaa_get_type(bigip_gtm_wideip_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_aaaa_get_type(bigip_gtm_wideip_aaaa object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "type", value);
 }
 /** undefined. */
-static inline bigip_got bigip_gtm_wideip_aaaa_get_undefined(bigip_gtm_wideip_aaaa object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_aaaa_get_undefined(bigip_gtm_wideip_aaaa object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "undefined", value);
 }
 /** rules. */
-static inline bigip_got bigip_gtm_wideip_aaaa_get_rules(bigip_gtm_wideip_aaaa object, bigip_links *value) {
+static inline bigip_got bigip_gtm_wideip_aaaa_get_rules(bigip_gtm_wideip_aaaa object,
+                                                        bigip_links *value) {
     return bigip_model_links(object.observation, "rules", value);
 }
 
@@ -5036,83 +6025,105 @@ static inline bigip_got bigip_gtm_wideip_aaaa_get_rules(bigip_gtm_wideip_aaaa ob
 /** The access to `gtm/wideip/cname`: `read`. */
 #define BIGIP_GTM_WIDEIP_CNAME_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/wideip/cname`. */
-static inline bool bigip_gtm_wideip_cname_of(const bigip_observation *observation, bigip_gtm_wideip_cname *object) {
+static inline bool bigip_gtm_wideip_cname_of(const bigip_observation *observation,
+                                             bigip_gtm_wideip_cname *object) {
     return bigip_model_of(observation, "gtm/wideip/cname", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_wideip_cname_get_app_service(bigip_gtm_wideip_cname object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_cname_get_app_service(bigip_gtm_wideip_cname object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_wideip_cname_get_description(bigip_gtm_wideip_cname object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_cname_get_description(bigip_gtm_wideip_cname object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** disabled. Default: `true`. */
-static inline bigip_got bigip_gtm_wideip_cname_get_disabled(bigip_gtm_wideip_cname object, bool *value) {
+static inline bigip_got bigip_gtm_wideip_cname_get_disabled(bigip_gtm_wideip_cname object,
+                                                            bool *value) {
     return bigip_model_flag(object.observation, "disabled", value);
 }
 /** enabled. Default: `true`. */
-static inline bigip_got bigip_gtm_wideip_cname_get_enabled(bigip_gtm_wideip_cname object, bool *value) {
+static inline bigip_got bigip_gtm_wideip_cname_get_enabled(bigip_gtm_wideip_cname object,
+                                                           bool *value) {
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** failure-rcode. Default: `noerror`. */
-static inline bigip_got bigip_gtm_wideip_cname_get_failure_rcode(bigip_gtm_wideip_cname object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_cname_get_failure_rcode(bigip_gtm_wideip_cname object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "failure-rcode", value);
 }
 /** failure-rcode-response. Default: `disabled`. */
-static inline bigip_got bigip_gtm_wideip_cname_get_failure_rcode_response(bigip_gtm_wideip_cname object, const char **value) {
+static inline bigip_got
+bigip_gtm_wideip_cname_get_failure_rcode_response(bigip_gtm_wideip_cname object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "failure-rcode-response", value);
 }
 /** failure-rcode-ttl. Default: `0`. */
-static inline bigip_got bigip_gtm_wideip_cname_get_failure_rcode_ttl(bigip_gtm_wideip_cname object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_cname_get_failure_rcode_ttl(bigip_gtm_wideip_cname object,
+                                                                     int64_t *value) {
     return bigip_model_integer(object.observation, "failure-rcode-ttl", value);
 }
 /** last-resort-pool. */
-static inline bigip_got bigip_gtm_wideip_cname_get_last_resort_pool(bigip_gtm_wideip_cname object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_cname_get_last_resort_pool(bigip_gtm_wideip_cname object,
+                                                                    const char **value) {
     return bigip_model_text(object.observation, "last-resort-pool", value);
 }
 /** load-balancing-decision-log-verbosity. Default: `0`. */
-static inline bigip_got bigip_gtm_wideip_cname_get_load_balancing_decision_log_verbosity(bigip_gtm_wideip_cname object, const char **value) {
+static inline bigip_got
+bigip_gtm_wideip_cname_get_load_balancing_decision_log_verbosity(bigip_gtm_wideip_cname object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "load-balancing-decision-log-verbosity", value);
 }
 /** minimal-response. Default: `enabled`. */
-static inline bigip_got bigip_gtm_wideip_cname_get_minimal_response(bigip_gtm_wideip_cname object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_cname_get_minimal_response(bigip_gtm_wideip_cname object,
+                                                                    const char **value) {
     return bigip_model_text(object.observation, "minimal-response", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_gtm_wideip_cname_get_tm_partition(bigip_gtm_wideip_cname object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_cname_get_tm_partition(bigip_gtm_wideip_cname object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** persist-cidr-ipv4. Default: `32`. */
-static inline bigip_got bigip_gtm_wideip_cname_get_persist_cidr_ipv4(bigip_gtm_wideip_cname object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_cname_get_persist_cidr_ipv4(bigip_gtm_wideip_cname object,
+                                                                     int64_t *value) {
     return bigip_model_integer(object.observation, "persist-cidr-ipv4", value);
 }
 /** persist-cidr-ipv6. Default: `128`. */
-static inline bigip_got bigip_gtm_wideip_cname_get_persist_cidr_ipv6(bigip_gtm_wideip_cname object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_cname_get_persist_cidr_ipv6(bigip_gtm_wideip_cname object,
+                                                                     int64_t *value) {
     return bigip_model_integer(object.observation, "persist-cidr-ipv6", value);
 }
 /** persistence. Default: `disabled`. */
-static inline bigip_got bigip_gtm_wideip_cname_get_persistence(bigip_gtm_wideip_cname object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_cname_get_persistence(bigip_gtm_wideip_cname object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "persistence", value);
 }
 /** pool-lb-mode. Default: `round-robin`. */
-static inline bigip_got bigip_gtm_wideip_cname_get_pool_lb_mode(bigip_gtm_wideip_cname object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_cname_get_pool_lb_mode(bigip_gtm_wideip_cname object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "pool-lb-mode", value);
 }
 /** ttl-persistence. Default: `3600`. */
-static inline bigip_got bigip_gtm_wideip_cname_get_ttl_persistence(bigip_gtm_wideip_cname object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_cname_get_ttl_persistence(bigip_gtm_wideip_cname object,
+                                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "ttl-persistence", value);
 }
 /** type. */
-static inline bigip_got bigip_gtm_wideip_cname_get_type(bigip_gtm_wideip_cname object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_cname_get_type(bigip_gtm_wideip_cname object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "type", value);
 }
 /** undefined. */
-static inline bigip_got bigip_gtm_wideip_cname_get_undefined(bigip_gtm_wideip_cname object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_cname_get_undefined(bigip_gtm_wideip_cname object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "undefined", value);
 }
 /** rules. */
-static inline bigip_got bigip_gtm_wideip_cname_get_rules(bigip_gtm_wideip_cname object, bigip_links *value) {
+static inline bigip_got bigip_gtm_wideip_cname_get_rules(bigip_gtm_wideip_cname object,
+                                                         bigip_links *value) {
     return bigip_model_links(object.observation, "rules", value);
 }
 
@@ -5123,7 +6134,8 @@ static inline bigip_got bigip_gtm_wideip_cname_get_rules(bigip_gtm_wideip_cname 
 /** The access to `gtm/wideip/https`: `refer`. */
 #define BIGIP_GTM_WIDEIP_HTTPS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `gtm/wideip/https`. */
-static inline bool bigip_gtm_wideip_https_of(const bigip_observation *observation, bigip_gtm_wideip_https *object) {
+static inline bool bigip_gtm_wideip_https_of(const bigip_observation *observation,
+                                             bigip_gtm_wideip_https *object) {
     return bigip_model_of(observation, "gtm/wideip/https", &object->observation);
 }
 
@@ -5134,15 +6146,18 @@ static inline bool bigip_gtm_wideip_https_of(const bigip_observation *observatio
 /** The access to `gtm/wideip/mx`: `read`. */
 #define BIGIP_GTM_WIDEIP_MX_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/wideip/mx`. */
-static inline bool bigip_gtm_wideip_mx_of(const bigip_observation *observation, bigip_gtm_wideip_mx *object) {
+static inline bool bigip_gtm_wideip_mx_of(const bigip_observation *observation,
+                                          bigip_gtm_wideip_mx *object) {
     return bigip_model_of(observation, "gtm/wideip/mx", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_wideip_mx_get_app_service(bigip_gtm_wideip_mx object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_mx_get_app_service(bigip_gtm_wideip_mx object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_wideip_mx_get_description(bigip_gtm_wideip_mx object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_mx_get_description(bigip_gtm_wideip_mx object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** disabled. Default: `true`. */
@@ -5154,63 +6169,79 @@ static inline bigip_got bigip_gtm_wideip_mx_get_enabled(bigip_gtm_wideip_mx obje
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** failure-rcode. Default: `noerror`. */
-static inline bigip_got bigip_gtm_wideip_mx_get_failure_rcode(bigip_gtm_wideip_mx object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_mx_get_failure_rcode(bigip_gtm_wideip_mx object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "failure-rcode", value);
 }
 /** failure-rcode-response. Default: `disabled`. */
-static inline bigip_got bigip_gtm_wideip_mx_get_failure_rcode_response(bigip_gtm_wideip_mx object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_mx_get_failure_rcode_response(bigip_gtm_wideip_mx object,
+                                                                       const char **value) {
     return bigip_model_text(object.observation, "failure-rcode-response", value);
 }
 /** failure-rcode-ttl. Default: `0`. */
-static inline bigip_got bigip_gtm_wideip_mx_get_failure_rcode_ttl(bigip_gtm_wideip_mx object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_mx_get_failure_rcode_ttl(bigip_gtm_wideip_mx object,
+                                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "failure-rcode-ttl", value);
 }
 /** last-resort-pool. */
-static inline bigip_got bigip_gtm_wideip_mx_get_last_resort_pool(bigip_gtm_wideip_mx object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_mx_get_last_resort_pool(bigip_gtm_wideip_mx object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "last-resort-pool", value);
 }
 /** load-balancing-decision-log-verbosity. Default: `0`. */
-static inline bigip_got bigip_gtm_wideip_mx_get_load_balancing_decision_log_verbosity(bigip_gtm_wideip_mx object, const char **value) {
+static inline bigip_got
+bigip_gtm_wideip_mx_get_load_balancing_decision_log_verbosity(bigip_gtm_wideip_mx object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "load-balancing-decision-log-verbosity", value);
 }
 /** minimal-response. Default: `enabled`. */
-static inline bigip_got bigip_gtm_wideip_mx_get_minimal_response(bigip_gtm_wideip_mx object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_mx_get_minimal_response(bigip_gtm_wideip_mx object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "minimal-response", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_gtm_wideip_mx_get_tm_partition(bigip_gtm_wideip_mx object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_mx_get_tm_partition(bigip_gtm_wideip_mx object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** persist-cidr-ipv4. Default: `32`. */
-static inline bigip_got bigip_gtm_wideip_mx_get_persist_cidr_ipv4(bigip_gtm_wideip_mx object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_mx_get_persist_cidr_ipv4(bigip_gtm_wideip_mx object,
+                                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "persist-cidr-ipv4", value);
 }
 /** persist-cidr-ipv6. Default: `128`. */
-static inline bigip_got bigip_gtm_wideip_mx_get_persist_cidr_ipv6(bigip_gtm_wideip_mx object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_mx_get_persist_cidr_ipv6(bigip_gtm_wideip_mx object,
+                                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "persist-cidr-ipv6", value);
 }
 /** persistence. Default: `disabled`. */
-static inline bigip_got bigip_gtm_wideip_mx_get_persistence(bigip_gtm_wideip_mx object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_mx_get_persistence(bigip_gtm_wideip_mx object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "persistence", value);
 }
 /** pool-lb-mode. Default: `round-robin`. */
-static inline bigip_got bigip_gtm_wideip_mx_get_pool_lb_mode(bigip_gtm_wideip_mx object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_mx_get_pool_lb_mode(bigip_gtm_wideip_mx object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "pool-lb-mode", value);
 }
 /** ttl-persistence. Default: `3600`. */
-static inline bigip_got bigip_gtm_wideip_mx_get_ttl_persistence(bigip_gtm_wideip_mx object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_mx_get_ttl_persistence(bigip_gtm_wideip_mx object,
+                                                                int64_t *value) {
     return bigip_model_integer(object.observation, "ttl-persistence", value);
 }
 /** type. */
-static inline bigip_got bigip_gtm_wideip_mx_get_type(bigip_gtm_wideip_mx object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_mx_get_type(bigip_gtm_wideip_mx object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "type", value);
 }
 /** undefined. */
-static inline bigip_got bigip_gtm_wideip_mx_get_undefined(bigip_gtm_wideip_mx object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_mx_get_undefined(bigip_gtm_wideip_mx object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "undefined", value);
 }
 /** rules. */
-static inline bigip_got bigip_gtm_wideip_mx_get_rules(bigip_gtm_wideip_mx object, bigip_links *value) {
+static inline bigip_got bigip_gtm_wideip_mx_get_rules(bigip_gtm_wideip_mx object,
+                                                      bigip_links *value) {
     return bigip_model_links(object.observation, "rules", value);
 }
 
@@ -5221,83 +6252,105 @@ static inline bigip_got bigip_gtm_wideip_mx_get_rules(bigip_gtm_wideip_mx object
 /** The access to `gtm/wideip/naptr`: `read`. */
 #define BIGIP_GTM_WIDEIP_NAPTR_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/wideip/naptr`. */
-static inline bool bigip_gtm_wideip_naptr_of(const bigip_observation *observation, bigip_gtm_wideip_naptr *object) {
+static inline bool bigip_gtm_wideip_naptr_of(const bigip_observation *observation,
+                                             bigip_gtm_wideip_naptr *object) {
     return bigip_model_of(observation, "gtm/wideip/naptr", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_wideip_naptr_get_app_service(bigip_gtm_wideip_naptr object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_naptr_get_app_service(bigip_gtm_wideip_naptr object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_wideip_naptr_get_description(bigip_gtm_wideip_naptr object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_naptr_get_description(bigip_gtm_wideip_naptr object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** disabled. Default: `true`. */
-static inline bigip_got bigip_gtm_wideip_naptr_get_disabled(bigip_gtm_wideip_naptr object, bool *value) {
+static inline bigip_got bigip_gtm_wideip_naptr_get_disabled(bigip_gtm_wideip_naptr object,
+                                                            bool *value) {
     return bigip_model_flag(object.observation, "disabled", value);
 }
 /** enabled. Default: `true`. */
-static inline bigip_got bigip_gtm_wideip_naptr_get_enabled(bigip_gtm_wideip_naptr object, bool *value) {
+static inline bigip_got bigip_gtm_wideip_naptr_get_enabled(bigip_gtm_wideip_naptr object,
+                                                           bool *value) {
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** failure-rcode. Default: `noerror`. */
-static inline bigip_got bigip_gtm_wideip_naptr_get_failure_rcode(bigip_gtm_wideip_naptr object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_naptr_get_failure_rcode(bigip_gtm_wideip_naptr object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "failure-rcode", value);
 }
 /** failure-rcode-response. Default: `disabled`. */
-static inline bigip_got bigip_gtm_wideip_naptr_get_failure_rcode_response(bigip_gtm_wideip_naptr object, const char **value) {
+static inline bigip_got
+bigip_gtm_wideip_naptr_get_failure_rcode_response(bigip_gtm_wideip_naptr object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "failure-rcode-response", value);
 }
 /** failure-rcode-ttl. Default: `0`. */
-static inline bigip_got bigip_gtm_wideip_naptr_get_failure_rcode_ttl(bigip_gtm_wideip_naptr object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_naptr_get_failure_rcode_ttl(bigip_gtm_wideip_naptr object,
+                                                                     int64_t *value) {
     return bigip_model_integer(object.observation, "failure-rcode-ttl", value);
 }
 /** last-resort-pool. */
-static inline bigip_got bigip_gtm_wideip_naptr_get_last_resort_pool(bigip_gtm_wideip_naptr object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_naptr_get_last_resort_pool(bigip_gtm_wideip_naptr object,
+                                                                    const char **value) {
     return bigip_model_text(object.observation, "last-resort-pool", value);
 }
 /** load-balancing-decision-log-verbosity. Default: `0`. */
-static inline bigip_got bigip_gtm_wideip_naptr_get_load_balancing_decision_log_verbosity(bigip_gtm_wideip_naptr object, const char **value) {
+static inline bigip_got
+bigip_gtm_wideip_naptr_get_load_balancing_decision_log_verbosity(bigip_gtm_wideip_naptr object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "load-balancing-decision-log-verbosity", value);
 }
 /** minimal-response. Default: `enabled`. */
-static inline bigip_got bigip_gtm_wideip_naptr_get_minimal_response(bigip_gtm_wideip_naptr object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_naptr_get_minimal_response(bigip_gtm_wideip_naptr object,
+                                                                    const char **value) {
     return bigip_model_text(object.observation, "minimal-response", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_gtm_wideip_naptr_get_tm_partition(bigip_gtm_wideip_naptr object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_naptr_get_tm_partition(bigip_gtm_wideip_naptr object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** persist-cidr-ipv4. Default: `32`. */
-static inline bigip_got bigip_gtm_wideip_naptr_get_persist_cidr_ipv4(bigip_gtm_wideip_naptr object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_naptr_get_persist_cidr_ipv4(bigip_gtm_wideip_naptr object,
+                                                                     int64_t *value) {
     return bigip_model_integer(object.observation, "persist-cidr-ipv4", value);
 }
 /** persist-cidr-ipv6. Default: `128`. */
-static inline bigip_got bigip_gtm_wideip_naptr_get_persist_cidr_ipv6(bigip_gtm_wideip_naptr object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_naptr_get_persist_cidr_ipv6(bigip_gtm_wideip_naptr object,
+                                                                     int64_t *value) {
     return bigip_model_integer(object.observation, "persist-cidr-ipv6", value);
 }
 /** persistence. Default: `disabled`. */
-static inline bigip_got bigip_gtm_wideip_naptr_get_persistence(bigip_gtm_wideip_naptr object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_naptr_get_persistence(bigip_gtm_wideip_naptr object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "persistence", value);
 }
 /** pool-lb-mode. Default: `round-robin`. */
-static inline bigip_got bigip_gtm_wideip_naptr_get_pool_lb_mode(bigip_gtm_wideip_naptr object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_naptr_get_pool_lb_mode(bigip_gtm_wideip_naptr object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "pool-lb-mode", value);
 }
 /** ttl-persistence. Default: `3600`. */
-static inline bigip_got bigip_gtm_wideip_naptr_get_ttl_persistence(bigip_gtm_wideip_naptr object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_naptr_get_ttl_persistence(bigip_gtm_wideip_naptr object,
+                                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "ttl-persistence", value);
 }
 /** type. */
-static inline bigip_got bigip_gtm_wideip_naptr_get_type(bigip_gtm_wideip_naptr object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_naptr_get_type(bigip_gtm_wideip_naptr object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "type", value);
 }
 /** undefined. */
-static inline bigip_got bigip_gtm_wideip_naptr_get_undefined(bigip_gtm_wideip_naptr object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_naptr_get_undefined(bigip_gtm_wideip_naptr object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "undefined", value);
 }
 /** rules. */
-static inline bigip_got bigip_gtm_wideip_naptr_get_rules(bigip_gtm_wideip_naptr object, bigip_links *value) {
+static inline bigip_got bigip_gtm_wideip_naptr_get_rules(bigip_gtm_wideip_naptr object,
+                                                         bigip_links *value) {
     return bigip_model_links(object.observation, "rules", value);
 }
 
@@ -5308,19 +6361,23 @@ static inline bigip_got bigip_gtm_wideip_naptr_get_rules(bigip_gtm_wideip_naptr 
 /** The access to `gtm/wideip/srv`: `read`. */
 #define BIGIP_GTM_WIDEIP_SRV_ACCESS "read"
 /** True, and the object, if the observation has the kind `gtm/wideip/srv`. */
-static inline bool bigip_gtm_wideip_srv_of(const bigip_observation *observation, bigip_gtm_wideip_srv *object) {
+static inline bool bigip_gtm_wideip_srv_of(const bigip_observation *observation,
+                                           bigip_gtm_wideip_srv *object) {
     return bigip_model_of(observation, "gtm/wideip/srv", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_gtm_wideip_srv_get_app_service(bigip_gtm_wideip_srv object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_srv_get_app_service(bigip_gtm_wideip_srv object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_gtm_wideip_srv_get_description(bigip_gtm_wideip_srv object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_srv_get_description(bigip_gtm_wideip_srv object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** disabled. Default: `true`. */
-static inline bigip_got bigip_gtm_wideip_srv_get_disabled(bigip_gtm_wideip_srv object, bool *value) {
+static inline bigip_got bigip_gtm_wideip_srv_get_disabled(bigip_gtm_wideip_srv object,
+                                                          bool *value) {
     return bigip_model_flag(object.observation, "disabled", value);
 }
 /** enabled. Default: `true`. */
@@ -5328,63 +6385,79 @@ static inline bigip_got bigip_gtm_wideip_srv_get_enabled(bigip_gtm_wideip_srv ob
     return bigip_model_flag(object.observation, "enabled", value);
 }
 /** failure-rcode. Default: `noerror`. */
-static inline bigip_got bigip_gtm_wideip_srv_get_failure_rcode(bigip_gtm_wideip_srv object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_srv_get_failure_rcode(bigip_gtm_wideip_srv object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "failure-rcode", value);
 }
 /** failure-rcode-response. Default: `disabled`. */
-static inline bigip_got bigip_gtm_wideip_srv_get_failure_rcode_response(bigip_gtm_wideip_srv object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_srv_get_failure_rcode_response(bigip_gtm_wideip_srv object,
+                                                                        const char **value) {
     return bigip_model_text(object.observation, "failure-rcode-response", value);
 }
 /** failure-rcode-ttl. Default: `0`. */
-static inline bigip_got bigip_gtm_wideip_srv_get_failure_rcode_ttl(bigip_gtm_wideip_srv object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_srv_get_failure_rcode_ttl(bigip_gtm_wideip_srv object,
+                                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "failure-rcode-ttl", value);
 }
 /** last-resort-pool. */
-static inline bigip_got bigip_gtm_wideip_srv_get_last_resort_pool(bigip_gtm_wideip_srv object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_srv_get_last_resort_pool(bigip_gtm_wideip_srv object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "last-resort-pool", value);
 }
 /** load-balancing-decision-log-verbosity. Default: `0`. */
-static inline bigip_got bigip_gtm_wideip_srv_get_load_balancing_decision_log_verbosity(bigip_gtm_wideip_srv object, const char **value) {
+static inline bigip_got
+bigip_gtm_wideip_srv_get_load_balancing_decision_log_verbosity(bigip_gtm_wideip_srv object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "load-balancing-decision-log-verbosity", value);
 }
 /** minimal-response. Default: `enabled`. */
-static inline bigip_got bigip_gtm_wideip_srv_get_minimal_response(bigip_gtm_wideip_srv object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_srv_get_minimal_response(bigip_gtm_wideip_srv object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "minimal-response", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_gtm_wideip_srv_get_tm_partition(bigip_gtm_wideip_srv object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_srv_get_tm_partition(bigip_gtm_wideip_srv object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** persist-cidr-ipv4. Default: `32`. */
-static inline bigip_got bigip_gtm_wideip_srv_get_persist_cidr_ipv4(bigip_gtm_wideip_srv object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_srv_get_persist_cidr_ipv4(bigip_gtm_wideip_srv object,
+                                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "persist-cidr-ipv4", value);
 }
 /** persist-cidr-ipv6. Default: `128`. */
-static inline bigip_got bigip_gtm_wideip_srv_get_persist_cidr_ipv6(bigip_gtm_wideip_srv object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_srv_get_persist_cidr_ipv6(bigip_gtm_wideip_srv object,
+                                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "persist-cidr-ipv6", value);
 }
 /** persistence. Default: `disabled`. */
-static inline bigip_got bigip_gtm_wideip_srv_get_persistence(bigip_gtm_wideip_srv object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_srv_get_persistence(bigip_gtm_wideip_srv object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "persistence", value);
 }
 /** pool-lb-mode. Default: `round-robin`. */
-static inline bigip_got bigip_gtm_wideip_srv_get_pool_lb_mode(bigip_gtm_wideip_srv object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_srv_get_pool_lb_mode(bigip_gtm_wideip_srv object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "pool-lb-mode", value);
 }
 /** ttl-persistence. Default: `3600`. */
-static inline bigip_got bigip_gtm_wideip_srv_get_ttl_persistence(bigip_gtm_wideip_srv object, int64_t *value) {
+static inline bigip_got bigip_gtm_wideip_srv_get_ttl_persistence(bigip_gtm_wideip_srv object,
+                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "ttl-persistence", value);
 }
 /** type. */
-static inline bigip_got bigip_gtm_wideip_srv_get_type(bigip_gtm_wideip_srv object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_srv_get_type(bigip_gtm_wideip_srv object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "type", value);
 }
 /** undefined. */
-static inline bigip_got bigip_gtm_wideip_srv_get_undefined(bigip_gtm_wideip_srv object, const char **value) {
+static inline bigip_got bigip_gtm_wideip_srv_get_undefined(bigip_gtm_wideip_srv object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "undefined", value);
 }
 /** rules. */
-static inline bigip_got bigip_gtm_wideip_srv_get_rules(bigip_gtm_wideip_srv object, bigip_links *value) {
+static inline bigip_got bigip_gtm_wideip_srv_get_rules(bigip_gtm_wideip_srv object,
+                                                       bigip_links *value) {
     return bigip_model_links(object.observation, "rules", value);
 }
 
@@ -5395,7 +6468,8 @@ static inline bigip_got bigip_gtm_wideip_srv_get_rules(bigip_gtm_wideip_srv obje
 /** The access to `gtm/wideip/svcb`: `refer`. */
 #define BIGIP_GTM_WIDEIP_SVCB_ACCESS "refer"
 /** True, and the object, if the observation has the kind `gtm/wideip/svcb`. */
-static inline bool bigip_gtm_wideip_svcb_of(const bigip_observation *observation, bigip_gtm_wideip_svcb *object) {
+static inline bool bigip_gtm_wideip_svcb_of(const bigip_observation *observation,
+                                            bigip_gtm_wideip_svcb *object) {
     return bigip_model_of(observation, "gtm/wideip/svcb", &object->observation);
 }
 

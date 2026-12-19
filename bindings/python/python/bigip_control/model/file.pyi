@@ -9,7 +9,6 @@ from typing import ClassVar
 from bigip_control.model import addresses
 from bigip_control.model._kinds import Edit, Object, PartsEdit
 
-
 class ApmAaaKerberosKeytabFile(Object):
     """file/apm/aaa/kerberos-keytab-file.
 
@@ -18,7 +17,6 @@ class ApmAaaKerberosKeytabFile(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ApmAaaPingAccessPropertiesFiles(Object):
     """file/apm/aaa/ping-access-properties-files.
@@ -29,7 +27,6 @@ class ApmAaaPingAccessPropertiesFiles(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ApmAaaSecuridConfigFiles(Object):
     """file/apm/aaa/securid-config-files.
 
@@ -38,7 +35,6 @@ class ApmAaaSecuridConfigFiles(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ApmEpsecEpsecFileObject(Object):
     """file/apm/epsec/epsec-file-object.
@@ -49,7 +45,6 @@ class ApmEpsecEpsecFileObject(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ApmPolicyCustomizationGroup(Object):
     """file/apm/policy/customization-group.
 
@@ -58,7 +53,6 @@ class ApmPolicyCustomizationGroup(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 class ApmPolicyCustomizationImageFile(Object):
     """file/apm/policy/customization-image-file.
@@ -69,7 +63,6 @@ class ApmPolicyCustomizationImageFile(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ApmPolicyCustomizationTemplateFile(Object):
     """file/apm/policy/customization-template-file.
 
@@ -79,7 +72,6 @@ class ApmPolicyCustomizationTemplateFile(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
-
 class ApmResourceSandboxFile(Object):
     """file/apm/resource/sandbox-file.
 
@@ -88,7 +80,6 @@ class ApmResourceSandboxFile(Object):
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
-
 
 __all__ = [
     "ApmAaaKerberosKeytabFile",

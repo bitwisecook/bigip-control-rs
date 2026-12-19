@@ -216,7 +216,8 @@ static inline bool bigip_util_of(const bigip_observation *observation, bigip_uti
 /** The access to `util/ccmode`: `refer`. */
 #define BIGIP_UTIL_CCMODE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `util/ccmode`. */
-static inline bool bigip_util_ccmode_of(const bigip_observation *observation, bigip_util_ccmode *object) {
+static inline bool bigip_util_ccmode_of(const bigip_observation *observation,
+                                        bigip_util_ccmode *object) {
     return bigip_model_of(observation, "util/ccmode", &object->observation);
 }
 
@@ -227,7 +228,8 @@ static inline bool bigip_util_ccmode_of(const bigip_observation *observation, bi
 /** The access to `util/clientssl-ciphers`: `refer`. */
 #define BIGIP_UTIL_CLIENTSSL_CIPHERS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `util/clientssl-ciphers`. */
-static inline bool bigip_util_clientssl_ciphers_of(const bigip_observation *observation, bigip_util_clientssl_ciphers *object) {
+static inline bool bigip_util_clientssl_ciphers_of(const bigip_observation *observation,
+                                                   bigip_util_clientssl_ciphers *object) {
     return bigip_model_of(observation, "util/clientssl-ciphers", &object->observation);
 }
 
@@ -238,7 +240,8 @@ static inline bool bigip_util_clientssl_ciphers_of(const bigip_observation *obse
 /** The access to `util/diadb`: `refer`. */
 #define BIGIP_UTIL_DIADB_ACCESS "refer"
 /** True, and the object, if the observation has the kind `util/diadb`. */
-static inline bool bigip_util_diadb_of(const bigip_observation *observation, bigip_util_diadb *object) {
+static inline bool bigip_util_diadb_of(const bigip_observation *observation,
+                                       bigip_util_diadb *object) {
     return bigip_model_of(observation, "util/diadb", &object->observation);
 }
 
@@ -249,7 +252,8 @@ static inline bool bigip_util_diadb_of(const bigip_observation *observation, big
 /** The access to `util/dnatutil`: `refer`. */
 #define BIGIP_UTIL_DNATUTIL_ACCESS "refer"
 /** True, and the object, if the observation has the kind `util/dnatutil`. */
-static inline bool bigip_util_dnatutil_of(const bigip_observation *observation, bigip_util_dnatutil *object) {
+static inline bool bigip_util_dnatutil_of(const bigip_observation *observation,
+                                          bigip_util_dnatutil *object) {
     return bigip_model_of(observation, "util/dnatutil", &object->observation);
 }
 
@@ -260,7 +264,8 @@ static inline bool bigip_util_dnatutil_of(const bigip_observation *observation, 
 /** The access to `util/establish/adfs/trust`: `refer`. */
 #define BIGIP_UTIL_ESTABLISH_ADFS_TRUST_ACCESS "refer"
 /** True, and the object, if the observation has the kind `util/establish/adfs/trust`. */
-static inline bool bigip_util_establish_adfs_trust_of(const bigip_observation *observation, bigip_util_establish_adfs_trust *object) {
+static inline bool bigip_util_establish_adfs_trust_of(const bigip_observation *observation,
+                                                      bigip_util_establish_adfs_trust *object) {
     return bigip_model_of(observation, "util/establish/adfs/trust", &object->observation);
 }
 
@@ -271,7 +276,8 @@ static inline bool bigip_util_establish_adfs_trust_of(const bigip_observation *o
 /** The access to `util/finalize/custom/ami`: `refer`. */
 #define BIGIP_UTIL_FINALIZE_CUSTOM_AMI_ACCESS "refer"
 /** True, and the object, if the observation has the kind `util/finalize/custom/ami`. */
-static inline bool bigip_util_finalize_custom_ami_of(const bigip_observation *observation, bigip_util_finalize_custom_ami *object) {
+static inline bool bigip_util_finalize_custom_ami_of(const bigip_observation *observation,
+                                                     bigip_util_finalize_custom_ami *object) {
     return bigip_model_of(observation, "util/finalize/custom/ami", &object->observation);
 }
 
@@ -282,7 +288,8 @@ static inline bool bigip_util_finalize_custom_ami_of(const bigip_observation *ob
 /** The access to `util/geodb`: `refer`. */
 #define BIGIP_UTIL_GEODB_ACCESS "refer"
 /** True, and the object, if the observation has the kind `util/geodb`. */
-static inline bool bigip_util_geodb_of(const bigip_observation *observation, bigip_util_geodb *object) {
+static inline bool bigip_util_geodb_of(const bigip_observation *observation,
+                                       bigip_util_geodb *object) {
     return bigip_model_of(observation, "util/geodb", &object->observation);
 }
 
@@ -293,7 +300,8 @@ static inline bool bigip_util_geodb_of(const bigip_observation *observation, big
 /** The access to `util/geoutil`: `refer`. */
 #define BIGIP_UTIL_GEOUTIL_ACCESS "refer"
 /** True, and the object, if the observation has the kind `util/geoutil`. */
-static inline bool bigip_util_geoutil_of(const bigip_observation *observation, bigip_util_geoutil *object) {
+static inline bool bigip_util_geoutil_of(const bigip_observation *observation,
+                                         bigip_util_geoutil *object) {
     return bigip_model_of(observation, "util/geoutil", &object->observation);
 }
 
@@ -304,7 +312,8 @@ static inline bool bigip_util_geoutil_of(const bigip_observation *observation, b
 /** The access to `util/ihealth`: `refer`. */
 #define BIGIP_UTIL_IHEALTH_ACCESS "refer"
 /** True, and the object, if the observation has the kind `util/ihealth`. */
-static inline bool bigip_util_ihealth_of(const bigip_observation *observation, bigip_util_ihealth *object) {
+static inline bool bigip_util_ihealth_of(const bigip_observation *observation,
+                                         bigip_util_ihealth *object) {
     return bigip_model_of(observation, "util/ihealth", &object->observation);
 }
 
@@ -315,7 +324,8 @@ static inline bool bigip_util_ihealth_of(const bigip_observation *observation, b
 /** The access to `util/ipsecalgdb`: `refer`. */
 #define BIGIP_UTIL_IPSECALGDB_ACCESS "refer"
 /** True, and the object, if the observation has the kind `util/ipsecalgdb`. */
-static inline bool bigip_util_ipsecalgdb_of(const bigip_observation *observation, bigip_util_ipsecalgdb *object) {
+static inline bool bigip_util_ipsecalgdb_of(const bigip_observation *observation,
+                                            bigip_util_ipsecalgdb *object) {
     return bigip_model_of(observation, "util/ipsecalgdb", &object->observation);
 }
 
@@ -326,7 +336,8 @@ static inline bool bigip_util_ipsecalgdb_of(const bigip_observation *observation
 /** The access to `util/lsndb`: `refer`. */
 #define BIGIP_UTIL_LSNDB_ACCESS "refer"
 /** True, and the object, if the observation has the kind `util/lsndb`. */
-static inline bool bigip_util_lsndb_of(const bigip_observation *observation, bigip_util_lsndb *object) {
+static inline bool bigip_util_lsndb_of(const bigip_observation *observation,
+                                       bigip_util_lsndb *object) {
     return bigip_model_of(observation, "util/lsndb", &object->observation);
 }
 
@@ -337,7 +348,8 @@ static inline bool bigip_util_lsndb_of(const bigip_observation *observation, big
 /** The access to `util/platform/check`: `refer`. */
 #define BIGIP_UTIL_PLATFORM_CHECK_ACCESS "refer"
 /** True, and the object, if the observation has the kind `util/platform/check`. */
-static inline bool bigip_util_platform_check_of(const bigip_observation *observation, bigip_util_platform_check *object) {
+static inline bool bigip_util_platform_check_of(const bigip_observation *observation,
+                                                bigip_util_platform_check *object) {
     return bigip_model_of(observation, "util/platform/check", &object->observation);
 }
 
@@ -348,7 +360,8 @@ static inline bool bigip_util_platform_check_of(const bigip_observation *observa
 /** The access to `util/platform/diag`: `refer`. */
 #define BIGIP_UTIL_PLATFORM_DIAG_ACCESS "refer"
 /** True, and the object, if the observation has the kind `util/platform/diag`. */
-static inline bool bigip_util_platform_diag_of(const bigip_observation *observation, bigip_util_platform_diag *object) {
+static inline bool bigip_util_platform_diag_of(const bigip_observation *observation,
+                                               bigip_util_platform_diag *object) {
     return bigip_model_of(observation, "util/platform/diag", &object->observation);
 }
 
@@ -359,7 +372,8 @@ static inline bool bigip_util_platform_diag_of(const bigip_observation *observat
 /** The access to `util/qkcloud`: `refer`. */
 #define BIGIP_UTIL_QKCLOUD_ACCESS "refer"
 /** True, and the object, if the observation has the kind `util/qkcloud`. */
-static inline bool bigip_util_qkcloud_of(const bigip_observation *observation, bigip_util_qkcloud *object) {
+static inline bool bigip_util_qkcloud_of(const bigip_observation *observation,
+                                         bigip_util_qkcloud *object) {
     return bigip_model_of(observation, "util/qkcloud", &object->observation);
 }
 
@@ -370,7 +384,8 @@ static inline bool bigip_util_qkcloud_of(const bigip_observation *observation, b
 /** The access to `util/serverssl-ciphers`: `refer`. */
 #define BIGIP_UTIL_SERVERSSL_CIPHERS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `util/serverssl-ciphers`. */
-static inline bool bigip_util_serverssl_ciphers_of(const bigip_observation *observation, bigip_util_serverssl_ciphers *object) {
+static inline bool bigip_util_serverssl_ciphers_of(const bigip_observation *observation,
+                                                   bigip_util_serverssl_ciphers *object) {
     return bigip_model_of(observation, "util/serverssl-ciphers", &object->observation);
 }
 
@@ -381,7 +396,8 @@ static inline bool bigip_util_serverssl_ciphers_of(const bigip_observation *obse
 /** The access to `util/sipdb`: `refer`. */
 #define BIGIP_UTIL_SIPDB_ACCESS "refer"
 /** True, and the object, if the observation has the kind `util/sipdb`. */
-static inline bool bigip_util_sipdb_of(const bigip_observation *observation, bigip_util_sipdb *object) {
+static inline bool bigip_util_sipdb_of(const bigip_observation *observation,
+                                       bigip_util_sipdb *object) {
     return bigip_model_of(observation, "util/sipdb", &object->observation);
 }
 
@@ -392,7 +408,8 @@ static inline bool bigip_util_sipdb_of(const bigip_observation *observation, big
 /** The access to `util/ssh/keyswap`: `refer`. */
 #define BIGIP_UTIL_SSH_KEYSWAP_ACCESS "refer"
 /** True, and the object, if the observation has the kind `util/ssh/keyswap`. */
-static inline bool bigip_util_ssh_keyswap_of(const bigip_observation *observation, bigip_util_ssh_keyswap *object) {
+static inline bool bigip_util_ssh_keyswap_of(const bigip_observation *observation,
+                                             bigip_util_ssh_keyswap *object) {
     return bigip_model_of(observation, "util/ssh/keyswap", &object->observation);
 }
 
@@ -403,15 +420,18 @@ static inline bool bigip_util_ssh_keyswap_of(const bigip_observation *observatio
 /** The access to `util/test-monitor`: `read`. */
 #define BIGIP_UTIL_TEST_MONITOR_ACCESS "read"
 /** True, and the object, if the observation has the kind `util/test-monitor`. */
-static inline bool bigip_util_test_monitor_of(const bigip_observation *observation, bigip_util_test_monitor *object) {
+static inline bool bigip_util_test_monitor_of(const bigip_observation *observation,
+                                              bigip_util_test_monitor *object) {
     return bigip_model_of(observation, "util/test-monitor", &object->observation);
 }
 /** address. */
-static inline bigip_got bigip_util_test_monitor_get_address(bigip_util_test_monitor object, const char **value) {
+static inline bigip_got bigip_util_test_monitor_get_address(bigip_util_test_monitor object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "address", value);
 }
 /** port. */
-static inline bigip_got bigip_util_test_monitor_get_port(bigip_util_test_monitor object, const char **value) {
+static inline bigip_got bigip_util_test_monitor_get_port(bigip_util_test_monitor object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "port", value);
 }
 
@@ -422,7 +442,8 @@ static inline bigip_got bigip_util_test_monitor_get_port(bigip_util_test_monitor
 /** The access to `util/verify/encryption`: `refer`. */
 #define BIGIP_UTIL_VERIFY_ENCRYPTION_ACCESS "refer"
 /** True, and the object, if the observation has the kind `util/verify/encryption`. */
-static inline bool bigip_util_verify_encryption_of(const bigip_observation *observation, bigip_util_verify_encryption *object) {
+static inline bool bigip_util_verify_encryption_of(const bigip_observation *observation,
+                                                   bigip_util_verify_encryption *object) {
     return bigip_model_of(observation, "util/verify/encryption", &object->observation);
 }
 

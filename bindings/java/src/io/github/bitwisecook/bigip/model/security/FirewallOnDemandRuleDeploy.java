@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * security/firewall/on-demand-rule-deploy.
@@ -30,7 +31,9 @@ public final class FirewallOnDemandRuleDeploy extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public FirewallOnDemandRuleDeploy(Observation observation) { super(KIND, ACCESS, observation); }
+    public FirewallOnDemandRuleDeploy(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class FirewallOnDemandRuleDeploy extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, FirewallOnDemandRuleDeploy> allIn(View view) { return all(view, KIND, FirewallOnDemandRuleDeploy::new); }
+    public static Map<String, FirewallOnDemandRuleDeploy> allIn(View view) {
+        return all(view, KIND, FirewallOnDemandRuleDeploy::new);
+    }
 
     /**
      * mode. Default: <code>disabled</code>.
@@ -46,5 +51,7 @@ public final class FirewallOnDemandRuleDeploy extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mode() { return readText("mode"); }
+    public Optional<String> mode() {
+        return readText("mode");
+    }
 }

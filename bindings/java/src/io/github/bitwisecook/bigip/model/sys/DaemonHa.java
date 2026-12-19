@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/daemon-ha.
@@ -31,7 +32,9 @@ public final class DaemonHa extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DaemonHa(Observation observation) { super(KIND, ACCESS, observation); }
+    public DaemonHa(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class DaemonHa extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, DaemonHa> allIn(View view) { return all(view, KIND, DaemonHa::new); }
+    public static Map<String, DaemonHa> allIn(View view) {
+        return all(view, KIND, DaemonHa::new);
+    }
 
     /**
      * description.
@@ -47,7 +52,9 @@ public final class DaemonHa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * heartbeat. Default: <code>enabled</code>.
@@ -55,7 +62,9 @@ public final class DaemonHa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> heartbeat() { return readText("heartbeat"); }
+    public Optional<String> heartbeat() {
+        return readText("heartbeat");
+    }
 
     /**
      * heartbeat-action. Default: <code>restart</code>.
@@ -63,7 +72,9 @@ public final class DaemonHa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> heartbeatAction() { return readText("heartbeat-action"); }
+    public Optional<String> heartbeatAction() {
+        return readText("heartbeat-action");
+    }
 
     /**
      * not-running-action. Default: <code>go-offline-downlinks</code>.
@@ -71,7 +82,9 @@ public final class DaemonHa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> notRunningAction() { return readText("not-running-action"); }
+    public Optional<String> notRunningAction() {
+        return readText("not-running-action");
+    }
 
     /**
      * running. Default: <code>disabled</code>.
@@ -79,7 +92,9 @@ public final class DaemonHa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> running() { return readText("running"); }
+    public Optional<String> running() {
+        return readText("running");
+    }
 
     /**
      * running-timeout. Default: <code>10</code>.
@@ -87,5 +102,7 @@ public final class DaemonHa extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong runningTimeout() { return readInteger("running-timeout"); }
+    public OptionalLong runningTimeout() {
+        return readInteger("running-timeout");
+    }
 }

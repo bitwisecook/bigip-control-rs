@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/policy/agent/otp-generate.
@@ -31,7 +32,9 @@ public final class PolicyAgentOtpGenerate extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyAgentOtpGenerate(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicyAgentOtpGenerate(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class PolicyAgentOtpGenerate extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicyAgentOtpGenerate> allIn(View view) { return all(view, KIND, PolicyAgentOtpGenerate::new); }
+    public static Map<String, PolicyAgentOtpGenerate> allIn(View view) {
+        return all(view, KIND, PolicyAgentOtpGenerate::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class PolicyAgentOtpGenerate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * otp-length. Default: <code>6</code>.
@@ -55,7 +62,9 @@ public final class PolicyAgentOtpGenerate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong otpLength() { return readInteger("otp-length"); }
+    public OptionalLong otpLength() {
+        return readInteger("otp-length");
+    }
 
     /**
      * otp-timeout. Default: <code>300</code>.
@@ -63,7 +72,9 @@ public final class PolicyAgentOtpGenerate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong otpTimeout() { return readInteger("otp-timeout"); }
+    public OptionalLong otpTimeout() {
+        return readInteger("otp-timeout");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -71,5 +82,7 @@ public final class PolicyAgentOtpGenerate extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 }

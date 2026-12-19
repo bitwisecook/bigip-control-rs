@@ -32,19 +32,12 @@ import io.github.bitwisecook.bigip.model.ltm.CipherGroupEdit
 import io.github.bitwisecook.bigip.model.ltm.CipherRule
 import io.github.bitwisecook.bigip.model.ltm.CipherRuleEdit
 import io.github.bitwisecook.bigip.model.ltm.ClassificationApplication
-import io.github.bitwisecook.bigip.model.ltm.ClassificationAutoUpdateSettings
-import io.github.bitwisecook.bigip.model.ltm.ClassificationAutoUpdateStatus
 import io.github.bitwisecook.bigip.model.ltm.ClassificationCategory
 import io.github.bitwisecook.bigip.model.ltm.ClassificationCe
 import io.github.bitwisecook.bigip.model.ltm.ClassificationSignatureDefinition
 import io.github.bitwisecook.bigip.model.ltm.ClassificationSignatureUpdateSchedule
 import io.github.bitwisecook.bigip.model.ltm.ClassificationSignatureVersion
-import io.github.bitwisecook.bigip.model.ltm.ClassificationSignatures
-import io.github.bitwisecook.bigip.model.ltm.ClassificationStatsApplication
-import io.github.bitwisecook.bigip.model.ltm.ClassificationStatsUrlCategory
-import io.github.bitwisecook.bigip.model.ltm.ClassificationStatsUrlcatCloud
 import io.github.bitwisecook.bigip.model.ltm.ClassificationUpdateSignatures
-import io.github.bitwisecook.bigip.model.ltm.ClassificationUpdates
 import io.github.bitwisecook.bigip.model.ltm.ClassificationUrlCatPolicy
 import io.github.bitwisecook.bigip.model.ltm.ClassificationUrlCategory
 import io.github.bitwisecook.bigip.model.ltm.ClassificationUrldbFeedList
@@ -56,7 +49,6 @@ import io.github.bitwisecook.bigip.model.ltm.DataGroupInternal
 import io.github.bitwisecook.bigip.model.ltm.DefaultNodeMonitor
 import io.github.bitwisecook.bigip.model.ltm.DnsAnalyticsGlobalSettings
 import io.github.bitwisecook.bigip.model.ltm.DnsCacheGlobalSettings
-import io.github.bitwisecook.bigip.model.ltm.DnsCacheRecordsAll
 import io.github.bitwisecook.bigip.model.ltm.DnsCacheRecordsKey
 import io.github.bitwisecook.bigip.model.ltm.DnsCacheRecordsMsg
 import io.github.bitwisecook.bigip.model.ltm.DnsCacheRecordsNameserver
@@ -64,19 +56,14 @@ import io.github.bitwisecook.bigip.model.ltm.DnsCacheRecordsRrset
 import io.github.bitwisecook.bigip.model.ltm.DnsCacheResolver
 import io.github.bitwisecook.bigip.model.ltm.DnsCacheTransparent
 import io.github.bitwisecook.bigip.model.ltm.DnsCacheValidatingResolver
-import io.github.bitwisecook.bigip.model.ltm.DnsDnsExpressDb
 import io.github.bitwisecook.bigip.model.ltm.DnsDnssecKey
 import io.github.bitwisecook.bigip.model.ltm.DnsDnssecZone
-import io.github.bitwisecook.bigip.model.ltm.DnsDnssecZoneExternalDelegations
-import io.github.bitwisecook.bigip.model.ltm.DnsHpkeKey
-import io.github.bitwisecook.bigip.model.ltm.DnsHpkeProfile
 import io.github.bitwisecook.bigip.model.ltm.DnsNameserver
 import io.github.bitwisecook.bigip.model.ltm.DnsTsigKey
 import io.github.bitwisecook.bigip.model.ltm.DnsZone
 import io.github.bitwisecook.bigip.model.ltm.EvictionPolicy
 import io.github.bitwisecook.bigip.model.ltm.GlobalSettingsConnection
 import io.github.bitwisecook.bigip.model.ltm.GlobalSettingsGeneral
-import io.github.bitwisecook.bigip.model.ltm.GlobalSettingsRule
 import io.github.bitwisecook.bigip.model.ltm.GlobalSettingsTrafficControl
 import io.github.bitwisecook.bigip.model.ltm.HtmlRuleCommentRaiseEvent
 import io.github.bitwisecook.bigip.model.ltm.HtmlRuleCommentRemove
@@ -86,46 +73,8 @@ import io.github.bitwisecook.bigip.model.ltm.HtmlRuleTagRaiseEvent
 import io.github.bitwisecook.bigip.model.ltm.HtmlRuleTagRemove
 import io.github.bitwisecook.bigip.model.ltm.HtmlRuleTagRemoveAttribute
 import io.github.bitwisecook.bigip.model.ltm.Ifile
-import io.github.bitwisecook.bigip.model.ltm.IruleCmd
-import io.github.bitwisecook.bigip.model.ltm.IruleEvent
-import io.github.bitwisecook.bigip.model.ltm.IruleManIndex
-import io.github.bitwisecook.bigip.model.ltm.IruleNs
 import io.github.bitwisecook.bigip.model.ltm.LsnLogProfile
 import io.github.bitwisecook.bigip.model.ltm.LsnPool
-import io.github.bitwisecook.bigip.model.ltm.Ltm
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingDiameterPeer
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingDiameterPmbrStatsRouter
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingDiameterPmbrStatsSession
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingDiameterProfileRouter
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingDiameterProfileSession
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingDiameterRoute
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingDiameterTransportConfig
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingDiameterTransportConfigProfiles
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingGenericPeer
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingGenericPmbrStatsProtocol
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingGenericPmbrStatsRouter
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingGenericProtocol
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingGenericRoute
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingGenericRouter
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingGenericTransportConfig
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingGenericTransportConfigProfiles
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingMqttPeer
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingMqttPmbrStatsRouter
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingMqttPmbrStatsSession
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingMqttProfileRouter
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingMqttProfileSession
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingMqttRoute
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingMqttTransportConfig
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingMqttTransportConfigProfiles
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingSipPeer
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingSipPmbrStatsRouter
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingSipPmbrStatsSession
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingSipProfileRouter
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingSipProfileSession
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingSipRoute
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingSipTransportConfig
-import io.github.bitwisecook.bigip.model.ltm.MessageRoutingSipTransportConfigProfiles
-import io.github.bitwisecook.bigip.model.ltm.MonitorArp
 import io.github.bitwisecook.bigip.model.ltm.MonitorDiameter
 import io.github.bitwisecook.bigip.model.ltm.MonitorDns
 import io.github.bitwisecook.bigip.model.ltm.MonitorExternal
@@ -133,14 +82,12 @@ import io.github.bitwisecook.bigip.model.ltm.MonitorFirepass
 import io.github.bitwisecook.bigip.model.ltm.MonitorFtp
 import io.github.bitwisecook.bigip.model.ltm.MonitorGatewayIcmp
 import io.github.bitwisecook.bigip.model.ltm.MonitorHttp
-import io.github.bitwisecook.bigip.model.ltm.MonitorHttp2
 import io.github.bitwisecook.bigip.model.ltm.MonitorHttps
 import io.github.bitwisecook.bigip.model.ltm.MonitorIcmp
 import io.github.bitwisecook.bigip.model.ltm.MonitorImap
 import io.github.bitwisecook.bigip.model.ltm.MonitorInband
 import io.github.bitwisecook.bigip.model.ltm.MonitorLdap
 import io.github.bitwisecook.bigip.model.ltm.MonitorModuleScore
-import io.github.bitwisecook.bigip.model.ltm.MonitorMqtt
 import io.github.bitwisecook.bigip.model.ltm.MonitorMssql
 import io.github.bitwisecook.bigip.model.ltm.MonitorMysql
 import io.github.bitwisecook.bigip.model.ltm.MonitorNntp
@@ -168,7 +115,6 @@ import io.github.bitwisecook.bigip.model.ltm.MonitorVirtualLocation
 import io.github.bitwisecook.bigip.model.ltm.MonitorWap
 import io.github.bitwisecook.bigip.model.ltm.MonitorWmi
 import io.github.bitwisecook.bigip.model.ltm.Nat
-import io.github.bitwisecook.bigip.model.ltm.NatStats
 import io.github.bitwisecook.bigip.model.ltm.Node
 import io.github.bitwisecook.bigip.model.ltm.NodeEdit
 import io.github.bitwisecook.bigip.model.ltm.PersistenceCookie
@@ -176,7 +122,6 @@ import io.github.bitwisecook.bigip.model.ltm.PersistenceDestAddr
 import io.github.bitwisecook.bigip.model.ltm.PersistenceGlobalSettings
 import io.github.bitwisecook.bigip.model.ltm.PersistenceHash
 import io.github.bitwisecook.bigip.model.ltm.PersistenceHost
-import io.github.bitwisecook.bigip.model.ltm.PersistenceMcp
 import io.github.bitwisecook.bigip.model.ltm.PersistenceMsrdp
 import io.github.bitwisecook.bigip.model.ltm.PersistencePersistRecords
 import io.github.bitwisecook.bigip.model.ltm.PersistenceSip
@@ -193,97 +138,71 @@ import io.github.bitwisecook.bigip.model.ltm.Pool
 import io.github.bitwisecook.bigip.model.ltm.PoolEdit
 import io.github.bitwisecook.bigip.model.ltm.PoolMembers
 import io.github.bitwisecook.bigip.model.ltm.PoolMembersEdit
-import io.github.bitwisecook.bigip.model.ltm.ProfileAimcp
 import io.github.bitwisecook.bigip.model.ltm.ProfileAnalytics
-import io.github.bitwisecook.bigip.model.ltm.ProfileAnalyticsAlerts
-import io.github.bitwisecook.bigip.model.ltm.ProfileAnalyticsTrafficCapture
 import io.github.bitwisecook.bigip.model.ltm.ProfileCertificateAuthority
 import io.github.bitwisecook.bigip.model.ltm.ProfileClassification
 import io.github.bitwisecook.bigip.model.ltm.ProfileClientLdap
 import io.github.bitwisecook.bigip.model.ltm.ProfileClientSsl
 import io.github.bitwisecook.bigip.model.ltm.ProfileClientSslEdit
-import io.github.bitwisecook.bigip.model.ltm.ProfileConnector
 import io.github.bitwisecook.bigip.model.ltm.ProfileDhcpv4
 import io.github.bitwisecook.bigip.model.ltm.ProfileDhcpv6
 import io.github.bitwisecook.bigip.model.ltm.ProfileDiameter
 import io.github.bitwisecook.bigip.model.ltm.ProfileDns
 import io.github.bitwisecook.bigip.model.ltm.ProfileDnsLogging
-import io.github.bitwisecook.bigip.model.ltm.ProfileDohProxy
-import io.github.bitwisecook.bigip.model.ltm.ProfileDohServer
 import io.github.bitwisecook.bigip.model.ltm.ProfileFasthttp
 import io.github.bitwisecook.bigip.model.ltm.ProfileFastl4
 import io.github.bitwisecook.bigip.model.ltm.ProfileFix
 import io.github.bitwisecook.bigip.model.ltm.ProfileFtp
-import io.github.bitwisecook.bigip.model.ltm.ProfileGeoredundancy
 import io.github.bitwisecook.bigip.model.ltm.ProfileGtp
 import io.github.bitwisecook.bigip.model.ltm.ProfileHtml
 import io.github.bitwisecook.bigip.model.ltm.ProfileHttp
 import io.github.bitwisecook.bigip.model.ltm.ProfileHttp2
-import io.github.bitwisecook.bigip.model.ltm.ProfileHttp3
 import io.github.bitwisecook.bigip.model.ltm.ProfileHttpCompression
 import io.github.bitwisecook.bigip.model.ltm.ProfileHttpProxyConnect
-import io.github.bitwisecook.bigip.model.ltm.ProfileHttprouter
 import io.github.bitwisecook.bigip.model.ltm.ProfileIcap
-import io.github.bitwisecook.bigip.model.ltm.ProfileIiop
 import io.github.bitwisecook.bigip.model.ltm.ProfileIlx
-import io.github.bitwisecook.bigip.model.ltm.ProfileImap
 import io.github.bitwisecook.bigip.model.ltm.ProfileIpother
 import io.github.bitwisecook.bigip.model.ltm.ProfileIpsecalg
-import io.github.bitwisecook.bigip.model.ltm.ProfileJson
 import io.github.bitwisecook.bigip.model.ltm.ProfileMapT
 import io.github.bitwisecook.bigip.model.ltm.ProfileMblb
 import io.github.bitwisecook.bigip.model.ltm.ProfileMqtt
-import io.github.bitwisecook.bigip.model.ltm.ProfileMrRatelimit
-import io.github.bitwisecook.bigip.model.ltm.ProfileMrRatelimitAction
-import io.github.bitwisecook.bigip.model.ltm.ProfileMssql
-import io.github.bitwisecook.bigip.model.ltm.ProfileNatStats
 import io.github.bitwisecook.bigip.model.ltm.ProfileNetflow
 import io.github.bitwisecook.bigip.model.ltm.ProfileNtlm
-import io.github.bitwisecook.bigip.model.ltm.ProfileOcsp
 import io.github.bitwisecook.bigip.model.ltm.ProfileOcspStaplingParams
 import io.github.bitwisecook.bigip.model.ltm.ProfileOneConnect
 import io.github.bitwisecook.bigip.model.ltm.ProfilePcp
-import io.github.bitwisecook.bigip.model.ltm.ProfilePop3
 import io.github.bitwisecook.bigip.model.ltm.ProfilePptp
 import io.github.bitwisecook.bigip.model.ltm.ProfileQoe
-import io.github.bitwisecook.bigip.model.ltm.ProfileQuic
 import io.github.bitwisecook.bigip.model.ltm.ProfileRadius
 import io.github.bitwisecook.bigip.model.ltm.ProfileRamcache
 import io.github.bitwisecook.bigip.model.ltm.ProfileRequestAdapt
 import io.github.bitwisecook.bigip.model.ltm.ProfileRequestLog
 import io.github.bitwisecook.bigip.model.ltm.ProfileResponseAdapt
 import io.github.bitwisecook.bigip.model.ltm.ProfileRewrite
-import io.github.bitwisecook.bigip.model.ltm.ProfileRewriteUriRules
 import io.github.bitwisecook.bigip.model.ltm.ProfileRtsp
 import io.github.bitwisecook.bigip.model.ltm.ProfileSctp
 import io.github.bitwisecook.bigip.model.ltm.ProfileServerLdap
 import io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl
 import io.github.bitwisecook.bigip.model.ltm.ProfileServerSslEdit
-import io.github.bitwisecook.bigip.model.ltm.ProfileService
 import io.github.bitwisecook.bigip.model.ltm.ProfileSip
 import io.github.bitwisecook.bigip.model.ltm.ProfileSmtp
 import io.github.bitwisecook.bigip.model.ltm.ProfileSmtps
 import io.github.bitwisecook.bigip.model.ltm.ProfileSocks
 import io.github.bitwisecook.bigip.model.ltm.ProfileSplitsessionclient
 import io.github.bitwisecook.bigip.model.ltm.ProfileSplitsessionserver
-import io.github.bitwisecook.bigip.model.ltm.ProfileSse
 import io.github.bitwisecook.bigip.model.ltm.ProfileStatistics
 import io.github.bitwisecook.bigip.model.ltm.ProfileStream
 import io.github.bitwisecook.bigip.model.ltm.ProfileTcp
 import io.github.bitwisecook.bigip.model.ltm.ProfileTcpAnalytics
-import io.github.bitwisecook.bigip.model.ltm.ProfileTdr
-import io.github.bitwisecook.bigip.model.ltm.ProfileTdrFilters
 import io.github.bitwisecook.bigip.model.ltm.ProfileTftp
 import io.github.bitwisecook.bigip.model.ltm.ProfileTrafficAcceleration
 import io.github.bitwisecook.bigip.model.ltm.ProfileUdp
-import io.github.bitwisecook.bigip.model.ltm.ProfileWaCache
 import io.github.bitwisecook.bigip.model.ltm.ProfileWebAcceleration
 import io.github.bitwisecook.bigip.model.ltm.ProfileWebSecurity
 import io.github.bitwisecook.bigip.model.ltm.ProfileWebsocket
 import io.github.bitwisecook.bigip.model.ltm.ProfileXml
 import io.github.bitwisecook.bigip.model.ltm.Rule
 import io.github.bitwisecook.bigip.model.ltm.RuleEdit
-import io.github.bitwisecook.bigip.model.ltm.RuleProfiler
 import io.github.bitwisecook.bigip.model.ltm.Snat
 import io.github.bitwisecook.bigip.model.ltm.SnatTranslation
 import io.github.bitwisecook.bigip.model.ltm.Snatpool
@@ -291,497 +210,652 @@ import io.github.bitwisecook.bigip.model.ltm.TacdbCustomdb
 import io.github.bitwisecook.bigip.model.ltm.TacdbCustomdbFile
 import io.github.bitwisecook.bigip.model.ltm.TacdbLicenseddb
 import io.github.bitwisecook.bigip.model.ltm.TacdbLicenseddbFile
-import io.github.bitwisecook.bigip.model.ltm.TacdbQuery
 import io.github.bitwisecook.bigip.model.ltm.TrafficClass
-import io.github.bitwisecook.bigip.model.ltm.TrafficMatchingCriteria
 import io.github.bitwisecook.bigip.model.ltm.UrlcatCloudCache
-import io.github.bitwisecook.bigip.model.ltm.UrlcatQuery
 import io.github.bitwisecook.bigip.model.ltm.Virtual
 import io.github.bitwisecook.bigip.model.ltm.VirtualAddress
 import io.github.bitwisecook.bigip.model.ltm.VirtualEdit
 import io.github.bitwisecook.bigip.model.ltm.VirtualFwActive
 import io.github.bitwisecook.bigip.model.ltm.VirtualFwEnforcedPolicyRules
 import io.github.bitwisecook.bigip.model.ltm.VirtualFwStagedPolicyRules
-import io.github.bitwisecook.bigip.model.ltm.VirtualPolicies
 import io.github.bitwisecook.bigip.model.ltm.VirtualProfiles
 import io.github.bitwisecook.bigip.model.ltm.VirtualSecurityNatRules
 
 /** app-service. */
-val AlgLogProfile.appService: String? get() = appService().orElse(null)
+val AlgLogProfile.appService: String?
+    get() = appService().orElse(null)
 
 /** csv-format. Default: `disabled`. */
-val AlgLogProfile.csvFormat: String? get() = csvFormat().orElse(null)
+val AlgLogProfile.csvFormat: String?
+    get() = csvFormat().orElse(null)
 
 /** defaults-from. */
-val AlgLogProfile.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val AlgLogProfile.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val AlgLogProfile.description: String? get() = description().orElse(null)
+val AlgLogProfile.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val AlgLogProfile.tmPartition: String? get() = tmPartition().orElse(null)
+val AlgLogProfile.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val AuthCrldpServer.appService: String? get() = appService().orElse(null)
+val AuthCrldpServer.appService: String?
+    get() = appService().orElse(null)
 
 /** base-dn. */
-val AuthCrldpServer.baseDn: String? get() = baseDn().orElse(null)
+val AuthCrldpServer.baseDn: String?
+    get() = baseDn().orElse(null)
 
 /** description. */
-val AuthCrldpServer.description: String? get() = description().orElse(null)
+val AuthCrldpServer.description: String?
+    get() = description().orElse(null)
 
 /** host. */
-val AuthCrldpServer.host: String? get() = host().orElse(null)
+val AuthCrldpServer.host: String?
+    get() = host().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val AuthCrldpServer.tmPartition: String? get() = tmPartition().orElse(null)
+val AuthCrldpServer.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** port. Default: `389`. */
-val AuthCrldpServer.port: Long? get() = port().orNull()
+val AuthCrldpServer.port: Long?
+    get() = port().orNull()
 
 /** reverse-dn. Default: `disabled`. */
-val AuthCrldpServer.reverseDn: String? get() = reverseDn().orElse(null)
+val AuthCrldpServer.reverseDn: String?
+    get() = reverseDn().orElse(null)
 
 /** app-service. */
-val AuthKerberosDelegation.appService: String? get() = appService().orElse(null)
+val AuthKerberosDelegation.appService: String?
+    get() = appService().orElse(null)
 
 /** client-principal. */
-val AuthKerberosDelegation.clientPrincipal: String? get() = clientPrincipal().orElse(null)
+val AuthKerberosDelegation.clientPrincipal: String?
+    get() = clientPrincipal().orElse(null)
 
 /** debug-logging. Default: `disabled`. */
-val AuthKerberosDelegation.debugLogging: String? get() = debugLogging().orElse(null)
+val AuthKerberosDelegation.debugLogging: String?
+    get() = debugLogging().orElse(null)
 
 /** description. */
-val AuthKerberosDelegation.description: String? get() = description().orElse(null)
+val AuthKerberosDelegation.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val AuthKerberosDelegation.tmPartition: String? get() = tmPartition().orElse(null)
+val AuthKerberosDelegation.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** protocol-transition. Default: `disabled`. */
-val AuthKerberosDelegation.protocolTransition: String? get() = protocolTransition().orElse(null)
+val AuthKerberosDelegation.protocolTransition: String?
+    get() = protocolTransition().orElse(null)
 
 /** server-principal. */
-val AuthKerberosDelegation.serverPrincipal: String? get() = serverPrincipal().orElse(null)
+val AuthKerberosDelegation.serverPrincipal: String?
+    get() = serverPrincipal().orElse(null)
 
 /** app-service. */
-val AuthLdap.appService: String? get() = appService().orElse(null)
+val AuthLdap.appService: String?
+    get() = appService().orElse(null)
 
 /** bind-dn. */
-val AuthLdap.bindDn: String? get() = bindDn().orElse(null)
+val AuthLdap.bindDn: String?
+    get() = bindDn().orElse(null)
 
 /** bind-pw. */
-val AuthLdap.bindPw: String? get() = bindPw().orElse(null)
+val AuthLdap.bindPw: String?
+    get() = bindPw().orElse(null)
 
 /** bind-timeout. Default: `30`. */
-val AuthLdap.bindTimeout: Long? get() = bindTimeout().orNull()
+val AuthLdap.bindTimeout: Long?
+    get() = bindTimeout().orNull()
 
 /** check-host-attr. Default: `disabled`. */
-val AuthLdap.checkHostAttr: String? get() = checkHostAttr().orElse(null)
+val AuthLdap.checkHostAttr: String?
+    get() = checkHostAttr().orElse(null)
 
 /** check-roles-group. Default: `disabled`. */
-val AuthLdap.checkRolesGroup: String? get() = checkRolesGroup().orElse(null)
+val AuthLdap.checkRolesGroup: String?
+    get() = checkRolesGroup().orElse(null)
 
 /** debug. Default: `disabled`. */
-val AuthLdap.debug: String? get() = debug().orElse(null)
+val AuthLdap.debug: String?
+    get() = debug().orElse(null)
 
 /** description. */
-val AuthLdap.description: String? get() = description().orElse(null)
+val AuthLdap.description: String?
+    get() = description().orElse(null)
 
 /** filter. */
-val AuthLdap.filter: String? get() = filter().orElse(null)
+val AuthLdap.filter: String?
+    get() = filter().orElse(null)
 
 /** group-dn. */
-val AuthLdap.groupDn: String? get() = groupDn().orElse(null)
+val AuthLdap.groupDn: String?
+    get() = groupDn().orElse(null)
 
 /** group-member-attribute. */
-val AuthLdap.groupMemberAttribute: String? get() = groupMemberAttribute().orElse(null)
+val AuthLdap.groupMemberAttribute: String?
+    get() = groupMemberAttribute().orElse(null)
 
 /** idle-timeout. Default: `3600`. */
-val AuthLdap.idleTimeout: Long? get() = idleTimeout().orNull()
+val AuthLdap.idleTimeout: Long?
+    get() = idleTimeout().orNull()
 
 /** ignore-auth-info-unavail. Default: `no`. */
-val AuthLdap.ignoreAuthInfoUnavail: String? get() = ignoreAuthInfoUnavail().orElse(null)
+val AuthLdap.ignoreAuthInfoUnavail: String?
+    get() = ignoreAuthInfoUnavail().orElse(null)
 
 /** ignore-unknown-user. Default: `disabled`. */
-val AuthLdap.ignoreUnknownUser: String? get() = ignoreUnknownUser().orElse(null)
+val AuthLdap.ignoreUnknownUser: String?
+    get() = ignoreUnknownUser().orElse(null)
 
 /** login-attribute. */
-val AuthLdap.loginAttribute: String? get() = loginAttribute().orElse(null)
+val AuthLdap.loginAttribute: String?
+    get() = loginAttribute().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val AuthLdap.tmPartition: String? get() = tmPartition().orElse(null)
+val AuthLdap.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** port. Default: `389`. */
-val AuthLdap.port: Long? get() = port().orNull()
+val AuthLdap.port: Long?
+    get() = port().orNull()
 
 /** scope. Default: `sub`. */
-val AuthLdap.scope: String? get() = scope().orElse(null)
+val AuthLdap.scope: String?
+    get() = scope().orElse(null)
 
 /** search-base-dn. */
-val AuthLdap.searchBaseDn: String? get() = searchBaseDn().orElse(null)
+val AuthLdap.searchBaseDn: String?
+    get() = searchBaseDn().orElse(null)
 
 /** search-timeout. Default: `30`. */
-val AuthLdap.searchTimeout: Long? get() = searchTimeout().orNull()
+val AuthLdap.searchTimeout: Long?
+    get() = searchTimeout().orNull()
 
 /** servers. */
-val AuthLdap.servers: String? get() = servers().orElse(null)
+val AuthLdap.servers: String?
+    get() = servers().orElse(null)
 
 /** ssl. Default: `disabled`. */
-val AuthLdap.ssl: String? get() = ssl().orElse(null)
+val AuthLdap.ssl: String?
+    get() = ssl().orElse(null)
 
 /** ssl-ca-cert-file. */
-val AuthLdap.sslCaCertFile: String? get() = sslCaCertFile().orElse(null)
+val AuthLdap.sslCaCertFile: String?
+    get() = sslCaCertFile().orElse(null)
 
 /** ssl-check-peer. Default: `disabled`. */
-val AuthLdap.sslCheckPeer: String? get() = sslCheckPeer().orElse(null)
+val AuthLdap.sslCheckPeer: String?
+    get() = sslCheckPeer().orElse(null)
 
 /** ssl-ciphers. */
-val AuthLdap.sslCiphers: String? get() = sslCiphers().orElse(null)
+val AuthLdap.sslCiphers: String?
+    get() = sslCiphers().orElse(null)
 
 /** ssl-client-cert. */
-val AuthLdap.sslClientCert: String? get() = sslClientCert().orElse(null)
+val AuthLdap.sslClientCert: String?
+    get() = sslClientCert().orElse(null)
 
 /** ssl-client-key. */
-val AuthLdap.sslClientKey: String? get() = sslClientKey().orElse(null)
+val AuthLdap.sslClientKey: String?
+    get() = sslClientKey().orElse(null)
 
 /** user-template. */
-val AuthLdap.userTemplate: String? get() = userTemplate().orElse(null)
+val AuthLdap.userTemplate: String?
+    get() = userTemplate().orElse(null)
 
 /** version. Default: `3`. */
-val AuthLdap.version: Long? get() = version().orNull()
+val AuthLdap.version: Long?
+    get() = version().orNull()
 
 /** warnings. Default: `enabled`. */
-val AuthLdap.warnings: String? get() = warnings().orElse(null)
+val AuthLdap.warnings: String?
+    get() = warnings().orElse(null)
 
 /** allow-certs. Default: `enabled`. */
-val AuthOcspResponder.allowCerts: String? get() = allowCerts().orElse(null)
+val AuthOcspResponder.allowCerts: String?
+    get() = allowCerts().orElse(null)
 
 /** app-service. */
-val AuthOcspResponder.appService: String? get() = appService().orElse(null)
+val AuthOcspResponder.appService: String?
+    get() = appService().orElse(null)
 
 /** ca-file. */
-val AuthOcspResponder.caFile: String? get() = caFile().orElse(null)
+val AuthOcspResponder.caFile: String?
+    get() = caFile().orElse(null)
 
 /** ca-path. */
-val AuthOcspResponder.caPath: String? get() = caPath().orElse(null)
+val AuthOcspResponder.caPath: String?
+    get() = caPath().orElse(null)
 
 /** cert-id-digest. Default: `sha1`. */
-val AuthOcspResponder.certIdDigest: String? get() = certIdDigest().orElse(null)
+val AuthOcspResponder.certIdDigest: String?
+    get() = certIdDigest().orElse(null)
 
 /** chain. Default: `enabled`. */
-val AuthOcspResponder.chain: String? get() = chain().orElse(null)
+val AuthOcspResponder.chain: String?
+    get() = chain().orElse(null)
 
 /** check-certs. Default: `enabled`. */
-val AuthOcspResponder.checkCerts: String? get() = checkCerts().orElse(null)
+val AuthOcspResponder.checkCerts: String?
+    get() = checkCerts().orElse(null)
 
 /** description. */
-val AuthOcspResponder.description: String? get() = description().orElse(null)
+val AuthOcspResponder.description: String?
+    get() = description().orElse(null)
 
 /** explicit. Default: `enabled`. */
-val AuthOcspResponder.explicit: String? get() = explicit().orElse(null)
+val AuthOcspResponder.explicit: String?
+    get() = explicit().orElse(null)
 
 /** ignore-aia. Default: `disabled`. */
-val AuthOcspResponder.ignoreAia: String? get() = ignoreAia().orElse(null)
+val AuthOcspResponder.ignoreAia: String?
+    get() = ignoreAia().orElse(null)
 
 /** intern. Default: `enabled`. */
-val AuthOcspResponder.intern: String? get() = intern().orElse(null)
+val AuthOcspResponder.intern: String?
+    get() = intern().orElse(null)
 
 /** nonce. Default: `enabled`. */
-val AuthOcspResponder.nonce: String? get() = nonce().orElse(null)
+val AuthOcspResponder.nonce: String?
+    get() = nonce().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val AuthOcspResponder.tmPartition: String? get() = tmPartition().orElse(null)
+val AuthOcspResponder.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** sign-digest. Default: `sha1`. */
-val AuthOcspResponder.signDigest: String? get() = signDigest().orElse(null)
+val AuthOcspResponder.signDigest: String?
+    get() = signDigest().orElse(null)
 
 /** sign-key. */
-val AuthOcspResponder.signKey: String? get() = signKey().orElse(null)
+val AuthOcspResponder.signKey: String?
+    get() = signKey().orElse(null)
 
 /** sign-key-pass-phrase. */
-val AuthOcspResponder.signKeyPassPhrase: String? get() = signKeyPassPhrase().orElse(null)
+val AuthOcspResponder.signKeyPassPhrase: String?
+    get() = signKeyPassPhrase().orElse(null)
 
 /** sign-other. */
-val AuthOcspResponder.signOther: String? get() = signOther().orElse(null)
+val AuthOcspResponder.signOther: String?
+    get() = signOther().orElse(null)
 
 /** signer. */
-val AuthOcspResponder.signer: String? get() = signer().orElse(null)
+val AuthOcspResponder.signer: String?
+    get() = signer().orElse(null)
 
 /** status-age. Default: `0`. */
-val AuthOcspResponder.statusAge: Long? get() = statusAge().orNull()
+val AuthOcspResponder.statusAge: Long?
+    get() = statusAge().orNull()
 
 /** trust-other. Default: `disabled`. */
-val AuthOcspResponder.trustOther: String? get() = trustOther().orElse(null)
+val AuthOcspResponder.trustOther: String?
+    get() = trustOther().orElse(null)
 
 /** url. */
-val AuthOcspResponder.url: String? get() = url().orElse(null)
+val AuthOcspResponder.url: String?
+    get() = url().orElse(null)
 
 /** va-file. */
-val AuthOcspResponder.vaFile: String? get() = vaFile().orElse(null)
+val AuthOcspResponder.vaFile: String?
+    get() = vaFile().orElse(null)
 
 /** validity-period. Default: `300`. */
-val AuthOcspResponder.validityPeriod: Long? get() = validityPeriod().orNull()
+val AuthOcspResponder.validityPeriod: Long?
+    get() = validityPeriod().orNull()
 
 /** verify. Default: `enabled`. */
-val AuthOcspResponder.verify: String? get() = verify().orElse(null)
+val AuthOcspResponder.verify: String?
+    get() = verify().orElse(null)
 
 /** verify-cert. Default: `enabled`. */
-val AuthOcspResponder.verifyCert: String? get() = verifyCert().orElse(null)
+val AuthOcspResponder.verifyCert: String?
+    get() = verifyCert().orElse(null)
 
 /** verify-other. */
-val AuthOcspResponder.verifyOther: String? get() = verifyOther().orElse(null)
+val AuthOcspResponder.verifyOther: String?
+    get() = verifyOther().orElse(null)
 
 /** verify-sig. Default: `enabled`. */
-val AuthOcspResponder.verifySig: String? get() = verifySig().orElse(null)
+val AuthOcspResponder.verifySig: String?
+    get() = verifySig().orElse(null)
 
 /** app-service. */
-val AuthProfile.appService: String? get() = appService().orElse(null)
+val AuthProfile.appService: String?
+    get() = appService().orElse(null)
 
 /** null. The device sets it. */
-val AuthProfile.null_: String? get() = null_().orElse(null)
+val AuthProfile.null_: String?
+    get() = null_().orElse(null)
 
 /** configuration. */
-val AuthProfile.configuration: String? get() = configuration().orElse(null)
+val AuthProfile.configuration: String?
+    get() = configuration().orElse(null)
 
 /** cookie-key. Default: `abc123`. */
-val AuthProfile.cookieKey: String? get() = cookieKey().orElse(null)
+val AuthProfile.cookieKey: String?
+    get() = cookieKey().orElse(null)
 
 /** cookie-name. Default: `f5auth`. */
-val AuthProfile.cookieName: String? get() = cookieName().orElse(null)
+val AuthProfile.cookieName: String?
+    get() = cookieName().orElse(null)
 
 /** credential-source. Default: `http-basic-auth`. */
-val AuthProfile.credentialSource: String? get() = credentialSource().orElse(null)
+val AuthProfile.credentialSource: String?
+    get() = credentialSource().orElse(null)
 
 /** defaults-from. */
-val AuthProfile.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val AuthProfile.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val AuthProfile.description: String? get() = description().orElse(null)
+val AuthProfile.description: String?
+    get() = description().orElse(null)
 
 /** enabled. Default: `yes`. */
-val AuthProfile.enabled: String? get() = enabled().orElse(null)
+val AuthProfile.enabled: String?
+    get() = enabled().orElse(null)
 
 /** file-name. */
-val AuthProfile.fileName: String? get() = fileName().orElse(null)
+val AuthProfile.fileName: String?
+    get() = fileName().orElse(null)
 
 /** idle-timeout. Default: `300`. */
-val AuthProfile.idleTimeout: Long? get() = idleTimeout().orNull()
+val AuthProfile.idleTimeout: Long?
+    get() = idleTimeout().orNull()
 
 /** tm-partition. Default: `Common`. */
-val AuthProfile.tmPartition: String? get() = tmPartition().orElse(null)
+val AuthProfile.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** rule. */
-val AuthProfile.rule: String? get() = rule().orElse(null)
+val AuthProfile.rule: String?
+    get() = rule().orElse(null)
 
 /** type. */
-val AuthProfile.type: String? get() = type().orElse(null)
+val AuthProfile.type: String?
+    get() = type().orElse(null)
 
 /** accounting-bug. Default: `disabled`. */
-val AuthRadius.accountingBug: String? get() = accountingBug().orElse(null)
+val AuthRadius.accountingBug: String?
+    get() = accountingBug().orElse(null)
 
 /** app-service. */
-val AuthRadius.appService: String? get() = appService().orElse(null)
+val AuthRadius.appService: String?
+    get() = appService().orElse(null)
 
 /** client-id. */
-val AuthRadius.clientId: String? get() = clientId().orElse(null)
+val AuthRadius.clientId: String?
+    get() = clientId().orElse(null)
 
 /** debug. Default: `disabled`. */
-val AuthRadius.debug: String? get() = debug().orElse(null)
+val AuthRadius.debug: String?
+    get() = debug().orElse(null)
 
 /** description. */
-val AuthRadius.description: String? get() = description().orElse(null)
+val AuthRadius.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val AuthRadius.tmPartition: String? get() = tmPartition().orElse(null)
+val AuthRadius.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** retries. Default: `3`. */
-val AuthRadius.retries: Long? get() = retries().orNull()
+val AuthRadius.retries: Long?
+    get() = retries().orNull()
 
 /** service-type. Default: `authenticate-only`. */
-val AuthRadius.serviceType: String? get() = serviceType().orElse(null)
+val AuthRadius.serviceType: String?
+    get() = serviceType().orElse(null)
 
 /** servers. */
-val AuthRadius.servers: List<String>? get() = servers().orElse(null)
+val AuthRadius.servers: List<String>?
+    get() = servers().orElse(null)
 
 /** app-service. */
-val AuthRadiusServer.appService: String? get() = appService().orElse(null)
+val AuthRadiusServer.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val AuthRadiusServer.description: String? get() = description().orElse(null)
+val AuthRadiusServer.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val AuthRadiusServer.tmPartition: String? get() = tmPartition().orElse(null)
+val AuthRadiusServer.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** port. Default: `1812`. */
-val AuthRadiusServer.port: Long? get() = port().orNull()
+val AuthRadiusServer.port: Long?
+    get() = port().orNull()
 
 /** secret. */
-val AuthRadiusServer.secret: String? get() = secret().orElse(null)
+val AuthRadiusServer.secret: String?
+    get() = secret().orElse(null)
 
 /** server. */
-val AuthRadiusServer.server: String? get() = server().orElse(null)
+val AuthRadiusServer.server: String?
+    get() = server().orElse(null)
 
 /** timeout. Default: `3`. */
-val AuthRadiusServer.timeout: Long? get() = timeout().orNull()
+val AuthRadiusServer.timeout: Long?
+    get() = timeout().orNull()
 
 /** admin-dn. */
-val AuthSslCcLdap.adminDn: String? get() = adminDn().orElse(null)
+val AuthSslCcLdap.adminDn: String?
+    get() = adminDn().orElse(null)
 
 /** admin-password. */
-val AuthSslCcLdap.adminPassword: String? get() = adminPassword().orElse(null)
+val AuthSslCcLdap.adminPassword: String?
+    get() = adminPassword().orElse(null)
 
 /** app-service. */
-val AuthSslCcLdap.appService: String? get() = appService().orElse(null)
+val AuthSslCcLdap.appService: String?
+    get() = appService().orElse(null)
 
 /** cache-size. Default: `20000`. */
-val AuthSslCcLdap.cacheSize: Long? get() = cacheSize().orNull()
+val AuthSslCcLdap.cacheSize: Long?
+    get() = cacheSize().orNull()
 
 /** cache-timeout. Default: `300`. */
-val AuthSslCcLdap.cacheTimeout: Long? get() = cacheTimeout().orNull()
+val AuthSslCcLdap.cacheTimeout: Long?
+    get() = cacheTimeout().orNull()
 
 /** certmap-base. */
-val AuthSslCcLdap.certmapBase: String? get() = certmapBase().orElse(null)
+val AuthSslCcLdap.certmapBase: String?
+    get() = certmapBase().orElse(null)
 
 /** certmap-key. */
-val AuthSslCcLdap.certmapKey: String? get() = certmapKey().orElse(null)
+val AuthSslCcLdap.certmapKey: String?
+    get() = certmapKey().orElse(null)
 
 /** certmap-user-serial. Default: `no`. */
-val AuthSslCcLdap.certmapUserSerial: String? get() = certmapUserSerial().orElse(null)
+val AuthSslCcLdap.certmapUserSerial: String?
+    get() = certmapUserSerial().orElse(null)
 
 /** description. */
-val AuthSslCcLdap.description: String? get() = description().orElse(null)
+val AuthSslCcLdap.description: String?
+    get() = description().orElse(null)
 
 /** group-base. */
-val AuthSslCcLdap.groupBase: String? get() = groupBase().orElse(null)
+val AuthSslCcLdap.groupBase: String?
+    get() = groupBase().orElse(null)
 
 /** group-key. */
-val AuthSslCcLdap.groupKey: String? get() = groupKey().orElse(null)
+val AuthSslCcLdap.groupKey: String?
+    get() = groupKey().orElse(null)
 
 /** group-member-key. */
-val AuthSslCcLdap.groupMemberKey: String? get() = groupMemberKey().orElse(null)
+val AuthSslCcLdap.groupMemberKey: String?
+    get() = groupMemberKey().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val AuthSslCcLdap.tmPartition: String? get() = tmPartition().orElse(null)
+val AuthSslCcLdap.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** role-key. */
-val AuthSslCcLdap.roleKey: String? get() = roleKey().orElse(null)
+val AuthSslCcLdap.roleKey: String?
+    get() = roleKey().orElse(null)
 
 /** search-type. Default: `user`. */
-val AuthSslCcLdap.searchType: String? get() = searchType().orElse(null)
+val AuthSslCcLdap.searchType: String?
+    get() = searchType().orElse(null)
 
 /** secure. Default: `no`. */
-val AuthSslCcLdap.secure: String? get() = secure().orElse(null)
+val AuthSslCcLdap.secure: String?
+    get() = secure().orElse(null)
 
 /** servers. */
-val AuthSslCcLdap.servers: String? get() = servers().orElse(null)
+val AuthSslCcLdap.servers: String?
+    get() = servers().orElse(null)
 
 /** user-base. */
-val AuthSslCcLdap.userBase: String? get() = userBase().orElse(null)
+val AuthSslCcLdap.userBase: String?
+    get() = userBase().orElse(null)
 
 /** user-class. */
-val AuthSslCcLdap.userClass: String? get() = userClass().orElse(null)
+val AuthSslCcLdap.userClass: String?
+    get() = userClass().orElse(null)
 
 /** user-key. */
-val AuthSslCcLdap.userKey: String? get() = userKey().orElse(null)
+val AuthSslCcLdap.userKey: String?
+    get() = userKey().orElse(null)
 
 /** valid-groups. */
-val AuthSslCcLdap.validGroups: String? get() = validGroups().orElse(null)
+val AuthSslCcLdap.validGroups: String?
+    get() = validGroups().orElse(null)
 
 /** valid-roles. */
-val AuthSslCcLdap.validRoles: String? get() = validRoles().orElse(null)
+val AuthSslCcLdap.validRoles: String?
+    get() = validRoles().orElse(null)
 
 /** app-service. */
-val AuthSslCrldp.appService: String? get() = appService().orElse(null)
+val AuthSslCrldp.appService: String?
+    get() = appService().orElse(null)
 
 /** cache-timeout. Default: `86400`. */
-val AuthSslCrldp.cacheTimeout: Long? get() = cacheTimeout().orNull()
+val AuthSslCrldp.cacheTimeout: Long?
+    get() = cacheTimeout().orNull()
 
 /** connection-timeout. Default: `15`. */
-val AuthSslCrldp.connectionTimeout: Long? get() = connectionTimeout().orNull()
+val AuthSslCrldp.connectionTimeout: Long?
+    get() = connectionTimeout().orNull()
 
 /** description. */
-val AuthSslCrldp.description: String? get() = description().orElse(null)
+val AuthSslCrldp.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val AuthSslCrldp.tmPartition: String? get() = tmPartition().orElse(null)
+val AuthSslCrldp.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** update-interval. Default: `0`. */
-val AuthSslCrldp.updateInterval: Long? get() = updateInterval().orNull()
+val AuthSslCrldp.updateInterval: Long?
+    get() = updateInterval().orNull()
 
 /** use-issuer. Default: `disabled`. */
-val AuthSslCrldp.useIssuer: String? get() = useIssuer().orElse(null)
+val AuthSslCrldp.useIssuer: String?
+    get() = useIssuer().orElse(null)
 
 /** servers. */
-val AuthSslCrldp.servers: List<String>? get() = servers().orElse(null)
+val AuthSslCrldp.servers: List<String>?
+    get() = servers().orElse(null)
 
 /** app-service. */
-val AuthSslOcsp.appService: String? get() = appService().orElse(null)
+val AuthSslOcsp.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val AuthSslOcsp.description: String? get() = description().orElse(null)
+val AuthSslOcsp.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val AuthSslOcsp.tmPartition: String? get() = tmPartition().orElse(null)
+val AuthSslOcsp.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** responders. */
-val AuthSslOcsp.responders: List<String>? get() = responders().orElse(null)
+val AuthSslOcsp.responders: List<String>?
+    get() = responders().orElse(null)
 
 /** accounting. Default: `send-to-first-server`. */
-val AuthTacacs.accounting: String? get() = accounting().orElse(null)
+val AuthTacacs.accounting: String?
+    get() = accounting().orElse(null)
 
 /** app-service. */
-val AuthTacacs.appService: String? get() = appService().orElse(null)
+val AuthTacacs.appService: String?
+    get() = appService().orElse(null)
 
 /** authentication. Default: `use-first-server`. */
-val AuthTacacs.authentication: String? get() = authentication().orElse(null)
+val AuthTacacs.authentication: String?
+    get() = authentication().orElse(null)
 
 /** debug. Default: `disabled`. */
-val AuthTacacs.debug: String? get() = debug().orElse(null)
+val AuthTacacs.debug: String?
+    get() = debug().orElse(null)
 
 /** description. */
-val AuthTacacs.description: String? get() = description().orElse(null)
+val AuthTacacs.description: String?
+    get() = description().orElse(null)
 
 /** encryption. Default: `enabled`. */
-val AuthTacacs.encryption: String? get() = encryption().orElse(null)
+val AuthTacacs.encryption: String?
+    get() = encryption().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val AuthTacacs.tmPartition: String? get() = tmPartition().orElse(null)
+val AuthTacacs.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** protocol. */
-val AuthTacacs.protocol: String? get() = protocol().orElse(null)
+val AuthTacacs.protocol: String?
+    get() = protocol().orElse(null)
 
 /** secret. */
-val AuthTacacs.secret: String? get() = secret().orElse(null)
+val AuthTacacs.secret: String?
+    get() = secret().orElse(null)
 
 /** servers. */
-val AuthTacacs.servers: String? get() = servers().orElse(null)
+val AuthTacacs.servers: String?
+    get() = servers().orElse(null)
 
 /** service. */
-val AuthTacacs.service: String? get() = service().orElse(null)
+val AuthTacacs.service: String?
+    get() = service().orElse(null)
 
 /** timeout. Default: `10`. */
-val AuthTacacs.timeout: Long? get() = timeout().orNull()
+val AuthTacacs.timeout: Long?
+    get() = timeout().orNull()
 
 /** Allow. */
-val CipherGroup.allow: List<String>? get() = allow().orElse(null)
+val CipherGroup.allow: List<String>?
+    get() = allow().orElse(null)
 
 /** Require. */
-val CipherGroup.require: List<String>? get() = require().orElse(null)
+val CipherGroup.require: List<String>?
+    get() = require().orElse(null)
 
 /** Exclude. */
-val CipherGroup.exclude: List<String>? get() = exclude().orElse(null)
+val CipherGroup.exclude: List<String>?
+    get() = exclude().orElse(null)
 
 /** app-service. */
-val CipherGroup.appService: String? get() = appService().orElse(null)
+val CipherGroup.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val CipherGroup.description: String? get() = description().orElse(null)
+val CipherGroup.description: String?
+    get() = description().orElse(null)
 
 /** ordering. Default: `default`. */
-val CipherGroup.ordering: String? get() = ordering().orElse(null)
+val CipherGroup.ordering: String?
+    get() = ordering().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val CipherGroup.tmPartition: String? get() = tmPartition().orElse(null)
+val CipherGroup.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** Returns the edit of a `ltm/cipher/group` in this transaction. No I/O. */
 fun Transaction.edit(target: CipherGroup): CipherGroupEdit = edit(target.key(), ::CipherGroupEdit)
@@ -822,19 +896,24 @@ var CipherGroupEdit.tmPartition: String
     set(value) = setTmPartition(value)
 
 /** Cipher suites. */
-val CipherRule.cipher: String? get() = cipher().orElse(null)
+val CipherRule.cipher: String?
+    get() = cipher().orElse(null)
 
 /** Key exchange groups. Default: `DEFAULT`. */
-val CipherRule.dhGroups: String? get() = dhGroups().orElse(null)
+val CipherRule.dhGroups: String?
+    get() = dhGroups().orElse(null)
 
 /** app-service. */
-val CipherRule.appService: String? get() = appService().orElse(null)
+val CipherRule.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val CipherRule.description: String? get() = description().orElse(null)
+val CipherRule.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val CipherRule.tmPartition: String? get() = tmPartition().orElse(null)
+val CipherRule.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** Returns the edit of a `ltm/cipher/rule` in this transaction. No I/O. */
 fun Transaction.edit(target: CipherRule): CipherRuleEdit = edit(target.key(), ::CipherRuleEdit)
@@ -865,2941 +944,3920 @@ var CipherRuleEdit.tmPartition: String
     set(value) = setTmPartition(value)
 
 /** app-service. */
-val ClassificationApplication.appService: String? get() = appService().orElse(null)
+val ClassificationApplication.appService: String?
+    get() = appService().orElse(null)
 
 /** application-id. */
-val ClassificationApplication.applicationId: Long? get() = applicationId().orNull()
+val ClassificationApplication.applicationId: Long?
+    get() = applicationId().orNull()
 
 /** category. */
-val ClassificationApplication.category: String? get() = category().orElse(null)
+val ClassificationApplication.category: String?
+    get() = category().orElse(null)
 
 /** deprecated. Default: `no`. */
-val ClassificationApplication.deprecated: String? get() = deprecated().orElse(null)
+val ClassificationApplication.deprecated: String?
+    get() = deprecated().orElse(null)
 
 /** description. */
-val ClassificationApplication.description: String? get() = description().orElse(null)
+val ClassificationApplication.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ClassificationApplication.tmPartition: String? get() = tmPartition().orElse(null)
+val ClassificationApplication.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** predefined. Default: `no`. */
-val ClassificationApplication.predefined: String? get() = predefined().orElse(null)
+val ClassificationApplication.predefined: String?
+    get() = predefined().orElse(null)
 
 /** risk. Default: `0`. */
-val ClassificationApplication.risk: Long? get() = risk().orNull()
+val ClassificationApplication.risk: Long?
+    get() = risk().orNull()
 
 /** status. Default: `enabled`. */
-val ClassificationApplication.status: String? get() = status().orElse(null)
+val ClassificationApplication.status: String?
+    get() = status().orElse(null)
 
 /** app-service. */
-val ClassificationCategory.appService: String? get() = appService().orElse(null)
+val ClassificationCategory.appService: String?
+    get() = appService().orElse(null)
 
 /** category-id. */
-val ClassificationCategory.categoryId: Long? get() = categoryId().orNull()
+val ClassificationCategory.categoryId: Long?
+    get() = categoryId().orNull()
 
 /** description. */
-val ClassificationCategory.description: String? get() = description().orElse(null)
+val ClassificationCategory.description: String?
+    get() = description().orElse(null)
 
 /** irule-event. Default: `disabled`. */
-val ClassificationCategory.iruleEvent: String? get() = iruleEvent().orElse(null)
+val ClassificationCategory.iruleEvent: String?
+    get() = iruleEvent().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ClassificationCategory.tmPartition: String? get() = tmPartition().orElse(null)
+val ClassificationCategory.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** state. Default: `enabled`. */
-val ClassificationCategory.state: String? get() = state().orElse(null)
+val ClassificationCategory.state: String?
+    get() = state().orElse(null)
 
 /** allow-reclassification. Default: `on`. */
-val ClassificationCe.allowReclassification: String? get() = allowReclassification().orElse(null)
+val ClassificationCe.allowReclassification: String?
+    get() = allowReclassification().orElse(null)
 
 /** analyze-dns. Default: `off`. */
-val ClassificationCe.analyzeDns: String? get() = analyzeDns().orElse(null)
+val ClassificationCe.analyzeDns: String?
+    get() = analyzeDns().orElse(null)
 
 /** analyze-ssl-serverside. Default: `off`. */
-val ClassificationCe.analyzeSslServerside: String? get() = analyzeSslServerside().orElse(null)
+val ClassificationCe.analyzeSslServerside: String?
+    get() = analyzeSslServerside().orElse(null)
 
 /** app-service. */
-val ClassificationCe.appService: String? get() = appService().orElse(null)
+val ClassificationCe.appService: String?
+    get() = appService().orElse(null)
 
 /** cache-results. Default: `on`. */
-val ClassificationCe.cacheResults: String? get() = cacheResults().orElse(null)
+val ClassificationCe.cacheResults: String?
+    get() = cacheResults().orElse(null)
 
 /** description. */
-val ClassificationCe.description: String? get() = description().orElse(null)
+val ClassificationCe.description: String?
+    get() = description().orElse(null)
 
 /** flow-bundling. Default: `on`. */
-val ClassificationCe.flowBundling: String? get() = flowBundling().orElse(null)
+val ClassificationCe.flowBundling: String?
+    get() = flowBundling().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ClassificationCe.tmPartition: String? get() = tmPartition().orElse(null)
+val ClassificationCe.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** policies. */
-val ClassificationCe.policies: List<String>? get() = policies().orElse(null)
+val ClassificationCe.policies: List<String>?
+    get() = policies().orElse(null)
 
 /** last-attempt-automatic-mode. */
-val ClassificationSignatureDefinition.lastAttemptAutomaticMode: String? get() = lastAttemptAutomaticMode().orElse(null)
+val ClassificationSignatureDefinition.lastAttemptAutomaticMode: String?
+    get() = lastAttemptAutomaticMode().orElse(null)
 
 /** last-attempt-datetime. */
-val ClassificationSignatureDefinition.lastAttemptDatetime: String? get() = lastAttemptDatetime().orElse(null)
+val ClassificationSignatureDefinition.lastAttemptDatetime: String?
+    get() = lastAttemptDatetime().orElse(null)
 
 /** last-attempt-user. */
-val ClassificationSignatureDefinition.lastAttemptUser: String? get() = lastAttemptUser().orElse(null)
+val ClassificationSignatureDefinition.lastAttemptUser: String?
+    get() = lastAttemptUser().orElse(null)
 
 /** last-update-automatic-mode. */
-val ClassificationSignatureDefinition.lastUpdateAutomaticMode: String? get() = lastUpdateAutomaticMode().orElse(null)
+val ClassificationSignatureDefinition.lastUpdateAutomaticMode: String?
+    get() = lastUpdateAutomaticMode().orElse(null)
 
 /** last-update-datetime. */
-val ClassificationSignatureDefinition.lastUpdateDatetime: String? get() = lastUpdateDatetime().orElse(null)
+val ClassificationSignatureDefinition.lastUpdateDatetime: String?
+    get() = lastUpdateDatetime().orElse(null)
 
 /** last-update-user. */
-val ClassificationSignatureDefinition.lastUpdateUser: String? get() = lastUpdateUser().orElse(null)
+val ClassificationSignatureDefinition.lastUpdateUser: String?
+    get() = lastUpdateUser().orElse(null)
 
 /** message. */
-val ClassificationSignatureDefinition.message: String? get() = message().orElse(null)
+val ClassificationSignatureDefinition.message: String?
+    get() = message().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ClassificationSignatureDefinition.tmPartition: String? get() = tmPartition().orElse(null)
+val ClassificationSignatureDefinition.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** progress-status. Default: `none`. */
-val ClassificationSignatureDefinition.progressStatus: String? get() = progressStatus().orElse(null)
+val ClassificationSignatureDefinition.progressStatus: String?
+    get() = progressStatus().orElse(null)
 
 /** auto-update-disabled. Default: `false`. */
-val ClassificationSignatureUpdateSchedule.autoUpdateDisabled: Boolean? get() = autoUpdateDisabled().orElse(null)
+val ClassificationSignatureUpdateSchedule.autoUpdateDisabled: Boolean?
+    get() = autoUpdateDisabled().orElse(null)
 
 /** auto-update-enabled. Default: `false`. */
-val ClassificationSignatureUpdateSchedule.autoUpdateEnabled: Boolean? get() = autoUpdateEnabled().orElse(null)
+val ClassificationSignatureUpdateSchedule.autoUpdateEnabled: Boolean?
+    get() = autoUpdateEnabled().orElse(null)
 
 /** auto-update-interval. Default: `weekly`. */
-val ClassificationSignatureUpdateSchedule.autoUpdateInterval: String? get() = autoUpdateInterval().orElse(null)
+val ClassificationSignatureUpdateSchedule.autoUpdateInterval: String?
+    get() = autoUpdateInterval().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ClassificationSignatureUpdateSchedule.tmPartition: String? get() = tmPartition().orElse(null)
+val ClassificationSignatureUpdateSchedule.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** cec-filename. */
-val ClassificationSignatureVersion.cecFilename: String? get() = cecFilename().orElse(null)
+val ClassificationSignatureVersion.cecFilename: String?
+    get() = cecFilename().orElse(null)
 
 /** cec-version. */
-val ClassificationSignatureVersion.cecVersion: String? get() = cecVersion().orElse(null)
+val ClassificationSignatureVersion.cecVersion: String?
+    get() = cecVersion().orElse(null)
 
 /** classification-version. */
-val ClassificationSignatureVersion.classificationVersion: String? get() = classificationVersion().orElse(null)
+val ClassificationSignatureVersion.classificationVersion: String?
+    get() = classificationVersion().orElse(null)
 
 /** conf-filename. */
-val ClassificationSignatureVersion.confFilename: String? get() = confFilename().orElse(null)
+val ClassificationSignatureVersion.confFilename: String?
+    get() = confFilename().orElse(null)
 
 /** conf-version. */
-val ClassificationSignatureVersion.confVersion: String? get() = confVersion().orElse(null)
+val ClassificationSignatureVersion.confVersion: String?
+    get() = confVersion().orElse(null)
 
 /** im-version. */
-val ClassificationSignatureVersion.imVersion: String? get() = imVersion().orElse(null)
+val ClassificationSignatureVersion.imVersion: String?
+    get() = imVersion().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ClassificationSignatureVersion.tmPartition: String? get() = tmPartition().orElse(null)
+val ClassificationSignatureVersion.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** qm-protocols-filename. */
-val ClassificationSignatureVersion.qmProtocolsFilename: String? get() = qmProtocolsFilename().orElse(null)
+val ClassificationSignatureVersion.qmProtocolsFilename: String?
+    get() = qmProtocolsFilename().orElse(null)
 
 /** qm-protocols-version. */
-val ClassificationSignatureVersion.qmProtocolsVersion: String? get() = qmProtocolsVersion().orElse(null)
+val ClassificationSignatureVersion.qmProtocolsVersion: String?
+    get() = qmProtocolsVersion().orElse(null)
 
 /** updated-time. */
-val ClassificationSignatureVersion.updatedTime: String? get() = updatedTime().orElse(null)
+val ClassificationSignatureVersion.updatedTime: String?
+    get() = updatedTime().orElse(null)
 
 /** file. */
-val ClassificationUpdateSignatures.file: String? get() = file().orElse(null)
+val ClassificationUpdateSignatures.file: String?
+    get() = file().orElse(null)
 
 /** app-service. */
-val ClassificationUrlCatPolicy.appService: String? get() = appService().orElse(null)
+val ClassificationUrlCatPolicy.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val ClassificationUrlCatPolicy.description: String? get() = description().orElse(null)
+val ClassificationUrlCatPolicy.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ClassificationUrlCatPolicy.tmPartition: String? get() = tmPartition().orElse(null)
+val ClassificationUrlCatPolicy.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** feed-lists. */
-val ClassificationUrlCatPolicy.feedLists: List<String>? get() = feedLists().orElse(null)
+val ClassificationUrlCatPolicy.feedLists: List<String>?
+    get() = feedLists().orElse(null)
 
 /** app-service. */
-val ClassificationUrlCategory.appService: String? get() = appService().orElse(null)
+val ClassificationUrlCategory.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val ClassificationUrlCategory.description: String? get() = description().orElse(null)
+val ClassificationUrlCategory.description: String?
+    get() = description().orElse(null)
 
 /** irule-event. Default: `disabled`. */
-val ClassificationUrlCategory.iruleEvent: String? get() = iruleEvent().orElse(null)
+val ClassificationUrlCategory.iruleEvent: String?
+    get() = iruleEvent().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ClassificationUrlCategory.tmPartition: String? get() = tmPartition().orElse(null)
+val ClassificationUrlCategory.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** urlcat-id. */
-val ClassificationUrlCategory.urlcatId: Long? get() = urlcatId().orNull()
+val ClassificationUrlCategory.urlcatId: Long?
+    get() = urlcatId().orNull()
 
 /** app-service. */
-val ClassificationUrldbFeedList.appService: String? get() = appService().orElse(null)
+val ClassificationUrldbFeedList.appService: String?
+    get() = appService().orElse(null)
 
 /** default-url-category. */
-val ClassificationUrldbFeedList.defaultUrlCategory: String? get() = defaultUrlCategory().orElse(null)
+val ClassificationUrldbFeedList.defaultUrlCategory: String?
+    get() = defaultUrlCategory().orElse(null)
 
 /** description. */
-val ClassificationUrldbFeedList.description: String? get() = description().orElse(null)
+val ClassificationUrldbFeedList.description: String?
+    get() = description().orElse(null)
 
 /** disabled. Default: `false`. */
-val ClassificationUrldbFeedList.disabled: Boolean? get() = disabled().orElse(null)
+val ClassificationUrldbFeedList.disabled: Boolean?
+    get() = disabled().orElse(null)
 
 /** enabled. Default: `false`. */
-val ClassificationUrldbFeedList.enabled: Boolean? get() = enabled().orElse(null)
+val ClassificationUrldbFeedList.enabled: Boolean?
+    get() = enabled().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ClassificationUrldbFeedList.tmPartition: String? get() = tmPartition().orElse(null)
+val ClassificationUrldbFeedList.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** password. */
-val ClassificationUrldbFeedList.password: String? get() = password().orElse(null)
+val ClassificationUrldbFeedList.password: String?
+    get() = password().orElse(null)
 
 /** poll-interval. Default: `0`. */
-val ClassificationUrldbFeedList.pollInterval: String? get() = pollInterval().orElse(null)
+val ClassificationUrldbFeedList.pollInterval: String?
+    get() = pollInterval().orElse(null)
 
 /** upload-type. Default: `location`. */
-val ClassificationUrldbFeedList.uploadType: String? get() = uploadType().orElse(null)
+val ClassificationUrldbFeedList.uploadType: String?
+    get() = uploadType().orElse(null)
 
 /** url. */
-val ClassificationUrldbFeedList.url: String? get() = url().orElse(null)
+val ClassificationUrldbFeedList.url: String?
+    get() = url().orElse(null)
 
 /** user. */
-val ClassificationUrldbFeedList.user: String? get() = user().orElse(null)
+val ClassificationUrldbFeedList.user: String?
+    get() = user().orElse(null)
 
 /** app-service. */
-val ClassificationUrldbFile.appService: String? get() = appService().orElse(null)
+val ClassificationUrldbFile.appService: String?
+    get() = appService().orElse(null)
 
 /** cache-path. */
-val ClassificationUrldbFile.cachePath: String? get() = cachePath().orElse(null)
+val ClassificationUrldbFile.cachePath: String?
+    get() = cachePath().orElse(null)
 
 /** checksum. */
-val ClassificationUrldbFile.checksum: String? get() = checksum().orElse(null)
+val ClassificationUrldbFile.checksum: String?
+    get() = checksum().orElse(null)
 
 /** create-time. */
-val ClassificationUrldbFile.createTime: String? get() = createTime().orElse(null)
+val ClassificationUrldbFile.createTime: String?
+    get() = createTime().orElse(null)
 
 /** created-by. */
-val ClassificationUrldbFile.createdBy: String? get() = createdBy().orElse(null)
+val ClassificationUrldbFile.createdBy: String?
+    get() = createdBy().orElse(null)
 
 /** is-dynamic. Default: `false`. */
-val ClassificationUrldbFile.isDynamic: String? get() = isDynamic().orElse(null)
+val ClassificationUrldbFile.isDynamic: String?
+    get() = isDynamic().orElse(null)
 
 /** last-update-time. */
-val ClassificationUrldbFile.lastUpdateTime: String? get() = lastUpdateTime().orElse(null)
+val ClassificationUrldbFile.lastUpdateTime: String?
+    get() = lastUpdateTime().orElse(null)
 
 /** mode. Default: `0`. */
-val ClassificationUrldbFile.mode: Long? get() = mode().orNull()
+val ClassificationUrldbFile.mode: Long?
+    get() = mode().orNull()
 
 /** tm-partition. Default: `Common`. */
-val ClassificationUrldbFile.tmPartition: String? get() = tmPartition().orElse(null)
+val ClassificationUrldbFile.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** revision. Default: `0`. */
-val ClassificationUrldbFile.revision: Long? get() = revision().orNull()
+val ClassificationUrldbFile.revision: Long?
+    get() = revision().orNull()
 
 /** size. */
-val ClassificationUrldbFile.size: Long? get() = size().orNull()
+val ClassificationUrldbFile.size: Long?
+    get() = size().orNull()
 
 /** source-path. */
-val ClassificationUrldbFile.sourcePath: String? get() = sourcePath().orElse(null)
+val ClassificationUrldbFile.sourcePath: String?
+    get() = sourcePath().orElse(null)
 
 /** system-path. */
-val ClassificationUrldbFile.systemPath: String? get() = systemPath().orElse(null)
+val ClassificationUrldbFile.systemPath: String?
+    get() = systemPath().orElse(null)
 
 /** updated-by. */
-val ClassificationUrldbFile.updatedBy: String? get() = updatedBy().orElse(null)
+val ClassificationUrldbFile.updatedBy: String?
+    get() = updatedBy().orElse(null)
 
 /** clientssl-profile. */
-val ClientsslProxyCachedCerts.clientsslProfile: String? get() = clientsslProfile().orElse(null)
+val ClientsslProxyCachedCerts.clientsslProfile: String?
+    get() = clientsslProfile().orElse(null)
 
 /** virtual. */
-val ClientsslProxyCachedCerts.virtual: String? get() = virtual().orElse(null)
+val ClientsslProxyCachedCerts.virtual: String?
+    get() = virtual().orElse(null)
 
 /** clientssl-profile. */
-val ClientsslOcspStaplingResponses.clientsslProfile: String? get() = clientsslProfile().orElse(null)
+val ClientsslOcspStaplingResponses.clientsslProfile: String?
+    get() = clientsslProfile().orElse(null)
 
 /** virtual. */
-val ClientsslOcspStaplingResponses.virtual: String? get() = virtual().orElse(null)
+val ClientsslOcspStaplingResponses.virtual: String?
+    get() = virtual().orElse(null)
 
 /** app-service. */
-val DataGroupExternal.appService: String? get() = appService().orElse(null)
+val DataGroupExternal.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val DataGroupExternal.description: String? get() = description().orElse(null)
+val DataGroupExternal.description: String?
+    get() = description().orElse(null)
 
 /** external-file-name. */
-val DataGroupExternal.externalFileName: String? get() = externalFileName().orElse(null)
+val DataGroupExternal.externalFileName: String?
+    get() = externalFileName().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val DataGroupExternal.tmPartition: String? get() = tmPartition().orElse(null)
+val DataGroupExternal.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** type. */
-val DataGroupExternal.type: String? get() = type().orElse(null)
+val DataGroupExternal.type: String?
+    get() = type().orElse(null)
 
 /** app-service. */
-val DataGroupInternal.appService: String? get() = appService().orElse(null)
+val DataGroupInternal.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val DataGroupInternal.description: String? get() = description().orElse(null)
+val DataGroupInternal.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val DataGroupInternal.tmPartition: String? get() = tmPartition().orElse(null)
+val DataGroupInternal.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** type. */
-val DataGroupInternal.type: String? get() = type().orElse(null)
+val DataGroupInternal.type: String?
+    get() = type().orElse(null)
 
 /** rule. */
-val DefaultNodeMonitor.rule: String? get() = rule().orElse(null)
+val DefaultNodeMonitor.rule: String?
+    get() = rule().orElse(null)
 
 /** collect-client-ip. Default: `enabled`. */
-val DnsAnalyticsGlobalSettings.collectClientIp: String? get() = collectClientIp().orElse(null)
+val DnsAnalyticsGlobalSettings.collectClientIp: String?
+    get() = collectClientIp().orElse(null)
 
 /** collect-query-name. Default: `enabled`. */
-val DnsAnalyticsGlobalSettings.collectQueryName: String? get() = collectQueryName().orElse(null)
+val DnsAnalyticsGlobalSettings.collectQueryName: String?
+    get() = collectQueryName().orElse(null)
 
 /** cache-maximum-ttl. Default: `864000`. */
-val DnsCacheGlobalSettings.cacheMaximumTtl: Long? get() = cacheMaximumTtl().orNull()
+val DnsCacheGlobalSettings.cacheMaximumTtl: Long?
+    get() = cacheMaximumTtl().orNull()
 
 /** cache-minimum-ttl. Default: `0`. */
-val DnsCacheGlobalSettings.cacheMinimumTtl: Long? get() = cacheMinimumTtl().orNull()
+val DnsCacheGlobalSettings.cacheMinimumTtl: Long?
+    get() = cacheMinimumTtl().orNull()
 
 /** resolver-edns-buffer-size. Default: `4096`. */
-val DnsCacheGlobalSettings.resolverEdnsBufferSize: Long? get() = resolverEdnsBufferSize().orNull()
+val DnsCacheGlobalSettings.resolverEdnsBufferSize: Long?
+    get() = resolverEdnsBufferSize().orNull()
 
 /** cache. */
-val DnsCacheRecordsKey.cache: String? get() = cache().orElse(null)
+val DnsCacheRecordsKey.cache: String?
+    get() = cache().orElse(null)
 
 /** owner. */
-val DnsCacheRecordsKey.owner: String? get() = owner().orElse(null)
+val DnsCacheRecordsKey.owner: String?
+    get() = owner().orElse(null)
 
 /** slot. Default: `0`. The device sets it. */
-val DnsCacheRecordsKey.slot: Long? get() = slot().orNull()
+val DnsCacheRecordsKey.slot: Long?
+    get() = slot().orNull()
 
 /** tmm. Default: `-1`. The device sets it. */
-val DnsCacheRecordsKey.tmm: Long? get() = tmm().orNull()
+val DnsCacheRecordsKey.tmm: Long?
+    get() = tmm().orNull()
 
 /** cache. */
-val DnsCacheRecordsMsg.cache: String? get() = cache().orElse(null)
+val DnsCacheRecordsMsg.cache: String?
+    get() = cache().orElse(null)
 
 /** qname. */
-val DnsCacheRecordsMsg.qname: String? get() = qname().orElse(null)
+val DnsCacheRecordsMsg.qname: String?
+    get() = qname().orElse(null)
 
 /** rcode. Default: `-1`. */
-val DnsCacheRecordsMsg.rcode: String? get() = rcode().orElse(null)
+val DnsCacheRecordsMsg.rcode: String?
+    get() = rcode().orElse(null)
 
 /** slot. Default: `0`. The device sets it. */
-val DnsCacheRecordsMsg.slot: Long? get() = slot().orNull()
+val DnsCacheRecordsMsg.slot: Long?
+    get() = slot().orNull()
 
 /** tmm. Default: `-1`. The device sets it. */
-val DnsCacheRecordsMsg.tmm: Long? get() = tmm().orNull()
+val DnsCacheRecordsMsg.tmm: Long?
+    get() = tmm().orNull()
 
 /** address. */
-val DnsCacheRecordsNameserver.address: String? get() = address().orElse(null)
+val DnsCacheRecordsNameserver.address: String?
+    get() = address().orElse(null)
 
 /** cache. */
-val DnsCacheRecordsNameserver.cache: String? get() = cache().orElse(null)
+val DnsCacheRecordsNameserver.cache: String?
+    get() = cache().orElse(null)
 
 /** has-edns. Default: `-1`. */
-val DnsCacheRecordsNameserver.hasEdns: String? get() = hasEdns().orElse(null)
+val DnsCacheRecordsNameserver.hasEdns: String?
+    get() = hasEdns().orElse(null)
 
 /** has-lame. Default: `-1`. */
-val DnsCacheRecordsNameserver.hasLame: String? get() = hasLame().orElse(null)
+val DnsCacheRecordsNameserver.hasLame: String?
+    get() = hasLame().orElse(null)
 
 /** rtt-range. */
-val DnsCacheRecordsNameserver.rttRange: String? get() = rttRange().orElse(null)
+val DnsCacheRecordsNameserver.rttRange: String?
+    get() = rttRange().orElse(null)
 
 /** slot. Default: `0`. The device sets it. */
-val DnsCacheRecordsNameserver.slot: Long? get() = slot().orNull()
+val DnsCacheRecordsNameserver.slot: Long?
+    get() = slot().orNull()
 
 /** tmm. Default: `-1`. The device sets it. */
-val DnsCacheRecordsNameserver.tmm: Long? get() = tmm().orNull()
+val DnsCacheRecordsNameserver.tmm: Long?
+    get() = tmm().orNull()
 
 /** ttl-range. */
-val DnsCacheRecordsNameserver.ttlRange: String? get() = ttlRange().orElse(null)
+val DnsCacheRecordsNameserver.ttlRange: String?
+    get() = ttlRange().orElse(null)
 
 /** zone-name. */
-val DnsCacheRecordsNameserver.zoneName: String? get() = zoneName().orElse(null)
+val DnsCacheRecordsNameserver.zoneName: String?
+    get() = zoneName().orElse(null)
 
 /** cache. */
-val DnsCacheRecordsRrset.cache: String? get() = cache().orElse(null)
+val DnsCacheRecordsRrset.cache: String?
+    get() = cache().orElse(null)
 
 /** tm-class. */
-val DnsCacheRecordsRrset.tmClass: String? get() = tmClass().orElse(null)
+val DnsCacheRecordsRrset.tmClass: String?
+    get() = tmClass().orElse(null)
 
 /** owner. */
-val DnsCacheRecordsRrset.owner: String? get() = owner().orElse(null)
+val DnsCacheRecordsRrset.owner: String?
+    get() = owner().orElse(null)
 
 /** slot. Default: `0`. The device sets it. */
-val DnsCacheRecordsRrset.slot: Long? get() = slot().orNull()
+val DnsCacheRecordsRrset.slot: Long?
+    get() = slot().orNull()
 
 /** tmm. Default: `-1`. The device sets it. */
-val DnsCacheRecordsRrset.tmm: Long? get() = tmm().orNull()
+val DnsCacheRecordsRrset.tmm: Long?
+    get() = tmm().orNull()
 
 /** ttl-range. */
-val DnsCacheRecordsRrset.ttlRange: String? get() = ttlRange().orElse(null)
+val DnsCacheRecordsRrset.ttlRange: String?
+    get() = ttlRange().orElse(null)
 
 /** type. */
-val DnsCacheRecordsRrset.type: String? get() = type().orElse(null)
+val DnsCacheRecordsRrset.type: String?
+    get() = type().orElse(null)
 
 /** allowed-query-time. Default: `200`. */
-val DnsCacheResolver.allowedQueryTime: Long? get() = allowedQueryTime().orNull()
+val DnsCacheResolver.allowedQueryTime: Long?
+    get() = allowedQueryTime().orNull()
 
 /** answer-default-zones. Default: `no`. */
-val DnsCacheResolver.answerDefaultZones: String? get() = answerDefaultZones().orElse(null)
+val DnsCacheResolver.answerDefaultZones: String?
+    get() = answerDefaultZones().orElse(null)
 
 /** app-service. */
-val DnsCacheResolver.appService: String? get() = appService().orElse(null)
+val DnsCacheResolver.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val DnsCacheResolver.description: String? get() = description().orElse(null)
+val DnsCacheResolver.description: String?
+    get() = description().orElse(null)
 
 /** idx. Default: `0`. */
-val DnsCacheResolver.idx: Long? get() = idx().orNull()
+val DnsCacheResolver.idx: Long?
+    get() = idx().orNull()
 
 /** local-zones. */
-val DnsCacheResolver.localZones: String? get() = localZones().orElse(null)
+val DnsCacheResolver.localZones: String?
+    get() = localZones().orElse(null)
 
 /** max-concurrent-queries. Default: `1024`. */
-val DnsCacheResolver.maxConcurrentQueries: Long? get() = maxConcurrentQueries().orNull()
+val DnsCacheResolver.maxConcurrentQueries: Long?
+    get() = maxConcurrentQueries().orNull()
 
 /** max-concurrent-tcp. Default: `20`. */
-val DnsCacheResolver.maxConcurrentTcp: Long? get() = maxConcurrentTcp().orNull()
+val DnsCacheResolver.maxConcurrentTcp: Long?
+    get() = maxConcurrentTcp().orNull()
 
 /** max-concurrent-udp. Default: `8192`. */
-val DnsCacheResolver.maxConcurrentUdp: Long? get() = maxConcurrentUdp().orNull()
+val DnsCacheResolver.maxConcurrentUdp: Long?
+    get() = maxConcurrentUdp().orNull()
 
 /** msg-cache-size. Default: `1048576`. */
-val DnsCacheResolver.msgCacheSize: Long? get() = msgCacheSize().orNull()
+val DnsCacheResolver.msgCacheSize: Long?
+    get() = msgCacheSize().orNull()
 
 /** nameserver-cache-count. Default: `16536`. */
-val DnsCacheResolver.nameserverCacheCount: Long? get() = nameserverCacheCount().orNull()
+val DnsCacheResolver.nameserverCacheCount: Long?
+    get() = nameserverCacheCount().orNull()
 
 /** tm-partition. Default: `Common`. */
-val DnsCacheResolver.tmPartition: String? get() = tmPartition().orElse(null)
+val DnsCacheResolver.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** randomize-query-name-case. Default: `yes`. */
-val DnsCacheResolver.randomizeQueryNameCase: String? get() = randomizeQueryNameCase().orElse(null)
+val DnsCacheResolver.randomizeQueryNameCase: String?
+    get() = randomizeQueryNameCase().orElse(null)
 
 /** root-hints. */
-val DnsCacheResolver.rootHints: String? get() = rootHints().orElse(null)
+val DnsCacheResolver.rootHints: String?
+    get() = rootHints().orElse(null)
 
 /** route-domain. */
-val DnsCacheResolver.routeDomain: String? get() = routeDomain().orElse(null)
+val DnsCacheResolver.routeDomain: String?
+    get() = routeDomain().orElse(null)
 
 /** rrset-cache-size. Default: `10485760`. */
-val DnsCacheResolver.rrsetCacheSize: Long? get() = rrsetCacheSize().orNull()
+val DnsCacheResolver.rrsetCacheSize: Long?
+    get() = rrsetCacheSize().orNull()
 
 /** rrset-rotate. Default: `none`. */
-val DnsCacheResolver.rrsetRotate: String? get() = rrsetRotate().orElse(null)
+val DnsCacheResolver.rrsetRotate: String?
+    get() = rrsetRotate().orElse(null)
 
 /** type. Default: `cache-resolver`. */
-val DnsCacheResolver.type: String? get() = type().orElse(null)
+val DnsCacheResolver.type: String?
+    get() = type().orElse(null)
 
 /** unwanted-query-reply-threshold. Default: `0`. */
-val DnsCacheResolver.unwantedQueryReplyThreshold: Long? get() = unwantedQueryReplyThreshold().orNull()
+val DnsCacheResolver.unwantedQueryReplyThreshold: Long?
+    get() = unwantedQueryReplyThreshold().orNull()
 
 /** use-ipv4. Default: `yes`. */
-val DnsCacheResolver.useIpv4: String? get() = useIpv4().orElse(null)
+val DnsCacheResolver.useIpv4: String?
+    get() = useIpv4().orElse(null)
 
 /** use-ipv6. Default: `yes`. */
-val DnsCacheResolver.useIpv6: String? get() = useIpv6().orElse(null)
+val DnsCacheResolver.useIpv6: String?
+    get() = useIpv6().orElse(null)
 
 /** use-tcp. Default: `yes`. */
-val DnsCacheResolver.useTcp: String? get() = useTcp().orElse(null)
+val DnsCacheResolver.useTcp: String?
+    get() = useTcp().orElse(null)
 
 /** use-udp. Default: `yes`. */
-val DnsCacheResolver.useUdp: String? get() = useUdp().orElse(null)
+val DnsCacheResolver.useUdp: String?
+    get() = useUdp().orElse(null)
 
 /** answer-default-zones. Default: `no`. */
-val DnsCacheTransparent.answerDefaultZones: String? get() = answerDefaultZones().orElse(null)
+val DnsCacheTransparent.answerDefaultZones: String?
+    get() = answerDefaultZones().orElse(null)
 
 /** app-service. */
-val DnsCacheTransparent.appService: String? get() = appService().orElse(null)
+val DnsCacheTransparent.appService: String?
+    get() = appService().orElse(null)
 
 /** idx. Default: `0`. */
-val DnsCacheTransparent.idx: Long? get() = idx().orNull()
+val DnsCacheTransparent.idx: Long?
+    get() = idx().orNull()
 
 /** local-zones. */
-val DnsCacheTransparent.localZones: String? get() = localZones().orElse(null)
+val DnsCacheTransparent.localZones: String?
+    get() = localZones().orElse(null)
 
 /** msg-cache-size. Default: `1048576`. */
-val DnsCacheTransparent.msgCacheSize: Long? get() = msgCacheSize().orNull()
+val DnsCacheTransparent.msgCacheSize: Long?
+    get() = msgCacheSize().orNull()
 
 /** tm-partition. Default: `Common`. */
-val DnsCacheTransparent.tmPartition: String? get() = tmPartition().orElse(null)
+val DnsCacheTransparent.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** rrset-cache-size. Default: `10485760`. */
-val DnsCacheTransparent.rrsetCacheSize: Long? get() = rrsetCacheSize().orNull()
+val DnsCacheTransparent.rrsetCacheSize: Long?
+    get() = rrsetCacheSize().orNull()
 
 /** rrset-rotate. Default: `none`. */
-val DnsCacheTransparent.rrsetRotate: String? get() = rrsetRotate().orElse(null)
+val DnsCacheTransparent.rrsetRotate: String?
+    get() = rrsetRotate().orElse(null)
 
 /** type. Default: `cache-resolver`. */
-val DnsCacheTransparent.type: String? get() = type().orElse(null)
+val DnsCacheTransparent.type: String?
+    get() = type().orElse(null)
 
 /** allowed-query-time. Default: `200`. */
-val DnsCacheValidatingResolver.allowedQueryTime: Long? get() = allowedQueryTime().orNull()
+val DnsCacheValidatingResolver.allowedQueryTime: Long?
+    get() = allowedQueryTime().orNull()
 
 /** answer-default-zones. Default: `no`. */
-val DnsCacheValidatingResolver.answerDefaultZones: String? get() = answerDefaultZones().orElse(null)
+val DnsCacheValidatingResolver.answerDefaultZones: String?
+    get() = answerDefaultZones().orElse(null)
 
 /** app-service. */
-val DnsCacheValidatingResolver.appService: String? get() = appService().orElse(null)
+val DnsCacheValidatingResolver.appService: String?
+    get() = appService().orElse(null)
 
 /** dlv-anchors. */
-val DnsCacheValidatingResolver.dlvAnchors: String? get() = dlvAnchors().orElse(null)
+val DnsCacheValidatingResolver.dlvAnchors: String?
+    get() = dlvAnchors().orElse(null)
 
 /** idx. Default: `0`. */
-val DnsCacheValidatingResolver.idx: Long? get() = idx().orNull()
+val DnsCacheValidatingResolver.idx: Long?
+    get() = idx().orNull()
 
 /** ignore-cd. Default: `no`. */
-val DnsCacheValidatingResolver.ignoreCd: String? get() = ignoreCd().orElse(null)
+val DnsCacheValidatingResolver.ignoreCd: String?
+    get() = ignoreCd().orElse(null)
 
 /** key-cache-size. Default: `1048576`. */
-val DnsCacheValidatingResolver.keyCacheSize: Long? get() = keyCacheSize().orNull()
+val DnsCacheValidatingResolver.keyCacheSize: Long?
+    get() = keyCacheSize().orNull()
 
 /** local-zones. */
-val DnsCacheValidatingResolver.localZones: String? get() = localZones().orElse(null)
+val DnsCacheValidatingResolver.localZones: String?
+    get() = localZones().orElse(null)
 
 /** max-concurrent-queries. Default: `1024`. */
-val DnsCacheValidatingResolver.maxConcurrentQueries: Long? get() = maxConcurrentQueries().orNull()
+val DnsCacheValidatingResolver.maxConcurrentQueries: Long?
+    get() = maxConcurrentQueries().orNull()
 
 /** max-concurrent-tcp. Default: `20`. */
-val DnsCacheValidatingResolver.maxConcurrentTcp: Long? get() = maxConcurrentTcp().orNull()
+val DnsCacheValidatingResolver.maxConcurrentTcp: Long?
+    get() = maxConcurrentTcp().orNull()
 
 /** max-concurrent-udp. Default: `8192`. */
-val DnsCacheValidatingResolver.maxConcurrentUdp: Long? get() = maxConcurrentUdp().orNull()
+val DnsCacheValidatingResolver.maxConcurrentUdp: Long?
+    get() = maxConcurrentUdp().orNull()
 
 /** msg-cache-size. Default: `1048576`. */
-val DnsCacheValidatingResolver.msgCacheSize: Long? get() = msgCacheSize().orNull()
+val DnsCacheValidatingResolver.msgCacheSize: Long?
+    get() = msgCacheSize().orNull()
 
 /** nameserver-cache-count. Default: `16536`. */
-val DnsCacheValidatingResolver.nameserverCacheCount: Long? get() = nameserverCacheCount().orNull()
+val DnsCacheValidatingResolver.nameserverCacheCount: Long?
+    get() = nameserverCacheCount().orNull()
 
 /** tm-partition. Default: `Common`. */
-val DnsCacheValidatingResolver.tmPartition: String? get() = tmPartition().orElse(null)
+val DnsCacheValidatingResolver.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** prefetch-key. Default: `yes`. */
-val DnsCacheValidatingResolver.prefetchKey: String? get() = prefetchKey().orElse(null)
+val DnsCacheValidatingResolver.prefetchKey: String?
+    get() = prefetchKey().orElse(null)
 
 /** randomize-query-name-case. Default: `yes`. */
-val DnsCacheValidatingResolver.randomizeQueryNameCase: String? get() = randomizeQueryNameCase().orElse(null)
+val DnsCacheValidatingResolver.randomizeQueryNameCase: String?
+    get() = randomizeQueryNameCase().orElse(null)
 
 /** root-hints. */
-val DnsCacheValidatingResolver.rootHints: String? get() = rootHints().orElse(null)
+val DnsCacheValidatingResolver.rootHints: String?
+    get() = rootHints().orElse(null)
 
 /** route-domain. */
-val DnsCacheValidatingResolver.routeDomain: String? get() = routeDomain().orElse(null)
+val DnsCacheValidatingResolver.routeDomain: String?
+    get() = routeDomain().orElse(null)
 
 /** rrset-cache-size. Default: `10485760`. */
-val DnsCacheValidatingResolver.rrsetCacheSize: Long? get() = rrsetCacheSize().orNull()
+val DnsCacheValidatingResolver.rrsetCacheSize: Long?
+    get() = rrsetCacheSize().orNull()
 
 /** rrset-rotate. Default: `none`. */
-val DnsCacheValidatingResolver.rrsetRotate: String? get() = rrsetRotate().orElse(null)
+val DnsCacheValidatingResolver.rrsetRotate: String?
+    get() = rrsetRotate().orElse(null)
 
 /** trust-anchors. */
-val DnsCacheValidatingResolver.trustAnchors: String? get() = trustAnchors().orElse(null)
+val DnsCacheValidatingResolver.trustAnchors: String?
+    get() = trustAnchors().orElse(null)
 
 /** type. Default: `cache-resolver`. */
-val DnsCacheValidatingResolver.type: String? get() = type().orElse(null)
+val DnsCacheValidatingResolver.type: String?
+    get() = type().orElse(null)
 
 /** unwanted-query-reply-threshold. Default: `0`. */
-val DnsCacheValidatingResolver.unwantedQueryReplyThreshold: Long? get() = unwantedQueryReplyThreshold().orNull()
+val DnsCacheValidatingResolver.unwantedQueryReplyThreshold: Long?
+    get() = unwantedQueryReplyThreshold().orNull()
 
 /** use-ipv4. Default: `yes`. */
-val DnsCacheValidatingResolver.useIpv4: String? get() = useIpv4().orElse(null)
+val DnsCacheValidatingResolver.useIpv4: String?
+    get() = useIpv4().orElse(null)
 
 /** use-ipv6. Default: `yes`. */
-val DnsCacheValidatingResolver.useIpv6: String? get() = useIpv6().orElse(null)
+val DnsCacheValidatingResolver.useIpv6: String?
+    get() = useIpv6().orElse(null)
 
 /** use-tcp. Default: `yes`. */
-val DnsCacheValidatingResolver.useTcp: String? get() = useTcp().orElse(null)
+val DnsCacheValidatingResolver.useTcp: String?
+    get() = useTcp().orElse(null)
 
 /** use-udp. Default: `yes`. */
-val DnsCacheValidatingResolver.useUdp: String? get() = useUdp().orElse(null)
+val DnsCacheValidatingResolver.useUdp: String?
+    get() = useUdp().orElse(null)
 
 /** algorithm. Default: `rsasha1`. */
-val DnsDnssecKey.algorithm: String? get() = algorithm().orElse(null)
+val DnsDnssecKey.algorithm: String?
+    get() = algorithm().orElse(null)
 
 /** app-service. */
-val DnsDnssecKey.appService: String? get() = appService().orElse(null)
+val DnsDnssecKey.appService: String?
+    get() = appService().orElse(null)
 
 /** bit-width. Default: `1024`. */
-val DnsDnssecKey.bitWidth: Long? get() = bitWidth().orNull()
+val DnsDnssecKey.bitWidth: Long?
+    get() = bitWidth().orNull()
 
 /** certificate-file. */
-val DnsDnssecKey.certificateFile: String? get() = certificateFile().orElse(null)
+val DnsDnssecKey.certificateFile: String?
+    get() = certificateFile().orElse(null)
 
 /** description. */
-val DnsDnssecKey.description: String? get() = description().orElse(null)
+val DnsDnssecKey.description: String?
+    get() = description().orElse(null)
 
 /** disabled. Default: `true`. */
-val DnsDnssecKey.disabled: Boolean? get() = disabled().orElse(null)
+val DnsDnssecKey.disabled: Boolean?
+    get() = disabled().orElse(null)
 
 /** enabled. Default: `true`. */
-val DnsDnssecKey.enabled: Boolean? get() = enabled().orElse(null)
+val DnsDnssecKey.enabled: Boolean?
+    get() = enabled().orElse(null)
 
 /** expiration-period. Default: `0`. */
-val DnsDnssecKey.expirationPeriod: String? get() = expirationPeriod().orElse(null)
+val DnsDnssecKey.expirationPeriod: String?
+    get() = expirationPeriod().orElse(null)
 
 /** key-file. */
-val DnsDnssecKey.keyFile: String? get() = keyFile().orElse(null)
+val DnsDnssecKey.keyFile: String?
+    get() = keyFile().orElse(null)
 
 /** key-type. Default: `zsk`. */
-val DnsDnssecKey.keyType: String? get() = keyType().orElse(null)
+val DnsDnssecKey.keyType: String?
+    get() = keyType().orElse(null)
 
 /** rollover-period. Default: `0`. */
-val DnsDnssecKey.rolloverPeriod: String? get() = rolloverPeriod().orElse(null)
+val DnsDnssecKey.rolloverPeriod: String?
+    get() = rolloverPeriod().orElse(null)
 
 /** signature-pub-period. Default: `403200`. */
-val DnsDnssecKey.signaturePubPeriod: String? get() = signaturePubPeriod().orElse(null)
+val DnsDnssecKey.signaturePubPeriod: String?
+    get() = signaturePubPeriod().orElse(null)
 
 /** signature-valid-period. Default: `604800`. */
-val DnsDnssecKey.signatureValidPeriod: String? get() = signatureValidPeriod().orElse(null)
+val DnsDnssecKey.signatureValidPeriod: String?
+    get() = signatureValidPeriod().orElse(null)
 
 /** ttl. Default: `86400`. */
-val DnsDnssecKey.ttl: Long? get() = ttl().orNull()
+val DnsDnssecKey.ttl: Long?
+    get() = ttl().orNull()
 
 /** use-fips. Default: `none`. */
-val DnsDnssecKey.useFips: String? get() = useFips().orElse(null)
+val DnsDnssecKey.useFips: String?
+    get() = useFips().orElse(null)
 
 /** tm-generation. */
-val DnsDnssecKey.tmGeneration: String? get() = tmGeneration().orElse(null)
+val DnsDnssecKey.tmGeneration: String?
+    get() = tmGeneration().orElse(null)
 
 /** app-service. */
-val DnsDnssecZone.appService: String? get() = appService().orElse(null)
+val DnsDnssecZone.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val DnsDnssecZone.description: String? get() = description().orElse(null)
+val DnsDnssecZone.description: String?
+    get() = description().orElse(null)
 
 /** disabled. Default: `true`. */
-val DnsDnssecZone.disabled: Boolean? get() = disabled().orElse(null)
+val DnsDnssecZone.disabled: Boolean?
+    get() = disabled().orElse(null)
 
 /** ds-algorithm. Default: `sha1`. */
-val DnsDnssecZone.dsAlgorithm: String? get() = dsAlgorithm().orElse(null)
+val DnsDnssecZone.dsAlgorithm: String?
+    get() = dsAlgorithm().orElse(null)
 
 /** enabled. Default: `true`. */
-val DnsDnssecZone.enabled: Boolean? get() = enabled().orElse(null)
+val DnsDnssecZone.enabled: Boolean?
+    get() = enabled().orElse(null)
 
 /** indicate-authenticated. Default: `disabled`. */
-val DnsDnssecZone.indicateAuthenticated: String? get() = indicateAuthenticated().orElse(null)
+val DnsDnssecZone.indicateAuthenticated: String?
+    get() = indicateAuthenticated().orElse(null)
 
 /** nsec3-algorithm. Default: `sha1`. */
-val DnsDnssecZone.nsec3Algorithm: String? get() = nsec3Algorithm().orElse(null)
+val DnsDnssecZone.nsec3Algorithm: String?
+    get() = nsec3Algorithm().orElse(null)
 
 /** nsec3-iterations. Default: `1`. */
-val DnsDnssecZone.nsec3Iterations: Long? get() = nsec3Iterations().orNull()
+val DnsDnssecZone.nsec3Iterations: Long?
+    get() = nsec3Iterations().orNull()
 
 /** seps. */
-val DnsDnssecZone.seps: String? get() = seps().orElse(null)
+val DnsDnssecZone.seps: String?
+    get() = seps().orElse(null)
 
 /** xfr-primary-soa-serial. Default: `-1`. */
-val DnsDnssecZone.xfrPrimarySoaSerial: Long? get() = xfrPrimarySoaSerial().orNull()
+val DnsDnssecZone.xfrPrimarySoaSerial: Long?
+    get() = xfrPrimarySoaSerial().orNull()
 
 /** xfr-soa-serial. Default: `-1`. */
-val DnsDnssecZone.xfrSoaSerial: Long? get() = xfrSoaSerial().orNull()
+val DnsDnssecZone.xfrSoaSerial: Long?
+    get() = xfrSoaSerial().orNull()
 
 /** keys. */
-val DnsDnssecZone.keys: List<String>? get() = keys().orElse(null)
+val DnsDnssecZone.keys: List<String>?
+    get() = keys().orElse(null)
 
 /** address. Default: `127.0.0.1`. */
-val DnsNameserver.address: String? get() = address().orElse(null)
+val DnsNameserver.address: String?
+    get() = address().orElse(null)
 
 /** app-service. */
-val DnsNameserver.appService: String? get() = appService().orElse(null)
+val DnsNameserver.appService: String?
+    get() = appService().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val DnsNameserver.tmPartition: String? get() = tmPartition().orElse(null)
+val DnsNameserver.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** port. Default: `53`. */
-val DnsNameserver.port: Long? get() = port().orNull()
+val DnsNameserver.port: Long?
+    get() = port().orNull()
 
 /** route-domain. */
-val DnsNameserver.routeDomain: String? get() = routeDomain().orElse(null)
+val DnsNameserver.routeDomain: String?
+    get() = routeDomain().orElse(null)
 
 /** tsig-key. */
-val DnsNameserver.tsigKey: String? get() = tsigKey().orElse(null)
+val DnsNameserver.tsigKey: String?
+    get() = tsigKey().orElse(null)
 
 /** algorithm. Default: `hmacmd5`. */
-val DnsTsigKey.algorithm: String? get() = algorithm().orElse(null)
+val DnsTsigKey.algorithm: String?
+    get() = algorithm().orElse(null)
 
 /** app-service. */
-val DnsTsigKey.appService: String? get() = appService().orElse(null)
+val DnsTsigKey.appService: String?
+    get() = appService().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val DnsTsigKey.tmPartition: String? get() = tmPartition().orElse(null)
+val DnsTsigKey.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** secret. */
-val DnsTsigKey.secret: String? get() = secret().orElse(null)
+val DnsTsigKey.secret: String?
+    get() = secret().orElse(null)
 
 /** app-service. */
-val DnsZone.appService: String? get() = appService().orElse(null)
+val DnsZone.appService: String?
+    get() = appService().orElse(null)
 
 /** dns-express-allow-notify. */
-val DnsZone.dnsExpressAllowNotify: String? get() = dnsExpressAllowNotify().orElse(null)
+val DnsZone.dnsExpressAllowNotify: String?
+    get() = dnsExpressAllowNotify().orElse(null)
 
 /** dns-express-enabled. Default: `yes`. */
-val DnsZone.dnsExpressEnabled: String? get() = dnsExpressEnabled().orElse(null)
+val DnsZone.dnsExpressEnabled: String?
+    get() = dnsExpressEnabled().orElse(null)
 
 /** dns-express-notify-action. Default: `consume`. */
-val DnsZone.dnsExpressNotifyAction: String? get() = dnsExpressNotifyAction().orElse(null)
+val DnsZone.dnsExpressNotifyAction: String?
+    get() = dnsExpressNotifyAction().orElse(null)
 
 /** dns-express-notify-tsig-verify. Default: `yes`. */
-val DnsZone.dnsExpressNotifyTsigVerify: String? get() = dnsExpressNotifyTsigVerify().orElse(null)
+val DnsZone.dnsExpressNotifyTsigVerify: String?
+    get() = dnsExpressNotifyTsigVerify().orElse(null)
 
 /** dns-express-server. */
-val DnsZone.dnsExpressServer: String? get() = dnsExpressServer().orElse(null)
+val DnsZone.dnsExpressServer: String?
+    get() = dnsExpressServer().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val DnsZone.tmPartition: String? get() = tmPartition().orElse(null)
+val DnsZone.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** response-policy. Default: `no`. */
-val DnsZone.responsePolicy: String? get() = responsePolicy().orElse(null)
+val DnsZone.responsePolicy: String?
+    get() = responsePolicy().orElse(null)
 
 /** server-tsig-key. */
-val DnsZone.serverTsigKey: String? get() = serverTsigKey().orElse(null)
+val DnsZone.serverTsigKey: String?
+    get() = serverTsigKey().orElse(null)
 
 /** transfer-clients. */
-val DnsZone.transferClients: List<String>? get() = transferClients().orElse(null)
+val DnsZone.transferClients: List<String>?
+    get() = transferClients().orElse(null)
 
 /** app-service. */
-val EvictionPolicy.appService: String? get() = appService().orElse(null)
+val EvictionPolicy.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val EvictionPolicy.description: String? get() = description().orElse(null)
+val EvictionPolicy.description: String?
+    get() = description().orElse(null)
 
 /** high-water. Default: `95`. */
-val EvictionPolicy.highWater: Long? get() = highWater().orNull()
+val EvictionPolicy.highWater: Long?
+    get() = highWater().orNull()
 
 /** low-water. Default: `85`. */
-val EvictionPolicy.lowWater: Long? get() = lowWater().orNull()
+val EvictionPolicy.lowWater: Long?
+    get() = lowWater().orNull()
 
 /** tm-partition. Default: `Common`. */
-val EvictionPolicy.tmPartition: String? get() = tmPartition().orElse(null)
+val EvictionPolicy.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** adaptive-reaper-hiwater. */
-val GlobalSettingsConnection.adaptiveReaperHiwater: Long? get() = adaptiveReaperHiwater().orNull()
+val GlobalSettingsConnection.adaptiveReaperHiwater: Long?
+    get() = adaptiveReaperHiwater().orNull()
 
 /** adaptive-reaper-lowater. */
-val GlobalSettingsConnection.adaptiveReaperLowater: Long? get() = adaptiveReaperLowater().orNull()
+val GlobalSettingsConnection.adaptiveReaperLowater: Long?
+    get() = adaptiveReaperLowater().orNull()
 
 /** auto-last-hop. */
-val GlobalSettingsConnection.autoLastHop: String? get() = autoLastHop().orElse(null)
+val GlobalSettingsConnection.autoLastHop: String?
+    get() = autoLastHop().orElse(null)
 
 /** default-vs-syn-challenge-threshold. */
-val GlobalSettingsConnection.defaultVsSynChallengeThreshold: String? get() = defaultVsSynChallengeThreshold().orElse(null)
+val GlobalSettingsConnection.defaultVsSynChallengeThreshold: String?
+    get() = defaultVsSynChallengeThreshold().orElse(null)
 
 /** global-flow-eviction-policy. */
-val GlobalSettingsConnection.globalFlowEvictionPolicy: String? get() = globalFlowEvictionPolicy().orElse(null)
+val GlobalSettingsConnection.globalFlowEvictionPolicy: String?
+    get() = globalFlowEvictionPolicy().orElse(null)
 
 /** global-syn-challenge-threshold. */
-val GlobalSettingsConnection.globalSynChallengeThreshold: String? get() = globalSynChallengeThreshold().orElse(null)
+val GlobalSettingsConnection.globalSynChallengeThreshold: String?
+    get() = globalSynChallengeThreshold().orElse(null)
 
 /** syncookies-threshold. */
-val GlobalSettingsConnection.syncookiesThreshold: Long? get() = syncookiesThreshold().orNull()
+val GlobalSettingsConnection.syncookiesThreshold: Long?
+    get() = syncookiesThreshold().orNull()
 
 /** vlan-keyed-conn. */
-val GlobalSettingsConnection.vlanKeyedConn: String? get() = vlanKeyedConn().orElse(null)
+val GlobalSettingsConnection.vlanKeyedConn: String?
+    get() = vlanKeyedConn().orElse(null)
 
 /** vlan-syn-cookie. */
-val GlobalSettingsConnection.vlanSynCookie: String? get() = vlanSynCookie().orElse(null)
+val GlobalSettingsConnection.vlanSynCookie: String?
+    get() = vlanSynCookie().orElse(null)
 
 /** gratuitous-arp-rate. */
-val GlobalSettingsGeneral.gratuitousArpRate: Long? get() = gratuitousArpRate().orNull()
+val GlobalSettingsGeneral.gratuitousArpRate: Long?
+    get() = gratuitousArpRate().orNull()
 
 /** l2-cache-timeout. */
-val GlobalSettingsGeneral.l2CacheTimeout: Long? get() = l2CacheTimeout().orNull()
+val GlobalSettingsGeneral.l2CacheTimeout: Long?
+    get() = l2CacheTimeout().orNull()
 
 /** maintenance-mode. */
-val GlobalSettingsGeneral.maintenanceMode: String? get() = maintenanceMode().orElse(null)
+val GlobalSettingsGeneral.maintenanceMode: String?
+    get() = maintenanceMode().orElse(null)
 
 /** share-single-mac. */
-val GlobalSettingsGeneral.shareSingleMac: String? get() = shareSingleMac().orElse(null)
+val GlobalSettingsGeneral.shareSingleMac: String?
+    get() = shareSingleMac().orElse(null)
 
 /** snat-packet-forward. */
-val GlobalSettingsGeneral.snatPacketForward: String? get() = snatPacketForward().orElse(null)
+val GlobalSettingsGeneral.snatPacketForward: String?
+    get() = snatPacketForward().orElse(null)
 
 /** accept-ip-options. */
-val GlobalSettingsTrafficControl.acceptIpOptions: String? get() = acceptIpOptions().orElse(null)
+val GlobalSettingsTrafficControl.acceptIpOptions: String?
+    get() = acceptIpOptions().orElse(null)
 
 /** accept-ip-source-route. */
-val GlobalSettingsTrafficControl.acceptIpSourceRoute: String? get() = acceptIpSourceRoute().orElse(null)
+val GlobalSettingsTrafficControl.acceptIpSourceRoute: String?
+    get() = acceptIpSourceRoute().orElse(null)
 
 /** allow-ip-source-route. */
-val GlobalSettingsTrafficControl.allowIpSourceRoute: String? get() = allowIpSourceRoute().orElse(null)
+val GlobalSettingsTrafficControl.allowIpSourceRoute: String?
+    get() = allowIpSourceRoute().orElse(null)
 
 /** continue-matching. */
-val GlobalSettingsTrafficControl.continueMatching: String? get() = continueMatching().orElse(null)
+val GlobalSettingsTrafficControl.continueMatching: String?
+    get() = continueMatching().orElse(null)
 
 /** max-icmp-rate. */
-val GlobalSettingsTrafficControl.maxIcmpRate: Long? get() = maxIcmpRate().orNull()
+val GlobalSettingsTrafficControl.maxIcmpRate: Long?
+    get() = maxIcmpRate().orNull()
 
 /** max-reject-rate. */
-val GlobalSettingsTrafficControl.maxRejectRate: Long? get() = maxRejectRate().orNull()
+val GlobalSettingsTrafficControl.maxRejectRate: Long?
+    get() = maxRejectRate().orNull()
 
 /** max-reject-rate-timeout. */
-val GlobalSettingsTrafficControl.maxRejectRateTimeout: Long? get() = maxRejectRateTimeout().orNull()
+val GlobalSettingsTrafficControl.maxRejectRateTimeout: Long?
+    get() = maxRejectRateTimeout().orNull()
 
 /** min-path-mtu. */
-val GlobalSettingsTrafficControl.minPathMtu: Long? get() = minPathMtu().orNull()
+val GlobalSettingsTrafficControl.minPathMtu: Long?
+    get() = minPathMtu().orNull()
 
 /** path-mtu-discovery. */
-val GlobalSettingsTrafficControl.pathMtuDiscovery: String? get() = pathMtuDiscovery().orElse(null)
+val GlobalSettingsTrafficControl.pathMtuDiscovery: String?
+    get() = pathMtuDiscovery().orElse(null)
 
 /** port-find-linear. */
-val GlobalSettingsTrafficControl.portFindLinear: Long? get() = portFindLinear().orNull()
+val GlobalSettingsTrafficControl.portFindLinear: Long?
+    get() = portFindLinear().orNull()
 
 /** port-find-random. */
-val GlobalSettingsTrafficControl.portFindRandom: Long? get() = portFindRandom().orNull()
+val GlobalSettingsTrafficControl.portFindRandom: Long?
+    get() = portFindRandom().orNull()
 
 /** port-find-threshold-timeout. */
-val GlobalSettingsTrafficControl.portFindThresholdTimeout: Long? get() = portFindThresholdTimeout().orNull()
+val GlobalSettingsTrafficControl.portFindThresholdTimeout: Long?
+    get() = portFindThresholdTimeout().orNull()
 
 /** port-find-threshold-trigger. */
-val GlobalSettingsTrafficControl.portFindThresholdTrigger: Long? get() = portFindThresholdTrigger().orNull()
+val GlobalSettingsTrafficControl.portFindThresholdTrigger: Long?
+    get() = portFindThresholdTrigger().orNull()
 
 /** port-find-threshold-warning. */
-val GlobalSettingsTrafficControl.portFindThresholdWarning: String? get() = portFindThresholdWarning().orElse(null)
+val GlobalSettingsTrafficControl.portFindThresholdWarning: String?
+    get() = portFindThresholdWarning().orElse(null)
 
 /** reject-unmatched. */
-val GlobalSettingsTrafficControl.rejectUnmatched: String? get() = rejectUnmatched().orElse(null)
+val GlobalSettingsTrafficControl.rejectUnmatched: String?
+    get() = rejectUnmatched().orElse(null)
 
 /** app-service. */
-val HtmlRuleCommentRaiseEvent.appService: String? get() = appService().orElse(null)
+val HtmlRuleCommentRaiseEvent.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val HtmlRuleCommentRaiseEvent.description: String? get() = description().orElse(null)
+val HtmlRuleCommentRaiseEvent.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val HtmlRuleCommentRaiseEvent.tmPartition: String? get() = tmPartition().orElse(null)
+val HtmlRuleCommentRaiseEvent.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val HtmlRuleCommentRemove.appService: String? get() = appService().orElse(null)
+val HtmlRuleCommentRemove.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val HtmlRuleCommentRemove.description: String? get() = description().orElse(null)
+val HtmlRuleCommentRemove.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val HtmlRuleCommentRemove.tmPartition: String? get() = tmPartition().orElse(null)
+val HtmlRuleCommentRemove.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val HtmlRuleTagAppendHtml.appService: String? get() = appService().orElse(null)
+val HtmlRuleTagAppendHtml.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val HtmlRuleTagAppendHtml.description: String? get() = description().orElse(null)
+val HtmlRuleTagAppendHtml.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val HtmlRuleTagAppendHtml.tmPartition: String? get() = tmPartition().orElse(null)
+val HtmlRuleTagAppendHtml.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val HtmlRuleTagPrependHtml.appService: String? get() = appService().orElse(null)
+val HtmlRuleTagPrependHtml.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val HtmlRuleTagPrependHtml.description: String? get() = description().orElse(null)
+val HtmlRuleTagPrependHtml.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val HtmlRuleTagPrependHtml.tmPartition: String? get() = tmPartition().orElse(null)
+val HtmlRuleTagPrependHtml.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val HtmlRuleTagRaiseEvent.appService: String? get() = appService().orElse(null)
+val HtmlRuleTagRaiseEvent.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val HtmlRuleTagRaiseEvent.description: String? get() = description().orElse(null)
+val HtmlRuleTagRaiseEvent.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val HtmlRuleTagRaiseEvent.tmPartition: String? get() = tmPartition().orElse(null)
+val HtmlRuleTagRaiseEvent.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val HtmlRuleTagRemove.appService: String? get() = appService().orElse(null)
+val HtmlRuleTagRemove.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val HtmlRuleTagRemove.description: String? get() = description().orElse(null)
+val HtmlRuleTagRemove.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val HtmlRuleTagRemove.tmPartition: String? get() = tmPartition().orElse(null)
+val HtmlRuleTagRemove.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val HtmlRuleTagRemoveAttribute.appService: String? get() = appService().orElse(null)
+val HtmlRuleTagRemoveAttribute.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val HtmlRuleTagRemoveAttribute.description: String? get() = description().orElse(null)
+val HtmlRuleTagRemoveAttribute.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val HtmlRuleTagRemoveAttribute.tmPartition: String? get() = tmPartition().orElse(null)
+val HtmlRuleTagRemoveAttribute.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val Ifile.appService: String? get() = appService().orElse(null)
+val Ifile.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val Ifile.description: String? get() = description().orElse(null)
+val Ifile.description: String?
+    get() = description().orElse(null)
 
 /** file-name. */
-val Ifile.fileName: String? get() = fileName().orElse(null)
+val Ifile.fileName: String?
+    get() = fileName().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val Ifile.tmPartition: String? get() = tmPartition().orElse(null)
+val Ifile.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val LsnLogProfile.appService: String? get() = appService().orElse(null)
+val LsnLogProfile.appService: String?
+    get() = appService().orElse(null)
 
 /** csv-format. Default: `disabled`. */
-val LsnLogProfile.csvFormat: String? get() = csvFormat().orElse(null)
+val LsnLogProfile.csvFormat: String?
+    get() = csvFormat().orElse(null)
 
 /** defaults-from. */
-val LsnLogProfile.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val LsnLogProfile.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val LsnLogProfile.description: String? get() = description().orElse(null)
+val LsnLogProfile.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val LsnLogProfile.tmPartition: String? get() = tmPartition().orElse(null)
+val LsnLogProfile.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val LsnPool.appService: String? get() = appService().orElse(null)
+val LsnPool.appService: String?
+    get() = appService().orElse(null)
 
 /** client-connection-limit. Default: `0`. */
-val LsnPool.clientConnectionLimit: Long? get() = clientConnectionLimit().orNull()
+val LsnPool.clientConnectionLimit: Long?
+    get() = clientConnectionLimit().orNull()
 
 /** description. */
-val LsnPool.description: String? get() = description().orElse(null)
+val LsnPool.description: String?
+    get() = description().orElse(null)
 
 /** egress-interfaces-disabled. Default: `false`. */
-val LsnPool.egressInterfacesDisabled: Boolean? get() = egressInterfacesDisabled().orElse(null)
+val LsnPool.egressInterfacesDisabled: Boolean?
+    get() = egressInterfacesDisabled().orElse(null)
 
 /** egress-interfaces-enabled. Default: `false`. */
-val LsnPool.egressInterfacesEnabled: Boolean? get() = egressInterfacesEnabled().orElse(null)
+val LsnPool.egressInterfacesEnabled: Boolean?
+    get() = egressInterfacesEnabled().orElse(null)
 
 /** hairpin-mode. Default: `disabled`. */
-val LsnPool.hairpinMode: String? get() = hairpinMode().orElse(null)
+val LsnPool.hairpinMode: String?
+    get() = hairpinMode().orElse(null)
 
 /** icmp-echo. Default: `disabled`. */
-val LsnPool.icmpEcho: String? get() = icmpEcho().orElse(null)
+val LsnPool.icmpEcho: String?
+    get() = icmpEcho().orElse(null)
 
 /** inbound-connections. Default: `disabled`. */
-val LsnPool.inboundConnections: String? get() = inboundConnections().orElse(null)
+val LsnPool.inboundConnections: String?
+    get() = inboundConnections().orElse(null)
 
 /** log-profile. */
-val LsnPool.logProfile: String? get() = logProfile().orElse(null)
+val LsnPool.logProfile: String?
+    get() = logProfile().orElse(null)
 
 /** log-publisher. */
-val LsnPool.logPublisher: String? get() = logPublisher().orElse(null)
+val LsnPool.logPublisher: String?
+    get() = logPublisher().orElse(null)
 
 /** mode. Default: `napt`. */
-val LsnPool.mode: String? get() = mode().orElse(null)
+val LsnPool.mode: String?
+    get() = mode().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val LsnPool.tmPartition: String? get() = tmPartition().orElse(null)
+val LsnPool.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** route-advertisement. Default: `disabled`. */
-val LsnPool.routeAdvertisement: String? get() = routeAdvertisement().orElse(null)
+val LsnPool.routeAdvertisement: String?
+    get() = routeAdvertisement().orElse(null)
 
 /** translation-port-range. */
-val LsnPool.translationPortRange: String? get() = translationPortRange().orElse(null)
+val LsnPool.translationPortRange: String?
+    get() = translationPortRange().orElse(null)
 
 /** undefined. */
-val LsnPool.undefined: String? get() = undefined().orElse(null)
+val LsnPool.undefined: String?
+    get() = undefined().orElse(null)
 
 /** egress-interfaces. */
-val LsnPool.egressInterfaces: List<String>? get() = egressInterfaces().orElse(null)
+val LsnPool.egressInterfaces: List<String>?
+    get() = egressInterfaces().orElse(null)
 
 /** acct-application-id. */
-val MonitorDiameter.acctApplicationId: String? get() = acctApplicationId().orElse(null)
+val MonitorDiameter.acctApplicationId: String?
+    get() = acctApplicationId().orElse(null)
 
 /** app-service. */
-val MonitorDiameter.appService: String? get() = appService().orElse(null)
+val MonitorDiameter.appService: String?
+    get() = appService().orElse(null)
 
 /** auth-application-id. */
-val MonitorDiameter.authApplicationId: String? get() = authApplicationId().orElse(null)
+val MonitorDiameter.authApplicationId: String?
+    get() = authApplicationId().orElse(null)
 
 /** defaults-from. */
-val MonitorDiameter.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorDiameter.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorDiameter.description: String? get() = description().orElse(null)
+val MonitorDiameter.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorDiameter.destination: String? get() = destination().orElse(null)
+val MonitorDiameter.destination: String?
+    get() = destination().orElse(null)
 
 /** host-ip-address. */
-val MonitorDiameter.hostIpAddress: String? get() = hostIpAddress().orElse(null)
+val MonitorDiameter.hostIpAddress: String?
+    get() = hostIpAddress().orElse(null)
 
 /** interval. */
-val MonitorDiameter.interval: Long? get() = interval().orNull()
+val MonitorDiameter.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorDiameter.manualResume: String? get() = manualResume().orElse(null)
+val MonitorDiameter.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** origin-host. */
-val MonitorDiameter.originHost: String? get() = originHost().orElse(null)
+val MonitorDiameter.originHost: String?
+    get() = originHost().orElse(null)
 
 /** origin-realm. */
-val MonitorDiameter.originRealm: String? get() = originRealm().orElse(null)
+val MonitorDiameter.originRealm: String?
+    get() = originRealm().orElse(null)
 
 /** tm-partition. */
-val MonitorDiameter.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorDiameter.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** product-name. */
-val MonitorDiameter.productName: String? get() = productName().orElse(null)
+val MonitorDiameter.productName: String?
+    get() = productName().orElse(null)
 
 /** time-until-up. */
-val MonitorDiameter.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorDiameter.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorDiameter.timeout: Long? get() = timeout().orNull()
+val MonitorDiameter.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorDiameter.upInterval: Long? get() = upInterval().orNull()
+val MonitorDiameter.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** vendor-id. */
-val MonitorDiameter.vendorId: String? get() = vendorId().orElse(null)
+val MonitorDiameter.vendorId: String?
+    get() = vendorId().orElse(null)
 
 /** vendor-specific-acct-application-id. */
-val MonitorDiameter.vendorSpecificAcctApplicationId: String? get() = vendorSpecificAcctApplicationId().orElse(null)
+val MonitorDiameter.vendorSpecificAcctApplicationId: String?
+    get() = vendorSpecificAcctApplicationId().orElse(null)
 
 /** vendor-specific-auth-application-id. */
-val MonitorDiameter.vendorSpecificAuthApplicationId: String? get() = vendorSpecificAuthApplicationId().orElse(null)
+val MonitorDiameter.vendorSpecificAuthApplicationId: String?
+    get() = vendorSpecificAuthApplicationId().orElse(null)
 
 /** vendor-specific-vendor-id. */
-val MonitorDiameter.vendorSpecificVendorId: String? get() = vendorSpecificVendorId().orElse(null)
+val MonitorDiameter.vendorSpecificVendorId: String?
+    get() = vendorSpecificVendorId().orElse(null)
 
 /** accept-rcode. */
-val MonitorDns.acceptRcode: String? get() = acceptRcode().orElse(null)
+val MonitorDns.acceptRcode: String?
+    get() = acceptRcode().orElse(null)
 
 /** adaptive. Default: `disabled`. */
-val MonitorDns.adaptive: String? get() = adaptive().orElse(null)
+val MonitorDns.adaptive: String?
+    get() = adaptive().orElse(null)
 
 /** adaptive-divergence-type. Default: `relative`. */
-val MonitorDns.adaptiveDivergenceType: String? get() = adaptiveDivergenceType().orElse(null)
+val MonitorDns.adaptiveDivergenceType: String?
+    get() = adaptiveDivergenceType().orElse(null)
 
 /** adaptive-divergence-value. */
-val MonitorDns.adaptiveDivergenceValue: Long? get() = adaptiveDivergenceValue().orNull()
+val MonitorDns.adaptiveDivergenceValue: Long?
+    get() = adaptiveDivergenceValue().orNull()
 
 /** adaptive-limit. */
-val MonitorDns.adaptiveLimit: Long? get() = adaptiveLimit().orNull()
+val MonitorDns.adaptiveLimit: Long?
+    get() = adaptiveLimit().orNull()
 
 /** adaptive-sampling-timespan. */
-val MonitorDns.adaptiveSamplingTimespan: Long? get() = adaptiveSamplingTimespan().orNull()
+val MonitorDns.adaptiveSamplingTimespan: Long?
+    get() = adaptiveSamplingTimespan().orNull()
 
 /** answer-contains. */
-val MonitorDns.answerContains: String? get() = answerContains().orElse(null)
+val MonitorDns.answerContains: String?
+    get() = answerContains().orElse(null)
 
 /** app-service. */
-val MonitorDns.appService: String? get() = appService().orElse(null)
+val MonitorDns.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val MonitorDns.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorDns.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorDns.description: String? get() = description().orElse(null)
+val MonitorDns.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorDns.destination: String? get() = destination().orElse(null)
+val MonitorDns.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorDns.interval: Long? get() = interval().orNull()
+val MonitorDns.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorDns.manualResume: String? get() = manualResume().orElse(null)
+val MonitorDns.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** tm-partition. */
-val MonitorDns.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorDns.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** qname. */
-val MonitorDns.qname: String? get() = qname().orElse(null)
+val MonitorDns.qname: String?
+    get() = qname().orElse(null)
 
 /** qtype. */
-val MonitorDns.qtype: String? get() = qtype().orElse(null)
+val MonitorDns.qtype: String?
+    get() = qtype().orElse(null)
 
 /** recv. */
-val MonitorDns.recv: String? get() = recv().orElse(null)
+val MonitorDns.recv: String?
+    get() = recv().orElse(null)
 
 /** reverse. */
-val MonitorDns.reverse: String? get() = reverse().orElse(null)
+val MonitorDns.reverse: String?
+    get() = reverse().orElse(null)
 
 /** time-until-up. */
-val MonitorDns.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorDns.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorDns.timeout: Long? get() = timeout().orNull()
+val MonitorDns.timeout: Long?
+    get() = timeout().orNull()
 
 /** transparent. */
-val MonitorDns.transparent: String? get() = transparent().orElse(null)
+val MonitorDns.transparent: String?
+    get() = transparent().orElse(null)
 
 /** up-interval. */
-val MonitorDns.upInterval: Long? get() = upInterval().orNull()
+val MonitorDns.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** app-service. */
-val MonitorExternal.appService: String? get() = appService().orElse(null)
+val MonitorExternal.appService: String?
+    get() = appService().orElse(null)
 
 /** args. */
-val MonitorExternal.args: String? get() = args().orElse(null)
+val MonitorExternal.args: String?
+    get() = args().orElse(null)
 
 /** defaults-from. */
-val MonitorExternal.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorExternal.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorExternal.description: String? get() = description().orElse(null)
+val MonitorExternal.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorExternal.destination: String? get() = destination().orElse(null)
+val MonitorExternal.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorExternal.interval: Long? get() = interval().orNull()
+val MonitorExternal.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorExternal.manualResume: String? get() = manualResume().orElse(null)
+val MonitorExternal.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** tm-partition. */
-val MonitorExternal.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorExternal.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** run. */
-val MonitorExternal.run: String? get() = run().orElse(null)
+val MonitorExternal.run: String?
+    get() = run().orElse(null)
 
 /** time-until-up. */
-val MonitorExternal.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorExternal.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorExternal.timeout: Long? get() = timeout().orNull()
+val MonitorExternal.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorExternal.upInterval: Long? get() = upInterval().orNull()
+val MonitorExternal.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** user-defined. */
-val MonitorExternal.userDefined: String? get() = userDefined().orElse(null)
+val MonitorExternal.userDefined: String?
+    get() = userDefined().orElse(null)
 
 /** app-service. */
-val MonitorFirepass.appService: String? get() = appService().orElse(null)
+val MonitorFirepass.appService: String?
+    get() = appService().orElse(null)
 
 /** cipherlist. */
-val MonitorFirepass.cipherlist: String? get() = cipherlist().orElse(null)
+val MonitorFirepass.cipherlist: String?
+    get() = cipherlist().orElse(null)
 
 /** concurrency-limit. */
-val MonitorFirepass.concurrencyLimit: Long? get() = concurrencyLimit().orNull()
+val MonitorFirepass.concurrencyLimit: Long?
+    get() = concurrencyLimit().orNull()
 
 /** defaults-from. */
-val MonitorFirepass.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorFirepass.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorFirepass.description: String? get() = description().orElse(null)
+val MonitorFirepass.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorFirepass.destination: String? get() = destination().orElse(null)
+val MonitorFirepass.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorFirepass.interval: Long? get() = interval().orNull()
+val MonitorFirepass.interval: Long?
+    get() = interval().orNull()
 
 /** max-load-average. */
-val MonitorFirepass.maxLoadAverage: String? get() = maxLoadAverage().orElse(null)
+val MonitorFirepass.maxLoadAverage: String?
+    get() = maxLoadAverage().orElse(null)
 
 /** tm-partition. */
-val MonitorFirepass.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorFirepass.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** password. */
-val MonitorFirepass.password: String? get() = password().orElse(null)
+val MonitorFirepass.password: String?
+    get() = password().orElse(null)
 
 /** time-until-up. */
-val MonitorFirepass.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorFirepass.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorFirepass.timeout: Long? get() = timeout().orNull()
+val MonitorFirepass.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorFirepass.upInterval: Long? get() = upInterval().orNull()
+val MonitorFirepass.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** username. */
-val MonitorFirepass.username: String? get() = username().orElse(null)
+val MonitorFirepass.username: String?
+    get() = username().orElse(null)
 
 /** adaptive. Default: `disabled`. */
-val MonitorFtp.adaptive: String? get() = adaptive().orElse(null)
+val MonitorFtp.adaptive: String?
+    get() = adaptive().orElse(null)
 
 /** adaptive-divergence-type. Default: `relative`. */
-val MonitorFtp.adaptiveDivergenceType: String? get() = adaptiveDivergenceType().orElse(null)
+val MonitorFtp.adaptiveDivergenceType: String?
+    get() = adaptiveDivergenceType().orElse(null)
 
 /** adaptive-divergence-value. */
-val MonitorFtp.adaptiveDivergenceValue: Long? get() = adaptiveDivergenceValue().orNull()
+val MonitorFtp.adaptiveDivergenceValue: Long?
+    get() = adaptiveDivergenceValue().orNull()
 
 /** adaptive-limit. */
-val MonitorFtp.adaptiveLimit: Long? get() = adaptiveLimit().orNull()
+val MonitorFtp.adaptiveLimit: Long?
+    get() = adaptiveLimit().orNull()
 
 /** adaptive-sampling-timespan. */
-val MonitorFtp.adaptiveSamplingTimespan: Long? get() = adaptiveSamplingTimespan().orNull()
+val MonitorFtp.adaptiveSamplingTimespan: Long?
+    get() = adaptiveSamplingTimespan().orNull()
 
 /** app-service. */
-val MonitorFtp.appService: String? get() = appService().orElse(null)
+val MonitorFtp.appService: String?
+    get() = appService().orElse(null)
 
 /** debug. */
-val MonitorFtp.debug: String? get() = debug().orElse(null)
+val MonitorFtp.debug: String?
+    get() = debug().orElse(null)
 
 /** defaults-from. */
-val MonitorFtp.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorFtp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorFtp.description: String? get() = description().orElse(null)
+val MonitorFtp.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorFtp.destination: String? get() = destination().orElse(null)
+val MonitorFtp.destination: String?
+    get() = destination().orElse(null)
 
 /** filename. */
-val MonitorFtp.filename: String? get() = filename().orElse(null)
+val MonitorFtp.filename: String?
+    get() = filename().orElse(null)
 
 /** interval. */
-val MonitorFtp.interval: Long? get() = interval().orNull()
+val MonitorFtp.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorFtp.manualResume: String? get() = manualResume().orElse(null)
+val MonitorFtp.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** mode. */
-val MonitorFtp.mode: String? get() = mode().orElse(null)
+val MonitorFtp.mode: String?
+    get() = mode().orElse(null)
 
 /** tm-partition. */
-val MonitorFtp.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorFtp.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** password. */
-val MonitorFtp.password: String? get() = password().orElse(null)
+val MonitorFtp.password: String?
+    get() = password().orElse(null)
 
 /** time-until-up. */
-val MonitorFtp.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorFtp.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorFtp.timeout: Long? get() = timeout().orNull()
+val MonitorFtp.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorFtp.upInterval: Long? get() = upInterval().orNull()
+val MonitorFtp.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** username. */
-val MonitorFtp.username: String? get() = username().orElse(null)
+val MonitorFtp.username: String?
+    get() = username().orElse(null)
 
 /** adaptive. Default: `disabled`. */
-val MonitorGatewayIcmp.adaptive: String? get() = adaptive().orElse(null)
+val MonitorGatewayIcmp.adaptive: String?
+    get() = adaptive().orElse(null)
 
 /** adaptive-divergence-type. Default: `relative`. */
-val MonitorGatewayIcmp.adaptiveDivergenceType: String? get() = adaptiveDivergenceType().orElse(null)
+val MonitorGatewayIcmp.adaptiveDivergenceType: String?
+    get() = adaptiveDivergenceType().orElse(null)
 
 /** adaptive-divergence-value. */
-val MonitorGatewayIcmp.adaptiveDivergenceValue: Long? get() = adaptiveDivergenceValue().orNull()
+val MonitorGatewayIcmp.adaptiveDivergenceValue: Long?
+    get() = adaptiveDivergenceValue().orNull()
 
 /** adaptive-limit. */
-val MonitorGatewayIcmp.adaptiveLimit: Long? get() = adaptiveLimit().orNull()
+val MonitorGatewayIcmp.adaptiveLimit: Long?
+    get() = adaptiveLimit().orNull()
 
 /** adaptive-sampling-timespan. */
-val MonitorGatewayIcmp.adaptiveSamplingTimespan: Long? get() = adaptiveSamplingTimespan().orNull()
+val MonitorGatewayIcmp.adaptiveSamplingTimespan: Long?
+    get() = adaptiveSamplingTimespan().orNull()
 
 /** app-service. */
-val MonitorGatewayIcmp.appService: String? get() = appService().orElse(null)
+val MonitorGatewayIcmp.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val MonitorGatewayIcmp.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorGatewayIcmp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorGatewayIcmp.description: String? get() = description().orElse(null)
+val MonitorGatewayIcmp.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorGatewayIcmp.destination: String? get() = destination().orElse(null)
+val MonitorGatewayIcmp.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorGatewayIcmp.interval: Long? get() = interval().orNull()
+val MonitorGatewayIcmp.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorGatewayIcmp.manualResume: String? get() = manualResume().orElse(null)
+val MonitorGatewayIcmp.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** tm-partition. */
-val MonitorGatewayIcmp.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorGatewayIcmp.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** time-until-up. */
-val MonitorGatewayIcmp.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorGatewayIcmp.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorGatewayIcmp.timeout: Long? get() = timeout().orNull()
+val MonitorGatewayIcmp.timeout: Long?
+    get() = timeout().orNull()
 
 /** transparent. */
-val MonitorGatewayIcmp.transparent: String? get() = transparent().orElse(null)
+val MonitorGatewayIcmp.transparent: String?
+    get() = transparent().orElse(null)
 
 /** up-interval. */
-val MonitorGatewayIcmp.upInterval: Long? get() = upInterval().orNull()
+val MonitorGatewayIcmp.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** adaptive. Default: `disabled`. */
-val MonitorHttp.adaptive: String? get() = adaptive().orElse(null)
+val MonitorHttp.adaptive: String?
+    get() = adaptive().orElse(null)
 
 /** adaptive-divergence-type. Default: `relative`. */
-val MonitorHttp.adaptiveDivergenceType: String? get() = adaptiveDivergenceType().orElse(null)
+val MonitorHttp.adaptiveDivergenceType: String?
+    get() = adaptiveDivergenceType().orElse(null)
 
 /** adaptive-divergence-value. */
-val MonitorHttp.adaptiveDivergenceValue: Long? get() = adaptiveDivergenceValue().orNull()
+val MonitorHttp.adaptiveDivergenceValue: Long?
+    get() = adaptiveDivergenceValue().orNull()
 
 /** adaptive-limit. */
-val MonitorHttp.adaptiveLimit: Long? get() = adaptiveLimit().orNull()
+val MonitorHttp.adaptiveLimit: Long?
+    get() = adaptiveLimit().orNull()
 
 /** adaptive-sampling-timespan. */
-val MonitorHttp.adaptiveSamplingTimespan: Long? get() = adaptiveSamplingTimespan().orNull()
+val MonitorHttp.adaptiveSamplingTimespan: Long?
+    get() = adaptiveSamplingTimespan().orNull()
 
 /** app-service. */
-val MonitorHttp.appService: String? get() = appService().orElse(null)
+val MonitorHttp.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val MonitorHttp.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorHttp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorHttp.description: String? get() = description().orElse(null)
+val MonitorHttp.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorHttp.destination: String? get() = destination().orElse(null)
+val MonitorHttp.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorHttp.interval: Long? get() = interval().orNull()
+val MonitorHttp.interval: Long?
+    get() = interval().orNull()
 
 /** ip-dscp. Default: `0`. */
-val MonitorHttp.ipDscp: Long? get() = ipDscp().orNull()
+val MonitorHttp.ipDscp: Long?
+    get() = ipDscp().orNull()
 
 /** manual-resume. */
-val MonitorHttp.manualResume: String? get() = manualResume().orElse(null)
+val MonitorHttp.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** tm-partition. */
-val MonitorHttp.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorHttp.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** password. */
-val MonitorHttp.password: String? get() = password().orElse(null)
+val MonitorHttp.password: String?
+    get() = password().orElse(null)
 
 /** recv. */
-val MonitorHttp.recv: String? get() = recv().orElse(null)
+val MonitorHttp.recv: String?
+    get() = recv().orElse(null)
 
 /** recv-disable. */
-val MonitorHttp.recvDisable: String? get() = recvDisable().orElse(null)
+val MonitorHttp.recvDisable: String?
+    get() = recvDisable().orElse(null)
 
 /** reverse. */
-val MonitorHttp.reverse: String? get() = reverse().orElse(null)
+val MonitorHttp.reverse: String?
+    get() = reverse().orElse(null)
 
 /** send. */
-val MonitorHttp.send: String? get() = send().orElse(null)
+val MonitorHttp.send: String?
+    get() = send().orElse(null)
 
 /** time-until-up. */
-val MonitorHttp.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorHttp.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorHttp.timeout: Long? get() = timeout().orNull()
+val MonitorHttp.timeout: Long?
+    get() = timeout().orNull()
 
 /** transparent. */
-val MonitorHttp.transparent: String? get() = transparent().orElse(null)
+val MonitorHttp.transparent: String?
+    get() = transparent().orElse(null)
 
 /** up-interval. */
-val MonitorHttp.upInterval: Long? get() = upInterval().orNull()
+val MonitorHttp.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** username. */
-val MonitorHttp.username: String? get() = username().orElse(null)
+val MonitorHttp.username: String?
+    get() = username().orElse(null)
 
 /** adaptive. Default: `disabled`. */
-val MonitorHttps.adaptive: String? get() = adaptive().orElse(null)
+val MonitorHttps.adaptive: String?
+    get() = adaptive().orElse(null)
 
 /** adaptive-divergence-type. Default: `relative`. */
-val MonitorHttps.adaptiveDivergenceType: String? get() = adaptiveDivergenceType().orElse(null)
+val MonitorHttps.adaptiveDivergenceType: String?
+    get() = adaptiveDivergenceType().orElse(null)
 
 /** adaptive-divergence-value. */
-val MonitorHttps.adaptiveDivergenceValue: Long? get() = adaptiveDivergenceValue().orNull()
+val MonitorHttps.adaptiveDivergenceValue: Long?
+    get() = adaptiveDivergenceValue().orNull()
 
 /** adaptive-limit. */
-val MonitorHttps.adaptiveLimit: Long? get() = adaptiveLimit().orNull()
+val MonitorHttps.adaptiveLimit: Long?
+    get() = adaptiveLimit().orNull()
 
 /** adaptive-sampling-timespan. */
-val MonitorHttps.adaptiveSamplingTimespan: Long? get() = adaptiveSamplingTimespan().orNull()
+val MonitorHttps.adaptiveSamplingTimespan: Long?
+    get() = adaptiveSamplingTimespan().orNull()
 
 /** app-service. */
-val MonitorHttps.appService: String? get() = appService().orElse(null)
+val MonitorHttps.appService: String?
+    get() = appService().orElse(null)
 
 /** cert. */
-val MonitorHttps.cert: String? get() = cert().orElse(null)
+val MonitorHttps.cert: String?
+    get() = cert().orElse(null)
 
 /** cipherlist. */
-val MonitorHttps.cipherlist: String? get() = cipherlist().orElse(null)
+val MonitorHttps.cipherlist: String?
+    get() = cipherlist().orElse(null)
 
 /** compatibility. */
-val MonitorHttps.compatibility: String? get() = compatibility().orElse(null)
+val MonitorHttps.compatibility: String?
+    get() = compatibility().orElse(null)
 
 /** defaults-from. */
-val MonitorHttps.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorHttps.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorHttps.description: String? get() = description().orElse(null)
+val MonitorHttps.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorHttps.destination: String? get() = destination().orElse(null)
+val MonitorHttps.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorHttps.interval: Long? get() = interval().orNull()
+val MonitorHttps.interval: Long?
+    get() = interval().orNull()
 
 /** ip-dscp. Default: `0`. */
-val MonitorHttps.ipDscp: Long? get() = ipDscp().orNull()
+val MonitorHttps.ipDscp: Long?
+    get() = ipDscp().orNull()
 
 /** key. */
-val MonitorHttps.keyValue: String? get() = keyValue().orElse(null)
+val MonitorHttps.keyValue: String?
+    get() = keyValue().orElse(null)
 
 /** manual-resume. */
-val MonitorHttps.manualResume: String? get() = manualResume().orElse(null)
+val MonitorHttps.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** tm-partition. */
-val MonitorHttps.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorHttps.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** password. */
-val MonitorHttps.password: String? get() = password().orElse(null)
+val MonitorHttps.password: String?
+    get() = password().orElse(null)
 
 /** recv. */
-val MonitorHttps.recv: String? get() = recv().orElse(null)
+val MonitorHttps.recv: String?
+    get() = recv().orElse(null)
 
 /** recv-disable. */
-val MonitorHttps.recvDisable: String? get() = recvDisable().orElse(null)
+val MonitorHttps.recvDisable: String?
+    get() = recvDisable().orElse(null)
 
 /** reverse. */
-val MonitorHttps.reverse: String? get() = reverse().orElse(null)
+val MonitorHttps.reverse: String?
+    get() = reverse().orElse(null)
 
 /** send. */
-val MonitorHttps.send: String? get() = send().orElse(null)
+val MonitorHttps.send: String?
+    get() = send().orElse(null)
 
 /** time-until-up. */
-val MonitorHttps.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorHttps.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorHttps.timeout: Long? get() = timeout().orNull()
+val MonitorHttps.timeout: Long?
+    get() = timeout().orNull()
 
 /** transparent. */
-val MonitorHttps.transparent: String? get() = transparent().orElse(null)
+val MonitorHttps.transparent: String?
+    get() = transparent().orElse(null)
 
 /** up-interval. */
-val MonitorHttps.upInterval: Long? get() = upInterval().orNull()
+val MonitorHttps.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** username. */
-val MonitorHttps.username: String? get() = username().orElse(null)
+val MonitorHttps.username: String?
+    get() = username().orElse(null)
 
 /** adaptive. Default: `disabled`. */
-val MonitorIcmp.adaptive: String? get() = adaptive().orElse(null)
+val MonitorIcmp.adaptive: String?
+    get() = adaptive().orElse(null)
 
 /** adaptive-divergence-type. Default: `relative`. */
-val MonitorIcmp.adaptiveDivergenceType: String? get() = adaptiveDivergenceType().orElse(null)
+val MonitorIcmp.adaptiveDivergenceType: String?
+    get() = adaptiveDivergenceType().orElse(null)
 
 /** adaptive-divergence-value. */
-val MonitorIcmp.adaptiveDivergenceValue: Long? get() = adaptiveDivergenceValue().orNull()
+val MonitorIcmp.adaptiveDivergenceValue: Long?
+    get() = adaptiveDivergenceValue().orNull()
 
 /** adaptive-limit. */
-val MonitorIcmp.adaptiveLimit: Long? get() = adaptiveLimit().orNull()
+val MonitorIcmp.adaptiveLimit: Long?
+    get() = adaptiveLimit().orNull()
 
 /** adaptive-sampling-timespan. */
-val MonitorIcmp.adaptiveSamplingTimespan: Long? get() = adaptiveSamplingTimespan().orNull()
+val MonitorIcmp.adaptiveSamplingTimespan: Long?
+    get() = adaptiveSamplingTimespan().orNull()
 
 /** app-service. */
-val MonitorIcmp.appService: String? get() = appService().orElse(null)
+val MonitorIcmp.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val MonitorIcmp.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorIcmp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorIcmp.description: String? get() = description().orElse(null)
+val MonitorIcmp.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorIcmp.destination: String? get() = destination().orElse(null)
+val MonitorIcmp.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorIcmp.interval: Long? get() = interval().orNull()
+val MonitorIcmp.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorIcmp.manualResume: String? get() = manualResume().orElse(null)
+val MonitorIcmp.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** tm-partition. */
-val MonitorIcmp.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorIcmp.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** time-until-up. */
-val MonitorIcmp.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorIcmp.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorIcmp.timeout: Long? get() = timeout().orNull()
+val MonitorIcmp.timeout: Long?
+    get() = timeout().orNull()
 
 /** transparent. */
-val MonitorIcmp.transparent: String? get() = transparent().orElse(null)
+val MonitorIcmp.transparent: String?
+    get() = transparent().orElse(null)
 
 /** up-interval. */
-val MonitorIcmp.upInterval: Long? get() = upInterval().orNull()
+val MonitorIcmp.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** app-service. */
-val MonitorImap.appService: String? get() = appService().orElse(null)
+val MonitorImap.appService: String?
+    get() = appService().orElse(null)
 
 /** debug. */
-val MonitorImap.debug: String? get() = debug().orElse(null)
+val MonitorImap.debug: String?
+    get() = debug().orElse(null)
 
 /** defaults-from. */
-val MonitorImap.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorImap.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorImap.description: String? get() = description().orElse(null)
+val MonitorImap.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorImap.destination: String? get() = destination().orElse(null)
+val MonitorImap.destination: String?
+    get() = destination().orElse(null)
 
 /** folder. */
-val MonitorImap.folder: String? get() = folder().orElse(null)
+val MonitorImap.folder: String?
+    get() = folder().orElse(null)
 
 /** interval. */
-val MonitorImap.interval: Long? get() = interval().orNull()
+val MonitorImap.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorImap.manualResume: String? get() = manualResume().orElse(null)
+val MonitorImap.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** tm-partition. */
-val MonitorImap.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorImap.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** password. */
-val MonitorImap.password: String? get() = password().orElse(null)
+val MonitorImap.password: String?
+    get() = password().orElse(null)
 
 /** time-until-up. */
-val MonitorImap.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorImap.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorImap.timeout: Long? get() = timeout().orNull()
+val MonitorImap.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorImap.upInterval: Long? get() = upInterval().orNull()
+val MonitorImap.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** username. */
-val MonitorImap.username: String? get() = username().orElse(null)
+val MonitorImap.username: String?
+    get() = username().orElse(null)
 
 /** app-service. */
-val MonitorInband.appService: String? get() = appService().orElse(null)
+val MonitorInband.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val MonitorInband.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorInband.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorInband.description: String? get() = description().orElse(null)
+val MonitorInband.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorInband.destination: String? get() = destination().orElse(null)
+val MonitorInband.destination: String?
+    get() = destination().orElse(null)
 
 /** failure-interval. */
-val MonitorInband.failureInterval: Long? get() = failureInterval().orNull()
+val MonitorInband.failureInterval: Long?
+    get() = failureInterval().orNull()
 
 /** failures. */
-val MonitorInband.failures: Long? get() = failures().orNull()
+val MonitorInband.failures: Long?
+    get() = failures().orNull()
 
 /** tm-partition. */
-val MonitorInband.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorInband.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** response-time. */
-val MonitorInband.responseTime: Long? get() = responseTime().orNull()
+val MonitorInband.responseTime: Long?
+    get() = responseTime().orNull()
 
 /** retry-time. */
-val MonitorInband.retryTime: Long? get() = retryTime().orNull()
+val MonitorInband.retryTime: Long?
+    get() = retryTime().orNull()
 
 /** app-service. */
-val MonitorLdap.appService: String? get() = appService().orElse(null)
+val MonitorLdap.appService: String?
+    get() = appService().orElse(null)
 
 /** base. */
-val MonitorLdap.base: String? get() = base().orElse(null)
+val MonitorLdap.base: String?
+    get() = base().orElse(null)
 
 /** chase-referrals. */
-val MonitorLdap.chaseReferrals: String? get() = chaseReferrals().orElse(null)
+val MonitorLdap.chaseReferrals: String?
+    get() = chaseReferrals().orElse(null)
 
 /** debug. */
-val MonitorLdap.debug: String? get() = debug().orElse(null)
+val MonitorLdap.debug: String?
+    get() = debug().orElse(null)
 
 /** defaults-from. */
-val MonitorLdap.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorLdap.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorLdap.description: String? get() = description().orElse(null)
+val MonitorLdap.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorLdap.destination: String? get() = destination().orElse(null)
+val MonitorLdap.destination: String?
+    get() = destination().orElse(null)
 
 /** filter. */
-val MonitorLdap.filter: String? get() = filter().orElse(null)
+val MonitorLdap.filter: String?
+    get() = filter().orElse(null)
 
 /** interval. */
-val MonitorLdap.interval: Long? get() = interval().orNull()
+val MonitorLdap.interval: Long?
+    get() = interval().orNull()
 
 /** mandatory-attributes. */
-val MonitorLdap.mandatoryAttributes: String? get() = mandatoryAttributes().orElse(null)
+val MonitorLdap.mandatoryAttributes: String?
+    get() = mandatoryAttributes().orElse(null)
 
 /** manual-resume. */
-val MonitorLdap.manualResume: String? get() = manualResume().orElse(null)
+val MonitorLdap.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** tm-partition. */
-val MonitorLdap.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorLdap.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** password. */
-val MonitorLdap.password: String? get() = password().orElse(null)
+val MonitorLdap.password: String?
+    get() = password().orElse(null)
 
 /** security. */
-val MonitorLdap.security: String? get() = security().orElse(null)
+val MonitorLdap.security: String?
+    get() = security().orElse(null)
 
 /** time-until-up. */
-val MonitorLdap.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorLdap.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorLdap.timeout: Long? get() = timeout().orNull()
+val MonitorLdap.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorLdap.upInterval: Long? get() = upInterval().orNull()
+val MonitorLdap.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** username. */
-val MonitorLdap.username: String? get() = username().orElse(null)
+val MonitorLdap.username: String?
+    get() = username().orElse(null)
 
 /** app-service. */
-val MonitorModuleScore.appService: String? get() = appService().orElse(null)
+val MonitorModuleScore.appService: String?
+    get() = appService().orElse(null)
 
 /** debug. */
-val MonitorModuleScore.debug: String? get() = debug().orElse(null)
+val MonitorModuleScore.debug: String?
+    get() = debug().orElse(null)
 
 /** defaults-from. */
-val MonitorModuleScore.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorModuleScore.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorModuleScore.description: String? get() = description().orElse(null)
+val MonitorModuleScore.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorModuleScore.destination: String? get() = destination().orElse(null)
+val MonitorModuleScore.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorModuleScore.interval: Long? get() = interval().orNull()
+val MonitorModuleScore.interval: Long?
+    get() = interval().orNull()
 
 /** tm-partition. */
-val MonitorModuleScore.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorModuleScore.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** pool. */
-val MonitorModuleScore.pool: String? get() = pool().orElse(null)
+val MonitorModuleScore.pool: String?
+    get() = pool().orElse(null)
 
 /** snmp-community. */
-val MonitorModuleScore.snmpCommunity: String? get() = snmpCommunity().orElse(null)
+val MonitorModuleScore.snmpCommunity: String?
+    get() = snmpCommunity().orElse(null)
 
 /** snmp-ip-address. */
-val MonitorModuleScore.snmpIpAddress: String? get() = snmpIpAddress().orElse(null)
+val MonitorModuleScore.snmpIpAddress: String?
+    get() = snmpIpAddress().orElse(null)
 
 /** snmp-port. */
-val MonitorModuleScore.snmpPort: Long? get() = snmpPort().orNull()
+val MonitorModuleScore.snmpPort: Long?
+    get() = snmpPort().orNull()
 
 /** snmp-version. */
-val MonitorModuleScore.snmpVersion: String? get() = snmpVersion().orElse(null)
+val MonitorModuleScore.snmpVersion: String?
+    get() = snmpVersion().orElse(null)
 
 /** time-until-up. */
-val MonitorModuleScore.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorModuleScore.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorModuleScore.timeout: Long? get() = timeout().orNull()
+val MonitorModuleScore.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorModuleScore.upInterval: Long? get() = upInterval().orNull()
+val MonitorModuleScore.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** app-service. */
-val MonitorMssql.appService: String? get() = appService().orElse(null)
+val MonitorMssql.appService: String?
+    get() = appService().orElse(null)
 
 /** count. */
-val MonitorMssql.count: String? get() = count().orElse(null)
+val MonitorMssql.count: String?
+    get() = count().orElse(null)
 
 /** database. */
-val MonitorMssql.database: String? get() = database().orElse(null)
+val MonitorMssql.database: String?
+    get() = database().orElse(null)
 
 /** debug. */
-val MonitorMssql.debug: String? get() = debug().orElse(null)
+val MonitorMssql.debug: String?
+    get() = debug().orElse(null)
 
 /** defaults-from. */
-val MonitorMssql.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorMssql.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorMssql.description: String? get() = description().orElse(null)
+val MonitorMssql.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorMssql.destination: String? get() = destination().orElse(null)
+val MonitorMssql.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorMssql.interval: Long? get() = interval().orNull()
+val MonitorMssql.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorMssql.manualResume: String? get() = manualResume().orElse(null)
+val MonitorMssql.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** tm-partition. */
-val MonitorMssql.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorMssql.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** password. */
-val MonitorMssql.password: String? get() = password().orElse(null)
+val MonitorMssql.password: String?
+    get() = password().orElse(null)
 
 /** recv. */
-val MonitorMssql.recv: String? get() = recv().orElse(null)
+val MonitorMssql.recv: String?
+    get() = recv().orElse(null)
 
 /** recv-column. */
-val MonitorMssql.recvColumn: String? get() = recvColumn().orElse(null)
+val MonitorMssql.recvColumn: String?
+    get() = recvColumn().orElse(null)
 
 /** recv-row. */
-val MonitorMssql.recvRow: String? get() = recvRow().orElse(null)
+val MonitorMssql.recvRow: String?
+    get() = recvRow().orElse(null)
 
 /** send. */
-val MonitorMssql.send: String? get() = send().orElse(null)
+val MonitorMssql.send: String?
+    get() = send().orElse(null)
 
 /** time-until-up. */
-val MonitorMssql.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorMssql.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorMssql.timeout: Long? get() = timeout().orNull()
+val MonitorMssql.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorMssql.upInterval: Long? get() = upInterval().orNull()
+val MonitorMssql.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** username. */
-val MonitorMssql.username: String? get() = username().orElse(null)
+val MonitorMssql.username: String?
+    get() = username().orElse(null)
 
 /** app-service. */
-val MonitorMysql.appService: String? get() = appService().orElse(null)
+val MonitorMysql.appService: String?
+    get() = appService().orElse(null)
 
 /** count. */
-val MonitorMysql.count: String? get() = count().orElse(null)
+val MonitorMysql.count: String?
+    get() = count().orElse(null)
 
 /** database. */
-val MonitorMysql.database: String? get() = database().orElse(null)
+val MonitorMysql.database: String?
+    get() = database().orElse(null)
 
 /** debug. */
-val MonitorMysql.debug: String? get() = debug().orElse(null)
+val MonitorMysql.debug: String?
+    get() = debug().orElse(null)
 
 /** defaults-from. */
-val MonitorMysql.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorMysql.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorMysql.description: String? get() = description().orElse(null)
+val MonitorMysql.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorMysql.destination: String? get() = destination().orElse(null)
+val MonitorMysql.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorMysql.interval: Long? get() = interval().orNull()
+val MonitorMysql.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorMysql.manualResume: String? get() = manualResume().orElse(null)
+val MonitorMysql.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** tm-partition. */
-val MonitorMysql.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorMysql.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** password. */
-val MonitorMysql.password: String? get() = password().orElse(null)
+val MonitorMysql.password: String?
+    get() = password().orElse(null)
 
 /** recv. */
-val MonitorMysql.recv: String? get() = recv().orElse(null)
+val MonitorMysql.recv: String?
+    get() = recv().orElse(null)
 
 /** recv-column. */
-val MonitorMysql.recvColumn: String? get() = recvColumn().orElse(null)
+val MonitorMysql.recvColumn: String?
+    get() = recvColumn().orElse(null)
 
 /** recv-row. */
-val MonitorMysql.recvRow: String? get() = recvRow().orElse(null)
+val MonitorMysql.recvRow: String?
+    get() = recvRow().orElse(null)
 
 /** send. */
-val MonitorMysql.send: String? get() = send().orElse(null)
+val MonitorMysql.send: String?
+    get() = send().orElse(null)
 
 /** time-until-up. */
-val MonitorMysql.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorMysql.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorMysql.timeout: Long? get() = timeout().orNull()
+val MonitorMysql.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorMysql.upInterval: Long? get() = upInterval().orNull()
+val MonitorMysql.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** username. */
-val MonitorMysql.username: String? get() = username().orElse(null)
+val MonitorMysql.username: String?
+    get() = username().orElse(null)
 
 /** app-service. */
-val MonitorNntp.appService: String? get() = appService().orElse(null)
+val MonitorNntp.appService: String?
+    get() = appService().orElse(null)
 
 /** debug. */
-val MonitorNntp.debug: String? get() = debug().orElse(null)
+val MonitorNntp.debug: String?
+    get() = debug().orElse(null)
 
 /** defaults-from. */
-val MonitorNntp.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorNntp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorNntp.description: String? get() = description().orElse(null)
+val MonitorNntp.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorNntp.destination: String? get() = destination().orElse(null)
+val MonitorNntp.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorNntp.interval: Long? get() = interval().orNull()
+val MonitorNntp.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorNntp.manualResume: String? get() = manualResume().orElse(null)
+val MonitorNntp.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** newsgroup. */
-val MonitorNntp.newsgroup: String? get() = newsgroup().orElse(null)
+val MonitorNntp.newsgroup: String?
+    get() = newsgroup().orElse(null)
 
 /** tm-partition. */
-val MonitorNntp.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorNntp.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** password. */
-val MonitorNntp.password: String? get() = password().orElse(null)
+val MonitorNntp.password: String?
+    get() = password().orElse(null)
 
 /** time-until-up. */
-val MonitorNntp.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorNntp.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorNntp.timeout: Long? get() = timeout().orNull()
+val MonitorNntp.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorNntp.upInterval: Long? get() = upInterval().orNull()
+val MonitorNntp.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** username. */
-val MonitorNntp.username: String? get() = username().orElse(null)
+val MonitorNntp.username: String?
+    get() = username().orElse(null)
 
 /** app-service. */
-val MonitorNone.appService: String? get() = appService().orElse(null)
+val MonitorNone.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val MonitorNone.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorNone.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** destination. */
-val MonitorNone.destination: String? get() = destination().orElse(null)
+val MonitorNone.destination: String?
+    get() = destination().orElse(null)
 
 /** ignore-down-response. */
-val MonitorNone.ignoreDownResponse: String? get() = ignoreDownResponse().orElse(null)
+val MonitorNone.ignoreDownResponse: String?
+    get() = ignoreDownResponse().orElse(null)
 
 /** interval. */
-val MonitorNone.interval: Long? get() = interval().orNull()
+val MonitorNone.interval: Long?
+    get() = interval().orNull()
 
 /** tm-partition. */
-val MonitorNone.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorNone.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** probe-timeout. */
-val MonitorNone.probeTimeout: Long? get() = probeTimeout().orNull()
+val MonitorNone.probeTimeout: Long?
+    get() = probeTimeout().orNull()
 
 /** time-until-up. */
-val MonitorNone.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorNone.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorNone.timeout: Long? get() = timeout().orNull()
+val MonitorNone.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorNone.upInterval: Long? get() = upInterval().orNull()
+val MonitorNone.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** app-service. */
-val MonitorOracle.appService: String? get() = appService().orElse(null)
+val MonitorOracle.appService: String?
+    get() = appService().orElse(null)
 
 /** count. */
-val MonitorOracle.count: String? get() = count().orElse(null)
+val MonitorOracle.count: String?
+    get() = count().orElse(null)
 
 /** database. */
-val MonitorOracle.database: String? get() = database().orElse(null)
+val MonitorOracle.database: String?
+    get() = database().orElse(null)
 
 /** debug. */
-val MonitorOracle.debug: String? get() = debug().orElse(null)
+val MonitorOracle.debug: String?
+    get() = debug().orElse(null)
 
 /** defaults-from. */
-val MonitorOracle.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorOracle.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorOracle.description: String? get() = description().orElse(null)
+val MonitorOracle.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorOracle.destination: String? get() = destination().orElse(null)
+val MonitorOracle.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorOracle.interval: Long? get() = interval().orNull()
+val MonitorOracle.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorOracle.manualResume: String? get() = manualResume().orElse(null)
+val MonitorOracle.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** tm-partition. */
-val MonitorOracle.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorOracle.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** password. */
-val MonitorOracle.password: String? get() = password().orElse(null)
+val MonitorOracle.password: String?
+    get() = password().orElse(null)
 
 /** recv. */
-val MonitorOracle.recv: String? get() = recv().orElse(null)
+val MonitorOracle.recv: String?
+    get() = recv().orElse(null)
 
 /** recv-column. */
-val MonitorOracle.recvColumn: String? get() = recvColumn().orElse(null)
+val MonitorOracle.recvColumn: String?
+    get() = recvColumn().orElse(null)
 
 /** recv-row. */
-val MonitorOracle.recvRow: String? get() = recvRow().orElse(null)
+val MonitorOracle.recvRow: String?
+    get() = recvRow().orElse(null)
 
 /** send. */
-val MonitorOracle.send: String? get() = send().orElse(null)
+val MonitorOracle.send: String?
+    get() = send().orElse(null)
 
 /** time-until-up. */
-val MonitorOracle.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorOracle.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorOracle.timeout: Long? get() = timeout().orNull()
+val MonitorOracle.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorOracle.upInterval: Long? get() = upInterval().orNull()
+val MonitorOracle.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** username. */
-val MonitorOracle.username: String? get() = username().orElse(null)
+val MonitorOracle.username: String?
+    get() = username().orElse(null)
 
 /** app-service. */
-val MonitorPop3.appService: String? get() = appService().orElse(null)
+val MonitorPop3.appService: String?
+    get() = appService().orElse(null)
 
 /** debug. */
-val MonitorPop3.debug: String? get() = debug().orElse(null)
+val MonitorPop3.debug: String?
+    get() = debug().orElse(null)
 
 /** defaults-from. */
-val MonitorPop3.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorPop3.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorPop3.description: String? get() = description().orElse(null)
+val MonitorPop3.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorPop3.destination: String? get() = destination().orElse(null)
+val MonitorPop3.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorPop3.interval: Long? get() = interval().orNull()
+val MonitorPop3.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorPop3.manualResume: String? get() = manualResume().orElse(null)
+val MonitorPop3.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** tm-partition. */
-val MonitorPop3.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorPop3.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** password. */
-val MonitorPop3.password: String? get() = password().orElse(null)
+val MonitorPop3.password: String?
+    get() = password().orElse(null)
 
 /** time-until-up. */
-val MonitorPop3.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorPop3.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorPop3.timeout: Long? get() = timeout().orNull()
+val MonitorPop3.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorPop3.upInterval: Long? get() = upInterval().orNull()
+val MonitorPop3.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** username. */
-val MonitorPop3.username: String? get() = username().orElse(null)
+val MonitorPop3.username: String?
+    get() = username().orElse(null)
 
 /** app-service. */
-val MonitorPostgresql.appService: String? get() = appService().orElse(null)
+val MonitorPostgresql.appService: String?
+    get() = appService().orElse(null)
 
 /** count. */
-val MonitorPostgresql.count: String? get() = count().orElse(null)
+val MonitorPostgresql.count: String?
+    get() = count().orElse(null)
 
 /** database. */
-val MonitorPostgresql.database: String? get() = database().orElse(null)
+val MonitorPostgresql.database: String?
+    get() = database().orElse(null)
 
 /** debug. */
-val MonitorPostgresql.debug: String? get() = debug().orElse(null)
+val MonitorPostgresql.debug: String?
+    get() = debug().orElse(null)
 
 /** defaults-from. */
-val MonitorPostgresql.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorPostgresql.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorPostgresql.description: String? get() = description().orElse(null)
+val MonitorPostgresql.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorPostgresql.destination: String? get() = destination().orElse(null)
+val MonitorPostgresql.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorPostgresql.interval: Long? get() = interval().orNull()
+val MonitorPostgresql.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorPostgresql.manualResume: String? get() = manualResume().orElse(null)
+val MonitorPostgresql.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** tm-partition. */
-val MonitorPostgresql.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorPostgresql.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** password. */
-val MonitorPostgresql.password: String? get() = password().orElse(null)
+val MonitorPostgresql.password: String?
+    get() = password().orElse(null)
 
 /** recv. */
-val MonitorPostgresql.recv: String? get() = recv().orElse(null)
+val MonitorPostgresql.recv: String?
+    get() = recv().orElse(null)
 
 /** recv-column. */
-val MonitorPostgresql.recvColumn: String? get() = recvColumn().orElse(null)
+val MonitorPostgresql.recvColumn: String?
+    get() = recvColumn().orElse(null)
 
 /** recv-row. */
-val MonitorPostgresql.recvRow: String? get() = recvRow().orElse(null)
+val MonitorPostgresql.recvRow: String?
+    get() = recvRow().orElse(null)
 
 /** send. */
-val MonitorPostgresql.send: String? get() = send().orElse(null)
+val MonitorPostgresql.send: String?
+    get() = send().orElse(null)
 
 /** time-until-up. */
-val MonitorPostgresql.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorPostgresql.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorPostgresql.timeout: Long? get() = timeout().orNull()
+val MonitorPostgresql.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorPostgresql.upInterval: Long? get() = upInterval().orNull()
+val MonitorPostgresql.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** username. */
-val MonitorPostgresql.username: String? get() = username().orElse(null)
+val MonitorPostgresql.username: String?
+    get() = username().orElse(null)
 
 /** app-service. */
-val MonitorRadius.appService: String? get() = appService().orElse(null)
+val MonitorRadius.appService: String?
+    get() = appService().orElse(null)
 
 /** debug. */
-val MonitorRadius.debug: String? get() = debug().orElse(null)
+val MonitorRadius.debug: String?
+    get() = debug().orElse(null)
 
 /** defaults-from. */
-val MonitorRadius.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorRadius.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorRadius.description: String? get() = description().orElse(null)
+val MonitorRadius.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorRadius.destination: String? get() = destination().orElse(null)
+val MonitorRadius.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorRadius.interval: Long? get() = interval().orNull()
+val MonitorRadius.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorRadius.manualResume: String? get() = manualResume().orElse(null)
+val MonitorRadius.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** nas-ip-address. */
-val MonitorRadius.nasIpAddress: String? get() = nasIpAddress().orElse(null)
+val MonitorRadius.nasIpAddress: String?
+    get() = nasIpAddress().orElse(null)
 
 /** tm-partition. */
-val MonitorRadius.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorRadius.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** password. */
-val MonitorRadius.password: String? get() = password().orElse(null)
+val MonitorRadius.password: String?
+    get() = password().orElse(null)
 
 /** secret. */
-val MonitorRadius.secret: String? get() = secret().orElse(null)
+val MonitorRadius.secret: String?
+    get() = secret().orElse(null)
 
 /** time-until-up. */
-val MonitorRadius.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorRadius.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorRadius.timeout: Long? get() = timeout().orNull()
+val MonitorRadius.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorRadius.upInterval: Long? get() = upInterval().orNull()
+val MonitorRadius.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** username. */
-val MonitorRadius.username: String? get() = username().orElse(null)
+val MonitorRadius.username: String?
+    get() = username().orElse(null)
 
 /** app-service. */
-val MonitorRadiusAccounting.appService: String? get() = appService().orElse(null)
+val MonitorRadiusAccounting.appService: String?
+    get() = appService().orElse(null)
 
 /** debug. */
-val MonitorRadiusAccounting.debug: String? get() = debug().orElse(null)
+val MonitorRadiusAccounting.debug: String?
+    get() = debug().orElse(null)
 
 /** defaults-from. */
-val MonitorRadiusAccounting.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorRadiusAccounting.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorRadiusAccounting.description: String? get() = description().orElse(null)
+val MonitorRadiusAccounting.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorRadiusAccounting.destination: String? get() = destination().orElse(null)
+val MonitorRadiusAccounting.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorRadiusAccounting.interval: Long? get() = interval().orNull()
+val MonitorRadiusAccounting.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorRadiusAccounting.manualResume: String? get() = manualResume().orElse(null)
+val MonitorRadiusAccounting.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** nas-ip-address. */
-val MonitorRadiusAccounting.nasIpAddress: String? get() = nasIpAddress().orElse(null)
+val MonitorRadiusAccounting.nasIpAddress: String?
+    get() = nasIpAddress().orElse(null)
 
 /** tm-partition. */
-val MonitorRadiusAccounting.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorRadiusAccounting.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** secret. */
-val MonitorRadiusAccounting.secret: String? get() = secret().orElse(null)
+val MonitorRadiusAccounting.secret: String?
+    get() = secret().orElse(null)
 
 /** time-until-up. */
-val MonitorRadiusAccounting.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorRadiusAccounting.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorRadiusAccounting.timeout: Long? get() = timeout().orNull()
+val MonitorRadiusAccounting.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorRadiusAccounting.upInterval: Long? get() = upInterval().orNull()
+val MonitorRadiusAccounting.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** username. */
-val MonitorRadiusAccounting.username: String? get() = username().orElse(null)
+val MonitorRadiusAccounting.username: String?
+    get() = username().orElse(null)
 
 /** agent. */
-val MonitorRealServer.agent: String? get() = agent().orElse(null)
+val MonitorRealServer.agent: String?
+    get() = agent().orElse(null)
 
 /** app-service. */
-val MonitorRealServer.appService: String? get() = appService().orElse(null)
+val MonitorRealServer.appService: String?
+    get() = appService().orElse(null)
 
 /** tm-command. */
-val MonitorRealServer.tmCommand: String? get() = tmCommand().orElse(null)
+val MonitorRealServer.tmCommand: String?
+    get() = tmCommand().orElse(null)
 
 /** defaults-from. */
-val MonitorRealServer.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorRealServer.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorRealServer.description: String? get() = description().orElse(null)
+val MonitorRealServer.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorRealServer.destination: String? get() = destination().orElse(null)
+val MonitorRealServer.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorRealServer.interval: Long? get() = interval().orNull()
+val MonitorRealServer.interval: Long?
+    get() = interval().orNull()
 
 /** method. */
-val MonitorRealServer.method: String? get() = method().orElse(null)
+val MonitorRealServer.method: String?
+    get() = method().orElse(null)
 
 /** metrics. */
-val MonitorRealServer.metrics: String? get() = metrics().orElse(null)
+val MonitorRealServer.metrics: String?
+    get() = metrics().orElse(null)
 
 /** tm-partition. */
-val MonitorRealServer.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorRealServer.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** time-until-up. */
-val MonitorRealServer.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorRealServer.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorRealServer.timeout: Long? get() = timeout().orNull()
+val MonitorRealServer.timeout: Long?
+    get() = timeout().orNull()
 
 /** app-service. */
-val MonitorRpc.appService: String? get() = appService().orElse(null)
+val MonitorRpc.appService: String?
+    get() = appService().orElse(null)
 
 /** debug. */
-val MonitorRpc.debug: String? get() = debug().orElse(null)
+val MonitorRpc.debug: String?
+    get() = debug().orElse(null)
 
 /** defaults-from. */
-val MonitorRpc.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorRpc.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorRpc.description: String? get() = description().orElse(null)
+val MonitorRpc.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorRpc.destination: String? get() = destination().orElse(null)
+val MonitorRpc.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorRpc.interval: Long? get() = interval().orNull()
+val MonitorRpc.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorRpc.manualResume: String? get() = manualResume().orElse(null)
+val MonitorRpc.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** mode. */
-val MonitorRpc.mode: String? get() = mode().orElse(null)
+val MonitorRpc.mode: String?
+    get() = mode().orElse(null)
 
 /** tm-partition. */
-val MonitorRpc.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorRpc.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** program-number. */
-val MonitorRpc.programNumber: String? get() = programNumber().orElse(null)
+val MonitorRpc.programNumber: String?
+    get() = programNumber().orElse(null)
 
 /** time-until-up. */
-val MonitorRpc.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorRpc.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorRpc.timeout: Long? get() = timeout().orNull()
+val MonitorRpc.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorRpc.upInterval: Long? get() = upInterval().orNull()
+val MonitorRpc.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** version-number. */
-val MonitorRpc.versionNumber: String? get() = versionNumber().orElse(null)
+val MonitorRpc.versionNumber: String?
+    get() = versionNumber().orElse(null)
 
 /** app-service. */
-val MonitorSasp.appService: String? get() = appService().orElse(null)
+val MonitorSasp.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val MonitorSasp.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorSasp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorSasp.description: String? get() = description().orElse(null)
+val MonitorSasp.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorSasp.destination: String? get() = destination().orElse(null)
+val MonitorSasp.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorSasp.interval: String? get() = interval().orElse(null)
+val MonitorSasp.interval: String?
+    get() = interval().orElse(null)
 
 /** mode. Default: `push`. */
-val MonitorSasp.mode: String? get() = mode().orElse(null)
+val MonitorSasp.mode: String?
+    get() = mode().orElse(null)
 
 /** mon-interval. */
-val MonitorSasp.monInterval: Long? get() = monInterval().orNull()
+val MonitorSasp.monInterval: Long?
+    get() = monInterval().orNull()
 
 /** tm-partition. */
-val MonitorSasp.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorSasp.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** primary-address. */
-val MonitorSasp.primaryAddress: String? get() = primaryAddress().orElse(null)
+val MonitorSasp.primaryAddress: String?
+    get() = primaryAddress().orElse(null)
 
 /** protocol. */
-val MonitorSasp.protocol: String? get() = protocol().orElse(null)
+val MonitorSasp.protocol: String?
+    get() = protocol().orElse(null)
 
 /** secondary-address. */
-val MonitorSasp.secondaryAddress: String? get() = secondaryAddress().orElse(null)
+val MonitorSasp.secondaryAddress: String?
+    get() = secondaryAddress().orElse(null)
 
 /** service. */
-val MonitorSasp.service: String? get() = service().orElse(null)
+val MonitorSasp.service: String?
+    get() = service().orElse(null)
 
 /** time-until-up. */
-val MonitorSasp.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorSasp.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorSasp.timeout: Long? get() = timeout().orNull()
+val MonitorSasp.timeout: Long?
+    get() = timeout().orNull()
 
 /** app-service. */
-val MonitorScripted.appService: String? get() = appService().orElse(null)
+val MonitorScripted.appService: String?
+    get() = appService().orElse(null)
 
 /** debug. */
-val MonitorScripted.debug: String? get() = debug().orElse(null)
+val MonitorScripted.debug: String?
+    get() = debug().orElse(null)
 
 /** defaults-from. */
-val MonitorScripted.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorScripted.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorScripted.description: String? get() = description().orElse(null)
+val MonitorScripted.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorScripted.destination: String? get() = destination().orElse(null)
+val MonitorScripted.destination: String?
+    get() = destination().orElse(null)
 
 /** filename. */
-val MonitorScripted.filename: String? get() = filename().orElse(null)
+val MonitorScripted.filename: String?
+    get() = filename().orElse(null)
 
 /** interval. */
-val MonitorScripted.interval: Long? get() = interval().orNull()
+val MonitorScripted.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorScripted.manualResume: String? get() = manualResume().orElse(null)
+val MonitorScripted.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** tm-partition. */
-val MonitorScripted.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorScripted.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** time-until-up. */
-val MonitorScripted.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorScripted.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorScripted.timeout: Long? get() = timeout().orNull()
+val MonitorScripted.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorScripted.upInterval: Long? get() = upInterval().orNull()
+val MonitorScripted.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** app-service. */
-val MonitorSip.appService: String? get() = appService().orElse(null)
+val MonitorSip.appService: String?
+    get() = appService().orElse(null)
 
 /** cert. */
-val MonitorSip.cert: String? get() = cert().orElse(null)
+val MonitorSip.cert: String?
+    get() = cert().orElse(null)
 
 /** cipherlist. */
-val MonitorSip.cipherlist: String? get() = cipherlist().orElse(null)
+val MonitorSip.cipherlist: String?
+    get() = cipherlist().orElse(null)
 
 /** compatibility. */
-val MonitorSip.compatibility: String? get() = compatibility().orElse(null)
+val MonitorSip.compatibility: String?
+    get() = compatibility().orElse(null)
 
 /** debug. */
-val MonitorSip.debug: String? get() = debug().orElse(null)
+val MonitorSip.debug: String?
+    get() = debug().orElse(null)
 
 /** defaults-from. */
-val MonitorSip.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorSip.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorSip.description: String? get() = description().orElse(null)
+val MonitorSip.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorSip.destination: String? get() = destination().orElse(null)
+val MonitorSip.destination: String?
+    get() = destination().orElse(null)
 
 /** filter. */
-val MonitorSip.filter: String? get() = filter().orElse(null)
+val MonitorSip.filter: String?
+    get() = filter().orElse(null)
 
 /** filter-neg. */
-val MonitorSip.filterNeg: String? get() = filterNeg().orElse(null)
+val MonitorSip.filterNeg: String?
+    get() = filterNeg().orElse(null)
 
 /** headers. */
-val MonitorSip.headers: String? get() = headers().orElse(null)
+val MonitorSip.headers: String?
+    get() = headers().orElse(null)
 
 /** interval. */
-val MonitorSip.interval: Long? get() = interval().orNull()
+val MonitorSip.interval: Long?
+    get() = interval().orNull()
 
 /** key. */
-val MonitorSip.keyValue: String? get() = keyValue().orElse(null)
+val MonitorSip.keyValue: String?
+    get() = keyValue().orElse(null)
 
 /** manual-resume. */
-val MonitorSip.manualResume: String? get() = manualResume().orElse(null)
+val MonitorSip.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** mode. */
-val MonitorSip.mode: String? get() = mode().orElse(null)
+val MonitorSip.mode: String?
+    get() = mode().orElse(null)
 
 /** tm-partition. */
-val MonitorSip.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorSip.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** request. */
-val MonitorSip.request: String? get() = request().orElse(null)
+val MonitorSip.request: String?
+    get() = request().orElse(null)
 
 /** time-until-up. */
-val MonitorSip.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorSip.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorSip.timeout: Long? get() = timeout().orNull()
+val MonitorSip.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorSip.upInterval: Long? get() = upInterval().orNull()
+val MonitorSip.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** app-service. */
-val MonitorSmb.appService: String? get() = appService().orElse(null)
+val MonitorSmb.appService: String?
+    get() = appService().orElse(null)
 
 /** debug. */
-val MonitorSmb.debug: String? get() = debug().orElse(null)
+val MonitorSmb.debug: String?
+    get() = debug().orElse(null)
 
 /** defaults-from. */
-val MonitorSmb.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorSmb.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorSmb.description: String? get() = description().orElse(null)
+val MonitorSmb.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorSmb.destination: String? get() = destination().orElse(null)
+val MonitorSmb.destination: String?
+    get() = destination().orElse(null)
 
 /** get. */
-val MonitorSmb.get: String? get() = get().orElse(null)
+val MonitorSmb.get: String?
+    get() = get().orElse(null)
 
 /** interval. */
-val MonitorSmb.interval: Long? get() = interval().orNull()
+val MonitorSmb.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorSmb.manualResume: String? get() = manualResume().orElse(null)
+val MonitorSmb.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** tm-partition. */
-val MonitorSmb.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorSmb.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** password. */
-val MonitorSmb.password: String? get() = password().orElse(null)
+val MonitorSmb.password: String?
+    get() = password().orElse(null)
 
 /** server. */
-val MonitorSmb.server: String? get() = server().orElse(null)
+val MonitorSmb.server: String?
+    get() = server().orElse(null)
 
 /** service. */
-val MonitorSmb.service: String? get() = service().orElse(null)
+val MonitorSmb.service: String?
+    get() = service().orElse(null)
 
 /** time-until-up. */
-val MonitorSmb.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorSmb.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorSmb.timeout: Long? get() = timeout().orNull()
+val MonitorSmb.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorSmb.upInterval: Long? get() = upInterval().orNull()
+val MonitorSmb.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** username. */
-val MonitorSmb.username: String? get() = username().orElse(null)
+val MonitorSmb.username: String?
+    get() = username().orElse(null)
 
 /** app-service. */
-val MonitorSmtp.appService: String? get() = appService().orElse(null)
+val MonitorSmtp.appService: String?
+    get() = appService().orElse(null)
 
 /** debug. */
-val MonitorSmtp.debug: String? get() = debug().orElse(null)
+val MonitorSmtp.debug: String?
+    get() = debug().orElse(null)
 
 /** defaults-from. */
-val MonitorSmtp.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorSmtp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorSmtp.description: String? get() = description().orElse(null)
+val MonitorSmtp.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorSmtp.destination: String? get() = destination().orElse(null)
+val MonitorSmtp.destination: String?
+    get() = destination().orElse(null)
 
 /** domain. */
-val MonitorSmtp.domain: String? get() = domain().orElse(null)
+val MonitorSmtp.domain: String?
+    get() = domain().orElse(null)
 
 /** interval. */
-val MonitorSmtp.interval: Long? get() = interval().orNull()
+val MonitorSmtp.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorSmtp.manualResume: String? get() = manualResume().orElse(null)
+val MonitorSmtp.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** tm-partition. */
-val MonitorSmtp.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorSmtp.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** time-until-up. */
-val MonitorSmtp.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorSmtp.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorSmtp.timeout: Long? get() = timeout().orNull()
+val MonitorSmtp.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorSmtp.upInterval: Long? get() = upInterval().orNull()
+val MonitorSmtp.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** agent-type. */
-val MonitorSnmpDca.agentType: String? get() = agentType().orElse(null)
+val MonitorSnmpDca.agentType: String?
+    get() = agentType().orElse(null)
 
 /** app-service. */
-val MonitorSnmpDca.appService: String? get() = appService().orElse(null)
+val MonitorSnmpDca.appService: String?
+    get() = appService().orElse(null)
 
 /** community. */
-val MonitorSnmpDca.community: String? get() = community().orElse(null)
+val MonitorSnmpDca.community: String?
+    get() = community().orElse(null)
 
 /** cpu-coefficient. */
-val MonitorSnmpDca.cpuCoefficient: String? get() = cpuCoefficient().orElse(null)
+val MonitorSnmpDca.cpuCoefficient: String?
+    get() = cpuCoefficient().orElse(null)
 
 /** cpu-threshold. */
-val MonitorSnmpDca.cpuThreshold: String? get() = cpuThreshold().orElse(null)
+val MonitorSnmpDca.cpuThreshold: String?
+    get() = cpuThreshold().orElse(null)
 
 /** defaults-from. */
-val MonitorSnmpDca.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorSnmpDca.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorSnmpDca.description: String? get() = description().orElse(null)
+val MonitorSnmpDca.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorSnmpDca.destination: String? get() = destination().orElse(null)
+val MonitorSnmpDca.destination: String?
+    get() = destination().orElse(null)
 
 /** disk-coefficient. */
-val MonitorSnmpDca.diskCoefficient: String? get() = diskCoefficient().orElse(null)
+val MonitorSnmpDca.diskCoefficient: String?
+    get() = diskCoefficient().orElse(null)
 
 /** disk-threshold. */
-val MonitorSnmpDca.diskThreshold: String? get() = diskThreshold().orElse(null)
+val MonitorSnmpDca.diskThreshold: String?
+    get() = diskThreshold().orElse(null)
 
 /** interval. */
-val MonitorSnmpDca.interval: Long? get() = interval().orNull()
+val MonitorSnmpDca.interval: Long?
+    get() = interval().orNull()
 
 /** memory-coefficient. */
-val MonitorSnmpDca.memoryCoefficient: String? get() = memoryCoefficient().orElse(null)
+val MonitorSnmpDca.memoryCoefficient: String?
+    get() = memoryCoefficient().orElse(null)
 
 /** memory-threshold. */
-val MonitorSnmpDca.memoryThreshold: String? get() = memoryThreshold().orElse(null)
+val MonitorSnmpDca.memoryThreshold: String?
+    get() = memoryThreshold().orElse(null)
 
 /** tm-partition. */
-val MonitorSnmpDca.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorSnmpDca.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** time-until-up. */
-val MonitorSnmpDca.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorSnmpDca.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorSnmpDca.timeout: Long? get() = timeout().orNull()
+val MonitorSnmpDca.timeout: Long?
+    get() = timeout().orNull()
 
 /** user-defined. */
-val MonitorSnmpDca.userDefined: String? get() = userDefined().orElse(null)
+val MonitorSnmpDca.userDefined: String?
+    get() = userDefined().orElse(null)
 
 /** version. */
-val MonitorSnmpDca.version: String? get() = version().orElse(null)
+val MonitorSnmpDca.version: String?
+    get() = version().orElse(null)
 
 /** app-service. */
-val MonitorSnmpDcaBase.appService: String? get() = appService().orElse(null)
+val MonitorSnmpDcaBase.appService: String?
+    get() = appService().orElse(null)
 
 /** community. */
-val MonitorSnmpDcaBase.community: String? get() = community().orElse(null)
+val MonitorSnmpDcaBase.community: String?
+    get() = community().orElse(null)
 
 /** defaults-from. */
-val MonitorSnmpDcaBase.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorSnmpDcaBase.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorSnmpDcaBase.description: String? get() = description().orElse(null)
+val MonitorSnmpDcaBase.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorSnmpDcaBase.destination: String? get() = destination().orElse(null)
+val MonitorSnmpDcaBase.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorSnmpDcaBase.interval: Long? get() = interval().orNull()
+val MonitorSnmpDcaBase.interval: Long?
+    get() = interval().orNull()
 
 /** tm-partition. */
-val MonitorSnmpDcaBase.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorSnmpDcaBase.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** time-until-up. */
-val MonitorSnmpDcaBase.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorSnmpDcaBase.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorSnmpDcaBase.timeout: Long? get() = timeout().orNull()
+val MonitorSnmpDcaBase.timeout: Long?
+    get() = timeout().orNull()
 
 /** user-defined. */
-val MonitorSnmpDcaBase.userDefined: String? get() = userDefined().orElse(null)
+val MonitorSnmpDcaBase.userDefined: String?
+    get() = userDefined().orElse(null)
 
 /** version. */
-val MonitorSnmpDcaBase.version: String? get() = version().orElse(null)
+val MonitorSnmpDcaBase.version: String?
+    get() = version().orElse(null)
 
 /** app-service. */
-val MonitorSoap.appService: String? get() = appService().orElse(null)
+val MonitorSoap.appService: String?
+    get() = appService().orElse(null)
 
 /** debug. */
-val MonitorSoap.debug: String? get() = debug().orElse(null)
+val MonitorSoap.debug: String?
+    get() = debug().orElse(null)
 
 /** defaults-from. */
-val MonitorSoap.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorSoap.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorSoap.description: String? get() = description().orElse(null)
+val MonitorSoap.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorSoap.destination: String? get() = destination().orElse(null)
+val MonitorSoap.destination: String?
+    get() = destination().orElse(null)
 
 /** expect-fault. */
-val MonitorSoap.expectFault: String? get() = expectFault().orElse(null)
+val MonitorSoap.expectFault: String?
+    get() = expectFault().orElse(null)
 
 /** interval. */
-val MonitorSoap.interval: Long? get() = interval().orNull()
+val MonitorSoap.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorSoap.manualResume: String? get() = manualResume().orElse(null)
+val MonitorSoap.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** method. */
-val MonitorSoap.method: String? get() = method().orElse(null)
+val MonitorSoap.method: String?
+    get() = method().orElse(null)
 
 /** namespace. */
-val MonitorSoap.namespace: String? get() = namespace().orElse(null)
+val MonitorSoap.namespace: String?
+    get() = namespace().orElse(null)
 
 /** parameter-name. */
-val MonitorSoap.parameterName: String? get() = parameterName().orElse(null)
+val MonitorSoap.parameterName: String?
+    get() = parameterName().orElse(null)
 
 /** parameter-type. */
-val MonitorSoap.parameterType: String? get() = parameterType().orElse(null)
+val MonitorSoap.parameterType: String?
+    get() = parameterType().orElse(null)
 
 /** parameter-value. */
-val MonitorSoap.parameterValue: String? get() = parameterValue().orElse(null)
+val MonitorSoap.parameterValue: String?
+    get() = parameterValue().orElse(null)
 
 /** tm-partition. */
-val MonitorSoap.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorSoap.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** password. */
-val MonitorSoap.password: String? get() = password().orElse(null)
+val MonitorSoap.password: String?
+    get() = password().orElse(null)
 
 /** protocol. */
-val MonitorSoap.protocol: String? get() = protocol().orElse(null)
+val MonitorSoap.protocol: String?
+    get() = protocol().orElse(null)
 
 /** return-type. */
-val MonitorSoap.returnType: String? get() = returnType().orElse(null)
+val MonitorSoap.returnType: String?
+    get() = returnType().orElse(null)
 
 /** return-value. */
-val MonitorSoap.returnValue: String? get() = returnValue().orElse(null)
+val MonitorSoap.returnValue: String?
+    get() = returnValue().orElse(null)
 
 /** soap-action. */
-val MonitorSoap.soapAction: String? get() = soapAction().orElse(null)
+val MonitorSoap.soapAction: String?
+    get() = soapAction().orElse(null)
 
 /** time-until-up. */
-val MonitorSoap.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorSoap.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorSoap.timeout: Long? get() = timeout().orNull()
+val MonitorSoap.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorSoap.upInterval: Long? get() = upInterval().orNull()
+val MonitorSoap.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** url-path. */
-val MonitorSoap.urlPath: String? get() = urlPath().orElse(null)
+val MonitorSoap.urlPath: String?
+    get() = urlPath().orElse(null)
 
 /** username. */
-val MonitorSoap.username: String? get() = username().orElse(null)
+val MonitorSoap.username: String?
+    get() = username().orElse(null)
 
 /** adaptive. Default: `disabled`. */
-val MonitorTcp.adaptive: String? get() = adaptive().orElse(null)
+val MonitorTcp.adaptive: String?
+    get() = adaptive().orElse(null)
 
 /** adaptive-divergence-type. Default: `relative`. */
-val MonitorTcp.adaptiveDivergenceType: String? get() = adaptiveDivergenceType().orElse(null)
+val MonitorTcp.adaptiveDivergenceType: String?
+    get() = adaptiveDivergenceType().orElse(null)
 
 /** adaptive-divergence-value. */
-val MonitorTcp.adaptiveDivergenceValue: Long? get() = adaptiveDivergenceValue().orNull()
+val MonitorTcp.adaptiveDivergenceValue: Long?
+    get() = adaptiveDivergenceValue().orNull()
 
 /** adaptive-limit. */
-val MonitorTcp.adaptiveLimit: Long? get() = adaptiveLimit().orNull()
+val MonitorTcp.adaptiveLimit: Long?
+    get() = adaptiveLimit().orNull()
 
 /** adaptive-sampling-timespan. */
-val MonitorTcp.adaptiveSamplingTimespan: Long? get() = adaptiveSamplingTimespan().orNull()
+val MonitorTcp.adaptiveSamplingTimespan: Long?
+    get() = adaptiveSamplingTimespan().orNull()
 
 /** app-service. */
-val MonitorTcp.appService: String? get() = appService().orElse(null)
+val MonitorTcp.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val MonitorTcp.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorTcp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorTcp.description: String? get() = description().orElse(null)
+val MonitorTcp.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorTcp.destination: String? get() = destination().orElse(null)
+val MonitorTcp.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorTcp.interval: Long? get() = interval().orNull()
+val MonitorTcp.interval: Long?
+    get() = interval().orNull()
 
 /** ip-dscp. Default: `0`. */
-val MonitorTcp.ipDscp: Long? get() = ipDscp().orNull()
+val MonitorTcp.ipDscp: Long?
+    get() = ipDscp().orNull()
 
 /** manual-resume. */
-val MonitorTcp.manualResume: String? get() = manualResume().orElse(null)
+val MonitorTcp.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** tm-partition. */
-val MonitorTcp.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorTcp.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** recv. */
-val MonitorTcp.recv: String? get() = recv().orElse(null)
+val MonitorTcp.recv: String?
+    get() = recv().orElse(null)
 
 /** recv-disable. */
-val MonitorTcp.recvDisable: String? get() = recvDisable().orElse(null)
+val MonitorTcp.recvDisable: String?
+    get() = recvDisable().orElse(null)
 
 /** reverse. */
-val MonitorTcp.reverse: String? get() = reverse().orElse(null)
+val MonitorTcp.reverse: String?
+    get() = reverse().orElse(null)
 
 /** send. */
-val MonitorTcp.send: String? get() = send().orElse(null)
+val MonitorTcp.send: String?
+    get() = send().orElse(null)
 
 /** time-until-up. */
-val MonitorTcp.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorTcp.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorTcp.timeout: Long? get() = timeout().orNull()
+val MonitorTcp.timeout: Long?
+    get() = timeout().orNull()
 
 /** transparent. */
-val MonitorTcp.transparent: String? get() = transparent().orElse(null)
+val MonitorTcp.transparent: String?
+    get() = transparent().orElse(null)
 
 /** up-interval. */
-val MonitorTcp.upInterval: Long? get() = upInterval().orNull()
+val MonitorTcp.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** adaptive. Default: `disabled`. */
-val MonitorTcpEcho.adaptive: String? get() = adaptive().orElse(null)
+val MonitorTcpEcho.adaptive: String?
+    get() = adaptive().orElse(null)
 
 /** adaptive-divergence-type. Default: `relative`. */
-val MonitorTcpEcho.adaptiveDivergenceType: String? get() = adaptiveDivergenceType().orElse(null)
+val MonitorTcpEcho.adaptiveDivergenceType: String?
+    get() = adaptiveDivergenceType().orElse(null)
 
 /** adaptive-divergence-value. */
-val MonitorTcpEcho.adaptiveDivergenceValue: Long? get() = adaptiveDivergenceValue().orNull()
+val MonitorTcpEcho.adaptiveDivergenceValue: Long?
+    get() = adaptiveDivergenceValue().orNull()
 
 /** adaptive-limit. */
-val MonitorTcpEcho.adaptiveLimit: Long? get() = adaptiveLimit().orNull()
+val MonitorTcpEcho.adaptiveLimit: Long?
+    get() = adaptiveLimit().orNull()
 
 /** adaptive-sampling-timespan. */
-val MonitorTcpEcho.adaptiveSamplingTimespan: Long? get() = adaptiveSamplingTimespan().orNull()
+val MonitorTcpEcho.adaptiveSamplingTimespan: Long?
+    get() = adaptiveSamplingTimespan().orNull()
 
 /** app-service. */
-val MonitorTcpEcho.appService: String? get() = appService().orElse(null)
+val MonitorTcpEcho.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val MonitorTcpEcho.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorTcpEcho.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorTcpEcho.description: String? get() = description().orElse(null)
+val MonitorTcpEcho.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorTcpEcho.destination: String? get() = destination().orElse(null)
+val MonitorTcpEcho.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorTcpEcho.interval: Long? get() = interval().orNull()
+val MonitorTcpEcho.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorTcpEcho.manualResume: String? get() = manualResume().orElse(null)
+val MonitorTcpEcho.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** tm-partition. */
-val MonitorTcpEcho.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorTcpEcho.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** time-until-up. */
-val MonitorTcpEcho.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorTcpEcho.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorTcpEcho.timeout: Long? get() = timeout().orNull()
+val MonitorTcpEcho.timeout: Long?
+    get() = timeout().orNull()
 
 /** transparent. */
-val MonitorTcpEcho.transparent: String? get() = transparent().orElse(null)
+val MonitorTcpEcho.transparent: String?
+    get() = transparent().orElse(null)
 
 /** up-interval. */
-val MonitorTcpEcho.upInterval: Long? get() = upInterval().orNull()
+val MonitorTcpEcho.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** app-service. */
-val MonitorTcpHalfOpen.appService: String? get() = appService().orElse(null)
+val MonitorTcpHalfOpen.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val MonitorTcpHalfOpen.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorTcpHalfOpen.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorTcpHalfOpen.description: String? get() = description().orElse(null)
+val MonitorTcpHalfOpen.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorTcpHalfOpen.destination: String? get() = destination().orElse(null)
+val MonitorTcpHalfOpen.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorTcpHalfOpen.interval: Long? get() = interval().orNull()
+val MonitorTcpHalfOpen.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorTcpHalfOpen.manualResume: String? get() = manualResume().orElse(null)
+val MonitorTcpHalfOpen.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** tm-partition. */
-val MonitorTcpHalfOpen.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorTcpHalfOpen.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** time-until-up. */
-val MonitorTcpHalfOpen.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorTcpHalfOpen.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorTcpHalfOpen.timeout: Long? get() = timeout().orNull()
+val MonitorTcpHalfOpen.timeout: Long?
+    get() = timeout().orNull()
 
 /** transparent. */
-val MonitorTcpHalfOpen.transparent: String? get() = transparent().orElse(null)
+val MonitorTcpHalfOpen.transparent: String?
+    get() = transparent().orElse(null)
 
 /** up-interval. */
-val MonitorTcpHalfOpen.upInterval: Long? get() = upInterval().orNull()
+val MonitorTcpHalfOpen.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** adaptive. Default: `disabled`. */
-val MonitorUdp.adaptive: String? get() = adaptive().orElse(null)
+val MonitorUdp.adaptive: String?
+    get() = adaptive().orElse(null)
 
 /** adaptive-divergence-type. Default: `relative`. */
-val MonitorUdp.adaptiveDivergenceType: String? get() = adaptiveDivergenceType().orElse(null)
+val MonitorUdp.adaptiveDivergenceType: String?
+    get() = adaptiveDivergenceType().orElse(null)
 
 /** adaptive-divergence-value. */
-val MonitorUdp.adaptiveDivergenceValue: Long? get() = adaptiveDivergenceValue().orNull()
+val MonitorUdp.adaptiveDivergenceValue: Long?
+    get() = adaptiveDivergenceValue().orNull()
 
 /** adaptive-limit. */
-val MonitorUdp.adaptiveLimit: Long? get() = adaptiveLimit().orNull()
+val MonitorUdp.adaptiveLimit: Long?
+    get() = adaptiveLimit().orNull()
 
 /** adaptive-sampling-timespan. */
-val MonitorUdp.adaptiveSamplingTimespan: Long? get() = adaptiveSamplingTimespan().orNull()
+val MonitorUdp.adaptiveSamplingTimespan: Long?
+    get() = adaptiveSamplingTimespan().orNull()
 
 /** app-service. */
-val MonitorUdp.appService: String? get() = appService().orElse(null)
+val MonitorUdp.appService: String?
+    get() = appService().orElse(null)
 
 /** debug. */
-val MonitorUdp.debug: String? get() = debug().orElse(null)
+val MonitorUdp.debug: String?
+    get() = debug().orElse(null)
 
 /** defaults-from. */
-val MonitorUdp.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorUdp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorUdp.description: String? get() = description().orElse(null)
+val MonitorUdp.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorUdp.destination: String? get() = destination().orElse(null)
+val MonitorUdp.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorUdp.interval: Long? get() = interval().orNull()
+val MonitorUdp.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorUdp.manualResume: String? get() = manualResume().orElse(null)
+val MonitorUdp.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** tm-partition. */
-val MonitorUdp.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorUdp.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** recv. */
-val MonitorUdp.recv: String? get() = recv().orElse(null)
+val MonitorUdp.recv: String?
+    get() = recv().orElse(null)
 
 /** recv-disable. */
-val MonitorUdp.recvDisable: String? get() = recvDisable().orElse(null)
+val MonitorUdp.recvDisable: String?
+    get() = recvDisable().orElse(null)
 
 /** reverse. */
-val MonitorUdp.reverse: String? get() = reverse().orElse(null)
+val MonitorUdp.reverse: String?
+    get() = reverse().orElse(null)
 
 /** send. */
-val MonitorUdp.send: String? get() = send().orElse(null)
+val MonitorUdp.send: String?
+    get() = send().orElse(null)
 
 /** time-until-up. */
-val MonitorUdp.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorUdp.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorUdp.timeout: Long? get() = timeout().orNull()
+val MonitorUdp.timeout: Long?
+    get() = timeout().orNull()
 
 /** transparent. */
-val MonitorUdp.transparent: String? get() = transparent().orElse(null)
+val MonitorUdp.transparent: String?
+    get() = transparent().orElse(null)
 
 /** up-interval. */
-val MonitorUdp.upInterval: Long? get() = upInterval().orNull()
+val MonitorUdp.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** app-service. */
-val MonitorVirtualLocation.appService: String? get() = appService().orElse(null)
+val MonitorVirtualLocation.appService: String?
+    get() = appService().orElse(null)
 
 /** debug. */
-val MonitorVirtualLocation.debug: String? get() = debug().orElse(null)
+val MonitorVirtualLocation.debug: String?
+    get() = debug().orElse(null)
 
 /** defaults-from. */
-val MonitorVirtualLocation.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorVirtualLocation.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorVirtualLocation.description: String? get() = description().orElse(null)
+val MonitorVirtualLocation.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorVirtualLocation.destination: String? get() = destination().orElse(null)
+val MonitorVirtualLocation.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorVirtualLocation.interval: Long? get() = interval().orNull()
+val MonitorVirtualLocation.interval: Long?
+    get() = interval().orNull()
 
 /** tm-partition. */
-val MonitorVirtualLocation.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorVirtualLocation.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** pool. */
-val MonitorVirtualLocation.pool: String? get() = pool().orElse(null)
+val MonitorVirtualLocation.pool: String?
+    get() = pool().orElse(null)
 
 /** time-until-up. */
-val MonitorVirtualLocation.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorVirtualLocation.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorVirtualLocation.timeout: Long? get() = timeout().orNull()
+val MonitorVirtualLocation.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorVirtualLocation.upInterval: Long? get() = upInterval().orNull()
+val MonitorVirtualLocation.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** accounting-node. */
-val MonitorWap.accountingNode: String? get() = accountingNode().orElse(null)
+val MonitorWap.accountingNode: String?
+    get() = accountingNode().orElse(null)
 
 /** accounting-port. */
-val MonitorWap.accountingPort: String? get() = accountingPort().orElse(null)
+val MonitorWap.accountingPort: String?
+    get() = accountingPort().orElse(null)
 
 /** app-service. */
-val MonitorWap.appService: String? get() = appService().orElse(null)
+val MonitorWap.appService: String?
+    get() = appService().orElse(null)
 
 /** call-id. */
-val MonitorWap.callId: String? get() = callId().orElse(null)
+val MonitorWap.callId: String?
+    get() = callId().orElse(null)
 
 /** debug. */
-val MonitorWap.debug: String? get() = debug().orElse(null)
+val MonitorWap.debug: String?
+    get() = debug().orElse(null)
 
 /** defaults-from. */
-val MonitorWap.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorWap.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorWap.description: String? get() = description().orElse(null)
+val MonitorWap.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorWap.destination: String? get() = destination().orElse(null)
+val MonitorWap.destination: String?
+    get() = destination().orElse(null)
 
 /** framed-address. */
-val MonitorWap.framedAddress: String? get() = framedAddress().orElse(null)
+val MonitorWap.framedAddress: String?
+    get() = framedAddress().orElse(null)
 
 /** interval. */
-val MonitorWap.interval: Long? get() = interval().orNull()
+val MonitorWap.interval: Long?
+    get() = interval().orNull()
 
 /** manual-resume. */
-val MonitorWap.manualResume: String? get() = manualResume().orElse(null)
+val MonitorWap.manualResume: String?
+    get() = manualResume().orElse(null)
 
 /** tm-partition. */
-val MonitorWap.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorWap.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** recv. */
-val MonitorWap.recv: String? get() = recv().orElse(null)
+val MonitorWap.recv: String?
+    get() = recv().orElse(null)
 
 /** secret. */
-val MonitorWap.secret: String? get() = secret().orElse(null)
+val MonitorWap.secret: String?
+    get() = secret().orElse(null)
 
 /** send. */
-val MonitorWap.send: String? get() = send().orElse(null)
+val MonitorWap.send: String?
+    get() = send().orElse(null)
 
 /** server-id. */
-val MonitorWap.serverId: String? get() = serverId().orElse(null)
+val MonitorWap.serverId: String?
+    get() = serverId().orElse(null)
 
 /** session-id. */
-val MonitorWap.sessionId: String? get() = sessionId().orElse(null)
+val MonitorWap.sessionId: String?
+    get() = sessionId().orElse(null)
 
 /** time-until-up. */
-val MonitorWap.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorWap.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorWap.timeout: Long? get() = timeout().orNull()
+val MonitorWap.timeout: Long?
+    get() = timeout().orNull()
 
 /** up-interval. */
-val MonitorWap.upInterval: Long? get() = upInterval().orNull()
+val MonitorWap.upInterval: Long?
+    get() = upInterval().orNull()
 
 /** agent. */
-val MonitorWmi.agent: String? get() = agent().orElse(null)
+val MonitorWmi.agent: String?
+    get() = agent().orElse(null)
 
 /** app-service. */
-val MonitorWmi.appService: String? get() = appService().orElse(null)
+val MonitorWmi.appService: String?
+    get() = appService().orElse(null)
 
 /** tm-command. */
-val MonitorWmi.tmCommand: String? get() = tmCommand().orElse(null)
+val MonitorWmi.tmCommand: String?
+    get() = tmCommand().orElse(null)
 
 /** defaults-from. */
-val MonitorWmi.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val MonitorWmi.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val MonitorWmi.description: String? get() = description().orElse(null)
+val MonitorWmi.description: String?
+    get() = description().orElse(null)
 
 /** destination. */
-val MonitorWmi.destination: String? get() = destination().orElse(null)
+val MonitorWmi.destination: String?
+    get() = destination().orElse(null)
 
 /** interval. */
-val MonitorWmi.interval: Long? get() = interval().orNull()
+val MonitorWmi.interval: Long?
+    get() = interval().orNull()
 
 /** method. */
-val MonitorWmi.method: String? get() = method().orElse(null)
+val MonitorWmi.method: String?
+    get() = method().orElse(null)
 
 /** metrics. */
-val MonitorWmi.metrics: String? get() = metrics().orElse(null)
+val MonitorWmi.metrics: String?
+    get() = metrics().orElse(null)
 
 /** tm-partition. */
-val MonitorWmi.tmPartition: String? get() = tmPartition().orElse(null)
+val MonitorWmi.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** password. */
-val MonitorWmi.password: String? get() = password().orElse(null)
+val MonitorWmi.password: String?
+    get() = password().orElse(null)
 
 /** post. */
-val MonitorWmi.post: String? get() = post().orElse(null)
+val MonitorWmi.post: String?
+    get() = post().orElse(null)
 
 /** time-until-up. */
-val MonitorWmi.timeUntilUp: Long? get() = timeUntilUp().orNull()
+val MonitorWmi.timeUntilUp: Long?
+    get() = timeUntilUp().orNull()
 
 /** timeout. */
-val MonitorWmi.timeout: Long? get() = timeout().orNull()
+val MonitorWmi.timeout: Long?
+    get() = timeout().orNull()
 
 /** url. */
-val MonitorWmi.url: String? get() = url().orElse(null)
+val MonitorWmi.url: String?
+    get() = url().orElse(null)
 
 /** username. */
-val MonitorWmi.username: String? get() = username().orElse(null)
+val MonitorWmi.username: String?
+    get() = username().orElse(null)
 
 /** app-service. */
-val Nat.appService: String? get() = appService().orElse(null)
+val Nat.appService: String?
+    get() = appService().orElse(null)
 
 /** arp. Default: `enabled`. */
-val Nat.arp: String? get() = arp().orElse(null)
+val Nat.arp: String?
+    get() = arp().orElse(null)
 
 /** auto-lasthop. Default: `default`. */
-val Nat.autoLasthop: String? get() = autoLasthop().orElse(null)
+val Nat.autoLasthop: String?
+    get() = autoLasthop().orElse(null)
 
 /** description. */
-val Nat.description: String? get() = description().orElse(null)
+val Nat.description: String?
+    get() = description().orElse(null)
 
 /** disabled. Default: `true`. */
-val Nat.disabled: Boolean? get() = disabled().orElse(null)
+val Nat.disabled: Boolean?
+    get() = disabled().orElse(null)
 
 /** enabled. Default: `true`. */
-val Nat.enabled: Boolean? get() = enabled().orElse(null)
+val Nat.enabled: Boolean?
+    get() = enabled().orElse(null)
 
 /** inherited-traffic-group. */
-val Nat.inheritedTrafficGroup: String? get() = inheritedTrafficGroup().orElse(null)
+val Nat.inheritedTrafficGroup: String?
+    get() = inheritedTrafficGroup().orElse(null)
 
 /** originating-address. */
-val Nat.originatingAddress: String? get() = originatingAddress().orElse(null)
+val Nat.originatingAddress: String?
+    get() = originatingAddress().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val Nat.tmPartition: String? get() = tmPartition().orElse(null)
+val Nat.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** traffic-group. */
-val Nat.trafficGroup: String? get() = trafficGroup().orElse(null)
+val Nat.trafficGroup: String?
+    get() = trafficGroup().orElse(null)
 
 /** translation-address. */
-val Nat.translationAddress: String? get() = translationAddress().orElse(null)
+val Nat.translationAddress: String?
+    get() = translationAddress().orElse(null)
 
 /** unit. Default: `1`. */
-val Nat.unit: Long? get() = unit().orNull()
+val Nat.unit: Long?
+    get() = unit().orNull()
 
 /** vlans-disabled. */
-val Nat.vlansDisabled: Boolean? get() = vlansDisabled().orElse(null)
+val Nat.vlansDisabled: Boolean?
+    get() = vlansDisabled().orElse(null)
 
 /** vlans-enabled. */
-val Nat.vlansEnabled: Boolean? get() = vlansEnabled().orElse(null)
+val Nat.vlansEnabled: Boolean?
+    get() = vlansEnabled().orElse(null)
 
 /** vlans. */
-val Nat.vlans: List<String>? get() = vlans().orElse(null)
+val Nat.vlans: List<String>?
+    get() = vlans().orElse(null)
 
 /** Address. Only a replacement of the object changes it. */
-val Node.address: Endpoint? get() = address().orElse(null)
+val Node.address: Endpoint?
+    get() = address().orElse(null)
 
 /** Description. */
-val Node.description: String? get() = description().orElse(null)
+val Node.description: String?
+    get() = description().orElse(null)
 
 /** Health monitors. Default: `default`. */
-val Node.monitor: String? get() = monitor().orElse(null)
+val Node.monitor: String?
+    get() = monitor().orElse(null)
 
 /** Ratio. Default: `1`. */
-val Node.ratio: Long? get() = ratio().orNull()
+val Node.ratio: Long?
+    get() = ratio().orNull()
 
 /** app-service. */
-val Node.appService: String? get() = appService().orElse(null)
+val Node.appService: String?
+    get() = appService().orElse(null)
 
 /** connection-limit. Default: `0`. */
-val Node.connectionLimit: Long? get() = connectionLimit().orNull()
+val Node.connectionLimit: Long?
+    get() = connectionLimit().orNull()
 
 /** dynamic-ratio. Default: `1`. */
-val Node.dynamicRatio: Long? get() = dynamicRatio().orNull()
+val Node.dynamicRatio: Long?
+    get() = dynamicRatio().orNull()
 
 /** ephemeral. Default: `false`. The device sets it. */
-val Node.ephemeral: String? get() = ephemeral().orElse(null)
+val Node.ephemeral: String?
+    get() = ephemeral().orElse(null)
 
 /** logging. Default: `disabled`. */
-val Node.logging: String? get() = logging().orElse(null)
+val Node.logging: String?
+    get() = logging().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val Node.tmPartition: String? get() = tmPartition().orElse(null)
+val Node.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** rate-limit. Default: `0`. */
-val Node.rateLimit: String? get() = rateLimit().orElse(null)
+val Node.rateLimit: String?
+    get() = rateLimit().orElse(null)
 
 /** session. Default: `user-enabled`. */
-val Node.session: String? get() = session().orElse(null)
+val Node.session: String?
+    get() = session().orElse(null)
 
 /** state. */
-val Node.state: String? get() = state().orElse(null)
+val Node.state: String?
+    get() = state().orElse(null)
 
 /** Returns the edit of a `ltm/node` in this transaction. No I/O. */
 fun Transaction.edit(target: Node): NodeEdit = edit(target.key(), ::NodeEdit)
@@ -3865,1441 +4923,1920 @@ var NodeEdit.state: String
     set(value) = setState(value)
 
 /** always-send. Default: `disabled`. */
-val PersistenceCookie.alwaysSend: String? get() = alwaysSend().orElse(null)
+val PersistenceCookie.alwaysSend: String?
+    get() = alwaysSend().orElse(null)
 
 /** app-service. */
-val PersistenceCookie.appService: String? get() = appService().orElse(null)
+val PersistenceCookie.appService: String?
+    get() = appService().orElse(null)
 
 /** cookie-encryption. Default: `disabled`. */
-val PersistenceCookie.cookieEncryption: String? get() = cookieEncryption().orElse(null)
+val PersistenceCookie.cookieEncryption: String?
+    get() = cookieEncryption().orElse(null)
 
 /** cookie-encryption-passphrase. */
-val PersistenceCookie.cookieEncryptionPassphrase: String? get() = cookieEncryptionPassphrase().orElse(null)
+val PersistenceCookie.cookieEncryptionPassphrase: String?
+    get() = cookieEncryptionPassphrase().orElse(null)
 
 /** cookie-name. */
-val PersistenceCookie.cookieName: String? get() = cookieName().orElse(null)
+val PersistenceCookie.cookieName: String?
+    get() = cookieName().orElse(null)
 
 /** defaults-from. */
-val PersistenceCookie.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val PersistenceCookie.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val PersistenceCookie.description: String? get() = description().orElse(null)
+val PersistenceCookie.description: String?
+    get() = description().orElse(null)
 
 /** expiration. Default: `0`. */
-val PersistenceCookie.expiration: String? get() = expiration().orElse(null)
+val PersistenceCookie.expiration: String?
+    get() = expiration().orElse(null)
 
 /** hash-length. Default: `0`. */
-val PersistenceCookie.hashLength: Long? get() = hashLength().orNull()
+val PersistenceCookie.hashLength: Long?
+    get() = hashLength().orNull()
 
 /** hash-offset. Default: `0`. */
-val PersistenceCookie.hashOffset: Long? get() = hashOffset().orNull()
+val PersistenceCookie.hashOffset: Long?
+    get() = hashOffset().orNull()
 
 /** httponly. Default: `enabled`. */
-val PersistenceCookie.httponly: String? get() = httponly().orElse(null)
+val PersistenceCookie.httponly: String?
+    get() = httponly().orElse(null)
 
 /** match-across-pools. Default: `disabled`. */
-val PersistenceCookie.matchAcrossPools: String? get() = matchAcrossPools().orElse(null)
+val PersistenceCookie.matchAcrossPools: String?
+    get() = matchAcrossPools().orElse(null)
 
 /** match-across-services. Default: `disabled`. */
-val PersistenceCookie.matchAcrossServices: String? get() = matchAcrossServices().orElse(null)
+val PersistenceCookie.matchAcrossServices: String?
+    get() = matchAcrossServices().orElse(null)
 
 /** match-across-virtuals. Default: `disabled`. */
-val PersistenceCookie.matchAcrossVirtuals: String? get() = matchAcrossVirtuals().orElse(null)
+val PersistenceCookie.matchAcrossVirtuals: String?
+    get() = matchAcrossVirtuals().orElse(null)
 
 /** method. */
-val PersistenceCookie.method: String? get() = method().orElse(null)
+val PersistenceCookie.method: String?
+    get() = method().orElse(null)
 
 /** mirror. Default: `disabled`. */
-val PersistenceCookie.mirror: String? get() = mirror().orElse(null)
+val PersistenceCookie.mirror: String?
+    get() = mirror().orElse(null)
 
 /** mode. */
-val PersistenceCookie.mode: String? get() = mode().orElse(null)
+val PersistenceCookie.mode: String?
+    get() = mode().orElse(null)
 
 /** override-connection-limit. Default: `disabled`. */
-val PersistenceCookie.overrideConnectionLimit: String? get() = overrideConnectionLimit().orElse(null)
+val PersistenceCookie.overrideConnectionLimit: String?
+    get() = overrideConnectionLimit().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val PersistenceCookie.tmPartition: String? get() = tmPartition().orElse(null)
+val PersistenceCookie.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** secure. Default: `enabled`. */
-val PersistenceCookie.secure: String? get() = secure().orElse(null)
+val PersistenceCookie.secure: String?
+    get() = secure().orElse(null)
 
 /** timeout. Default: `180`. */
-val PersistenceCookie.timeout: String? get() = timeout().orElse(null)
+val PersistenceCookie.timeout: String?
+    get() = timeout().orElse(null)
 
 /** app-service. */
-val PersistenceDestAddr.appService: String? get() = appService().orElse(null)
+val PersistenceDestAddr.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val PersistenceDestAddr.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val PersistenceDestAddr.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val PersistenceDestAddr.description: String? get() = description().orElse(null)
+val PersistenceDestAddr.description: String?
+    get() = description().orElse(null)
 
 /** hash-algorithm. Default: `default`. */
-val PersistenceDestAddr.hashAlgorithm: String? get() = hashAlgorithm().orElse(null)
+val PersistenceDestAddr.hashAlgorithm: String?
+    get() = hashAlgorithm().orElse(null)
 
 /** mask. */
-val PersistenceDestAddr.mask: String? get() = mask().orElse(null)
+val PersistenceDestAddr.mask: String?
+    get() = mask().orElse(null)
 
 /** match-across-pools. Default: `disabled`. */
-val PersistenceDestAddr.matchAcrossPools: String? get() = matchAcrossPools().orElse(null)
+val PersistenceDestAddr.matchAcrossPools: String?
+    get() = matchAcrossPools().orElse(null)
 
 /** match-across-services. Default: `disabled`. */
-val PersistenceDestAddr.matchAcrossServices: String? get() = matchAcrossServices().orElse(null)
+val PersistenceDestAddr.matchAcrossServices: String?
+    get() = matchAcrossServices().orElse(null)
 
 /** match-across-virtuals. Default: `disabled`. */
-val PersistenceDestAddr.matchAcrossVirtuals: String? get() = matchAcrossVirtuals().orElse(null)
+val PersistenceDestAddr.matchAcrossVirtuals: String?
+    get() = matchAcrossVirtuals().orElse(null)
 
 /** mirror. Default: `disabled`. */
-val PersistenceDestAddr.mirror: String? get() = mirror().orElse(null)
+val PersistenceDestAddr.mirror: String?
+    get() = mirror().orElse(null)
 
 /** mode. */
-val PersistenceDestAddr.mode: String? get() = mode().orElse(null)
+val PersistenceDestAddr.mode: String?
+    get() = mode().orElse(null)
 
 /** override-connection-limit. Default: `disabled`. */
-val PersistenceDestAddr.overrideConnectionLimit: String? get() = overrideConnectionLimit().orElse(null)
+val PersistenceDestAddr.overrideConnectionLimit: String?
+    get() = overrideConnectionLimit().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val PersistenceDestAddr.tmPartition: String? get() = tmPartition().orElse(null)
+val PersistenceDestAddr.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** timeout. Default: `180`. */
-val PersistenceDestAddr.timeout: String? get() = timeout().orElse(null)
+val PersistenceDestAddr.timeout: String?
+    get() = timeout().orElse(null)
 
 /** description. */
-val PersistenceGlobalSettings.description: String? get() = description().orElse(null)
+val PersistenceGlobalSettings.description: String?
+    get() = description().orElse(null)
 
 /** dest-addr-limit-mode. */
-val PersistenceGlobalSettings.destAddrLimitMode: String? get() = destAddrLimitMode().orElse(null)
+val PersistenceGlobalSettings.destAddrLimitMode: String?
+    get() = destAddrLimitMode().orElse(null)
 
 /** dest-addr-max. */
-val PersistenceGlobalSettings.destAddrMax: Long? get() = destAddrMax().orNull()
+val PersistenceGlobalSettings.destAddrMax: Long?
+    get() = destAddrMax().orNull()
 
 /** proxy-group. */
-val PersistenceGlobalSettings.proxyGroup: String? get() = proxyGroup().orElse(null)
+val PersistenceGlobalSettings.proxyGroup: String?
+    get() = proxyGroup().orElse(null)
 
 /** app-service. */
-val PersistenceHash.appService: String? get() = appService().orElse(null)
+val PersistenceHash.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val PersistenceHash.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val PersistenceHash.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val PersistenceHash.description: String? get() = description().orElse(null)
+val PersistenceHash.description: String?
+    get() = description().orElse(null)
 
 /** hash-algorithm. Default: `default`. */
-val PersistenceHash.hashAlgorithm: String? get() = hashAlgorithm().orElse(null)
+val PersistenceHash.hashAlgorithm: String?
+    get() = hashAlgorithm().orElse(null)
 
 /** hash-buffer-limit. Default: `0`. */
-val PersistenceHash.hashBufferLimit: Long? get() = hashBufferLimit().orNull()
+val PersistenceHash.hashBufferLimit: Long?
+    get() = hashBufferLimit().orNull()
 
 /** hash-end-pattern. */
-val PersistenceHash.hashEndPattern: String? get() = hashEndPattern().orElse(null)
+val PersistenceHash.hashEndPattern: String?
+    get() = hashEndPattern().orElse(null)
 
 /** hash-length. Default: `0`. */
-val PersistenceHash.hashLength: Long? get() = hashLength().orNull()
+val PersistenceHash.hashLength: Long?
+    get() = hashLength().orNull()
 
 /** hash-offset. Default: `0`. */
-val PersistenceHash.hashOffset: Long? get() = hashOffset().orNull()
+val PersistenceHash.hashOffset: Long?
+    get() = hashOffset().orNull()
 
 /** hash-start-pattern. */
-val PersistenceHash.hashStartPattern: String? get() = hashStartPattern().orElse(null)
+val PersistenceHash.hashStartPattern: String?
+    get() = hashStartPattern().orElse(null)
 
 /** match-across-pools. Default: `disabled`. */
-val PersistenceHash.matchAcrossPools: String? get() = matchAcrossPools().orElse(null)
+val PersistenceHash.matchAcrossPools: String?
+    get() = matchAcrossPools().orElse(null)
 
 /** match-across-services. Default: `disabled`. */
-val PersistenceHash.matchAcrossServices: String? get() = matchAcrossServices().orElse(null)
+val PersistenceHash.matchAcrossServices: String?
+    get() = matchAcrossServices().orElse(null)
 
 /** match-across-virtuals. Default: `disabled`. */
-val PersistenceHash.matchAcrossVirtuals: String? get() = matchAcrossVirtuals().orElse(null)
+val PersistenceHash.matchAcrossVirtuals: String?
+    get() = matchAcrossVirtuals().orElse(null)
 
 /** mirror. Default: `disabled`. */
-val PersistenceHash.mirror: String? get() = mirror().orElse(null)
+val PersistenceHash.mirror: String?
+    get() = mirror().orElse(null)
 
 /** mode. */
-val PersistenceHash.mode: String? get() = mode().orElse(null)
+val PersistenceHash.mode: String?
+    get() = mode().orElse(null)
 
 /** override-connection-limit. Default: `disabled`. */
-val PersistenceHash.overrideConnectionLimit: String? get() = overrideConnectionLimit().orElse(null)
+val PersistenceHash.overrideConnectionLimit: String?
+    get() = overrideConnectionLimit().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val PersistenceHash.tmPartition: String? get() = tmPartition().orElse(null)
+val PersistenceHash.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** rule. */
-val PersistenceHash.rule: String? get() = rule().orElse(null)
+val PersistenceHash.rule: String?
+    get() = rule().orElse(null)
 
 /** timeout. Default: `180`. */
-val PersistenceHash.timeout: String? get() = timeout().orElse(null)
+val PersistenceHash.timeout: String?
+    get() = timeout().orElse(null)
 
 /** app-service. */
-val PersistenceHost.appService: String? get() = appService().orElse(null)
+val PersistenceHost.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val PersistenceHost.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val PersistenceHost.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val PersistenceHost.description: String? get() = description().orElse(null)
+val PersistenceHost.description: String?
+    get() = description().orElse(null)
 
 /** match-across-pools. Default: `disabled`. */
-val PersistenceHost.matchAcrossPools: String? get() = matchAcrossPools().orElse(null)
+val PersistenceHost.matchAcrossPools: String?
+    get() = matchAcrossPools().orElse(null)
 
 /** match-across-services. Default: `disabled`. */
-val PersistenceHost.matchAcrossServices: String? get() = matchAcrossServices().orElse(null)
+val PersistenceHost.matchAcrossServices: String?
+    get() = matchAcrossServices().orElse(null)
 
 /** match-across-virtuals. Default: `disabled`. */
-val PersistenceHost.matchAcrossVirtuals: String? get() = matchAcrossVirtuals().orElse(null)
+val PersistenceHost.matchAcrossVirtuals: String?
+    get() = matchAcrossVirtuals().orElse(null)
 
 /** mirror. Default: `disabled`. */
-val PersistenceHost.mirror: String? get() = mirror().orElse(null)
+val PersistenceHost.mirror: String?
+    get() = mirror().orElse(null)
 
 /** mode. */
-val PersistenceHost.mode: String? get() = mode().orElse(null)
+val PersistenceHost.mode: String?
+    get() = mode().orElse(null)
 
 /** override-connection-limit. Default: `disabled`. */
-val PersistenceHost.overrideConnectionLimit: String? get() = overrideConnectionLimit().orElse(null)
+val PersistenceHost.overrideConnectionLimit: String?
+    get() = overrideConnectionLimit().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val PersistenceHost.tmPartition: String? get() = tmPartition().orElse(null)
+val PersistenceHost.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** timeout. Default: `180`. */
-val PersistenceHost.timeout: String? get() = timeout().orElse(null)
+val PersistenceHost.timeout: String?
+    get() = timeout().orElse(null)
 
 /** app-service. */
-val PersistenceMsrdp.appService: String? get() = appService().orElse(null)
+val PersistenceMsrdp.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val PersistenceMsrdp.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val PersistenceMsrdp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val PersistenceMsrdp.description: String? get() = description().orElse(null)
+val PersistenceMsrdp.description: String?
+    get() = description().orElse(null)
 
 /** has-session-dir. Default: `yes`. */
-val PersistenceMsrdp.hasSessionDir: String? get() = hasSessionDir().orElse(null)
+val PersistenceMsrdp.hasSessionDir: String?
+    get() = hasSessionDir().orElse(null)
 
 /** match-across-pools. Default: `disabled`. */
-val PersistenceMsrdp.matchAcrossPools: String? get() = matchAcrossPools().orElse(null)
+val PersistenceMsrdp.matchAcrossPools: String?
+    get() = matchAcrossPools().orElse(null)
 
 /** match-across-services. Default: `disabled`. */
-val PersistenceMsrdp.matchAcrossServices: String? get() = matchAcrossServices().orElse(null)
+val PersistenceMsrdp.matchAcrossServices: String?
+    get() = matchAcrossServices().orElse(null)
 
 /** match-across-virtuals. Default: `disabled`. */
-val PersistenceMsrdp.matchAcrossVirtuals: String? get() = matchAcrossVirtuals().orElse(null)
+val PersistenceMsrdp.matchAcrossVirtuals: String?
+    get() = matchAcrossVirtuals().orElse(null)
 
 /** mirror. Default: `disabled`. */
-val PersistenceMsrdp.mirror: String? get() = mirror().orElse(null)
+val PersistenceMsrdp.mirror: String?
+    get() = mirror().orElse(null)
 
 /** mode. */
-val PersistenceMsrdp.mode: String? get() = mode().orElse(null)
+val PersistenceMsrdp.mode: String?
+    get() = mode().orElse(null)
 
 /** override-connection-limit. Default: `disabled`. */
-val PersistenceMsrdp.overrideConnectionLimit: String? get() = overrideConnectionLimit().orElse(null)
+val PersistenceMsrdp.overrideConnectionLimit: String?
+    get() = overrideConnectionLimit().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val PersistenceMsrdp.tmPartition: String? get() = tmPartition().orElse(null)
+val PersistenceMsrdp.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** timeout. Default: `180`. */
-val PersistenceMsrdp.timeout: String? get() = timeout().orElse(null)
+val PersistenceMsrdp.timeout: String?
+    get() = timeout().orElse(null)
 
 /** client-addr. */
-val PersistencePersistRecords.clientAddr: String? get() = clientAddr().orElse(null)
+val PersistencePersistRecords.clientAddr: String?
+    get() = clientAddr().orElse(null)
 
 /** key. */
-val PersistencePersistRecords.keyValue: String? get() = keyValue().orElse(null)
+val PersistencePersistRecords.keyValue: String?
+    get() = keyValue().orElse(null)
 
 /** mode. */
-val PersistencePersistRecords.mode: String? get() = mode().orElse(null)
+val PersistencePersistRecords.mode: String?
+    get() = mode().orElse(null)
 
 /** node-addr. */
-val PersistencePersistRecords.nodeAddr: String? get() = nodeAddr().orElse(null)
+val PersistencePersistRecords.nodeAddr: String?
+    get() = nodeAddr().orElse(null)
 
 /** node-port. */
-val PersistencePersistRecords.nodePort: Long? get() = nodePort().orNull()
+val PersistencePersistRecords.nodePort: Long?
+    get() = nodePort().orNull()
 
 /** pool. */
-val PersistencePersistRecords.pool: String? get() = pool().orElse(null)
+val PersistencePersistRecords.pool: String?
+    get() = pool().orElse(null)
 
 /** virtual. */
-val PersistencePersistRecords.virtual: String? get() = virtual().orElse(null)
+val PersistencePersistRecords.virtual: String?
+    get() = virtual().orElse(null)
 
 /** app-service. */
-val PersistenceSip.appService: String? get() = appService().orElse(null)
+val PersistenceSip.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val PersistenceSip.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val PersistenceSip.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val PersistenceSip.description: String? get() = description().orElse(null)
+val PersistenceSip.description: String?
+    get() = description().orElse(null)
 
 /** match-across-pools. Default: `disabled`. */
-val PersistenceSip.matchAcrossPools: String? get() = matchAcrossPools().orElse(null)
+val PersistenceSip.matchAcrossPools: String?
+    get() = matchAcrossPools().orElse(null)
 
 /** match-across-services. Default: `disabled`. */
-val PersistenceSip.matchAcrossServices: String? get() = matchAcrossServices().orElse(null)
+val PersistenceSip.matchAcrossServices: String?
+    get() = matchAcrossServices().orElse(null)
 
 /** match-across-virtuals. Default: `disabled`. */
-val PersistenceSip.matchAcrossVirtuals: String? get() = matchAcrossVirtuals().orElse(null)
+val PersistenceSip.matchAcrossVirtuals: String?
+    get() = matchAcrossVirtuals().orElse(null)
 
 /** mirror. Default: `disabled`. */
-val PersistenceSip.mirror: String? get() = mirror().orElse(null)
+val PersistenceSip.mirror: String?
+    get() = mirror().orElse(null)
 
 /** mode. */
-val PersistenceSip.mode: String? get() = mode().orElse(null)
+val PersistenceSip.mode: String?
+    get() = mode().orElse(null)
 
 /** override-connection-limit. Default: `disabled`. */
-val PersistenceSip.overrideConnectionLimit: String? get() = overrideConnectionLimit().orElse(null)
+val PersistenceSip.overrideConnectionLimit: String?
+    get() = overrideConnectionLimit().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val PersistenceSip.tmPartition: String? get() = tmPartition().orElse(null)
+val PersistenceSip.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** sip-info. */
-val PersistenceSip.sipInfo: String? get() = sipInfo().orElse(null)
+val PersistenceSip.sipInfo: String?
+    get() = sipInfo().orElse(null)
 
 /** timeout. Default: `180`. */
-val PersistenceSip.timeout: String? get() = timeout().orElse(null)
+val PersistenceSip.timeout: String?
+    get() = timeout().orElse(null)
 
 /** app-service. */
-val PersistenceSourceAddr.appService: String? get() = appService().orElse(null)
+val PersistenceSourceAddr.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val PersistenceSourceAddr.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val PersistenceSourceAddr.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val PersistenceSourceAddr.description: String? get() = description().orElse(null)
+val PersistenceSourceAddr.description: String?
+    get() = description().orElse(null)
 
 /** hash-algorithm. Default: `default`. */
-val PersistenceSourceAddr.hashAlgorithm: String? get() = hashAlgorithm().orElse(null)
+val PersistenceSourceAddr.hashAlgorithm: String?
+    get() = hashAlgorithm().orElse(null)
 
 /** map-proxies. Default: `enabled`. */
-val PersistenceSourceAddr.mapProxies: String? get() = mapProxies().orElse(null)
+val PersistenceSourceAddr.mapProxies: String?
+    get() = mapProxies().orElse(null)
 
 /** map-proxy-address. */
-val PersistenceSourceAddr.mapProxyAddress: String? get() = mapProxyAddress().orElse(null)
+val PersistenceSourceAddr.mapProxyAddress: String?
+    get() = mapProxyAddress().orElse(null)
 
 /** map-proxy-class. */
-val PersistenceSourceAddr.mapProxyClass: String? get() = mapProxyClass().orElse(null)
+val PersistenceSourceAddr.mapProxyClass: String?
+    get() = mapProxyClass().orElse(null)
 
 /** mask. */
-val PersistenceSourceAddr.mask: String? get() = mask().orElse(null)
+val PersistenceSourceAddr.mask: String?
+    get() = mask().orElse(null)
 
 /** match-across-pools. Default: `disabled`. */
-val PersistenceSourceAddr.matchAcrossPools: String? get() = matchAcrossPools().orElse(null)
+val PersistenceSourceAddr.matchAcrossPools: String?
+    get() = matchAcrossPools().orElse(null)
 
 /** match-across-services. Default: `disabled`. */
-val PersistenceSourceAddr.matchAcrossServices: String? get() = matchAcrossServices().orElse(null)
+val PersistenceSourceAddr.matchAcrossServices: String?
+    get() = matchAcrossServices().orElse(null)
 
 /** match-across-virtuals. Default: `disabled`. */
-val PersistenceSourceAddr.matchAcrossVirtuals: String? get() = matchAcrossVirtuals().orElse(null)
+val PersistenceSourceAddr.matchAcrossVirtuals: String?
+    get() = matchAcrossVirtuals().orElse(null)
 
 /** mirror. Default: `disabled`. */
-val PersistenceSourceAddr.mirror: String? get() = mirror().orElse(null)
+val PersistenceSourceAddr.mirror: String?
+    get() = mirror().orElse(null)
 
 /** mode. */
-val PersistenceSourceAddr.mode: String? get() = mode().orElse(null)
+val PersistenceSourceAddr.mode: String?
+    get() = mode().orElse(null)
 
 /** override-connection-limit. Default: `disabled`. */
-val PersistenceSourceAddr.overrideConnectionLimit: String? get() = overrideConnectionLimit().orElse(null)
+val PersistenceSourceAddr.overrideConnectionLimit: String?
+    get() = overrideConnectionLimit().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val PersistenceSourceAddr.tmPartition: String? get() = tmPartition().orElse(null)
+val PersistenceSourceAddr.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** timeout. Default: `180`. */
-val PersistenceSourceAddr.timeout: String? get() = timeout().orElse(null)
+val PersistenceSourceAddr.timeout: String?
+    get() = timeout().orElse(null)
 
 /** app-service. */
-val PersistenceSsl.appService: String? get() = appService().orElse(null)
+val PersistenceSsl.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val PersistenceSsl.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val PersistenceSsl.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val PersistenceSsl.description: String? get() = description().orElse(null)
+val PersistenceSsl.description: String?
+    get() = description().orElse(null)
 
 /** match-across-pools. Default: `disabled`. */
-val PersistenceSsl.matchAcrossPools: String? get() = matchAcrossPools().orElse(null)
+val PersistenceSsl.matchAcrossPools: String?
+    get() = matchAcrossPools().orElse(null)
 
 /** match-across-services. Default: `disabled`. */
-val PersistenceSsl.matchAcrossServices: String? get() = matchAcrossServices().orElse(null)
+val PersistenceSsl.matchAcrossServices: String?
+    get() = matchAcrossServices().orElse(null)
 
 /** match-across-virtuals. Default: `disabled`. */
-val PersistenceSsl.matchAcrossVirtuals: String? get() = matchAcrossVirtuals().orElse(null)
+val PersistenceSsl.matchAcrossVirtuals: String?
+    get() = matchAcrossVirtuals().orElse(null)
 
 /** mirror. Default: `disabled`. */
-val PersistenceSsl.mirror: String? get() = mirror().orElse(null)
+val PersistenceSsl.mirror: String?
+    get() = mirror().orElse(null)
 
 /** mode. */
-val PersistenceSsl.mode: String? get() = mode().orElse(null)
+val PersistenceSsl.mode: String?
+    get() = mode().orElse(null)
 
 /** override-connection-limit. Default: `disabled`. */
-val PersistenceSsl.overrideConnectionLimit: String? get() = overrideConnectionLimit().orElse(null)
+val PersistenceSsl.overrideConnectionLimit: String?
+    get() = overrideConnectionLimit().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val PersistenceSsl.tmPartition: String? get() = tmPartition().orElse(null)
+val PersistenceSsl.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** timeout. Default: `180`. */
-val PersistenceSsl.timeout: String? get() = timeout().orElse(null)
+val PersistenceSsl.timeout: String?
+    get() = timeout().orElse(null)
 
 /** app-service. */
-val PersistenceUniversal.appService: String? get() = appService().orElse(null)
+val PersistenceUniversal.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val PersistenceUniversal.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val PersistenceUniversal.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val PersistenceUniversal.description: String? get() = description().orElse(null)
+val PersistenceUniversal.description: String?
+    get() = description().orElse(null)
 
 /** match-across-pools. Default: `disabled`. */
-val PersistenceUniversal.matchAcrossPools: String? get() = matchAcrossPools().orElse(null)
+val PersistenceUniversal.matchAcrossPools: String?
+    get() = matchAcrossPools().orElse(null)
 
 /** match-across-services. Default: `disabled`. */
-val PersistenceUniversal.matchAcrossServices: String? get() = matchAcrossServices().orElse(null)
+val PersistenceUniversal.matchAcrossServices: String?
+    get() = matchAcrossServices().orElse(null)
 
 /** match-across-virtuals. Default: `disabled`. */
-val PersistenceUniversal.matchAcrossVirtuals: String? get() = matchAcrossVirtuals().orElse(null)
+val PersistenceUniversal.matchAcrossVirtuals: String?
+    get() = matchAcrossVirtuals().orElse(null)
 
 /** mirror. Default: `disabled`. */
-val PersistenceUniversal.mirror: String? get() = mirror().orElse(null)
+val PersistenceUniversal.mirror: String?
+    get() = mirror().orElse(null)
 
 /** mode. */
-val PersistenceUniversal.mode: String? get() = mode().orElse(null)
+val PersistenceUniversal.mode: String?
+    get() = mode().orElse(null)
 
 /** override-connection-limit. Default: `disabled`. */
-val PersistenceUniversal.overrideConnectionLimit: String? get() = overrideConnectionLimit().orElse(null)
+val PersistenceUniversal.overrideConnectionLimit: String?
+    get() = overrideConnectionLimit().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val PersistenceUniversal.tmPartition: String? get() = tmPartition().orElse(null)
+val PersistenceUniversal.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** rule. */
-val PersistenceUniversal.rule: String? get() = rule().orElse(null)
+val PersistenceUniversal.rule: String?
+    get() = rule().orElse(null)
 
 /** timeout. Default: `180`. */
-val PersistenceUniversal.timeout: String? get() = timeout().orElse(null)
+val PersistenceUniversal.timeout: String?
+    get() = timeout().orElse(null)
 
 /** app-service. */
-val Policy.appService: String? get() = appService().orElse(null)
+val Policy.appService: String?
+    get() = appService().orElse(null)
 
 /** controls. */
-val Policy.controls: String? get() = controls().orElse(null)
+val Policy.controls: String?
+    get() = controls().orElse(null)
 
 /** copy-from. */
-val Policy.copyFrom: String? get() = copyFrom().orElse(null)
+val Policy.copyFrom: String?
+    get() = copyFrom().orElse(null)
 
 /** create-draft. */
-val Policy.createDraft: Boolean? get() = createDraft().orElse(null)
+val Policy.createDraft: Boolean?
+    get() = createDraft().orElse(null)
 
 /** description. */
-val Policy.description: String? get() = description().orElse(null)
+val Policy.description: String?
+    get() = description().orElse(null)
 
 /** draft-copy. */
-val Policy.draftCopy: String? get() = draftCopy().orElse(null)
+val Policy.draftCopy: String?
+    get() = draftCopy().orElse(null)
 
 /** hints. Default: `0`. */
-val Policy.hints: String? get() = hints().orElse(null)
+val Policy.hints: String?
+    get() = hints().orElse(null)
 
 /** last-modified. */
-val Policy.lastModified: String? get() = lastModified().orElse(null)
+val Policy.lastModified: String?
+    get() = lastModified().orElse(null)
 
 /** legacy. */
-val Policy.legacy: Boolean? get() = legacy().orElse(null)
+val Policy.legacy: Boolean?
+    get() = legacy().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val Policy.tmPartition: String? get() = tmPartition().orElse(null)
+val Policy.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** published-copy. */
-val Policy.publishedCopy: String? get() = publishedCopy().orElse(null)
+val Policy.publishedCopy: String?
+    get() = publishedCopy().orElse(null)
 
 /** requires. */
-val Policy.requires: String? get() = requires().orElse(null)
+val Policy.requires: String?
+    get() = requires().orElse(null)
 
 /** status. Default: `uninitialized`. */
-val Policy.status: String? get() = status().orElse(null)
+val Policy.status: String?
+    get() = status().orElse(null)
 
 /** strategy. */
-val Policy.strategy: String? get() = strategy().orElse(null)
+val Policy.strategy: String?
+    get() = strategy().orElse(null)
 
 /** rules. */
-val Policy.rules: String? get() = rules().orElse(null)
+val Policy.rules: String?
+    get() = rules().orElse(null)
 
 /** app-service. */
-val PolicyStrategy.appService: String? get() = appService().orElse(null)
+val PolicyStrategy.appService: String?
+    get() = appService().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val PolicyStrategy.tmPartition: String? get() = tmPartition().orElse(null)
+val PolicyStrategy.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** strategy. Default: `first-match`. */
-val PolicyStrategy.strategy: String? get() = strategy().orElse(null)
+val PolicyStrategy.strategy: String?
+    get() = strategy().orElse(null)
 
 /** operands. */
-val PolicyStrategy.operands: String? get() = operands().orElse(null)
+val PolicyStrategy.operands: String?
+    get() = operands().orElse(null)
 
 /** all. Default: `all`. */
-val PolicyStrategyOperands.all: Boolean? get() = all().orElse(null)
+val PolicyStrategyOperands.all: Boolean?
+    get() = all().orElse(null)
 
 /** alpn. Default: `all`. */
-val PolicyStrategyOperands.alpn: Boolean? get() = alpn().orElse(null)
+val PolicyStrategyOperands.alpn: Boolean?
+    get() = alpn().orElse(null)
 
 /** app-service. */
-val PolicyStrategyOperands.appService: String? get() = appService().orElse(null)
+val PolicyStrategyOperands.appService: String?
+    get() = appService().orElse(null)
 
 /** application. Default: `all`. */
-val PolicyStrategyOperands.application: Boolean? get() = application().orElse(null)
+val PolicyStrategyOperands.application: Boolean?
+    get() = application().orElse(null)
 
 /** application-id. Default: `all`. */
-val PolicyStrategyOperands.applicationId: Boolean? get() = applicationId().orElse(null)
+val PolicyStrategyOperands.applicationId: Boolean?
+    get() = applicationId().orElse(null)
 
 /** application-risk. Default: `all`. */
-val PolicyStrategyOperands.applicationRisk: Boolean? get() = applicationRisk().orElse(null)
+val PolicyStrategyOperands.applicationRisk: Boolean?
+    get() = applicationRisk().orElse(null)
 
 /** browser-type. Default: `all`. */
-val PolicyStrategyOperands.browserType: Boolean? get() = browserType().orElse(null)
+val PolicyStrategyOperands.browserType: Boolean?
+    get() = browserType().orElse(null)
 
 /** browser-version. Default: `all`. */
-val PolicyStrategyOperands.browserVersion: Boolean? get() = browserVersion().orElse(null)
+val PolicyStrategyOperands.browserVersion: Boolean?
+    get() = browserVersion().orElse(null)
 
 /** category. Default: `all`. */
-val PolicyStrategyOperands.category: Boolean? get() = category().orElse(null)
+val PolicyStrategyOperands.category: Boolean?
+    get() = category().orElse(null)
 
 /** category-id. Default: `all`. */
-val PolicyStrategyOperands.categoryId: Boolean? get() = categoryId().orElse(null)
+val PolicyStrategyOperands.categoryId: Boolean?
+    get() = categoryId().orElse(null)
 
 /** cipher. Default: `all`. */
-val PolicyStrategyOperands.cipher: Boolean? get() = cipher().orElse(null)
+val PolicyStrategyOperands.cipher: Boolean?
+    get() = cipher().orElse(null)
 
 /** cipher-bits. Default: `all`. */
-val PolicyStrategyOperands.cipherBits: Boolean? get() = cipherBits().orElse(null)
+val PolicyStrategyOperands.cipherBits: Boolean?
+    get() = cipherBits().orElse(null)
 
 /** classification. */
-val PolicyStrategyOperands.classification: Boolean? get() = classification().orElse(null)
+val PolicyStrategyOperands.classification: Boolean?
+    get() = classification().orElse(null)
 
 /** client-ssl. */
-val PolicyStrategyOperands.clientSsl: Boolean? get() = clientSsl().orElse(null)
+val PolicyStrategyOperands.clientSsl: Boolean?
+    get() = clientSsl().orElse(null)
 
 /** code. Default: `all`. */
-val PolicyStrategyOperands.code: Boolean? get() = code().orElse(null)
+val PolicyStrategyOperands.code: Boolean?
+    get() = code().orElse(null)
 
 /** continent. Default: `all`. */
-val PolicyStrategyOperands.continent: Boolean? get() = continent().orElse(null)
+val PolicyStrategyOperands.continent: Boolean?
+    get() = continent().orElse(null)
 
 /** country-code. Default: `all`. */
-val PolicyStrategyOperands.countryCode: Boolean? get() = countryCode().orElse(null)
+val PolicyStrategyOperands.countryCode: Boolean?
+    get() = countryCode().orElse(null)
 
 /** country-name. Default: `all`. */
-val PolicyStrategyOperands.countryName: Boolean? get() = countryName().orElse(null)
+val PolicyStrategyOperands.countryName: Boolean?
+    get() = countryName().orElse(null)
 
 /** cpu-usage. */
-val PolicyStrategyOperands.cpuUsage: Boolean? get() = cpuUsage().orElse(null)
+val PolicyStrategyOperands.cpuUsage: Boolean?
+    get() = cpuUsage().orElse(null)
 
 /** device-make. Default: `all`. */
-val PolicyStrategyOperands.deviceMake: Boolean? get() = deviceMake().orElse(null)
+val PolicyStrategyOperands.deviceMake: Boolean?
+    get() = deviceMake().orElse(null)
 
 /** device-model. Default: `all`. */
-val PolicyStrategyOperands.deviceModel: Boolean? get() = deviceModel().orElse(null)
+val PolicyStrategyOperands.deviceModel: Boolean?
+    get() = deviceModel().orElse(null)
 
 /** domain. Default: `all`. */
-val PolicyStrategyOperands.domain: Boolean? get() = domain().orElse(null)
+val PolicyStrategyOperands.domain: Boolean?
+    get() = domain().orElse(null)
 
 /** expiry. Default: `all`. */
-val PolicyStrategyOperands.expiry: Boolean? get() = expiry().orElse(null)
+val PolicyStrategyOperands.expiry: Boolean?
+    get() = expiry().orElse(null)
 
 /** extension. Default: `all`. */
-val PolicyStrategyOperands.extension: Boolean? get() = extension().orElse(null)
+val PolicyStrategyOperands.extension: Boolean?
+    get() = extension().orElse(null)
 
 /** geoip. */
-val PolicyStrategyOperands.geoip: Boolean? get() = geoip().orElse(null)
+val PolicyStrategyOperands.geoip: Boolean?
+    get() = geoip().orElse(null)
 
 /** host. Default: `all`. */
-val PolicyStrategyOperands.host: Boolean? get() = host().orElse(null)
+val PolicyStrategyOperands.host: Boolean?
+    get() = host().orElse(null)
 
 /** http-basic-auth. */
-val PolicyStrategyOperands.httpBasicAuth: Boolean? get() = httpBasicAuth().orElse(null)
+val PolicyStrategyOperands.httpBasicAuth: Boolean?
+    get() = httpBasicAuth().orElse(null)
 
 /** http-cookie. */
-val PolicyStrategyOperands.httpCookie: Boolean? get() = httpCookie().orElse(null)
+val PolicyStrategyOperands.httpCookie: Boolean?
+    get() = httpCookie().orElse(null)
 
 /** http-header. */
-val PolicyStrategyOperands.httpHeader: Boolean? get() = httpHeader().orElse(null)
+val PolicyStrategyOperands.httpHeader: Boolean?
+    get() = httpHeader().orElse(null)
 
 /** http-host. */
-val PolicyStrategyOperands.httpHost: Boolean? get() = httpHost().orElse(null)
+val PolicyStrategyOperands.httpHost: Boolean?
+    get() = httpHost().orElse(null)
 
 /** http-method. */
-val PolicyStrategyOperands.httpMethod: Boolean? get() = httpMethod().orElse(null)
+val PolicyStrategyOperands.httpMethod: Boolean?
+    get() = httpMethod().orElse(null)
 
 /** http-referer. */
-val PolicyStrategyOperands.httpReferer: Boolean? get() = httpReferer().orElse(null)
+val PolicyStrategyOperands.httpReferer: Boolean?
+    get() = httpReferer().orElse(null)
 
 /** http-set-cookie. */
-val PolicyStrategyOperands.httpSetCookie: Boolean? get() = httpSetCookie().orElse(null)
+val PolicyStrategyOperands.httpSetCookie: Boolean?
+    get() = httpSetCookie().orElse(null)
 
 /** http-status. */
-val PolicyStrategyOperands.httpStatus: Boolean? get() = httpStatus().orElse(null)
+val PolicyStrategyOperands.httpStatus: Boolean?
+    get() = httpStatus().orElse(null)
 
 /** http-uri. */
-val PolicyStrategyOperands.httpUri: Boolean? get() = httpUri().orElse(null)
+val PolicyStrategyOperands.httpUri: Boolean?
+    get() = httpUri().orElse(null)
 
 /** http-user-agent. */
-val PolicyStrategyOperands.httpUserAgent: Boolean? get() = httpUserAgent().orElse(null)
+val PolicyStrategyOperands.httpUserAgent: Boolean?
+    get() = httpUserAgent().orElse(null)
 
 /** http-version. */
-val PolicyStrategyOperands.httpVersion: Boolean? get() = httpVersion().orElse(null)
+val PolicyStrategyOperands.httpVersion: Boolean?
+    get() = httpVersion().orElse(null)
 
 /** isp. Default: `all`. */
-val PolicyStrategyOperands.isp: Boolean? get() = isp().orElse(null)
+val PolicyStrategyOperands.isp: Boolean?
+    get() = isp().orElse(null)
 
 /** key. Default: `all`. */
-val PolicyStrategyOperands.keyValue: Boolean? get() = keyValue().orElse(null)
+val PolicyStrategyOperands.keyValue: Boolean?
+    get() = keyValue().orElse(null)
 
 /** last-15secs. Default: `all`. */
-val PolicyStrategyOperands.last15secs: Boolean? get() = last15secs().orElse(null)
+val PolicyStrategyOperands.last15secs: Boolean?
+    get() = last15secs().orElse(null)
 
 /** last-1min. Default: `all`. */
-val PolicyStrategyOperands.last1min: Boolean? get() = last1min().orElse(null)
+val PolicyStrategyOperands.last1min: Boolean?
+    get() = last1min().orElse(null)
 
 /** last-5mins. Default: `all`. */
-val PolicyStrategyOperands.last5mins: Boolean? get() = last5mins().orElse(null)
+val PolicyStrategyOperands.last5mins: Boolean?
+    get() = last5mins().orElse(null)
 
 /** major. Default: `all`. */
-val PolicyStrategyOperands.major: Boolean? get() = major().orElse(null)
+val PolicyStrategyOperands.major: Boolean?
+    get() = major().orElse(null)
 
 /** minor. Default: `all`. */
-val PolicyStrategyOperands.minor: Boolean? get() = minor().orElse(null)
+val PolicyStrategyOperands.minor: Boolean?
+    get() = minor().orElse(null)
 
 /** mss. Default: `all`. */
-val PolicyStrategyOperands.mss: Boolean? get() = mss().orElse(null)
+val PolicyStrategyOperands.mss: Boolean?
+    get() = mss().orElse(null)
 
 /** tm-name. Default: `all`. */
-val PolicyStrategyOperands.tmName: Boolean? get() = tmName().orElse(null)
+val PolicyStrategyOperands.tmName: Boolean?
+    get() = tmName().orElse(null)
 
 /** npn. Default: `all`. */
-val PolicyStrategyOperands.npn: Boolean? get() = npn().orElse(null)
+val PolicyStrategyOperands.npn: Boolean?
+    get() = npn().orElse(null)
 
 /** org. Default: `all`. */
-val PolicyStrategyOperands.org: Boolean? get() = org().orElse(null)
+val PolicyStrategyOperands.org: Boolean?
+    get() = org().orElse(null)
 
 /** password. Default: `all`. */
-val PolicyStrategyOperands.password: Boolean? get() = password().orElse(null)
+val PolicyStrategyOperands.password: Boolean?
+    get() = password().orElse(null)
 
 /** path. Default: `all`. */
-val PolicyStrategyOperands.path: Boolean? get() = path().orElse(null)
+val PolicyStrategyOperands.path: Boolean?
+    get() = path().orElse(null)
 
 /** path-segment. Default: `all`. */
-val PolicyStrategyOperands.pathSegment: Boolean? get() = pathSegment().orElse(null)
+val PolicyStrategyOperands.pathSegment: Boolean?
+    get() = pathSegment().orElse(null)
 
 /** port. Default: `all`. */
-val PolicyStrategyOperands.port: Boolean? get() = port().orElse(null)
+val PolicyStrategyOperands.port: Boolean?
+    get() = port().orElse(null)
 
 /** protocol. Default: `all`. */
-val PolicyStrategyOperands.protocol: Boolean? get() = protocol().orElse(null)
+val PolicyStrategyOperands.protocol: Boolean?
+    get() = protocol().orElse(null)
 
 /** query-parameter. Default: `all`. */
-val PolicyStrategyOperands.queryParameter: Boolean? get() = queryParameter().orElse(null)
+val PolicyStrategyOperands.queryParameter: Boolean?
+    get() = queryParameter().orElse(null)
 
 /** query-string. Default: `all`. */
-val PolicyStrategyOperands.queryString: Boolean? get() = queryString().orElse(null)
+val PolicyStrategyOperands.queryString: Boolean?
+    get() = queryString().orElse(null)
 
 /** region-code. Default: `all`. */
-val PolicyStrategyOperands.regionCode: Boolean? get() = regionCode().orElse(null)
+val PolicyStrategyOperands.regionCode: Boolean?
+    get() = regionCode().orElse(null)
 
 /** region-name. Default: `all`. */
-val PolicyStrategyOperands.regionName: Boolean? get() = regionName().orElse(null)
+val PolicyStrategyOperands.regionName: Boolean?
+    get() = regionName().orElse(null)
 
 /** request. Default: `request`. */
-val PolicyStrategyOperands.request: Boolean? get() = request().orElse(null)
+val PolicyStrategyOperands.request: Boolean?
+    get() = request().orElse(null)
 
 /** response. Default: `request`. */
-val PolicyStrategyOperands.response: Boolean? get() = response().orElse(null)
+val PolicyStrategyOperands.response: Boolean?
+    get() = response().orElse(null)
 
 /** route-domain. Default: `all`. */
-val PolicyStrategyOperands.routeDomain: Boolean? get() = routeDomain().orElse(null)
+val PolicyStrategyOperands.routeDomain: Boolean?
+    get() = routeDomain().orElse(null)
 
 /** rtt. Default: `all`. */
-val PolicyStrategyOperands.rtt: Boolean? get() = rtt().orElse(null)
+val PolicyStrategyOperands.rtt: Boolean?
+    get() = rtt().orElse(null)
 
 /** scheme. Default: `all`. */
-val PolicyStrategyOperands.scheme: Boolean? get() = scheme().orElse(null)
+val PolicyStrategyOperands.scheme: Boolean?
+    get() = scheme().orElse(null)
 
 /** tcp. */
-val PolicyStrategyOperands.tcp: Boolean? get() = tcp().orElse(null)
+val PolicyStrategyOperands.tcp: Boolean?
+    get() = tcp().orElse(null)
 
 /** text. Default: `all`. */
-val PolicyStrategyOperands.text: Boolean? get() = text().orElse(null)
+val PolicyStrategyOperands.text: Boolean?
+    get() = text().orElse(null)
 
 /** unnamed-query-parameter. Default: `all`. */
-val PolicyStrategyOperands.unnamedQueryParameter: Boolean? get() = unnamedQueryParameter().orElse(null)
+val PolicyStrategyOperands.unnamedQueryParameter: Boolean?
+    get() = unnamedQueryParameter().orElse(null)
 
 /** url-category. Default: `all`. */
-val PolicyStrategyOperands.urlCategory: Boolean? get() = urlCategory().orElse(null)
+val PolicyStrategyOperands.urlCategory: Boolean?
+    get() = urlCategory().orElse(null)
 
 /** url-category-id. Default: `all`. */
-val PolicyStrategyOperands.urlCategoryId: Boolean? get() = urlCategoryId().orElse(null)
+val PolicyStrategyOperands.urlCategoryId: Boolean?
+    get() = urlCategoryId().orElse(null)
 
 /** user-agent-token. Default: `all`. */
-val PolicyStrategyOperands.userAgentToken: Boolean? get() = userAgentToken().orElse(null)
+val PolicyStrategyOperands.userAgentToken: Boolean?
+    get() = userAgentToken().orElse(null)
 
 /** username. Default: `all`. */
-val PolicyStrategyOperands.username: Boolean? get() = username().orElse(null)
+val PolicyStrategyOperands.username: Boolean?
+    get() = username().orElse(null)
 
 /** value. Default: `all`. */
-val PolicyStrategyOperands.value: Boolean? get() = value().orElse(null)
+val PolicyStrategyOperands.value: Boolean?
+    get() = value().orElse(null)
 
 /** version. Default: `all`. */
-val PolicyStrategyOperands.version: Boolean? get() = version().orElse(null)
+val PolicyStrategyOperands.version: Boolean?
+    get() = version().orElse(null)
 
 /** vlan. Default: `all`. */
-val PolicyStrategyOperands.vlan: Boolean? get() = vlan().orElse(null)
+val PolicyStrategyOperands.vlan: Boolean?
+    get() = vlan().orElse(null)
 
 /** vlan-id. Default: `all`. */
-val PolicyStrategyOperands.vlanId: Boolean? get() = vlanId().orElse(null)
+val PolicyStrategyOperands.vlanId: Boolean?
+    get() = vlanId().orElse(null)
 
 /** websocket. */
-val PolicyStrategyOperands.websocket: Boolean? get() = websocket().orElse(null)
+val PolicyStrategyOperands.websocket: Boolean?
+    get() = websocket().orElse(null)
 
 /** app-service. */
-val PolicyRules.appService: String? get() = appService().orElse(null)
+val PolicyRules.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val PolicyRules.description: String? get() = description().orElse(null)
+val PolicyRules.description: String?
+    get() = description().orElse(null)
 
 /** ordinal. */
-val PolicyRules.ordinal: Long? get() = ordinal().orNull()
+val PolicyRules.ordinal: Long?
+    get() = ordinal().orNull()
 
 /** actions. */
-val PolicyRules.actions: String? get() = actions().orElse(null)
+val PolicyRules.actions: String?
+    get() = actions().orElse(null)
 
 /** conditions. */
-val PolicyRules.conditions: String? get() = conditions().orElse(null)
+val PolicyRules.conditions: String?
+    get() = conditions().orElse(null)
 
 /** app-service. */
-val PolicyRulesActions.appService: String? get() = appService().orElse(null)
+val PolicyRulesActions.appService: String?
+    get() = appService().orElse(null)
 
 /** application. */
-val PolicyRulesActions.application: String? get() = application().orElse(null)
+val PolicyRulesActions.application: String?
+    get() = application().orElse(null)
 
 /** asm. */
-val PolicyRulesActions.asm: Boolean? get() = asm().orElse(null)
+val PolicyRulesActions.asm: Boolean?
+    get() = asm().orElse(null)
 
 /** avr. */
-val PolicyRulesActions.avr: Boolean? get() = avr().orElse(null)
+val PolicyRulesActions.avr: Boolean?
+    get() = avr().orElse(null)
 
 /** cache. */
-val PolicyRulesActions.cache: Boolean? get() = cache().orElse(null)
+val PolicyRulesActions.cache: Boolean?
+    get() = cache().orElse(null)
 
 /** carp. */
-val PolicyRulesActions.carp: Boolean? get() = carp().orElse(null)
+val PolicyRulesActions.carp: Boolean?
+    get() = carp().orElse(null)
 
 /** category. */
-val PolicyRulesActions.category: String? get() = category().orElse(null)
+val PolicyRulesActions.category: String?
+    get() = category().orElse(null)
 
 /** ce. */
-val PolicyRulesActions.ce: Boolean? get() = ce().orElse(null)
+val PolicyRulesActions.ce: Boolean?
+    get() = ce().orElse(null)
 
 /** classification. */
-val PolicyRulesActions.classification: Boolean? get() = classification().orElse(null)
+val PolicyRulesActions.classification: Boolean?
+    get() = classification().orElse(null)
 
 /** classification-detected. Default: `request`. */
-val PolicyRulesActions.classificationDetected: Boolean? get() = classificationDetected().orElse(null)
+val PolicyRulesActions.classificationDetected: Boolean?
+    get() = classificationDetected().orElse(null)
 
 /** classify. */
-val PolicyRulesActions.classify: Boolean? get() = classify().orElse(null)
+val PolicyRulesActions.classify: Boolean?
+    get() = classify().orElse(null)
 
 /** clone-pool. */
-val PolicyRulesActions.clonePool: String? get() = clonePool().orElse(null)
+val PolicyRulesActions.clonePool: String?
+    get() = clonePool().orElse(null)
 
 /** code. */
-val PolicyRulesActions.code: Long? get() = code().orNull()
+val PolicyRulesActions.code: Long?
+    get() = code().orNull()
 
 /** compress. */
-val PolicyRulesActions.compress: Boolean? get() = compress().orElse(null)
+val PolicyRulesActions.compress: Boolean?
+    get() = compress().orElse(null)
 
 /** content. */
-val PolicyRulesActions.content: String? get() = content().orElse(null)
+val PolicyRulesActions.content: String?
+    get() = content().orElse(null)
 
 /** cookie-hash. */
-val PolicyRulesActions.cookieHash: Boolean? get() = cookieHash().orElse(null)
+val PolicyRulesActions.cookieHash: Boolean?
+    get() = cookieHash().orElse(null)
 
 /** cookie-insert. */
-val PolicyRulesActions.cookieInsert: Boolean? get() = cookieInsert().orElse(null)
+val PolicyRulesActions.cookieInsert: Boolean?
+    get() = cookieInsert().orElse(null)
 
 /** cookie-passive. */
-val PolicyRulesActions.cookiePassive: Boolean? get() = cookiePassive().orElse(null)
+val PolicyRulesActions.cookiePassive: Boolean?
+    get() = cookiePassive().orElse(null)
 
 /** cookie-rewrite. */
-val PolicyRulesActions.cookieRewrite: Boolean? get() = cookieRewrite().orElse(null)
+val PolicyRulesActions.cookieRewrite: Boolean?
+    get() = cookieRewrite().orElse(null)
 
 /** decompress. */
-val PolicyRulesActions.decompress: Boolean? get() = decompress().orElse(null)
+val PolicyRulesActions.decompress: Boolean?
+    get() = decompress().orElse(null)
 
 /** defer. */
-val PolicyRulesActions.defer: Boolean? get() = defer().orElse(null)
+val PolicyRulesActions.defer: Boolean?
+    get() = defer().orElse(null)
 
 /** destination-address. */
-val PolicyRulesActions.destinationAddress: Boolean? get() = destinationAddress().orElse(null)
+val PolicyRulesActions.destinationAddress: Boolean?
+    get() = destinationAddress().orElse(null)
 
 /** disable. */
-val PolicyRulesActions.disable: Boolean? get() = disable().orElse(null)
+val PolicyRulesActions.disable: Boolean?
+    get() = disable().orElse(null)
 
 /** domain. */
-val PolicyRulesActions.domain: String? get() = domain().orElse(null)
+val PolicyRulesActions.domain: String?
+    get() = domain().orElse(null)
 
 /** drop. */
-val PolicyRulesActions.drop: Boolean? get() = drop().orElse(null)
+val PolicyRulesActions.drop: Boolean?
+    get() = drop().orElse(null)
 
 /** enable. */
-val PolicyRulesActions.enable: Boolean? get() = enable().orElse(null)
+val PolicyRulesActions.enable: Boolean?
+    get() = enable().orElse(null)
 
 /** expiry. */
-val PolicyRulesActions.expiry: String? get() = expiry().orElse(null)
+val PolicyRulesActions.expiry: String?
+    get() = expiry().orElse(null)
 
 /** expiry-secs. */
-val PolicyRulesActions.expirySecs: Long? get() = expirySecs().orNull()
+val PolicyRulesActions.expirySecs: Long?
+    get() = expirySecs().orNull()
 
 /** expression. */
-val PolicyRulesActions.expression: String? get() = expression().orElse(null)
+val PolicyRulesActions.expression: String?
+    get() = expression().orElse(null)
 
 /** extension. */
-val PolicyRulesActions.extension: String? get() = extension().orElse(null)
+val PolicyRulesActions.extension: String?
+    get() = extension().orElse(null)
 
 /** facility. */
-val PolicyRulesActions.facility: String? get() = facility().orElse(null)
+val PolicyRulesActions.facility: String?
+    get() = facility().orElse(null)
 
 /** forward. */
-val PolicyRulesActions.forward: Boolean? get() = forward().orElse(null)
+val PolicyRulesActions.forward: Boolean?
+    get() = forward().orElse(null)
 
 /** from-profile. */
-val PolicyRulesActions.fromProfile: String? get() = fromProfile().orElse(null)
+val PolicyRulesActions.fromProfile: String?
+    get() = fromProfile().orElse(null)
 
 /** hash. */
-val PolicyRulesActions.hash: Boolean? get() = hash().orElse(null)
+val PolicyRulesActions.hash: Boolean?
+    get() = hash().orElse(null)
 
 /** host. */
-val PolicyRulesActions.host: String? get() = host().orElse(null)
+val PolicyRulesActions.host: String?
+    get() = host().orElse(null)
 
 /** http. */
-val PolicyRulesActions.http: Boolean? get() = http().orElse(null)
+val PolicyRulesActions.http: Boolean?
+    get() = http().orElse(null)
 
 /** http-basic-auth. */
-val PolicyRulesActions.httpBasicAuth: Boolean? get() = httpBasicAuth().orElse(null)
+val PolicyRulesActions.httpBasicAuth: Boolean?
+    get() = httpBasicAuth().orElse(null)
 
 /** http-cookie. */
-val PolicyRulesActions.httpCookie: Boolean? get() = httpCookie().orElse(null)
+val PolicyRulesActions.httpCookie: Boolean?
+    get() = httpCookie().orElse(null)
 
 /** http-header. */
-val PolicyRulesActions.httpHeader: Boolean? get() = httpHeader().orElse(null)
+val PolicyRulesActions.httpHeader: Boolean?
+    get() = httpHeader().orElse(null)
 
 /** http-host. */
-val PolicyRulesActions.httpHost: Boolean? get() = httpHost().orElse(null)
+val PolicyRulesActions.httpHost: Boolean?
+    get() = httpHost().orElse(null)
 
 /** http-referer. */
-val PolicyRulesActions.httpReferer: Boolean? get() = httpReferer().orElse(null)
+val PolicyRulesActions.httpReferer: Boolean?
+    get() = httpReferer().orElse(null)
 
 /** http-reply. */
-val PolicyRulesActions.httpReply: Boolean? get() = httpReply().orElse(null)
+val PolicyRulesActions.httpReply: Boolean?
+    get() = httpReply().orElse(null)
 
 /** http-set-cookie. */
-val PolicyRulesActions.httpSetCookie: Boolean? get() = httpSetCookie().orElse(null)
+val PolicyRulesActions.httpSetCookie: Boolean?
+    get() = httpSetCookie().orElse(null)
 
 /** http-uri. */
-val PolicyRulesActions.httpUri: Boolean? get() = httpUri().orElse(null)
+val PolicyRulesActions.httpUri: Boolean?
+    get() = httpUri().orElse(null)
 
 /** ifile. */
-val PolicyRulesActions.ifile: String? get() = ifile().orElse(null)
+val PolicyRulesActions.ifile: String?
+    get() = ifile().orElse(null)
 
 /** insert. */
-val PolicyRulesActions.insert: Boolean? get() = insert().orElse(null)
+val PolicyRulesActions.insert: Boolean?
+    get() = insert().orElse(null)
 
 /** internal-virtual. */
-val PolicyRulesActions.internalVirtual: String? get() = internalVirtual().orElse(null)
+val PolicyRulesActions.internalVirtual: String?
+    get() = internalVirtual().orElse(null)
 
 /** ip-address. */
-val PolicyRulesActions.ipAddress: String? get() = ipAddress().orElse(null)
+val PolicyRulesActions.ipAddress: String?
+    get() = ipAddress().orElse(null)
 
 /** key. */
-val PolicyRulesActions.keyValue: String? get() = keyValue().orElse(null)
+val PolicyRulesActions.keyValue: String?
+    get() = keyValue().orElse(null)
 
 /** l7dos. */
-val PolicyRulesActions.l7dos: Boolean? get() = l7dos().orElse(null)
+val PolicyRulesActions.l7dos: Boolean?
+    get() = l7dos().orElse(null)
 
 /** length. */
-val PolicyRulesActions.length: Long? get() = length().orNull()
+val PolicyRulesActions.length: Long?
+    get() = length().orNull()
 
 /** location. */
-val PolicyRulesActions.location: String? get() = location().orElse(null)
+val PolicyRulesActions.location: String?
+    get() = location().orElse(null)
 
 /** log. */
-val PolicyRulesActions.log: Boolean? get() = log().orElse(null)
+val PolicyRulesActions.log: Boolean?
+    get() = log().orElse(null)
 
 /** ltm-policy. */
-val PolicyRulesActions.ltmPolicy: Boolean? get() = ltmPolicy().orElse(null)
+val PolicyRulesActions.ltmPolicy: Boolean?
+    get() = ltmPolicy().orElse(null)
 
 /** member. */
-val PolicyRulesActions.member: String? get() = member().orElse(null)
+val PolicyRulesActions.member: String?
+    get() = member().orElse(null)
 
 /** message. */
-val PolicyRulesActions.message: String? get() = message().orElse(null)
+val PolicyRulesActions.message: String?
+    get() = message().orElse(null)
 
 /** tm-name. */
-val PolicyRulesActions.tmName: String? get() = tmName().orElse(null)
+val PolicyRulesActions.tmName: String?
+    get() = tmName().orElse(null)
 
 /** netmask. */
-val PolicyRulesActions.netmask: String? get() = netmask().orElse(null)
+val PolicyRulesActions.netmask: String?
+    get() = netmask().orElse(null)
 
 /** nexthop. */
-val PolicyRulesActions.nexthop: String? get() = nexthop().orElse(null)
+val PolicyRulesActions.nexthop: String?
+    get() = nexthop().orElse(null)
 
 /** node. */
-val PolicyRulesActions.node: String? get() = node().orElse(null)
+val PolicyRulesActions.node: String?
+    get() = node().orElse(null)
 
 /** offset. */
-val PolicyRulesActions.offset: Long? get() = offset().orNull()
+val PolicyRulesActions.offset: Long?
+    get() = offset().orNull()
 
 /** path. */
-val PolicyRulesActions.path: String? get() = path().orElse(null)
+val PolicyRulesActions.path: String?
+    get() = path().orElse(null)
 
 /** pem. */
-val PolicyRulesActions.pem: Boolean? get() = pem().orElse(null)
+val PolicyRulesActions.pem: Boolean?
+    get() = pem().orElse(null)
 
 /** persist. */
-val PolicyRulesActions.persist: Boolean? get() = persist().orElse(null)
+val PolicyRulesActions.persist: Boolean?
+    get() = persist().orElse(null)
 
 /** pin. */
-val PolicyRulesActions.pin: Boolean? get() = pin().orElse(null)
+val PolicyRulesActions.pin: Boolean?
+    get() = pin().orElse(null)
 
 /** policy. */
-val PolicyRulesActions.policy: String? get() = policy().orElse(null)
+val PolicyRulesActions.policy: String?
+    get() = policy().orElse(null)
 
 /** pool. */
-val PolicyRulesActions.pool: String? get() = pool().orElse(null)
+val PolicyRulesActions.pool: String?
+    get() = pool().orElse(null)
 
 /** port. */
-val PolicyRulesActions.port: Long? get() = port().orNull()
+val PolicyRulesActions.port: Long?
+    get() = port().orNull()
 
 /** priority. */
-val PolicyRulesActions.priority: String? get() = priority().orElse(null)
+val PolicyRulesActions.priority: String?
+    get() = priority().orElse(null)
 
 /** profile. */
-val PolicyRulesActions.profile: String? get() = profile().orElse(null)
+val PolicyRulesActions.profile: String?
+    get() = profile().orElse(null)
 
 /** protocol. */
-val PolicyRulesActions.protocol: String? get() = protocol().orElse(null)
+val PolicyRulesActions.protocol: String?
+    get() = protocol().orElse(null)
 
 /** query-string. */
-val PolicyRulesActions.queryString: String? get() = queryString().orElse(null)
+val PolicyRulesActions.queryString: String?
+    get() = queryString().orElse(null)
 
 /** rateclass. */
-val PolicyRulesActions.rateclass: String? get() = rateclass().orElse(null)
+val PolicyRulesActions.rateclass: String?
+    get() = rateclass().orElse(null)
 
 /** redirect. */
-val PolicyRulesActions.redirect: Boolean? get() = redirect().orElse(null)
+val PolicyRulesActions.redirect: Boolean?
+    get() = redirect().orElse(null)
 
 /** reject. */
-val PolicyRulesActions.reject: Boolean? get() = reject().orElse(null)
+val PolicyRulesActions.reject: Boolean?
+    get() = reject().orElse(null)
 
 /** remove. */
-val PolicyRulesActions.remove: Boolean? get() = remove().orElse(null)
+val PolicyRulesActions.remove: Boolean?
+    get() = remove().orElse(null)
 
 /** replace. */
-val PolicyRulesActions.replace: Boolean? get() = replace().orElse(null)
+val PolicyRulesActions.replace: Boolean?
+    get() = replace().orElse(null)
 
 /** request. Default: `request`. */
-val PolicyRulesActions.request: Boolean? get() = request().orElse(null)
+val PolicyRulesActions.request: Boolean?
+    get() = request().orElse(null)
 
 /** request-adapt. */
-val PolicyRulesActions.requestAdapt: Boolean? get() = requestAdapt().orElse(null)
+val PolicyRulesActions.requestAdapt: Boolean?
+    get() = requestAdapt().orElse(null)
 
 /** reset. */
-val PolicyRulesActions.reset: Boolean? get() = reset().orElse(null)
+val PolicyRulesActions.reset: Boolean?
+    get() = reset().orElse(null)
 
 /** response. Default: `request`. */
-val PolicyRulesActions.response: Boolean? get() = response().orElse(null)
+val PolicyRulesActions.response: Boolean?
+    get() = response().orElse(null)
 
 /** response-adapt. */
-val PolicyRulesActions.responseAdapt: Boolean? get() = responseAdapt().orElse(null)
+val PolicyRulesActions.responseAdapt: Boolean?
+    get() = responseAdapt().orElse(null)
 
 /** scheme. */
-val PolicyRulesActions.scheme: String? get() = scheme().orElse(null)
+val PolicyRulesActions.scheme: String?
+    get() = scheme().orElse(null)
 
 /** script. */
-val PolicyRulesActions.script: String? get() = script().orElse(null)
+val PolicyRulesActions.script: String?
+    get() = script().orElse(null)
 
 /** select. */
-val PolicyRulesActions.select: Boolean? get() = select().orElse(null)
+val PolicyRulesActions.select: Boolean?
+    get() = select().orElse(null)
 
 /** server-ssl. */
-val PolicyRulesActions.serverSsl: Boolean? get() = serverSsl().orElse(null)
+val PolicyRulesActions.serverSsl: Boolean?
+    get() = serverSsl().orElse(null)
 
 /** set-variable. */
-val PolicyRulesActions.setVariable: Boolean? get() = setVariable().orElse(null)
+val PolicyRulesActions.setVariable: Boolean?
+    get() = setVariable().orElse(null)
 
 /** snat. */
-val PolicyRulesActions.snat: String? get() = snat().orElse(null)
+val PolicyRulesActions.snat: String?
+    get() = snat().orElse(null)
 
 /** snatpool. */
-val PolicyRulesActions.snatpool: String? get() = snatpool().orElse(null)
+val PolicyRulesActions.snatpool: String?
+    get() = snatpool().orElse(null)
 
 /** source-address. */
-val PolicyRulesActions.sourceAddress: Boolean? get() = sourceAddress().orElse(null)
+val PolicyRulesActions.sourceAddress: Boolean?
+    get() = sourceAddress().orElse(null)
 
 /** ssl-client-hello. Default: `request`. */
-val PolicyRulesActions.sslClientHello: Boolean? get() = sslClientHello().orElse(null)
+val PolicyRulesActions.sslClientHello: Boolean?
+    get() = sslClientHello().orElse(null)
 
 /** ssl-server-handshake. Default: `request`. */
-val PolicyRulesActions.sslServerHandshake: Boolean? get() = sslServerHandshake().orElse(null)
+val PolicyRulesActions.sslServerHandshake: Boolean?
+    get() = sslServerHandshake().orElse(null)
 
 /** ssl-server-hello. Default: `request`. */
-val PolicyRulesActions.sslServerHello: Boolean? get() = sslServerHello().orElse(null)
+val PolicyRulesActions.sslServerHello: Boolean?
+    get() = sslServerHello().orElse(null)
 
 /** ssl-session-id. */
-val PolicyRulesActions.sslSessionId: Boolean? get() = sslSessionId().orElse(null)
+val PolicyRulesActions.sslSessionId: Boolean?
+    get() = sslSessionId().orElse(null)
 
 /** status. */
-val PolicyRulesActions.status: Long? get() = status().orNull()
+val PolicyRulesActions.status: Long?
+    get() = status().orNull()
 
 /** tcl. */
-val PolicyRulesActions.tcl: Boolean? get() = tcl().orElse(null)
+val PolicyRulesActions.tcl: Boolean?
+    get() = tcl().orElse(null)
 
 /** tcp-nagle. */
-val PolicyRulesActions.tcpNagle: Boolean? get() = tcpNagle().orElse(null)
+val PolicyRulesActions.tcpNagle: Boolean?
+    get() = tcpNagle().orElse(null)
 
 /** text. */
-val PolicyRulesActions.text: String? get() = text().orElse(null)
+val PolicyRulesActions.text: String?
+    get() = text().orElse(null)
 
 /** timeout. */
-val PolicyRulesActions.timeout: Long? get() = timeout().orNull()
+val PolicyRulesActions.timeout: Long?
+    get() = timeout().orNull()
 
 /** uie. */
-val PolicyRulesActions.uie: Boolean? get() = uie().orElse(null)
+val PolicyRulesActions.uie: Boolean?
+    get() = uie().orElse(null)
 
 /** universal. */
-val PolicyRulesActions.universal: Boolean? get() = universal().orElse(null)
+val PolicyRulesActions.universal: Boolean?
+    get() = universal().orElse(null)
 
 /** value. */
-val PolicyRulesActions.value: String? get() = value().orElse(null)
+val PolicyRulesActions.value: String?
+    get() = value().orElse(null)
 
 /** virtual. */
-val PolicyRulesActions.virtual: String? get() = virtual().orElse(null)
+val PolicyRulesActions.virtual: String?
+    get() = virtual().orElse(null)
 
 /** vlan. */
-val PolicyRulesActions.vlan: String? get() = vlan().orElse(null)
+val PolicyRulesActions.vlan: String?
+    get() = vlan().orElse(null)
 
 /** vlan-id. */
-val PolicyRulesActions.vlanId: Long? get() = vlanId().orNull()
+val PolicyRulesActions.vlanId: Long?
+    get() = vlanId().orNull()
 
 /** wam. */
-val PolicyRulesActions.wam: Boolean? get() = wam().orElse(null)
+val PolicyRulesActions.wam: Boolean?
+    get() = wam().orElse(null)
 
 /** websocket. */
-val PolicyRulesActions.websocket: Boolean? get() = websocket().orElse(null)
+val PolicyRulesActions.websocket: Boolean?
+    get() = websocket().orElse(null)
 
 /** write. */
-val PolicyRulesActions.write: Boolean? get() = write().orElse(null)
+val PolicyRulesActions.write: Boolean?
+    get() = write().orElse(null)
 
 /** ws-request. Default: `request`. */
-val PolicyRulesActions.wsRequest: Boolean? get() = wsRequest().orElse(null)
+val PolicyRulesActions.wsRequest: Boolean?
+    get() = wsRequest().orElse(null)
 
 /** ws-response. Default: `request`. */
-val PolicyRulesActions.wsResponse: Boolean? get() = wsResponse().orElse(null)
+val PolicyRulesActions.wsResponse: Boolean?
+    get() = wsResponse().orElse(null)
 
 /** address. Default: `all`. */
-val PolicyRulesConditions.address: Boolean? get() = address().orElse(null)
+val PolicyRulesConditions.address: Boolean?
+    get() = address().orElse(null)
 
 /** all. Default: `all`. */
-val PolicyRulesConditions.all: Boolean? get() = all().orElse(null)
+val PolicyRulesConditions.all: Boolean?
+    get() = all().orElse(null)
 
 /** alpn. Default: `all`. */
-val PolicyRulesConditions.alpn: Boolean? get() = alpn().orElse(null)
+val PolicyRulesConditions.alpn: Boolean?
+    get() = alpn().orElse(null)
 
 /** app-service. */
-val PolicyRulesConditions.appService: String? get() = appService().orElse(null)
+val PolicyRulesConditions.appService: String?
+    get() = appService().orElse(null)
 
 /** application. Default: `all`. */
-val PolicyRulesConditions.application: Boolean? get() = application().orElse(null)
+val PolicyRulesConditions.application: Boolean?
+    get() = application().orElse(null)
 
 /** application-id. Default: `all`. */
-val PolicyRulesConditions.applicationId: Boolean? get() = applicationId().orElse(null)
+val PolicyRulesConditions.applicationId: Boolean?
+    get() = applicationId().orElse(null)
 
 /** application-risk. Default: `all`. */
-val PolicyRulesConditions.applicationRisk: Boolean? get() = applicationRisk().orElse(null)
+val PolicyRulesConditions.applicationRisk: Boolean?
+    get() = applicationRisk().orElse(null)
 
 /** browser-type. Default: `all`. */
-val PolicyRulesConditions.browserType: Boolean? get() = browserType().orElse(null)
+val PolicyRulesConditions.browserType: Boolean?
+    get() = browserType().orElse(null)
 
 /** browser-version. Default: `all`. */
-val PolicyRulesConditions.browserVersion: Boolean? get() = browserVersion().orElse(null)
+val PolicyRulesConditions.browserVersion: Boolean?
+    get() = browserVersion().orElse(null)
 
 /** case-insensitive. */
-val PolicyRulesConditions.caseInsensitive: Boolean? get() = caseInsensitive().orElse(null)
+val PolicyRulesConditions.caseInsensitive: Boolean?
+    get() = caseInsensitive().orElse(null)
 
 /** case-sensitive. */
-val PolicyRulesConditions.caseSensitive: Boolean? get() = caseSensitive().orElse(null)
+val PolicyRulesConditions.caseSensitive: Boolean?
+    get() = caseSensitive().orElse(null)
 
 /** category. Default: `all`. */
-val PolicyRulesConditions.category: Boolean? get() = category().orElse(null)
+val PolicyRulesConditions.category: Boolean?
+    get() = category().orElse(null)
 
 /** category-id. Default: `all`. */
-val PolicyRulesConditions.categoryId: Boolean? get() = categoryId().orElse(null)
+val PolicyRulesConditions.categoryId: Boolean?
+    get() = categoryId().orElse(null)
 
 /** cipher. Default: `all`. */
-val PolicyRulesConditions.cipher: Boolean? get() = cipher().orElse(null)
+val PolicyRulesConditions.cipher: Boolean?
+    get() = cipher().orElse(null)
 
 /** cipher-bits. Default: `all`. */
-val PolicyRulesConditions.cipherBits: Boolean? get() = cipherBits().orElse(null)
+val PolicyRulesConditions.cipherBits: Boolean?
+    get() = cipherBits().orElse(null)
 
 /** classification. */
-val PolicyRulesConditions.classification: Boolean? get() = classification().orElse(null)
+val PolicyRulesConditions.classification: Boolean?
+    get() = classification().orElse(null)
 
 /** classification-detected. Default: `request`. */
-val PolicyRulesConditions.classificationDetected: Boolean? get() = classificationDetected().orElse(null)
+val PolicyRulesConditions.classificationDetected: Boolean?
+    get() = classificationDetected().orElse(null)
 
 /** client-ssl. */
-val PolicyRulesConditions.clientSsl: Boolean? get() = clientSsl().orElse(null)
+val PolicyRulesConditions.clientSsl: Boolean?
+    get() = clientSsl().orElse(null)
 
 /** code. Default: `all`. */
-val PolicyRulesConditions.code: Boolean? get() = code().orElse(null)
+val PolicyRulesConditions.code: Boolean?
+    get() = code().orElse(null)
 
 /** common-name. Default: `all`. */
-val PolicyRulesConditions.commonName: Boolean? get() = commonName().orElse(null)
+val PolicyRulesConditions.commonName: Boolean?
+    get() = commonName().orElse(null)
 
 /** contains. Default: `equals`. */
-val PolicyRulesConditions.contains: Boolean? get() = contains().orElse(null)
+val PolicyRulesConditions.contains: Boolean?
+    get() = contains().orElse(null)
 
 /** continent. Default: `all`. */
-val PolicyRulesConditions.continent: Boolean? get() = continent().orElse(null)
+val PolicyRulesConditions.continent: Boolean?
+    get() = continent().orElse(null)
 
 /** country-code. Default: `all`. */
-val PolicyRulesConditions.countryCode: Boolean? get() = countryCode().orElse(null)
+val PolicyRulesConditions.countryCode: Boolean?
+    get() = countryCode().orElse(null)
 
 /** country-name. Default: `all`. */
-val PolicyRulesConditions.countryName: Boolean? get() = countryName().orElse(null)
+val PolicyRulesConditions.countryName: Boolean?
+    get() = countryName().orElse(null)
 
 /** cpu-usage. */
-val PolicyRulesConditions.cpuUsage: Boolean? get() = cpuUsage().orElse(null)
+val PolicyRulesConditions.cpuUsage: Boolean?
+    get() = cpuUsage().orElse(null)
 
 /** datagroup. */
-val PolicyRulesConditions.datagroup: String? get() = datagroup().orElse(null)
+val PolicyRulesConditions.datagroup: String?
+    get() = datagroup().orElse(null)
 
 /** device-make. Default: `all`. */
-val PolicyRulesConditions.deviceMake: Boolean? get() = deviceMake().orElse(null)
+val PolicyRulesConditions.deviceMake: Boolean?
+    get() = deviceMake().orElse(null)
 
 /** device-model. Default: `all`. */
-val PolicyRulesConditions.deviceModel: Boolean? get() = deviceModel().orElse(null)
+val PolicyRulesConditions.deviceModel: Boolean?
+    get() = deviceModel().orElse(null)
 
 /** domain. Default: `all`. */
-val PolicyRulesConditions.domain: Boolean? get() = domain().orElse(null)
+val PolicyRulesConditions.domain: Boolean?
+    get() = domain().orElse(null)
 
 /** ends-with. Default: `equals`. */
-val PolicyRulesConditions.endsWith: Boolean? get() = endsWith().orElse(null)
+val PolicyRulesConditions.endsWith: Boolean?
+    get() = endsWith().orElse(null)
 
 /** equals. Default: `equals`. */
-val PolicyRulesConditions.equalsValue: Boolean? get() = equalsValue().orElse(null)
+val PolicyRulesConditions.equalsValue: Boolean?
+    get() = equalsValue().orElse(null)
 
 /** expiry. Default: `all`. */
-val PolicyRulesConditions.expiry: Boolean? get() = expiry().orElse(null)
+val PolicyRulesConditions.expiry: Boolean?
+    get() = expiry().orElse(null)
 
 /** extension. Default: `all`. */
-val PolicyRulesConditions.extension: Boolean? get() = extension().orElse(null)
+val PolicyRulesConditions.extension: Boolean?
+    get() = extension().orElse(null)
 
 /** external. */
-val PolicyRulesConditions.external: Boolean? get() = external().orElse(null)
+val PolicyRulesConditions.external: Boolean?
+    get() = external().orElse(null)
 
 /** geoip. */
-val PolicyRulesConditions.geoip: Boolean? get() = geoip().orElse(null)
+val PolicyRulesConditions.geoip: Boolean?
+    get() = geoip().orElse(null)
 
 /** greater. Default: `equals`. */
-val PolicyRulesConditions.greater: Boolean? get() = greater().orElse(null)
+val PolicyRulesConditions.greater: Boolean?
+    get() = greater().orElse(null)
 
 /** greater-or-equal. Default: `equals`. */
-val PolicyRulesConditions.greaterOrEqual: Boolean? get() = greaterOrEqual().orElse(null)
+val PolicyRulesConditions.greaterOrEqual: Boolean?
+    get() = greaterOrEqual().orElse(null)
 
 /** host. Default: `all`. */
-val PolicyRulesConditions.host: Boolean? get() = host().orElse(null)
+val PolicyRulesConditions.host: Boolean?
+    get() = host().orElse(null)
 
 /** http-basic-auth. */
-val PolicyRulesConditions.httpBasicAuth: Boolean? get() = httpBasicAuth().orElse(null)
+val PolicyRulesConditions.httpBasicAuth: Boolean?
+    get() = httpBasicAuth().orElse(null)
 
 /** http-cookie. */
-val PolicyRulesConditions.httpCookie: Boolean? get() = httpCookie().orElse(null)
+val PolicyRulesConditions.httpCookie: Boolean?
+    get() = httpCookie().orElse(null)
 
 /** http-header. */
-val PolicyRulesConditions.httpHeader: Boolean? get() = httpHeader().orElse(null)
+val PolicyRulesConditions.httpHeader: Boolean?
+    get() = httpHeader().orElse(null)
 
 /** http-host. */
-val PolicyRulesConditions.httpHost: Boolean? get() = httpHost().orElse(null)
+val PolicyRulesConditions.httpHost: Boolean?
+    get() = httpHost().orElse(null)
 
 /** http-method. */
-val PolicyRulesConditions.httpMethod: Boolean? get() = httpMethod().orElse(null)
+val PolicyRulesConditions.httpMethod: Boolean?
+    get() = httpMethod().orElse(null)
 
 /** http-referer. */
-val PolicyRulesConditions.httpReferer: Boolean? get() = httpReferer().orElse(null)
+val PolicyRulesConditions.httpReferer: Boolean?
+    get() = httpReferer().orElse(null)
 
 /** http-set-cookie. */
-val PolicyRulesConditions.httpSetCookie: Boolean? get() = httpSetCookie().orElse(null)
+val PolicyRulesConditions.httpSetCookie: Boolean?
+    get() = httpSetCookie().orElse(null)
 
 /** http-status. */
-val PolicyRulesConditions.httpStatus: Boolean? get() = httpStatus().orElse(null)
+val PolicyRulesConditions.httpStatus: Boolean?
+    get() = httpStatus().orElse(null)
 
 /** http-uri. */
-val PolicyRulesConditions.httpUri: Boolean? get() = httpUri().orElse(null)
+val PolicyRulesConditions.httpUri: Boolean?
+    get() = httpUri().orElse(null)
 
 /** http-user-agent. */
-val PolicyRulesConditions.httpUserAgent: Boolean? get() = httpUserAgent().orElse(null)
+val PolicyRulesConditions.httpUserAgent: Boolean?
+    get() = httpUserAgent().orElse(null)
 
 /** http-version. */
-val PolicyRulesConditions.httpVersion: Boolean? get() = httpVersion().orElse(null)
+val PolicyRulesConditions.httpVersion: Boolean?
+    get() = httpVersion().orElse(null)
 
 /** index. */
-val PolicyRulesConditions.index: Long? get() = index().orNull()
+val PolicyRulesConditions.index: Long?
+    get() = index().orNull()
 
 /** internal. */
-val PolicyRulesConditions.internal: Boolean? get() = internal().orElse(null)
+val PolicyRulesConditions.internal: Boolean?
+    get() = internal().orElse(null)
 
 /** isp. Default: `all`. */
-val PolicyRulesConditions.isp: Boolean? get() = isp().orElse(null)
+val PolicyRulesConditions.isp: Boolean?
+    get() = isp().orElse(null)
 
 /** key. Default: `all`. */
-val PolicyRulesConditions.keyValue: Boolean? get() = keyValue().orElse(null)
+val PolicyRulesConditions.keyValue: Boolean?
+    get() = keyValue().orElse(null)
 
 /** last-15secs. Default: `all`. */
-val PolicyRulesConditions.last15secs: Boolean? get() = last15secs().orElse(null)
+val PolicyRulesConditions.last15secs: Boolean?
+    get() = last15secs().orElse(null)
 
 /** last-1min. Default: `all`. */
-val PolicyRulesConditions.last1min: Boolean? get() = last1min().orElse(null)
+val PolicyRulesConditions.last1min: Boolean?
+    get() = last1min().orElse(null)
 
 /** last-5mins. Default: `all`. */
-val PolicyRulesConditions.last5mins: Boolean? get() = last5mins().orElse(null)
+val PolicyRulesConditions.last5mins: Boolean?
+    get() = last5mins().orElse(null)
 
 /** less. Default: `equals`. */
-val PolicyRulesConditions.less: Boolean? get() = less().orElse(null)
+val PolicyRulesConditions.less: Boolean?
+    get() = less().orElse(null)
 
 /** less-or-equal. Default: `equals`. */
-val PolicyRulesConditions.lessOrEqual: Boolean? get() = lessOrEqual().orElse(null)
+val PolicyRulesConditions.lessOrEqual: Boolean?
+    get() = lessOrEqual().orElse(null)
 
 /** local. */
-val PolicyRulesConditions.local: Boolean? get() = local().orElse(null)
+val PolicyRulesConditions.local: Boolean?
+    get() = local().orElse(null)
 
 /** major. Default: `all`. */
-val PolicyRulesConditions.major: Boolean? get() = major().orElse(null)
+val PolicyRulesConditions.major: Boolean?
+    get() = major().orElse(null)
 
 /** matches. Default: `equals`. */
-val PolicyRulesConditions.matches: Boolean? get() = matches().orElse(null)
+val PolicyRulesConditions.matches: Boolean?
+    get() = matches().orElse(null)
 
 /** minor. Default: `all`. */
-val PolicyRulesConditions.minor: Boolean? get() = minor().orElse(null)
+val PolicyRulesConditions.minor: Boolean?
+    get() = minor().orElse(null)
 
 /** missing. */
-val PolicyRulesConditions.missing: Boolean? get() = missing().orElse(null)
+val PolicyRulesConditions.missing: Boolean?
+    get() = missing().orElse(null)
 
 /** mss. Default: `all`. */
-val PolicyRulesConditions.mss: Boolean? get() = mss().orElse(null)
+val PolicyRulesConditions.mss: Boolean?
+    get() = mss().orElse(null)
 
 /** tm-name. */
-val PolicyRulesConditions.tmName: String? get() = tmName().orElse(null)
+val PolicyRulesConditions.tmName: String?
+    get() = tmName().orElse(null)
 
 /** normalized. */
-val PolicyRulesConditions.normalized: Boolean? get() = normalized().orElse(null)
+val PolicyRulesConditions.normalized: Boolean?
+    get() = normalized().orElse(null)
 
 /** not. */
-val PolicyRulesConditions.not: Boolean? get() = not().orElse(null)
+val PolicyRulesConditions.not: Boolean?
+    get() = not().orElse(null)
 
 /** npn. Default: `all`. */
-val PolicyRulesConditions.npn: Boolean? get() = npn().orElse(null)
+val PolicyRulesConditions.npn: Boolean?
+    get() = npn().orElse(null)
 
 /** org. Default: `all`. */
-val PolicyRulesConditions.org: Boolean? get() = org().orElse(null)
+val PolicyRulesConditions.org: Boolean?
+    get() = org().orElse(null)
 
 /** password. Default: `all`. */
-val PolicyRulesConditions.password: Boolean? get() = password().orElse(null)
+val PolicyRulesConditions.password: Boolean?
+    get() = password().orElse(null)
 
 /** path. Default: `all`. */
-val PolicyRulesConditions.path: Boolean? get() = path().orElse(null)
+val PolicyRulesConditions.path: Boolean?
+    get() = path().orElse(null)
 
 /** path-segment. Default: `all`. */
-val PolicyRulesConditions.pathSegment: Boolean? get() = pathSegment().orElse(null)
+val PolicyRulesConditions.pathSegment: Boolean?
+    get() = pathSegment().orElse(null)
 
 /** port. Default: `all`. */
-val PolicyRulesConditions.port: Boolean? get() = port().orElse(null)
+val PolicyRulesConditions.port: Boolean?
+    get() = port().orElse(null)
 
 /** present. */
-val PolicyRulesConditions.present: Boolean? get() = present().orElse(null)
+val PolicyRulesConditions.present: Boolean?
+    get() = present().orElse(null)
 
 /** protocol. Default: `all`. */
-val PolicyRulesConditions.protocol: Boolean? get() = protocol().orElse(null)
+val PolicyRulesConditions.protocol: Boolean?
+    get() = protocol().orElse(null)
 
 /** query-parameter. Default: `all`. */
-val PolicyRulesConditions.queryParameter: Boolean? get() = queryParameter().orElse(null)
+val PolicyRulesConditions.queryParameter: Boolean?
+    get() = queryParameter().orElse(null)
 
 /** query-string. Default: `all`. */
-val PolicyRulesConditions.queryString: Boolean? get() = queryString().orElse(null)
+val PolicyRulesConditions.queryString: Boolean?
+    get() = queryString().orElse(null)
 
 /** region-code. Default: `all`. */
-val PolicyRulesConditions.regionCode: Boolean? get() = regionCode().orElse(null)
+val PolicyRulesConditions.regionCode: Boolean?
+    get() = regionCode().orElse(null)
 
 /** region-name. Default: `all`. */
-val PolicyRulesConditions.regionName: Boolean? get() = regionName().orElse(null)
+val PolicyRulesConditions.regionName: Boolean?
+    get() = regionName().orElse(null)
 
 /** remote. */
-val PolicyRulesConditions.remote: Boolean? get() = remote().orElse(null)
+val PolicyRulesConditions.remote: Boolean?
+    get() = remote().orElse(null)
 
 /** request. Default: `request`. */
-val PolicyRulesConditions.request: Boolean? get() = request().orElse(null)
+val PolicyRulesConditions.request: Boolean?
+    get() = request().orElse(null)
 
 /** response. Default: `request`. */
-val PolicyRulesConditions.response: Boolean? get() = response().orElse(null)
+val PolicyRulesConditions.response: Boolean?
+    get() = response().orElse(null)
 
 /** route-domain. Default: `all`. */
-val PolicyRulesConditions.routeDomain: Boolean? get() = routeDomain().orElse(null)
+val PolicyRulesConditions.routeDomain: Boolean?
+    get() = routeDomain().orElse(null)
 
 /** rtt. Default: `all`. */
-val PolicyRulesConditions.rtt: Boolean? get() = rtt().orElse(null)
+val PolicyRulesConditions.rtt: Boolean?
+    get() = rtt().orElse(null)
 
 /** scheme. Default: `all`. */
-val PolicyRulesConditions.scheme: Boolean? get() = scheme().orElse(null)
+val PolicyRulesConditions.scheme: Boolean?
+    get() = scheme().orElse(null)
 
 /** server-name. Default: `all`. */
-val PolicyRulesConditions.serverName: Boolean? get() = serverName().orElse(null)
+val PolicyRulesConditions.serverName: Boolean?
+    get() = serverName().orElse(null)
 
 /** ssl-cert. */
-val PolicyRulesConditions.sslCert: Boolean? get() = sslCert().orElse(null)
+val PolicyRulesConditions.sslCert: Boolean?
+    get() = sslCert().orElse(null)
 
 /** ssl-client-hello. Default: `request`. */
-val PolicyRulesConditions.sslClientHello: Boolean? get() = sslClientHello().orElse(null)
+val PolicyRulesConditions.sslClientHello: Boolean?
+    get() = sslClientHello().orElse(null)
 
 /** ssl-extension. */
-val PolicyRulesConditions.sslExtension: Boolean? get() = sslExtension().orElse(null)
+val PolicyRulesConditions.sslExtension: Boolean?
+    get() = sslExtension().orElse(null)
 
 /** ssl-server-handshake. Default: `request`. */
-val PolicyRulesConditions.sslServerHandshake: Boolean? get() = sslServerHandshake().orElse(null)
+val PolicyRulesConditions.sslServerHandshake: Boolean?
+    get() = sslServerHandshake().orElse(null)
 
 /** ssl-server-hello. Default: `request`. */
-val PolicyRulesConditions.sslServerHello: Boolean? get() = sslServerHello().orElse(null)
+val PolicyRulesConditions.sslServerHello: Boolean?
+    get() = sslServerHello().orElse(null)
 
 /** starts-with. Default: `equals`. */
-val PolicyRulesConditions.startsWith: Boolean? get() = startsWith().orElse(null)
+val PolicyRulesConditions.startsWith: Boolean?
+    get() = startsWith().orElse(null)
 
 /** tcp. */
-val PolicyRulesConditions.tcp: Boolean? get() = tcp().orElse(null)
+val PolicyRulesConditions.tcp: Boolean?
+    get() = tcp().orElse(null)
 
 /** text. Default: `all`. */
-val PolicyRulesConditions.text: Boolean? get() = text().orElse(null)
+val PolicyRulesConditions.text: Boolean?
+    get() = text().orElse(null)
 
 /** unnamed-query-parameter. Default: `all`. */
-val PolicyRulesConditions.unnamedQueryParameter: Boolean? get() = unnamedQueryParameter().orElse(null)
+val PolicyRulesConditions.unnamedQueryParameter: Boolean?
+    get() = unnamedQueryParameter().orElse(null)
 
 /** url-category. Default: `all`. */
-val PolicyRulesConditions.urlCategory: Boolean? get() = urlCategory().orElse(null)
+val PolicyRulesConditions.urlCategory: Boolean?
+    get() = urlCategory().orElse(null)
 
 /** url-category-id. Default: `all`. */
-val PolicyRulesConditions.urlCategoryId: Boolean? get() = urlCategoryId().orElse(null)
+val PolicyRulesConditions.urlCategoryId: Boolean?
+    get() = urlCategoryId().orElse(null)
 
 /** user-agent-token. Default: `all`. */
-val PolicyRulesConditions.userAgentToken: Boolean? get() = userAgentToken().orElse(null)
+val PolicyRulesConditions.userAgentToken: Boolean?
+    get() = userAgentToken().orElse(null)
 
 /** username. Default: `all`. */
-val PolicyRulesConditions.username: Boolean? get() = username().orElse(null)
+val PolicyRulesConditions.username: Boolean?
+    get() = username().orElse(null)
 
 /** value. Default: `all`. */
-val PolicyRulesConditions.value: Boolean? get() = value().orElse(null)
+val PolicyRulesConditions.value: Boolean?
+    get() = value().orElse(null)
 
 /** values. */
-val PolicyRulesConditions.values: String? get() = values().orElse(null)
+val PolicyRulesConditions.values: String?
+    get() = values().orElse(null)
 
 /** version. Default: `all`. */
-val PolicyRulesConditions.version: Boolean? get() = version().orElse(null)
+val PolicyRulesConditions.version: Boolean?
+    get() = version().orElse(null)
 
 /** vlan. Default: `all`. */
-val PolicyRulesConditions.vlan: Boolean? get() = vlan().orElse(null)
+val PolicyRulesConditions.vlan: Boolean?
+    get() = vlan().orElse(null)
 
 /** vlan-id. Default: `all`. */
-val PolicyRulesConditions.vlanId: Boolean? get() = vlanId().orElse(null)
+val PolicyRulesConditions.vlanId: Boolean?
+    get() = vlanId().orElse(null)
 
 /** websocket. */
-val PolicyRulesConditions.websocket: Boolean? get() = websocket().orElse(null)
+val PolicyRulesConditions.websocket: Boolean?
+    get() = websocket().orElse(null)
 
 /** ws-request. Default: `request`. */
-val PolicyRulesConditions.wsRequest: Boolean? get() = wsRequest().orElse(null)
+val PolicyRulesConditions.wsRequest: Boolean?
+    get() = wsRequest().orElse(null)
 
 /** ws-response. Default: `request`. */
-val PolicyRulesConditions.wsResponse: Boolean? get() = wsResponse().orElse(null)
+val PolicyRulesConditions.wsResponse: Boolean?
+    get() = wsResponse().orElse(null)
 
 /** Description. */
-val Pool.description: String? get() = description().orElse(null)
+val Pool.description: String?
+    get() = description().orElse(null)
 
 /** Load balancing method. Default: `round-robin`. */
-val Pool.loadBalancingMode: String? get() = loadBalancingMode().orElse(null)
+val Pool.loadBalancingMode: String?
+    get() = loadBalancingMode().orElse(null)
 
 /** Health monitors. */
-val Pool.monitor: String? get() = monitor().orElse(null)
+val Pool.monitor: String?
+    get() = monitor().orElse(null)
 
 /** Members. */
-val Pool.members: Map<String, PoolMembers> get() = members()
+val Pool.members: Map<String, PoolMembers>
+    get() = members()
 
 /** allow-nat. Default: `yes`. */
-val Pool.allowNat: String? get() = allowNat().orElse(null)
+val Pool.allowNat: String?
+    get() = allowNat().orElse(null)
 
 /** allow-snat. Default: `yes`. */
-val Pool.allowSnat: String? get() = allowSnat().orElse(null)
+val Pool.allowSnat: String?
+    get() = allowSnat().orElse(null)
 
 /** app-service. */
-val Pool.appService: String? get() = appService().orElse(null)
+val Pool.appService: String?
+    get() = appService().orElse(null)
 
 /** autoscale-group-id. */
-val Pool.autoscaleGroupId: String? get() = autoscaleGroupId().orElse(null)
+val Pool.autoscaleGroupId: String?
+    get() = autoscaleGroupId().orElse(null)
 
 /** gateway-failsafe-device. */
-val Pool.gatewayFailsafeDevice: String? get() = gatewayFailsafeDevice().orElse(null)
+val Pool.gatewayFailsafeDevice: String?
+    get() = gatewayFailsafeDevice().orElse(null)
 
 /** ignore-persisted-weight. Default: `disabled`. */
-val Pool.ignorePersistedWeight: String? get() = ignorePersistedWeight().orElse(null)
+val Pool.ignorePersistedWeight: String?
+    get() = ignorePersistedWeight().orElse(null)
 
 /** ip-tos-to-client. Default: `65535`. */
-val Pool.ipTosToClient: String? get() = ipTosToClient().orElse(null)
+val Pool.ipTosToClient: String?
+    get() = ipTosToClient().orElse(null)
 
 /** ip-tos-to-server. Default: `65535`. */
-val Pool.ipTosToServer: String? get() = ipTosToServer().orElse(null)
+val Pool.ipTosToServer: String?
+    get() = ipTosToServer().orElse(null)
 
 /** link-qos-to-client. Default: `65535`. */
-val Pool.linkQosToClient: String? get() = linkQosToClient().orElse(null)
+val Pool.linkQosToClient: String?
+    get() = linkQosToClient().orElse(null)
 
 /** link-qos-to-server. Default: `65535`. */
-val Pool.linkQosToServer: String? get() = linkQosToServer().orElse(null)
+val Pool.linkQosToServer: String?
+    get() = linkQosToServer().orElse(null)
 
 /** min-active-members. Default: `0`. */
-val Pool.minActiveMembers: Long? get() = minActiveMembers().orNull()
+val Pool.minActiveMembers: Long?
+    get() = minActiveMembers().orNull()
 
 /** min-up-members. Default: `0`. */
-val Pool.minUpMembers: Long? get() = minUpMembers().orNull()
+val Pool.minUpMembers: Long?
+    get() = minUpMembers().orNull()
 
 /** min-up-members-action. Default: `failover`. */
-val Pool.minUpMembersAction: String? get() = minUpMembersAction().orElse(null)
+val Pool.minUpMembersAction: String?
+    get() = minUpMembersAction().orElse(null)
 
 /** min-up-members-checking. Default: `disabled`. */
-val Pool.minUpMembersChecking: String? get() = minUpMembersChecking().orElse(null)
+val Pool.minUpMembersChecking: String?
+    get() = minUpMembersChecking().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val Pool.tmPartition: String? get() = tmPartition().orElse(null)
+val Pool.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** queue-depth-limit. Default: `0`. */
-val Pool.queueDepthLimit: Long? get() = queueDepthLimit().orNull()
+val Pool.queueDepthLimit: Long?
+    get() = queueDepthLimit().orNull()
 
 /** queue-on-connection-limit. Default: `disabled`. */
-val Pool.queueOnConnectionLimit: String? get() = queueOnConnectionLimit().orElse(null)
+val Pool.queueOnConnectionLimit: String?
+    get() = queueOnConnectionLimit().orElse(null)
 
 /** queue-time-limit. Default: `0`. */
-val Pool.queueTimeLimit: Long? get() = queueTimeLimit().orNull()
+val Pool.queueTimeLimit: Long?
+    get() = queueTimeLimit().orNull()
 
 /** reselect-tries. Default: `0`. */
-val Pool.reselectTries: Long? get() = reselectTries().orNull()
+val Pool.reselectTries: Long?
+    get() = reselectTries().orNull()
 
 /** service-down-action. Default: `none`. */
-val Pool.serviceDownAction: String? get() = serviceDownAction().orElse(null)
+val Pool.serviceDownAction: String?
+    get() = serviceDownAction().orElse(null)
 
 /** slow-ramp-time. Default: `10`. */
-val Pool.slowRampTime: Long? get() = slowRampTime().orNull()
+val Pool.slowRampTime: Long?
+    get() = slowRampTime().orNull()
 
 /** traffic-acceleration-status. Default: `none`. */
-val Pool.trafficAccelerationStatus: String? get() = trafficAccelerationStatus().orElse(null)
+val Pool.trafficAccelerationStatus: String?
+    get() = trafficAccelerationStatus().orElse(null)
 
 /** profiles. */
-val Pool.profiles: List<String>? get() = profiles().orElse(null)
+val Pool.profiles: List<String>?
+    get() = profiles().orElse(null)
 
 /** Returns the edit of a `ltm/pool` in this transaction. No I/O. */
 fun Transaction.edit(target: Pool): PoolEdit = edit(target.key(), ::PoolEdit)
@@ -5320,7 +6857,8 @@ var PoolEdit.monitor: String
     set(value) = setMonitor(value)
 
 /** Members. */
-val PoolEdit.members: PartsEdit<PoolMembersEdit> get() = members()
+val PoolEdit.members: PartsEdit<PoolMembersEdit>
+    get() = members()
 
 /** allow-nat. Default: `yes`. */
 var PoolEdit.allowNat: String
@@ -5438,55 +6976,72 @@ var PoolEdit.profiles: List<String>
     set(value) = setProfiles(value)
 
 /** Node. */
-val PoolMembers.node: String? get() = node().orElse(null)
+val PoolMembers.node: String?
+    get() = node().orElse(null)
 
 /** Address. Only a replacement of the object changes it. */
-val PoolMembers.address: Endpoint? get() = address().orElse(null)
+val PoolMembers.address: Endpoint?
+    get() = address().orElse(null)
 
 /** Description. */
-val PoolMembers.description: String? get() = description().orElse(null)
+val PoolMembers.description: String?
+    get() = description().orElse(null)
 
 /** Priority group. Default: `0`. */
-val PoolMembers.priorityGroup: Long? get() = priorityGroup().orNull()
+val PoolMembers.priorityGroup: Long?
+    get() = priorityGroup().orNull()
 
 /** Ratio. Default: `1`. */
-val PoolMembers.ratio: Long? get() = ratio().orNull()
+val PoolMembers.ratio: Long?
+    get() = ratio().orNull()
 
 /** Health monitors. Default: `default`. */
-val PoolMembers.monitor: String? get() = monitor().orElse(null)
+val PoolMembers.monitor: String?
+    get() = monitor().orElse(null)
 
 /** Session. Default: `user-enabled`. */
-val PoolMembers.session: String? get() = session().orElse(null)
+val PoolMembers.session: String?
+    get() = session().orElse(null)
 
 /** app-service. */
-val PoolMembers.appService: String? get() = appService().orElse(null)
+val PoolMembers.appService: String?
+    get() = appService().orElse(null)
 
 /** connection-limit. Default: `0`. */
-val PoolMembers.connectionLimit: Long? get() = connectionLimit().orNull()
+val PoolMembers.connectionLimit: Long?
+    get() = connectionLimit().orNull()
 
 /** dynamic-ratio. Default: `1`. */
-val PoolMembers.dynamicRatio: Long? get() = dynamicRatio().orNull()
+val PoolMembers.dynamicRatio: Long?
+    get() = dynamicRatio().orNull()
 
 /** ephemeral. Default: `false`. The device sets it. */
-val PoolMembers.ephemeral: String? get() = ephemeral().orElse(null)
+val PoolMembers.ephemeral: String?
+    get() = ephemeral().orElse(null)
 
 /** inherit-profile. Default: `enabled`. */
-val PoolMembers.inheritProfile: String? get() = inheritProfile().orElse(null)
+val PoolMembers.inheritProfile: String?
+    get() = inheritProfile().orElse(null)
 
 /** logging. Default: `disabled`. */
-val PoolMembers.logging: String? get() = logging().orElse(null)
+val PoolMembers.logging: String?
+    get() = logging().orElse(null)
 
 /** rate-limit. Default: `0`. */
-val PoolMembers.rateLimit: String? get() = rateLimit().orElse(null)
+val PoolMembers.rateLimit: String?
+    get() = rateLimit().orElse(null)
 
 /** state. */
-val PoolMembers.state: String? get() = state().orElse(null)
+val PoolMembers.state: String?
+    get() = state().orElse(null)
 
 /** traffic-acceleration-status. Default: `none`. */
-val PoolMembers.trafficAccelerationStatus: String? get() = trafficAccelerationStatus().orElse(null)
+val PoolMembers.trafficAccelerationStatus: String?
+    get() = trafficAccelerationStatus().orElse(null)
 
 /** profiles. */
-val PoolMembers.profiles: List<String>? get() = profiles().orElse(null)
+val PoolMembers.profiles: List<String>?
+    get() = profiles().orElse(null)
 
 /** Node. */
 var PoolMembersEdit.node: String
@@ -5569,397 +7124,528 @@ var PoolMembersEdit.profiles: List<String>
     set(value) = setProfiles(value)
 
 /** app-service. */
-val ProfileAnalytics.appService: String? get() = appService().orElse(null)
+val ProfileAnalytics.appService: String?
+    get() = appService().orElse(null)
 
 /** captured-traffic-external-logging. */
-val ProfileAnalytics.capturedTrafficExternalLogging: String? get() = capturedTrafficExternalLogging().orElse(null)
+val ProfileAnalytics.capturedTrafficExternalLogging: String?
+    get() = capturedTrafficExternalLogging().orElse(null)
 
 /** captured-traffic-internal-logging. */
-val ProfileAnalytics.capturedTrafficInternalLogging: String? get() = capturedTrafficInternalLogging().orElse(null)
+val ProfileAnalytics.capturedTrafficInternalLogging: String?
+    get() = capturedTrafficInternalLogging().orElse(null)
 
 /** collect-geo. */
-val ProfileAnalytics.collectGeo: String? get() = collectGeo().orElse(null)
+val ProfileAnalytics.collectGeo: String?
+    get() = collectGeo().orElse(null)
 
 /** collect-http-throughput. */
-val ProfileAnalytics.collectHttpThroughput: String? get() = collectHttpThroughput().orElse(null)
+val ProfileAnalytics.collectHttpThroughput: String?
+    get() = collectHttpThroughput().orElse(null)
 
 /** collect-http-timing-metrics. Default: `disabled`. */
-val ProfileAnalytics.collectHttpTimingMetrics: String? get() = collectHttpTimingMetrics().orElse(null)
+val ProfileAnalytics.collectHttpTimingMetrics: String?
+    get() = collectHttpTimingMetrics().orElse(null)
 
 /** collect-ip. */
-val ProfileAnalytics.collectIp: String? get() = collectIp().orElse(null)
+val ProfileAnalytics.collectIp: String?
+    get() = collectIp().orElse(null)
 
 /** collect-max-tps-and-throughput. */
-val ProfileAnalytics.collectMaxTpsAndThroughput: String? get() = collectMaxTpsAndThroughput().orElse(null)
+val ProfileAnalytics.collectMaxTpsAndThroughput: String?
+    get() = collectMaxTpsAndThroughput().orElse(null)
 
 /** collect-methods. */
-val ProfileAnalytics.collectMethods: String? get() = collectMethods().orElse(null)
+val ProfileAnalytics.collectMethods: String?
+    get() = collectMethods().orElse(null)
 
 /** collect-page-load-time. */
-val ProfileAnalytics.collectPageLoadTime: String? get() = collectPageLoadTime().orElse(null)
+val ProfileAnalytics.collectPageLoadTime: String?
+    get() = collectPageLoadTime().orElse(null)
 
 /** collect-response-codes. */
-val ProfileAnalytics.collectResponseCodes: String? get() = collectResponseCodes().orElse(null)
+val ProfileAnalytics.collectResponseCodes: String?
+    get() = collectResponseCodes().orElse(null)
 
 /** collect-server-latency. */
-val ProfileAnalytics.collectServerLatency: String? get() = collectServerLatency().orElse(null)
+val ProfileAnalytics.collectServerLatency: String?
+    get() = collectServerLatency().orElse(null)
 
 /** collect-subnets. */
-val ProfileAnalytics.collectSubnets: String? get() = collectSubnets().orElse(null)
+val ProfileAnalytics.collectSubnets: String?
+    get() = collectSubnets().orElse(null)
 
 /** collect-url. */
-val ProfileAnalytics.collectUrl: String? get() = collectUrl().orElse(null)
+val ProfileAnalytics.collectUrl: String?
+    get() = collectUrl().orElse(null)
 
 /** collect-user-agent. */
-val ProfileAnalytics.collectUserAgent: String? get() = collectUserAgent().orElse(null)
+val ProfileAnalytics.collectUserAgent: String?
+    get() = collectUserAgent().orElse(null)
 
 /** collect-user-sessions. */
-val ProfileAnalytics.collectUserSessions: String? get() = collectUserSessions().orElse(null)
+val ProfileAnalytics.collectUserSessions: String?
+    get() = collectUserSessions().orElse(null)
 
 /** collected-stats-external-logging. */
-val ProfileAnalytics.collectedStatsExternalLogging: String? get() = collectedStatsExternalLogging().orElse(null)
+val ProfileAnalytics.collectedStatsExternalLogging: String?
+    get() = collectedStatsExternalLogging().orElse(null)
 
 /** collected-stats-internal-logging. */
-val ProfileAnalytics.collectedStatsInternalLogging: String? get() = collectedStatsInternalLogging().orElse(null)
+val ProfileAnalytics.collectedStatsInternalLogging: String?
+    get() = collectedStatsInternalLogging().orElse(null)
 
 /** defaults-from. */
-val ProfileAnalytics.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileAnalytics.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileAnalytics.description: String? get() = description().orElse(null)
+val ProfileAnalytics.description: String?
+    get() = description().orElse(null)
 
 /** external-logging-publisher. */
-val ProfileAnalytics.externalLoggingPublisher: String? get() = externalLoggingPublisher().orElse(null)
+val ProfileAnalytics.externalLoggingPublisher: String?
+    get() = externalLoggingPublisher().orElse(null)
 
 /** notification-by-email. */
-val ProfileAnalytics.notificationByEmail: String? get() = notificationByEmail().orElse(null)
+val ProfileAnalytics.notificationByEmail: String?
+    get() = notificationByEmail().orElse(null)
 
 /** notification-by-snmp. */
-val ProfileAnalytics.notificationBySnmp: String? get() = notificationBySnmp().orElse(null)
+val ProfileAnalytics.notificationBySnmp: String?
+    get() = notificationBySnmp().orElse(null)
 
 /** notification-by-syslog. */
-val ProfileAnalytics.notificationBySyslog: String? get() = notificationBySyslog().orElse(null)
+val ProfileAnalytics.notificationBySyslog: String?
+    get() = notificationBySyslog().orElse(null)
 
 /** notification-email-addresses. */
-val ProfileAnalytics.notificationEmailAddresses: String? get() = notificationEmailAddresses().orElse(null)
+val ProfileAnalytics.notificationEmailAddresses: String?
+    get() = notificationEmailAddresses().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileAnalytics.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileAnalytics.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** publish-irule-statistics. Default: `disabled`. */
-val ProfileAnalytics.publishIruleStatistics: String? get() = publishIruleStatistics().orElse(null)
+val ProfileAnalytics.publishIruleStatistics: String?
+    get() = publishIruleStatistics().orElse(null)
 
 /** sampling. Default: `enabled`. */
-val ProfileAnalytics.sampling: String? get() = sampling().orElse(null)
+val ProfileAnalytics.sampling: String?
+    get() = sampling().orElse(null)
 
 /** sampling-ratio. Default: `2`. */
-val ProfileAnalytics.samplingRatio: Long? get() = samplingRatio().orNull()
+val ProfileAnalytics.samplingRatio: Long?
+    get() = samplingRatio().orNull()
 
 /** session-cookie-security. Default: `ssl-only`. */
-val ProfileAnalytics.sessionCookieSecurity: String? get() = sessionCookieSecurity().orElse(null)
+val ProfileAnalytics.sessionCookieSecurity: String?
+    get() = sessionCookieSecurity().orElse(null)
 
 /** session-timeout. Default: `1800`. */
-val ProfileAnalytics.sessionTimeout: Long? get() = sessionTimeout().orNull()
+val ProfileAnalytics.sessionTimeout: Long?
+    get() = sessionTimeout().orNull()
 
 /** session-timeout-minutes. Default: `30`. */
-val ProfileAnalytics.sessionTimeoutMinutes: String? get() = sessionTimeoutMinutes().orElse(null)
+val ProfileAnalytics.sessionTimeoutMinutes: String?
+    get() = sessionTimeoutMinutes().orElse(null)
 
 /** smtp-config. */
-val ProfileAnalytics.smtpConfig: String? get() = smtpConfig().orElse(null)
+val ProfileAnalytics.smtpConfig: String?
+    get() = smtpConfig().orElse(null)
 
 /** alerts. */
-val ProfileAnalytics.alerts: String? get() = alerts().orElse(null)
+val ProfileAnalytics.alerts: String?
+    get() = alerts().orElse(null)
 
 /** traffic-capture. */
-val ProfileAnalytics.trafficCapture: String? get() = trafficCapture().orElse(null)
+val ProfileAnalytics.trafficCapture: String?
+    get() = trafficCapture().orElse(null)
 
 /** app-service. */
-val ProfileCertificateAuthority.appService: String? get() = appService().orElse(null)
+val ProfileCertificateAuthority.appService: String?
+    get() = appService().orElse(null)
 
 /** authenticate-depth. */
-val ProfileCertificateAuthority.authenticateDepth: Long? get() = authenticateDepth().orNull()
+val ProfileCertificateAuthority.authenticateDepth: Long?
+    get() = authenticateDepth().orNull()
 
 /** ca-file. */
-val ProfileCertificateAuthority.caFile: String? get() = caFile().orElse(null)
+val ProfileCertificateAuthority.caFile: String?
+    get() = caFile().orElse(null)
 
 /** crl-file. */
-val ProfileCertificateAuthority.crlFile: String? get() = crlFile().orElse(null)
+val ProfileCertificateAuthority.crlFile: String?
+    get() = crlFile().orElse(null)
 
 /** defaults-from. */
-val ProfileCertificateAuthority.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileCertificateAuthority.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileCertificateAuthority.description: String? get() = description().orElse(null)
+val ProfileCertificateAuthority.description: String?
+    get() = description().orElse(null)
 
 /** location-specific. Default: `false`. */
-val ProfileCertificateAuthority.locationSpecific: String? get() = locationSpecific().orElse(null)
+val ProfileCertificateAuthority.locationSpecific: String?
+    get() = locationSpecific().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileCertificateAuthority.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileCertificateAuthority.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** update-crl. */
-val ProfileCertificateAuthority.updateCrl: String? get() = updateCrl().orElse(null)
+val ProfileCertificateAuthority.updateCrl: String?
+    get() = updateCrl().orElse(null)
 
 /** app-detection. Default: `on`. */
-val ProfileClassification.appDetection: String? get() = appDetection().orElse(null)
+val ProfileClassification.appDetection: String?
+    get() = appDetection().orElse(null)
 
 /** avr-publisher. */
-val ProfileClassification.avrPublisher: String? get() = avrPublisher().orElse(null)
+val ProfileClassification.avrPublisher: String?
+    get() = avrPublisher().orElse(null)
 
 /** avr-stat-collect. Default: `off`. */
-val ProfileClassification.avrStatCollect: String? get() = avrStatCollect().orElse(null)
+val ProfileClassification.avrStatCollect: String?
+    get() = avrStatCollect().orElse(null)
 
 /** defaults-from. */
-val ProfileClassification.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileClassification.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileClassification.description: String? get() = description().orElse(null)
+val ProfileClassification.description: String?
+    get() = description().orElse(null)
 
 /** irule-event. Default: `on`. */
-val ProfileClassification.iruleEvent: String? get() = iruleEvent().orElse(null)
+val ProfileClassification.iruleEvent: String?
+    get() = iruleEvent().orElse(null)
 
 /** log-publisher. */
-val ProfileClassification.logPublisher: String? get() = logPublisher().orElse(null)
+val ProfileClassification.logPublisher: String?
+    get() = logPublisher().orElse(null)
 
 /** log-unclassified-domain. Default: `off`. */
-val ProfileClassification.logUnclassifiedDomain: String? get() = logUnclassifiedDomain().orElse(null)
+val ProfileClassification.logUnclassifiedDomain: String?
+    get() = logUnclassifiedDomain().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileClassification.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileClassification.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** preset. Default: `/Common/ce`. */
-val ProfileClassification.preset: String? get() = preset().orElse(null)
+val ProfileClassification.preset: String?
+    get() = preset().orElse(null)
 
 /** smtp-server. */
-val ProfileClassification.smtpServer: String? get() = smtpServer().orElse(null)
+val ProfileClassification.smtpServer: String?
+    get() = smtpServer().orElse(null)
 
 /** urlcat. Default: `off`. */
-val ProfileClassification.urlcat: String? get() = urlcat().orElse(null)
+val ProfileClassification.urlcat: String?
+    get() = urlcat().orElse(null)
 
 /** activation-mode. Default: `none`. */
-val ProfileClientLdap.activationMode: String? get() = activationMode().orElse(null)
+val ProfileClientLdap.activationMode: String?
+    get() = activationMode().orElse(null)
 
 /** app-service. */
-val ProfileClientLdap.appService: String? get() = appService().orElse(null)
+val ProfileClientLdap.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileClientLdap.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileClientLdap.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileClientLdap.description: String? get() = description().orElse(null)
+val ProfileClientLdap.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileClientLdap.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileClientLdap.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** Parent profile. */
-val ProfileClientSsl.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileClientSsl.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** Cipher group. */
-val ProfileClientSsl.cipherGroup: String? get() = cipherGroup().orElse(null)
+val ProfileClientSsl.cipherGroup: String?
+    get() = cipherGroup().orElse(null)
 
 /** Ciphers. */
-val ProfileClientSsl.ciphers: String? get() = ciphers().orElse(null)
+val ProfileClientSsl.ciphers: String?
+    get() = ciphers().orElse(null)
 
 /** Options. */
-val ProfileClientSsl.options: String? get() = options().orElse(null)
+val ProfileClientSsl.options: String?
+    get() = options().orElse(null)
 
 /** alert-timeout. */
-val ProfileClientSsl.alertTimeout: String? get() = alertTimeout().orElse(null)
+val ProfileClientSsl.alertTimeout: String?
+    get() = alertTimeout().orElse(null)
 
 /** allow-dynamic-record-sizing. */
-val ProfileClientSsl.allowDynamicRecordSizing: String? get() = allowDynamicRecordSizing().orElse(null)
+val ProfileClientSsl.allowDynamicRecordSizing: String?
+    get() = allowDynamicRecordSizing().orElse(null)
 
 /** allow-expired-crl. */
-val ProfileClientSsl.allowExpiredCrl: String? get() = allowExpiredCrl().orElse(null)
+val ProfileClientSsl.allowExpiredCrl: String?
+    get() = allowExpiredCrl().orElse(null)
 
 /** allow-non-ssl. */
-val ProfileClientSsl.allowNonSsl: String? get() = allowNonSsl().orElse(null)
+val ProfileClientSsl.allowNonSsl: String?
+    get() = allowNonSsl().orElse(null)
 
 /** app-service. */
-val ProfileClientSsl.appService: String? get() = appService().orElse(null)
+val ProfileClientSsl.appService: String?
+    get() = appService().orElse(null)
 
 /** authenticate. */
-val ProfileClientSsl.authenticate: String? get() = authenticate().orElse(null)
+val ProfileClientSsl.authenticate: String?
+    get() = authenticate().orElse(null)
 
 /** authenticate-depth. */
-val ProfileClientSsl.authenticateDepth: Long? get() = authenticateDepth().orNull()
+val ProfileClientSsl.authenticateDepth: Long?
+    get() = authenticateDepth().orNull()
 
 /** bypass-on-client-cert-fail. Default: `disabled`. */
-val ProfileClientSsl.bypassOnClientCertFail: String? get() = bypassOnClientCertFail().orElse(null)
+val ProfileClientSsl.bypassOnClientCertFail: String?
+    get() = bypassOnClientCertFail().orElse(null)
 
 /** bypass-on-handshake-alert. Default: `disabled`. */
-val ProfileClientSsl.bypassOnHandshakeAlert: String? get() = bypassOnHandshakeAlert().orElse(null)
+val ProfileClientSsl.bypassOnHandshakeAlert: String?
+    get() = bypassOnHandshakeAlert().orElse(null)
 
 /** ca-file. */
-val ProfileClientSsl.caFile: String? get() = caFile().orElse(null)
+val ProfileClientSsl.caFile: String?
+    get() = caFile().orElse(null)
 
 /** cache-size. */
-val ProfileClientSsl.cacheSize: Long? get() = cacheSize().orNull()
+val ProfileClientSsl.cacheSize: Long?
+    get() = cacheSize().orNull()
 
 /** cache-timeout. */
-val ProfileClientSsl.cacheTimeout: Long? get() = cacheTimeout().orNull()
+val ProfileClientSsl.cacheTimeout: Long?
+    get() = cacheTimeout().orNull()
 
 /** cert. */
-val ProfileClientSsl.cert: String? get() = cert().orElse(null)
+val ProfileClientSsl.cert: String?
+    get() = cert().orElse(null)
 
 /** cert-extension-includes. */
-val ProfileClientSsl.certExtensionIncludes: String? get() = certExtensionIncludes().orElse(null)
+val ProfileClientSsl.certExtensionIncludes: String?
+    get() = certExtensionIncludes().orElse(null)
 
 /** cert-lifespan. Default: `30`. */
-val ProfileClientSsl.certLifespan: Long? get() = certLifespan().orNull()
+val ProfileClientSsl.certLifespan: Long?
+    get() = certLifespan().orNull()
 
 /** cert-lookup-by-ipaddr-port. Default: `disabled`. */
-val ProfileClientSsl.certLookupByIpaddrPort: String? get() = certLookupByIpaddrPort().orElse(null)
+val ProfileClientSsl.certLookupByIpaddrPort: String?
+    get() = certLookupByIpaddrPort().orElse(null)
 
 /** chain. */
-val ProfileClientSsl.chain: String? get() = chain().orElse(null)
+val ProfileClientSsl.chain: String?
+    get() = chain().orElse(null)
 
 /** client-cert-ca. */
-val ProfileClientSsl.clientCertCa: String? get() = clientCertCa().orElse(null)
+val ProfileClientSsl.clientCertCa: String?
+    get() = clientCertCa().orElse(null)
 
 /** crl-file. */
-val ProfileClientSsl.crlFile: String? get() = crlFile().orElse(null)
+val ProfileClientSsl.crlFile: String?
+    get() = crlFile().orElse(null)
 
 /** description. */
-val ProfileClientSsl.description: String? get() = description().orElse(null)
+val ProfileClientSsl.description: String?
+    get() = description().orElse(null)
 
 /** destination-ip-blacklist. */
-val ProfileClientSsl.destinationIpBlacklist: String? get() = destinationIpBlacklist().orElse(null)
+val ProfileClientSsl.destinationIpBlacklist: String?
+    get() = destinationIpBlacklist().orElse(null)
 
 /** destination-ip-whitelist. */
-val ProfileClientSsl.destinationIpWhitelist: String? get() = destinationIpWhitelist().orElse(null)
+val ProfileClientSsl.destinationIpWhitelist: String?
+    get() = destinationIpWhitelist().orElse(null)
 
 /** forward-proxy-bypass-default-action. Default: `intercept`. */
-val ProfileClientSsl.forwardProxyBypassDefaultAction: String? get() = forwardProxyBypassDefaultAction().orElse(null)
+val ProfileClientSsl.forwardProxyBypassDefaultAction: String?
+    get() = forwardProxyBypassDefaultAction().orElse(null)
 
 /** generic-alert. Default: `enabled`. */
-val ProfileClientSsl.genericAlert: String? get() = genericAlert().orElse(null)
+val ProfileClientSsl.genericAlert: String?
+    get() = genericAlert().orElse(null)
 
 /** handshake-timeout. */
-val ProfileClientSsl.handshakeTimeout: String? get() = handshakeTimeout().orElse(null)
+val ProfileClientSsl.handshakeTimeout: String?
+    get() = handshakeTimeout().orElse(null)
 
 /** hostname-blacklist. */
-val ProfileClientSsl.hostnameBlacklist: String? get() = hostnameBlacklist().orElse(null)
+val ProfileClientSsl.hostnameBlacklist: String?
+    get() = hostnameBlacklist().orElse(null)
 
 /** hostname-whitelist. */
-val ProfileClientSsl.hostnameWhitelist: String? get() = hostnameWhitelist().orElse(null)
+val ProfileClientSsl.hostnameWhitelist: String?
+    get() = hostnameWhitelist().orElse(null)
 
 /** inherit-certkeychain. Default: `false`. */
-val ProfileClientSsl.inheritCertkeychain: String? get() = inheritCertkeychain().orElse(null)
+val ProfileClientSsl.inheritCertkeychain: String?
+    get() = inheritCertkeychain().orElse(null)
 
 /** key. */
-val ProfileClientSsl.keyValue: String? get() = keyValue().orElse(null)
+val ProfileClientSsl.keyValue: String?
+    get() = keyValue().orElse(null)
 
 /** max-active-handshakes. Default: `0`. */
-val ProfileClientSsl.maxActiveHandshakes: String? get() = maxActiveHandshakes().orElse(null)
+val ProfileClientSsl.maxActiveHandshakes: String?
+    get() = maxActiveHandshakes().orElse(null)
 
 /** max-aggregate-renegotiation-per-minute. Default: `0`. */
-val ProfileClientSsl.maxAggregateRenegotiationPerMinute: String? get() = maxAggregateRenegotiationPerMinute().orElse(null)
+val ProfileClientSsl.maxAggregateRenegotiationPerMinute: String?
+    get() = maxAggregateRenegotiationPerMinute().orElse(null)
 
 /** max-renegotiations-per-minute. Default: `5`. */
-val ProfileClientSsl.maxRenegotiationsPerMinute: Long? get() = maxRenegotiationsPerMinute().orNull()
+val ProfileClientSsl.maxRenegotiationsPerMinute: Long?
+    get() = maxRenegotiationsPerMinute().orNull()
 
 /** maximum-record-size. */
-val ProfileClientSsl.maximumRecordSize: Long? get() = maximumRecordSize().orNull()
+val ProfileClientSsl.maximumRecordSize: Long?
+    get() = maximumRecordSize().orNull()
 
 /** mod-ssl-methods. */
-val ProfileClientSsl.modSslMethods: String? get() = modSslMethods().orElse(null)
+val ProfileClientSsl.modSslMethods: String?
+    get() = modSslMethods().orElse(null)
 
 /** mode. Default: `disabled`. */
-val ProfileClientSsl.mode: String? get() = mode().orElse(null)
+val ProfileClientSsl.mode: String?
+    get() = mode().orElse(null)
 
 /** notify-cert-status-to-virtual-server. Default: `disabled`. */
-val ProfileClientSsl.notifyCertStatusToVirtualServer: String? get() = notifyCertStatusToVirtualServer().orElse(null)
+val ProfileClientSsl.notifyCertStatusToVirtualServer: String?
+    get() = notifyCertStatusToVirtualServer().orElse(null)
 
 /** ocsp-stapling. Default: `disabled`. */
-val ProfileClientSsl.ocspStapling: String? get() = ocspStapling().orElse(null)
+val ProfileClientSsl.ocspStapling: String?
+    get() = ocspStapling().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileClientSsl.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileClientSsl.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** passphrase. */
-val ProfileClientSsl.passphrase: String? get() = passphrase().orElse(null)
+val ProfileClientSsl.passphrase: String?
+    get() = passphrase().orElse(null)
 
 /** peer-cert-mode. Default: `ignore`. */
-val ProfileClientSsl.peerCertMode: String? get() = peerCertMode().orElse(null)
+val ProfileClientSsl.peerCertMode: String?
+    get() = peerCertMode().orElse(null)
 
 /** peer-no-renegotiate-timeout. Default: `10`. */
-val ProfileClientSsl.peerNoRenegotiateTimeout: String? get() = peerNoRenegotiateTimeout().orElse(null)
+val ProfileClientSsl.peerNoRenegotiateTimeout: String?
+    get() = peerNoRenegotiateTimeout().orElse(null)
 
 /** proxy-ca-cert. */
-val ProfileClientSsl.proxyCaCert: String? get() = proxyCaCert().orElse(null)
+val ProfileClientSsl.proxyCaCert: String?
+    get() = proxyCaCert().orElse(null)
 
 /** proxy-ca-key. */
-val ProfileClientSsl.proxyCaKey: String? get() = proxyCaKey().orElse(null)
+val ProfileClientSsl.proxyCaKey: String?
+    get() = proxyCaKey().orElse(null)
 
 /** proxy-ca-passphrase. */
-val ProfileClientSsl.proxyCaPassphrase: String? get() = proxyCaPassphrase().orElse(null)
+val ProfileClientSsl.proxyCaPassphrase: String?
+    get() = proxyCaPassphrase().orElse(null)
 
 /** proxy-ssl. Default: `disabled`. */
-val ProfileClientSsl.proxySsl: String? get() = proxySsl().orElse(null)
+val ProfileClientSsl.proxySsl: String?
+    get() = proxySsl().orElse(null)
 
 /** proxy-ssl-passthrough. Default: `disabled`. */
-val ProfileClientSsl.proxySslPassthrough: String? get() = proxySslPassthrough().orElse(null)
+val ProfileClientSsl.proxySslPassthrough: String?
+    get() = proxySslPassthrough().orElse(null)
 
 /** renegotiate-max-record-delay. */
-val ProfileClientSsl.renegotiateMaxRecordDelay: String? get() = renegotiateMaxRecordDelay().orElse(null)
+val ProfileClientSsl.renegotiateMaxRecordDelay: String?
+    get() = renegotiateMaxRecordDelay().orElse(null)
 
 /** renegotiate-period. */
-val ProfileClientSsl.renegotiatePeriod: String? get() = renegotiatePeriod().orElse(null)
+val ProfileClientSsl.renegotiatePeriod: String?
+    get() = renegotiatePeriod().orElse(null)
 
 /** renegotiate-size. */
-val ProfileClientSsl.renegotiateSize: String? get() = renegotiateSize().orElse(null)
+val ProfileClientSsl.renegotiateSize: String?
+    get() = renegotiateSize().orElse(null)
 
 /** renegotiation. */
-val ProfileClientSsl.renegotiation: String? get() = renegotiation().orElse(null)
+val ProfileClientSsl.renegotiation: String?
+    get() = renegotiation().orElse(null)
 
 /** retain-certificate. Default: `true`. */
-val ProfileClientSsl.retainCertificate: String? get() = retainCertificate().orElse(null)
+val ProfileClientSsl.retainCertificate: String?
+    get() = retainCertificate().orElse(null)
 
 /** secure-renegotiation. Default: `request`. */
-val ProfileClientSsl.secureRenegotiation: String? get() = secureRenegotiation().orElse(null)
+val ProfileClientSsl.secureRenegotiation: String?
+    get() = secureRenegotiation().orElse(null)
 
 /** server-name. */
-val ProfileClientSsl.serverName: String? get() = serverName().orElse(null)
+val ProfileClientSsl.serverName: String?
+    get() = serverName().orElse(null)
 
 /** session-mirroring. Default: `disabled`. */
-val ProfileClientSsl.sessionMirroring: String? get() = sessionMirroring().orElse(null)
+val ProfileClientSsl.sessionMirroring: String?
+    get() = sessionMirroring().orElse(null)
 
 /** session-ticket. */
-val ProfileClientSsl.sessionTicket: String? get() = sessionTicket().orElse(null)
+val ProfileClientSsl.sessionTicket: String?
+    get() = sessionTicket().orElse(null)
 
 /** session-ticket-timeout. Default: `0`. */
-val ProfileClientSsl.sessionTicketTimeout: Long? get() = sessionTicketTimeout().orNull()
+val ProfileClientSsl.sessionTicketTimeout: Long?
+    get() = sessionTicketTimeout().orNull()
 
 /** sni-default. Default: `false`. */
-val ProfileClientSsl.sniDefault: String? get() = sniDefault().orElse(null)
+val ProfileClientSsl.sniDefault: String?
+    get() = sniDefault().orElse(null)
 
 /** sni-require. Default: `false`. */
-val ProfileClientSsl.sniRequire: String? get() = sniRequire().orElse(null)
+val ProfileClientSsl.sniRequire: String?
+    get() = sniRequire().orElse(null)
 
 /** source-ip-blacklist. */
-val ProfileClientSsl.sourceIpBlacklist: String? get() = sourceIpBlacklist().orElse(null)
+val ProfileClientSsl.sourceIpBlacklist: String?
+    get() = sourceIpBlacklist().orElse(null)
 
 /** source-ip-whitelist. */
-val ProfileClientSsl.sourceIpWhitelist: String? get() = sourceIpWhitelist().orElse(null)
+val ProfileClientSsl.sourceIpWhitelist: String?
+    get() = sourceIpWhitelist().orElse(null)
 
 /** ssl-forward-proxy. Default: `disabled`. */
-val ProfileClientSsl.sslForwardProxy: String? get() = sslForwardProxy().orElse(null)
+val ProfileClientSsl.sslForwardProxy: String?
+    get() = sslForwardProxy().orElse(null)
 
 /** ssl-forward-proxy-bypass. Default: `disabled`. */
-val ProfileClientSsl.sslForwardProxyBypass: String? get() = sslForwardProxyBypass().orElse(null)
+val ProfileClientSsl.sslForwardProxyBypass: String?
+    get() = sslForwardProxyBypass().orElse(null)
 
 /** ssl-sign-hash. Default: `any`. */
-val ProfileClientSsl.sslSignHash: String? get() = sslSignHash().orElse(null)
+val ProfileClientSsl.sslSignHash: String?
+    get() = sslSignHash().orElse(null)
 
 /** strict-resume. */
-val ProfileClientSsl.strictResume: String? get() = strictResume().orElse(null)
+val ProfileClientSsl.strictResume: String?
+    get() = strictResume().orElse(null)
 
 /** unclean-shutdown. */
-val ProfileClientSsl.uncleanShutdown: String? get() = uncleanShutdown().orElse(null)
+val ProfileClientSsl.uncleanShutdown: String?
+    get() = uncleanShutdown().orElse(null)
 
 /** Returns the edit of a `ltm/profile/client-ssl` in this transaction. No I/O. */
-fun Transaction.edit(target: ProfileClientSsl): ProfileClientSslEdit = edit(target.key(), ::ProfileClientSslEdit)
+fun Transaction.edit(target: ProfileClientSsl): ProfileClientSslEdit =
+    edit(target.key(), ::ProfileClientSslEdit)
 
 /** Parent profile. */
 var ProfileClientSslEdit.defaultsFrom: String
@@ -6307,1687 +7993,2248 @@ var ProfileClientSslEdit.uncleanShutdown: String
     set(value) = setUncleanShutdown(value)
 
 /** app-service. */
-val ProfileDhcpv4.appService: String? get() = appService().orElse(null)
+val ProfileDhcpv4.appService: String?
+    get() = appService().orElse(null)
 
 /** default-lease-time. Default: `86400`. */
-val ProfileDhcpv4.defaultLeaseTime: Long? get() = defaultLeaseTime().orNull()
+val ProfileDhcpv4.defaultLeaseTime: Long?
+    get() = defaultLeaseTime().orNull()
 
 /** defaults-from. */
-val ProfileDhcpv4.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileDhcpv4.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileDhcpv4.description: String? get() = description().orElse(null)
+val ProfileDhcpv4.description: String?
+    get() = description().orElse(null)
 
 /** idle-timeout. Default: `60`. */
-val ProfileDhcpv4.idleTimeout: String? get() = idleTimeout().orElse(null)
+val ProfileDhcpv4.idleTimeout: String?
+    get() = idleTimeout().orElse(null)
 
 /** max-hops. Default: `4`. */
-val ProfileDhcpv4.maxHops: Long? get() = maxHops().orNull()
+val ProfileDhcpv4.maxHops: Long?
+    get() = maxHops().orNull()
 
 /** mode. Default: `relay`. */
-val ProfileDhcpv4.mode: String? get() = mode().orElse(null)
+val ProfileDhcpv4.mode: String?
+    get() = mode().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileDhcpv4.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileDhcpv4.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** transaction-timeout. Default: `45`. */
-val ProfileDhcpv4.transactionTimeout: Long? get() = transactionTimeout().orNull()
+val ProfileDhcpv4.transactionTimeout: Long?
+    get() = transactionTimeout().orNull()
 
 /** ttl-dec-value. Default: `by-1`. */
-val ProfileDhcpv4.ttlDecValue: String? get() = ttlDecValue().orElse(null)
+val ProfileDhcpv4.ttlDecValue: String?
+    get() = ttlDecValue().orElse(null)
 
 /** ttl-value. Default: `0`. */
-val ProfileDhcpv4.ttlValue: Long? get() = ttlValue().orNull()
+val ProfileDhcpv4.ttlValue: Long?
+    get() = ttlValue().orNull()
 
 /** app-service. */
-val ProfileDhcpv6.appService: String? get() = appService().orElse(null)
+val ProfileDhcpv6.appService: String?
+    get() = appService().orElse(null)
 
 /** default-lease-time. Default: `86400`. */
-val ProfileDhcpv6.defaultLeaseTime: Long? get() = defaultLeaseTime().orNull()
+val ProfileDhcpv6.defaultLeaseTime: Long?
+    get() = defaultLeaseTime().orNull()
 
 /** defaults-from. */
-val ProfileDhcpv6.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileDhcpv6.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileDhcpv6.description: String? get() = description().orElse(null)
+val ProfileDhcpv6.description: String?
+    get() = description().orElse(null)
 
 /** idle-timeout. Default: `60`. */
-val ProfileDhcpv6.idleTimeout: String? get() = idleTimeout().orElse(null)
+val ProfileDhcpv6.idleTimeout: String?
+    get() = idleTimeout().orElse(null)
 
 /** mode. Default: `relay`. */
-val ProfileDhcpv6.mode: String? get() = mode().orElse(null)
+val ProfileDhcpv6.mode: String?
+    get() = mode().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileDhcpv6.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileDhcpv6.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** transaction-timeout. Default: `45`. */
-val ProfileDhcpv6.transactionTimeout: Long? get() = transactionTimeout().orNull()
+val ProfileDhcpv6.transactionTimeout: Long?
+    get() = transactionTimeout().orNull()
 
 /** app-service. */
-val ProfileDiameter.appService: String? get() = appService().orElse(null)
+val ProfileDiameter.appService: String?
+    get() = appService().orElse(null)
 
 /** connection-prime. Default: `disabled`. */
-val ProfileDiameter.connectionPrime: String? get() = connectionPrime().orElse(null)
+val ProfileDiameter.connectionPrime: String?
+    get() = connectionPrime().orElse(null)
 
 /** defaults-from. */
-val ProfileDiameter.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileDiameter.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileDiameter.description: String? get() = description().orElse(null)
+val ProfileDiameter.description: String?
+    get() = description().orElse(null)
 
 /** destination-realm. */
-val ProfileDiameter.destinationRealm: String? get() = destinationRealm().orElse(null)
+val ProfileDiameter.destinationRealm: String?
+    get() = destinationRealm().orElse(null)
 
 /** handshake-timeout. Default: `10`. */
-val ProfileDiameter.handshakeTimeout: Long? get() = handshakeTimeout().orNull()
+val ProfileDiameter.handshakeTimeout: Long?
+    get() = handshakeTimeout().orNull()
 
 /** host-ip-rewrite. Default: `enabled`. */
-val ProfileDiameter.hostIpRewrite: String? get() = hostIpRewrite().orElse(null)
+val ProfileDiameter.hostIpRewrite: String?
+    get() = hostIpRewrite().orElse(null)
 
 /** max-retransmit-attempts. Default: `1`. */
-val ProfileDiameter.maxRetransmitAttempts: Long? get() = maxRetransmitAttempts().orNull()
+val ProfileDiameter.maxRetransmitAttempts: Long?
+    get() = maxRetransmitAttempts().orNull()
 
 /** max-watchdog-failure. Default: `10`. */
-val ProfileDiameter.maxWatchdogFailure: Long? get() = maxWatchdogFailure().orNull()
+val ProfileDiameter.maxWatchdogFailure: Long?
+    get() = maxWatchdogFailure().orNull()
 
 /** origin-host-to-client. */
-val ProfileDiameter.originHostToClient: String? get() = originHostToClient().orElse(null)
+val ProfileDiameter.originHostToClient: String?
+    get() = originHostToClient().orElse(null)
 
 /** origin-host-to-server. */
-val ProfileDiameter.originHostToServer: String? get() = originHostToServer().orElse(null)
+val ProfileDiameter.originHostToServer: String?
+    get() = originHostToServer().orElse(null)
 
 /** origin-realm-to-client. */
-val ProfileDiameter.originRealmToClient: String? get() = originRealmToClient().orElse(null)
+val ProfileDiameter.originRealmToClient: String?
+    get() = originRealmToClient().orElse(null)
 
 /** origin-realm-to-server. */
-val ProfileDiameter.originRealmToServer: String? get() = originRealmToServer().orElse(null)
+val ProfileDiameter.originRealmToServer: String?
+    get() = originRealmToServer().orElse(null)
 
 /** parent-avp. */
-val ProfileDiameter.parentAvp: String? get() = parentAvp().orElse(null)
+val ProfileDiameter.parentAvp: String?
+    get() = parentAvp().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileDiameter.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileDiameter.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** persist-avp. */
-val ProfileDiameter.persistAvp: String? get() = persistAvp().orElse(null)
+val ProfileDiameter.persistAvp: String?
+    get() = persistAvp().orElse(null)
 
 /** reset-on-timeout. Default: `enabled`. */
-val ProfileDiameter.resetOnTimeout: String? get() = resetOnTimeout().orElse(null)
+val ProfileDiameter.resetOnTimeout: String?
+    get() = resetOnTimeout().orElse(null)
 
 /** retransmit-timeout. Default: `10`. */
-val ProfileDiameter.retransmitTimeout: Long? get() = retransmitTimeout().orNull()
+val ProfileDiameter.retransmitTimeout: Long?
+    get() = retransmitTimeout().orNull()
 
 /** watchdog-timeout. Default: `0`. */
-val ProfileDiameter.watchdogTimeout: Long? get() = watchdogTimeout().orNull()
+val ProfileDiameter.watchdogTimeout: Long?
+    get() = watchdogTimeout().orNull()
 
 /** app-service. */
-val ProfileDns.appService: String? get() = appService().orElse(null)
+val ProfileDns.appService: String?
+    get() = appService().orElse(null)
 
 /** avr-dnsstat-sample-rate. Default: `0`. */
-val ProfileDns.avrDnsstatSampleRate: Long? get() = avrDnsstatSampleRate().orNull()
+val ProfileDns.avrDnsstatSampleRate: Long?
+    get() = avrDnsstatSampleRate().orNull()
 
 /** cache. */
-val ProfileDns.cache: String? get() = cache().orElse(null)
+val ProfileDns.cache: String?
+    get() = cache().orElse(null)
 
 /** defaults-from. */
-val ProfileDns.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileDns.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileDns.description: String? get() = description().orElse(null)
+val ProfileDns.description: String?
+    get() = description().orElse(null)
 
 /** dns-security. */
-val ProfileDns.dnsSecurity: String? get() = dnsSecurity().orElse(null)
+val ProfileDns.dnsSecurity: String?
+    get() = dnsSecurity().orElse(null)
 
 /** dns64. Default: `disabled`. */
-val ProfileDns.dns64: String? get() = dns64().orElse(null)
+val ProfileDns.dns64: String?
+    get() = dns64().orElse(null)
 
 /** dns64-additional-section-rewrite. Default: `disabled`. */
-val ProfileDns.dns64AdditionalSectionRewrite: String? get() = dns64AdditionalSectionRewrite().orElse(null)
+val ProfileDns.dns64AdditionalSectionRewrite: String?
+    get() = dns64AdditionalSectionRewrite().orElse(null)
 
 /** dns64-prefix. */
-val ProfileDns.dns64Prefix: String? get() = dns64Prefix().orElse(null)
+val ProfileDns.dns64Prefix: String?
+    get() = dns64Prefix().orElse(null)
 
 /** enable-cache. Default: `no`. */
-val ProfileDns.enableCache: String? get() = enableCache().orElse(null)
+val ProfileDns.enableCache: String?
+    get() = enableCache().orElse(null)
 
 /** enable-dns-express. Default: `yes`. */
-val ProfileDns.enableDnsExpress: String? get() = enableDnsExpress().orElse(null)
+val ProfileDns.enableDnsExpress: String?
+    get() = enableDnsExpress().orElse(null)
 
 /** enable-dns-firewall. Default: `no`. */
-val ProfileDns.enableDnsFirewall: String? get() = enableDnsFirewall().orElse(null)
+val ProfileDns.enableDnsFirewall: String?
+    get() = enableDnsFirewall().orElse(null)
 
 /** enable-dnssec. Default: `yes`. */
-val ProfileDns.enableDnssec: String? get() = enableDnssec().orElse(null)
+val ProfileDns.enableDnssec: String?
+    get() = enableDnssec().orElse(null)
 
 /** enable-gtm. Default: `yes`. */
-val ProfileDns.enableGtm: String? get() = enableGtm().orElse(null)
+val ProfileDns.enableGtm: String?
+    get() = enableGtm().orElse(null)
 
 /** enable-hardware-query-validation. Default: `no`. */
-val ProfileDns.enableHardwareQueryValidation: String? get() = enableHardwareQueryValidation().orElse(null)
+val ProfileDns.enableHardwareQueryValidation: String?
+    get() = enableHardwareQueryValidation().orElse(null)
 
 /** enable-hardware-response-cache. Default: `no`. */
-val ProfileDns.enableHardwareResponseCache: String? get() = enableHardwareResponseCache().orElse(null)
+val ProfileDns.enableHardwareResponseCache: String?
+    get() = enableHardwareResponseCache().orElse(null)
 
 /** enable-logging. Default: `no`. */
-val ProfileDns.enableLogging: String? get() = enableLogging().orElse(null)
+val ProfileDns.enableLogging: String?
+    get() = enableLogging().orElse(null)
 
 /** enable-rapid-response. Default: `no`. */
-val ProfileDns.enableRapidResponse: String? get() = enableRapidResponse().orElse(null)
+val ProfileDns.enableRapidResponse: String?
+    get() = enableRapidResponse().orElse(null)
 
 /** log-profile. */
-val ProfileDns.logProfile: String? get() = logProfile().orElse(null)
+val ProfileDns.logProfile: String?
+    get() = logProfile().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileDns.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileDns.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** process-rd. Default: `yes`. */
-val ProfileDns.processRd: String? get() = processRd().orElse(null)
+val ProfileDns.processRd: String?
+    get() = processRd().orElse(null)
 
 /** process-xfr. Default: `no`. */
-val ProfileDns.processXfr: String? get() = processXfr().orElse(null)
+val ProfileDns.processXfr: String?
+    get() = processXfr().orElse(null)
 
 /** rapid-response-last-action. Default: `drop`. */
-val ProfileDns.rapidResponseLastAction: String? get() = rapidResponseLastAction().orElse(null)
+val ProfileDns.rapidResponseLastAction: String?
+    get() = rapidResponseLastAction().orElse(null)
 
 /** unhandled-query-action. Default: `allow`. */
-val ProfileDns.unhandledQueryAction: String? get() = unhandledQueryAction().orElse(null)
+val ProfileDns.unhandledQueryAction: String?
+    get() = unhandledQueryAction().orElse(null)
 
 /** use-local-bind. Default: `yes`. */
-val ProfileDns.useLocalBind: String? get() = useLocalBind().orElse(null)
+val ProfileDns.useLocalBind: String?
+    get() = useLocalBind().orElse(null)
 
 /** app-service. */
-val ProfileDnsLogging.appService: String? get() = appService().orElse(null)
+val ProfileDnsLogging.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val ProfileDnsLogging.description: String? get() = description().orElse(null)
+val ProfileDnsLogging.description: String?
+    get() = description().orElse(null)
 
 /** enable-query-logging. Default: `yes`. */
-val ProfileDnsLogging.enableQueryLogging: String? get() = enableQueryLogging().orElse(null)
+val ProfileDnsLogging.enableQueryLogging: String?
+    get() = enableQueryLogging().orElse(null)
 
 /** enable-response-logging. Default: `no`. */
-val ProfileDnsLogging.enableResponseLogging: String? get() = enableResponseLogging().orElse(null)
+val ProfileDnsLogging.enableResponseLogging: String?
+    get() = enableResponseLogging().orElse(null)
 
 /** include-complete-answer. Default: `yes`. */
-val ProfileDnsLogging.includeCompleteAnswer: String? get() = includeCompleteAnswer().orElse(null)
+val ProfileDnsLogging.includeCompleteAnswer: String?
+    get() = includeCompleteAnswer().orElse(null)
 
 /** include-query-id. Default: `no`. */
-val ProfileDnsLogging.includeQueryId: String? get() = includeQueryId().orElse(null)
+val ProfileDnsLogging.includeQueryId: String?
+    get() = includeQueryId().orElse(null)
 
 /** include-source. Default: `yes`. */
-val ProfileDnsLogging.includeSource: String? get() = includeSource().orElse(null)
+val ProfileDnsLogging.includeSource: String?
+    get() = includeSource().orElse(null)
 
 /** include-timestamp. Default: `yes`. */
-val ProfileDnsLogging.includeTimestamp: String? get() = includeTimestamp().orElse(null)
+val ProfileDnsLogging.includeTimestamp: String?
+    get() = includeTimestamp().orElse(null)
 
 /** include-view. Default: `yes`. */
-val ProfileDnsLogging.includeView: String? get() = includeView().orElse(null)
+val ProfileDnsLogging.includeView: String?
+    get() = includeView().orElse(null)
 
 /** log-publisher. */
-val ProfileDnsLogging.logPublisher: String? get() = logPublisher().orElse(null)
+val ProfileDnsLogging.logPublisher: String?
+    get() = logPublisher().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileDnsLogging.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileDnsLogging.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val ProfileFasthttp.appService: String? get() = appService().orElse(null)
+val ProfileFasthttp.appService: String?
+    get() = appService().orElse(null)
 
 /** client-close-timeout. Default: `5`. */
-val ProfileFasthttp.clientCloseTimeout: Long? get() = clientCloseTimeout().orNull()
+val ProfileFasthttp.clientCloseTimeout: Long?
+    get() = clientCloseTimeout().orNull()
 
 /** connpool-idle-timeout-override. Default: `0`. */
-val ProfileFasthttp.connpoolIdleTimeoutOverride: Long? get() = connpoolIdleTimeoutOverride().orNull()
+val ProfileFasthttp.connpoolIdleTimeoutOverride: Long?
+    get() = connpoolIdleTimeoutOverride().orNull()
 
 /** connpool-max-reuse. Default: `0`. */
-val ProfileFasthttp.connpoolMaxReuse: Long? get() = connpoolMaxReuse().orNull()
+val ProfileFasthttp.connpoolMaxReuse: Long?
+    get() = connpoolMaxReuse().orNull()
 
 /** connpool-max-size. Default: `2048`. */
-val ProfileFasthttp.connpoolMaxSize: Long? get() = connpoolMaxSize().orNull()
+val ProfileFasthttp.connpoolMaxSize: Long?
+    get() = connpoolMaxSize().orNull()
 
 /** connpool-min-size. Default: `4`. */
-val ProfileFasthttp.connpoolMinSize: Long? get() = connpoolMinSize().orNull()
+val ProfileFasthttp.connpoolMinSize: Long?
+    get() = connpoolMinSize().orNull()
 
 /** connpool-replenish. Default: `enabled`. */
-val ProfileFasthttp.connpoolReplenish: String? get() = connpoolReplenish().orElse(null)
+val ProfileFasthttp.connpoolReplenish: String?
+    get() = connpoolReplenish().orElse(null)
 
 /** connpool-step. Default: `4`. */
-val ProfileFasthttp.connpoolStep: Long? get() = connpoolStep().orNull()
+val ProfileFasthttp.connpoolStep: Long?
+    get() = connpoolStep().orNull()
 
 /** defaults-from. */
-val ProfileFasthttp.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileFasthttp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileFasthttp.description: String? get() = description().orElse(null)
+val ProfileFasthttp.description: String?
+    get() = description().orElse(null)
 
 /** force-http-10-response. Default: `disabled`. */
-val ProfileFasthttp.forceHttp10Response: String? get() = forceHttp10Response().orElse(null)
+val ProfileFasthttp.forceHttp10Response: String?
+    get() = forceHttp10Response().orElse(null)
 
 /** hardware-syn-cookie. Default: `disabled`. */
-val ProfileFasthttp.hardwareSynCookie: String? get() = hardwareSynCookie().orElse(null)
+val ProfileFasthttp.hardwareSynCookie: String?
+    get() = hardwareSynCookie().orElse(null)
 
 /** header-insert. */
-val ProfileFasthttp.headerInsert: String? get() = headerInsert().orElse(null)
+val ProfileFasthttp.headerInsert: String?
+    get() = headerInsert().orElse(null)
 
 /** http-11-close-workarounds. Default: `disabled`. */
-val ProfileFasthttp.http11CloseWorkarounds: String? get() = http11CloseWorkarounds().orElse(null)
+val ProfileFasthttp.http11CloseWorkarounds: String?
+    get() = http11CloseWorkarounds().orElse(null)
 
 /** idle-timeout. Default: `300`. */
-val ProfileFasthttp.idleTimeout: Long? get() = idleTimeout().orNull()
+val ProfileFasthttp.idleTimeout: Long?
+    get() = idleTimeout().orNull()
 
 /** insert-xforwarded-for. Default: `disabled`. */
-val ProfileFasthttp.insertXforwardedFor: String? get() = insertXforwardedFor().orElse(null)
+val ProfileFasthttp.insertXforwardedFor: String?
+    get() = insertXforwardedFor().orElse(null)
 
 /** layer-7. Default: `enabled`. */
-val ProfileFasthttp.layer7: String? get() = layer7().orElse(null)
+val ProfileFasthttp.layer7: String?
+    get() = layer7().orElse(null)
 
 /** max-header-size. Default: `32768`. */
-val ProfileFasthttp.maxHeaderSize: Long? get() = maxHeaderSize().orNull()
+val ProfileFasthttp.maxHeaderSize: Long?
+    get() = maxHeaderSize().orNull()
 
 /** max-requests. Default: `0`. */
-val ProfileFasthttp.maxRequests: Long? get() = maxRequests().orNull()
+val ProfileFasthttp.maxRequests: Long?
+    get() = maxRequests().orNull()
 
 /** mss-override. Default: `0`. */
-val ProfileFasthttp.mssOverride: Long? get() = mssOverride().orNull()
+val ProfileFasthttp.mssOverride: Long?
+    get() = mssOverride().orNull()
 
 /** tm-partition. Default: `Common`. */
-val ProfileFasthttp.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileFasthttp.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** receive-window-size. */
-val ProfileFasthttp.receiveWindowSize: Long? get() = receiveWindowSize().orNull()
+val ProfileFasthttp.receiveWindowSize: Long?
+    get() = receiveWindowSize().orNull()
 
 /** reset-on-timeout. Default: `enabled`. */
-val ProfileFasthttp.resetOnTimeout: String? get() = resetOnTimeout().orElse(null)
+val ProfileFasthttp.resetOnTimeout: String?
+    get() = resetOnTimeout().orElse(null)
 
 /** server-close-timeout. Default: `5`. */
-val ProfileFasthttp.serverCloseTimeout: Long? get() = serverCloseTimeout().orNull()
+val ProfileFasthttp.serverCloseTimeout: Long?
+    get() = serverCloseTimeout().orNull()
 
 /** server-sack. Default: `disabled`. */
-val ProfileFasthttp.serverSack: String? get() = serverSack().orElse(null)
+val ProfileFasthttp.serverSack: String?
+    get() = serverSack().orElse(null)
 
 /** server-timestamp. Default: `disabled`. */
-val ProfileFasthttp.serverTimestamp: String? get() = serverTimestamp().orElse(null)
+val ProfileFasthttp.serverTimestamp: String?
+    get() = serverTimestamp().orElse(null)
 
 /** unclean-shutdown. Default: `disabled`. */
-val ProfileFasthttp.uncleanShutdown: String? get() = uncleanShutdown().orElse(null)
+val ProfileFasthttp.uncleanShutdown: String?
+    get() = uncleanShutdown().orElse(null)
 
 /** app-service. */
-val ProfileFastl4.appService: String? get() = appService().orElse(null)
+val ProfileFastl4.appService: String?
+    get() = appService().orElse(null)
 
 /** client-timeout. Default: `30`. */
-val ProfileFastl4.clientTimeout: Long? get() = clientTimeout().orNull()
+val ProfileFastl4.clientTimeout: Long?
+    get() = clientTimeout().orNull()
 
 /** defaults-from. */
-val ProfileFastl4.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileFastl4.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileFastl4.description: String? get() = description().orElse(null)
+val ProfileFastl4.description: String?
+    get() = description().orElse(null)
 
 /** explicit-flow-migration. Default: `disabled`. */
-val ProfileFastl4.explicitFlowMigration: String? get() = explicitFlowMigration().orElse(null)
+val ProfileFastl4.explicitFlowMigration: String?
+    get() = explicitFlowMigration().orElse(null)
 
 /** hardware-syn-cookie. Default: `disabled`. */
-val ProfileFastl4.hardwareSynCookie: String? get() = hardwareSynCookie().orElse(null)
+val ProfileFastl4.hardwareSynCookie: String?
+    get() = hardwareSynCookie().orElse(null)
 
 /** idle-timeout. Default: `300`. */
-val ProfileFastl4.idleTimeout: String? get() = idleTimeout().orElse(null)
+val ProfileFastl4.idleTimeout: String?
+    get() = idleTimeout().orElse(null)
 
 /** ip-df-mode. Default: `preserve`. */
-val ProfileFastl4.ipDfMode: String? get() = ipDfMode().orElse(null)
+val ProfileFastl4.ipDfMode: String?
+    get() = ipDfMode().orElse(null)
 
 /** ip-tos-to-client. Default: `65535`. */
-val ProfileFastl4.ipTosToClient: String? get() = ipTosToClient().orElse(null)
+val ProfileFastl4.ipTosToClient: String?
+    get() = ipTosToClient().orElse(null)
 
 /** ip-tos-to-server. Default: `65535`. */
-val ProfileFastl4.ipTosToServer: String? get() = ipTosToServer().orElse(null)
+val ProfileFastl4.ipTosToServer: String?
+    get() = ipTosToServer().orElse(null)
 
 /** ip-ttl-mode. Default: `decrement`. */
-val ProfileFastl4.ipTtlMode: String? get() = ipTtlMode().orElse(null)
+val ProfileFastl4.ipTtlMode: String?
+    get() = ipTtlMode().orElse(null)
 
 /** ip-ttl-v4. Default: `255`. */
-val ProfileFastl4.ipTtlV4: Long? get() = ipTtlV4().orNull()
+val ProfileFastl4.ipTtlV4: Long?
+    get() = ipTtlV4().orNull()
 
 /** ip-ttl-v6. Default: `64`. */
-val ProfileFastl4.ipTtlV6: Long? get() = ipTtlV6().orNull()
+val ProfileFastl4.ipTtlV6: Long?
+    get() = ipTtlV6().orNull()
 
 /** keep-alive-interval. Default: `0`. */
-val ProfileFastl4.keepAliveInterval: String? get() = keepAliveInterval().orElse(null)
+val ProfileFastl4.keepAliveInterval: String?
+    get() = keepAliveInterval().orElse(null)
 
 /** late-binding. Default: `disabled`. */
-val ProfileFastl4.lateBinding: String? get() = lateBinding().orElse(null)
+val ProfileFastl4.lateBinding: String?
+    get() = lateBinding().orElse(null)
 
 /** link-qos-to-client. Default: `65535`. */
-val ProfileFastl4.linkQosToClient: String? get() = linkQosToClient().orElse(null)
+val ProfileFastl4.linkQosToClient: String?
+    get() = linkQosToClient().orElse(null)
 
 /** link-qos-to-server. Default: `65535`. */
-val ProfileFastl4.linkQosToServer: String? get() = linkQosToServer().orElse(null)
+val ProfileFastl4.linkQosToServer: String?
+    get() = linkQosToServer().orElse(null)
 
 /** loose-close. Default: `disabled`. */
-val ProfileFastl4.looseClose: String? get() = looseClose().orElse(null)
+val ProfileFastl4.looseClose: String?
+    get() = looseClose().orElse(null)
 
 /** loose-initialization. Default: `disabled`. */
-val ProfileFastl4.looseInitialization: String? get() = looseInitialization().orElse(null)
+val ProfileFastl4.looseInitialization: String?
+    get() = looseInitialization().orElse(null)
 
 /** mss-override. Default: `0`. */
-val ProfileFastl4.mssOverride: Long? get() = mssOverride().orNull()
+val ProfileFastl4.mssOverride: Long?
+    get() = mssOverride().orNull()
 
 /** tm-partition. Default: `Common`. */
-val ProfileFastl4.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileFastl4.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** priority-to-client. Default: `65535`. */
-val ProfileFastl4.priorityToClient: String? get() = priorityToClient().orElse(null)
+val ProfileFastl4.priorityToClient: String?
+    get() = priorityToClient().orElse(null)
 
 /** priority-to-server. Default: `65535`. */
-val ProfileFastl4.priorityToServer: String? get() = priorityToServer().orElse(null)
+val ProfileFastl4.priorityToServer: String?
+    get() = priorityToServer().orElse(null)
 
 /** pva-acceleration. Default: `full`. */
-val ProfileFastl4.pvaAcceleration: String? get() = pvaAcceleration().orElse(null)
+val ProfileFastl4.pvaAcceleration: String?
+    get() = pvaAcceleration().orElse(null)
 
 /** pva-dynamic-client-packets. Default: `1`. */
-val ProfileFastl4.pvaDynamicClientPackets: Long? get() = pvaDynamicClientPackets().orNull()
+val ProfileFastl4.pvaDynamicClientPackets: Long?
+    get() = pvaDynamicClientPackets().orNull()
 
 /** pva-dynamic-server-packets. Default: `0`. */
-val ProfileFastl4.pvaDynamicServerPackets: Long? get() = pvaDynamicServerPackets().orNull()
+val ProfileFastl4.pvaDynamicServerPackets: Long?
+    get() = pvaDynamicServerPackets().orNull()
 
 /** pva-flow-aging. Default: `enabled`. */
-val ProfileFastl4.pvaFlowAging: String? get() = pvaFlowAging().orElse(null)
+val ProfileFastl4.pvaFlowAging: String?
+    get() = pvaFlowAging().orElse(null)
 
 /** pva-flow-evict. Default: `enabled`. */
-val ProfileFastl4.pvaFlowEvict: String? get() = pvaFlowEvict().orElse(null)
+val ProfileFastl4.pvaFlowEvict: String?
+    get() = pvaFlowEvict().orElse(null)
 
 /** pva-offload-dynamic. Default: `enabled`. */
-val ProfileFastl4.pvaOffloadDynamic: String? get() = pvaOffloadDynamic().orElse(null)
+val ProfileFastl4.pvaOffloadDynamic: String?
+    get() = pvaOffloadDynamic().orElse(null)
 
 /** pva-offload-state. Default: `embryonic`. */
-val ProfileFastl4.pvaOffloadState: String? get() = pvaOffloadState().orElse(null)
+val ProfileFastl4.pvaOffloadState: String?
+    get() = pvaOffloadState().orElse(null)
 
 /** reassemble-fragments. Default: `enabled`. */
-val ProfileFastl4.reassembleFragments: String? get() = reassembleFragments().orElse(null)
+val ProfileFastl4.reassembleFragments: String?
+    get() = reassembleFragments().orElse(null)
 
 /** receive-window-size. */
-val ProfileFastl4.receiveWindowSize: Long? get() = receiveWindowSize().orNull()
+val ProfileFastl4.receiveWindowSize: Long?
+    get() = receiveWindowSize().orNull()
 
 /** reset-on-timeout. */
-val ProfileFastl4.resetOnTimeout: String? get() = resetOnTimeout().orElse(null)
+val ProfileFastl4.resetOnTimeout: String?
+    get() = resetOnTimeout().orElse(null)
 
 /** rtt-from-client. Default: `disabled`. */
-val ProfileFastl4.rttFromClient: String? get() = rttFromClient().orElse(null)
+val ProfileFastl4.rttFromClient: String?
+    get() = rttFromClient().orElse(null)
 
 /** rtt-from-server. Default: `disabled`. */
-val ProfileFastl4.rttFromServer: String? get() = rttFromServer().orElse(null)
+val ProfileFastl4.rttFromServer: String?
+    get() = rttFromServer().orElse(null)
 
 /** server-sack. Default: `disabled`. */
-val ProfileFastl4.serverSack: String? get() = serverSack().orElse(null)
+val ProfileFastl4.serverSack: String?
+    get() = serverSack().orElse(null)
 
 /** server-timestamp. Default: `disabled`. */
-val ProfileFastl4.serverTimestamp: String? get() = serverTimestamp().orElse(null)
+val ProfileFastl4.serverTimestamp: String?
+    get() = serverTimestamp().orElse(null)
 
 /** software-syn-cookie. Default: `disabled`. */
-val ProfileFastl4.softwareSynCookie: String? get() = softwareSynCookie().orElse(null)
+val ProfileFastl4.softwareSynCookie: String?
+    get() = softwareSynCookie().orElse(null)
 
 /** syn-cookie-enable. Default: `enabled`. */
-val ProfileFastl4.synCookieEnable: String? get() = synCookieEnable().orElse(null)
+val ProfileFastl4.synCookieEnable: String?
+    get() = synCookieEnable().orElse(null)
 
 /** syn-cookie-whitelist. Default: `disabled`. */
-val ProfileFastl4.synCookieWhitelist: String? get() = synCookieWhitelist().orElse(null)
+val ProfileFastl4.synCookieWhitelist: String?
+    get() = synCookieWhitelist().orElse(null)
 
 /** tcp-close-timeout. Default: `5`. */
-val ProfileFastl4.tcpCloseTimeout: String? get() = tcpCloseTimeout().orElse(null)
+val ProfileFastl4.tcpCloseTimeout: String?
+    get() = tcpCloseTimeout().orElse(null)
 
 /** tcp-generate-isn. */
-val ProfileFastl4.tcpGenerateIsn: String? get() = tcpGenerateIsn().orElse(null)
+val ProfileFastl4.tcpGenerateIsn: String?
+    get() = tcpGenerateIsn().orElse(null)
 
 /** tcp-handshake-timeout. Default: `5`. */
-val ProfileFastl4.tcpHandshakeTimeout: String? get() = tcpHandshakeTimeout().orElse(null)
+val ProfileFastl4.tcpHandshakeTimeout: String?
+    get() = tcpHandshakeTimeout().orElse(null)
 
 /** tcp-strip-sack. */
-val ProfileFastl4.tcpStripSack: String? get() = tcpStripSack().orElse(null)
+val ProfileFastl4.tcpStripSack: String?
+    get() = tcpStripSack().orElse(null)
 
 /** tcp-time-wait-timeout. Default: `0`. */
-val ProfileFastl4.tcpTimeWaitTimeout: Long? get() = tcpTimeWaitTimeout().orNull()
+val ProfileFastl4.tcpTimeWaitTimeout: Long?
+    get() = tcpTimeWaitTimeout().orNull()
 
 /** tcp-timestamp-mode. Default: `preserve`. */
-val ProfileFastl4.tcpTimestampMode: String? get() = tcpTimestampMode().orElse(null)
+val ProfileFastl4.tcpTimestampMode: String?
+    get() = tcpTimestampMode().orElse(null)
 
 /** tcp-wscale-mode. Default: `preserve`. */
-val ProfileFastl4.tcpWscaleMode: String? get() = tcpWscaleMode().orElse(null)
+val ProfileFastl4.tcpWscaleMode: String?
+    get() = tcpWscaleMode().orElse(null)
 
 /** timeout-recovery. Default: `disconnect`. */
-val ProfileFastl4.timeoutRecovery: String? get() = timeoutRecovery().orElse(null)
+val ProfileFastl4.timeoutRecovery: String?
+    get() = timeoutRecovery().orElse(null)
 
 /** app-service. */
-val ProfileFix.appService: String? get() = appService().orElse(null)
+val ProfileFix.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileFix.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileFix.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileFix.description: String? get() = description().orElse(null)
+val ProfileFix.description: String?
+    get() = description().orElse(null)
 
 /** error-action. Default: `dont-forward`. */
-val ProfileFix.errorAction: String? get() = errorAction().orElse(null)
+val ProfileFix.errorAction: String?
+    get() = errorAction().orElse(null)
 
 /** full-logon-parsing. Default: `true`. */
-val ProfileFix.fullLogonParsing: String? get() = fullLogonParsing().orElse(null)
+val ProfileFix.fullLogonParsing: String?
+    get() = fullLogonParsing().orElse(null)
 
 /** message-log-publisher. */
-val ProfileFix.messageLogPublisher: String? get() = messageLogPublisher().orElse(null)
+val ProfileFix.messageLogPublisher: String?
+    get() = messageLogPublisher().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileFix.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileFix.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** quick-parsing. Default: `false`. */
-val ProfileFix.quickParsing: String? get() = quickParsing().orElse(null)
+val ProfileFix.quickParsing: String?
+    get() = quickParsing().orElse(null)
 
 /** report-log-publisher. */
-val ProfileFix.reportLogPublisher: String? get() = reportLogPublisher().orElse(null)
+val ProfileFix.reportLogPublisher: String?
+    get() = reportLogPublisher().orElse(null)
 
 /** response-parsing. Default: `false`. */
-val ProfileFix.responseParsing: String? get() = responseParsing().orElse(null)
+val ProfileFix.responseParsing: String?
+    get() = responseParsing().orElse(null)
 
 /** sender-tag-class. */
-val ProfileFix.senderTagClass: String? get() = senderTagClass().orElse(null)
+val ProfileFix.senderTagClass: String?
+    get() = senderTagClass().orElse(null)
 
 /** statistics-sample-interval. Default: `20`. */
-val ProfileFix.statisticsSampleInterval: Long? get() = statisticsSampleInterval().orNull()
+val ProfileFix.statisticsSampleInterval: Long?
+    get() = statisticsSampleInterval().orNull()
 
 /** allow-ftps. Default: `disabled`. */
-val ProfileFtp.allowFtps: String? get() = allowFtps().orElse(null)
+val ProfileFtp.allowFtps: String?
+    get() = allowFtps().orElse(null)
 
 /** app-service. */
-val ProfileFtp.appService: String? get() = appService().orElse(null)
+val ProfileFtp.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileFtp.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileFtp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileFtp.description: String? get() = description().orElse(null)
+val ProfileFtp.description: String?
+    get() = description().orElse(null)
 
 /** inherit-parent-profile. Default: `disabled`. */
-val ProfileFtp.inheritParentProfile: String? get() = inheritParentProfile().orElse(null)
+val ProfileFtp.inheritParentProfile: String?
+    get() = inheritParentProfile().orElse(null)
 
 /** inherit-vlan-list. Default: `disabled`. */
-val ProfileFtp.inheritVlanList: String? get() = inheritVlanList().orElse(null)
+val ProfileFtp.inheritVlanList: String?
+    get() = inheritVlanList().orElse(null)
 
 /** log-profile. */
-val ProfileFtp.logProfile: String? get() = logProfile().orElse(null)
+val ProfileFtp.logProfile: String?
+    get() = logProfile().orElse(null)
 
 /** log-publisher. */
-val ProfileFtp.logPublisher: String? get() = logPublisher().orElse(null)
+val ProfileFtp.logPublisher: String?
+    get() = logPublisher().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileFtp.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileFtp.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** port. Default: `20`. */
-val ProfileFtp.port: Long? get() = port().orNull()
+val ProfileFtp.port: Long?
+    get() = port().orNull()
 
 /** security. */
-val ProfileFtp.security: String? get() = security().orElse(null)
+val ProfileFtp.security: String?
+    get() = security().orElse(null)
 
 /** translate-extended. Default: `enabled`. */
-val ProfileFtp.translateExtended: String? get() = translateExtended().orElse(null)
+val ProfileFtp.translateExtended: String?
+    get() = translateExtended().orElse(null)
 
 /** app-service. */
-val ProfileGtp.appService: String? get() = appService().orElse(null)
+val ProfileGtp.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileGtp.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileGtp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileGtp.description: String? get() = description().orElse(null)
+val ProfileGtp.description: String?
+    get() = description().orElse(null)
 
 /** ingress-max. Default: `0`. */
-val ProfileGtp.ingressMax: Long? get() = ingressMax().orNull()
+val ProfileGtp.ingressMax: Long?
+    get() = ingressMax().orNull()
 
 /** tm-partition. Default: `Common`. */
-val ProfileGtp.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileGtp.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val ProfileHtml.appService: String? get() = appService().orElse(null)
+val ProfileHtml.appService: String?
+    get() = appService().orElse(null)
 
 /** content-detection. Default: `disabled`. */
-val ProfileHtml.contentDetection: String? get() = contentDetection().orElse(null)
+val ProfileHtml.contentDetection: String?
+    get() = contentDetection().orElse(null)
 
 /** content-selection. */
-val ProfileHtml.contentSelection: String? get() = contentSelection().orElse(null)
+val ProfileHtml.contentSelection: String?
+    get() = contentSelection().orElse(null)
 
 /** defaults-from. */
-val ProfileHtml.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileHtml.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileHtml.description: String? get() = description().orElse(null)
+val ProfileHtml.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileHtml.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileHtml.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** rules. */
-val ProfileHtml.rules: List<String>? get() = rules().orElse(null)
+val ProfileHtml.rules: List<String>?
+    get() = rules().orElse(null)
 
 /** accept-xff. Default: `disabled`. */
-val ProfileHttp.acceptXff: String? get() = acceptXff().orElse(null)
+val ProfileHttp.acceptXff: String?
+    get() = acceptXff().orElse(null)
 
 /** app-service. */
-val ProfileHttp.appService: String? get() = appService().orElse(null)
+val ProfileHttp.appService: String?
+    get() = appService().orElse(null)
 
 /** basic-auth-realm. */
-val ProfileHttp.basicAuthRealm: String? get() = basicAuthRealm().orElse(null)
+val ProfileHttp.basicAuthRealm: String?
+    get() = basicAuthRealm().orElse(null)
 
 /** defaults-from. */
-val ProfileHttp.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileHttp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileHttp.description: String? get() = description().orElse(null)
+val ProfileHttp.description: String?
+    get() = description().orElse(null)
 
 /** encrypt-cookie-secret. */
-val ProfileHttp.encryptCookieSecret: String? get() = encryptCookieSecret().orElse(null)
+val ProfileHttp.encryptCookieSecret: String?
+    get() = encryptCookieSecret().orElse(null)
 
 /** encrypt-cookies. */
-val ProfileHttp.encryptCookies: String? get() = encryptCookies().orElse(null)
+val ProfileHttp.encryptCookies: String?
+    get() = encryptCookies().orElse(null)
 
 /** fallback-host. */
-val ProfileHttp.fallbackHost: String? get() = fallbackHost().orElse(null)
+val ProfileHttp.fallbackHost: String?
+    get() = fallbackHost().orElse(null)
 
 /** fallback-status-codes. */
-val ProfileHttp.fallbackStatusCodes: String? get() = fallbackStatusCodes().orElse(null)
+val ProfileHttp.fallbackStatusCodes: String?
+    get() = fallbackStatusCodes().orElse(null)
 
 /** header-erase. */
-val ProfileHttp.headerErase: String? get() = headerErase().orElse(null)
+val ProfileHttp.headerErase: String?
+    get() = headerErase().orElse(null)
 
 /** header-insert. */
-val ProfileHttp.headerInsert: String? get() = headerInsert().orElse(null)
+val ProfileHttp.headerInsert: String?
+    get() = headerInsert().orElse(null)
 
 /** insert-xforwarded-for. Default: `disabled`. */
-val ProfileHttp.insertXforwardedFor: String? get() = insertXforwardedFor().orElse(null)
+val ProfileHttp.insertXforwardedFor: String?
+    get() = insertXforwardedFor().orElse(null)
 
 /** lws-separator. */
-val ProfileHttp.lwsSeparator: String? get() = lwsSeparator().orElse(null)
+val ProfileHttp.lwsSeparator: String?
+    get() = lwsSeparator().orElse(null)
 
 /** lws-width. Default: `80`. */
-val ProfileHttp.lwsWidth: Long? get() = lwsWidth().orNull()
+val ProfileHttp.lwsWidth: Long?
+    get() = lwsWidth().orNull()
 
 /** oneconnect-transformations. */
-val ProfileHttp.oneconnectTransformations: String? get() = oneconnectTransformations().orElse(null)
+val ProfileHttp.oneconnectTransformations: String?
+    get() = oneconnectTransformations().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileHttp.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileHttp.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** proxy-type. Default: `reverse`. */
-val ProfileHttp.proxyType: String? get() = proxyType().orElse(null)
+val ProfileHttp.proxyType: String?
+    get() = proxyType().orElse(null)
 
 /** redirect-rewrite. Default: `none`. */
-val ProfileHttp.redirectRewrite: String? get() = redirectRewrite().orElse(null)
+val ProfileHttp.redirectRewrite: String?
+    get() = redirectRewrite().orElse(null)
 
 /** request-chunking. Default: `preserve`. */
-val ProfileHttp.requestChunking: String? get() = requestChunking().orElse(null)
+val ProfileHttp.requestChunking: String?
+    get() = requestChunking().orElse(null)
 
 /** response-chunking. Default: `preserve`. */
-val ProfileHttp.responseChunking: String? get() = responseChunking().orElse(null)
+val ProfileHttp.responseChunking: String?
+    get() = responseChunking().orElse(null)
 
 /** response-headers-permitted. */
-val ProfileHttp.responseHeadersPermitted: String? get() = responseHeadersPermitted().orElse(null)
+val ProfileHttp.responseHeadersPermitted: String?
+    get() = responseHeadersPermitted().orElse(null)
 
 /** server-agent-name. Default: `BigIP`. */
-val ProfileHttp.serverAgentName: String? get() = serverAgentName().orElse(null)
+val ProfileHttp.serverAgentName: String?
+    get() = serverAgentName().orElse(null)
 
 /** via-host-name. */
-val ProfileHttp.viaHostName: String? get() = viaHostName().orElse(null)
+val ProfileHttp.viaHostName: String?
+    get() = viaHostName().orElse(null)
 
 /** via-request. Default: `preserve`. */
-val ProfileHttp.viaRequest: String? get() = viaRequest().orElse(null)
+val ProfileHttp.viaRequest: String?
+    get() = viaRequest().orElse(null)
 
 /** via-response. Default: `preserve`. */
-val ProfileHttp.viaResponse: String? get() = viaResponse().orElse(null)
+val ProfileHttp.viaResponse: String?
+    get() = viaResponse().orElse(null)
 
 /** xff-alternative-names. */
-val ProfileHttp.xffAlternativeNames: String? get() = xffAlternativeNames().orElse(null)
+val ProfileHttp.xffAlternativeNames: String?
+    get() = xffAlternativeNames().orElse(null)
 
 /** allow-http-10. */
-val ProfileHttpCompression.allowHttp10: String? get() = allowHttp10().orElse(null)
+val ProfileHttpCompression.allowHttp10: String?
+    get() = allowHttp10().orElse(null)
 
 /** app-service. */
-val ProfileHttpCompression.appService: String? get() = appService().orElse(null)
+val ProfileHttpCompression.appService: String?
+    get() = appService().orElse(null)
 
 /** browser-workarounds. */
-val ProfileHttpCompression.browserWorkarounds: String? get() = browserWorkarounds().orElse(null)
+val ProfileHttpCompression.browserWorkarounds: String?
+    get() = browserWorkarounds().orElse(null)
 
 /** buffer-size. */
-val ProfileHttpCompression.bufferSize: Long? get() = bufferSize().orNull()
+val ProfileHttpCompression.bufferSize: Long?
+    get() = bufferSize().orNull()
 
 /** content-type-exclude. */
-val ProfileHttpCompression.contentTypeExclude: String? get() = contentTypeExclude().orElse(null)
+val ProfileHttpCompression.contentTypeExclude: String?
+    get() = contentTypeExclude().orElse(null)
 
 /** content-type-include. */
-val ProfileHttpCompression.contentTypeInclude: String? get() = contentTypeInclude().orElse(null)
+val ProfileHttpCompression.contentTypeInclude: String?
+    get() = contentTypeInclude().orElse(null)
 
 /** cpu-saver. */
-val ProfileHttpCompression.cpuSaver: String? get() = cpuSaver().orElse(null)
+val ProfileHttpCompression.cpuSaver: String?
+    get() = cpuSaver().orElse(null)
 
 /** cpu-saver-high. Default: `90`. */
-val ProfileHttpCompression.cpuSaverHigh: Long? get() = cpuSaverHigh().orNull()
+val ProfileHttpCompression.cpuSaverHigh: Long?
+    get() = cpuSaverHigh().orNull()
 
 /** cpu-saver-low. Default: `75`. */
-val ProfileHttpCompression.cpuSaverLow: Long? get() = cpuSaverLow().orNull()
+val ProfileHttpCompression.cpuSaverLow: Long?
+    get() = cpuSaverLow().orNull()
 
 /** defaults-from. */
-val ProfileHttpCompression.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileHttpCompression.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileHttpCompression.description: String? get() = description().orElse(null)
+val ProfileHttpCompression.description: String?
+    get() = description().orElse(null)
 
 /** gzip-level. */
-val ProfileHttpCompression.gzipLevel: Long? get() = gzipLevel().orNull()
+val ProfileHttpCompression.gzipLevel: Long?
+    get() = gzipLevel().orNull()
 
 /** gzip-memory-level. */
-val ProfileHttpCompression.gzipMemoryLevel: Long? get() = gzipMemoryLevel().orNull()
+val ProfileHttpCompression.gzipMemoryLevel: Long?
+    get() = gzipMemoryLevel().orNull()
 
 /** gzip-window-size. */
-val ProfileHttpCompression.gzipWindowSize: Long? get() = gzipWindowSize().orNull()
+val ProfileHttpCompression.gzipWindowSize: Long?
+    get() = gzipWindowSize().orNull()
 
 /** keep-accept-encoding. */
-val ProfileHttpCompression.keepAcceptEncoding: String? get() = keepAcceptEncoding().orElse(null)
+val ProfileHttpCompression.keepAcceptEncoding: String?
+    get() = keepAcceptEncoding().orElse(null)
 
 /** method-prefer. Default: `deflate`. */
-val ProfileHttpCompression.methodPrefer: String? get() = methodPrefer().orElse(null)
+val ProfileHttpCompression.methodPrefer: String?
+    get() = methodPrefer().orElse(null)
 
 /** min-size. */
-val ProfileHttpCompression.minSize: Long? get() = minSize().orNull()
+val ProfileHttpCompression.minSize: Long?
+    get() = minSize().orNull()
 
 /** tm-partition. Default: `Common`. */
-val ProfileHttpCompression.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileHttpCompression.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** selective. */
-val ProfileHttpCompression.selective: String? get() = selective().orElse(null)
+val ProfileHttpCompression.selective: String?
+    get() = selective().orElse(null)
 
 /** uri-exclude. */
-val ProfileHttpCompression.uriExclude: String? get() = uriExclude().orElse(null)
+val ProfileHttpCompression.uriExclude: String?
+    get() = uriExclude().orElse(null)
 
 /** uri-include. */
-val ProfileHttpCompression.uriInclude: String? get() = uriInclude().orElse(null)
+val ProfileHttpCompression.uriInclude: String?
+    get() = uriInclude().orElse(null)
 
 /** vary-header. */
-val ProfileHttpCompression.varyHeader: String? get() = varyHeader().orElse(null)
+val ProfileHttpCompression.varyHeader: String?
+    get() = varyHeader().orElse(null)
 
 /** app-service. */
-val ProfileHttpProxyConnect.appService: String? get() = appService().orElse(null)
+val ProfileHttpProxyConnect.appService: String?
+    get() = appService().orElse(null)
 
 /** default-state. Default: `enabled`. */
-val ProfileHttpProxyConnect.defaultState: String? get() = defaultState().orElse(null)
+val ProfileHttpProxyConnect.defaultState: String?
+    get() = defaultState().orElse(null)
 
 /** defaults-from. */
-val ProfileHttpProxyConnect.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileHttpProxyConnect.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileHttpProxyConnect.description: String? get() = description().orElse(null)
+val ProfileHttpProxyConnect.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileHttpProxyConnect.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileHttpProxyConnect.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** activation-modes. Default: `alpn npn`. */
-val ProfileHttp2.activationModes: String? get() = activationModes().orElse(null)
+val ProfileHttp2.activationModes: String?
+    get() = activationModes().orElse(null)
 
 /** app-service. */
-val ProfileHttp2.appService: String? get() = appService().orElse(null)
+val ProfileHttp2.appService: String?
+    get() = appService().orElse(null)
 
 /** concurrent-streams-per-connection. Default: `10`. */
-val ProfileHttp2.concurrentStreamsPerConnection: Long? get() = concurrentStreamsPerConnection().orNull()
+val ProfileHttp2.concurrentStreamsPerConnection: Long?
+    get() = concurrentStreamsPerConnection().orNull()
 
 /** connection-idle-timeout. Default: `300`. */
-val ProfileHttp2.connectionIdleTimeout: Long? get() = connectionIdleTimeout().orNull()
+val ProfileHttp2.connectionIdleTimeout: Long?
+    get() = connectionIdleTimeout().orNull()
 
 /** defaults-from. */
-val ProfileHttp2.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileHttp2.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileHttp2.description: String? get() = description().orElse(null)
+val ProfileHttp2.description: String?
+    get() = description().orElse(null)
 
 /** enforce-tls-requirements. Default: `enabled`. */
-val ProfileHttp2.enforceTlsRequirements: String? get() = enforceTlsRequirements().orElse(null)
+val ProfileHttp2.enforceTlsRequirements: String?
+    get() = enforceTlsRequirements().orElse(null)
 
 /** frame-size. Default: `2048`. */
-val ProfileHttp2.frameSize: Long? get() = frameSize().orNull()
+val ProfileHttp2.frameSize: Long?
+    get() = frameSize().orNull()
 
 /** header-table-size. Default: `4096`. */
-val ProfileHttp2.headerTableSize: Long? get() = headerTableSize().orNull()
+val ProfileHttp2.headerTableSize: Long?
+    get() = headerTableSize().orNull()
 
 /** insert-header. Default: `disabled`. */
-val ProfileHttp2.insertHeader: String? get() = insertHeader().orElse(null)
+val ProfileHttp2.insertHeader: String?
+    get() = insertHeader().orElse(null)
 
 /** insert-header-name. Default: `X-HTTP2-Enabled`. */
-val ProfileHttp2.insertHeaderName: String? get() = insertHeaderName().orElse(null)
+val ProfileHttp2.insertHeaderName: String?
+    get() = insertHeaderName().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileHttp2.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileHttp2.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** receive-window. Default: `32`. */
-val ProfileHttp2.receiveWindow: Long? get() = receiveWindow().orNull()
+val ProfileHttp2.receiveWindow: Long?
+    get() = receiveWindow().orNull()
 
 /** write-size. Default: `16384`. */
-val ProfileHttp2.writeSize: Long? get() = writeSize().orNull()
+val ProfileHttp2.writeSize: Long?
+    get() = writeSize().orNull()
 
 /** app-service. */
-val ProfileIcap.appService: String? get() = appService().orElse(null)
+val ProfileIcap.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileIcap.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileIcap.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** header-from. */
-val ProfileIcap.headerFrom: String? get() = headerFrom().orElse(null)
+val ProfileIcap.headerFrom: String?
+    get() = headerFrom().orElse(null)
 
 /** host. */
-val ProfileIcap.host: String? get() = host().orElse(null)
+val ProfileIcap.host: String?
+    get() = host().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileIcap.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileIcap.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** preview-length. Default: `0`. */
-val ProfileIcap.previewLength: Long? get() = previewLength().orNull()
+val ProfileIcap.previewLength: Long?
+    get() = previewLength().orNull()
 
 /** referer. */
-val ProfileIcap.referer: String? get() = referer().orElse(null)
+val ProfileIcap.referer: String?
+    get() = referer().orElse(null)
 
 /** uri. */
-val ProfileIcap.uri: String? get() = uri().orElse(null)
+val ProfileIcap.uri: String?
+    get() = uri().orElse(null)
 
 /** user-agent. */
-val ProfileIcap.userAgent: String? get() = userAgent().orElse(null)
+val ProfileIcap.userAgent: String?
+    get() = userAgent().orElse(null)
 
 /** app-service. */
-val ProfileIlx.appService: String? get() = appService().orElse(null)
+val ProfileIlx.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileIlx.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileIlx.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileIlx.description: String? get() = description().orElse(null)
+val ProfileIlx.description: String?
+    get() = description().orElse(null)
 
 /** mpi-channel. */
-val ProfileIlx.mpiChannel: String? get() = mpiChannel().orElse(null)
+val ProfileIlx.mpiChannel: String?
+    get() = mpiChannel().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileIlx.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileIlx.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** plugin. */
-val ProfileIlx.plugin: String? get() = plugin().orElse(null)
+val ProfileIlx.plugin: String?
+    get() = plugin().orElse(null)
 
 /** app-service. */
-val ProfileIpother.appService: String? get() = appService().orElse(null)
+val ProfileIpother.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileIpother.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileIpother.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileIpother.description: String? get() = description().orElse(null)
+val ProfileIpother.description: String?
+    get() = description().orElse(null)
 
 /** idle-timeout. Default: `60`. */
-val ProfileIpother.idleTimeout: String? get() = idleTimeout().orElse(null)
+val ProfileIpother.idleTimeout: String?
+    get() = idleTimeout().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileIpother.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileIpother.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val ProfileIpsecalg.appService: String? get() = appService().orElse(null)
+val ProfileIpsecalg.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileIpsecalg.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileIpsecalg.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileIpsecalg.description: String? get() = description().orElse(null)
+val ProfileIpsecalg.description: String?
+    get() = description().orElse(null)
 
 /** idle-timeout. Default: `3600`. */
-val ProfileIpsecalg.idleTimeout: String? get() = idleTimeout().orElse(null)
+val ProfileIpsecalg.idleTimeout: String?
+    get() = idleTimeout().orElse(null)
 
 /** initial-connection-timeout. Default: `3`. */
-val ProfileIpsecalg.initialConnectionTimeout: Long? get() = initialConnectionTimeout().orNull()
+val ProfileIpsecalg.initialConnectionTimeout: Long?
+    get() = initialConnectionTimeout().orNull()
 
 /** log-profile. */
-val ProfileIpsecalg.logProfile: String? get() = logProfile().orElse(null)
+val ProfileIpsecalg.logProfile: String?
+    get() = logProfile().orElse(null)
 
 /** log-publisher. */
-val ProfileIpsecalg.logPublisher: String? get() = logPublisher().orElse(null)
+val ProfileIpsecalg.logPublisher: String?
+    get() = logPublisher().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileIpsecalg.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileIpsecalg.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** pending-ike-connection-limit. Default: `5`. */
-val ProfileIpsecalg.pendingIkeConnectionLimit: Long? get() = pendingIkeConnectionLimit().orNull()
+val ProfileIpsecalg.pendingIkeConnectionLimit: Long?
+    get() = pendingIkeConnectionLimit().orNull()
 
 /** app-service. */
-val ProfileMapT.appService: String? get() = appService().orElse(null)
+val ProfileMapT.appService: String?
+    get() = appService().orElse(null)
 
 /** br-pfx-ignore. Default: `disabled`. */
-val ProfileMapT.brPfxIgnore: String? get() = brPfxIgnore().orElse(null)
+val ProfileMapT.brPfxIgnore: String?
+    get() = brPfxIgnore().orElse(null)
 
 /** br-prefix. */
-val ProfileMapT.brPrefix: String? get() = brPrefix().orElse(null)
+val ProfileMapT.brPrefix: String?
+    get() = brPrefix().orElse(null)
 
 /** defaults-from. */
-val ProfileMapT.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileMapT.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileMapT.description: String? get() = description().orElse(null)
+val ProfileMapT.description: String?
+    get() = description().orElse(null)
 
 /** draft-mode. Default: `disabled`. */
-val ProfileMapT.draftMode: String? get() = draftMode().orElse(null)
+val ProfileMapT.draftMode: String?
+    get() = draftMode().orElse(null)
 
 /** ea-bits-length. Default: `32`. */
-val ProfileMapT.eaBitsLength: Long? get() = eaBitsLength().orNull()
+val ProfileMapT.eaBitsLength: Long?
+    get() = eaBitsLength().orNull()
 
 /** ip4-prefix. */
-val ProfileMapT.ip4Prefix: String? get() = ip4Prefix().orElse(null)
+val ProfileMapT.ip4Prefix: String?
+    get() = ip4Prefix().orElse(null)
 
 /** ip6-prefix. */
-val ProfileMapT.ip6Prefix: String? get() = ip6Prefix().orElse(null)
+val ProfileMapT.ip6Prefix: String?
+    get() = ip6Prefix().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileMapT.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileMapT.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** port-offset. Default: `6`. */
-val ProfileMapT.portOffset: Long? get() = portOffset().orNull()
+val ProfileMapT.portOffset: Long?
+    get() = portOffset().orNull()
 
 /** psid. Default: `0`. */
-val ProfileMapT.psid: Long? get() = psid().orNull()
+val ProfileMapT.psid: Long?
+    get() = psid().orNull()
 
 /** app-service. */
-val ProfileMblb.appService: String? get() = appService().orElse(null)
+val ProfileMblb.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileMblb.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileMblb.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileMblb.description: String? get() = description().orElse(null)
+val ProfileMblb.description: String?
+    get() = description().orElse(null)
 
 /** egress-high. */
-val ProfileMblb.egressHigh: Long? get() = egressHigh().orNull()
+val ProfileMblb.egressHigh: Long?
+    get() = egressHigh().orNull()
 
 /** egress-low. */
-val ProfileMblb.egressLow: Long? get() = egressLow().orNull()
+val ProfileMblb.egressLow: Long?
+    get() = egressLow().orNull()
 
 /** ingress-high. */
-val ProfileMblb.ingressHigh: Long? get() = ingressHigh().orNull()
+val ProfileMblb.ingressHigh: Long?
+    get() = ingressHigh().orNull()
 
 /** ingress-low. */
-val ProfileMblb.ingressLow: Long? get() = ingressLow().orNull()
+val ProfileMblb.ingressLow: Long?
+    get() = ingressLow().orNull()
 
 /** isolate-abort. */
-val ProfileMblb.isolateAbort: String? get() = isolateAbort().orElse(null)
+val ProfileMblb.isolateAbort: String?
+    get() = isolateAbort().orElse(null)
 
 /** isolate-client. */
-val ProfileMblb.isolateClient: String? get() = isolateClient().orElse(null)
+val ProfileMblb.isolateClient: String?
+    get() = isolateClient().orElse(null)
 
 /** isolate-expire. */
-val ProfileMblb.isolateExpire: String? get() = isolateExpire().orElse(null)
+val ProfileMblb.isolateExpire: String?
+    get() = isolateExpire().orElse(null)
 
 /** isolate-server. */
-val ProfileMblb.isolateServer: String? get() = isolateServer().orElse(null)
+val ProfileMblb.isolateServer: String?
+    get() = isolateServer().orElse(null)
 
 /** min-conn. */
-val ProfileMblb.minConn: Long? get() = minConn().orNull()
+val ProfileMblb.minConn: Long?
+    get() = minConn().orNull()
 
 /** shutdown-timeout. */
-val ProfileMblb.shutdownTimeout: Long? get() = shutdownTimeout().orNull()
+val ProfileMblb.shutdownTimeout: Long?
+    get() = shutdownTimeout().orNull()
 
 /** tag-ttl. */
-val ProfileMblb.tagTtl: Long? get() = tagTtl().orNull()
+val ProfileMblb.tagTtl: Long?
+    get() = tagTtl().orNull()
 
 /** app-service. */
-val ProfileMqtt.appService: String? get() = appService().orElse(null)
+val ProfileMqtt.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileMqtt.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileMqtt.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileMqtt.description: String? get() = description().orElse(null)
+val ProfileMqtt.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileMqtt.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileMqtt.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val ProfileNetflow.appService: String? get() = appService().orElse(null)
+val ProfileNetflow.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileNetflow.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileNetflow.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileNetflow.description: String? get() = description().orElse(null)
+val ProfileNetflow.description: String?
+    get() = description().orElse(null)
 
 /** netflow-version. Default: `version-5`. */
-val ProfileNetflow.netflowVersion: String? get() = netflowVersion().orElse(null)
+val ProfileNetflow.netflowVersion: String?
+    get() = netflowVersion().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileNetflow.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileNetflow.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val ProfileNtlm.appService: String? get() = appService().orElse(null)
+val ProfileNtlm.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileNtlm.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileNtlm.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileNtlm.description: String? get() = description().orElse(null)
+val ProfileNtlm.description: String?
+    get() = description().orElse(null)
 
 /** insert-cookie-domain. */
-val ProfileNtlm.insertCookieDomain: String? get() = insertCookieDomain().orElse(null)
+val ProfileNtlm.insertCookieDomain: String?
+    get() = insertCookieDomain().orElse(null)
 
 /** insert-cookie-name. */
-val ProfileNtlm.insertCookieName: String? get() = insertCookieName().orElse(null)
+val ProfileNtlm.insertCookieName: String?
+    get() = insertCookieName().orElse(null)
 
 /** insert-cookie-passphrase. */
-val ProfileNtlm.insertCookiePassphrase: String? get() = insertCookiePassphrase().orElse(null)
+val ProfileNtlm.insertCookiePassphrase: String?
+    get() = insertCookiePassphrase().orElse(null)
 
 /** key-by-cookie. */
-val ProfileNtlm.keyByCookie: String? get() = keyByCookie().orElse(null)
+val ProfileNtlm.keyByCookie: String?
+    get() = keyByCookie().orElse(null)
 
 /** key-by-cookie-name. */
-val ProfileNtlm.keyByCookieName: String? get() = keyByCookieName().orElse(null)
+val ProfileNtlm.keyByCookieName: String?
+    get() = keyByCookieName().orElse(null)
 
 /** key-by-domain. */
-val ProfileNtlm.keyByDomain: String? get() = keyByDomain().orElse(null)
+val ProfileNtlm.keyByDomain: String?
+    get() = keyByDomain().orElse(null)
 
 /** key-by-ip-address. */
-val ProfileNtlm.keyByIpAddress: String? get() = keyByIpAddress().orElse(null)
+val ProfileNtlm.keyByIpAddress: String?
+    get() = keyByIpAddress().orElse(null)
 
 /** key-by-target. */
-val ProfileNtlm.keyByTarget: String? get() = keyByTarget().orElse(null)
+val ProfileNtlm.keyByTarget: String?
+    get() = keyByTarget().orElse(null)
 
 /** key-by-user. */
-val ProfileNtlm.keyByUser: String? get() = keyByUser().orElse(null)
+val ProfileNtlm.keyByUser: String?
+    get() = keyByUser().orElse(null)
 
 /** key-by-workstation. */
-val ProfileNtlm.keyByWorkstation: String? get() = keyByWorkstation().orElse(null)
+val ProfileNtlm.keyByWorkstation: String?
+    get() = keyByWorkstation().orElse(null)
 
 /** app-service. */
-val ProfileOcspStaplingParams.appService: String? get() = appService().orElse(null)
+val ProfileOcspStaplingParams.appService: String?
+    get() = appService().orElse(null)
 
 /** cache-error-timeout. Default: `3600`. */
-val ProfileOcspStaplingParams.cacheErrorTimeout: Long? get() = cacheErrorTimeout().orNull()
+val ProfileOcspStaplingParams.cacheErrorTimeout: Long?
+    get() = cacheErrorTimeout().orNull()
 
 /** cache-timeout. Default: `-1`. */
-val ProfileOcspStaplingParams.cacheTimeout: String? get() = cacheTimeout().orElse(null)
+val ProfileOcspStaplingParams.cacheTimeout: String?
+    get() = cacheTimeout().orElse(null)
 
 /** clock-skew. Default: `300`. */
-val ProfileOcspStaplingParams.clockSkew: Long? get() = clockSkew().orNull()
+val ProfileOcspStaplingParams.clockSkew: Long?
+    get() = clockSkew().orNull()
 
 /** description. */
-val ProfileOcspStaplingParams.description: String? get() = description().orElse(null)
+val ProfileOcspStaplingParams.description: String?
+    get() = description().orElse(null)
 
 /** dns-resolver. */
-val ProfileOcspStaplingParams.dnsResolver: String? get() = dnsResolver().orElse(null)
+val ProfileOcspStaplingParams.dnsResolver: String?
+    get() = dnsResolver().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileOcspStaplingParams.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileOcspStaplingParams.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** proxy-server-pool. */
-val ProfileOcspStaplingParams.proxyServerPool: String? get() = proxyServerPool().orElse(null)
+val ProfileOcspStaplingParams.proxyServerPool: String?
+    get() = proxyServerPool().orElse(null)
 
 /** responder-url. */
-val ProfileOcspStaplingParams.responderUrl: String? get() = responderUrl().orElse(null)
+val ProfileOcspStaplingParams.responderUrl: String?
+    get() = responderUrl().orElse(null)
 
 /** sign-hash. Default: `sha256`. */
-val ProfileOcspStaplingParams.signHash: String? get() = signHash().orElse(null)
+val ProfileOcspStaplingParams.signHash: String?
+    get() = signHash().orElse(null)
 
 /** signer-cert. */
-val ProfileOcspStaplingParams.signerCert: String? get() = signerCert().orElse(null)
+val ProfileOcspStaplingParams.signerCert: String?
+    get() = signerCert().orElse(null)
 
 /** signer-key. */
-val ProfileOcspStaplingParams.signerKey: String? get() = signerKey().orElse(null)
+val ProfileOcspStaplingParams.signerKey: String?
+    get() = signerKey().orElse(null)
 
 /** signer-key-passphrase. */
-val ProfileOcspStaplingParams.signerKeyPassphrase: String? get() = signerKeyPassphrase().orElse(null)
+val ProfileOcspStaplingParams.signerKeyPassphrase: String?
+    get() = signerKeyPassphrase().orElse(null)
 
 /** status-age. Default: `0`. */
-val ProfileOcspStaplingParams.statusAge: Long? get() = statusAge().orNull()
+val ProfileOcspStaplingParams.statusAge: Long?
+    get() = statusAge().orNull()
 
 /** strict-resp-cert-check. Default: `disabled`. */
-val ProfileOcspStaplingParams.strictRespCertCheck: String? get() = strictRespCertCheck().orElse(null)
+val ProfileOcspStaplingParams.strictRespCertCheck: String?
+    get() = strictRespCertCheck().orElse(null)
 
 /** timeout. Default: `8`. */
-val ProfileOcspStaplingParams.timeout: Long? get() = timeout().orNull()
+val ProfileOcspStaplingParams.timeout: Long?
+    get() = timeout().orNull()
 
 /** trusted-ca. */
-val ProfileOcspStaplingParams.trustedCa: String? get() = trustedCa().orElse(null)
+val ProfileOcspStaplingParams.trustedCa: String?
+    get() = trustedCa().orElse(null)
 
 /** trusted-responders. */
-val ProfileOcspStaplingParams.trustedResponders: String? get() = trustedResponders().orElse(null)
+val ProfileOcspStaplingParams.trustedResponders: String?
+    get() = trustedResponders().orElse(null)
 
 /** use-proxy-server. Default: `disabled`. */
-val ProfileOcspStaplingParams.useProxyServer: String? get() = useProxyServer().orElse(null)
+val ProfileOcspStaplingParams.useProxyServer: String?
+    get() = useProxyServer().orElse(null)
 
 /** app-service. */
-val ProfileOneConnect.appService: String? get() = appService().orElse(null)
+val ProfileOneConnect.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileOneConnect.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileOneConnect.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileOneConnect.description: String? get() = description().orElse(null)
+val ProfileOneConnect.description: String?
+    get() = description().orElse(null)
 
 /** idle-timeout-override. Default: `0`. */
-val ProfileOneConnect.idleTimeoutOverride: String? get() = idleTimeoutOverride().orElse(null)
+val ProfileOneConnect.idleTimeoutOverride: String?
+    get() = idleTimeoutOverride().orElse(null)
 
 /** limit-type. Default: `none`. */
-val ProfileOneConnect.limitType: String? get() = limitType().orElse(null)
+val ProfileOneConnect.limitType: String?
+    get() = limitType().orElse(null)
 
 /** max-age. Default: `-1`. */
-val ProfileOneConnect.maxAge: Long? get() = maxAge().orNull()
+val ProfileOneConnect.maxAge: Long?
+    get() = maxAge().orNull()
 
 /** max-reuse. Default: `-1`. */
-val ProfileOneConnect.maxReuse: Long? get() = maxReuse().orNull()
+val ProfileOneConnect.maxReuse: Long?
+    get() = maxReuse().orNull()
 
 /** max-size. Default: `-1`. */
-val ProfileOneConnect.maxSize: Long? get() = maxSize().orNull()
+val ProfileOneConnect.maxSize: Long?
+    get() = maxSize().orNull()
 
 /** tm-partition. Default: `Common`. */
-val ProfileOneConnect.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileOneConnect.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** share-pools. Default: `disabled`. */
-val ProfileOneConnect.sharePools: String? get() = sharePools().orElse(null)
+val ProfileOneConnect.sharePools: String?
+    get() = sharePools().orElse(null)
 
 /** source-mask. */
-val ProfileOneConnect.sourceMask: String? get() = sourceMask().orElse(null)
+val ProfileOneConnect.sourceMask: String?
+    get() = sourceMask().orElse(null)
 
 /** announce-after-failover. Default: `disabled`. */
-val ProfilePcp.announceAfterFailover: String? get() = announceAfterFailover().orElse(null)
+val ProfilePcp.announceAfterFailover: String?
+    get() = announceAfterFailover().orElse(null)
 
 /** announce-multicast. Default: `10`. */
-val ProfilePcp.announceMulticast: Long? get() = announceMulticast().orNull()
+val ProfilePcp.announceMulticast: Long?
+    get() = announceMulticast().orNull()
 
 /** app-service. */
-val ProfilePcp.appService: String? get() = appService().orElse(null)
+val ProfilePcp.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfilePcp.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfilePcp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfilePcp.description: String? get() = description().orElse(null)
+val ProfilePcp.description: String?
+    get() = description().orElse(null)
 
 /** listening-port. Default: `5351`. */
-val ProfilePcp.listeningPort: Long? get() = listeningPort().orNull()
+val ProfilePcp.listeningPort: Long?
+    get() = listeningPort().orNull()
 
 /** map-filter-limit. Default: `1`. */
-val ProfilePcp.mapFilterLimit: Long? get() = mapFilterLimit().orNull()
+val ProfilePcp.mapFilterLimit: Long?
+    get() = mapFilterLimit().orNull()
 
 /** map-limit-per-client. Default: `65535`. */
-val ProfilePcp.mapLimitPerClient: Long? get() = mapLimitPerClient().orNull()
+val ProfilePcp.mapLimitPerClient: Long?
+    get() = mapLimitPerClient().orNull()
 
 /** map-recycle-delay. Default: `60`. */
-val ProfilePcp.mapRecycleDelay: Long? get() = mapRecycleDelay().orNull()
+val ProfilePcp.mapRecycleDelay: Long?
+    get() = mapRecycleDelay().orNull()
 
 /** max-mapping-lifetime. Default: `86400`. */
-val ProfilePcp.maxMappingLifetime: Long? get() = maxMappingLifetime().orNull()
+val ProfilePcp.maxMappingLifetime: Long?
+    get() = maxMappingLifetime().orNull()
 
 /** min-mapping-lifetime. Default: `600`. */
-val ProfilePcp.minMappingLifetime: Long? get() = minMappingLifetime().orNull()
+val ProfilePcp.minMappingLifetime: Long?
+    get() = minMappingLifetime().orNull()
 
 /** multicast-port. Default: `5350`. */
-val ProfilePcp.multicastPort: Long? get() = multicastPort().orNull()
+val ProfilePcp.multicastPort: Long?
+    get() = multicastPort().orNull()
 
 /** tm-partition. Default: `Common`. */
-val ProfilePcp.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfilePcp.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** peer-oper-allowed. Default: `disabled`. */
-val ProfilePcp.peerOperAllowed: String? get() = peerOperAllowed().orElse(null)
+val ProfilePcp.peerOperAllowed: String?
+    get() = peerOperAllowed().orElse(null)
 
 /** rule. */
-val ProfilePcp.rule: String? get() = rule().orElse(null)
+val ProfilePcp.rule: String?
+    get() = rule().orElse(null)
 
 /** third-party-option. Default: `disabled`. */
-val ProfilePcp.thirdPartyOption: String? get() = thirdPartyOption().orElse(null)
+val ProfilePcp.thirdPartyOption: String?
+    get() = thirdPartyOption().orElse(null)
 
 /** undefined. */
-val ProfilePcp.undefined: String? get() = undefined().orElse(null)
+val ProfilePcp.undefined: String?
+    get() = undefined().orElse(null)
 
 /** app-service. */
-val ProfilePptp.appService: String? get() = appService().orElse(null)
+val ProfilePptp.appService: String?
+    get() = appService().orElse(null)
 
 /** csv-format. Default: `disabled`. */
-val ProfilePptp.csvFormat: String? get() = csvFormat().orElse(null)
+val ProfilePptp.csvFormat: String?
+    get() = csvFormat().orElse(null)
 
 /** defaults-from. */
-val ProfilePptp.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfilePptp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfilePptp.description: String? get() = description().orElse(null)
+val ProfilePptp.description: String?
+    get() = description().orElse(null)
 
 /** include-destination-ip. Default: `disabled`. */
-val ProfilePptp.includeDestinationIp: String? get() = includeDestinationIp().orElse(null)
+val ProfilePptp.includeDestinationIp: String?
+    get() = includeDestinationIp().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfilePptp.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfilePptp.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** publisher-name. */
-val ProfilePptp.publisherName: String? get() = publisherName().orElse(null)
+val ProfilePptp.publisherName: String?
+    get() = publisherName().orElse(null)
 
 /** app-service. */
-val ProfileQoe.appService: String? get() = appService().orElse(null)
+val ProfileQoe.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileQoe.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileQoe.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileQoe.description: String? get() = description().orElse(null)
+val ProfileQoe.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileQoe.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileQoe.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** video. */
-val ProfileQoe.video: String? get() = video().orElse(null)
+val ProfileQoe.video: String?
+    get() = video().orElse(null)
 
 /** app-service. */
-val ProfileRadius.appService: String? get() = appService().orElse(null)
+val ProfileRadius.appService: String?
+    get() = appService().orElse(null)
 
 /** clients. */
-val ProfileRadius.clients: String? get() = clients().orElse(null)
+val ProfileRadius.clients: String?
+    get() = clients().orElse(null)
 
 /** defaults-from. */
-val ProfileRadius.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileRadius.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileRadius.description: String? get() = description().orElse(null)
+val ProfileRadius.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileRadius.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileRadius.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** pem-protocol-profile-radius. */
-val ProfileRadius.pemProtocolProfileRadius: String? get() = pemProtocolProfileRadius().orElse(null)
+val ProfileRadius.pemProtocolProfileRadius: String?
+    get() = pemProtocolProfileRadius().orElse(null)
 
 /** persist-avp. */
-val ProfileRadius.persistAvp: String? get() = persistAvp().orElse(null)
+val ProfileRadius.persistAvp: String?
+    get() = persistAvp().orElse(null)
 
 /** subscriber-discovery. Default: `disabled`. */
-val ProfileRadius.subscriberDiscovery: String? get() = subscriberDiscovery().orElse(null)
+val ProfileRadius.subscriberDiscovery: String?
+    get() = subscriberDiscovery().orElse(null)
 
 /** exact. */
-val ProfileRamcache.exact: Boolean? get() = exact().orElse(null)
+val ProfileRamcache.exact: Boolean?
+    get() = exact().orElse(null)
 
 /** host. */
-val ProfileRamcache.host: String? get() = host().orElse(null)
+val ProfileRamcache.host: String?
+    get() = host().orElse(null)
 
 /** max-response. */
-val ProfileRamcache.maxResponse: Long? get() = maxResponse().orNull()
+val ProfileRamcache.maxResponse: Long?
+    get() = maxResponse().orNull()
 
 /** uri. */
-val ProfileRamcache.uri: String? get() = uri().orElse(null)
+val ProfileRamcache.uri: String?
+    get() = uri().orElse(null)
 
 /** allow-http-10. Default: `no`. */
-val ProfileRequestAdapt.allowHttp10: String? get() = allowHttp10().orElse(null)
+val ProfileRequestAdapt.allowHttp10: String?
+    get() = allowHttp10().orElse(null)
 
 /** app-service. */
-val ProfileRequestAdapt.appService: String? get() = appService().orElse(null)
+val ProfileRequestAdapt.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileRequestAdapt.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileRequestAdapt.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** enabled. Default: `yes`. */
-val ProfileRequestAdapt.enabled: String? get() = enabled().orElse(null)
+val ProfileRequestAdapt.enabled: String?
+    get() = enabled().orElse(null)
 
 /** internal-virtual. */
-val ProfileRequestAdapt.internalVirtual: String? get() = internalVirtual().orElse(null)
+val ProfileRequestAdapt.internalVirtual: String?
+    get() = internalVirtual().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileRequestAdapt.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileRequestAdapt.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** preview-size. Default: `1024`. */
-val ProfileRequestAdapt.previewSize: Long? get() = previewSize().orNull()
+val ProfileRequestAdapt.previewSize: Long?
+    get() = previewSize().orNull()
 
 /** service-down-action. Default: `ignore`. */
-val ProfileRequestAdapt.serviceDownAction: String? get() = serviceDownAction().orElse(null)
+val ProfileRequestAdapt.serviceDownAction: String?
+    get() = serviceDownAction().orElse(null)
 
 /** timeout. Default: `0`. */
-val ProfileRequestAdapt.timeout: Long? get() = timeout().orNull()
+val ProfileRequestAdapt.timeout: Long?
+    get() = timeout().orNull()
 
 /** app-service. */
-val ProfileRequestLog.appService: String? get() = appService().orElse(null)
+val ProfileRequestLog.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileRequestLog.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileRequestLog.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileRequestLog.description: String? get() = description().orElse(null)
+val ProfileRequestLog.description: String?
+    get() = description().orElse(null)
 
 /** log-request-logging-errors. Default: `no`. */
-val ProfileRequestLog.logRequestLoggingErrors: String? get() = logRequestLoggingErrors().orElse(null)
+val ProfileRequestLog.logRequestLoggingErrors: String?
+    get() = logRequestLoggingErrors().orElse(null)
 
 /** log-response-by-default. Default: `yes`. */
-val ProfileRequestLog.logResponseByDefault: String? get() = logResponseByDefault().orElse(null)
+val ProfileRequestLog.logResponseByDefault: String?
+    get() = logResponseByDefault().orElse(null)
 
 /** log-response-logging-errors. Default: `disabled`. */
-val ProfileRequestLog.logResponseLoggingErrors: String? get() = logResponseLoggingErrors().orElse(null)
+val ProfileRequestLog.logResponseLoggingErrors: String?
+    get() = logResponseLoggingErrors().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileRequestLog.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileRequestLog.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** proxy-close-on-error. Default: `no`. */
-val ProfileRequestLog.proxyCloseOnError: String? get() = proxyCloseOnError().orElse(null)
+val ProfileRequestLog.proxyCloseOnError: String?
+    get() = proxyCloseOnError().orElse(null)
 
 /** proxy-respond-on-logging-error. Default: `no`. */
-val ProfileRequestLog.proxyRespondOnLoggingError: String? get() = proxyRespondOnLoggingError().orElse(null)
+val ProfileRequestLog.proxyRespondOnLoggingError: String?
+    get() = proxyRespondOnLoggingError().orElse(null)
 
 /** proxy-response. */
-val ProfileRequestLog.proxyResponse: String? get() = proxyResponse().orElse(null)
+val ProfileRequestLog.proxyResponse: String?
+    get() = proxyResponse().orElse(null)
 
 /** request-log-error-pool. */
-val ProfileRequestLog.requestLogErrorPool: String? get() = requestLogErrorPool().orElse(null)
+val ProfileRequestLog.requestLogErrorPool: String?
+    get() = requestLogErrorPool().orElse(null)
 
 /** request-log-error-protocol. Default: `mds-udp`. */
-val ProfileRequestLog.requestLogErrorProtocol: String? get() = requestLogErrorProtocol().orElse(null)
+val ProfileRequestLog.requestLogErrorProtocol: String?
+    get() = requestLogErrorProtocol().orElse(null)
 
 /** request-log-error-template. */
-val ProfileRequestLog.requestLogErrorTemplate: String? get() = requestLogErrorTemplate().orElse(null)
+val ProfileRequestLog.requestLogErrorTemplate: String?
+    get() = requestLogErrorTemplate().orElse(null)
 
 /** request-log-pool. */
-val ProfileRequestLog.requestLogPool: String? get() = requestLogPool().orElse(null)
+val ProfileRequestLog.requestLogPool: String?
+    get() = requestLogPool().orElse(null)
 
 /** request-log-protocol. Default: `mds-udp`. */
-val ProfileRequestLog.requestLogProtocol: String? get() = requestLogProtocol().orElse(null)
+val ProfileRequestLog.requestLogProtocol: String?
+    get() = requestLogProtocol().orElse(null)
 
 /** request-log-template. */
-val ProfileRequestLog.requestLogTemplate: String? get() = requestLogTemplate().orElse(null)
+val ProfileRequestLog.requestLogTemplate: String?
+    get() = requestLogTemplate().orElse(null)
 
 /** request-logging. Default: `enabled`. */
-val ProfileRequestLog.requestLogging: String? get() = requestLogging().orElse(null)
+val ProfileRequestLog.requestLogging: String?
+    get() = requestLogging().orElse(null)
 
 /** response-log-error-pool. */
-val ProfileRequestLog.responseLogErrorPool: String? get() = responseLogErrorPool().orElse(null)
+val ProfileRequestLog.responseLogErrorPool: String?
+    get() = responseLogErrorPool().orElse(null)
 
 /** response-log-error-protocol. Default: `mds-udp`. */
-val ProfileRequestLog.responseLogErrorProtocol: String? get() = responseLogErrorProtocol().orElse(null)
+val ProfileRequestLog.responseLogErrorProtocol: String?
+    get() = responseLogErrorProtocol().orElse(null)
 
 /** response-log-error-template. */
-val ProfileRequestLog.responseLogErrorTemplate: String? get() = responseLogErrorTemplate().orElse(null)
+val ProfileRequestLog.responseLogErrorTemplate: String?
+    get() = responseLogErrorTemplate().orElse(null)
 
 /** response-log-pool. */
-val ProfileRequestLog.responseLogPool: String? get() = responseLogPool().orElse(null)
+val ProfileRequestLog.responseLogPool: String?
+    get() = responseLogPool().orElse(null)
 
 /** response-log-protocol. Default: `mds-udp`. */
-val ProfileRequestLog.responseLogProtocol: String? get() = responseLogProtocol().orElse(null)
+val ProfileRequestLog.responseLogProtocol: String?
+    get() = responseLogProtocol().orElse(null)
 
 /** response-log-template. */
-val ProfileRequestLog.responseLogTemplate: String? get() = responseLogTemplate().orElse(null)
+val ProfileRequestLog.responseLogTemplate: String?
+    get() = responseLogTemplate().orElse(null)
 
 /** response-logging. Default: `enabled`. */
-val ProfileRequestLog.responseLogging: String? get() = responseLogging().orElse(null)
+val ProfileRequestLog.responseLogging: String?
+    get() = responseLogging().orElse(null)
 
 /** allow-http-10. Default: `no`. */
-val ProfileResponseAdapt.allowHttp10: String? get() = allowHttp10().orElse(null)
+val ProfileResponseAdapt.allowHttp10: String?
+    get() = allowHttp10().orElse(null)
 
 /** app-service. */
-val ProfileResponseAdapt.appService: String? get() = appService().orElse(null)
+val ProfileResponseAdapt.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileResponseAdapt.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileResponseAdapt.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** enabled. Default: `yes`. */
-val ProfileResponseAdapt.enabled: String? get() = enabled().orElse(null)
+val ProfileResponseAdapt.enabled: String?
+    get() = enabled().orElse(null)
 
 /** internal-virtual. */
-val ProfileResponseAdapt.internalVirtual: String? get() = internalVirtual().orElse(null)
+val ProfileResponseAdapt.internalVirtual: String?
+    get() = internalVirtual().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileResponseAdapt.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileResponseAdapt.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** preview-size. Default: `1024`. */
-val ProfileResponseAdapt.previewSize: Long? get() = previewSize().orNull()
+val ProfileResponseAdapt.previewSize: Long?
+    get() = previewSize().orNull()
 
 /** service-down-action. Default: `ignore`. */
-val ProfileResponseAdapt.serviceDownAction: String? get() = serviceDownAction().orElse(null)
+val ProfileResponseAdapt.serviceDownAction: String?
+    get() = serviceDownAction().orElse(null)
 
 /** timeout. Default: `0`. */
-val ProfileResponseAdapt.timeout: Long? get() = timeout().orNull()
+val ProfileResponseAdapt.timeout: Long?
+    get() = timeout().orNull()
 
 /** app-service. */
-val ProfileRewrite.appService: String? get() = appService().orElse(null)
+val ProfileRewrite.appService: String?
+    get() = appService().orElse(null)
 
 /** bypass-list. */
-val ProfileRewrite.bypassList: String? get() = bypassList().orElse(null)
+val ProfileRewrite.bypassList: String?
+    get() = bypassList().orElse(null)
 
 /** client-caching-type. Default: `cache-css-js`. */
-val ProfileRewrite.clientCachingType: String? get() = clientCachingType().orElse(null)
+val ProfileRewrite.clientCachingType: String?
+    get() = clientCachingType().orElse(null)
 
 /** defaults-from. */
-val ProfileRewrite.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileRewrite.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** java-ca-file. */
-val ProfileRewrite.javaCaFile: String? get() = javaCaFile().orElse(null)
+val ProfileRewrite.javaCaFile: String?
+    get() = javaCaFile().orElse(null)
 
 /** java-crl. */
-val ProfileRewrite.javaCrl: String? get() = javaCrl().orElse(null)
+val ProfileRewrite.javaCrl: String?
+    get() = javaCrl().orElse(null)
 
 /** java-sign-key. */
-val ProfileRewrite.javaSignKey: String? get() = javaSignKey().orElse(null)
+val ProfileRewrite.javaSignKey: String?
+    get() = javaSignKey().orElse(null)
 
 /** java-sign-key-passphrase. */
-val ProfileRewrite.javaSignKeyPassphrase: String? get() = javaSignKeyPassphrase().orElse(null)
+val ProfileRewrite.javaSignKeyPassphrase: String?
+    get() = javaSignKeyPassphrase().orElse(null)
 
 /** java-sign-key-passphrase-encrypted. */
-val ProfileRewrite.javaSignKeyPassphraseEncrypted: String? get() = javaSignKeyPassphraseEncrypted().orElse(null)
+val ProfileRewrite.javaSignKeyPassphraseEncrypted: String?
+    get() = javaSignKeyPassphraseEncrypted().orElse(null)
 
 /** java-signer. */
-val ProfileRewrite.javaSigner: String? get() = javaSigner().orElse(null)
+val ProfileRewrite.javaSigner: String?
+    get() = javaSigner().orElse(null)
 
 /** location-specific. Default: `false`. */
-val ProfileRewrite.locationSpecific: String? get() = locationSpecific().orElse(null)
+val ProfileRewrite.locationSpecific: String?
+    get() = locationSpecific().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileRewrite.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileRewrite.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** rewrite-list. */
-val ProfileRewrite.rewriteList: String? get() = rewriteList().orElse(null)
+val ProfileRewrite.rewriteList: String?
+    get() = rewriteList().orElse(null)
 
 /** rewrite-mode. Default: `portal`. */
-val ProfileRewrite.rewriteMode: String? get() = rewriteMode().orElse(null)
+val ProfileRewrite.rewriteMode: String?
+    get() = rewriteMode().orElse(null)
 
 /** split-tunneling. Default: `false`. */
-val ProfileRewrite.splitTunneling: String? get() = splitTunneling().orElse(null)
+val ProfileRewrite.splitTunneling: String?
+    get() = splitTunneling().orElse(null)
 
 /** uri-rules. */
-val ProfileRewrite.uriRules: String? get() = uriRules().orElse(null)
+val ProfileRewrite.uriRules: String?
+    get() = uriRules().orElse(null)
 
 /** app-service. */
-val ProfileRtsp.appService: String? get() = appService().orElse(null)
+val ProfileRtsp.appService: String?
+    get() = appService().orElse(null)
 
 /** check-source. Default: `enabled`. */
-val ProfileRtsp.checkSource: String? get() = checkSource().orElse(null)
+val ProfileRtsp.checkSource: String?
+    get() = checkSource().orElse(null)
 
 /** defaults-from. */
-val ProfileRtsp.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileRtsp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileRtsp.description: String? get() = description().orElse(null)
+val ProfileRtsp.description: String?
+    get() = description().orElse(null)
 
 /** idle-timeout. Default: `300`. */
-val ProfileRtsp.idleTimeout: String? get() = idleTimeout().orElse(null)
+val ProfileRtsp.idleTimeout: String?
+    get() = idleTimeout().orElse(null)
 
 /** log-profile. */
-val ProfileRtsp.logProfile: String? get() = logProfile().orElse(null)
+val ProfileRtsp.logProfile: String?
+    get() = logProfile().orElse(null)
 
 /** log-publisher. */
-val ProfileRtsp.logPublisher: String? get() = logPublisher().orElse(null)
+val ProfileRtsp.logPublisher: String?
+    get() = logPublisher().orElse(null)
 
 /** max-header-size. Default: `4096`. */
-val ProfileRtsp.maxHeaderSize: Long? get() = maxHeaderSize().orNull()
+val ProfileRtsp.maxHeaderSize: Long?
+    get() = maxHeaderSize().orNull()
 
 /** max-queued-data. Default: `32768`. */
-val ProfileRtsp.maxQueuedData: Long? get() = maxQueuedData().orNull()
+val ProfileRtsp.maxQueuedData: Long?
+    get() = maxQueuedData().orNull()
 
 /** multicast-redirect. Default: `disabled`. */
-val ProfileRtsp.multicastRedirect: String? get() = multicastRedirect().orElse(null)
+val ProfileRtsp.multicastRedirect: String?
+    get() = multicastRedirect().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileRtsp.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileRtsp.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** proxy. Default: `none`. */
-val ProfileRtsp.proxy: String? get() = proxy().orElse(null)
+val ProfileRtsp.proxy: String?
+    get() = proxy().orElse(null)
 
 /** proxy-header. */
-val ProfileRtsp.proxyHeader: String? get() = proxyHeader().orElse(null)
+val ProfileRtsp.proxyHeader: String?
+    get() = proxyHeader().orElse(null)
 
 /** real-http-persistence. Default: `enabled`. */
-val ProfileRtsp.realHttpPersistence: String? get() = realHttpPersistence().orElse(null)
+val ProfileRtsp.realHttpPersistence: String?
+    get() = realHttpPersistence().orElse(null)
 
 /** rtcp-port. Default: `0`. */
-val ProfileRtsp.rtcpPort: Long? get() = rtcpPort().orNull()
+val ProfileRtsp.rtcpPort: Long?
+    get() = rtcpPort().orNull()
 
 /** rtp-port. Default: `0`. */
-val ProfileRtsp.rtpPort: Long? get() = rtpPort().orNull()
+val ProfileRtsp.rtpPort: Long?
+    get() = rtpPort().orNull()
 
 /** session-reconnect. Default: `disabled`. */
-val ProfileRtsp.sessionReconnect: String? get() = sessionReconnect().orElse(null)
+val ProfileRtsp.sessionReconnect: String?
+    get() = sessionReconnect().orElse(null)
 
 /** unicast-redirect. Default: `disabled`. */
-val ProfileRtsp.unicastRedirect: String? get() = unicastRedirect().orElse(null)
+val ProfileRtsp.unicastRedirect: String?
+    get() = unicastRedirect().orElse(null)
 
 /** app-service. */
-val ProfileSctp.appService: String? get() = appService().orElse(null)
+val ProfileSctp.appService: String?
+    get() = appService().orElse(null)
 
 /** client-side-multihoming. Default: `disabled`. */
-val ProfileSctp.clientSideMultihoming: String? get() = clientSideMultihoming().orElse(null)
+val ProfileSctp.clientSideMultihoming: String?
+    get() = clientSideMultihoming().orElse(null)
 
 /** cookie-expiration. Default: `60`. */
-val ProfileSctp.cookieExpiration: Long? get() = cookieExpiration().orNull()
+val ProfileSctp.cookieExpiration: Long?
+    get() = cookieExpiration().orNull()
 
 /** defaults-from. */
-val ProfileSctp.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileSctp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileSctp.description: String? get() = description().orElse(null)
+val ProfileSctp.description: String?
+    get() = description().orElse(null)
 
 /** heartbeat-interval. Default: `30`. */
-val ProfileSctp.heartbeatInterval: Long? get() = heartbeatInterval().orNull()
+val ProfileSctp.heartbeatInterval: Long?
+    get() = heartbeatInterval().orNull()
 
 /** heartbeat-max-burst. Default: `1`. */
-val ProfileSctp.heartbeatMaxBurst: Long? get() = heartbeatMaxBurst().orNull()
+val ProfileSctp.heartbeatMaxBurst: Long?
+    get() = heartbeatMaxBurst().orNull()
 
 /** idle-timeout. Default: `300`. */
-val ProfileSctp.idleTimeout: Long? get() = idleTimeout().orNull()
+val ProfileSctp.idleTimeout: Long?
+    get() = idleTimeout().orNull()
 
 /** in-streams. Default: `2`. */
-val ProfileSctp.inStreams: Long? get() = inStreams().orNull()
+val ProfileSctp.inStreams: Long?
+    get() = inStreams().orNull()
 
 /** init-max-retries. Default: `8`. */
-val ProfileSctp.initMaxRetries: Long? get() = initMaxRetries().orNull()
+val ProfileSctp.initMaxRetries: Long?
+    get() = initMaxRetries().orNull()
 
 /** ip-tos. Default: `0`. */
-val ProfileSctp.ipTos: String? get() = ipTos().orElse(null)
+val ProfileSctp.ipTos: String?
+    get() = ipTos().orElse(null)
 
 /** link-qos. Default: `0`. */
-val ProfileSctp.linkQos: String? get() = linkQos().orElse(null)
+val ProfileSctp.linkQos: String?
+    get() = linkQos().orElse(null)
 
 /** max-burst. Default: `4`. */
-val ProfileSctp.maxBurst: Long? get() = maxBurst().orNull()
+val ProfileSctp.maxBurst: Long?
+    get() = maxBurst().orNull()
 
 /** max-communication-paths. Default: `16`. */
-val ProfileSctp.maxCommunicationPaths: Long? get() = maxCommunicationPaths().orNull()
+val ProfileSctp.maxCommunicationPaths: Long?
+    get() = maxCommunicationPaths().orNull()
 
 /** max-path-retransmit-limit. Default: `5`. */
-val ProfileSctp.maxPathRetransmitLimit: Long? get() = maxPathRetransmitLimit().orNull()
+val ProfileSctp.maxPathRetransmitLimit: Long?
+    get() = maxPathRetransmitLimit().orNull()
 
 /** out-streams. Default: `2`. */
-val ProfileSctp.outStreams: Long? get() = outStreams().orNull()
+val ProfileSctp.outStreams: Long?
+    get() = outStreams().orNull()
 
 /** tm-partition. Default: `Common`. */
-val ProfileSctp.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileSctp.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** proxy-buffer-high. Default: `16384`. */
-val ProfileSctp.proxyBufferHigh: Long? get() = proxyBufferHigh().orNull()
+val ProfileSctp.proxyBufferHigh: Long?
+    get() = proxyBufferHigh().orNull()
 
 /** proxy-buffer-low. Default: `4096`. */
-val ProfileSctp.proxyBufferLow: Long? get() = proxyBufferLow().orNull()
+val ProfileSctp.proxyBufferLow: Long?
+    get() = proxyBufferLow().orNull()
 
 /** receive-chunks. Default: `256`. */
-val ProfileSctp.receiveChunks: Long? get() = receiveChunks().orNull()
+val ProfileSctp.receiveChunks: Long?
+    get() = receiveChunks().orNull()
 
 /** receive-ordered. */
-val ProfileSctp.receiveOrdered: String? get() = receiveOrdered().orElse(null)
+val ProfileSctp.receiveOrdered: String?
+    get() = receiveOrdered().orElse(null)
 
 /** receive-window-size. */
-val ProfileSctp.receiveWindowSize: Long? get() = receiveWindowSize().orNull()
+val ProfileSctp.receiveWindowSize: Long?
+    get() = receiveWindowSize().orNull()
 
 /** reset-on-timeout. */
-val ProfileSctp.resetOnTimeout: String? get() = resetOnTimeout().orElse(null)
+val ProfileSctp.resetOnTimeout: String?
+    get() = resetOnTimeout().orElse(null)
 
 /** secret. */
-val ProfileSctp.secret: String? get() = secret().orElse(null)
+val ProfileSctp.secret: String?
+    get() = secret().orElse(null)
 
 /** send-buffer-size. */
-val ProfileSctp.sendBufferSize: Long? get() = sendBufferSize().orNull()
+val ProfileSctp.sendBufferSize: Long?
+    get() = sendBufferSize().orNull()
 
 /** send-max-retries. Default: `10`. */
-val ProfileSctp.sendMaxRetries: Long? get() = sendMaxRetries().orNull()
+val ProfileSctp.sendMaxRetries: Long?
+    get() = sendMaxRetries().orNull()
 
 /** send-partial. */
-val ProfileSctp.sendPartial: String? get() = sendPartial().orElse(null)
+val ProfileSctp.sendPartial: String?
+    get() = sendPartial().orElse(null)
 
 /** server-side-multihoming. Default: `disabled`. */
-val ProfileSctp.serverSideMultihoming: String? get() = serverSideMultihoming().orElse(null)
+val ProfileSctp.serverSideMultihoming: String?
+    get() = serverSideMultihoming().orElse(null)
 
 /** tcp-shutdown. */
-val ProfileSctp.tcpShutdown: String? get() = tcpShutdown().orElse(null)
+val ProfileSctp.tcpShutdown: String?
+    get() = tcpShutdown().orElse(null)
 
 /** transmit-chunks. Default: `256`. */
-val ProfileSctp.transmitChunks: Long? get() = transmitChunks().orNull()
+val ProfileSctp.transmitChunks: Long?
+    get() = transmitChunks().orNull()
 
 /** alternate-addresses. */
-val ProfileSctp.alternateAddresses: List<String>? get() = alternateAddresses().orElse(null)
+val ProfileSctp.alternateAddresses: List<String>?
+    get() = alternateAddresses().orElse(null)
 
 /** activation-mode. Default: `none`. */
-val ProfileServerLdap.activationMode: String? get() = activationMode().orElse(null)
+val ProfileServerLdap.activationMode: String?
+    get() = activationMode().orElse(null)
 
 /** app-service. */
-val ProfileServerLdap.appService: String? get() = appService().orElse(null)
+val ProfileServerLdap.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileServerLdap.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileServerLdap.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileServerLdap.description: String? get() = description().orElse(null)
+val ProfileServerLdap.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileServerLdap.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileServerLdap.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** Parent profile. */
-val ProfileServerSsl.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileServerSsl.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** Cipher group. */
-val ProfileServerSsl.cipherGroup: String? get() = cipherGroup().orElse(null)
+val ProfileServerSsl.cipherGroup: String?
+    get() = cipherGroup().orElse(null)
 
 /** Ciphers. */
-val ProfileServerSsl.ciphers: String? get() = ciphers().orElse(null)
+val ProfileServerSsl.ciphers: String?
+    get() = ciphers().orElse(null)
 
 /** Options. */
-val ProfileServerSsl.options: String? get() = options().orElse(null)
+val ProfileServerSsl.options: String?
+    get() = options().orElse(null)
 
 /** alert-timeout. */
-val ProfileServerSsl.alertTimeout: String? get() = alertTimeout().orElse(null)
+val ProfileServerSsl.alertTimeout: String?
+    get() = alertTimeout().orElse(null)
 
 /** allow-expired-crl. */
-val ProfileServerSsl.allowExpiredCrl: String? get() = allowExpiredCrl().orElse(null)
+val ProfileServerSsl.allowExpiredCrl: String?
+    get() = allowExpiredCrl().orElse(null)
 
 /** app-service. */
-val ProfileServerSsl.appService: String? get() = appService().orElse(null)
+val ProfileServerSsl.appService: String?
+    get() = appService().orElse(null)
 
 /** authenticate. */
-val ProfileServerSsl.authenticate: String? get() = authenticate().orElse(null)
+val ProfileServerSsl.authenticate: String?
+    get() = authenticate().orElse(null)
 
 /** authenticate-depth. */
-val ProfileServerSsl.authenticateDepth: Long? get() = authenticateDepth().orNull()
+val ProfileServerSsl.authenticateDepth: Long?
+    get() = authenticateDepth().orNull()
 
 /** authenticate-name. */
-val ProfileServerSsl.authenticateName: String? get() = authenticateName().orElse(null)
+val ProfileServerSsl.authenticateName: String?
+    get() = authenticateName().orElse(null)
 
 /** bypass-on-client-cert-fail. Default: `disabled`. */
-val ProfileServerSsl.bypassOnClientCertFail: String? get() = bypassOnClientCertFail().orElse(null)
+val ProfileServerSsl.bypassOnClientCertFail: String?
+    get() = bypassOnClientCertFail().orElse(null)
 
 /** bypass-on-handshake-alert. Default: `disabled`. */
-val ProfileServerSsl.bypassOnHandshakeAlert: String? get() = bypassOnHandshakeAlert().orElse(null)
+val ProfileServerSsl.bypassOnHandshakeAlert: String?
+    get() = bypassOnHandshakeAlert().orElse(null)
 
 /** ca-file. */
-val ProfileServerSsl.caFile: String? get() = caFile().orElse(null)
+val ProfileServerSsl.caFile: String?
+    get() = caFile().orElse(null)
 
 /** cache-size. */
-val ProfileServerSsl.cacheSize: Long? get() = cacheSize().orNull()
+val ProfileServerSsl.cacheSize: Long?
+    get() = cacheSize().orNull()
 
 /** cache-timeout. */
-val ProfileServerSsl.cacheTimeout: Long? get() = cacheTimeout().orNull()
+val ProfileServerSsl.cacheTimeout: Long?
+    get() = cacheTimeout().orNull()
 
 /** cert. */
-val ProfileServerSsl.cert: String? get() = cert().orElse(null)
+val ProfileServerSsl.cert: String?
+    get() = cert().orElse(null)
 
 /** chain. */
-val ProfileServerSsl.chain: String? get() = chain().orElse(null)
+val ProfileServerSsl.chain: String?
+    get() = chain().orElse(null)
 
 /** crl-file. */
-val ProfileServerSsl.crlFile: String? get() = crlFile().orElse(null)
+val ProfileServerSsl.crlFile: String?
+    get() = crlFile().orElse(null)
 
 /** description. */
-val ProfileServerSsl.description: String? get() = description().orElse(null)
+val ProfileServerSsl.description: String?
+    get() = description().orElse(null)
 
 /** expire-cert-response-control. Default: `drop`. */
-val ProfileServerSsl.expireCertResponseControl: String? get() = expireCertResponseControl().orElse(null)
+val ProfileServerSsl.expireCertResponseControl: String?
+    get() = expireCertResponseControl().orElse(null)
 
 /** generic-alert. Default: `enabled`. */
-val ProfileServerSsl.genericAlert: String? get() = genericAlert().orElse(null)
+val ProfileServerSsl.genericAlert: String?
+    get() = genericAlert().orElse(null)
 
 /** handshake-timeout. */
-val ProfileServerSsl.handshakeTimeout: String? get() = handshakeTimeout().orElse(null)
+val ProfileServerSsl.handshakeTimeout: String?
+    get() = handshakeTimeout().orElse(null)
 
 /** key. */
-val ProfileServerSsl.keyValue: String? get() = keyValue().orElse(null)
+val ProfileServerSsl.keyValue: String?
+    get() = keyValue().orElse(null)
 
 /** max-active-handshakes. Default: `0`. */
-val ProfileServerSsl.maxActiveHandshakes: String? get() = maxActiveHandshakes().orElse(null)
+val ProfileServerSsl.maxActiveHandshakes: String?
+    get() = maxActiveHandshakes().orElse(null)
 
 /** mod-ssl-methods. */
-val ProfileServerSsl.modSslMethods: String? get() = modSslMethods().orElse(null)
+val ProfileServerSsl.modSslMethods: String?
+    get() = modSslMethods().orElse(null)
 
 /** mode. Default: `disabled`. */
-val ProfileServerSsl.mode: String? get() = mode().orElse(null)
+val ProfileServerSsl.mode: String?
+    get() = mode().orElse(null)
 
 /** ocsp. */
-val ProfileServerSsl.ocsp: String? get() = ocsp().orElse(null)
+val ProfileServerSsl.ocsp: String?
+    get() = ocsp().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileServerSsl.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileServerSsl.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** passphrase. */
-val ProfileServerSsl.passphrase: String? get() = passphrase().orElse(null)
+val ProfileServerSsl.passphrase: String?
+    get() = passphrase().orElse(null)
 
 /** peer-cert-mode. Default: `ignore`. */
-val ProfileServerSsl.peerCertMode: String? get() = peerCertMode().orElse(null)
+val ProfileServerSsl.peerCertMode: String?
+    get() = peerCertMode().orElse(null)
 
 /** proxy-ssl. Default: `disabled`. */
-val ProfileServerSsl.proxySsl: String? get() = proxySsl().orElse(null)
+val ProfileServerSsl.proxySsl: String?
+    get() = proxySsl().orElse(null)
 
 /** proxy-ssl-passthrough. Default: `disabled`. */
-val ProfileServerSsl.proxySslPassthrough: String? get() = proxySslPassthrough().orElse(null)
+val ProfileServerSsl.proxySslPassthrough: String?
+    get() = proxySslPassthrough().orElse(null)
 
 /** renegotiate-period. */
-val ProfileServerSsl.renegotiatePeriod: String? get() = renegotiatePeriod().orElse(null)
+val ProfileServerSsl.renegotiatePeriod: String?
+    get() = renegotiatePeriod().orElse(null)
 
 /** renegotiate-size. */
-val ProfileServerSsl.renegotiateSize: String? get() = renegotiateSize().orElse(null)
+val ProfileServerSsl.renegotiateSize: String?
+    get() = renegotiateSize().orElse(null)
 
 /** renegotiation. */
-val ProfileServerSsl.renegotiation: String? get() = renegotiation().orElse(null)
+val ProfileServerSsl.renegotiation: String?
+    get() = renegotiation().orElse(null)
 
 /** retain-certificate. Default: `true`. */
-val ProfileServerSsl.retainCertificate: String? get() = retainCertificate().orElse(null)
+val ProfileServerSsl.retainCertificate: String?
+    get() = retainCertificate().orElse(null)
 
 /** secure-renegotiation. Default: `request`. */
-val ProfileServerSsl.secureRenegotiation: String? get() = secureRenegotiation().orElse(null)
+val ProfileServerSsl.secureRenegotiation: String?
+    get() = secureRenegotiation().orElse(null)
 
 /** server-name. */
-val ProfileServerSsl.serverName: String? get() = serverName().orElse(null)
+val ProfileServerSsl.serverName: String?
+    get() = serverName().orElse(null)
 
 /** session-mirroring. Default: `disabled`. */
-val ProfileServerSsl.sessionMirroring: String? get() = sessionMirroring().orElse(null)
+val ProfileServerSsl.sessionMirroring: String?
+    get() = sessionMirroring().orElse(null)
 
 /** session-ticket. */
-val ProfileServerSsl.sessionTicket: String? get() = sessionTicket().orElse(null)
+val ProfileServerSsl.sessionTicket: String?
+    get() = sessionTicket().orElse(null)
 
 /** sni-default. Default: `false`. */
-val ProfileServerSsl.sniDefault: String? get() = sniDefault().orElse(null)
+val ProfileServerSsl.sniDefault: String?
+    get() = sniDefault().orElse(null)
 
 /** sni-require. Default: `false`. */
-val ProfileServerSsl.sniRequire: String? get() = sniRequire().orElse(null)
+val ProfileServerSsl.sniRequire: String?
+    get() = sniRequire().orElse(null)
 
 /** ssl-forward-proxy. Default: `disabled`. */
-val ProfileServerSsl.sslForwardProxy: String? get() = sslForwardProxy().orElse(null)
+val ProfileServerSsl.sslForwardProxy: String?
+    get() = sslForwardProxy().orElse(null)
 
 /** ssl-forward-proxy-bypass. Default: `disabled`. */
-val ProfileServerSsl.sslForwardProxyBypass: String? get() = sslForwardProxyBypass().orElse(null)
+val ProfileServerSsl.sslForwardProxyBypass: String?
+    get() = sslForwardProxyBypass().orElse(null)
 
 /** ssl-sign-hash. Default: `any`. */
-val ProfileServerSsl.sslSignHash: String? get() = sslSignHash().orElse(null)
+val ProfileServerSsl.sslSignHash: String?
+    get() = sslSignHash().orElse(null)
 
 /** strict-resume. */
-val ProfileServerSsl.strictResume: String? get() = strictResume().orElse(null)
+val ProfileServerSsl.strictResume: String?
+    get() = strictResume().orElse(null)
 
 /** unclean-shutdown. */
-val ProfileServerSsl.uncleanShutdown: String? get() = uncleanShutdown().orElse(null)
+val ProfileServerSsl.uncleanShutdown: String?
+    get() = uncleanShutdown().orElse(null)
 
 /** untrusted-cert-response-control. Default: `drop`. */
-val ProfileServerSsl.untrustedCertResponseControl: String? get() = untrustedCertResponseControl().orElse(null)
+val ProfileServerSsl.untrustedCertResponseControl: String?
+    get() = untrustedCertResponseControl().orElse(null)
 
 /** Returns the edit of a `ltm/profile/server-ssl` in this transaction. No I/O. */
-fun Transaction.edit(target: ProfileServerSsl): ProfileServerSslEdit = edit(target.key(), ::ProfileServerSslEdit)
+fun Transaction.edit(target: ProfileServerSsl): ProfileServerSslEdit =
+    edit(target.key(), ::ProfileServerSslEdit)
 
 /** Parent profile. */
 var ProfileServerSslEdit.defaultsFrom: String
@@ -8230,820 +10477,1092 @@ var ProfileServerSslEdit.untrustedCertResponseControl: String
     set(value) = setUntrustedCertResponseControl(value)
 
 /** alg-enable. Default: `disabled`. */
-val ProfileSip.algEnable: String? get() = algEnable().orElse(null)
+val ProfileSip.algEnable: String?
+    get() = algEnable().orElse(null)
 
 /** app-service. */
-val ProfileSip.appService: String? get() = appService().orElse(null)
+val ProfileSip.appService: String?
+    get() = appService().orElse(null)
 
 /** community. */
-val ProfileSip.community: String? get() = community().orElse(null)
+val ProfileSip.community: String?
+    get() = community().orElse(null)
 
 /** defaults-from. */
-val ProfileSip.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileSip.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileSip.description: String? get() = description().orElse(null)
+val ProfileSip.description: String?
+    get() = description().orElse(null)
 
 /** dialog-aware. Default: `disabled`. */
-val ProfileSip.dialogAware: String? get() = dialogAware().orElse(null)
+val ProfileSip.dialogAware: String?
+    get() = dialogAware().orElse(null)
 
 /** dialog-establishment-timeout. Default: `10`. */
-val ProfileSip.dialogEstablishmentTimeout: Long? get() = dialogEstablishmentTimeout().orNull()
+val ProfileSip.dialogEstablishmentTimeout: Long?
+    get() = dialogEstablishmentTimeout().orNull()
 
 /** enable-sip-firewall. Default: `no`. */
-val ProfileSip.enableSipFirewall: String? get() = enableSipFirewall().orElse(null)
+val ProfileSip.enableSipFirewall: String?
+    get() = enableSipFirewall().orElse(null)
 
 /** insert-record-route-header. Default: `disabled`. */
-val ProfileSip.insertRecordRouteHeader: String? get() = insertRecordRouteHeader().orElse(null)
+val ProfileSip.insertRecordRouteHeader: String?
+    get() = insertRecordRouteHeader().orElse(null)
 
 /** insert-via-header. Default: `disabled`. */
-val ProfileSip.insertViaHeader: String? get() = insertViaHeader().orElse(null)
+val ProfileSip.insertViaHeader: String?
+    get() = insertViaHeader().orElse(null)
 
 /** log-profile. */
-val ProfileSip.logProfile: String? get() = logProfile().orElse(null)
+val ProfileSip.logProfile: String?
+    get() = logProfile().orElse(null)
 
 /** log-publisher. */
-val ProfileSip.logPublisher: String? get() = logPublisher().orElse(null)
+val ProfileSip.logPublisher: String?
+    get() = logPublisher().orElse(null)
 
 /** max-media-sessions. Default: `6`. */
-val ProfileSip.maxMediaSessions: Long? get() = maxMediaSessions().orNull()
+val ProfileSip.maxMediaSessions: Long?
+    get() = maxMediaSessions().orNull()
 
 /** max-registrations. Default: `100`. */
-val ProfileSip.maxRegistrations: Long? get() = maxRegistrations().orNull()
+val ProfileSip.maxRegistrations: Long?
+    get() = maxRegistrations().orNull()
 
 /** max-sessions-per-registration. Default: `50`. */
-val ProfileSip.maxSessionsPerRegistration: Long? get() = maxSessionsPerRegistration().orNull()
+val ProfileSip.maxSessionsPerRegistration: Long?
+    get() = maxSessionsPerRegistration().orNull()
 
 /** max-size. Default: `65535`. */
-val ProfileSip.maxSize: Long? get() = maxSize().orNull()
+val ProfileSip.maxSize: Long?
+    get() = maxSize().orNull()
 
 /** tm-partition. Default: `Common`. */
-val ProfileSip.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileSip.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** registration-timeout. Default: `3600`. */
-val ProfileSip.registrationTimeout: Long? get() = registrationTimeout().orNull()
+val ProfileSip.registrationTimeout: Long?
+    get() = registrationTimeout().orNull()
 
 /** rtp-proxy-style. Default: `symmetric`. */
-val ProfileSip.rtpProxyStyle: String? get() = rtpProxyStyle().orElse(null)
+val ProfileSip.rtpProxyStyle: String?
+    get() = rtpProxyStyle().orElse(null)
 
 /** secure-via-header. Default: `disabled`. */
-val ProfileSip.secureViaHeader: String? get() = secureViaHeader().orElse(null)
+val ProfileSip.secureViaHeader: String?
+    get() = secureViaHeader().orElse(null)
 
 /** security. */
-val ProfileSip.security: String? get() = security().orElse(null)
+val ProfileSip.security: String?
+    get() = security().orElse(null)
 
 /** sip-session-timeout. Default: `300`. */
-val ProfileSip.sipSessionTimeout: Long? get() = sipSessionTimeout().orNull()
+val ProfileSip.sipSessionTimeout: Long?
+    get() = sipSessionTimeout().orNull()
 
 /** terminate-on-bye. Default: `enabled`. */
-val ProfileSip.terminateOnBye: String? get() = terminateOnBye().orElse(null)
+val ProfileSip.terminateOnBye: String?
+    get() = terminateOnBye().orElse(null)
 
 /** user-via-header. */
-val ProfileSip.userViaHeader: String? get() = userViaHeader().orElse(null)
+val ProfileSip.userViaHeader: String?
+    get() = userViaHeader().orElse(null)
 
 /** app-service. */
-val ProfileSmtp.appService: String? get() = appService().orElse(null)
+val ProfileSmtp.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileSmtp.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileSmtp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileSmtp.description: String? get() = description().orElse(null)
+val ProfileSmtp.description: String?
+    get() = description().orElse(null)
 
 /** security. */
-val ProfileSmtp.security: String? get() = security().orElse(null)
+val ProfileSmtp.security: String?
+    get() = security().orElse(null)
 
 /** activation-mode. Default: `none`. */
-val ProfileSmtps.activationMode: String? get() = activationMode().orElse(null)
+val ProfileSmtps.activationMode: String?
+    get() = activationMode().orElse(null)
 
 /** app-service. */
-val ProfileSmtps.appService: String? get() = appService().orElse(null)
+val ProfileSmtps.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileSmtps.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileSmtps.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileSmtps.description: String? get() = description().orElse(null)
+val ProfileSmtps.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileSmtps.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileSmtps.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val ProfileSocks.appService: String? get() = appService().orElse(null)
+val ProfileSocks.appService: String?
+    get() = appService().orElse(null)
 
 /** default-connect-handling. Default: `deny`. */
-val ProfileSocks.defaultConnectHandling: String? get() = defaultConnectHandling().orElse(null)
+val ProfileSocks.defaultConnectHandling: String?
+    get() = defaultConnectHandling().orElse(null)
 
 /** defaults-from. */
-val ProfileSocks.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileSocks.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileSocks.description: String? get() = description().orElse(null)
+val ProfileSocks.description: String?
+    get() = description().orElse(null)
 
 /** dns-resolver. */
-val ProfileSocks.dnsResolver: String? get() = dnsResolver().orElse(null)
+val ProfileSocks.dnsResolver: String?
+    get() = dnsResolver().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileSocks.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileSocks.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** protocol-versions. Default: `socks4 socks4a socks5`. */
-val ProfileSocks.protocolVersions: String? get() = protocolVersions().orElse(null)
+val ProfileSocks.protocolVersions: String?
+    get() = protocolVersions().orElse(null)
 
 /** route-domain. */
-val ProfileSocks.routeDomain: String? get() = routeDomain().orElse(null)
+val ProfileSocks.routeDomain: String?
+    get() = routeDomain().orElse(null)
 
 /** tunnel-name. */
-val ProfileSocks.tunnelName: String? get() = tunnelName().orElse(null)
+val ProfileSocks.tunnelName: String?
+    get() = tunnelName().orElse(null)
 
 /** app-service. */
-val ProfileSplitsessionclient.appService: String? get() = appService().orElse(null)
+val ProfileSplitsessionclient.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileSplitsessionclient.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileSplitsessionclient.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileSplitsessionclient.description: String? get() = description().orElse(null)
+val ProfileSplitsessionclient.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileSplitsessionclient.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileSplitsessionclient.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** peer-ip. */
-val ProfileSplitsessionclient.peerIp: String? get() = peerIp().orElse(null)
+val ProfileSplitsessionclient.peerIp: String?
+    get() = peerIp().orElse(null)
 
 /** peer-port. */
-val ProfileSplitsessionclient.peerPort: Long? get() = peerPort().orNull()
+val ProfileSplitsessionclient.peerPort: Long?
+    get() = peerPort().orNull()
 
 /** app-service. */
-val ProfileSplitsessionserver.appService: String? get() = appService().orElse(null)
+val ProfileSplitsessionserver.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileSplitsessionserver.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileSplitsessionserver.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileSplitsessionserver.description: String? get() = description().orElse(null)
+val ProfileSplitsessionserver.description: String?
+    get() = description().orElse(null)
 
 /** listen-ip. */
-val ProfileSplitsessionserver.listenIp: String? get() = listenIp().orElse(null)
+val ProfileSplitsessionserver.listenIp: String?
+    get() = listenIp().orElse(null)
 
 /** listen-port. */
-val ProfileSplitsessionserver.listenPort: Long? get() = listenPort().orNull()
+val ProfileSplitsessionserver.listenPort: Long?
+    get() = listenPort().orNull()
 
 /** tm-partition. Default: `Common`. */
-val ProfileSplitsessionserver.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileSplitsessionserver.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val ProfileStatistics.appService: String? get() = appService().orElse(null)
+val ProfileStatistics.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileStatistics.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileStatistics.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileStatistics.description: String? get() = description().orElse(null)
+val ProfileStatistics.description: String?
+    get() = description().orElse(null)
 
 /** field1. */
-val ProfileStatistics.field1: String? get() = field1().orElse(null)
+val ProfileStatistics.field1: String?
+    get() = field1().orElse(null)
 
 /** field10. */
-val ProfileStatistics.field10: String? get() = field10().orElse(null)
+val ProfileStatistics.field10: String?
+    get() = field10().orElse(null)
 
 /** field11. */
-val ProfileStatistics.field11: String? get() = field11().orElse(null)
+val ProfileStatistics.field11: String?
+    get() = field11().orElse(null)
 
 /** field12. */
-val ProfileStatistics.field12: String? get() = field12().orElse(null)
+val ProfileStatistics.field12: String?
+    get() = field12().orElse(null)
 
 /** field13. */
-val ProfileStatistics.field13: String? get() = field13().orElse(null)
+val ProfileStatistics.field13: String?
+    get() = field13().orElse(null)
 
 /** field14. */
-val ProfileStatistics.field14: String? get() = field14().orElse(null)
+val ProfileStatistics.field14: String?
+    get() = field14().orElse(null)
 
 /** field15. */
-val ProfileStatistics.field15: String? get() = field15().orElse(null)
+val ProfileStatistics.field15: String?
+    get() = field15().orElse(null)
 
 /** field16. */
-val ProfileStatistics.field16: String? get() = field16().orElse(null)
+val ProfileStatistics.field16: String?
+    get() = field16().orElse(null)
 
 /** field17. */
-val ProfileStatistics.field17: String? get() = field17().orElse(null)
+val ProfileStatistics.field17: String?
+    get() = field17().orElse(null)
 
 /** field18. */
-val ProfileStatistics.field18: String? get() = field18().orElse(null)
+val ProfileStatistics.field18: String?
+    get() = field18().orElse(null)
 
 /** field19. */
-val ProfileStatistics.field19: String? get() = field19().orElse(null)
+val ProfileStatistics.field19: String?
+    get() = field19().orElse(null)
 
 /** field2. */
-val ProfileStatistics.field2: String? get() = field2().orElse(null)
+val ProfileStatistics.field2: String?
+    get() = field2().orElse(null)
 
 /** field20. */
-val ProfileStatistics.field20: String? get() = field20().orElse(null)
+val ProfileStatistics.field20: String?
+    get() = field20().orElse(null)
 
 /** field21. */
-val ProfileStatistics.field21: String? get() = field21().orElse(null)
+val ProfileStatistics.field21: String?
+    get() = field21().orElse(null)
 
 /** field22. */
-val ProfileStatistics.field22: String? get() = field22().orElse(null)
+val ProfileStatistics.field22: String?
+    get() = field22().orElse(null)
 
 /** field23. */
-val ProfileStatistics.field23: String? get() = field23().orElse(null)
+val ProfileStatistics.field23: String?
+    get() = field23().orElse(null)
 
 /** field24. */
-val ProfileStatistics.field24: String? get() = field24().orElse(null)
+val ProfileStatistics.field24: String?
+    get() = field24().orElse(null)
 
 /** field25. */
-val ProfileStatistics.field25: String? get() = field25().orElse(null)
+val ProfileStatistics.field25: String?
+    get() = field25().orElse(null)
 
 /** field26. */
-val ProfileStatistics.field26: String? get() = field26().orElse(null)
+val ProfileStatistics.field26: String?
+    get() = field26().orElse(null)
 
 /** field27. */
-val ProfileStatistics.field27: String? get() = field27().orElse(null)
+val ProfileStatistics.field27: String?
+    get() = field27().orElse(null)
 
 /** field28. */
-val ProfileStatistics.field28: String? get() = field28().orElse(null)
+val ProfileStatistics.field28: String?
+    get() = field28().orElse(null)
 
 /** field29. */
-val ProfileStatistics.field29: String? get() = field29().orElse(null)
+val ProfileStatistics.field29: String?
+    get() = field29().orElse(null)
 
 /** field3. */
-val ProfileStatistics.field3: String? get() = field3().orElse(null)
+val ProfileStatistics.field3: String?
+    get() = field3().orElse(null)
 
 /** field30. */
-val ProfileStatistics.field30: String? get() = field30().orElse(null)
+val ProfileStatistics.field30: String?
+    get() = field30().orElse(null)
 
 /** field31. */
-val ProfileStatistics.field31: String? get() = field31().orElse(null)
+val ProfileStatistics.field31: String?
+    get() = field31().orElse(null)
 
 /** field32. */
-val ProfileStatistics.field32: String? get() = field32().orElse(null)
+val ProfileStatistics.field32: String?
+    get() = field32().orElse(null)
 
 /** field4. */
-val ProfileStatistics.field4: String? get() = field4().orElse(null)
+val ProfileStatistics.field4: String?
+    get() = field4().orElse(null)
 
 /** field5. */
-val ProfileStatistics.field5: String? get() = field5().orElse(null)
+val ProfileStatistics.field5: String?
+    get() = field5().orElse(null)
 
 /** field6. */
-val ProfileStatistics.field6: String? get() = field6().orElse(null)
+val ProfileStatistics.field6: String?
+    get() = field6().orElse(null)
 
 /** field7. */
-val ProfileStatistics.field7: String? get() = field7().orElse(null)
+val ProfileStatistics.field7: String?
+    get() = field7().orElse(null)
 
 /** field8. */
-val ProfileStatistics.field8: String? get() = field8().orElse(null)
+val ProfileStatistics.field8: String?
+    get() = field8().orElse(null)
 
 /** field9. */
-val ProfileStatistics.field9: String? get() = field9().orElse(null)
+val ProfileStatistics.field9: String?
+    get() = field9().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileStatistics.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileStatistics.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val ProfileStream.appService: String? get() = appService().orElse(null)
+val ProfileStream.appService: String?
+    get() = appService().orElse(null)
 
 /** chunk-size. Default: `4096`. */
-val ProfileStream.chunkSize: Long? get() = chunkSize().orNull()
+val ProfileStream.chunkSize: Long?
+    get() = chunkSize().orNull()
 
 /** chunking. Default: `disabled`. */
-val ProfileStream.chunking: String? get() = chunking().orElse(null)
+val ProfileStream.chunking: String?
+    get() = chunking().orElse(null)
 
 /** defaults-from. */
-val ProfileStream.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileStream.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileStream.description: String? get() = description().orElse(null)
+val ProfileStream.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileStream.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileStream.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** source. */
-val ProfileStream.source: String? get() = source().orElse(null)
+val ProfileStream.source: String?
+    get() = source().orElse(null)
 
 /** tm-target. */
-val ProfileStream.tmTarget: String? get() = tmTarget().orElse(null)
+val ProfileStream.tmTarget: String?
+    get() = tmTarget().orElse(null)
 
 /** abc. Default: `enabled`. */
-val ProfileTcp.abc: String? get() = abc().orElse(null)
+val ProfileTcp.abc: String?
+    get() = abc().orElse(null)
 
 /** ack-on-push. Default: `disabled`. */
-val ProfileTcp.ackOnPush: String? get() = ackOnPush().orElse(null)
+val ProfileTcp.ackOnPush: String?
+    get() = ackOnPush().orElse(null)
 
 /** app-service. */
-val ProfileTcp.appService: String? get() = appService().orElse(null)
+val ProfileTcp.appService: String?
+    get() = appService().orElse(null)
 
 /** auto-proxy-buffer-size. Default: `disabled`. */
-val ProfileTcp.autoProxyBufferSize: String? get() = autoProxyBufferSize().orElse(null)
+val ProfileTcp.autoProxyBufferSize: String?
+    get() = autoProxyBufferSize().orElse(null)
 
 /** auto-receive-window-size. Default: `disabled`. */
-val ProfileTcp.autoReceiveWindowSize: String? get() = autoReceiveWindowSize().orElse(null)
+val ProfileTcp.autoReceiveWindowSize: String?
+    get() = autoReceiveWindowSize().orElse(null)
 
 /** auto-send-buffer-size. Default: `disabled`. */
-val ProfileTcp.autoSendBufferSize: String? get() = autoSendBufferSize().orElse(null)
+val ProfileTcp.autoSendBufferSize: String?
+    get() = autoSendBufferSize().orElse(null)
 
 /** close-wait-timeout. */
-val ProfileTcp.closeWaitTimeout: Long? get() = closeWaitTimeout().orNull()
+val ProfileTcp.closeWaitTimeout: Long?
+    get() = closeWaitTimeout().orNull()
 
 /** cmetrics-cache. Default: `enabled`. */
-val ProfileTcp.cmetricsCache: String? get() = cmetricsCache().orElse(null)
+val ProfileTcp.cmetricsCache: String?
+    get() = cmetricsCache().orElse(null)
 
 /** cmetrics-cache-timeout. Default: `0`. */
-val ProfileTcp.cmetricsCacheTimeout: Long? get() = cmetricsCacheTimeout().orNull()
+val ProfileTcp.cmetricsCacheTimeout: Long?
+    get() = cmetricsCacheTimeout().orNull()
 
 /** congestion-control. Default: `new-reno`. */
-val ProfileTcp.congestionControl: String? get() = congestionControl().orElse(null)
+val ProfileTcp.congestionControl: String?
+    get() = congestionControl().orElse(null)
 
 /** defaults-from. */
-val ProfileTcp.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileTcp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** deferred-accept. */
-val ProfileTcp.deferredAccept: String? get() = deferredAccept().orElse(null)
+val ProfileTcp.deferredAccept: String?
+    get() = deferredAccept().orElse(null)
 
 /** delay-window-control. Default: `disabled`. */
-val ProfileTcp.delayWindowControl: String? get() = delayWindowControl().orElse(null)
+val ProfileTcp.delayWindowControl: String?
+    get() = delayWindowControl().orElse(null)
 
 /** delayed-acks. */
-val ProfileTcp.delayedAcks: String? get() = delayedAcks().orElse(null)
+val ProfileTcp.delayedAcks: String?
+    get() = delayedAcks().orElse(null)
 
 /** description. */
-val ProfileTcp.description: String? get() = description().orElse(null)
+val ProfileTcp.description: String?
+    get() = description().orElse(null)
 
 /** dsack. */
-val ProfileTcp.dsack: String? get() = dsack().orElse(null)
+val ProfileTcp.dsack: String?
+    get() = dsack().orElse(null)
 
 /** early-retransmit. Default: `disabled`. */
-val ProfileTcp.earlyRetransmit: String? get() = earlyRetransmit().orElse(null)
+val ProfileTcp.earlyRetransmit: String?
+    get() = earlyRetransmit().orElse(null)
 
 /** ecn. */
-val ProfileTcp.ecn: String? get() = ecn().orElse(null)
+val ProfileTcp.ecn: String?
+    get() = ecn().orElse(null)
 
 /** enhanced-loss-recovery. Default: `disabled`. */
-val ProfileTcp.enhancedLossRecovery: String? get() = enhancedLossRecovery().orElse(null)
+val ProfileTcp.enhancedLossRecovery: String?
+    get() = enhancedLossRecovery().orElse(null)
 
 /** fast-open. Default: `disabled`. */
-val ProfileTcp.fastOpen: String? get() = fastOpen().orElse(null)
+val ProfileTcp.fastOpen: String?
+    get() = fastOpen().orElse(null)
 
 /** fast-open-cookie-expiration. Default: `21600`. */
-val ProfileTcp.fastOpenCookieExpiration: Long? get() = fastOpenCookieExpiration().orNull()
+val ProfileTcp.fastOpenCookieExpiration: Long?
+    get() = fastOpenCookieExpiration().orNull()
 
 /** fin-wait-2-timeout. Default: `300`. */
-val ProfileTcp.finWait2Timeout: Long? get() = finWait2Timeout().orNull()
+val ProfileTcp.finWait2Timeout: Long?
+    get() = finWait2Timeout().orNull()
 
 /** fin-wait-timeout. */
-val ProfileTcp.finWaitTimeout: Long? get() = finWaitTimeout().orNull()
+val ProfileTcp.finWaitTimeout: Long?
+    get() = finWaitTimeout().orNull()
 
 /** hardware-syn-cookie. Default: `enabled`. */
-val ProfileTcp.hardwareSynCookie: String? get() = hardwareSynCookie().orElse(null)
+val ProfileTcp.hardwareSynCookie: String?
+    get() = hardwareSynCookie().orElse(null)
 
 /** idle-timeout. Default: `300`. */
-val ProfileTcp.idleTimeout: Long? get() = idleTimeout().orNull()
+val ProfileTcp.idleTimeout: Long?
+    get() = idleTimeout().orNull()
 
 /** init-cwnd. Default: `0`. */
-val ProfileTcp.initCwnd: Long? get() = initCwnd().orNull()
+val ProfileTcp.initCwnd: Long?
+    get() = initCwnd().orNull()
 
 /** init-rwnd. Default: `0`. */
-val ProfileTcp.initRwnd: Long? get() = initRwnd().orNull()
+val ProfileTcp.initRwnd: Long?
+    get() = initRwnd().orNull()
 
 /** ip-df-mode. Default: `pmtu`. */
-val ProfileTcp.ipDfMode: String? get() = ipDfMode().orElse(null)
+val ProfileTcp.ipDfMode: String?
+    get() = ipDfMode().orElse(null)
 
 /** ip-tos-to-client. Default: `0`. */
-val ProfileTcp.ipTosToClient: String? get() = ipTosToClient().orElse(null)
+val ProfileTcp.ipTosToClient: String?
+    get() = ipTosToClient().orElse(null)
 
 /** ip-ttl-mode. Default: `proxy`. */
-val ProfileTcp.ipTtlMode: String? get() = ipTtlMode().orElse(null)
+val ProfileTcp.ipTtlMode: String?
+    get() = ipTtlMode().orElse(null)
 
 /** ip-ttl-v4. Default: `255`. */
-val ProfileTcp.ipTtlV4: Long? get() = ipTtlV4().orNull()
+val ProfileTcp.ipTtlV4: Long?
+    get() = ipTtlV4().orNull()
 
 /** ip-ttl-v6. Default: `64`. */
-val ProfileTcp.ipTtlV6: Long? get() = ipTtlV6().orNull()
+val ProfileTcp.ipTtlV6: Long?
+    get() = ipTtlV6().orNull()
 
 /** keep-alive-interval. */
-val ProfileTcp.keepAliveInterval: Long? get() = keepAliveInterval().orNull()
+val ProfileTcp.keepAliveInterval: Long?
+    get() = keepAliveInterval().orNull()
 
 /** limited-transmit. Default: `enabled`. */
-val ProfileTcp.limitedTransmit: String? get() = limitedTransmit().orElse(null)
+val ProfileTcp.limitedTransmit: String?
+    get() = limitedTransmit().orElse(null)
 
 /** link-qos-to-client. Default: `0`. */
-val ProfileTcp.linkQosToClient: String? get() = linkQosToClient().orElse(null)
+val ProfileTcp.linkQosToClient: String?
+    get() = linkQosToClient().orElse(null)
 
 /** max-retrans. */
-val ProfileTcp.maxRetrans: Long? get() = maxRetrans().orNull()
+val ProfileTcp.maxRetrans: Long?
+    get() = maxRetrans().orNull()
 
 /** max-segment-size. Default: `1460`. */
-val ProfileTcp.maxSegmentSize: Long? get() = maxSegmentSize().orNull()
+val ProfileTcp.maxSegmentSize: Long?
+    get() = maxSegmentSize().orNull()
 
 /** md5-signature. Default: `disabled`. */
-val ProfileTcp.md5Signature: String? get() = md5Signature().orElse(null)
+val ProfileTcp.md5Signature: String?
+    get() = md5Signature().orElse(null)
 
 /** md5-signature-passphrase. */
-val ProfileTcp.md5SignaturePassphrase: String? get() = md5SignaturePassphrase().orElse(null)
+val ProfileTcp.md5SignaturePassphrase: String?
+    get() = md5SignaturePassphrase().orElse(null)
 
 /** minimum-rto. Default: `0`. */
-val ProfileTcp.minimumRto: Long? get() = minimumRto().orNull()
+val ProfileTcp.minimumRto: Long?
+    get() = minimumRto().orNull()
 
 /** mptcp. Default: `disabled`. */
-val ProfileTcp.mptcp: String? get() = mptcp().orElse(null)
+val ProfileTcp.mptcp: String?
+    get() = mptcp().orElse(null)
 
 /** mptcp-csum. Default: `disabled`. */
-val ProfileTcp.mptcpCsum: String? get() = mptcpCsum().orElse(null)
+val ProfileTcp.mptcpCsum: String?
+    get() = mptcpCsum().orElse(null)
 
 /** mptcp-csum-verify. Default: `disabled`. */
-val ProfileTcp.mptcpCsumVerify: String? get() = mptcpCsumVerify().orElse(null)
+val ProfileTcp.mptcpCsumVerify: String?
+    get() = mptcpCsumVerify().orElse(null)
 
 /** mptcp-debug. Default: `disabled`. */
-val ProfileTcp.mptcpDebug: String? get() = mptcpDebug().orElse(null)
+val ProfileTcp.mptcpDebug: String?
+    get() = mptcpDebug().orElse(null)
 
 /** mptcp-fallback. Default: `reset`. */
-val ProfileTcp.mptcpFallback: String? get() = mptcpFallback().orElse(null)
+val ProfileTcp.mptcpFallback: String?
+    get() = mptcpFallback().orElse(null)
 
 /** mptcp-fastjoin. Default: `disabled`. */
-val ProfileTcp.mptcpFastjoin: String? get() = mptcpFastjoin().orElse(null)
+val ProfileTcp.mptcpFastjoin: String?
+    get() = mptcpFastjoin().orElse(null)
 
 /** mptcp-idle-timeout. Default: `300`. */
-val ProfileTcp.mptcpIdleTimeout: Long? get() = mptcpIdleTimeout().orNull()
+val ProfileTcp.mptcpIdleTimeout: Long?
+    get() = mptcpIdleTimeout().orNull()
 
 /** mptcp-join-max. Default: `5`. */
-val ProfileTcp.mptcpJoinMax: Long? get() = mptcpJoinMax().orNull()
+val ProfileTcp.mptcpJoinMax: Long?
+    get() = mptcpJoinMax().orNull()
 
 /** mptcp-makeafterbreak. Default: `disabled`. */
-val ProfileTcp.mptcpMakeafterbreak: String? get() = mptcpMakeafterbreak().orElse(null)
+val ProfileTcp.mptcpMakeafterbreak: String?
+    get() = mptcpMakeafterbreak().orElse(null)
 
 /** mptcp-nojoindssack. Default: `disabled`. */
-val ProfileTcp.mptcpNojoindssack: String? get() = mptcpNojoindssack().orElse(null)
+val ProfileTcp.mptcpNojoindssack: String?
+    get() = mptcpNojoindssack().orElse(null)
 
 /** mptcp-rtomax. Default: `5`. */
-val ProfileTcp.mptcpRtomax: Long? get() = mptcpRtomax().orNull()
+val ProfileTcp.mptcpRtomax: Long?
+    get() = mptcpRtomax().orNull()
 
 /** mptcp-rxmitmin. Default: `1000`. */
-val ProfileTcp.mptcpRxmitmin: Long? get() = mptcpRxmitmin().orNull()
+val ProfileTcp.mptcpRxmitmin: Long?
+    get() = mptcpRxmitmin().orNull()
 
 /** mptcp-subflowmax. Default: `6`. */
-val ProfileTcp.mptcpSubflowmax: Long? get() = mptcpSubflowmax().orNull()
+val ProfileTcp.mptcpSubflowmax: Long?
+    get() = mptcpSubflowmax().orNull()
 
 /** mptcp-timeout. Default: `3600`. */
-val ProfileTcp.mptcpTimeout: Long? get() = mptcpTimeout().orNull()
+val ProfileTcp.mptcpTimeout: Long?
+    get() = mptcpTimeout().orNull()
 
 /** nagle. Default: `disabled`. */
-val ProfileTcp.nagle: String? get() = nagle().orElse(null)
+val ProfileTcp.nagle: String?
+    get() = nagle().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileTcp.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileTcp.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** pkt-loss-ignore-burst. Default: `0`. */
-val ProfileTcp.pktLossIgnoreBurst: Long? get() = pktLossIgnoreBurst().orNull()
+val ProfileTcp.pktLossIgnoreBurst: Long?
+    get() = pktLossIgnoreBurst().orNull()
 
 /** pkt-loss-ignore-rate. Default: `0`. */
-val ProfileTcp.pktLossIgnoreRate: Long? get() = pktLossIgnoreRate().orNull()
+val ProfileTcp.pktLossIgnoreRate: Long?
+    get() = pktLossIgnoreRate().orNull()
 
 /** proxy-buffer-high. Default: `16384`. */
-val ProfileTcp.proxyBufferHigh: Long? get() = proxyBufferHigh().orNull()
+val ProfileTcp.proxyBufferHigh: Long?
+    get() = proxyBufferHigh().orNull()
 
 /** proxy-buffer-low. Default: `4096`. */
-val ProfileTcp.proxyBufferLow: Long? get() = proxyBufferLow().orNull()
+val ProfileTcp.proxyBufferLow: Long?
+    get() = proxyBufferLow().orNull()
 
 /** proxy-mss. Default: `enabled`. */
-val ProfileTcp.proxyMss: String? get() = proxyMss().orElse(null)
+val ProfileTcp.proxyMss: String?
+    get() = proxyMss().orElse(null)
 
 /** proxy-options. Default: `enabled`. */
-val ProfileTcp.proxyOptions: String? get() = proxyOptions().orElse(null)
+val ProfileTcp.proxyOptions: String?
+    get() = proxyOptions().orElse(null)
 
 /** rate-pace. Default: `disabled`. */
-val ProfileTcp.ratePace: String? get() = ratePace().orElse(null)
+val ProfileTcp.ratePace: String?
+    get() = ratePace().orElse(null)
 
 /** rate-pace-max-rate. Default: `0`. */
-val ProfileTcp.ratePaceMaxRate: Long? get() = ratePaceMaxRate().orNull()
+val ProfileTcp.ratePaceMaxRate: Long?
+    get() = ratePaceMaxRate().orNull()
 
 /** receive-window-size. Default: `65535`. */
-val ProfileTcp.receiveWindowSize: Long? get() = receiveWindowSize().orNull()
+val ProfileTcp.receiveWindowSize: Long?
+    get() = receiveWindowSize().orNull()
 
 /** reset-on-timeout. */
-val ProfileTcp.resetOnTimeout: String? get() = resetOnTimeout().orElse(null)
+val ProfileTcp.resetOnTimeout: String?
+    get() = resetOnTimeout().orElse(null)
 
 /** rexmt-thresh. Default: `3`. */
-val ProfileTcp.rexmtThresh: Long? get() = rexmtThresh().orNull()
+val ProfileTcp.rexmtThresh: Long?
+    get() = rexmtThresh().orNull()
 
 /** selective-acks. */
-val ProfileTcp.selectiveAcks: String? get() = selectiveAcks().orElse(null)
+val ProfileTcp.selectiveAcks: String?
+    get() = selectiveAcks().orElse(null)
 
 /** selective-nack. Default: `disabled`. */
-val ProfileTcp.selectiveNack: String? get() = selectiveNack().orElse(null)
+val ProfileTcp.selectiveNack: String?
+    get() = selectiveNack().orElse(null)
 
 /** send-buffer-size. Default: `65535`. */
-val ProfileTcp.sendBufferSize: Long? get() = sendBufferSize().orNull()
+val ProfileTcp.sendBufferSize: Long?
+    get() = sendBufferSize().orNull()
 
 /** slow-start. Default: `enabled`. */
-val ProfileTcp.slowStart: String? get() = slowStart().orElse(null)
+val ProfileTcp.slowStart: String?
+    get() = slowStart().orElse(null)
 
 /** syn-cookie-enable. Default: `enabled`. */
-val ProfileTcp.synCookieEnable: String? get() = synCookieEnable().orElse(null)
+val ProfileTcp.synCookieEnable: String?
+    get() = synCookieEnable().orElse(null)
 
 /** syn-cookie-whitelist. Default: `disabled`. */
-val ProfileTcp.synCookieWhitelist: String? get() = synCookieWhitelist().orElse(null)
+val ProfileTcp.synCookieWhitelist: String?
+    get() = synCookieWhitelist().orElse(null)
 
 /** syn-max-retrans. */
-val ProfileTcp.synMaxRetrans: Long? get() = synMaxRetrans().orNull()
+val ProfileTcp.synMaxRetrans: Long?
+    get() = synMaxRetrans().orNull()
 
 /** syn-rto-base. Default: `0`. */
-val ProfileTcp.synRtoBase: Long? get() = synRtoBase().orNull()
+val ProfileTcp.synRtoBase: Long?
+    get() = synRtoBase().orNull()
 
 /** tail-loss-probe. Default: `disabled`. */
-val ProfileTcp.tailLossProbe: String? get() = tailLossProbe().orElse(null)
+val ProfileTcp.tailLossProbe: String?
+    get() = tailLossProbe().orElse(null)
 
 /** tcp-options. */
-val ProfileTcp.tcpOptions: String? get() = tcpOptions().orElse(null)
+val ProfileTcp.tcpOptions: String?
+    get() = tcpOptions().orElse(null)
 
 /** time-wait-recycle. */
-val ProfileTcp.timeWaitRecycle: String? get() = timeWaitRecycle().orElse(null)
+val ProfileTcp.timeWaitRecycle: String?
+    get() = timeWaitRecycle().orElse(null)
 
 /** time-wait-timeout. Default: `2000`. */
-val ProfileTcp.timeWaitTimeout: String? get() = timeWaitTimeout().orElse(null)
+val ProfileTcp.timeWaitTimeout: String?
+    get() = timeWaitTimeout().orElse(null)
 
 /** timestamps. Default: `enabled`. */
-val ProfileTcp.timestamps: String? get() = timestamps().orElse(null)
+val ProfileTcp.timestamps: String?
+    get() = timestamps().orElse(null)
 
 /** verified-accept. Default: `disabled`. */
-val ProfileTcp.verifiedAccept: String? get() = verifiedAccept().orElse(null)
+val ProfileTcp.verifiedAccept: String?
+    get() = verifiedAccept().orElse(null)
 
 /** zero-window-timeout. Default: `20000`. */
-val ProfileTcp.zeroWindowTimeout: Long? get() = zeroWindowTimeout().orNull()
+val ProfileTcp.zeroWindowTimeout: Long?
+    get() = zeroWindowTimeout().orNull()
 
 /** app-service. */
-val ProfileTcpAnalytics.appService: String? get() = appService().orElse(null)
+val ProfileTcpAnalytics.appService: String?
+    get() = appService().orElse(null)
 
 /** collect-city. */
-val ProfileTcpAnalytics.collectCity: String? get() = collectCity().orElse(null)
+val ProfileTcpAnalytics.collectCity: String?
+    get() = collectCity().orElse(null)
 
 /** collect-continent. Default: `enabled`. */
-val ProfileTcpAnalytics.collectContinent: String? get() = collectContinent().orElse(null)
+val ProfileTcpAnalytics.collectContinent: String?
+    get() = collectContinent().orElse(null)
 
 /** collect-country. Default: `enabled`. */
-val ProfileTcpAnalytics.collectCountry: String? get() = collectCountry().orElse(null)
+val ProfileTcpAnalytics.collectCountry: String?
+    get() = collectCountry().orElse(null)
 
 /** collect-nexthop. */
-val ProfileTcpAnalytics.collectNexthop: String? get() = collectNexthop().orElse(null)
+val ProfileTcpAnalytics.collectNexthop: String?
+    get() = collectNexthop().orElse(null)
 
 /** collect-post-code. */
-val ProfileTcpAnalytics.collectPostCode: String? get() = collectPostCode().orElse(null)
+val ProfileTcpAnalytics.collectPostCode: String?
+    get() = collectPostCode().orElse(null)
 
 /** collect-region. */
-val ProfileTcpAnalytics.collectRegion: String? get() = collectRegion().orElse(null)
+val ProfileTcpAnalytics.collectRegion: String?
+    get() = collectRegion().orElse(null)
 
 /** collect-remote-host-ip. */
-val ProfileTcpAnalytics.collectRemoteHostIp: String? get() = collectRemoteHostIp().orElse(null)
+val ProfileTcpAnalytics.collectRemoteHostIp: String?
+    get() = collectRemoteHostIp().orElse(null)
 
 /** collect-remote-host-subnet. Default: `enabled`. */
-val ProfileTcpAnalytics.collectRemoteHostSubnet: String? get() = collectRemoteHostSubnet().orElse(null)
+val ProfileTcpAnalytics.collectRemoteHostSubnet: String?
+    get() = collectRemoteHostSubnet().orElse(null)
 
 /** collected-by-client-side. Default: `enabled`. */
-val ProfileTcpAnalytics.collectedByClientSide: String? get() = collectedByClientSide().orElse(null)
+val ProfileTcpAnalytics.collectedByClientSide: String?
+    get() = collectedByClientSide().orElse(null)
 
 /** collected-by-server-side. */
-val ProfileTcpAnalytics.collectedByServerSide: String? get() = collectedByServerSide().orElse(null)
+val ProfileTcpAnalytics.collectedByServerSide: String?
+    get() = collectedByServerSide().orElse(null)
 
 /** collected-stats-external-logging. */
-val ProfileTcpAnalytics.collectedStatsExternalLogging: String? get() = collectedStatsExternalLogging().orElse(null)
+val ProfileTcpAnalytics.collectedStatsExternalLogging: String?
+    get() = collectedStatsExternalLogging().orElse(null)
 
 /** collected-stats-internal-logging. Default: `enabled`. */
-val ProfileTcpAnalytics.collectedStatsInternalLogging: String? get() = collectedStatsInternalLogging().orElse(null)
+val ProfileTcpAnalytics.collectedStatsInternalLogging: String?
+    get() = collectedStatsInternalLogging().orElse(null)
 
 /** defaults-from. */
-val ProfileTcpAnalytics.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileTcpAnalytics.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileTcpAnalytics.description: String? get() = description().orElse(null)
+val ProfileTcpAnalytics.description: String?
+    get() = description().orElse(null)
 
 /** external-logging-publisher. */
-val ProfileTcpAnalytics.externalLoggingPublisher: String? get() = externalLoggingPublisher().orElse(null)
+val ProfileTcpAnalytics.externalLoggingPublisher: String?
+    get() = externalLoggingPublisher().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileTcpAnalytics.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileTcpAnalytics.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val ProfileTftp.appService: String? get() = appService().orElse(null)
+val ProfileTftp.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileTftp.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileTftp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileTftp.description: String? get() = description().orElse(null)
+val ProfileTftp.description: String?
+    get() = description().orElse(null)
 
 /** idle-timeout. Default: `30`. */
-val ProfileTftp.idleTimeout: String? get() = idleTimeout().orElse(null)
+val ProfileTftp.idleTimeout: String?
+    get() = idleTimeout().orElse(null)
 
 /** log-profile. */
-val ProfileTftp.logProfile: String? get() = logProfile().orElse(null)
+val ProfileTftp.logProfile: String?
+    get() = logProfile().orElse(null)
 
 /** log-publisher. */
-val ProfileTftp.logPublisher: String? get() = logPublisher().orElse(null)
+val ProfileTftp.logPublisher: String?
+    get() = logPublisher().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileTftp.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileTftp.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val ProfileTrafficAcceleration.appService: String? get() = appService().orElse(null)
+val ProfileTrafficAcceleration.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileTrafficAcceleration.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileTrafficAcceleration.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileTrafficAcceleration.description: String? get() = description().orElse(null)
+val ProfileTrafficAcceleration.description: String?
+    get() = description().orElse(null)
 
 /** idle-timeout. Default: `300000`. */
-val ProfileTrafficAcceleration.idleTimeout: Long? get() = idleTimeout().orNull()
+val ProfileTrafficAcceleration.idleTimeout: Long?
+    get() = idleTimeout().orNull()
 
 /** tm-partition. Default: `Common`. */
-val ProfileTrafficAcceleration.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileTrafficAcceleration.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** tcp-handshake-timeout. Default: `5000`. */
-val ProfileTrafficAcceleration.tcpHandshakeTimeout: Long? get() = tcpHandshakeTimeout().orNull()
+val ProfileTrafficAcceleration.tcpHandshakeTimeout: Long?
+    get() = tcpHandshakeTimeout().orNull()
 
 /** time-wait-timeout. Default: `2000`. */
-val ProfileTrafficAcceleration.timeWaitTimeout: Long? get() = timeWaitTimeout().orNull()
+val ProfileTrafficAcceleration.timeWaitTimeout: Long?
+    get() = timeWaitTimeout().orNull()
 
 /** allow-no-payload. Default: `disabled`. */
-val ProfileUdp.allowNoPayload: String? get() = allowNoPayload().orElse(null)
+val ProfileUdp.allowNoPayload: String?
+    get() = allowNoPayload().orElse(null)
 
 /** app-service. */
-val ProfileUdp.appService: String? get() = appService().orElse(null)
+val ProfileUdp.appService: String?
+    get() = appService().orElse(null)
 
 /** buffer-max-bytes. Default: `655350`. */
-val ProfileUdp.bufferMaxBytes: Long? get() = bufferMaxBytes().orNull()
+val ProfileUdp.bufferMaxBytes: Long?
+    get() = bufferMaxBytes().orNull()
 
 /** buffer-max-packets. Default: `0`. */
-val ProfileUdp.bufferMaxPackets: Long? get() = bufferMaxPackets().orNull()
+val ProfileUdp.bufferMaxPackets: Long?
+    get() = bufferMaxPackets().orNull()
 
 /** datagram-load-balancing. Default: `disabled`. */
-val ProfileUdp.datagramLoadBalancing: String? get() = datagramLoadBalancing().orElse(null)
+val ProfileUdp.datagramLoadBalancing: String?
+    get() = datagramLoadBalancing().orElse(null)
 
 /** defaults-from. */
-val ProfileUdp.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileUdp.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileUdp.description: String? get() = description().orElse(null)
+val ProfileUdp.description: String?
+    get() = description().orElse(null)
 
 /** idle-timeout. Default: `60`. */
-val ProfileUdp.idleTimeout: String? get() = idleTimeout().orElse(null)
+val ProfileUdp.idleTimeout: String?
+    get() = idleTimeout().orElse(null)
 
 /** ip-df-mode. Default: `pmtu`. */
-val ProfileUdp.ipDfMode: String? get() = ipDfMode().orElse(null)
+val ProfileUdp.ipDfMode: String?
+    get() = ipDfMode().orElse(null)
 
 /** ip-tos-to-client. Default: `0`. */
-val ProfileUdp.ipTosToClient: String? get() = ipTosToClient().orElse(null)
+val ProfileUdp.ipTosToClient: String?
+    get() = ipTosToClient().orElse(null)
 
 /** ip-ttl-mode. Default: `proxy`. */
-val ProfileUdp.ipTtlMode: String? get() = ipTtlMode().orElse(null)
+val ProfileUdp.ipTtlMode: String?
+    get() = ipTtlMode().orElse(null)
 
 /** ip-ttl-v4. Default: `255`. */
-val ProfileUdp.ipTtlV4: Long? get() = ipTtlV4().orNull()
+val ProfileUdp.ipTtlV4: Long?
+    get() = ipTtlV4().orNull()
 
 /** ip-ttl-v6. Default: `64`. */
-val ProfileUdp.ipTtlV6: Long? get() = ipTtlV6().orNull()
+val ProfileUdp.ipTtlV6: Long?
+    get() = ipTtlV6().orNull()
 
 /** link-qos-to-client. Default: `0`. */
-val ProfileUdp.linkQosToClient: String? get() = linkQosToClient().orElse(null)
+val ProfileUdp.linkQosToClient: String?
+    get() = linkQosToClient().orElse(null)
 
 /** no-checksum. Default: `disabled`. */
-val ProfileUdp.noChecksum: String? get() = noChecksum().orElse(null)
+val ProfileUdp.noChecksum: String?
+    get() = noChecksum().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileUdp.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileUdp.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** proxy-mss. */
-val ProfileUdp.proxyMss: String? get() = proxyMss().orElse(null)
+val ProfileUdp.proxyMss: String?
+    get() = proxyMss().orElse(null)
 
 /** app-service. */
-val ProfileWebAcceleration.appService: String? get() = appService().orElse(null)
+val ProfileWebAcceleration.appService: String?
+    get() = appService().orElse(null)
 
 /** applications. */
-val ProfileWebAcceleration.applications: String? get() = applications().orElse(null)
+val ProfileWebAcceleration.applications: String?
+    get() = applications().orElse(null)
 
 /** cache-aging-rate. */
-val ProfileWebAcceleration.cacheAgingRate: Long? get() = cacheAgingRate().orNull()
+val ProfileWebAcceleration.cacheAgingRate: Long?
+    get() = cacheAgingRate().orNull()
 
 /** cache-client-cache-control-mode. Default: `none`. */
-val ProfileWebAcceleration.cacheClientCacheControlMode: String? get() = cacheClientCacheControlMode().orElse(null)
+val ProfileWebAcceleration.cacheClientCacheControlMode: String?
+    get() = cacheClientCacheControlMode().orElse(null)
 
 /** cache-insert-age-header. Default: `disabled`. */
-val ProfileWebAcceleration.cacheInsertAgeHeader: String? get() = cacheInsertAgeHeader().orElse(null)
+val ProfileWebAcceleration.cacheInsertAgeHeader: String?
+    get() = cacheInsertAgeHeader().orElse(null)
 
 /** cache-max-age. */
-val ProfileWebAcceleration.cacheMaxAge: Long? get() = cacheMaxAge().orNull()
+val ProfileWebAcceleration.cacheMaxAge: Long?
+    get() = cacheMaxAge().orNull()
 
 /** cache-max-entries. */
-val ProfileWebAcceleration.cacheMaxEntries: Long? get() = cacheMaxEntries().orNull()
+val ProfileWebAcceleration.cacheMaxEntries: Long?
+    get() = cacheMaxEntries().orNull()
 
 /** cache-object-max-size. */
-val ProfileWebAcceleration.cacheObjectMaxSize: Long? get() = cacheObjectMaxSize().orNull()
+val ProfileWebAcceleration.cacheObjectMaxSize: Long?
+    get() = cacheObjectMaxSize().orNull()
 
 /** cache-object-min-size. */
-val ProfileWebAcceleration.cacheObjectMinSize: Long? get() = cacheObjectMinSize().orNull()
+val ProfileWebAcceleration.cacheObjectMinSize: Long?
+    get() = cacheObjectMinSize().orNull()
 
 /** cache-size. */
-val ProfileWebAcceleration.cacheSize: Long? get() = cacheSize().orNull()
+val ProfileWebAcceleration.cacheSize: Long?
+    get() = cacheSize().orNull()
 
 /** cache-uri-exclude. */
-val ProfileWebAcceleration.cacheUriExclude: String? get() = cacheUriExclude().orElse(null)
+val ProfileWebAcceleration.cacheUriExclude: String?
+    get() = cacheUriExclude().orElse(null)
 
 /** cache-uri-include. */
-val ProfileWebAcceleration.cacheUriInclude: String? get() = cacheUriInclude().orElse(null)
+val ProfileWebAcceleration.cacheUriInclude: String?
+    get() = cacheUriInclude().orElse(null)
 
 /** cache-uri-include-override. */
-val ProfileWebAcceleration.cacheUriIncludeOverride: String? get() = cacheUriIncludeOverride().orElse(null)
+val ProfileWebAcceleration.cacheUriIncludeOverride: String?
+    get() = cacheUriIncludeOverride().orElse(null)
 
 /** cache-uri-pinned. */
-val ProfileWebAcceleration.cacheUriPinned: String? get() = cacheUriPinned().orElse(null)
+val ProfileWebAcceleration.cacheUriPinned: String?
+    get() = cacheUriPinned().orElse(null)
 
 /** defaults-from. */
-val ProfileWebAcceleration.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileWebAcceleration.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** metadata-cache-max-size. Default: `25`. */
-val ProfileWebAcceleration.metadataCacheMaxSize: Long? get() = metadataCacheMaxSize().orNull()
+val ProfileWebAcceleration.metadataCacheMaxSize: Long?
+    get() = metadataCacheMaxSize().orNull()
 
 /** tm-partition. Default: `Common`. */
-val ProfileWebAcceleration.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileWebAcceleration.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** defaults-from. */
-val ProfileWebSecurity.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileWebSecurity.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileWebSecurity.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileWebSecurity.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val ProfileWebsocket.appService: String? get() = appService().orElse(null)
+val ProfileWebsocket.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileWebsocket.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileWebsocket.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileWebsocket.description: String? get() = description().orElse(null)
+val ProfileWebsocket.description: String?
+    get() = description().orElse(null)
 
 /** masking. Default: `selective`. */
-val ProfileWebsocket.masking: String? get() = masking().orElse(null)
+val ProfileWebsocket.masking: String?
+    get() = masking().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileWebsocket.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileWebsocket.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** app-service. */
-val ProfileXml.appService: String? get() = appService().orElse(null)
+val ProfileXml.appService: String?
+    get() = appService().orElse(null)
 
 /** defaults-from. */
-val ProfileXml.defaultsFrom: String? get() = defaultsFrom().orElse(null)
+val ProfileXml.defaultsFrom: String?
+    get() = defaultsFrom().orElse(null)
 
 /** description. */
-val ProfileXml.description: String? get() = description().orElse(null)
+val ProfileXml.description: String?
+    get() = description().orElse(null)
 
 /** multiple-query-matches. Default: `disabled`. */
-val ProfileXml.multipleQueryMatches: String? get() = multipleQueryMatches().orElse(null)
+val ProfileXml.multipleQueryMatches: String?
+    get() = multipleQueryMatches().orElse(null)
 
 /** namespace-mappings. */
-val ProfileXml.namespaceMappings: String? get() = namespaceMappings().orElse(null)
+val ProfileXml.namespaceMappings: String?
+    get() = namespaceMappings().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val ProfileXml.tmPartition: String? get() = tmPartition().orElse(null)
+val ProfileXml.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** xpath-queries. */
-val ProfileXml.xpathQueries: String? get() = xpathQueries().orElse(null)
+val ProfileXml.xpathQueries: String?
+    get() = xpathQueries().orElse(null)
 
 /** Definition. */
-val Rule.definition: String? get() = definition().orElse(null)
+val Rule.definition: String?
+    get() = definition().orElse(null)
 
 /** action. Default: `none`. */
-val Rule.action: String? get() = action().orElse(null)
+val Rule.action: String?
+    get() = action().orElse(null)
 
 /** app-service. */
-val Rule.appService: String? get() = appService().orElse(null)
+val Rule.appService: String?
+    get() = appService().orElse(null)
 
 /** definition-checksum. */
-val Rule.definitionChecksum: String? get() = definitionChecksum().orElse(null)
+val Rule.definitionChecksum: String?
+    get() = definitionChecksum().orElse(null)
 
 /** definition-signature. */
-val Rule.definitionSignature: String? get() = definitionSignature().orElse(null)
+val Rule.definitionSignature: String?
+    get() = definitionSignature().orElse(null)
 
 /** hidden. */
-val Rule.hidden: Boolean? get() = hidden().orElse(null)
+val Rule.hidden: Boolean?
+    get() = hidden().orElse(null)
 
 /** ignore-verification. */
-val Rule.ignoreVerification: String? get() = ignoreVerification().orElse(null)
+val Rule.ignoreVerification: String?
+    get() = ignoreVerification().orElse(null)
 
 /** nodelete. */
-val Rule.nodelete: Boolean? get() = nodelete().orElse(null)
+val Rule.nodelete: Boolean?
+    get() = nodelete().orElse(null)
 
 /** nowrite. */
-val Rule.nowrite: Boolean? get() = nowrite().orElse(null)
+val Rule.nowrite: Boolean?
+    get() = nowrite().orElse(null)
 
 /** tm-partition. */
-val Rule.tmPartition: String? get() = tmPartition().orElse(null)
+val Rule.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** plugin. */
-val Rule.plugin: String? get() = plugin().orElse(null)
+val Rule.plugin: String?
+    get() = plugin().orElse(null)
 
 /** public-cert. */
-val Rule.publicCert: String? get() = publicCert().orElse(null)
+val Rule.publicCert: String?
+    get() = publicCert().orElse(null)
 
 /** signing-key. */
-val Rule.signingKey: String? get() = signingKey().orElse(null)
+val Rule.signingKey: String?
+    get() = signingKey().orElse(null)
 
 /** Returns the edit of a `ltm/rule` in this transaction. No I/O. */
 fun Transaction.edit(target: Rule): RuleEdit = edit(target.key(), ::RuleEdit)
@@ -9114,469 +11633,684 @@ var RuleEdit.signingKey: String
     set(value) = setSigningKey(value)
 
 /** app-service. */
-val Snat.appService: String? get() = appService().orElse(null)
+val Snat.appService: String?
+    get() = appService().orElse(null)
 
 /** auto-lasthop. Default: `default`. */
-val Snat.autoLasthop: String? get() = autoLasthop().orElse(null)
+val Snat.autoLasthop: String?
+    get() = autoLasthop().orElse(null)
 
 /** automap. Default: `none`. */
-val Snat.automap: Boolean? get() = automap().orElse(null)
+val Snat.automap: Boolean?
+    get() = automap().orElse(null)
 
 /** description. */
-val Snat.description: String? get() = description().orElse(null)
+val Snat.description: String?
+    get() = description().orElse(null)
 
 /** mirror. */
-val Snat.mirror: String? get() = mirror().orElse(null)
+val Snat.mirror: String?
+    get() = mirror().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val Snat.tmPartition: String? get() = tmPartition().orElse(null)
+val Snat.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** snatpool. */
-val Snat.snatpool: String? get() = snatpool().orElse(null)
+val Snat.snatpool: String?
+    get() = snatpool().orElse(null)
 
 /** source-port. Default: `preserve`. */
-val Snat.sourcePort: String? get() = sourcePort().orElse(null)
+val Snat.sourcePort: String?
+    get() = sourcePort().orElse(null)
 
 /** translation. */
-val Snat.translation: String? get() = translation().orElse(null)
+val Snat.translation: String?
+    get() = translation().orElse(null)
 
 /** vlans-disabled. */
-val Snat.vlansDisabled: Boolean? get() = vlansDisabled().orElse(null)
+val Snat.vlansDisabled: Boolean?
+    get() = vlansDisabled().orElse(null)
 
 /** vlans-enabled. */
-val Snat.vlansEnabled: Boolean? get() = vlansEnabled().orElse(null)
+val Snat.vlansEnabled: Boolean?
+    get() = vlansEnabled().orElse(null)
 
 /** vlans. */
-val Snat.vlans: List<String>? get() = vlans().orElse(null)
+val Snat.vlans: List<String>?
+    get() = vlans().orElse(null)
 
 /** address. */
-val SnatTranslation.address: String? get() = address().orElse(null)
+val SnatTranslation.address: String?
+    get() = address().orElse(null)
 
 /** app-service. */
-val SnatTranslation.appService: String? get() = appService().orElse(null)
+val SnatTranslation.appService: String?
+    get() = appService().orElse(null)
 
 /** arp. Default: `enabled`. */
-val SnatTranslation.arp: String? get() = arp().orElse(null)
+val SnatTranslation.arp: String?
+    get() = arp().orElse(null)
 
 /** connection-limit. Default: `0`. */
-val SnatTranslation.connectionLimit: Long? get() = connectionLimit().orNull()
+val SnatTranslation.connectionLimit: Long?
+    get() = connectionLimit().orNull()
 
 /** description. */
-val SnatTranslation.description: String? get() = description().orElse(null)
+val SnatTranslation.description: String?
+    get() = description().orElse(null)
 
 /** disabled. Default: `true`. */
-val SnatTranslation.disabled: Boolean? get() = disabled().orElse(null)
+val SnatTranslation.disabled: Boolean?
+    get() = disabled().orElse(null)
 
 /** enabled. Default: `true`. */
-val SnatTranslation.enabled: Boolean? get() = enabled().orElse(null)
+val SnatTranslation.enabled: Boolean?
+    get() = enabled().orElse(null)
 
 /** inherited-traffic-group. */
-val SnatTranslation.inheritedTrafficGroup: String? get() = inheritedTrafficGroup().orElse(null)
+val SnatTranslation.inheritedTrafficGroup: String?
+    get() = inheritedTrafficGroup().orElse(null)
 
 /** ip-idle-timeout. Default: `-1`. */
-val SnatTranslation.ipIdleTimeout: String? get() = ipIdleTimeout().orElse(null)
+val SnatTranslation.ipIdleTimeout: String?
+    get() = ipIdleTimeout().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val SnatTranslation.tmPartition: String? get() = tmPartition().orElse(null)
+val SnatTranslation.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** tcp-idle-timeout. Default: `-1`. */
-val SnatTranslation.tcpIdleTimeout: String? get() = tcpIdleTimeout().orElse(null)
+val SnatTranslation.tcpIdleTimeout: String?
+    get() = tcpIdleTimeout().orElse(null)
 
 /** traffic-acceleration-status. Default: `none`. */
-val SnatTranslation.trafficAccelerationStatus: String? get() = trafficAccelerationStatus().orElse(null)
+val SnatTranslation.trafficAccelerationStatus: String?
+    get() = trafficAccelerationStatus().orElse(null)
 
 /** traffic-group. */
-val SnatTranslation.trafficGroup: String? get() = trafficGroup().orElse(null)
+val SnatTranslation.trafficGroup: String?
+    get() = trafficGroup().orElse(null)
 
 /** udp-idle-timeout. Default: `-1`. */
-val SnatTranslation.udpIdleTimeout: String? get() = udpIdleTimeout().orElse(null)
+val SnatTranslation.udpIdleTimeout: String?
+    get() = udpIdleTimeout().orElse(null)
 
 /** unit. Default: `1`. */
-val SnatTranslation.unit: Long? get() = unit().orNull()
+val SnatTranslation.unit: Long?
+    get() = unit().orNull()
 
 /** app-service. */
-val Snatpool.appService: String? get() = appService().orElse(null)
+val Snatpool.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val Snatpool.description: String? get() = description().orElse(null)
+val Snatpool.description: String?
+    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val Snatpool.tmPartition: String? get() = tmPartition().orElse(null)
+val Snatpool.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** traffic-acceleration-status. Default: `none`. */
-val Snatpool.trafficAccelerationStatus: String? get() = trafficAccelerationStatus().orElse(null)
+val Snatpool.trafficAccelerationStatus: String?
+    get() = trafficAccelerationStatus().orElse(null)
 
 /** members. */
-val Snatpool.members: List<String>? get() = members().orElse(null)
+val Snatpool.members: List<String>?
+    get() = members().orElse(null)
 
 /** app-service. */
-val TacdbCustomdb.appService: String? get() = appService().orElse(null)
+val TacdbCustomdb.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val TacdbCustomdb.description: String? get() = description().orElse(null)
+val TacdbCustomdb.description: String?
+    get() = description().orElse(null)
 
 /** download-status. Default: `successful`. */
-val TacdbCustomdb.downloadStatus: String? get() = downloadStatus().orElse(null)
+val TacdbCustomdb.downloadStatus: String?
+    get() = downloadStatus().orElse(null)
 
 /** last-sync-datetime. */
-val TacdbCustomdb.lastSyncDatetime: String? get() = lastSyncDatetime().orElse(null)
+val TacdbCustomdb.lastSyncDatetime: String?
+    get() = lastSyncDatetime().orElse(null)
 
 /** load-status. Default: `successful`. */
-val TacdbCustomdb.loadStatus: String? get() = loadStatus().orElse(null)
+val TacdbCustomdb.loadStatus: String?
+    get() = loadStatus().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val TacdbCustomdb.tmPartition: String? get() = tmPartition().orElse(null)
+val TacdbCustomdb.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** password. */
-val TacdbCustomdb.password: String? get() = password().orElse(null)
+val TacdbCustomdb.password: String?
+    get() = password().orElse(null)
 
 /** poll-interval. Default: `0`. */
-val TacdbCustomdb.pollInterval: String? get() = pollInterval().orElse(null)
+val TacdbCustomdb.pollInterval: String?
+    get() = pollInterval().orElse(null)
 
 /** priority. Default: `high`. */
-val TacdbCustomdb.priority: String? get() = priority().orElse(null)
+val TacdbCustomdb.priority: String?
+    get() = priority().orElse(null)
 
 /** upload-type. Default: `location`. */
-val TacdbCustomdb.uploadType: String? get() = uploadType().orElse(null)
+val TacdbCustomdb.uploadType: String?
+    get() = uploadType().orElse(null)
 
 /** url. */
-val TacdbCustomdb.url: String? get() = url().orElse(null)
+val TacdbCustomdb.url: String?
+    get() = url().orElse(null)
 
 /** user. */
-val TacdbCustomdb.user: String? get() = user().orElse(null)
+val TacdbCustomdb.user: String?
+    get() = user().orElse(null)
 
 /** app-service. */
-val TacdbCustomdbFile.appService: String? get() = appService().orElse(null)
+val TacdbCustomdbFile.appService: String?
+    get() = appService().orElse(null)
 
 /** cache-path. */
-val TacdbCustomdbFile.cachePath: String? get() = cachePath().orElse(null)
+val TacdbCustomdbFile.cachePath: String?
+    get() = cachePath().orElse(null)
 
 /** checksum. */
-val TacdbCustomdbFile.checksum: String? get() = checksum().orElse(null)
+val TacdbCustomdbFile.checksum: String?
+    get() = checksum().orElse(null)
 
 /** create-time. */
-val TacdbCustomdbFile.createTime: String? get() = createTime().orElse(null)
+val TacdbCustomdbFile.createTime: String?
+    get() = createTime().orElse(null)
 
 /** created-by. */
-val TacdbCustomdbFile.createdBy: String? get() = createdBy().orElse(null)
+val TacdbCustomdbFile.createdBy: String?
+    get() = createdBy().orElse(null)
 
 /** is-dynamic. Default: `false`. */
-val TacdbCustomdbFile.isDynamic: String? get() = isDynamic().orElse(null)
+val TacdbCustomdbFile.isDynamic: String?
+    get() = isDynamic().orElse(null)
 
 /** last-update-time. */
-val TacdbCustomdbFile.lastUpdateTime: String? get() = lastUpdateTime().orElse(null)
+val TacdbCustomdbFile.lastUpdateTime: String?
+    get() = lastUpdateTime().orElse(null)
 
 /** mode. Default: `0`. */
-val TacdbCustomdbFile.mode: Long? get() = mode().orNull()
+val TacdbCustomdbFile.mode: Long?
+    get() = mode().orNull()
 
 /** tm-partition. Default: `Common`. */
-val TacdbCustomdbFile.tmPartition: String? get() = tmPartition().orElse(null)
+val TacdbCustomdbFile.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** revision. Default: `0`. */
-val TacdbCustomdbFile.revision: Long? get() = revision().orNull()
+val TacdbCustomdbFile.revision: Long?
+    get() = revision().orNull()
 
 /** size. */
-val TacdbCustomdbFile.size: Long? get() = size().orNull()
+val TacdbCustomdbFile.size: Long?
+    get() = size().orNull()
 
 /** source-path. */
-val TacdbCustomdbFile.sourcePath: String? get() = sourcePath().orElse(null)
+val TacdbCustomdbFile.sourcePath: String?
+    get() = sourcePath().orElse(null)
 
 /** system-path. */
-val TacdbCustomdbFile.systemPath: String? get() = systemPath().orElse(null)
+val TacdbCustomdbFile.systemPath: String?
+    get() = systemPath().orElse(null)
 
 /** updated-by. */
-val TacdbCustomdbFile.updatedBy: String? get() = updatedBy().orElse(null)
+val TacdbCustomdbFile.updatedBy: String?
+    get() = updatedBy().orElse(null)
 
 /** last-sync-datetime. */
-val TacdbLicenseddb.lastSyncDatetime: String? get() = lastSyncDatetime().orElse(null)
+val TacdbLicenseddb.lastSyncDatetime: String?
+    get() = lastSyncDatetime().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val TacdbLicenseddb.tmPartition: String? get() = tmPartition().orElse(null)
+val TacdbLicenseddb.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** poll-interval. Default: `0`. */
-val TacdbLicenseddb.pollInterval: String? get() = pollInterval().orElse(null)
+val TacdbLicenseddb.pollInterval: String?
+    get() = pollInterval().orElse(null)
 
 /** progress-status. Default: `not-loaded`. */
-val TacdbLicenseddb.progressStatus: String? get() = progressStatus().orElse(null)
+val TacdbLicenseddb.progressStatus: String?
+    get() = progressStatus().orElse(null)
 
 /** app-service. */
-val TacdbLicenseddbFile.appService: String? get() = appService().orElse(null)
+val TacdbLicenseddbFile.appService: String?
+    get() = appService().orElse(null)
 
 /** cache-path. */
-val TacdbLicenseddbFile.cachePath: String? get() = cachePath().orElse(null)
+val TacdbLicenseddbFile.cachePath: String?
+    get() = cachePath().orElse(null)
 
 /** checksum. */
-val TacdbLicenseddbFile.checksum: String? get() = checksum().orElse(null)
+val TacdbLicenseddbFile.checksum: String?
+    get() = checksum().orElse(null)
 
 /** create-time. */
-val TacdbLicenseddbFile.createTime: String? get() = createTime().orElse(null)
+val TacdbLicenseddbFile.createTime: String?
+    get() = createTime().orElse(null)
 
 /** created-by. */
-val TacdbLicenseddbFile.createdBy: String? get() = createdBy().orElse(null)
+val TacdbLicenseddbFile.createdBy: String?
+    get() = createdBy().orElse(null)
 
 /** is-dynamic. Default: `false`. */
-val TacdbLicenseddbFile.isDynamic: String? get() = isDynamic().orElse(null)
+val TacdbLicenseddbFile.isDynamic: String?
+    get() = isDynamic().orElse(null)
 
 /** last-update-time. */
-val TacdbLicenseddbFile.lastUpdateTime: String? get() = lastUpdateTime().orElse(null)
+val TacdbLicenseddbFile.lastUpdateTime: String?
+    get() = lastUpdateTime().orElse(null)
 
 /** mode. Default: `0`. */
-val TacdbLicenseddbFile.mode: Long? get() = mode().orNull()
+val TacdbLicenseddbFile.mode: Long?
+    get() = mode().orNull()
 
 /** tm-partition. Default: `Common`. */
-val TacdbLicenseddbFile.tmPartition: String? get() = tmPartition().orElse(null)
+val TacdbLicenseddbFile.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** revision. Default: `0`. */
-val TacdbLicenseddbFile.revision: Long? get() = revision().orNull()
+val TacdbLicenseddbFile.revision: Long?
+    get() = revision().orNull()
 
 /** size. */
-val TacdbLicenseddbFile.size: Long? get() = size().orNull()
+val TacdbLicenseddbFile.size: Long?
+    get() = size().orNull()
 
 /** source-path. */
-val TacdbLicenseddbFile.sourcePath: String? get() = sourcePath().orElse(null)
+val TacdbLicenseddbFile.sourcePath: String?
+    get() = sourcePath().orElse(null)
 
 /** system-path. */
-val TacdbLicenseddbFile.systemPath: String? get() = systemPath().orElse(null)
+val TacdbLicenseddbFile.systemPath: String?
+    get() = systemPath().orElse(null)
 
 /** updated-by. */
-val TacdbLicenseddbFile.updatedBy: String? get() = updatedBy().orElse(null)
+val TacdbLicenseddbFile.updatedBy: String?
+    get() = updatedBy().orElse(null)
 
 /** app-service. */
-val TrafficClass.appService: String? get() = appService().orElse(null)
+val TrafficClass.appService: String?
+    get() = appService().orElse(null)
 
 /** classification. */
-val TrafficClass.classification: String? get() = classification().orElse(null)
+val TrafficClass.classification: String?
+    get() = classification().orElse(null)
 
 /** description. */
-val TrafficClass.description: String? get() = description().orElse(null)
+val TrafficClass.description: String?
+    get() = description().orElse(null)
 
 /** destination-address. */
-val TrafficClass.destinationAddress: String? get() = destinationAddress().orElse(null)
+val TrafficClass.destinationAddress: String?
+    get() = destinationAddress().orElse(null)
 
 /** destination-mask. */
-val TrafficClass.destinationMask: String? get() = destinationMask().orElse(null)
+val TrafficClass.destinationMask: String?
+    get() = destinationMask().orElse(null)
 
 /** destination-port. */
-val TrafficClass.destinationPort: Long? get() = destinationPort().orNull()
+val TrafficClass.destinationPort: Long?
+    get() = destinationPort().orNull()
 
 /** tm-partition. Default: `Common`. */
-val TrafficClass.tmPartition: String? get() = tmPartition().orElse(null)
+val TrafficClass.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** protocol. */
-val TrafficClass.protocol: String? get() = protocol().orElse(null)
+val TrafficClass.protocol: String?
+    get() = protocol().orElse(null)
 
 /** source-address. */
-val TrafficClass.sourceAddress: String? get() = sourceAddress().orElse(null)
+val TrafficClass.sourceAddress: String?
+    get() = sourceAddress().orElse(null)
 
 /** source-mask. */
-val TrafficClass.sourceMask: String? get() = sourceMask().orElse(null)
+val TrafficClass.sourceMask: String?
+    get() = sourceMask().orElse(null)
 
 /** source-port. */
-val TrafficClass.sourcePort: Long? get() = sourcePort().orNull()
+val TrafficClass.sourcePort: Long?
+    get() = sourcePort().orNull()
 
 /** url. */
-val UrlcatCloudCache.url: String? get() = url().orElse(null)
+val UrlcatCloudCache.url: String?
+    get() = url().orElse(null)
 
 /** Description. Operator-supplied description. */
-val Virtual.description: String? get() = description().orElse(null)
+val Virtual.description: String?
+    get() = description().orElse(null)
 
-/** Destination. Listener address and service port. A BIG-IP address can include a route-domain suffix. */
-val Virtual.destination: Endpoint? get() = destination().orElse(null)
+/**
+ * Destination. Listener address and service port. A BIG-IP address can include a route-domain
+ * suffix.
+ */
+val Virtual.destination: Endpoint?
+    get() = destination().orElse(null)
 
 /** Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`. */
-val Virtual.ipProtocol: String? get() = ipProtocol().orElse(null)
+val Virtual.ipProtocol: String?
+    get() = ipProtocol().orElse(null)
 
-/** Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`. */
-val Virtual.source: String? get() = source().orElse(null)
+/**
+ * Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`.
+ */
+val Virtual.source: String?
+    get() = source().orElse(null)
 
 /** State. Allows this listener to accept new connections. Default: `true`. */
-val Virtual.enabled: Boolean? get() = enabled().orElse(null)
+val Virtual.enabled: Boolean?
+    get() = enabled().orElse(null)
 
-/** Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it elsewhere. */
-val Virtual.defaultPool: String? get() = defaultPool().orElse(null)
+/**
+ * Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it
+ * elsewhere.
+ */
+val Virtual.defaultPool: String?
+    get() = defaultPool().orElse(null)
 
 /** iRules. */
-val Virtual.rules: List<String>? get() = rules().orElse(null)
+val Virtual.rules: List<String>?
+    get() = rules().orElse(null)
 
 /** VLANs and tunnels. */
-val Virtual.vlans: List<String>? get() = vlans().orElse(null)
+val Virtual.vlans: List<String>?
+    get() = vlans().orElse(null)
 
-/** VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual. Default: `false`. */
-val Virtual.vlansEnabled: Boolean? get() = vlansEnabled().orElse(null)
+/**
+ * VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual.
+ * Default: `false`.
+ */
+val Virtual.vlansEnabled: Boolean?
+    get() = vlansEnabled().orElse(null)
 
 /** Traffic matching criteria. */
-val Virtual.trafficMatchingCriteria: String? get() = trafficMatchingCriteria().orElse(null)
+val Virtual.trafficMatchingCriteria: String?
+    get() = trafficMatchingCriteria().orElse(null)
 
 /** ACME HTTP-01 challenge. Default: `disabled`. */
-val Virtual.acmev2Challenge: String? get() = acmev2Challenge().orElse(null)
+val Virtual.acmev2Challenge: String?
+    get() = acmev2Challenge().orElse(null)
 
-/** address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: `yes`. */
-val Virtual.addressStatus: String? get() = addressStatus().orElse(null)
+/**
+ * address-status. Controls whether this virtual contributes to the health shown for its virtual
+ * address. Default: `yes`.
+ */
+val Virtual.addressStatus: String?
+    get() = addressStatus().orElse(null)
 
 /** app-service. Application service that owns the object. */
-val Virtual.appService: String? get() = appService().orElse(null)
+val Virtual.appService: String?
+    get() = appService().orElse(null)
 
 /** auto-lasthop. Controls automatic last-hop selection for return traffic. Default: `default`. */
-val Virtual.autoLasthop: String? get() = autoLasthop().orElse(null)
+val Virtual.autoLasthop: String?
+    get() = autoLasthop().orElse(null)
 
 /** bwc-policy. Bandwidth controller policy for inbound traffic. */
-val Virtual.bwcPolicy: String? get() = bwcPolicy().orElse(null)
+val Virtual.bwcPolicy: String?
+    get() = bwcPolicy().orElse(null)
 
-/** cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: `yes`. */
-val Virtual.cmpEnabled: String? get() = cmpEnabled().orElse(null)
+/**
+ * cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default:
+ * `yes`.
+ */
+val Virtual.cmpEnabled: String?
+    get() = cmpEnabled().orElse(null)
 
 /** connection-limit. Maximum concurrent connections handled by this listener. */
-val Virtual.connectionLimit: Long? get() = connectionLimit().orNull()
+val Virtual.connectionLimit: Long?
+    get() = connectionLimit().orNull()
 
 /** dhcp-relay. Relays DHCP requests to members of the selected pool. Default: `pool-based`. */
-val Virtual.dhcpRelay: Boolean? get() = dhcpRelay().orElse(null)
+val Virtual.dhcpRelay: Boolean?
+    get() = dhcpRelay().orElse(null)
 
-/** disabled. Stops accepting new connections while allowing existing connections to finish. Default: `true`. */
-val Virtual.disabled: Boolean? get() = disabled().orElse(null)
+/**
+ * disabled. Stops accepting new connections while allowing existing connections to finish. Default:
+ * `true`.
+ */
+val Virtual.disabled: Boolean?
+    get() = disabled().orElse(null)
 
-/** fallback-persistence. Persistence profile used when the default persistence profile is unavailable. */
-val Virtual.fallbackPersistence: String? get() = fallbackPersistence().orElse(null)
+/**
+ * fallback-persistence. Persistence profile used when the default persistence profile is
+ * unavailable.
+ */
+val Virtual.fallbackPersistence: String?
+    get() = fallbackPersistence().orElse(null)
 
-/** null. The vendor table lists this label without defining a corresponding selector or behaviour. The device sets it. */
-val Virtual.null_: String? get() = null_().orElse(null)
+/**
+ * null. The vendor table lists this label without defining a corresponding selector or behaviour.
+ * The device sets it.
+ */
+val Virtual.null_: String?
+    get() = null_().orElse(null)
 
 /** flow-eviction-policy. Policy for evicting flows as connection usage approaches its limit. */
-val Virtual.flowEvictionPolicy: String? get() = flowEvictionPolicy().orElse(null)
+val Virtual.flowEvictionPolicy: String?
+    get() = flowEvictionPolicy().orElse(null)
 
 /** fw-enforced-policy. Firewall policy actively applied to traffic. */
-val Virtual.fwEnforcedPolicy: String? get() = fwEnforcedPolicy().orElse(null)
+val Virtual.fwEnforcedPolicy: String?
+    get() = fwEnforcedPolicy().orElse(null)
 
 /** fw-staged-policy. Firewall policy evaluated in staged mode. */
-val Virtual.fwStagedPolicy: String? get() = fwStagedPolicy().orElse(null)
+val Virtual.fwStagedPolicy: String?
+    get() = fwStagedPolicy().orElse(null)
 
 /** gtm-score. Score available to BIG-IP DNS load-balancing decisions. */
-val Virtual.gtmScore: Long? get() = gtmScore().orNull()
+val Virtual.gtmScore: Long?
+    get() = gtmScore().orNull()
 
-/** internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: `pool-based`. */
-val Virtual.internal: Boolean? get() = internal().orElse(null)
+/**
+ * internal. Identifies a virtual used internally by another virtual, such as for content
+ * adaptation. Default: `pool-based`.
+ */
+val Virtual.internal: Boolean?
+    get() = internal().orElse(null)
 
-/** ip-forward. Forwards packets to the original destination without selecting a pool member. Default: `pool-based`. */
-val Virtual.ipForward: Boolean? get() = ipForward().orElse(null)
+/**
+ * ip-forward. Forwards packets to the original destination without selecting a pool member.
+ * Default: `pool-based`.
+ */
+val Virtual.ipForward: Boolean?
+    get() = ipForward().orElse(null)
 
 /** ip-intelligence-policy. Attached IP Intelligence policy. */
-val Virtual.ipIntelligencePolicy: String? get() = ipIntelligencePolicy().orElse(null)
+val Virtual.ipIntelligencePolicy: String?
+    get() = ipIntelligencePolicy().orElse(null)
 
 /** l2-forward. Enables Layer 2 forwarding for the applicable VLAN. Default: `pool-based`. */
-val Virtual.l2Forward: Boolean? get() = l2Forward().orElse(null)
+val Virtual.l2Forward: Boolean?
+    get() = l2Forward().orElse(null)
 
 /** last-hop-pool. Pool of last-hop routers used for reply traffic. */
-val Virtual.lastHopPool: String? get() = lastHopPool().orElse(null)
+val Virtual.lastHopPool: String?
+    get() = lastHopPool().orElse(null)
 
-/** mask. Address mask for matching a network virtual destination. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
-val Virtual.mask: String? get() = mask().orElse(null)
+/**
+ * mask. Address mask for matching a network virtual destination. Default:
+ * `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
+ */
+val Virtual.mask: String?
+    get() = mask().orElse(null)
 
 /** mirror. Controls connection state mirroring to the standby member. */
-val Virtual.mirror: String? get() = mirror().orElse(null)
+val Virtual.mirror: String?
+    get() = mirror().orElse(null)
 
 /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. */
-val Virtual.mobileAppTunnel: String? get() = mobileAppTunnel().orElse(null)
+val Virtual.mobileAppTunnel: String?
+    get() = mobileAppTunnel().orElse(null)
 
 /** nat64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
-val Virtual.nat64: String? get() = nat64().orElse(null)
+val Virtual.nat64: String?
+    get() = nat64().orElse(null)
 
 /** tm-partition. Administrative partition indicated by this property. Default: `Common`. */
-val Virtual.tmPartition: String? get() = tmPartition().orElse(null)
+val Virtual.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** per-flow-request-access-policy. Per-flow request access policy reference. */
-val Virtual.perFlowRequestAccessPolicy: String? get() = perFlowRequestAccessPolicy().orElse(null)
+val Virtual.perFlowRequestAccessPolicy: String?
+    get() = perFlowRequestAccessPolicy().orElse(null)
 
 /** rate-class. Name of the configured traffic rate class. */
-val Virtual.rateClass: String? get() = rateClass().orElse(null)
+val Virtual.rateClass: String?
+    get() = rateClass().orElse(null)
 
 /** rate-limit. Maximum accepted connection rate per second. Default: `0`. */
-val Virtual.rateLimit: String? get() = rateLimit().orElse(null)
+val Virtual.rateLimit: String?
+    get() = rateLimit().orElse(null)
 
-/** rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
-val Virtual.rateLimitDstMask: Long? get() = rateLimitDstMask().orNull()
+/**
+ * rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The
+ * value 0 means the full address. Default: `0`.
+ */
+val Virtual.rateLimitDstMask: Long?
+    get() = rateLimitDstMask().orNull()
 
-/** rate-limit-mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: `object`. */
-val Virtual.rateLimitMode: String? get() = rateLimitMode().orElse(null)
+/**
+ * rate-limit-mode. Selects whether rate limits are grouped by virtual, source address, destination
+ * address, or a combination. Default: `object`.
+ */
+val Virtual.rateLimitMode: String?
+    get() = rateLimitMode().orElse(null)
 
-/** rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
-val Virtual.rateLimitSrcMask: Long? get() = rateLimitSrcMask().orNull()
+/**
+ * rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The value 0
+ * means the full address. Default: `0`.
+ */
+val Virtual.rateLimitSrcMask: Long?
+    get() = rateLimitSrcMask().orNull()
 
 /** reject. Rejects traffic addressed to this virtual. Default: `pool-based`. */
-val Virtual.reject: Boolean? get() = reject().orElse(null)
+val Virtual.reject: Boolean?
+    get() = reject().orElse(null)
 
-/** service-down-immediate-action. Action on a new client SYN while the virtual is unavailable. Default: `none`. */
-val Virtual.serviceDownImmediateAction: String? get() = serviceDownImmediateAction().orElse(null)
+/**
+ * service-down-immediate-action. Action on a new client SYN while the virtual is unavailable.
+ * Default: `none`.
+ */
+val Virtual.serviceDownImmediateAction: String?
+    get() = serviceDownImmediateAction().orElse(null)
 
 /** service-policy. Attached service policy name. */
-val Virtual.servicePolicy: String? get() = servicePolicy().orElse(null)
+val Virtual.servicePolicy: String?
+    get() = servicePolicy().orElse(null)
 
-/** snat. Legacy SNAT automap setting. Use the source address translation group on supported builds. */
-val Virtual.snat: String? get() = snat().orElse(null)
+/**
+ * snat. Legacy SNAT automap setting. Use the source address translation group on supported builds.
+ */
+val Virtual.snat: String?
+    get() = snat().orElse(null)
 
 /** snatpool. Legacy SNAT pool name. See the source address translation group. */
-val Virtual.snatpool: String? get() = snatpool().orElse(null)
+val Virtual.snatpool: String?
+    get() = snatpool().orElse(null)
 
 /** source-port. Controls whether source ports are preserved or translated. Default: `preserve`. */
-val Virtual.sourcePort: String? get() = sourcePort().orElse(null)
+val Virtual.sourcePort: String?
+    get() = sourcePort().orElse(null)
 
 /** stateless. Distributes packets without retaining connection state. Default: `pool-based`. */
-val Virtual.stateless: Boolean? get() = stateless().orElse(null)
+val Virtual.stateless: Boolean?
+    get() = stateless().orElse(null)
 
 /** syn-cookie-status. TMM-reported SYN cookie status. Default: `not-activated`. */
-val Virtual.synCookieStatus: String? get() = synCookieStatus().orElse(null)
+val Virtual.synCookieStatus: String?
+    get() = synCookieStatus().orElse(null)
 
 /** throughput-capacity. Virtual-server throughput capacity, expressed in Mbps. */
-val Virtual.throughputCapacity: Long? get() = throughputCapacity().orNull()
+val Virtual.throughputCapacity: Long?
+    get() = throughputCapacity().orNull()
 
-/** traffic-acceleration-status. Shows whether the virtual uses a traffic acceleration profile. The system sets this value. Default: `none`. */
-val Virtual.trafficAccelerationStatus: String? get() = trafficAccelerationStatus().orElse(null)
+/**
+ * traffic-acceleration-status. Shows whether the virtual uses a traffic acceleration profile. The
+ * system sets this value. Default: `none`.
+ */
+val Virtual.trafficAccelerationStatus: String?
+    get() = trafficAccelerationStatus().orElse(null)
 
-/** translate-address. Controls destination address translation to a pool member. Default: `enabled`. */
-val Virtual.translateAddress: String? get() = translateAddress().orElse(null)
+/**
+ * translate-address. Controls destination address translation to a pool member. Default: `enabled`.
+ */
+val Virtual.translateAddress: String?
+    get() = translateAddress().orElse(null)
 
 /** translate-port. Controls destination port translation to a pool member. Default: `enabled`. */
-val Virtual.translatePort: String? get() = translatePort().orElse(null)
+val Virtual.translatePort: String?
+    get() = translatePort().orElse(null)
 
-/** transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation. */
-val Virtual.transparentNexthop: String? get() = transparentNexthop().orElse(null)
+/**
+ * transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and thus
+ * disables Layer 3 address translation.
+ */
+val Virtual.transparentNexthop: String?
+    get() = transparentNexthop().orElse(null)
 
 /** urldb-feed-policy. Legacy attached URL database feed policy. */
-val Virtual.urldbFeedPolicy: String? get() = urldbFeedPolicy().orElse(null)
+val Virtual.urldbFeedPolicy: String?
+    get() = urldbFeedPolicy().orElse(null)
 
 /** vlans-disabled. Interprets the selected VLAN list as a deny list for this virtual. */
-val Virtual.vlansDisabled: Boolean? get() = vlansDisabled().orElse(null)
+val Virtual.vlansDisabled: Boolean?
+    get() = vlansDisabled().orElse(null)
 
 /** vs-index. Unique index that the system gives to the virtual. Default: `0`. */
-val Virtual.vsIndex: Long? get() = vsIndex().orNull()
+val Virtual.vsIndex: Long?
+    get() = vsIndex().orNull()
 
 /** fw-active. The device sets it. */
-val Virtual.fwActive: String? get() = fwActive().orElse(null)
+val Virtual.fwActive: String?
+    get() = fwActive().orElse(null)
 
 /** fw-enforced-policy-rules. */
-val Virtual.fwEnforcedPolicyRules: String? get() = fwEnforcedPolicyRules().orElse(null)
+val Virtual.fwEnforcedPolicyRules: String?
+    get() = fwEnforcedPolicyRules().orElse(null)
 
 /** fw-staged-policy-rules. */
-val Virtual.fwStagedPolicyRules: String? get() = fwStagedPolicyRules().orElse(null)
+val Virtual.fwStagedPolicyRules: String?
+    get() = fwStagedPolicyRules().orElse(null)
 
 /** policies. */
-val Virtual.policies: List<String>? get() = policies().orElse(null)
+val Virtual.policies: List<String>?
+    get() = policies().orElse(null)
 
-/** profiles. Profiles associated with the virtual. REST can return these as a subcollection reference. */
-val Virtual.profiles: String? get() = profiles().orElse(null)
+/**
+ * profiles. Profiles associated with the virtual. REST can return these as a subcollection
+ * reference.
+ */
+val Virtual.profiles: String?
+    get() = profiles().orElse(null)
 
 /** security-nat-rules. */
-val Virtual.securityNatRules: String? get() = securityNatRules().orElse(null)
+val Virtual.securityNatRules: String?
+    get() = securityNatRules().orElse(null)
 
 /** auth. */
-val Virtual.auth: List<String>? get() = auth().orElse(null)
+val Virtual.auth: List<String>?
+    get() = auth().orElse(null)
 
 /** related-rules. */
-val Virtual.relatedRules: List<String>? get() = relatedRules().orElse(null)
+val Virtual.relatedRules: List<String>?
+    get() = relatedRules().orElse(null)
 
 /** security-log-profiles. */
-val Virtual.securityLogProfiles: List<String>? get() = securityLogProfiles().orElse(null)
+val Virtual.securityLogProfiles: List<String>?
+    get() = securityLogProfiles().orElse(null)
 
 /** traffic-classes. */
-val Virtual.trafficClasses: List<String>? get() = trafficClasses().orElse(null)
+val Virtual.trafficClasses: List<String>?
+    get() = trafficClasses().orElse(null)
 
 /** Returns the edit of a `ltm/virtual` in this transaction. No I/O. */
 fun Transaction.edit(target: Virtual): VirtualEdit = edit(target.key(), ::VirtualEdit)
@@ -9586,7 +12320,10 @@ var VirtualEdit.description: String
     get() = writeOnly("description")
     set(value) = setDescription(value)
 
-/** Destination. Listener address and service port. A BIG-IP address can include a route-domain suffix. */
+/**
+ * Destination. Listener address and service port. A BIG-IP address can include a route-domain
+ * suffix.
+ */
 var VirtualEdit.destination: String
     get() = writeOnly("destination")
     set(value) = setDestination(value)
@@ -9596,7 +12333,9 @@ var VirtualEdit.ipProtocol: String
     get() = writeOnly("ip-protocol")
     set(value) = setIpProtocol(value)
 
-/** Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`. */
+/**
+ * Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`.
+ */
 var VirtualEdit.source: String
     get() = writeOnly("source")
     set(value) = setSource(value)
@@ -9606,7 +12345,10 @@ var VirtualEdit.enabled: Boolean
     get() = writeOnly("enabled")
     set(value) = setEnabled(value)
 
-/** Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it elsewhere. */
+/**
+ * Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it
+ * elsewhere.
+ */
 var VirtualEdit.defaultPool: String
     get() = writeOnly("default-pool")
     set(value) = setDefaultPool(value)
@@ -9621,7 +12363,10 @@ var VirtualEdit.vlans: List<String>
     get() = writeOnly("vlans")
     set(value) = setVlans(value)
 
-/** VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual. Default: `false`. */
+/**
+ * VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual.
+ * Default: `false`.
+ */
 var VirtualEdit.vlansEnabled: Boolean
     get() = writeOnly("vlans-enabled")
     set(value) = setVlansEnabled(value)
@@ -9636,7 +12381,10 @@ var VirtualEdit.acmev2Challenge: String
     get() = writeOnly("acmev2-challenge")
     set(value) = setAcmev2Challenge(value)
 
-/** address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: `yes`. */
+/**
+ * address-status. Controls whether this virtual contributes to the health shown for its virtual
+ * address. Default: `yes`.
+ */
 var VirtualEdit.addressStatus: String
     get() = writeOnly("address-status")
     set(value) = setAddressStatus(value)
@@ -9656,7 +12404,10 @@ var VirtualEdit.bwcPolicy: String
     get() = writeOnly("bwc-policy")
     set(value) = setBwcPolicy(value)
 
-/** cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: `yes`. */
+/**
+ * cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default:
+ * `yes`.
+ */
 var VirtualEdit.cmpEnabled: String
     get() = writeOnly("cmp-enabled")
     set(value) = setCmpEnabled(value)
@@ -9671,12 +12422,18 @@ var VirtualEdit.dhcpRelay: Boolean
     get() = writeOnly("dhcp-relay")
     set(value) = setDhcpRelay(value)
 
-/** disabled. Stops accepting new connections while allowing existing connections to finish. Default: `true`. */
+/**
+ * disabled. Stops accepting new connections while allowing existing connections to finish. Default:
+ * `true`.
+ */
 var VirtualEdit.disabled: Boolean
     get() = writeOnly("disabled")
     set(value) = setDisabled(value)
 
-/** fallback-persistence. Persistence profile used when the default persistence profile is unavailable. */
+/**
+ * fallback-persistence. Persistence profile used when the default persistence profile is
+ * unavailable.
+ */
 var VirtualEdit.fallbackPersistence: String
     get() = writeOnly("fallback-persistence")
     set(value) = setFallbackPersistence(value)
@@ -9701,12 +12458,18 @@ var VirtualEdit.gtmScore: Long
     get() = writeOnly("gtm-score")
     set(value) = setGtmScore(value)
 
-/** internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: `pool-based`. */
+/**
+ * internal. Identifies a virtual used internally by another virtual, such as for content
+ * adaptation. Default: `pool-based`.
+ */
 var VirtualEdit.internal: Boolean
     get() = writeOnly("internal")
     set(value) = setInternal(value)
 
-/** ip-forward. Forwards packets to the original destination without selecting a pool member. Default: `pool-based`. */
+/**
+ * ip-forward. Forwards packets to the original destination without selecting a pool member.
+ * Default: `pool-based`.
+ */
 var VirtualEdit.ipForward: Boolean
     get() = writeOnly("ip-forward")
     set(value) = setIpForward(value)
@@ -9726,7 +12489,10 @@ var VirtualEdit.lastHopPool: String
     get() = writeOnly("last-hop-pool")
     set(value) = setLastHopPool(value)
 
-/** mask. Address mask for matching a network virtual destination. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
+/**
+ * mask. Address mask for matching a network virtual destination. Default:
+ * `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
+ */
 var VirtualEdit.mask: String
     get() = writeOnly("mask")
     set(value) = setMask(value)
@@ -9766,17 +12532,26 @@ var VirtualEdit.rateLimit: String
     get() = writeOnly("rate-limit")
     set(value) = setRateLimit(value)
 
-/** rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
+/**
+ * rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The
+ * value 0 means the full address. Default: `0`.
+ */
 var VirtualEdit.rateLimitDstMask: Long
     get() = writeOnly("rate-limit-dst-mask")
     set(value) = setRateLimitDstMask(value)
 
-/** rate-limit-mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: `object`. */
+/**
+ * rate-limit-mode. Selects whether rate limits are grouped by virtual, source address, destination
+ * address, or a combination. Default: `object`.
+ */
 var VirtualEdit.rateLimitMode: String
     get() = writeOnly("rate-limit-mode")
     set(value) = setRateLimitMode(value)
 
-/** rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
+/**
+ * rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The value 0
+ * means the full address. Default: `0`.
+ */
 var VirtualEdit.rateLimitSrcMask: Long
     get() = writeOnly("rate-limit-src-mask")
     set(value) = setRateLimitSrcMask(value)
@@ -9786,7 +12561,10 @@ var VirtualEdit.reject: Boolean
     get() = writeOnly("reject")
     set(value) = setReject(value)
 
-/** service-down-immediate-action. Action on a new client SYN while the virtual is unavailable. Default: `none`. */
+/**
+ * service-down-immediate-action. Action on a new client SYN while the virtual is unavailable.
+ * Default: `none`.
+ */
 var VirtualEdit.serviceDownImmediateAction: String
     get() = writeOnly("service-down-immediate-action")
     set(value) = setServiceDownImmediateAction(value)
@@ -9796,7 +12574,9 @@ var VirtualEdit.servicePolicy: String
     get() = writeOnly("service-policy")
     set(value) = setServicePolicy(value)
 
-/** snat. Legacy SNAT automap setting. Use the source address translation group on supported builds. */
+/**
+ * snat. Legacy SNAT automap setting. Use the source address translation group on supported builds.
+ */
 var VirtualEdit.snat: String
     get() = writeOnly("snat")
     set(value) = setSnat(value)
@@ -9826,12 +12606,17 @@ var VirtualEdit.throughputCapacity: Long
     get() = writeOnly("throughput-capacity")
     set(value) = setThroughputCapacity(value)
 
-/** traffic-acceleration-status. Shows whether the virtual uses a traffic acceleration profile. The system sets this value. Default: `none`. */
+/**
+ * traffic-acceleration-status. Shows whether the virtual uses a traffic acceleration profile. The
+ * system sets this value. Default: `none`.
+ */
 var VirtualEdit.trafficAccelerationStatus: String
     get() = writeOnly("traffic-acceleration-status")
     set(value) = setTrafficAccelerationStatus(value)
 
-/** translate-address. Controls destination address translation to a pool member. Default: `enabled`. */
+/**
+ * translate-address. Controls destination address translation to a pool member. Default: `enabled`.
+ */
 var VirtualEdit.translateAddress: String
     get() = writeOnly("translate-address")
     set(value) = setTranslateAddress(value)
@@ -9841,7 +12626,10 @@ var VirtualEdit.translatePort: String
     get() = writeOnly("translate-port")
     set(value) = setTranslatePort(value)
 
-/** transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation. */
+/**
+ * transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and thus
+ * disables Layer 3 address translation.
+ */
 var VirtualEdit.transparentNexthop: String
     get() = writeOnly("transparent-nexthop")
     set(value) = setTransparentNexthop(value)
@@ -9876,7 +12664,10 @@ var VirtualEdit.policies: List<String>
     get() = writeOnly("policies")
     set(value) = setPolicies(value)
 
-/** profiles. Profiles associated with the virtual. REST can return these as a subcollection reference. */
+/**
+ * profiles. Profiles associated with the virtual. REST can return these as a subcollection
+ * reference.
+ */
 var VirtualEdit.profiles: String
     get() = writeOnly("profiles")
     set(value) = setProfiles(value)
@@ -9907,205 +12698,273 @@ var VirtualEdit.trafficClasses: List<String>
     set(value) = setTrafficClasses(value)
 
 /** address. */
-val VirtualAddress.address: String? get() = address().orElse(null)
+val VirtualAddress.address: String?
+    get() = address().orElse(null)
 
 /** app-service. */
-val VirtualAddress.appService: String? get() = appService().orElse(null)
+val VirtualAddress.appService: String?
+    get() = appService().orElse(null)
 
 /** arp. Default: `enabled`. */
-val VirtualAddress.arp: String? get() = arp().orElse(null)
+val VirtualAddress.arp: String?
+    get() = arp().orElse(null)
 
 /** auto-delete. Default: `true`. */
-val VirtualAddress.autoDelete: String? get() = autoDelete().orElse(null)
+val VirtualAddress.autoDelete: String?
+    get() = autoDelete().orElse(null)
 
 /** connection-limit. Default: `0`. */
-val VirtualAddress.connectionLimit: Long? get() = connectionLimit().orNull()
+val VirtualAddress.connectionLimit: Long?
+    get() = connectionLimit().orNull()
 
 /** description. */
-val VirtualAddress.description: String? get() = description().orElse(null)
+val VirtualAddress.description: String?
+    get() = description().orElse(null)
 
 /** enabled. Default: `yes`. */
-val VirtualAddress.enabled: String? get() = enabled().orElse(null)
+val VirtualAddress.enabled: String?
+    get() = enabled().orElse(null)
 
 /** floating. Default: `enabled`. */
-val VirtualAddress.floating: String? get() = floating().orElse(null)
+val VirtualAddress.floating: String?
+    get() = floating().orElse(null)
 
 /** icmp-echo. Default: `enabled`. */
-val VirtualAddress.icmpEcho: String? get() = icmpEcho().orElse(null)
+val VirtualAddress.icmpEcho: String?
+    get() = icmpEcho().orElse(null)
 
 /** inherited-traffic-group. */
-val VirtualAddress.inheritedTrafficGroup: String? get() = inheritedTrafficGroup().orElse(null)
+val VirtualAddress.inheritedTrafficGroup: String?
+    get() = inheritedTrafficGroup().orElse(null)
 
 /** mask. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
-val VirtualAddress.mask: String? get() = mask().orElse(null)
+val VirtualAddress.mask: String?
+    get() = mask().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val VirtualAddress.tmPartition: String? get() = tmPartition().orElse(null)
+val VirtualAddress.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** route-advertisement. Default: `disabled`. */
-val VirtualAddress.routeAdvertisement: String? get() = routeAdvertisement().orElse(null)
+val VirtualAddress.routeAdvertisement: String?
+    get() = routeAdvertisement().orElse(null)
 
 /** server-scope. Default: `any`. */
-val VirtualAddress.serverScope: String? get() = serverScope().orElse(null)
+val VirtualAddress.serverScope: String?
+    get() = serverScope().orElse(null)
 
 /** spanning. Default: `disabled`. */
-val VirtualAddress.spanning: String? get() = spanning().orElse(null)
+val VirtualAddress.spanning: String?
+    get() = spanning().orElse(null)
 
 /** traffic-group. */
-val VirtualAddress.trafficGroup: String? get() = trafficGroup().orElse(null)
+val VirtualAddress.trafficGroup: String?
+    get() = trafficGroup().orElse(null)
 
 /** unit. Default: `1`. */
-val VirtualAddress.unit: Long? get() = unit().orNull()
+val VirtualAddress.unit: Long?
+    get() = unit().orNull()
 
 /** action. Default: `none`. */
-val VirtualFwActive.action: String? get() = action().orElse(null)
+val VirtualFwActive.action: String?
+    get() = action().orElse(null)
 
 /** app-service. */
-val VirtualFwActive.appService: String? get() = appService().orElse(null)
+val VirtualFwActive.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val VirtualFwActive.description: String? get() = description().orElse(null)
+val VirtualFwActive.description: String?
+    get() = description().orElse(null)
 
 /** ip-protocol. */
-val VirtualFwActive.ipProtocol: String? get() = ipProtocol().orElse(null)
+val VirtualFwActive.ipProtocol: String?
+    get() = ipProtocol().orElse(null)
 
 /** irule. */
-val VirtualFwActive.irule: String? get() = irule().orElse(null)
+val VirtualFwActive.irule: String?
+    get() = irule().orElse(null)
 
 /** irule-sample-rate. Default: `1`. */
-val VirtualFwActive.iruleSampleRate: Long? get() = iruleSampleRate().orNull()
+val VirtualFwActive.iruleSampleRate: Long?
+    get() = iruleSampleRate().orNull()
 
 /** log. Default: `no`. */
-val VirtualFwActive.log: String? get() = log().orElse(null)
+val VirtualFwActive.log: String?
+    get() = log().orElse(null)
 
 /** place-after. */
-val VirtualFwActive.placeAfter: String? get() = placeAfter().orElse(null)
+val VirtualFwActive.placeAfter: String?
+    get() = placeAfter().orElse(null)
 
 /** place-before. */
-val VirtualFwActive.placeBefore: String? get() = placeBefore().orElse(null)
+val VirtualFwActive.placeBefore: String?
+    get() = placeBefore().orElse(null)
 
 /** rule-list. */
-val VirtualFwActive.ruleList: String? get() = ruleList().orElse(null)
+val VirtualFwActive.ruleList: String?
+    get() = ruleList().orElse(null)
 
 /** schedule. */
-val VirtualFwActive.schedule: String? get() = schedule().orElse(null)
+val VirtualFwActive.schedule: String?
+    get() = schedule().orElse(null)
 
 /** service-policy. */
-val VirtualFwActive.servicePolicy: String? get() = servicePolicy().orElse(null)
+val VirtualFwActive.servicePolicy: String?
+    get() = servicePolicy().orElse(null)
 
 /** status. Default: `enabled`. */
-val VirtualFwActive.status: String? get() = status().orElse(null)
+val VirtualFwActive.status: String?
+    get() = status().orElse(null)
 
 /** virtual-server. */
-val VirtualFwActive.virtualServer: String? get() = virtualServer().orElse(null)
+val VirtualFwActive.virtualServer: String?
+    get() = virtualServer().orElse(null)
 
 /** action. Default: `none`. */
-val VirtualFwEnforcedPolicyRules.action: String? get() = action().orElse(null)
+val VirtualFwEnforcedPolicyRules.action: String?
+    get() = action().orElse(null)
 
 /** app-service. */
-val VirtualFwEnforcedPolicyRules.appService: String? get() = appService().orElse(null)
+val VirtualFwEnforcedPolicyRules.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val VirtualFwEnforcedPolicyRules.description: String? get() = description().orElse(null)
+val VirtualFwEnforcedPolicyRules.description: String?
+    get() = description().orElse(null)
 
 /** ip-protocol. */
-val VirtualFwEnforcedPolicyRules.ipProtocol: String? get() = ipProtocol().orElse(null)
+val VirtualFwEnforcedPolicyRules.ipProtocol: String?
+    get() = ipProtocol().orElse(null)
 
 /** irule. */
-val VirtualFwEnforcedPolicyRules.irule: String? get() = irule().orElse(null)
+val VirtualFwEnforcedPolicyRules.irule: String?
+    get() = irule().orElse(null)
 
 /** irule-sample-rate. Default: `1`. */
-val VirtualFwEnforcedPolicyRules.iruleSampleRate: Long? get() = iruleSampleRate().orNull()
+val VirtualFwEnforcedPolicyRules.iruleSampleRate: Long?
+    get() = iruleSampleRate().orNull()
 
 /** log. Default: `no`. */
-val VirtualFwEnforcedPolicyRules.log: String? get() = log().orElse(null)
+val VirtualFwEnforcedPolicyRules.log: String?
+    get() = log().orElse(null)
 
 /** place-after. */
-val VirtualFwEnforcedPolicyRules.placeAfter: String? get() = placeAfter().orElse(null)
+val VirtualFwEnforcedPolicyRules.placeAfter: String?
+    get() = placeAfter().orElse(null)
 
 /** place-before. */
-val VirtualFwEnforcedPolicyRules.placeBefore: String? get() = placeBefore().orElse(null)
+val VirtualFwEnforcedPolicyRules.placeBefore: String?
+    get() = placeBefore().orElse(null)
 
 /** rule-list. */
-val VirtualFwEnforcedPolicyRules.ruleList: String? get() = ruleList().orElse(null)
+val VirtualFwEnforcedPolicyRules.ruleList: String?
+    get() = ruleList().orElse(null)
 
 /** schedule. */
-val VirtualFwEnforcedPolicyRules.schedule: String? get() = schedule().orElse(null)
+val VirtualFwEnforcedPolicyRules.schedule: String?
+    get() = schedule().orElse(null)
 
 /** service-policy. */
-val VirtualFwEnforcedPolicyRules.servicePolicy: String? get() = servicePolicy().orElse(null)
+val VirtualFwEnforcedPolicyRules.servicePolicy: String?
+    get() = servicePolicy().orElse(null)
 
 /** status. Default: `enabled`. */
-val VirtualFwEnforcedPolicyRules.status: String? get() = status().orElse(null)
+val VirtualFwEnforcedPolicyRules.status: String?
+    get() = status().orElse(null)
 
 /** virtual-server. */
-val VirtualFwEnforcedPolicyRules.virtualServer: String? get() = virtualServer().orElse(null)
+val VirtualFwEnforcedPolicyRules.virtualServer: String?
+    get() = virtualServer().orElse(null)
 
 /** action. Default: `none`. */
-val VirtualFwStagedPolicyRules.action: String? get() = action().orElse(null)
+val VirtualFwStagedPolicyRules.action: String?
+    get() = action().orElse(null)
 
 /** app-service. */
-val VirtualFwStagedPolicyRules.appService: String? get() = appService().orElse(null)
+val VirtualFwStagedPolicyRules.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val VirtualFwStagedPolicyRules.description: String? get() = description().orElse(null)
+val VirtualFwStagedPolicyRules.description: String?
+    get() = description().orElse(null)
 
 /** ip-protocol. */
-val VirtualFwStagedPolicyRules.ipProtocol: String? get() = ipProtocol().orElse(null)
+val VirtualFwStagedPolicyRules.ipProtocol: String?
+    get() = ipProtocol().orElse(null)
 
 /** irule. */
-val VirtualFwStagedPolicyRules.irule: String? get() = irule().orElse(null)
+val VirtualFwStagedPolicyRules.irule: String?
+    get() = irule().orElse(null)
 
 /** irule-sample-rate. Default: `1`. */
-val VirtualFwStagedPolicyRules.iruleSampleRate: Long? get() = iruleSampleRate().orNull()
+val VirtualFwStagedPolicyRules.iruleSampleRate: Long?
+    get() = iruleSampleRate().orNull()
 
 /** log. Default: `no`. */
-val VirtualFwStagedPolicyRules.log: String? get() = log().orElse(null)
+val VirtualFwStagedPolicyRules.log: String?
+    get() = log().orElse(null)
 
 /** place-after. */
-val VirtualFwStagedPolicyRules.placeAfter: String? get() = placeAfter().orElse(null)
+val VirtualFwStagedPolicyRules.placeAfter: String?
+    get() = placeAfter().orElse(null)
 
 /** place-before. */
-val VirtualFwStagedPolicyRules.placeBefore: String? get() = placeBefore().orElse(null)
+val VirtualFwStagedPolicyRules.placeBefore: String?
+    get() = placeBefore().orElse(null)
 
 /** rule-list. */
-val VirtualFwStagedPolicyRules.ruleList: String? get() = ruleList().orElse(null)
+val VirtualFwStagedPolicyRules.ruleList: String?
+    get() = ruleList().orElse(null)
 
 /** schedule. */
-val VirtualFwStagedPolicyRules.schedule: String? get() = schedule().orElse(null)
+val VirtualFwStagedPolicyRules.schedule: String?
+    get() = schedule().orElse(null)
 
 /** service-policy. */
-val VirtualFwStagedPolicyRules.servicePolicy: String? get() = servicePolicy().orElse(null)
+val VirtualFwStagedPolicyRules.servicePolicy: String?
+    get() = servicePolicy().orElse(null)
 
 /** status. Default: `enabled`. */
-val VirtualFwStagedPolicyRules.status: String? get() = status().orElse(null)
+val VirtualFwStagedPolicyRules.status: String?
+    get() = status().orElse(null)
 
 /** virtual-server. */
-val VirtualFwStagedPolicyRules.virtualServer: String? get() = virtualServer().orElse(null)
+val VirtualFwStagedPolicyRules.virtualServer: String?
+    get() = virtualServer().orElse(null)
 
 /** context. Default: `all`. */
-val VirtualProfiles.context: String? get() = context().orElse(null)
+val VirtualProfiles.context: String?
+    get() = context().orElse(null)
 
 /** null. The device sets it. */
-val VirtualProfiles.null_: String? get() = null_().orElse(null)
+val VirtualProfiles.null_: String?
+    get() = null_().orElse(null)
 
 /** app-service. */
-val VirtualSecurityNatRules.appService: String? get() = appService().orElse(null)
+val VirtualSecurityNatRules.appService: String?
+    get() = appService().orElse(null)
 
 /** description. */
-val VirtualSecurityNatRules.description: String? get() = description().orElse(null)
+val VirtualSecurityNatRules.description: String?
+    get() = description().orElse(null)
 
 /** ip-protocol. */
-val VirtualSecurityNatRules.ipProtocol: String? get() = ipProtocol().orElse(null)
+val VirtualSecurityNatRules.ipProtocol: String?
+    get() = ipProtocol().orElse(null)
 
 /** log-profile. */
-val VirtualSecurityNatRules.logProfile: String? get() = logProfile().orElse(null)
+val VirtualSecurityNatRules.logProfile: String?
+    get() = logProfile().orElse(null)
 
 /** place-after. */
-val VirtualSecurityNatRules.placeAfter: String? get() = placeAfter().orElse(null)
+val VirtualSecurityNatRules.placeAfter: String?
+    get() = placeAfter().orElse(null)
 
 /** place-before. */
-val VirtualSecurityNatRules.placeBefore: String? get() = placeBefore().orElse(null)
+val VirtualSecurityNatRules.placeBefore: String?
+    get() = placeBefore().orElse(null)
 
 /** status. Default: `enabled`. */
-val VirtualSecurityNatRules.status: String? get() = status().orElse(null)
+val VirtualSecurityNatRules.status: String?
+    get() = status().orElse(null)

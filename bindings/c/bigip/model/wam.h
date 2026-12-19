@@ -207,23 +207,28 @@ static inline bool bigip_wam_of(const bigip_observation *observation, bigip_wam 
 /** The access to `wam/ad-policy`: `read`. */
 #define BIGIP_WAM_AD_POLICY_ACCESS "read"
 /** True, and the object, if the observation has the kind `wam/ad-policy`. */
-static inline bool bigip_wam_ad_policy_of(const bigip_observation *observation, bigip_wam_ad_policy *object) {
+static inline bool bigip_wam_ad_policy_of(const bigip_observation *observation,
+                                          bigip_wam_ad_policy *object) {
     return bigip_model_of(observation, "wam/ad-policy", &object->observation);
 }
 /** ad-insertion-order. Default: `sequential`. */
-static inline bigip_got bigip_wam_ad_policy_get_ad_insertion_order(bigip_wam_ad_policy object, const char **value) {
+static inline bigip_got bigip_wam_ad_policy_get_ad_insertion_order(bigip_wam_ad_policy object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "ad-insertion-order", value);
 }
 /** app-service. */
-static inline bigip_got bigip_wam_ad_policy_get_app_service(bigip_wam_ad_policy object, const char **value) {
+static inline bigip_got bigip_wam_ad_policy_get_app_service(bigip_wam_ad_policy object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_wam_ad_policy_get_description(bigip_wam_ad_policy object, const char **value) {
+static inline bigip_got bigip_wam_ad_policy_get_description(bigip_wam_ad_policy object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_wam_ad_policy_get_tm_partition(bigip_wam_ad_policy object, const char **value) {
+static inline bigip_got bigip_wam_ad_policy_get_tm_partition(bigip_wam_ad_policy object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 
@@ -234,99 +239,127 @@ static inline bigip_got bigip_wam_ad_policy_get_tm_partition(bigip_wam_ad_policy
 /** The access to `wam/application`: `read`. */
 #define BIGIP_WAM_APPLICATION_ACCESS "read"
 /** True, and the object, if the observation has the kind `wam/application`. */
-static inline bool bigip_wam_application_of(const bigip_observation *observation, bigip_wam_application *object) {
+static inline bool bigip_wam_application_of(const bigip_observation *observation,
+                                            bigip_wam_application *object) {
     return bigip_model_of(observation, "wam/application", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_wam_application_get_app_service(bigip_wam_application object, const char **value) {
+static inline bigip_got bigip_wam_application_get_app_service(bigip_wam_application object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** code. */
-static inline bigip_got bigip_wam_application_get_code(bigip_wam_application object, const char **value) {
+static inline bigip_got bigip_wam_application_get_code(bigip_wam_application object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "code", value);
 }
 /** collect-roi-statistics. Default: `disabled`. */
-static inline bigip_got bigip_wam_application_get_collect_roi_statistics(bigip_wam_application object, const char **value) {
+static inline bigip_got
+bigip_wam_application_get_collect_roi_statistics(bigip_wam_application object, const char **value) {
     return bigip_model_text(object.observation, "collect-roi-statistics", value);
 }
 /** content-expiration-time. */
-static inline bigip_got bigip_wam_application_get_content_expiration_time(bigip_wam_application object, const char **value) {
+static inline bigip_got
+bigip_wam_application_get_content_expiration_time(bigip_wam_application object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "content-expiration-time", value);
 }
 /** description. */
-static inline bigip_got bigip_wam_application_get_description(bigip_wam_application object, const char **value) {
+static inline bigip_got bigip_wam_application_get_description(bigip_wam_application object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** hints. Default: `0`. */
-static inline bigip_got bigip_wam_application_get_hints(bigip_wam_application object, const char **value) {
+static inline bigip_got bigip_wam_application_get_hints(bigip_wam_application object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "hints", value);
 }
 /** ibr-adaptive-lifetime. Default: `864000`. */
-static inline bigip_got bigip_wam_application_get_ibr_adaptive_lifetime(bigip_wam_application object, int64_t *value) {
+static inline bigip_got
+bigip_wam_application_get_ibr_adaptive_lifetime(bigip_wam_application object, int64_t *value) {
     return bigip_model_integer(object.observation, "ibr-adaptive-lifetime", value);
 }
 /** ibr-default-lifetime. Default: `15724800`. */
-static inline bigip_got bigip_wam_application_get_ibr_default_lifetime(bigip_wam_application object, int64_t *value) {
+static inline bigip_got bigip_wam_application_get_ibr_default_lifetime(bigip_wam_application object,
+                                                                       int64_t *value) {
     return bigip_model_integer(object.observation, "ibr-default-lifetime", value);
 }
 /** ibr-prefix. Default: `;wa`. */
-static inline bigip_got bigip_wam_application_get_ibr_prefix(bigip_wam_application object, const char **value) {
+static inline bigip_got bigip_wam_application_get_ibr_prefix(bigip_wam_application object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "ibr-prefix", value);
 }
 /** info-header. Default: `none`. */
-static inline bigip_got bigip_wam_application_get_info_header(bigip_wam_application object, const char **value) {
+static inline bigip_got bigip_wam_application_get_info_header(bigip_wam_application object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "info-header", value);
 }
 /** multibox. Default: `disabled`. */
-static inline bigip_got bigip_wam_application_get_multibox(bigip_wam_application object, const char **value) {
+static inline bigip_got bigip_wam_application_get_multibox(bigip_wam_application object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "multibox", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_wam_application_get_tm_partition(bigip_wam_application object, const char **value) {
+static inline bigip_got bigip_wam_application_get_tm_partition(bigip_wam_application object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** perf-monitor. */
-static inline bigip_got bigip_wam_application_get_perf_monitor(bigip_wam_application object, const char **value) {
+static inline bigip_got bigip_wam_application_get_perf_monitor(bigip_wam_application object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "perf-monitor", value);
 }
 /** perf-monitor-data-retention-period. Default: `30`. */
-static inline bigip_got bigip_wam_application_get_perf_monitor_data_retention_period(bigip_wam_application object, int64_t *value) {
+static inline bigip_got
+bigip_wam_application_get_perf_monitor_data_retention_period(bigip_wam_application object,
+                                                             int64_t *value) {
     return bigip_model_integer(object.observation, "perf-monitor-data-retention-period", value);
 }
 /** policy. */
-static inline bigip_got bigip_wam_application_get_policy(bigip_wam_application object, const char **value) {
+static inline bigip_got bigip_wam_application_get_policy(bigip_wam_application object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "policy", value);
 }
 /** predefined. Default: `no`. */
-static inline bigip_got bigip_wam_application_get_predefined(bigip_wam_application object, const char **value) {
+static inline bigip_got bigip_wam_application_get_predefined(bigip_wam_application object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "predefined", value);
 }
 /** roi-report-collect-statistics. */
-static inline bigip_got bigip_wam_application_get_roi_report_collect_statistics(bigip_wam_application object, const char **value) {
+static inline bigip_got
+bigip_wam_application_get_roi_report_collect_statistics(bigip_wam_application object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "roi-report-collect-statistics", value);
 }
 /** roi-report-email-addresses. */
-static inline bigip_got bigip_wam_application_get_roi_report_email_addresses(bigip_wam_application object, const char **value) {
+static inline bigip_got
+bigip_wam_application_get_roi_report_email_addresses(bigip_wam_application object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "roi-report-email-addresses", value);
 }
 /** roi-report-frequency. Default: `every-month`. */
-static inline bigip_got bigip_wam_application_get_roi_report_frequency(bigip_wam_application object, const char **value) {
+static inline bigip_got bigip_wam_application_get_roi_report_frequency(bigip_wam_application object,
+                                                                       const char **value) {
     return bigip_model_text(object.observation, "roi-report-frequency", value);
 }
 /** roi-report-name. Default: `wam_roi_report`. */
-static inline bigip_got bigip_wam_application_get_roi_report_name(bigip_wam_application object, const char **value) {
+static inline bigip_got bigip_wam_application_get_roi_report_name(bigip_wam_application object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "roi-report-name", value);
 }
 /** roi-report-next-time. */
-static inline bigip_got bigip_wam_application_get_roi_report_next_time(bigip_wam_application object, const char **value) {
+static inline bigip_got bigip_wam_application_get_roi_report_next_time(bigip_wam_application object,
+                                                                       const char **value) {
     return bigip_model_text(object.observation, "roi-report-next-time", value);
 }
 /** roi-report-smtp-config. */
-static inline bigip_got bigip_wam_application_get_roi_report_smtp_config(bigip_wam_application object, const char **value) {
+static inline bigip_got
+bigip_wam_application_get_roi_report_smtp_config(bigip_wam_application object, const char **value) {
     return bigip_model_text(object.observation, "roi-report-smtp-config", value);
 }
 /** send-metadata. Default: `always`. */
-static inline bigip_got bigip_wam_application_get_send_metadata(bigip_wam_application object, const char **value) {
+static inline bigip_got bigip_wam_application_get_send_metadata(bigip_wam_application object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "send-metadata", value);
 }
 
@@ -337,7 +370,8 @@ static inline bigip_got bigip_wam_application_get_send_metadata(bigip_wam_applic
 /** The access to `wam/domain/list`: `refer`. */
 #define BIGIP_WAM_DOMAIN_LIST_ACCESS "refer"
 /** True, and the object, if the observation has the kind `wam/domain/list`. */
-static inline bool bigip_wam_domain_list_of(const bigip_observation *observation, bigip_wam_domain_list *object) {
+static inline bool bigip_wam_domain_list_of(const bigip_observation *observation,
+                                            bigip_wam_domain_list *object) {
     return bigip_model_of(observation, "wam/domain/list", &object->observation);
 }
 
@@ -348,39 +382,48 @@ static inline bool bigip_wam_domain_list_of(const bigip_observation *observation
 /** The access to `wam/object-type`: `read`. */
 #define BIGIP_WAM_OBJECT_TYPE_ACCESS "read"
 /** True, and the object, if the observation has the kind `wam/object-type`. */
-static inline bool bigip_wam_object_type_of(const bigip_observation *observation, bigip_wam_object_type *object) {
+static inline bool bigip_wam_object_type_of(const bigip_observation *observation,
+                                            bigip_wam_object_type *object) {
     return bigip_model_of(observation, "wam/object-type", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_wam_object_type_get_app_service(bigip_wam_object_type object, const char **value) {
+static inline bigip_got bigip_wam_object_type_get_app_service(bigip_wam_object_type object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** code. */
-static inline bigip_got bigip_wam_object_type_get_code(bigip_wam_object_type object, const char **value) {
+static inline bigip_got bigip_wam_object_type_get_code(bigip_wam_object_type object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "code", value);
 }
 /** compression. */
-static inline bigip_got bigip_wam_object_type_get_compression(bigip_wam_object_type object, const char **value) {
+static inline bigip_got bigip_wam_object_type_get_compression(bigip_wam_object_type object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "compression", value);
 }
 /** description. */
-static inline bigip_got bigip_wam_object_type_get_description(bigip_wam_object_type object, const char **value) {
+static inline bigip_got bigip_wam_object_type_get_description(bigip_wam_object_type object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** group. */
-static inline bigip_got bigip_wam_object_type_get_group(bigip_wam_object_type object, const char **value) {
+static inline bigip_got bigip_wam_object_type_get_group(bigip_wam_object_type object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "group", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_wam_object_type_get_tm_partition(bigip_wam_object_type object, const char **value) {
+static inline bigip_got bigip_wam_object_type_get_tm_partition(bigip_wam_object_type object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined. Default: `no`. */
-static inline bigip_got bigip_wam_object_type_get_predefined(bigip_wam_object_type object, const char **value) {
+static inline bigip_got bigip_wam_object_type_get_predefined(bigip_wam_object_type object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "predefined", value);
 }
 /** symmetric-compression. */
-static inline bigip_got bigip_wam_object_type_get_symmetric_compression(bigip_wam_object_type object, const char **value) {
+static inline bigip_got
+bigip_wam_object_type_get_symmetric_compression(bigip_wam_object_type object, const char **value) {
     return bigip_model_text(object.observation, "symmetric-compression", value);
 }
 
@@ -391,11 +434,13 @@ static inline bigip_got bigip_wam_object_type_get_symmetric_compression(bigip_wa
 /** The access to `wam/policy`: `read`. */
 #define BIGIP_WAM_POLICY_ACCESS "read"
 /** True, and the object, if the observation has the kind `wam/policy`. */
-static inline bool bigip_wam_policy_of(const bigip_observation *observation, bigip_wam_policy *object) {
+static inline bool bigip_wam_policy_of(const bigip_observation *observation,
+                                       bigip_wam_policy *object) {
     return bigip_model_of(observation, "wam/policy", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_wam_policy_get_app_service(bigip_wam_policy object, const char **value) {
+static inline bigip_got bigip_wam_policy_get_app_service(bigip_wam_policy object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** code. */
@@ -403,11 +448,13 @@ static inline bigip_got bigip_wam_policy_get_code(bigip_wam_policy object, const
     return bigip_model_text(object.observation, "code", value);
 }
 /** copy-from. */
-static inline bigip_got bigip_wam_policy_get_copy_from(bigip_wam_policy object, const char **value) {
+static inline bigip_got bigip_wam_policy_get_copy_from(bigip_wam_policy object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "copy-from", value);
 }
 /** description. */
-static inline bigip_got bigip_wam_policy_get_description(bigip_wam_policy object, const char **value) {
+static inline bigip_got bigip_wam_policy_get_description(bigip_wam_policy object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** hints. Default: `0`. */
@@ -415,23 +462,28 @@ static inline bigip_got bigip_wam_policy_get_hints(bigip_wam_policy object, cons
     return bigip_model_text(object.observation, "hints", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_wam_policy_get_tm_partition(bigip_wam_policy object, const char **value) {
+static inline bigip_got bigip_wam_policy_get_tm_partition(bigip_wam_policy object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** predefined. Default: `no`. */
-static inline bigip_got bigip_wam_policy_get_predefined(bigip_wam_policy object, const char **value) {
+static inline bigip_got bigip_wam_policy_get_predefined(bigip_wam_policy object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "predefined", value);
 }
 /** publish-build. */
-static inline bigip_got bigip_wam_policy_get_publish_build(bigip_wam_policy object, int64_t *value) {
+static inline bigip_got bigip_wam_policy_get_publish_build(bigip_wam_policy object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "publish-build", value);
 }
 /** publish-comment. */
-static inline bigip_got bigip_wam_policy_get_publish_comment(bigip_wam_policy object, const char **value) {
+static inline bigip_got bigip_wam_policy_get_publish_comment(bigip_wam_policy object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "publish-comment", value);
 }
 /** published-on. */
-static inline bigip_got bigip_wam_policy_get_published_on(bigip_wam_policy object, const char **value) {
+static inline bigip_got bigip_wam_policy_get_published_on(bigip_wam_policy object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "published-on", value);
 }
 /** state. */
@@ -450,31 +502,38 @@ static inline bigip_got bigip_wam_policy_get_nodes(bigip_wam_policy object, cons
 /** The access to `wam/policy/nodes`: `read`. */
 #define BIGIP_WAM_POLICY_NODES_ACCESS "read"
 /** True, and the object, if the observation has the kind `wam/policy/nodes`. */
-static inline bool bigip_wam_policy_nodes_of(const bigip_observation *observation, bigip_wam_policy_nodes *object) {
+static inline bool bigip_wam_policy_nodes_of(const bigip_observation *observation,
+                                             bigip_wam_policy_nodes *object) {
     return bigip_model_of(observation, "wam/policy/nodes", &object->observation);
 }
 /** invalidations. */
-static inline bigip_got bigip_wam_policy_nodes_get_invalidations(bigip_wam_policy_nodes object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_get_invalidations(bigip_wam_policy_nodes object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "invalidations", value);
 }
 /** matching. */
-static inline bigip_got bigip_wam_policy_nodes_get_matching(bigip_wam_policy_nodes object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_get_matching(bigip_wam_policy_nodes object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "matching", value);
 }
 /** proxy. */
-static inline bigip_got bigip_wam_policy_nodes_get_proxy(bigip_wam_policy_nodes object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_get_proxy(bigip_wam_policy_nodes object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "proxy", value);
 }
 /** proxy-override. */
-static inline bigip_got bigip_wam_policy_nodes_get_proxy_override(bigip_wam_policy_nodes object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_get_proxy_override(bigip_wam_policy_nodes object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "proxy-override", value);
 }
 /** substitutions. */
-static inline bigip_got bigip_wam_policy_nodes_get_substitutions(bigip_wam_policy_nodes object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_get_substitutions(bigip_wam_policy_nodes object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "substitutions", value);
 }
 /** variation. */
-static inline bigip_got bigip_wam_policy_nodes_get_variation(bigip_wam_policy_nodes object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_get_variation(bigip_wam_policy_nodes object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "variation", value);
 }
 
@@ -485,90 +544,122 @@ static inline bigip_got bigip_wam_policy_nodes_get_variation(bigip_wam_policy_no
 /** The access to `wam/policy/nodes/invalidations`: `read`. */
 #define BIGIP_WAM_POLICY_NODES_INVALIDATIONS_ACCESS "read"
 /** True, and the object, if the observation has the kind `wam/policy/nodes/invalidations`. */
-static inline bool bigip_wam_policy_nodes_invalidations_of(const bigip_observation *observation, bigip_wam_policy_nodes_invalidations *object) {
+static inline bool
+bigip_wam_policy_nodes_invalidations_of(const bigip_observation *observation,
+                                        bigip_wam_policy_nodes_invalidations *object) {
     return bigip_model_of(observation, "wam/policy/nodes/invalidations", &object->observation);
 }
 /** active. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_get_active(bigip_wam_policy_nodes_invalidations object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_invalidations_get_active(bigip_wam_policy_nodes_invalidations object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "active", value);
 }
 /** app-service. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_get_app_service(bigip_wam_policy_nodes_invalidations object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_invalidations_get_app_service(bigip_wam_policy_nodes_invalidations object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** broadcast. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_get_broadcast(bigip_wam_policy_nodes_invalidations object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_invalidations_get_broadcast(bigip_wam_policy_nodes_invalidations object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "broadcast", value);
 }
 /** description. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_get_description(bigip_wam_policy_nodes_invalidations object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_invalidations_get_description(bigip_wam_policy_nodes_invalidations object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** cache-content. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_get_cache_content(bigip_wam_policy_nodes_invalidations object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_invalidations_get_cache_content(bigip_wam_policy_nodes_invalidations object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "cache-content", value);
 }
 /** request. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_get_request(bigip_wam_policy_nodes_invalidations object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_invalidations_get_request(bigip_wam_policy_nodes_invalidations object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "request", value);
 }
 
 // wam/policy/nodes/invalidations/cache-content
 
 /** The kind `wam/policy/nodes/invalidations/cache-content`. */
-#define BIGIP_WAM_POLICY_NODES_INVALIDATIONS_CACHE_CONTENT_KIND "wam/policy/nodes/invalidations/cache-content"
+#define BIGIP_WAM_POLICY_NODES_INVALIDATIONS_CACHE_CONTENT_KIND                                    \
+    "wam/policy/nodes/invalidations/cache-content"
 /** The access to `wam/policy/nodes/invalidations/cache-content`: `read`. */
 #define BIGIP_WAM_POLICY_NODES_INVALIDATIONS_CACHE_CONTENT_ACCESS "read"
-/** True, and the object, if the observation has the kind `wam/policy/nodes/invalidations/cache-content`. */
-static inline bool bigip_wam_policy_nodes_invalidations_cache_content_of(const bigip_observation *observation, bigip_wam_policy_nodes_invalidations_cache_content *object) {
-    return bigip_model_of(observation, "wam/policy/nodes/invalidations/cache-content", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `wam/policy/nodes/invalidations/cache-content`. */
+static inline bool bigip_wam_policy_nodes_invalidations_cache_content_of(
+    const bigip_observation *observation,
+    bigip_wam_policy_nodes_invalidations_cache_content *object) {
+    return bigip_model_of(observation, "wam/policy/nodes/invalidations/cache-content",
+                          &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_app_service(bigip_wam_policy_nodes_invalidations_cache_content object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_app_service(
+    bigip_wam_policy_nodes_invalidations_cache_content object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** arg-alias. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_arg_alias(bigip_wam_policy_nodes_invalidations_cache_content object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_arg_alias(
+    bigip_wam_policy_nodes_invalidations_cache_content object, const char **value) {
     return bigip_model_text(object.observation, "arg-alias", value);
 }
 /** arg-direction. Default: `left-to-right`. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_arg_direction(bigip_wam_policy_nodes_invalidations_cache_content object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_arg_direction(
+    bigip_wam_policy_nodes_invalidations_cache_content object, const char **value) {
     return bigip_model_text(object.observation, "arg-direction", value);
 }
 /** arg-name. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_arg_name(bigip_wam_policy_nodes_invalidations_cache_content object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_arg_name(
+    bigip_wam_policy_nodes_invalidations_cache_content object, const char **value) {
     return bigip_model_text(object.observation, "arg-name", value);
 }
 /** arg-ordinal. Default: `0`. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_arg_ordinal(bigip_wam_policy_nodes_invalidations_cache_content object, int64_t *value) {
+static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_arg_ordinal(
+    bigip_wam_policy_nodes_invalidations_cache_content object, int64_t *value) {
     return bigip_model_integer(object.observation, "arg-ordinal", value);
 }
 /** description. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_description(bigip_wam_policy_nodes_invalidations_cache_content object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_description(
+    bigip_wam_policy_nodes_invalidations_cache_content object, const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** request-data-alias. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_request_data_alias(bigip_wam_policy_nodes_invalidations_cache_content object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_request_data_alias(
+    bigip_wam_policy_nodes_invalidations_cache_content object, const char **value) {
     return bigip_model_text(object.observation, "request-data-alias", value);
 }
 /** request-data-direction. Default: `left-to-right`. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_request_data_direction(bigip_wam_policy_nodes_invalidations_cache_content object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_invalidations_cache_content_get_request_data_direction(
+    bigip_wam_policy_nodes_invalidations_cache_content object, const char **value) {
     return bigip_model_text(object.observation, "request-data-direction", value);
 }
 /** request-data-name. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_request_data_name(bigip_wam_policy_nodes_invalidations_cache_content object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_request_data_name(
+    bigip_wam_policy_nodes_invalidations_cache_content object, const char **value) {
     return bigip_model_text(object.observation, "request-data-name", value);
 }
 /** request-data-ordinal. Default: `0`. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_request_data_ordinal(bigip_wam_policy_nodes_invalidations_cache_content object, int64_t *value) {
+static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_request_data_ordinal(
+    bigip_wam_policy_nodes_invalidations_cache_content object, int64_t *value) {
     return bigip_model_integer(object.observation, "request-data-ordinal", value);
 }
 /** request-data-type. Default: `undefined`. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_request_data_type(bigip_wam_policy_nodes_invalidations_cache_content object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_request_data_type(
+    bigip_wam_policy_nodes_invalidations_cache_content object, const char **value) {
     return bigip_model_text(object.observation, "request-data-type", value);
 }
 /** value-case-sensitive. Default: `no`. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_value_case_sensitive(bigip_wam_policy_nodes_invalidations_cache_content object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_value_case_sensitive(
+    bigip_wam_policy_nodes_invalidations_cache_content object, const char **value) {
     return bigip_model_text(object.observation, "value-case-sensitive", value);
 }
 
@@ -578,36 +669,46 @@ static inline bigip_got bigip_wam_policy_nodes_invalidations_cache_content_get_v
 #define BIGIP_WAM_POLICY_NODES_INVALIDATIONS_REQUEST_KIND "wam/policy/nodes/invalidations/request"
 /** The access to `wam/policy/nodes/invalidations/request`: `read`. */
 #define BIGIP_WAM_POLICY_NODES_INVALIDATIONS_REQUEST_ACCESS "read"
-/** True, and the object, if the observation has the kind `wam/policy/nodes/invalidations/request`. */
-static inline bool bigip_wam_policy_nodes_invalidations_request_of(const bigip_observation *observation, bigip_wam_policy_nodes_invalidations_request *object) {
-    return bigip_model_of(observation, "wam/policy/nodes/invalidations/request", &object->observation);
+/** True, and the object, if the observation has the kind `wam/policy/nodes/invalidations/request`.
+ */
+static inline bool bigip_wam_policy_nodes_invalidations_request_of(
+    const bigip_observation *observation, bigip_wam_policy_nodes_invalidations_request *object) {
+    return bigip_model_of(observation, "wam/policy/nodes/invalidations/request",
+                          &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_request_get_app_service(bigip_wam_policy_nodes_invalidations_request object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_invalidations_request_get_app_service(
+    bigip_wam_policy_nodes_invalidations_request object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** arg-alias. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_request_get_arg_alias(bigip_wam_policy_nodes_invalidations_request object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_invalidations_request_get_arg_alias(
+    bigip_wam_policy_nodes_invalidations_request object, const char **value) {
     return bigip_model_text(object.observation, "arg-alias", value);
 }
 /** arg-direction. Default: `left-to-right`. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_request_get_arg_direction(bigip_wam_policy_nodes_invalidations_request object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_invalidations_request_get_arg_direction(
+    bigip_wam_policy_nodes_invalidations_request object, const char **value) {
     return bigip_model_text(object.observation, "arg-direction", value);
 }
 /** arg-name. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_request_get_arg_name(bigip_wam_policy_nodes_invalidations_request object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_invalidations_request_get_arg_name(
+    bigip_wam_policy_nodes_invalidations_request object, const char **value) {
     return bigip_model_text(object.observation, "arg-name", value);
 }
 /** arg-ordinal. Default: `0`. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_request_get_arg_ordinal(bigip_wam_policy_nodes_invalidations_request object, int64_t *value) {
+static inline bigip_got bigip_wam_policy_nodes_invalidations_request_get_arg_ordinal(
+    bigip_wam_policy_nodes_invalidations_request object, int64_t *value) {
     return bigip_model_integer(object.observation, "arg-ordinal", value);
 }
 /** description. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_request_get_description(bigip_wam_policy_nodes_invalidations_request object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_invalidations_request_get_description(
+    bigip_wam_policy_nodes_invalidations_request object, const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** value-case-sensitive. Default: `no`. */
-static inline bigip_got bigip_wam_policy_nodes_invalidations_request_get_value_case_sensitive(bigip_wam_policy_nodes_invalidations_request object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_invalidations_request_get_value_case_sensitive(
+    bigip_wam_policy_nodes_invalidations_request object, const char **value) {
     return bigip_model_text(object.observation, "value-case-sensitive", value);
 }
 
@@ -618,35 +719,50 @@ static inline bigip_got bigip_wam_policy_nodes_invalidations_request_get_value_c
 /** The access to `wam/policy/nodes/matching`: `read`. */
 #define BIGIP_WAM_POLICY_NODES_MATCHING_ACCESS "read"
 /** True, and the object, if the observation has the kind `wam/policy/nodes/matching`. */
-static inline bool bigip_wam_policy_nodes_matching_of(const bigip_observation *observation, bigip_wam_policy_nodes_matching *object) {
+static inline bool bigip_wam_policy_nodes_matching_of(const bigip_observation *observation,
+                                                      bigip_wam_policy_nodes_matching *object) {
     return bigip_model_of(observation, "wam/policy/nodes/matching", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_wam_policy_nodes_matching_get_app_service(bigip_wam_policy_nodes_matching object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_matching_get_app_service(bigip_wam_policy_nodes_matching object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** arg-alias. */
-static inline bigip_got bigip_wam_policy_nodes_matching_get_arg_alias(bigip_wam_policy_nodes_matching object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_matching_get_arg_alias(bigip_wam_policy_nodes_matching object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "arg-alias", value);
 }
 /** arg-direction. Default: `left-to-right`. */
-static inline bigip_got bigip_wam_policy_nodes_matching_get_arg_direction(bigip_wam_policy_nodes_matching object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_matching_get_arg_direction(bigip_wam_policy_nodes_matching object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "arg-direction", value);
 }
 /** arg-name. */
-static inline bigip_got bigip_wam_policy_nodes_matching_get_arg_name(bigip_wam_policy_nodes_matching object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_matching_get_arg_name(bigip_wam_policy_nodes_matching object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "arg-name", value);
 }
 /** arg-ordinal. Default: `0`. */
-static inline bigip_got bigip_wam_policy_nodes_matching_get_arg_ordinal(bigip_wam_policy_nodes_matching object, int64_t *value) {
+static inline bigip_got
+bigip_wam_policy_nodes_matching_get_arg_ordinal(bigip_wam_policy_nodes_matching object,
+                                                int64_t *value) {
     return bigip_model_integer(object.observation, "arg-ordinal", value);
 }
 /** description. */
-static inline bigip_got bigip_wam_policy_nodes_matching_get_description(bigip_wam_policy_nodes_matching object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_matching_get_description(bigip_wam_policy_nodes_matching object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** value-case-sensitive. Default: `no`. */
-static inline bigip_got bigip_wam_policy_nodes_matching_get_value_case_sensitive(bigip_wam_policy_nodes_matching object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_matching_get_value_case_sensitive(bigip_wam_policy_nodes_matching object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "value-case-sensitive", value);
 }
 
@@ -657,35 +773,48 @@ static inline bigip_got bigip_wam_policy_nodes_matching_get_value_case_sensitive
 /** The access to `wam/policy/nodes/proxy`: `read`. */
 #define BIGIP_WAM_POLICY_NODES_PROXY_ACCESS "read"
 /** True, and the object, if the observation has the kind `wam/policy/nodes/proxy`. */
-static inline bool bigip_wam_policy_nodes_proxy_of(const bigip_observation *observation, bigip_wam_policy_nodes_proxy *object) {
+static inline bool bigip_wam_policy_nodes_proxy_of(const bigip_observation *observation,
+                                                   bigip_wam_policy_nodes_proxy *object) {
     return bigip_model_of(observation, "wam/policy/nodes/proxy", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_wam_policy_nodes_proxy_get_app_service(bigip_wam_policy_nodes_proxy object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_proxy_get_app_service(bigip_wam_policy_nodes_proxy object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** arg-alias. */
-static inline bigip_got bigip_wam_policy_nodes_proxy_get_arg_alias(bigip_wam_policy_nodes_proxy object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_proxy_get_arg_alias(bigip_wam_policy_nodes_proxy object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "arg-alias", value);
 }
 /** arg-direction. Default: `left-to-right`. */
-static inline bigip_got bigip_wam_policy_nodes_proxy_get_arg_direction(bigip_wam_policy_nodes_proxy object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_proxy_get_arg_direction(bigip_wam_policy_nodes_proxy object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "arg-direction", value);
 }
 /** arg-name. */
-static inline bigip_got bigip_wam_policy_nodes_proxy_get_arg_name(bigip_wam_policy_nodes_proxy object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_proxy_get_arg_name(bigip_wam_policy_nodes_proxy object, const char **value) {
     return bigip_model_text(object.observation, "arg-name", value);
 }
 /** arg-ordinal. Default: `0`. */
-static inline bigip_got bigip_wam_policy_nodes_proxy_get_arg_ordinal(bigip_wam_policy_nodes_proxy object, int64_t *value) {
+static inline bigip_got
+bigip_wam_policy_nodes_proxy_get_arg_ordinal(bigip_wam_policy_nodes_proxy object, int64_t *value) {
     return bigip_model_integer(object.observation, "arg-ordinal", value);
 }
 /** description. */
-static inline bigip_got bigip_wam_policy_nodes_proxy_get_description(bigip_wam_policy_nodes_proxy object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_proxy_get_description(bigip_wam_policy_nodes_proxy object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** value-case-sensitive. Default: `no`. */
-static inline bigip_got bigip_wam_policy_nodes_proxy_get_value_case_sensitive(bigip_wam_policy_nodes_proxy object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_proxy_get_value_case_sensitive(bigip_wam_policy_nodes_proxy object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "value-case-sensitive", value);
 }
 
@@ -696,35 +825,49 @@ static inline bigip_got bigip_wam_policy_nodes_proxy_get_value_case_sensitive(bi
 /** The access to `wam/policy/nodes/proxy-override`: `read`. */
 #define BIGIP_WAM_POLICY_NODES_PROXY_OVERRIDE_ACCESS "read"
 /** True, and the object, if the observation has the kind `wam/policy/nodes/proxy-override`. */
-static inline bool bigip_wam_policy_nodes_proxy_override_of(const bigip_observation *observation, bigip_wam_policy_nodes_proxy_override *object) {
+static inline bool
+bigip_wam_policy_nodes_proxy_override_of(const bigip_observation *observation,
+                                         bigip_wam_policy_nodes_proxy_override *object) {
     return bigip_model_of(observation, "wam/policy/nodes/proxy-override", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_wam_policy_nodes_proxy_override_get_app_service(bigip_wam_policy_nodes_proxy_override object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_proxy_override_get_app_service(bigip_wam_policy_nodes_proxy_override object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** arg-alias. */
-static inline bigip_got bigip_wam_policy_nodes_proxy_override_get_arg_alias(bigip_wam_policy_nodes_proxy_override object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_proxy_override_get_arg_alias(bigip_wam_policy_nodes_proxy_override object,
+                                                    const char **value) {
     return bigip_model_text(object.observation, "arg-alias", value);
 }
 /** arg-direction. Default: `left-to-right`. */
-static inline bigip_got bigip_wam_policy_nodes_proxy_override_get_arg_direction(bigip_wam_policy_nodes_proxy_override object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_proxy_override_get_arg_direction(
+    bigip_wam_policy_nodes_proxy_override object, const char **value) {
     return bigip_model_text(object.observation, "arg-direction", value);
 }
 /** arg-name. */
-static inline bigip_got bigip_wam_policy_nodes_proxy_override_get_arg_name(bigip_wam_policy_nodes_proxy_override object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_proxy_override_get_arg_name(bigip_wam_policy_nodes_proxy_override object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "arg-name", value);
 }
 /** arg-ordinal. Default: `0`. */
-static inline bigip_got bigip_wam_policy_nodes_proxy_override_get_arg_ordinal(bigip_wam_policy_nodes_proxy_override object, int64_t *value) {
+static inline bigip_got
+bigip_wam_policy_nodes_proxy_override_get_arg_ordinal(bigip_wam_policy_nodes_proxy_override object,
+                                                      int64_t *value) {
     return bigip_model_integer(object.observation, "arg-ordinal", value);
 }
 /** description. */
-static inline bigip_got bigip_wam_policy_nodes_proxy_override_get_description(bigip_wam_policy_nodes_proxy_override object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_proxy_override_get_description(bigip_wam_policy_nodes_proxy_override object,
+                                                      const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** value-case-sensitive. Default: `no`. */
-static inline bigip_got bigip_wam_policy_nodes_proxy_override_get_value_case_sensitive(bigip_wam_policy_nodes_proxy_override object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_proxy_override_get_value_case_sensitive(
+    bigip_wam_policy_nodes_proxy_override object, const char **value) {
     return bigip_model_text(object.observation, "value-case-sensitive", value);
 }
 
@@ -735,63 +878,93 @@ static inline bigip_got bigip_wam_policy_nodes_proxy_override_get_value_case_sen
 /** The access to `wam/policy/nodes/substitutions`: `read`. */
 #define BIGIP_WAM_POLICY_NODES_SUBSTITUTIONS_ACCESS "read"
 /** True, and the object, if the observation has the kind `wam/policy/nodes/substitutions`. */
-static inline bool bigip_wam_policy_nodes_substitutions_of(const bigip_observation *observation, bigip_wam_policy_nodes_substitutions *object) {
+static inline bool
+bigip_wam_policy_nodes_substitutions_of(const bigip_observation *observation,
+                                        bigip_wam_policy_nodes_substitutions *object) {
     return bigip_model_of(observation, "wam/policy/nodes/substitutions", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_wam_policy_nodes_substitutions_get_app_service(bigip_wam_policy_nodes_substitutions object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_substitutions_get_app_service(bigip_wam_policy_nodes_substitutions object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_wam_policy_nodes_substitutions_get_description(bigip_wam_policy_nodes_substitutions object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_substitutions_get_description(bigip_wam_policy_nodes_substitutions object,
+                                                     const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** dst-alias. */
-static inline bigip_got bigip_wam_policy_nodes_substitutions_get_dst_alias(bigip_wam_policy_nodes_substitutions object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_substitutions_get_dst_alias(bigip_wam_policy_nodes_substitutions object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "dst-alias", value);
 }
 /** dst-direction. Default: `left-to-right`. */
-static inline bigip_got bigip_wam_policy_nodes_substitutions_get_dst_direction(bigip_wam_policy_nodes_substitutions object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_substitutions_get_dst_direction(bigip_wam_policy_nodes_substitutions object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "dst-direction", value);
 }
 /** dst-name. */
-static inline bigip_got bigip_wam_policy_nodes_substitutions_get_dst_name(bigip_wam_policy_nodes_substitutions object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_substitutions_get_dst_name(bigip_wam_policy_nodes_substitutions object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "dst-name", value);
 }
 /** dst-ordinal. Default: `0`. */
-static inline bigip_got bigip_wam_policy_nodes_substitutions_get_dst_ordinal(bigip_wam_policy_nodes_substitutions object, int64_t *value) {
+static inline bigip_got
+bigip_wam_policy_nodes_substitutions_get_dst_ordinal(bigip_wam_policy_nodes_substitutions object,
+                                                     int64_t *value) {
     return bigip_model_integer(object.observation, "dst-ordinal", value);
 }
 /** dst-type. */
-static inline bigip_got bigip_wam_policy_nodes_substitutions_get_dst_type(bigip_wam_policy_nodes_substitutions object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_substitutions_get_dst_type(bigip_wam_policy_nodes_substitutions object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "dst-type", value);
 }
 /** dst-urls. */
-static inline bigip_got bigip_wam_policy_nodes_substitutions_get_dst_urls(bigip_wam_policy_nodes_substitutions object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_substitutions_get_dst_urls(bigip_wam_policy_nodes_substitutions object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "dst-urls", value);
 }
 /** src-alias. */
-static inline bigip_got bigip_wam_policy_nodes_substitutions_get_src_alias(bigip_wam_policy_nodes_substitutions object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_substitutions_get_src_alias(bigip_wam_policy_nodes_substitutions object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "src-alias", value);
 }
 /** src-direction. Default: `left-to-right`. */
-static inline bigip_got bigip_wam_policy_nodes_substitutions_get_src_direction(bigip_wam_policy_nodes_substitutions object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_substitutions_get_src_direction(bigip_wam_policy_nodes_substitutions object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "src-direction", value);
 }
 /** src-name. */
-static inline bigip_got bigip_wam_policy_nodes_substitutions_get_src_name(bigip_wam_policy_nodes_substitutions object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_substitutions_get_src_name(bigip_wam_policy_nodes_substitutions object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "src-name", value);
 }
 /** src-ordinal. Default: `0`. */
-static inline bigip_got bigip_wam_policy_nodes_substitutions_get_src_ordinal(bigip_wam_policy_nodes_substitutions object, int64_t *value) {
+static inline bigip_got
+bigip_wam_policy_nodes_substitutions_get_src_ordinal(bigip_wam_policy_nodes_substitutions object,
+                                                     int64_t *value) {
     return bigip_model_integer(object.observation, "src-ordinal", value);
 }
 /** src-type. */
-static inline bigip_got bigip_wam_policy_nodes_substitutions_get_src_type(bigip_wam_policy_nodes_substitutions object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_substitutions_get_src_type(bigip_wam_policy_nodes_substitutions object,
+                                                  const char **value) {
     return bigip_model_text(object.observation, "src-type", value);
 }
 /** src-url. Default: `absolute`. */
-static inline bigip_got bigip_wam_policy_nodes_substitutions_get_src_url(bigip_wam_policy_nodes_substitutions object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_substitutions_get_src_url(bigip_wam_policy_nodes_substitutions object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "src-url", value);
 }
 
@@ -802,43 +975,61 @@ static inline bigip_got bigip_wam_policy_nodes_substitutions_get_src_url(bigip_w
 /** The access to `wam/policy/nodes/variation`: `read`. */
 #define BIGIP_WAM_POLICY_NODES_VARIATION_ACCESS "read"
 /** True, and the object, if the observation has the kind `wam/policy/nodes/variation`. */
-static inline bool bigip_wam_policy_nodes_variation_of(const bigip_observation *observation, bigip_wam_policy_nodes_variation *object) {
+static inline bool bigip_wam_policy_nodes_variation_of(const bigip_observation *observation,
+                                                       bigip_wam_policy_nodes_variation *object) {
     return bigip_model_of(observation, "wam/policy/nodes/variation", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_wam_policy_nodes_variation_get_app_service(bigip_wam_policy_nodes_variation object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_variation_get_app_service(bigip_wam_policy_nodes_variation object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** arg-alias. */
-static inline bigip_got bigip_wam_policy_nodes_variation_get_arg_alias(bigip_wam_policy_nodes_variation object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_variation_get_arg_alias(bigip_wam_policy_nodes_variation object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "arg-alias", value);
 }
 /** arg-all. Default: `no`. */
-static inline bigip_got bigip_wam_policy_nodes_variation_get_arg_all(bigip_wam_policy_nodes_variation object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_variation_get_arg_all(bigip_wam_policy_nodes_variation object,
+                                             const char **value) {
     return bigip_model_text(object.observation, "arg-all", value);
 }
 /** arg-ambiguous-as-unnamed. Default: `no`. */
-static inline bigip_got bigip_wam_policy_nodes_variation_get_arg_ambiguous_as_unnamed(bigip_wam_policy_nodes_variation object, const char **value) {
+static inline bigip_got bigip_wam_policy_nodes_variation_get_arg_ambiguous_as_unnamed(
+    bigip_wam_policy_nodes_variation object, const char **value) {
     return bigip_model_text(object.observation, "arg-ambiguous-as-unnamed", value);
 }
 /** arg-direction. Default: `left-to-right`. */
-static inline bigip_got bigip_wam_policy_nodes_variation_get_arg_direction(bigip_wam_policy_nodes_variation object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_variation_get_arg_direction(bigip_wam_policy_nodes_variation object,
+                                                   const char **value) {
     return bigip_model_text(object.observation, "arg-direction", value);
 }
 /** arg-name. */
-static inline bigip_got bigip_wam_policy_nodes_variation_get_arg_name(bigip_wam_policy_nodes_variation object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_variation_get_arg_name(bigip_wam_policy_nodes_variation object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "arg-name", value);
 }
 /** arg-ordinal. Default: `0`. */
-static inline bigip_got bigip_wam_policy_nodes_variation_get_arg_ordinal(bigip_wam_policy_nodes_variation object, int64_t *value) {
+static inline bigip_got
+bigip_wam_policy_nodes_variation_get_arg_ordinal(bigip_wam_policy_nodes_variation object,
+                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "arg-ordinal", value);
 }
 /** description. */
-static inline bigip_got bigip_wam_policy_nodes_variation_get_description(bigip_wam_policy_nodes_variation object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_variation_get_description(bigip_wam_policy_nodes_variation object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** value-case-sensitive. Default: `no`. */
-static inline bigip_got bigip_wam_policy_nodes_variation_get_value_case_sensitive(bigip_wam_policy_nodes_variation object, const char **value) {
+static inline bigip_got
+bigip_wam_policy_nodes_variation_get_value_case_sensitive(bigip_wam_policy_nodes_variation object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "value-case-sensitive", value);
 }
 
@@ -849,27 +1040,36 @@ static inline bigip_got bigip_wam_policy_nodes_variation_get_value_case_sensitiv
 /** The access to `wam/resource/concat-set`: `read`. */
 #define BIGIP_WAM_RESOURCE_CONCAT_SET_ACCESS "read"
 /** True, and the object, if the observation has the kind `wam/resource/concat-set`. */
-static inline bool bigip_wam_resource_concat_set_of(const bigip_observation *observation, bigip_wam_resource_concat_set *object) {
+static inline bool bigip_wam_resource_concat_set_of(const bigip_observation *observation,
+                                                    bigip_wam_resource_concat_set *object) {
     return bigip_model_of(observation, "wam/resource/concat-set", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_wam_resource_concat_set_get_app_service(bigip_wam_resource_concat_set object, const char **value) {
+static inline bigip_got
+bigip_wam_resource_concat_set_get_app_service(bigip_wam_resource_concat_set object,
+                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** members. */
-static inline bigip_got bigip_wam_resource_concat_set_get_members(bigip_wam_resource_concat_set object, const char **value) {
+static inline bigip_got
+bigip_wam_resource_concat_set_get_members(bigip_wam_resource_concat_set object,
+                                          const char **value) {
     return bigip_model_text(object.observation, "members", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_wam_resource_concat_set_get_tm_partition(bigip_wam_resource_concat_set object, const char **value) {
+static inline bigip_got
+bigip_wam_resource_concat_set_get_tm_partition(bigip_wam_resource_concat_set object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** type. */
-static inline bigip_got bigip_wam_resource_concat_set_get_type(bigip_wam_resource_concat_set object, const char **value) {
+static inline bigip_got bigip_wam_resource_concat_set_get_type(bigip_wam_resource_concat_set object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "type", value);
 }
 /** url. */
-static inline bigip_got bigip_wam_resource_concat_set_get_url(bigip_wam_resource_concat_set object, const char **value) {
+static inline bigip_got bigip_wam_resource_concat_set_get_url(bigip_wam_resource_concat_set object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "url", value);
 }
 
@@ -880,23 +1080,32 @@ static inline bigip_got bigip_wam_resource_concat_set_get_url(bigip_wam_resource
 /** The access to `wam/resource/domain-list`: `read`. */
 #define BIGIP_WAM_RESOURCE_DOMAIN_LIST_ACCESS "read"
 /** True, and the object, if the observation has the kind `wam/resource/domain-list`. */
-static inline bool bigip_wam_resource_domain_list_of(const bigip_observation *observation, bigip_wam_resource_domain_list *object) {
+static inline bool bigip_wam_resource_domain_list_of(const bigip_observation *observation,
+                                                     bigip_wam_resource_domain_list *object) {
     return bigip_model_of(observation, "wam/resource/domain-list", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_wam_resource_domain_list_get_app_service(bigip_wam_resource_domain_list object, const char **value) {
+static inline bigip_got
+bigip_wam_resource_domain_list_get_app_service(bigip_wam_resource_domain_list object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** description. */
-static inline bigip_got bigip_wam_resource_domain_list_get_description(bigip_wam_resource_domain_list object, const char **value) {
+static inline bigip_got
+bigip_wam_resource_domain_list_get_description(bigip_wam_resource_domain_list object,
+                                               const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** domains. */
-static inline bigip_got bigip_wam_resource_domain_list_get_domains(bigip_wam_resource_domain_list object, const char **value) {
+static inline bigip_got
+bigip_wam_resource_domain_list_get_domains(bigip_wam_resource_domain_list object,
+                                           const char **value) {
     return bigip_model_text(object.observation, "domains", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_wam_resource_domain_list_get_tm_partition(bigip_wam_resource_domain_list object, const char **value) {
+static inline bigip_got
+bigip_wam_resource_domain_list_get_tm_partition(bigip_wam_resource_domain_list object,
+                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 
@@ -907,23 +1116,28 @@ static inline bigip_got bigip_wam_resource_domain_list_get_tm_partition(bigip_wa
 /** The access to `wam/resource/url`: `read`. */
 #define BIGIP_WAM_RESOURCE_URL_ACCESS "read"
 /** True, and the object, if the observation has the kind `wam/resource/url`. */
-static inline bool bigip_wam_resource_url_of(const bigip_observation *observation, bigip_wam_resource_url *object) {
+static inline bool bigip_wam_resource_url_of(const bigip_observation *observation,
+                                             bigip_wam_resource_url *object) {
     return bigip_model_of(observation, "wam/resource/url", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_wam_resource_url_get_app_service(bigip_wam_resource_url object, const char **value) {
+static inline bigip_got bigip_wam_resource_url_get_app_service(bigip_wam_resource_url object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_wam_resource_url_get_tm_partition(bigip_wam_resource_url object, const char **value) {
+static inline bigip_got bigip_wam_resource_url_get_tm_partition(bigip_wam_resource_url object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** type. */
-static inline bigip_got bigip_wam_resource_url_get_type(bigip_wam_resource_url object, const char **value) {
+static inline bigip_got bigip_wam_resource_url_get_type(bigip_wam_resource_url object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "type", value);
 }
 /** url. */
-static inline bigip_got bigip_wam_resource_url_get_url(bigip_wam_resource_url object, const char **value) {
+static inline bigip_got bigip_wam_resource_url_get_url(bigip_wam_resource_url object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "url", value);
 }
 
@@ -934,11 +1148,13 @@ static inline bigip_got bigip_wam_resource_url_get_url(bigip_wam_resource_url ob
 /** The access to `wam/roi-statistics`: `read`. */
 #define BIGIP_WAM_ROI_STATISTICS_ACCESS "read"
 /** True, and the object, if the observation has the kind `wam/roi-statistics`. */
-static inline bool bigip_wam_roi_statistics_of(const bigip_observation *observation, bigip_wam_roi_statistics *object) {
+static inline bool bigip_wam_roi_statistics_of(const bigip_observation *observation,
+                                               bigip_wam_roi_statistics *object) {
     return bigip_model_of(observation, "wam/roi-statistics", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_wam_roi_statistics_get_app_service(bigip_wam_roi_statistics object, const char **value) {
+static inline bigip_got bigip_wam_roi_statistics_get_app_service(bigip_wam_roi_statistics object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/global-settings/general.
@@ -31,7 +32,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public GlobalSettingsGeneral(Observation observation) { super(KIND, ACCESS, observation); }
+    public GlobalSettingsGeneral(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, GlobalSettingsGeneral> allIn(View view) { return all(view, KIND, GlobalSettingsGeneral::new); }
+    public static Map<String, GlobalSettingsGeneral> allIn(View view) {
+        return all(view, KIND, GlobalSettingsGeneral::new);
+    }
 
     /**
      * gratuitous-arp-rate.
@@ -47,7 +52,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong gratuitousArpRate() { return readInteger("gratuitous-arp-rate"); }
+    public OptionalLong gratuitousArpRate() {
+        return readInteger("gratuitous-arp-rate");
+    }
 
     /**
      * l2-cache-timeout.
@@ -55,7 +62,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong l2CacheTimeout() { return readInteger("l2-cache-timeout"); }
+    public OptionalLong l2CacheTimeout() {
+        return readInteger("l2-cache-timeout");
+    }
 
     /**
      * maintenance-mode.
@@ -63,7 +72,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> maintenanceMode() { return readText("maintenance-mode"); }
+    public Optional<String> maintenanceMode() {
+        return readText("maintenance-mode");
+    }
 
     /**
      * share-single-mac.
@@ -71,7 +82,9 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> shareSingleMac() { return readText("share-single-mac"); }
+    public Optional<String> shareSingleMac() {
+        return readText("share-single-mac");
+    }
 
     /**
      * snat-packet-forward.
@@ -79,5 +92,7 @@ public final class GlobalSettingsGeneral extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> snatPacketForward() { return readText("snat-packet-forward"); }
+    public Optional<String> snatPacketForward() {
+        return readText("snat-packet-forward");
+    }
 }

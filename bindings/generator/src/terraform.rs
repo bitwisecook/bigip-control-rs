@@ -7,8 +7,8 @@
 //! [`files`] renders it into a provider: one Go file of
 //! `terraform-plugin-framework` schemas for each module, in
 //! `internal/schema/`, and `zz_catalogue.go` with the digest of the
-//! catalogue and the field of each attribute. `gofmt` gives the files their
-//! form, so the target needs the Go tools. The runtime of the provider is
+//! catalogue and the field of each attribute. The generator gives the files to
+//! `gofmt`, so the target needs the Go tools. The runtime of the provider is
 //! written by hand in the provider.
 //!
 //! - A kind that the library manages, and that is not a part of another kind,
@@ -379,34 +379,29 @@ fn kinds(ty: &Type) -> (&'static str, &'static str, &'static str, &'static str) 
     }
 }
 
-fn render_attribute(out: &mut String, imports: &mut Imports, attribute: &Attribute, indent: &str) {
+fn render_attribute(out: &mut String, imports: &mut Imports, attribute: &Attribute) {
     let schema = imports.use_(SCHEMA);
     let (name, modifier, plan, defaults) = kinds(&attribute.ty);
-    let _ = writeln!(out, "{indent}{}: {schema}.{name}{{", quote(&attribute.name));
-    let inner = format!("{indent}\t");
+    let _ = writeln!(out, "{}: {schema}.{name}{{", quote(&attribute.name));
     if attribute.ty == Type::StringList {
         let types = imports.use_(TYPES);
-        let _ = writeln!(out, "{inner}ElementType: {types}.StringType,");
+        let _ = writeln!(out, "ElementType: {types}.StringType,");
     }
     match attribute.presence {
         Presence::Required => {
-            let _ = writeln!(out, "{inner}Required: true,");
+            let _ = writeln!(out, "Required: true,");
         }
         Presence::Optional => {
-            let _ = writeln!(out, "{inner}Optional: true,");
+            let _ = writeln!(out, "Optional: true,");
         }
         Presence::OptionalComputed => {
-            let _ = writeln!(out, "{inner}Optional: true,\n{inner}Computed: true,");
+            let _ = writeln!(out, "Optional: true,\nComputed: true,");
         }
         Presence::Computed => {
-            let _ = writeln!(out, "{inner}Computed: true,");
+            let _ = writeln!(out, "Computed: true,");
         }
     }
-    let _ = writeln!(
-        out,
-        "{inner}Description: {},",
-        quote(&attribute.description)
-    );
+    let _ = writeln!(out, "Description: {},", quote(&attribute.description));
     if let Some(value) = &attribute.default {
         let package = imports.use_(defaults);
         let text = match value {
@@ -414,17 +409,17 @@ fn render_attribute(out: &mut String, imports: &mut Imports, attribute: &Attribu
             Value::Int64(number) => format!("{package}.StaticInt64({number})"),
             Value::Bool(flag) => format!("{package}.StaticBool({flag})"),
         };
-        let _ = writeln!(out, "{inner}Default: {text},");
+        let _ = writeln!(out, "Default: {text},");
     }
     if attribute.requires_replace {
         let planmodifier = imports.use_(PLAN);
         let package = imports.use_(plan);
         let _ = writeln!(
             out,
-            "{inner}PlanModifiers: []{planmodifier}.{modifier}{{{package}.RequiresReplace()}},"
+            "PlanModifiers: []{planmodifier}.{modifier}{{{package}.RequiresReplace()}},"
         );
     }
-    let _ = writeln!(out, "{indent}}},");
+    let _ = writeln!(out, "}},");
 }
 
 /// The attributes of a block, with each computed nested block as a nested
@@ -433,101 +428,65 @@ fn render_attributes(
     out: &mut String,
     imports: &mut Imports,
     block: &Block,
-    indent: &str,
     nested_as_attributes: bool,
 ) {
     let schema = imports.use_(SCHEMA);
     for attribute in &block.attributes {
-        render_attribute(out, imports, attribute, indent);
+        render_attribute(out, imports, attribute);
     }
     for nested in &block.blocks {
         if !(nested.computed || nested_as_attributes) {
             continue;
         }
-        let inner = format!("{indent}\t");
         let _ = writeln!(
             out,
-            "{indent}{}: {schema}.SetNestedAttribute{{\n{inner}Computed: true,\n{inner}Description: {},\n{inner}NestedObject: {schema}.NestedAttributeObject{{\n{inner}\tAttributes: map[string]{schema}.Attribute{{",
+            "{}: {schema}.SetNestedAttribute{{\nComputed: true,\nDescription: {},\nNestedObject: {schema}.NestedAttributeObject{{\nAttributes: map[string]{schema}.Attribute{{",
             quote(&nested.name),
             quote(&nested.description)
         );
-        render_attributes(out, imports, &nested.block, &format!("{inner}\t\t"), true);
-        let _ = writeln!(out, "{inner}\t}},\n{inner}}},\n{indent}}},");
+        render_attributes(out, imports, &nested.block, true);
+        let _ = writeln!(out, "}},\n}},\n}},");
     }
 }
 
-fn render_blocks(out: &mut String, imports: &mut Imports, block: &Block, indent: &str) {
+fn render_blocks(out: &mut String, imports: &mut Imports, block: &Block) {
     let schema = imports.use_(SCHEMA);
     for nested in block.blocks.iter().filter(|b| !b.computed) {
-        let inner = format!("{indent}\t");
         let _ = writeln!(
             out,
-            "{indent}{}: {schema}.SetNestedBlock{{\n{inner}Description: {},\n{inner}NestedObject: {schema}.NestedBlockObject{{\n{inner}\tAttributes: map[string]{schema}.Attribute{{",
+            "{}: {schema}.SetNestedBlock{{\nDescription: {},\nNestedObject: {schema}.NestedBlockObject{{\nAttributes: map[string]{schema}.Attribute{{",
             quote(&nested.name),
             quote(&nested.description)
         );
-        render_attributes(out, imports, &nested.block, &format!("{inner}\t\t"), false);
-        let _ = writeln!(out, "{inner}\t}},");
+        render_attributes(out, imports, &nested.block, false);
+        let _ = writeln!(out, "}},");
         if nested.block.blocks.iter().any(|b| !b.computed) {
-            let _ = writeln!(out, "{inner}\tBlocks: map[string]{schema}.Block{{");
-            render_blocks(out, imports, &nested.block, &format!("{inner}\t\t"));
-            let _ = writeln!(out, "{inner}\t}},");
+            let _ = writeln!(out, "Blocks: map[string]{schema}.Block{{");
+            render_blocks(out, imports, &nested.block);
+            let _ = writeln!(out, "}},");
         }
-        let _ = writeln!(out, "{inner}}},\n{indent}}},");
+        let _ = writeln!(out, "}},\n}},");
     }
 }
 
 /// The field of each attribute and block of a block, as Go.
-fn render_fields(out: &mut String, block: &Block, indent: &str) {
+fn render_fields(out: &mut String, block: &Block) {
     for attribute in &block.attributes {
         if let Some(field) = &attribute.field {
-            let _ = writeln!(
-                out,
-                "{indent}{}: {{ID: {}}},",
-                quote(&attribute.name),
-                quote(field)
-            );
+            let _ = writeln!(out, "{}: {{ID: {}}},", quote(&attribute.name), quote(field));
         }
     }
     for nested in &block.blocks {
         let _ = writeln!(
             out,
-            "{indent}{}: {{ID: {}, Kind: {}, Parts: map[string]Field{{",
+            "{}: {{ID: {}, Kind: {}, Parts: map[string]Field{{",
             quote(&nested.name),
             quote(&nested.field),
             quote(&nested.kind)
         );
-        render_fields(out, &nested.block, &format!("{indent}\t"));
-        let _ = writeln!(out, "{indent}}}}},");
+        render_fields(out, &nested.block);
+        let _ = writeln!(out, "}}}},");
     }
-}
-
-/// The text in the form of `gofmt`, which reads it on its standard input.
-fn gofmt(path: &str, text: &str) -> Result<String, String> {
-    use std::io::Write as _;
-    use std::process::{Command, Stdio};
-    let mut child = Command::new("gofmt")
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|error| format!("gofmt: {error}; the terraform target needs the Go tools"))?;
-    child
-        .stdin
-        .take()
-        .ok_or("gofmt: no standard input")?
-        .write_all(text.as_bytes())
-        .map_err(|error| format!("gofmt: {error}"))?;
-    let out = child
-        .wait_with_output()
-        .map_err(|error| format!("gofmt: {error}"))?;
-    if !out.status.success() {
-        return Err(format!(
-            "gofmt refused {path}: {}",
-            String::from_utf8_lossy(&out.stderr).trim()
-        ));
-    }
-    String::from_utf8(out.stdout).map_err(|error| format!("gofmt: {error}"))
 }
 
 const HEADER: &str = "// Code generated by bigip-control-generate from the catalogue. DO NOT EDIT.\n// SPDX-License-Identifier: MIT\n\n";
@@ -550,7 +509,7 @@ pub(crate) fn files(interface: &Interface) -> Result<crate::Files, String> {
             let function = camel(&resource.name);
             let _ = writeln!(
                 body,
-                "// {function} is the schema of `{}`.\nfunc {function}() {schema_package}.Schema {{\n\treturn {schema_package}.Schema{{\n\t\tVersion: {},\n\t\tDescription: {},\n\t\tAttributes: map[string]{schema_package}.Attribute{{",
+                "// {function} is the schema of `{}`.\nfunc {function}() {schema_package}.Schema {{\nreturn {schema_package}.Schema{{\nVersion: {},\nDescription: {},\nAttributes: map[string]{schema_package}.Attribute{{",
                 resource.kind,
                 resource.version,
                 quote(&resource.description)
@@ -559,35 +518,33 @@ pub(crate) fn files(interface: &Interface) -> Result<crate::Files, String> {
             let modifier = imports.use_("github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier");
             let _ = writeln!(
                 body,
-                "\t\t\t\"id\": {schema_package}.StringAttribute{{\n\t\t\t\tComputed: true,\n\t\t\t\tDescription: \"The key of the object: its authority and full path.\",\n\t\t\t\tPlanModifiers: []{plan}.String{{{modifier}.UseStateForUnknown()}},\n\t\t\t}},\n\t\t\t\"name\": {schema_package}.StringAttribute{{\n\t\t\t\tRequired: true,\n\t\t\t\tDescription: \"The full path of the object, such as /Common/web.\",\n\t\t\t\tPlanModifiers: []{plan}.String{{{modifier}.RequiresReplace()}},\n\t\t\t}},"
+                "\"id\": {schema_package}.StringAttribute{{\nComputed: true,\nDescription: \"The key of the object: its authority and full path.\",\nPlanModifiers: []{plan}.String{{{modifier}.UseStateForUnknown()}},\n}},\n\"name\": {schema_package}.StringAttribute{{\nRequired: true,\nDescription: \"The full path of the object, such as /Common/web.\",\nPlanModifiers: []{plan}.String{{{modifier}.RequiresReplace()}},\n}},"
             );
-            render_attributes(&mut body, &mut imports, &resource.block, "\t\t\t", false);
-            let _ = writeln!(body, "\t\t}},");
+            render_attributes(&mut body, &mut imports, &resource.block, false);
+            let _ = writeln!(body, "}},");
             if resource.block.blocks.iter().any(|b| !b.computed) {
-                let _ = writeln!(body, "\t\tBlocks: map[string]{schema_package}.Block{{");
-                render_blocks(&mut body, &mut imports, &resource.block, "\t\t\t");
-                let _ = writeln!(body, "\t\t}},");
+                let _ = writeln!(body, "Blocks: map[string]{schema_package}.Block{{");
+                render_blocks(&mut body, &mut imports, &resource.block);
+                let _ = writeln!(body, "}},");
             }
-            let _ = writeln!(body, "\t}}\n}}\n");
+            let _ = writeln!(body, "}}\n}}\n");
             let _ = writeln!(
                 registry,
-                "\t{{Kind: {}, Name: {}, Schema: {function}, Fields: map[string]Field{{",
+                "{{Kind: {}, Name: {}, Schema: {function}, Fields: map[string]Field{{",
                 quote(&resource.kind),
                 quote(&resource.name)
             );
-            render_fields(&mut registry, &resource.block, "\t\t");
-            let _ = writeln!(registry, "\t}}}},");
+            render_fields(&mut registry, &resource.block);
+            let _ = writeln!(registry, "}}}},");
         }
         let mut text = String::from(HEADER);
         text.push_str("package schema\n\nimport (\n");
         for path in &imports.0 {
-            let _ = writeln!(text, "\t{}", quote(path));
+            let _ = writeln!(text, "{}", quote(path));
         }
         text.push_str(")\n\n");
         text.push_str(&body);
-        let path = format!("internal/schema/zz_{module}.go");
-        let text = gofmt(&path, &text)?;
-        files.insert(path.into(), text);
+        files.insert(format!("internal/schema/zz_{module}.go").into(), text);
     }
     let mut text = String::from(HEADER);
     let _ = write!(
@@ -595,14 +552,13 @@ pub(crate) fn files(interface: &Interface) -> Result<crate::Files, String> {
         "// Package schema holds the schema of each resource, from the catalogue.\npackage schema\n\nimport {}\n\n\
          // Catalogue is the digest of the catalogue that the schemas come from.\nconst Catalogue = {}\n\n\
          // Field is the catalogue field of an attribute or a block. A block also\n// has its part kind and the field of each attribute of a part.\n\
-         type Field struct {{\n\tID    string\n\tKind  string\n\tParts map[string]Field\n}}\n\n\
-         // Resource is one kind that the provider manages.\ntype Resource struct {{\n\tKind   string\n\tName   string\n\tSchema func() schema.Schema\n\tFields map[string]Field\n}}\n\n\
+         type Field struct {{\nID string\nKind string\nParts map[string]Field\n}}\n\n\
+         // Resource is one kind that the provider manages.\ntype Resource struct {{\nKind string\nName string\nSchema func() schema.Schema\nFields map[string]Field\n}}\n\n\
          // Resources are the resources, in the order of their kinds.\nvar Resources = []Resource{{\n{registry}}}\n",
         quote(SCHEMA),
         quote(&schema.digest)
     );
-    let path = "internal/schema/zz_catalogue.go";
-    files.insert(path.into(), gofmt(path, &text)?);
+    files.insert("internal/schema/zz_catalogue.go".into(), text);
     Ok(files)
 }
 

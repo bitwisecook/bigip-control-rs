@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/ocsp-stapling-params.
@@ -31,7 +32,9 @@ public final class ProfileOcspStaplingParams extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileOcspStaplingParams(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileOcspStaplingParams(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ProfileOcspStaplingParams extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileOcspStaplingParams> allIn(View view) { return all(view, KIND, ProfileOcspStaplingParams::new); }
+    public static Map<String, ProfileOcspStaplingParams> allIn(View view) {
+        return all(view, KIND, ProfileOcspStaplingParams::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class ProfileOcspStaplingParams extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * cache-error-timeout. Default: <code>3600</code>.
@@ -55,7 +62,9 @@ public final class ProfileOcspStaplingParams extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong cacheErrorTimeout() { return readInteger("cache-error-timeout"); }
+    public OptionalLong cacheErrorTimeout() {
+        return readInteger("cache-error-timeout");
+    }
 
     /**
      * cache-timeout. Default: <code>-1</code>.
@@ -63,7 +72,9 @@ public final class ProfileOcspStaplingParams extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cacheTimeout() { return readText("cache-timeout"); }
+    public Optional<String> cacheTimeout() {
+        return readText("cache-timeout");
+    }
 
     /**
      * clock-skew. Default: <code>300</code>.
@@ -71,7 +82,9 @@ public final class ProfileOcspStaplingParams extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong clockSkew() { return readInteger("clock-skew"); }
+    public OptionalLong clockSkew() {
+        return readInteger("clock-skew");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class ProfileOcspStaplingParams extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * dns-resolver.
@@ -87,7 +102,9 @@ public final class ProfileOcspStaplingParams extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dnsResolver() { return readText("dns-resolver"); }
+    public Optional<String> dnsResolver() {
+        return readText("dns-resolver");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -95,7 +112,9 @@ public final class ProfileOcspStaplingParams extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * proxy-server-pool.
@@ -103,7 +122,9 @@ public final class ProfileOcspStaplingParams extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> proxyServerPool() { return readText("proxy-server-pool"); }
+    public Optional<String> proxyServerPool() {
+        return readText("proxy-server-pool");
+    }
 
     /**
      * responder-url.
@@ -111,7 +132,9 @@ public final class ProfileOcspStaplingParams extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> responderUrl() { return readText("responder-url"); }
+    public Optional<String> responderUrl() {
+        return readText("responder-url");
+    }
 
     /**
      * sign-hash. Default: <code>sha256</code>.
@@ -119,7 +142,9 @@ public final class ProfileOcspStaplingParams extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> signHash() { return readText("sign-hash"); }
+    public Optional<String> signHash() {
+        return readText("sign-hash");
+    }
 
     /**
      * signer-cert.
@@ -127,7 +152,9 @@ public final class ProfileOcspStaplingParams extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> signerCert() { return readText("signer-cert"); }
+    public Optional<String> signerCert() {
+        return readText("signer-cert");
+    }
 
     /**
      * signer-key.
@@ -135,7 +162,9 @@ public final class ProfileOcspStaplingParams extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> signerKey() { return readText("signer-key"); }
+    public Optional<String> signerKey() {
+        return readText("signer-key");
+    }
 
     /**
      * signer-key-passphrase.
@@ -143,7 +172,9 @@ public final class ProfileOcspStaplingParams extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> signerKeyPassphrase() { return readText("signer-key-passphrase"); }
+    public Optional<String> signerKeyPassphrase() {
+        return readText("signer-key-passphrase");
+    }
 
     /**
      * status-age. Default: <code>0</code>.
@@ -151,7 +182,9 @@ public final class ProfileOcspStaplingParams extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong statusAge() { return readInteger("status-age"); }
+    public OptionalLong statusAge() {
+        return readInteger("status-age");
+    }
 
     /**
      * strict-resp-cert-check. Default: <code>disabled</code>.
@@ -159,7 +192,9 @@ public final class ProfileOcspStaplingParams extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> strictRespCertCheck() { return readText("strict-resp-cert-check"); }
+    public Optional<String> strictRespCertCheck() {
+        return readText("strict-resp-cert-check");
+    }
 
     /**
      * timeout. Default: <code>8</code>.
@@ -167,7 +202,9 @@ public final class ProfileOcspStaplingParams extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong timeout() { return readInteger("timeout"); }
+    public OptionalLong timeout() {
+        return readInteger("timeout");
+    }
 
     /**
      * trusted-ca.
@@ -175,7 +212,9 @@ public final class ProfileOcspStaplingParams extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trustedCa() { return readText("trusted-ca"); }
+    public Optional<String> trustedCa() {
+        return readText("trusted-ca");
+    }
 
     /**
      * trusted-responders.
@@ -183,7 +222,9 @@ public final class ProfileOcspStaplingParams extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trustedResponders() { return readText("trusted-responders"); }
+    public Optional<String> trustedResponders() {
+        return readText("trusted-responders");
+    }
 
     /**
      * use-proxy-server. Default: <code>disabled</code>.
@@ -191,5 +232,7 @@ public final class ProfileOcspStaplingParams extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> useProxyServer() { return readText("use-proxy-server"); }
+    public Optional<String> useProxyServer() {
+        return readText("use-proxy-server");
+    }
 }

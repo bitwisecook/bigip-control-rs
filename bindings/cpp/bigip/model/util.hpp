@@ -44,7 +44,7 @@ class VerifyEncryption;
  * Kind `util`. Access: refer.
  */
 class Util : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "util";
     /** What a program can do with the objects of the kind. */
@@ -59,7 +59,7 @@ public:
  * Kind `util/ccmode`. Access: refer.
  */
 class Ccmode : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "util/ccmode";
     /** What a program can do with the objects of the kind. */
@@ -74,13 +74,14 @@ public:
  * Kind `util/clientssl-ciphers`. Access: refer.
  */
 class ClientsslCiphers : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "util/clientssl-ciphers";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ClientsslCiphers(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ClientsslCiphers") {}
+    explicit ClientsslCiphers(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ClientsslCiphers") {}
 };
 
 /**
@@ -89,7 +90,7 @@ public:
  * Kind `util/diadb`. Access: refer.
  */
 class Diadb : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "util/diadb";
     /** What a program can do with the objects of the kind. */
@@ -104,7 +105,7 @@ public:
  * Kind `util/dnatutil`. Access: refer.
  */
 class Dnatutil : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "util/dnatutil";
     /** What a program can do with the objects of the kind. */
@@ -119,13 +120,14 @@ public:
  * Kind `util/establish/adfs/trust`. Access: refer.
  */
 class EstablishAdfsTrust : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "util/establish/adfs/trust";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit EstablishAdfsTrust(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "EstablishAdfsTrust") {}
+    explicit EstablishAdfsTrust(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "EstablishAdfsTrust") {}
 };
 
 /**
@@ -134,13 +136,14 @@ public:
  * Kind `util/finalize/custom/ami`. Access: refer.
  */
 class FinalizeCustomAmi : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "util/finalize/custom/ami";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FinalizeCustomAmi(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FinalizeCustomAmi") {}
+    explicit FinalizeCustomAmi(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "FinalizeCustomAmi") {}
 };
 
 /**
@@ -149,7 +152,7 @@ public:
  * Kind `util/geodb`. Access: refer.
  */
 class Geodb : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "util/geodb";
     /** What a program can do with the objects of the kind. */
@@ -164,7 +167,7 @@ public:
  * Kind `util/geoutil`. Access: refer.
  */
 class Geoutil : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "util/geoutil";
     /** What a program can do with the objects of the kind. */
@@ -179,7 +182,7 @@ public:
  * Kind `util/ihealth`. Access: refer.
  */
 class Ihealth : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "util/ihealth";
     /** What a program can do with the objects of the kind. */
@@ -194,7 +197,7 @@ public:
  * Kind `util/ipsecalgdb`. Access: refer.
  */
 class Ipsecalgdb : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "util/ipsecalgdb";
     /** What a program can do with the objects of the kind. */
@@ -209,7 +212,7 @@ public:
  * Kind `util/lsndb`. Access: refer.
  */
 class Lsndb : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "util/lsndb";
     /** What a program can do with the objects of the kind. */
@@ -224,13 +227,14 @@ public:
  * Kind `util/platform/check`. Access: refer.
  */
 class PlatformCheck : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "util/platform/check";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PlatformCheck(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PlatformCheck") {}
+    explicit PlatformCheck(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PlatformCheck") {}
 };
 
 /**
@@ -239,13 +243,14 @@ public:
  * Kind `util/platform/diag`. Access: refer.
  */
 class PlatformDiag : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "util/platform/diag";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PlatformDiag(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PlatformDiag") {}
+    explicit PlatformDiag(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "PlatformDiag") {}
 };
 
 /**
@@ -254,7 +259,7 @@ public:
  * Kind `util/qkcloud`. Access: refer.
  */
 class Qkcloud : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "util/qkcloud";
     /** What a program can do with the objects of the kind. */
@@ -269,13 +274,14 @@ public:
  * Kind `util/serverssl-ciphers`. Access: refer.
  */
 class ServersslCiphers : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "util/serverssl-ciphers";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ServersslCiphers(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ServersslCiphers") {}
+    explicit ServersslCiphers(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ServersslCiphers") {}
 };
 
 /**
@@ -284,7 +290,7 @@ public:
  * Kind `util/sipdb`. Access: refer.
  */
 class Sipdb : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "util/sipdb";
     /** What a program can do with the objects of the kind. */
@@ -299,7 +305,7 @@ public:
  * Kind `util/ssh/keyswap`. Access: refer.
  */
 class SshKeyswap : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "util/ssh/keyswap";
     /** What a program can do with the objects of the kind. */
@@ -314,7 +320,7 @@ public:
  * Kind `util/test-monitor`. Access: read.
  */
 class TestMonitor : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "util/test-monitor";
     /** What a program can do with the objects of the kind. */
@@ -333,15 +339,16 @@ public:
  * Kind `util/verify/encryption`. Access: refer.
  */
 class VerifyEncryption : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "util/verify/encryption";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit VerifyEncryption(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "VerifyEncryption") {}
+    explicit VerifyEncryption(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "VerifyEncryption") {}
 };
 
-}
+} // namespace bigip::model::util
 
 #endif

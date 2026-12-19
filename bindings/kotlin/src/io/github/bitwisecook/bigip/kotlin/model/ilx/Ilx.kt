@@ -12,110 +12,142 @@ package io.github.bitwisecook.bigip.kotlin.model.ilx
 
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.model.ilx.GlobalSettings
-import io.github.bitwisecook.bigip.model.ilx.Ilx
-import io.github.bitwisecook.bigip.model.ilx.NodeVersion
 import io.github.bitwisecook.bigip.model.ilx.Plugin
 import io.github.bitwisecook.bigip.model.ilx.PluginExtensions
 import io.github.bitwisecook.bigip.model.ilx.Workspace
 
 /** debug-port-blacklist. */
-val GlobalSettings.debugPortBlacklist: Long? get() = debugPortBlacklist().orNull()
+val GlobalSettings.debugPortBlacklist: Long?
+    get() = debugPortBlacklist().orNull()
 
 /** app-service. */
-val Plugin.appService: String? get() = appService().orElse(null)
+val Plugin.appService: String?
+    get() = appService().orElse(null)
 
 /** cache-path. */
-val Plugin.cachePath: String? get() = cachePath().orElse(null)
+val Plugin.cachePath: String?
+    get() = cachePath().orElse(null)
 
 /** description. */
-val Plugin.description: String? get() = description().orElse(null)
+val Plugin.description: String?
+    get() = description().orElse(null)
 
 /** disabled. Default: `enabled`. */
-val Plugin.disabled: Boolean? get() = disabled().orElse(null)
+val Plugin.disabled: Boolean?
+    get() = disabled().orElse(null)
 
 /** disk-space. */
-val Plugin.diskSpace: Long? get() = diskSpace().orNull()
+val Plugin.diskSpace: Long?
+    get() = diskSpace().orNull()
 
 /** enabled. Default: `enabled`. */
-val Plugin.enabled: Boolean? get() = enabled().orElse(null)
+val Plugin.enabled: Boolean?
+    get() = enabled().orElse(null)
 
 /** from-workspace. */
-val Plugin.fromWorkspace: String? get() = fromWorkspace().orElse(null)
+val Plugin.fromWorkspace: String?
+    get() = fromWorkspace().orElse(null)
 
 /** log-publisher. Default: `/Common/local-db-publisher`. */
-val Plugin.logPublisher: String? get() = logPublisher().orElse(null)
+val Plugin.logPublisher: String?
+    get() = logPublisher().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val Plugin.tmPartition: String? get() = tmPartition().orElse(null)
+val Plugin.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** plugin-id. Default: `0`. */
-val Plugin.pluginId: Long? get() = pluginId().orNull()
+val Plugin.pluginId: Long?
+    get() = pluginId().orNull()
 
 /** revision. Default: `0`. */
-val Plugin.revision: Long? get() = revision().orNull()
+val Plugin.revision: Long?
+    get() = revision().orNull()
 
 /** staged-directory. */
-val Plugin.stagedDirectory: String? get() = stagedDirectory().orElse(null)
+val Plugin.stagedDirectory: String?
+    get() = stagedDirectory().orElse(null)
 
 /** extensions. */
-val Plugin.extensions: String? get() = extensions().orElse(null)
+val Plugin.extensions: String?
+    get() = extensions().orElse(null)
 
 /** allowed-route-domains. */
-val PluginExtensions.allowedRouteDomains: String? get() = allowedRouteDomains().orElse(null)
+val PluginExtensions.allowedRouteDomains: String?
+    get() = allowedRouteDomains().orElse(null)
 
 /** app-service. */
-val PluginExtensions.appService: String? get() = appService().orElse(null)
+val PluginExtensions.appService: String?
+    get() = appService().orElse(null)
 
 /** command-arguments. */
-val PluginExtensions.commandArguments: String? get() = commandArguments().orElse(null)
+val PluginExtensions.commandArguments: String?
+    get() = commandArguments().orElse(null)
 
 /** command-options. */
-val PluginExtensions.commandOptions: String? get() = commandOptions().orElse(null)
+val PluginExtensions.commandOptions: String?
+    get() = commandOptions().orElse(null)
 
 /** concurrency-mode. Default: `dedicated`. */
-val PluginExtensions.concurrencyMode: String? get() = concurrencyMode().orElse(null)
+val PluginExtensions.concurrencyMode: String?
+    get() = concurrencyMode().orElse(null)
 
 /** data-groups. */
-val PluginExtensions.dataGroups: String? get() = dataGroups().orElse(null)
+val PluginExtensions.dataGroups: String?
+    get() = dataGroups().orElse(null)
 
 /** debug-port-range-high. Default: `65535`. */
-val PluginExtensions.debugPortRangeHigh: Long? get() = debugPortRangeHigh().orNull()
+val PluginExtensions.debugPortRangeHigh: Long?
+    get() = debugPortRangeHigh().orNull()
 
 /** debug-port-range-low. Default: `20000`. */
-val PluginExtensions.debugPortRangeLow: Long? get() = debugPortRangeLow().orNull()
+val PluginExtensions.debugPortRangeLow: Long?
+    get() = debugPortRangeLow().orNull()
 
 /** default-route-domain. Default: `/Common/0`. */
-val PluginExtensions.defaultRouteDomain: String? get() = defaultRouteDomain().orElse(null)
+val PluginExtensions.defaultRouteDomain: String?
+    get() = defaultRouteDomain().orElse(null)
 
 /** default-route-domain-id. Default: `0`. */
-val PluginExtensions.defaultRouteDomainId: Long? get() = defaultRouteDomainId().orNull()
+val PluginExtensions.defaultRouteDomainId: Long?
+    get() = defaultRouteDomainId().orNull()
 
 /** description. */
-val PluginExtensions.description: String? get() = description().orElse(null)
+val PluginExtensions.description: String?
+    get() = description().orElse(null)
 
 /** ext-cache-path. */
-val PluginExtensions.extCachePath: String? get() = extCachePath().orElse(null)
+val PluginExtensions.extCachePath: String?
+    get() = extCachePath().orElse(null)
 
 /** heartbeat-interval. Default: `15`. */
-val PluginExtensions.heartbeatInterval: Long? get() = heartbeatInterval().orNull()
+val PluginExtensions.heartbeatInterval: Long?
+    get() = heartbeatInterval().orNull()
 
 /** ilx-logging. Default: `disabled`. */
-val PluginExtensions.ilxLogging: String? get() = ilxLogging().orElse(null)
+val PluginExtensions.ilxLogging: String?
+    get() = ilxLogging().orElse(null)
 
 /** max-restarts. Default: `5`. */
-val PluginExtensions.maxRestarts: Long? get() = maxRestarts().orNull()
+val PluginExtensions.maxRestarts: Long?
+    get() = maxRestarts().orNull()
 
 /** restart-interval. Default: `60`. */
-val PluginExtensions.restartInterval: Long? get() = restartInterval().orNull()
+val PluginExtensions.restartInterval: Long?
+    get() = restartInterval().orNull()
 
 /** trace-level. Default: `0`. */
-val PluginExtensions.traceLevel: Long? get() = traceLevel().orNull()
+val PluginExtensions.traceLevel: Long?
+    get() = traceLevel().orNull()
 
 /** tm-partition. Default: `Common`. */
-val Workspace.tmPartition: String? get() = tmPartition().orElse(null)
+val Workspace.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** staged-directory. The device sets it. */
-val Workspace.stagedDirectory: String? get() = stagedDirectory().orElse(null)
+val Workspace.stagedDirectory: String?
+    get() = stagedDirectory().orElse(null)
 
 /** version. */
-val Workspace.version: String? get() = version().orElse(null)
+val Workspace.version: String?
+    get() = version().orElse(null)

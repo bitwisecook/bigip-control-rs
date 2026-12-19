@@ -34,7 +34,7 @@ class VirtualDiskTemplate;
  * Kind `vcmp`. Access: refer.
  */
 class Vcmp : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "vcmp";
     /** What a program can do with the objects of the kind. */
@@ -49,7 +49,7 @@ public:
  * Kind `vcmp/global`. Access: refer.
  */
 class Global : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "vcmp/global";
     /** What a program can do with the objects of the kind. */
@@ -64,7 +64,7 @@ public:
  * Kind `vcmp/guest`. Access: read.
  */
 class Guest : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "vcmp/guest";
     /** What a program can do with the objects of the kind. */
@@ -119,13 +119,14 @@ public:
  * Kind `vcmp/health/ha-status`. Access: refer.
  */
 class HealthHaStatus : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "vcmp/health/ha-status";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit HealthHaStatus(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "HealthHaStatus") {}
+    explicit HealthHaStatus(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "HealthHaStatus") {}
 };
 
 /**
@@ -134,13 +135,14 @@ public:
  * Kind `vcmp/health/module-provision`. Access: refer.
  */
 class HealthModuleProvision : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "vcmp/health/module-provision";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit HealthModuleProvision(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "HealthModuleProvision") {}
+    explicit HealthModuleProvision(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "HealthModuleProvision") {}
 };
 
 /**
@@ -149,13 +151,14 @@ public:
  * Kind `vcmp/health/prompt`. Access: refer.
  */
 class HealthPrompt : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "vcmp/health/prompt";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit HealthPrompt(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "HealthPrompt") {}
+    explicit HealthPrompt(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "HealthPrompt") {}
 };
 
 /**
@@ -164,13 +167,14 @@ public:
  * Kind `vcmp/health/software`. Access: refer.
  */
 class HealthSoftware : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "vcmp/health/software";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit HealthSoftware(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "HealthSoftware") {}
+    explicit HealthSoftware(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "HealthSoftware") {}
 };
 
 /**
@@ -179,13 +183,14 @@ public:
  * Kind `vcmp/traffic-profile`. Access: read.
  */
 class TrafficProfile : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "vcmp/traffic-profile";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TrafficProfile(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "TrafficProfile") {}
+    explicit TrafficProfile(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "TrafficProfile") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** color-policer. @throws bigip::not_loaded_error If the load did not read it. */
@@ -198,7 +203,7 @@ public:
  * Kind `vcmp/virtual-disk`. Access: read.
  */
 class VirtualDisk : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "vcmp/virtual-disk";
     /** What a program can do with the objects of the kind. */
@@ -215,19 +220,20 @@ public:
  * Kind `vcmp/virtual-disk-template`. Access: read.
  */
 class VirtualDiskTemplate : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "vcmp/virtual-disk-template";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit VirtualDiskTemplate(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "VirtualDiskTemplate") {}
+    explicit VirtualDiskTemplate(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "VirtualDiskTemplate") {}
     /** iso-version. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> iso_version() const { return text_("iso-version"); }
     /** operating-system. Default: `unknown`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> operating_system() const { return text_("operating-system"); }
 };
 
-}
+} // namespace bigip::model::vcmp
 
 #endif

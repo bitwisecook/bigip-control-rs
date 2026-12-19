@@ -10,29 +10,12 @@
 
 package io.github.bitwisecook.bigip.kotlin.model.util
 
-import io.github.bitwisecook.bigip.model.util.Ccmode
-import io.github.bitwisecook.bigip.model.util.ClientsslCiphers
-import io.github.bitwisecook.bigip.model.util.Diadb
-import io.github.bitwisecook.bigip.model.util.Dnatutil
-import io.github.bitwisecook.bigip.model.util.EstablishAdfsTrust
-import io.github.bitwisecook.bigip.model.util.FinalizeCustomAmi
-import io.github.bitwisecook.bigip.model.util.Geodb
-import io.github.bitwisecook.bigip.model.util.Geoutil
-import io.github.bitwisecook.bigip.model.util.Ihealth
-import io.github.bitwisecook.bigip.model.util.Ipsecalgdb
-import io.github.bitwisecook.bigip.model.util.Lsndb
-import io.github.bitwisecook.bigip.model.util.PlatformCheck
-import io.github.bitwisecook.bigip.model.util.PlatformDiag
-import io.github.bitwisecook.bigip.model.util.Qkcloud
-import io.github.bitwisecook.bigip.model.util.ServersslCiphers
-import io.github.bitwisecook.bigip.model.util.Sipdb
-import io.github.bitwisecook.bigip.model.util.SshKeyswap
 import io.github.bitwisecook.bigip.model.util.TestMonitor
-import io.github.bitwisecook.bigip.model.util.Util
-import io.github.bitwisecook.bigip.model.util.VerifyEncryption
 
 /** address. */
-val TestMonitor.address: String? get() = address().orElse(null)
+val TestMonitor.address: String?
+    get() = address().orElse(null)
 
 /** port. */
-val TestMonitor.port: String? get() = port().orElse(null)
+val TestMonitor.port: String?
+    get() = port().orElse(null)

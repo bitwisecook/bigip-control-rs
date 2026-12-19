@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/aaa/saml-idp-automation.
@@ -31,7 +32,9 @@ public final class AaaSamlIdpAutomation extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AaaSamlIdpAutomation(Observation observation) { super(KIND, ACCESS, observation); }
+    public AaaSamlIdpAutomation(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class AaaSamlIdpAutomation extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, AaaSamlIdpAutomation> allIn(View view) { return all(view, KIND, AaaSamlIdpAutomation::new); }
+    public static Map<String, AaaSamlIdpAutomation> allIn(View view) {
+        return all(view, KIND, AaaSamlIdpAutomation::new);
+    }
 
     /**
      * aaa-saml-server.
@@ -47,7 +52,9 @@ public final class AaaSamlIdpAutomation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> aaaSamlServer() { return readText("aaa-saml-server"); }
+    public Optional<String> aaaSamlServer() {
+        return readText("aaa-saml-server");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class AaaSamlIdpAutomation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class AaaSamlIdpAutomation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * frequency. Default: <code>60</code>.
@@ -71,7 +82,9 @@ public final class AaaSamlIdpAutomation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong frequency() { return readInteger("frequency"); }
+    public OptionalLong frequency() {
+        return readInteger("frequency");
+    }
 
     /**
      * idp-matching-source.
@@ -79,7 +92,9 @@ public final class AaaSamlIdpAutomation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> idpMatchingSource() { return readText("idp-matching-source"); }
+    public Optional<String> idpMatchingSource() {
+        return readText("idp-matching-source");
+    }
 
     /**
      * idp-obj-name-tag.
@@ -87,7 +102,9 @@ public final class AaaSamlIdpAutomation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> idpObjNameTag() { return readText("idp-obj-name-tag"); }
+    public Optional<String> idpObjNameTag() {
+        return readText("idp-obj-name-tag");
+    }
 
     /**
      * metadata-matching-tag.
@@ -95,7 +112,9 @@ public final class AaaSamlIdpAutomation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> metadataMatchingTag() { return readText("metadata-matching-tag"); }
+    public Optional<String> metadataMatchingTag() {
+        return readText("metadata-matching-tag");
+    }
 
     /**
      * metadata-urls.
@@ -103,7 +122,9 @@ public final class AaaSamlIdpAutomation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> metadataUrls() { return readText("metadata-urls"); }
+    public Optional<String> metadataUrls() {
+        return readText("metadata-urls");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -111,5 +132,7 @@ public final class AaaSamlIdpAutomation extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 }

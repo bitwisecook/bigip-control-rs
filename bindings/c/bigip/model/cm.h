@@ -198,51 +198,63 @@ static inline bool bigip_cm_of(const bigip_observation *observation, bigip_cm *o
 /** The access to `cm/add-to-trust`: `read`. */
 #define BIGIP_CM_ADD_TO_TRUST_ACCESS "read"
 /** True, and the object, if the observation has the kind `cm/add-to-trust`. */
-static inline bool bigip_cm_add_to_trust_of(const bigip_observation *observation, bigip_cm_add_to_trust *object) {
+static inline bool bigip_cm_add_to_trust_of(const bigip_observation *observation,
+                                            bigip_cm_add_to_trust *object) {
     return bigip_model_of(observation, "cm/add-to-trust", &object->observation);
 }
 /** ca-device. */
-static inline bigip_got bigip_cm_add_to_trust_get_ca_device(bigip_cm_add_to_trust object, bool *value) {
+static inline bigip_got bigip_cm_add_to_trust_get_ca_device(bigip_cm_add_to_trust object,
+                                                            bool *value) {
     return bigip_model_flag(object.observation, "ca-device", value);
 }
 /** device. */
-static inline bigip_got bigip_cm_add_to_trust_get_device(bigip_cm_add_to_trust object, const char **value) {
+static inline bigip_got bigip_cm_add_to_trust_get_device(bigip_cm_add_to_trust object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
 /** device-name. */
-static inline bigip_got bigip_cm_add_to_trust_get_device_name(bigip_cm_add_to_trust object, const char **value) {
+static inline bigip_got bigip_cm_add_to_trust_get_device_name(bigip_cm_add_to_trust object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "device-name", value);
 }
 /** md5-fingerprint. */
-static inline bigip_got bigip_cm_add_to_trust_get_md5_fingerprint(bigip_cm_add_to_trust object, const char **value) {
+static inline bigip_got bigip_cm_add_to_trust_get_md5_fingerprint(bigip_cm_add_to_trust object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "md5-fingerprint", value);
 }
 /** non-ca-device. */
-static inline bigip_got bigip_cm_add_to_trust_get_non_ca_device(bigip_cm_add_to_trust object, bool *value) {
+static inline bigip_got bigip_cm_add_to_trust_get_non_ca_device(bigip_cm_add_to_trust object,
+                                                                bool *value) {
     return bigip_model_flag(object.observation, "non-ca-device", value);
 }
 /** password. */
-static inline bigip_got bigip_cm_add_to_trust_get_password(bigip_cm_add_to_trust object, const char **value) {
+static inline bigip_got bigip_cm_add_to_trust_get_password(bigip_cm_add_to_trust object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "password", value);
 }
 /** port. */
-static inline bigip_got bigip_cm_add_to_trust_get_port(bigip_cm_add_to_trust object, int64_t *value) {
+static inline bigip_got bigip_cm_add_to_trust_get_port(bigip_cm_add_to_trust object,
+                                                       int64_t *value) {
     return bigip_model_integer(object.observation, "port", value);
 }
 /** serial. */
-static inline bigip_got bigip_cm_add_to_trust_get_serial(bigip_cm_add_to_trust object, const char **value) {
+static inline bigip_got bigip_cm_add_to_trust_get_serial(bigip_cm_add_to_trust object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "serial", value);
 }
 /** sha1-fingerprint. */
-static inline bigip_got bigip_cm_add_to_trust_get_sha1_fingerprint(bigip_cm_add_to_trust object, const char **value) {
+static inline bigip_got bigip_cm_add_to_trust_get_sha1_fingerprint(bigip_cm_add_to_trust object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "sha1-fingerprint", value);
 }
 /** signature. */
-static inline bigip_got bigip_cm_add_to_trust_get_signature(bigip_cm_add_to_trust object, const char **value) {
+static inline bigip_got bigip_cm_add_to_trust_get_signature(bigip_cm_add_to_trust object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "signature", value);
 }
 /** username. */
-static inline bigip_got bigip_cm_add_to_trust_get_username(bigip_cm_add_to_trust object, const char **value) {
+static inline bigip_got bigip_cm_add_to_trust_get_username(bigip_cm_add_to_trust object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
 
@@ -265,11 +277,13 @@ static inline bigip_got bigip_cm_cert_get_cache_path(bigip_cm_cert object, const
     return bigip_model_text(object.observation, "cache-path", value);
 }
 /** certificate-key-size. */
-static inline bigip_got bigip_cm_cert_get_certificate_key_size(bigip_cm_cert object, int64_t *value) {
+static inline bigip_got bigip_cm_cert_get_certificate_key_size(bigip_cm_cert object,
+                                                               int64_t *value) {
     return bigip_model_integer(object.observation, "certificate-key-size", value);
 }
 /** certificate-text. */
-static inline bigip_got bigip_cm_cert_get_certificate_text(bigip_cm_cert object, const char **value) {
+static inline bigip_got bigip_cm_cert_get_certificate_text(bigip_cm_cert object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "certificate-text", value);
 }
 /** checksum. */
@@ -293,7 +307,8 @@ static inline bigip_got bigip_cm_cert_get_expiration_date(bigip_cm_cert object, 
     return bigip_model_integer(object.observation, "expiration-date", value);
 }
 /** expiration-string. */
-static inline bigip_got bigip_cm_cert_get_expiration_string(bigip_cm_cert object, const char **value) {
+static inline bigip_got bigip_cm_cert_get_expiration_string(bigip_cm_cert object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "expiration-string", value);
 }
 /** fingerprint. */
@@ -317,7 +332,8 @@ static inline bigip_got bigip_cm_cert_get_key_type(bigip_cm_cert object, const c
     return bigip_model_text(object.observation, "key-type", value);
 }
 /** last-update-time. */
-static inline bigip_got bigip_cm_cert_get_last_update_time(bigip_cm_cert object, const char **value) {
+static inline bigip_got bigip_cm_cert_get_last_update_time(bigip_cm_cert object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "last-update-time", value);
 }
 /** mode. Default: `0`. */
@@ -349,7 +365,8 @@ static inline bigip_got bigip_cm_cert_get_subject(bigip_cm_cert object, const ch
     return bigip_model_text(object.observation, "subject", value);
 }
 /** subject-alternative-name. */
-static inline bigip_got bigip_cm_cert_get_subject_alternative_name(bigip_cm_cert object, const char **value) {
+static inline bigip_got bigip_cm_cert_get_subject_alternative_name(bigip_cm_cert object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "subject-alternative-name", value);
 }
 /** system-path. */
@@ -372,7 +389,8 @@ static inline bigip_got bigip_cm_cert_get_version(bigip_cm_cert object, int64_t 
 /** The access to `cm/config-sync`: `refer`. */
 #define BIGIP_CM_CONFIG_SYNC_ACCESS "refer"
 /** True, and the object, if the observation has the kind `cm/config-sync`. */
-static inline bool bigip_cm_config_sync_of(const bigip_observation *observation, bigip_cm_config_sync *object) {
+static inline bool bigip_cm_config_sync_of(const bigip_observation *observation,
+                                           bigip_cm_config_sync *object) {
     return bigip_model_of(observation, "cm/config-sync", &object->observation);
 }
 
@@ -383,15 +401,18 @@ static inline bool bigip_cm_config_sync_of(const bigip_observation *observation,
 /** The access to `cm/device`: `read`. */
 #define BIGIP_CM_DEVICE_ACCESS "read"
 /** True, and the object, if the observation has the kind `cm/device`. */
-static inline bool bigip_cm_device_of(const bigip_observation *observation, bigip_cm_device *object) {
+static inline bool bigip_cm_device_of(const bigip_observation *observation,
+                                      bigip_cm_device *object) {
     return bigip_model_of(observation, "cm/device", &object->observation);
 }
 /** active-modules. */
-static inline bigip_got bigip_cm_device_get_active_modules(bigip_cm_device object, const char **value) {
+static inline bigip_got bigip_cm_device_get_active_modules(bigip_cm_device object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "active-modules", value);
 }
 /** app-service. */
-static inline bigip_got bigip_cm_device_get_app_service(bigip_cm_device object, const char **value) {
+static inline bigip_got bigip_cm_device_get_app_service(bigip_cm_device object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** base-mac. */
@@ -411,7 +432,8 @@ static inline bigip_got bigip_cm_device_get_chassis_id(bigip_cm_device object, c
     return bigip_model_text(object.observation, "chassis-id", value);
 }
 /** chassis-type. Default: `individual`. */
-static inline bigip_got bigip_cm_device_get_chassis_type(bigip_cm_device object, const char **value) {
+static inline bigip_got bigip_cm_device_get_chassis_type(bigip_cm_device object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "chassis-type", value);
 }
 /** comment. */
@@ -419,7 +441,8 @@ static inline bigip_got bigip_cm_device_get_comment(bigip_cm_device object, cons
     return bigip_model_text(object.observation, "comment", value);
 }
 /** configsync-ip. */
-static inline bigip_got bigip_cm_device_get_configsync_ip(bigip_cm_device object, const char **value) {
+static inline bigip_got bigip_cm_device_get_configsync_ip(bigip_cm_device object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "configsync-ip", value);
 }
 /** contact. */
@@ -427,7 +450,8 @@ static inline bigip_got bigip_cm_device_get_contact(bigip_cm_device object, cons
     return bigip_model_text(object.observation, "contact", value);
 }
 /** description. */
-static inline bigip_got bigip_cm_device_get_description(bigip_cm_device object, const char **value) {
+static inline bigip_got bigip_cm_device_get_description(bigip_cm_device object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** edition. */
@@ -435,7 +459,8 @@ static inline bigip_got bigip_cm_device_get_edition(bigip_cm_device object, cons
     return bigip_model_text(object.observation, "edition", value);
 }
 /** failover-state. Default: `unknown`. */
-static inline bigip_got bigip_cm_device_get_failover_state(bigip_cm_device object, const char **value) {
+static inline bigip_got bigip_cm_device_get_failover_state(bigip_cm_device object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "failover-state", value);
 }
 /** ha-capacity. Default: `0`. */
@@ -447,7 +472,8 @@ static inline bigip_got bigip_cm_device_get_hostname(bigip_cm_device object, con
     return bigip_model_text(object.observation, "hostname", value);
 }
 /** inactive-modules. */
-static inline bigip_got bigip_cm_device_get_inactive_modules(bigip_cm_device object, const char **value) {
+static inline bigip_got bigip_cm_device_get_inactive_modules(bigip_cm_device object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "inactive-modules", value);
 }
 /** key. */
@@ -459,11 +485,13 @@ static inline bigip_got bigip_cm_device_get_location(bigip_cm_device object, con
     return bigip_model_text(object.observation, "location", value);
 }
 /** management-ip. */
-static inline bigip_got bigip_cm_device_get_management_ip(bigip_cm_device object, const char **value) {
+static inline bigip_got bigip_cm_device_get_management_ip(bigip_cm_device object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "management-ip", value);
 }
 /** marketing-name. */
-static inline bigip_got bigip_cm_device_get_marketing_name(bigip_cm_device object, const char **value) {
+static inline bigip_got bigip_cm_device_get_marketing_name(bigip_cm_device object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "marketing-name", value);
 }
 /** mirror-ip. */
@@ -471,15 +499,18 @@ static inline bigip_got bigip_cm_device_get_mirror_ip(bigip_cm_device object, co
     return bigip_model_text(object.observation, "mirror-ip", value);
 }
 /** mirror-secondary-ip. */
-static inline bigip_got bigip_cm_device_get_mirror_secondary_ip(bigip_cm_device object, const char **value) {
+static inline bigip_got bigip_cm_device_get_mirror_secondary_ip(bigip_cm_device object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "mirror-secondary-ip", value);
 }
 /** multicast-interface. */
-static inline bigip_got bigip_cm_device_get_multicast_interface(bigip_cm_device object, const char **value) {
+static inline bigip_got bigip_cm_device_get_multicast_interface(bigip_cm_device object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "multicast-interface", value);
 }
 /** multicast-ip. */
-static inline bigip_got bigip_cm_device_get_multicast_ip(bigip_cm_device object, const char **value) {
+static inline bigip_got bigip_cm_device_get_multicast_ip(bigip_cm_device object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "multicast-ip", value);
 }
 /** multicast-port. */
@@ -487,15 +518,18 @@ static inline bigip_got bigip_cm_device_get_multicast_port(bigip_cm_device objec
     return bigip_model_integer(object.observation, "multicast-port", value);
 }
 /** optional-modules. */
-static inline bigip_got bigip_cm_device_get_optional_modules(bigip_cm_device object, const char **value) {
+static inline bigip_got bigip_cm_device_get_optional_modules(bigip_cm_device object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "optional-modules", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_cm_device_get_tm_partition(bigip_cm_device object, const char **value) {
+static inline bigip_got bigip_cm_device_get_tm_partition(bigip_cm_device object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** platform-id. */
-static inline bigip_got bigip_cm_device_get_platform_id(bigip_cm_device object, const char **value) {
+static inline bigip_got bigip_cm_device_get_platform_id(bigip_cm_device object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "platform-id", value);
 }
 /** product. */
@@ -503,11 +537,13 @@ static inline bigip_got bigip_cm_device_get_product(bigip_cm_device object, cons
     return bigip_model_text(object.observation, "product", value);
 }
 /** self-device. Default: `false`. */
-static inline bigip_got bigip_cm_device_get_self_device(bigip_cm_device object, const char **value) {
+static inline bigip_got bigip_cm_device_get_self_device(bigip_cm_device object,
+                                                        const char **value) {
     return bigip_model_text(object.observation, "self-device", value);
 }
 /** time-limited-modules. */
-static inline bigip_got bigip_cm_device_get_time_limited_modules(bigip_cm_device object, const char **value) {
+static inline bigip_got bigip_cm_device_get_time_limited_modules(bigip_cm_device object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "time-limited-modules", value);
 }
 /** time-zone. */
@@ -515,7 +551,8 @@ static inline bigip_got bigip_cm_device_get_time_zone(bigip_cm_device object, co
     return bigip_model_text(object.observation, "time-zone", value);
 }
 /** unicast-address. */
-static inline bigip_got bigip_cm_device_get_unicast_address(bigip_cm_device object, const char **value) {
+static inline bigip_got bigip_cm_device_get_unicast_address(bigip_cm_device object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "unicast-address", value);
 }
 /** version. */
@@ -530,55 +567,69 @@ static inline bigip_got bigip_cm_device_get_version(bigip_cm_device object, cons
 /** The access to `cm/device-group`: `read`. */
 #define BIGIP_CM_DEVICE_GROUP_ACCESS "read"
 /** True, and the object, if the observation has the kind `cm/device-group`. */
-static inline bool bigip_cm_device_group_of(const bigip_observation *observation, bigip_cm_device_group *object) {
+static inline bool bigip_cm_device_group_of(const bigip_observation *observation,
+                                            bigip_cm_device_group *object) {
     return bigip_model_of(observation, "cm/device-group", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_cm_device_group_get_app_service(bigip_cm_device_group object, const char **value) {
+static inline bigip_got bigip_cm_device_group_get_app_service(bigip_cm_device_group object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** asm-sync. Default: `disabled`. */
-static inline bigip_got bigip_cm_device_group_get_asm_sync(bigip_cm_device_group object, const char **value) {
+static inline bigip_got bigip_cm_device_group_get_asm_sync(bigip_cm_device_group object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "asm-sync", value);
 }
 /** auto-sync. Default: `disabled`. */
-static inline bigip_got bigip_cm_device_group_get_auto_sync(bigip_cm_device_group object, const char **value) {
+static inline bigip_got bigip_cm_device_group_get_auto_sync(bigip_cm_device_group object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "auto-sync", value);
 }
 /** description. */
-static inline bigip_got bigip_cm_device_group_get_description(bigip_cm_device_group object, const char **value) {
+static inline bigip_got bigip_cm_device_group_get_description(bigip_cm_device_group object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** full-load-on-sync. Default: `false`. */
-static inline bigip_got bigip_cm_device_group_get_full_load_on_sync(bigip_cm_device_group object, const char **value) {
+static inline bigip_got bigip_cm_device_group_get_full_load_on_sync(bigip_cm_device_group object,
+                                                                    const char **value) {
     return bigip_model_text(object.observation, "full-load-on-sync", value);
 }
 /** hidden. Default: `false`. */
-static inline bigip_got bigip_cm_device_group_get_hidden(bigip_cm_device_group object, const char **value) {
+static inline bigip_got bigip_cm_device_group_get_hidden(bigip_cm_device_group object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "hidden", value);
 }
 /** incremental-config-sync-size-max. Default: `1024`. */
-static inline bigip_got bigip_cm_device_group_get_incremental_config_sync_size_max(bigip_cm_device_group object, int64_t *value) {
+static inline bigip_got
+bigip_cm_device_group_get_incremental_config_sync_size_max(bigip_cm_device_group object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "incremental-config-sync-size-max", value);
 }
 /** network-failover. Default: `enabled`. */
-static inline bigip_got bigip_cm_device_group_get_network_failover(bigip_cm_device_group object, const char **value) {
+static inline bigip_got bigip_cm_device_group_get_network_failover(bigip_cm_device_group object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "network-failover", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_cm_device_group_get_tm_partition(bigip_cm_device_group object, const char **value) {
+static inline bigip_got bigip_cm_device_group_get_tm_partition(bigip_cm_device_group object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** save-on-auto-sync. Default: `false`. */
-static inline bigip_got bigip_cm_device_group_get_save_on_auto_sync(bigip_cm_device_group object, const char **value) {
+static inline bigip_got bigip_cm_device_group_get_save_on_auto_sync(bigip_cm_device_group object,
+                                                                    const char **value) {
     return bigip_model_text(object.observation, "save-on-auto-sync", value);
 }
 /** type. Default: `sync-only`. */
-static inline bigip_got bigip_cm_device_group_get_type(bigip_cm_device_group object, const char **value) {
+static inline bigip_got bigip_cm_device_group_get_type(bigip_cm_device_group object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "type", value);
 }
 /** devices. */
-static inline bigip_got bigip_cm_device_group_get_devices(bigip_cm_device_group object, const char **value) {
+static inline bigip_got bigip_cm_device_group_get_devices(bigip_cm_device_group object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "devices", value);
 }
 
@@ -589,11 +640,14 @@ static inline bigip_got bigip_cm_device_group_get_devices(bigip_cm_device_group 
 /** The access to `cm/device-group/devices`: `read`. */
 #define BIGIP_CM_DEVICE_GROUP_DEVICES_ACCESS "read"
 /** True, and the object, if the observation has the kind `cm/device-group/devices`. */
-static inline bool bigip_cm_device_group_devices_of(const bigip_observation *observation, bigip_cm_device_group_devices *object) {
+static inline bool bigip_cm_device_group_devices_of(const bigip_observation *observation,
+                                                    bigip_cm_device_group_devices *object) {
     return bigip_model_of(observation, "cm/device-group/devices", &object->observation);
 }
 /** set-sync-leader. Default: `false`. */
-static inline bigip_got bigip_cm_device_group_devices_get_set_sync_leader(bigip_cm_device_group_devices object, bool *value) {
+static inline bigip_got
+bigip_cm_device_group_devices_get_set_sync_leader(bigip_cm_device_group_devices object,
+                                                  bool *value) {
     return bigip_model_flag(object.observation, "set-sync-leader", value);
 }
 
@@ -604,7 +658,8 @@ static inline bigip_got bigip_cm_device_group_devices_get_set_sync_leader(bigip_
 /** The access to `cm/failover-status`: `refer`. */
 #define BIGIP_CM_FAILOVER_STATUS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `cm/failover-status`. */
-static inline bool bigip_cm_failover_status_of(const bigip_observation *observation, bigip_cm_failover_status *object) {
+static inline bool bigip_cm_failover_status_of(const bigip_observation *observation,
+                                               bigip_cm_failover_status *object) {
     return bigip_model_of(observation, "cm/failover-status", &object->observation);
 }
 
@@ -698,19 +753,23 @@ static inline bigip_got bigip_cm_key_get_updated_by(bigip_cm_key object, const c
 /** The access to `cm/remove-from-trust`: `read`. */
 #define BIGIP_CM_REMOVE_FROM_TRUST_ACCESS "read"
 /** True, and the object, if the observation has the kind `cm/remove-from-trust`. */
-static inline bool bigip_cm_remove_from_trust_of(const bigip_observation *observation, bigip_cm_remove_from_trust *object) {
+static inline bool bigip_cm_remove_from_trust_of(const bigip_observation *observation,
+                                                 bigip_cm_remove_from_trust *object) {
     return bigip_model_of(observation, "cm/remove-from-trust", &object->observation);
 }
 /** ca-device. */
-static inline bigip_got bigip_cm_remove_from_trust_get_ca_device(bigip_cm_remove_from_trust object, bool *value) {
+static inline bigip_got bigip_cm_remove_from_trust_get_ca_device(bigip_cm_remove_from_trust object,
+                                                                 bool *value) {
     return bigip_model_flag(object.observation, "ca-device", value);
 }
 /** device-name. */
-static inline bigip_got bigip_cm_remove_from_trust_get_device_name(bigip_cm_remove_from_trust object, const char **value) {
+static inline bigip_got
+bigip_cm_remove_from_trust_get_device_name(bigip_cm_remove_from_trust object, const char **value) {
     return bigip_model_text(object.observation, "device-name", value);
 }
 /** non-ca-device. */
-static inline bigip_got bigip_cm_remove_from_trust_get_non_ca_device(bigip_cm_remove_from_trust object, bool *value) {
+static inline bigip_got
+bigip_cm_remove_from_trust_get_non_ca_device(bigip_cm_remove_from_trust object, bool *value) {
     return bigip_model_flag(object.observation, "non-ca-device", value);
 }
 
@@ -721,7 +780,8 @@ static inline bigip_got bigip_cm_remove_from_trust_get_non_ca_device(bigip_cm_re
 /** The access to `cm/sha1-fingerprint`: `refer`. */
 #define BIGIP_CM_SHA1_FINGERPRINT_ACCESS "refer"
 /** True, and the object, if the observation has the kind `cm/sha1-fingerprint`. */
-static inline bool bigip_cm_sha1_fingerprint_of(const bigip_observation *observation, bigip_cm_sha1_fingerprint *object) {
+static inline bool bigip_cm_sha1_fingerprint_of(const bigip_observation *observation,
+                                                bigip_cm_sha1_fingerprint *object) {
     return bigip_model_of(observation, "cm/sha1-fingerprint", &object->observation);
 }
 
@@ -732,7 +792,8 @@ static inline bool bigip_cm_sha1_fingerprint_of(const bigip_observation *observa
 /** The access to `cm/sniff-updates`: `refer`. */
 #define BIGIP_CM_SNIFF_UPDATES_ACCESS "refer"
 /** True, and the object, if the observation has the kind `cm/sniff-updates`. */
-static inline bool bigip_cm_sniff_updates_of(const bigip_observation *observation, bigip_cm_sniff_updates *object) {
+static inline bool bigip_cm_sniff_updates_of(const bigip_observation *observation,
+                                             bigip_cm_sniff_updates *object) {
     return bigip_model_of(observation, "cm/sniff-updates", &object->observation);
 }
 
@@ -743,7 +804,8 @@ static inline bool bigip_cm_sniff_updates_of(const bigip_observation *observatio
 /** The access to `cm/sync-status`: `refer`. */
 #define BIGIP_CM_SYNC_STATUS_ACCESS "refer"
 /** True, and the object, if the observation has the kind `cm/sync-status`. */
-static inline bool bigip_cm_sync_status_of(const bigip_observation *observation, bigip_cm_sync_status *object) {
+static inline bool bigip_cm_sync_status_of(const bigip_observation *observation,
+                                           bigip_cm_sync_status *object) {
     return bigip_model_of(observation, "cm/sync-status", &object->observation);
 }
 
@@ -754,59 +816,74 @@ static inline bool bigip_cm_sync_status_of(const bigip_observation *observation,
 /** The access to `cm/traffic-group`: `read`. */
 #define BIGIP_CM_TRAFFIC_GROUP_ACCESS "read"
 /** True, and the object, if the observation has the kind `cm/traffic-group`. */
-static inline bool bigip_cm_traffic_group_of(const bigip_observation *observation, bigip_cm_traffic_group *object) {
+static inline bool bigip_cm_traffic_group_of(const bigip_observation *observation,
+                                             bigip_cm_traffic_group *object) {
     return bigip_model_of(observation, "cm/traffic-group", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_cm_traffic_group_get_app_service(bigip_cm_traffic_group object, const char **value) {
+static inline bigip_got bigip_cm_traffic_group_get_app_service(bigip_cm_traffic_group object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** auto-failback-enabled. */
-static inline bigip_got bigip_cm_traffic_group_get_auto_failback_enabled(bigip_cm_traffic_group object, const char **value) {
+static inline bigip_got
+bigip_cm_traffic_group_get_auto_failback_enabled(bigip_cm_traffic_group object,
+                                                 const char **value) {
     return bigip_model_text(object.observation, "auto-failback-enabled", value);
 }
 /** auto-failback-time. Default: `60`. */
-static inline bigip_got bigip_cm_traffic_group_get_auto_failback_time(bigip_cm_traffic_group object, int64_t *value) {
+static inline bigip_got bigip_cm_traffic_group_get_auto_failback_time(bigip_cm_traffic_group object,
+                                                                      int64_t *value) {
     return bigip_model_integer(object.observation, "auto-failback-time", value);
 }
 /** default-device. */
-static inline bigip_got bigip_cm_traffic_group_get_default_device(bigip_cm_traffic_group object, const char **value) {
+static inline bigip_got bigip_cm_traffic_group_get_default_device(bigip_cm_traffic_group object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "default-device", value);
 }
 /** description. */
-static inline bigip_got bigip_cm_traffic_group_get_description(bigip_cm_traffic_group object, const char **value) {
+static inline bigip_got bigip_cm_traffic_group_get_description(bigip_cm_traffic_group object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
 /** failover-method. Default: `ha-order`. */
-static inline bigip_got bigip_cm_traffic_group_get_failover_method(bigip_cm_traffic_group object, const char **value) {
+static inline bigip_got bigip_cm_traffic_group_get_failover_method(bigip_cm_traffic_group object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "failover-method", value);
 }
 /** ha-group. */
-static inline bigip_got bigip_cm_traffic_group_get_ha_group(bigip_cm_traffic_group object, const char **value) {
+static inline bigip_got bigip_cm_traffic_group_get_ha_group(bigip_cm_traffic_group object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "ha-group", value);
 }
 /** ha-load-factor. Default: `1`. */
-static inline bigip_got bigip_cm_traffic_group_get_ha_load_factor(bigip_cm_traffic_group object, int64_t *value) {
+static inline bigip_got bigip_cm_traffic_group_get_ha_load_factor(bigip_cm_traffic_group object,
+                                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "ha-load-factor", value);
 }
 /** is-floating. Default: `true`. */
-static inline bigip_got bigip_cm_traffic_group_get_is_floating(bigip_cm_traffic_group object, const char **value) {
+static inline bigip_got bigip_cm_traffic_group_get_is_floating(bigip_cm_traffic_group object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "is-floating", value);
 }
 /** mac. */
-static inline bigip_got bigip_cm_traffic_group_get_mac(bigip_cm_traffic_group object, const char **value) {
+static inline bigip_got bigip_cm_traffic_group_get_mac(bigip_cm_traffic_group object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "mac", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_cm_traffic_group_get_tm_partition(bigip_cm_traffic_group object, const char **value) {
+static inline bigip_got bigip_cm_traffic_group_get_tm_partition(bigip_cm_traffic_group object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** unit-id. */
-static inline bigip_got bigip_cm_traffic_group_get_unit_id(bigip_cm_traffic_group object, int64_t *value) {
+static inline bigip_got bigip_cm_traffic_group_get_unit_id(bigip_cm_traffic_group object,
+                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "unit-id", value);
 }
 /** ha-order. */
-static inline bigip_got bigip_cm_traffic_group_get_ha_order(bigip_cm_traffic_group object, bigip_links *value) {
+static inline bigip_got bigip_cm_traffic_group_get_ha_order(bigip_cm_traffic_group object,
+                                                            bigip_links *value) {
     return bigip_model_links(object.observation, "ha-order", value);
 }
 
@@ -817,83 +894,103 @@ static inline bigip_got bigip_cm_traffic_group_get_ha_order(bigip_cm_traffic_gro
 /** The access to `cm/trust-domain`: `read`. */
 #define BIGIP_CM_TRUST_DOMAIN_ACCESS "read"
 /** True, and the object, if the observation has the kind `cm/trust-domain`. */
-static inline bool bigip_cm_trust_domain_of(const bigip_observation *observation, bigip_cm_trust_domain *object) {
+static inline bool bigip_cm_trust_domain_of(const bigip_observation *observation,
+                                            bigip_cm_trust_domain *object) {
     return bigip_model_of(observation, "cm/trust-domain", &object->observation);
 }
 /** app-service. */
-static inline bigip_got bigip_cm_trust_domain_get_app_service(bigip_cm_trust_domain object, const char **value) {
+static inline bigip_got bigip_cm_trust_domain_get_app_service(bigip_cm_trust_domain object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
 /** ca-cert. */
-static inline bigip_got bigip_cm_trust_domain_get_ca_cert(bigip_cm_trust_domain object, const char **value) {
+static inline bigip_got bigip_cm_trust_domain_get_ca_cert(bigip_cm_trust_domain object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "ca-cert", value);
 }
 /** ca-cert-bundle. */
-static inline bigip_got bigip_cm_trust_domain_get_ca_cert_bundle(bigip_cm_trust_domain object, const char **value) {
+static inline bigip_got bigip_cm_trust_domain_get_ca_cert_bundle(bigip_cm_trust_domain object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "ca-cert-bundle", value);
 }
 /** ca-devices. */
-static inline bigip_got bigip_cm_trust_domain_get_ca_devices(bigip_cm_trust_domain object, const char **value) {
+static inline bigip_got bigip_cm_trust_domain_get_ca_devices(bigip_cm_trust_domain object,
+                                                             const char **value) {
     return bigip_model_text(object.observation, "ca-devices", value);
 }
 /** ca-key. */
-static inline bigip_got bigip_cm_trust_domain_get_ca_key(bigip_cm_trust_domain object, const char **value) {
+static inline bigip_got bigip_cm_trust_domain_get_ca_key(bigip_cm_trust_domain object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "ca-key", value);
 }
 /** devices. */
-static inline bigip_got bigip_cm_trust_domain_get_devices(bigip_cm_trust_domain object, const char **value) {
+static inline bigip_got bigip_cm_trust_domain_get_devices(bigip_cm_trust_domain object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "devices", value);
 }
 /** guid. */
-static inline bigip_got bigip_cm_trust_domain_get_guid(bigip_cm_trust_domain object, const char **value) {
+static inline bigip_got bigip_cm_trust_domain_get_guid(bigip_cm_trust_domain object,
+                                                       const char **value) {
     return bigip_model_text(object.observation, "guid", value);
 }
 /** md5-fingerprint. */
-static inline bigip_got bigip_cm_trust_domain_get_md5_fingerprint(bigip_cm_trust_domain object, const char **value) {
+static inline bigip_got bigip_cm_trust_domain_get_md5_fingerprint(bigip_cm_trust_domain object,
+                                                                  const char **value) {
     return bigip_model_text(object.observation, "md5-fingerprint", value);
 }
 /** tm-name. */
-static inline bigip_got bigip_cm_trust_domain_get_tm_name(bigip_cm_trust_domain object, const char **value) {
+static inline bigip_got bigip_cm_trust_domain_get_tm_name(bigip_cm_trust_domain object,
+                                                          const char **value) {
     return bigip_model_text(object.observation, "tm-name", value);
 }
 /** non-ca-devices. */
-static inline bigip_got bigip_cm_trust_domain_get_non_ca_devices(bigip_cm_trust_domain object, const char **value) {
+static inline bigip_got bigip_cm_trust_domain_get_non_ca_devices(bigip_cm_trust_domain object,
+                                                                 const char **value) {
     return bigip_model_text(object.observation, "non-ca-devices", value);
 }
 /** tm-partition. Default: `Common`. */
-static inline bigip_got bigip_cm_trust_domain_get_tm_partition(bigip_cm_trust_domain object, const char **value) {
+static inline bigip_got bigip_cm_trust_domain_get_tm_partition(bigip_cm_trust_domain object,
+                                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
 /** password. */
-static inline bigip_got bigip_cm_trust_domain_get_password(bigip_cm_trust_domain object, const char **value) {
+static inline bigip_got bigip_cm_trust_domain_get_password(bigip_cm_trust_domain object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "password", value);
 }
 /** remove-device. */
-static inline bigip_got bigip_cm_trust_domain_get_remove_device(bigip_cm_trust_domain object, const char **value) {
+static inline bigip_got bigip_cm_trust_domain_get_remove_device(bigip_cm_trust_domain object,
+                                                                const char **value) {
     return bigip_model_text(object.observation, "remove-device", value);
 }
 /** serial. */
-static inline bigip_got bigip_cm_trust_domain_get_serial(bigip_cm_trust_domain object, const char **value) {
+static inline bigip_got bigip_cm_trust_domain_get_serial(bigip_cm_trust_domain object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "serial", value);
 }
 /** sha1-fingerprint. */
-static inline bigip_got bigip_cm_trust_domain_get_sha1_fingerprint(bigip_cm_trust_domain object, const char **value) {
+static inline bigip_got bigip_cm_trust_domain_get_sha1_fingerprint(bigip_cm_trust_domain object,
+                                                                   const char **value) {
     return bigip_model_text(object.observation, "sha1-fingerprint", value);
 }
 /** signature. */
-static inline bigip_got bigip_cm_trust_domain_get_signature(bigip_cm_trust_domain object, const char **value) {
+static inline bigip_got bigip_cm_trust_domain_get_signature(bigip_cm_trust_domain object,
+                                                            const char **value) {
     return bigip_model_text(object.observation, "signature", value);
 }
 /** status. Default: `not-set`. */
-static inline bigip_got bigip_cm_trust_domain_get_status(bigip_cm_trust_domain object, const char **value) {
+static inline bigip_got bigip_cm_trust_domain_get_status(bigip_cm_trust_domain object,
+                                                         const char **value) {
     return bigip_model_text(object.observation, "status", value);
 }
 /** trust-group. */
-static inline bigip_got bigip_cm_trust_domain_get_trust_group(bigip_cm_trust_domain object, const char **value) {
+static inline bigip_got bigip_cm_trust_domain_get_trust_group(bigip_cm_trust_domain object,
+                                                              const char **value) {
     return bigip_model_text(object.observation, "trust-group", value);
 }
 /** username. */
-static inline bigip_got bigip_cm_trust_domain_get_username(bigip_cm_trust_domain object, const char **value) {
+static inline bigip_got bigip_cm_trust_domain_get_username(bigip_cm_trust_domain object,
+                                                           const char **value) {
     return bigip_model_text(object.observation, "username", value);
 }
 
@@ -904,7 +1001,8 @@ static inline bigip_got bigip_cm_trust_domain_get_username(bigip_cm_trust_domain
 /** The access to `cm/watch-devicegroup-device`: `refer`. */
 #define BIGIP_CM_WATCH_DEVICEGROUP_DEVICE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `cm/watch-devicegroup-device`. */
-static inline bool bigip_cm_watch_devicegroup_device_of(const bigip_observation *observation, bigip_cm_watch_devicegroup_device *object) {
+static inline bool bigip_cm_watch_devicegroup_device_of(const bigip_observation *observation,
+                                                        bigip_cm_watch_devicegroup_device *object) {
     return bigip_model_of(observation, "cm/watch-devicegroup-device", &object->observation);
 }
 
@@ -915,7 +1013,8 @@ static inline bool bigip_cm_watch_devicegroup_device_of(const bigip_observation 
 /** The access to `cm/watch-sys-device`: `refer`. */
 #define BIGIP_CM_WATCH_SYS_DEVICE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `cm/watch-sys-device`. */
-static inline bool bigip_cm_watch_sys_device_of(const bigip_observation *observation, bigip_cm_watch_sys_device *object) {
+static inline bool bigip_cm_watch_sys_device_of(const bigip_observation *observation,
+                                                bigip_cm_watch_sys_device *object) {
     return bigip_model_of(observation, "cm/watch-sys-device", &object->observation);
 }
 
@@ -926,7 +1025,9 @@ static inline bool bigip_cm_watch_sys_device_of(const bigip_observation *observa
 /** The access to `cm/watch-trafficgroup-device`: `refer`. */
 #define BIGIP_CM_WATCH_TRAFFICGROUP_DEVICE_ACCESS "refer"
 /** True, and the object, if the observation has the kind `cm/watch-trafficgroup-device`. */
-static inline bool bigip_cm_watch_trafficgroup_device_of(const bigip_observation *observation, bigip_cm_watch_trafficgroup_device *object) {
+static inline bool
+bigip_cm_watch_trafficgroup_device_of(const bigip_observation *observation,
+                                      bigip_cm_watch_trafficgroup_device *object) {
     return bigip_model_of(observation, "cm/watch-trafficgroup-device", &object->observation);
 }
 

@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.pem;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * pem/forwarding-endpoint.
@@ -30,7 +31,9 @@ public final class ForwardingEndpoint extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ForwardingEndpoint(Observation observation) { super(KIND, ACCESS, observation); }
+    public ForwardingEndpoint(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class ForwardingEndpoint extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ForwardingEndpoint> allIn(View view) { return all(view, KIND, ForwardingEndpoint::new); }
+    public static Map<String, ForwardingEndpoint> allIn(View view) {
+        return all(view, KIND, ForwardingEndpoint::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class ForwardingEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -54,7 +61,9 @@ public final class ForwardingEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * endpoint-type. Default: <code>transparent</code>.
@@ -62,7 +71,9 @@ public final class ForwardingEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> endpointType() { return readText("endpoint-type"); }
+    public Optional<String> endpointType() {
+        return readText("endpoint-type");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -70,7 +81,9 @@ public final class ForwardingEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * pool.
@@ -78,7 +91,9 @@ public final class ForwardingEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> pool() { return readText("pool"); }
+    public Optional<String> pool() {
+        return readText("pool");
+    }
 
     /**
      * snat-pool.
@@ -86,7 +101,9 @@ public final class ForwardingEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> snatPool() { return readText("snat-pool"); }
+    public Optional<String> snatPool() {
+        return readText("snat-pool");
+    }
 
     /**
      * source-port. Default: <code>preserve</code>.
@@ -94,7 +111,9 @@ public final class ForwardingEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sourcePort() { return readText("source-port"); }
+    public Optional<String> sourcePort() {
+        return readText("source-port");
+    }
 
     /**
      * translate-address. Default: <code>disabled</code>.
@@ -102,7 +121,9 @@ public final class ForwardingEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> translateAddress() { return readText("translate-address"); }
+    public Optional<String> translateAddress() {
+        return readText("translate-address");
+    }
 
     /**
      * translate-service. Default: <code>disabled</code>.
@@ -110,5 +131,7 @@ public final class ForwardingEndpoint extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> translateService() { return readText("translate-service"); }
+    public Optional<String> translateService() {
+        return readText("translate-service");
+    }
 }

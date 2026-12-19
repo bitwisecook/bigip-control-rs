@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.wom;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * wom/server-discovery.
@@ -31,7 +32,9 @@ public final class ServerDiscovery extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ServerDiscovery(Observation observation) { super(KIND, ACCESS, observation); }
+    public ServerDiscovery(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ServerDiscovery extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ServerDiscovery> allIn(View view) { return all(view, KIND, ServerDiscovery::new); }
+    public static Map<String, ServerDiscovery> allIn(View view) {
+        return all(view, KIND, ServerDiscovery::new);
+    }
 
     /**
      * auto-save. Default: <code>enabled</code>.
@@ -47,7 +52,9 @@ public final class ServerDiscovery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> autoSave() { return readText("auto-save"); }
+    public Optional<String> autoSave() {
+        return readText("auto-save");
+    }
 
     /**
      * description.
@@ -55,7 +62,9 @@ public final class ServerDiscovery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * filter-mode. Default: <code>exclude</code>.
@@ -63,7 +72,9 @@ public final class ServerDiscovery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> filterMode() { return readText("filter-mode"); }
+    public Optional<String> filterMode() {
+        return readText("filter-mode");
+    }
 
     /**
      * idle-time-limit. Default: <code>0</code>.
@@ -71,7 +82,9 @@ public final class ServerDiscovery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong idleTimeLimit() { return readInteger("idle-time-limit"); }
+    public OptionalLong idleTimeLimit() {
+        return readInteger("idle-time-limit");
+    }
 
     /**
      * ip-ttl-limit. Default: <code>5</code>.
@@ -79,7 +92,9 @@ public final class ServerDiscovery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ipTtlLimit() { return readInteger("ip-ttl-limit"); }
+    public OptionalLong ipTtlLimit() {
+        return readInteger("ip-ttl-limit");
+    }
 
     /**
      * max-server-count. Default: <code>50</code>.
@@ -87,7 +102,9 @@ public final class ServerDiscovery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong maxServerCount() { return readInteger("max-server-count"); }
+    public OptionalLong maxServerCount() {
+        return readInteger("max-server-count");
+    }
 
     /**
      * min-idle-time. Default: <code>0</code>.
@@ -95,7 +112,9 @@ public final class ServerDiscovery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong minIdleTime() { return readInteger("min-idle-time"); }
+    public OptionalLong minIdleTime() {
+        return readInteger("min-idle-time");
+    }
 
     /**
      * min-prefix-length-ipv4. Default: <code>32</code>.
@@ -103,7 +122,9 @@ public final class ServerDiscovery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong minPrefixLengthIpv4() { return readInteger("min-prefix-length-ipv4"); }
+    public OptionalLong minPrefixLengthIpv4() {
+        return readInteger("min-prefix-length-ipv4");
+    }
 
     /**
      * min-prefix-length-ipv6. Default: <code>128</code>.
@@ -111,7 +132,9 @@ public final class ServerDiscovery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong minPrefixLengthIpv6() { return readInteger("min-prefix-length-ipv6"); }
+    public OptionalLong minPrefixLengthIpv6() {
+        return readInteger("min-prefix-length-ipv6");
+    }
 
     /**
      * mode. Default: <code>enabled</code>.
@@ -119,7 +142,9 @@ public final class ServerDiscovery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mode() { return readText("mode"); }
+    public Optional<String> mode() {
+        return readText("mode");
+    }
 
     /**
      * rtt-threshold. Default: <code>10</code>.
@@ -127,7 +152,9 @@ public final class ServerDiscovery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong rttThreshold() { return readInteger("rtt-threshold"); }
+    public OptionalLong rttThreshold() {
+        return readInteger("rtt-threshold");
+    }
 
     /**
      * subnet-filter.
@@ -135,7 +162,9 @@ public final class ServerDiscovery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> subnetFilter() { return readText("subnet-filter"); }
+    public Optional<String> subnetFilter() {
+        return readText("subnet-filter");
+    }
 
     /**
      * time-unit. Default: <code>days</code>.
@@ -143,5 +172,7 @@ public final class ServerDiscovery extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> timeUnit() { return readText("time-unit"); }
+    public Optional<String> timeUnit() {
+        return readText("time-unit");
+    }
 }

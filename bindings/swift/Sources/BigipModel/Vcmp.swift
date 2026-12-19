@@ -79,7 +79,9 @@ extension Vcmp {
 
         /// assigned-slots.
         public var assignedSlots: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "assigned-slots") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "assigned-slots")
+            }
         }
 
         /// boot-priority. Default: `65535`.
@@ -89,7 +91,9 @@ extension Vcmp {
 
         /// cores-per-slot. Default: `0`.
         public var coresPerSlot: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "cores-per-slot") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "cores-per-slot")
+            }
         }
 
         /// hostname.
@@ -119,7 +123,9 @@ extension Vcmp {
 
         /// management-network. Default: `bridged`.
         public var managementNetwork: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "management-network") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "management-network")
+            }
         }
 
         /// min-slots. Default: `1`.
@@ -129,7 +135,9 @@ extension Vcmp {
 
         /// preferred-slots.
         public var preferredSlots: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "preferred-slots") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "preferred-slots")
+            }
         }
 
         /// slots. Default: `1`.

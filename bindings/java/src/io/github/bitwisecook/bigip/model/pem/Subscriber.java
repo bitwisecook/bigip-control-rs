@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.pem;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * pem/subscriber.
@@ -31,7 +32,9 @@ public final class Subscriber extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Subscriber(Observation observation) { super(KIND, ACCESS, observation); }
+    public Subscriber(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class Subscriber extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Subscriber> allIn(View view) { return all(view, KIND, Subscriber::new); }
+    public static Map<String, Subscriber> allIn(View view) {
+        return all(view, KIND, Subscriber::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class Subscriber extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * ip-address-list.
@@ -55,7 +62,9 @@ public final class Subscriber extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipAddressList() { return readText("ip-address-list"); }
+    public Optional<String> ipAddressList() {
+        return readText("ip-address-list");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -63,7 +72,9 @@ public final class Subscriber extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * subscriber-id-type. Default: <code>imsi</code>.
@@ -71,7 +82,9 @@ public final class Subscriber extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> subscriberIdType() { return readText("subscriber-id-type"); }
+    public Optional<String> subscriberIdType() {
+        return readText("subscriber-id-type");
+    }
 
     /**
      * policies.
@@ -79,5 +92,7 @@ public final class Subscriber extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> policies() { return readNames("policies"); }
+    public Optional<List<String>> policies() {
+        return readNames("policies");
+    }
 }

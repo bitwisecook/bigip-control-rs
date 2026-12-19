@@ -30,13 +30,14 @@ class RedeployIappTasks;
  * Kind `access/addressspace/discover`. Access: refer.
  */
 class AddressspaceDiscover : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "access/addressspace/discover";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AddressspaceDiscover(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AddressspaceDiscover") {}
+    explicit AddressspaceDiscover(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "AddressspaceDiscover") {}
 };
 
 /**
@@ -45,13 +46,14 @@ public:
  * Kind `access/bundle-install-tasks`. Access: refer.
  */
 class BundleInstallTasks : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "access/bundle-install-tasks";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit BundleInstallTasks(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "BundleInstallTasks") {}
+    explicit BundleInstallTasks(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "BundleInstallTasks") {}
 };
 
 /**
@@ -60,13 +62,14 @@ public:
  * Kind `access/gcapi-config-status`. Access: refer.
  */
 class GcapiConfigStatus : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "access/gcapi-config-status";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit GcapiConfigStatus(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "GcapiConfigStatus") {}
+    explicit GcapiConfigStatus(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "GcapiConfigStatus") {}
 };
 
 /**
@@ -75,13 +78,14 @@ public:
  * Kind `access/oidc/discover`. Access: refer.
  */
 class OidcDiscover : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "access/oidc/discover";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit OidcDiscover(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "OidcDiscover") {}
+    explicit OidcDiscover(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "OidcDiscover") {}
 };
 
 /**
@@ -90,13 +94,14 @@ public:
  * Kind `access/query-user-group-tasks`. Access: refer.
  */
 class QueryUserGroupTasks : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "access/query-user-group-tasks";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit QueryUserGroupTasks(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "QueryUserGroupTasks") {}
+    explicit QueryUserGroupTasks(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "QueryUserGroupTasks") {}
 };
 
 /**
@@ -105,15 +110,16 @@ public:
  * Kind `access/redeploy-iapp-tasks`. Access: refer.
  */
 class RedeployIappTasks : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "access/redeploy-iapp-tasks";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RedeployIappTasks(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "RedeployIappTasks") {}
+    explicit RedeployIappTasks(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "RedeployIappTasks") {}
 };
 
-}
+} // namespace bigip::model::access
 
 #endif

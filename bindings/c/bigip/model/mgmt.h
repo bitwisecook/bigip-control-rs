@@ -68,34 +68,49 @@ static inline bool bigip_mgmt_of(const bigip_observation *observation, bigip_mgm
 // mgmt/shared/settings/api-status/availability
 
 /** The kind `mgmt/shared/settings/api-status/availability`. */
-#define BIGIP_MGMT_SHARED_SETTINGS_API_STATUS_AVAILABILITY_KIND "mgmt/shared/settings/api-status/availability"
+#define BIGIP_MGMT_SHARED_SETTINGS_API_STATUS_AVAILABILITY_KIND                                    \
+    "mgmt/shared/settings/api-status/availability"
 /** The access to `mgmt/shared/settings/api-status/availability`: `refer`. */
 #define BIGIP_MGMT_SHARED_SETTINGS_API_STATUS_AVAILABILITY_ACCESS "refer"
-/** True, and the object, if the observation has the kind `mgmt/shared/settings/api-status/availability`. */
-static inline bool bigip_mgmt_shared_settings_api_status_availability_of(const bigip_observation *observation, bigip_mgmt_shared_settings_api_status_availability *object) {
-    return bigip_model_of(observation, "mgmt/shared/settings/api-status/availability", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `mgmt/shared/settings/api-status/availability`. */
+static inline bool bigip_mgmt_shared_settings_api_status_availability_of(
+    const bigip_observation *observation,
+    bigip_mgmt_shared_settings_api_status_availability *object) {
+    return bigip_model_of(observation, "mgmt/shared/settings/api-status/availability",
+                          &object->observation);
 }
 
 // mgmt/shared/settings/api-status/log/resource
 
 /** The kind `mgmt/shared/settings/api-status/log/resource`. */
-#define BIGIP_MGMT_SHARED_SETTINGS_API_STATUS_LOG_RESOURCE_KIND "mgmt/shared/settings/api-status/log/resource"
+#define BIGIP_MGMT_SHARED_SETTINGS_API_STATUS_LOG_RESOURCE_KIND                                    \
+    "mgmt/shared/settings/api-status/log/resource"
 /** The access to `mgmt/shared/settings/api-status/log/resource`: `refer`. */
 #define BIGIP_MGMT_SHARED_SETTINGS_API_STATUS_LOG_RESOURCE_ACCESS "refer"
-/** True, and the object, if the observation has the kind `mgmt/shared/settings/api-status/log/resource`. */
-static inline bool bigip_mgmt_shared_settings_api_status_log_resource_of(const bigip_observation *observation, bigip_mgmt_shared_settings_api_status_log_resource *object) {
-    return bigip_model_of(observation, "mgmt/shared/settings/api-status/log/resource", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `mgmt/shared/settings/api-status/log/resource`. */
+static inline bool bigip_mgmt_shared_settings_api_status_log_resource_of(
+    const bigip_observation *observation,
+    bigip_mgmt_shared_settings_api_status_log_resource *object) {
+    return bigip_model_of(observation, "mgmt/shared/settings/api-status/log/resource",
+                          &object->observation);
 }
 
 // mgmt/shared/settings/api-status/log/resource-property
 
 /** The kind `mgmt/shared/settings/api-status/log/resource-property`. */
-#define BIGIP_MGMT_SHARED_SETTINGS_API_STATUS_LOG_RESOURCE_PROPERTY_KIND "mgmt/shared/settings/api-status/log/resource-property"
+#define BIGIP_MGMT_SHARED_SETTINGS_API_STATUS_LOG_RESOURCE_PROPERTY_KIND                           \
+    "mgmt/shared/settings/api-status/log/resource-property"
 /** The access to `mgmt/shared/settings/api-status/log/resource-property`: `refer`. */
 #define BIGIP_MGMT_SHARED_SETTINGS_API_STATUS_LOG_RESOURCE_PROPERTY_ACCESS "refer"
-/** True, and the object, if the observation has the kind `mgmt/shared/settings/api-status/log/resource-property`. */
-static inline bool bigip_mgmt_shared_settings_api_status_log_resource_property_of(const bigip_observation *observation, bigip_mgmt_shared_settings_api_status_log_resource_property *object) {
-    return bigip_model_of(observation, "mgmt/shared/settings/api-status/log/resource-property", &object->observation);
+/** True, and the object, if the observation has the kind
+ * `mgmt/shared/settings/api-status/log/resource-property`. */
+static inline bool bigip_mgmt_shared_settings_api_status_log_resource_property_of(
+    const bigip_observation *observation,
+    bigip_mgmt_shared_settings_api_status_log_resource_property *object) {
+    return bigip_model_of(observation, "mgmt/shared/settings/api-status/log/resource-property",
+                          &object->observation);
 }
 
 #ifdef __cplusplus

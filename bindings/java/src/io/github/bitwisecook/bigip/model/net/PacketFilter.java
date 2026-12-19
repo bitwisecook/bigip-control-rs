@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/packet-filter.
@@ -31,7 +32,9 @@ public final class PacketFilter extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PacketFilter(Observation observation) { super(KIND, ACCESS, observation); }
+    public PacketFilter(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class PacketFilter extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PacketFilter> allIn(View view) { return all(view, KIND, PacketFilter::new); }
+    public static Map<String, PacketFilter> allIn(View view) {
+        return all(view, KIND, PacketFilter::new);
+    }
 
     /**
      * action.
@@ -47,7 +52,9 @@ public final class PacketFilter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> action() { return readText("action"); }
+    public Optional<String> action() {
+        return readText("action");
+    }
 
     /**
      * app-service.
@@ -55,7 +62,9 @@ public final class PacketFilter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * bwc-policy.
@@ -63,7 +72,9 @@ public final class PacketFilter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> bwcPolicy() { return readText("bwc-policy"); }
+    public Optional<String> bwcPolicy() {
+        return readText("bwc-policy");
+    }
 
     /**
      * description.
@@ -71,7 +82,9 @@ public final class PacketFilter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * logging. Default: <code>disabled</code>.
@@ -79,7 +92,9 @@ public final class PacketFilter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logging() { return readText("logging"); }
+    public Optional<String> logging() {
+        return readText("logging");
+    }
 
     /**
      * order. Default: <code>0</code>.
@@ -87,7 +102,9 @@ public final class PacketFilter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong order() { return readInteger("order"); }
+    public OptionalLong order() {
+        return readInteger("order");
+    }
 
     /**
      * rate-class.
@@ -95,7 +112,9 @@ public final class PacketFilter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rateClass() { return readText("rate-class"); }
+    public Optional<String> rateClass() {
+        return readText("rate-class");
+    }
 
     /**
      * rule.
@@ -103,7 +122,9 @@ public final class PacketFilter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rule() { return readText("rule"); }
+    public Optional<String> rule() {
+        return readText("rule");
+    }
 
     /**
      * vlan.
@@ -111,5 +132,7 @@ public final class PacketFilter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> vlan() { return readText("vlan"); }
+    public Optional<String> vlan() {
+        return readText("vlan");
+    }
 }

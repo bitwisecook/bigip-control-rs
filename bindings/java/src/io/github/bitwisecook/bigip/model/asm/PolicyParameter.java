@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.asm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * Parameter.
@@ -30,7 +31,9 @@ public final class PolicyParameter extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyParameter(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicyParameter(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class PolicyParameter extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicyParameter> allIn(View view) { return all(view, KIND, PolicyParameter::new); }
+    public static Map<String, PolicyParameter> allIn(View view) {
+        return all(view, KIND, PolicyParameter::new);
+    }
 
     /**
      * Parameter name. Only a replacement of the object changes it.
@@ -46,7 +51,9 @@ public final class PolicyParameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> nameValue() { return readText("name"); }
+    public Optional<String> nameValue() {
+        return readText("name");
+    }
 
     /**
      * Type. Default: <code>explicit</code>. Only a replacement of the object changes it.
@@ -54,7 +61,9 @@ public final class PolicyParameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 
     /**
      * Parameter level. Default: <code>global</code>. Only a replacement of the object changes it.
@@ -62,7 +71,9 @@ public final class PolicyParameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> level() { return readText("level"); }
+    public Optional<String> level() {
+        return readText("level");
+    }
 
     /**
      * Parameter value type.
@@ -70,7 +81,9 @@ public final class PolicyParameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> valueType() { return readText("value-type"); }
+    public Optional<String> valueType() {
+        return readText("value-type");
+    }
 
     /**
      * Parameter location. Default: <code>any</code>.
@@ -78,7 +91,9 @@ public final class PolicyParameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> parameterLocation() { return readText("parameter-location"); }
+    public Optional<String> parameterLocation() {
+        return readText("parameter-location");
+    }
 
     /**
      * Staging.
@@ -86,7 +101,9 @@ public final class PolicyParameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> performStaging() { return readFlag("perform-staging"); }
+    public Optional<Boolean> performStaging() {
+        return readFlag("perform-staging");
+    }
 
     /**
      * Sensitive parameter. Default: <code>false</code>.
@@ -94,7 +111,9 @@ public final class PolicyParameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> sensitiveParameter() { return readFlag("sensitive-parameter"); }
+    public Optional<Boolean> sensitiveParameter() {
+        return readFlag("sensitive-parameter");
+    }
 
     /**
      * Allow empty value. Default: <code>true</code>.
@@ -102,7 +121,9 @@ public final class PolicyParameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> allowEmptyValue() { return readFlag("allow-empty-value"); }
+    public Optional<Boolean> allowEmptyValue() {
+        return readFlag("allow-empty-value");
+    }
 
     /**
      * Allow repeated occurrences. Default: <code>false</code>.
@@ -110,7 +131,9 @@ public final class PolicyParameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> allowRepeatedParameterName() { return readFlag("allow-repeated-parameter-name"); }
+    public Optional<Boolean> allowRepeatedParameterName() {
+        return readFlag("allow-repeated-parameter-name");
+    }
 
     /**
      * Check attack signatures. Default: <code>true</code>.
@@ -118,7 +141,9 @@ public final class PolicyParameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> attackSignaturesCheck() { return readFlag("attack-signatures-check"); }
+    public Optional<Boolean> attackSignaturesCheck() {
+        return readFlag("attack-signatures-check");
+    }
 
     /**
      * Check maximum length. Default: <code>false</code>.
@@ -126,7 +151,9 @@ public final class PolicyParameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> checkMaxValueLength() { return readFlag("check-max-value-length"); }
+    public Optional<Boolean> checkMaxValueLength() {
+        return readFlag("check-max-value-length");
+    }
 
     /**
      * Check characters on this parameter name. Default: <code>false</code>.
@@ -134,5 +161,7 @@ public final class PolicyParameter extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> checkMetachars() { return readFlag("check-metachars"); }
+    public Optional<Boolean> checkMetachars() {
+        return readFlag("check-metachars");
+    }
 }

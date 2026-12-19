@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/oauth/token-details.
@@ -31,7 +32,9 @@ public final class OauthTokenDetails extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public OauthTokenDetails(Observation observation) { super(KIND, ACCESS, observation); }
+    public OauthTokenDetails(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class OauthTokenDetails extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, OauthTokenDetails> allIn(View view) { return all(view, KIND, OauthTokenDetails::new); }
+    public static Map<String, OauthTokenDetails> allIn(View view) {
+        return all(view, KIND, OauthTokenDetails::new);
+    }
 
     /**
      * access-token-expires-at.
@@ -47,7 +52,9 @@ public final class OauthTokenDetails extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> accessTokenExpiresAt() { return readText("access-token-expires-at"); }
+    public Optional<String> accessTokenExpiresAt() {
+        return readText("access-token-expires-at");
+    }
 
     /**
      * access-token-issued-at.
@@ -55,7 +62,9 @@ public final class OauthTokenDetails extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> accessTokenIssuedAt() { return readText("access-token-issued-at"); }
+    public Optional<String> accessTokenIssuedAt() {
+        return readText("access-token-issued-at");
+    }
 
     /**
      * access-token-status.
@@ -63,7 +72,9 @@ public final class OauthTokenDetails extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> accessTokenStatus() { return readText("access-token-status"); }
+    public Optional<String> accessTokenStatus() {
+        return readText("access-token-status");
+    }
 
     /**
      * app-name. The device sets it.
@@ -71,7 +82,9 @@ public final class OauthTokenDetails extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appName() { return readText("app-name"); }
+    public Optional<String> appName() {
+        return readText("app-name");
+    }
 
     /**
      * client-id.
@@ -79,7 +92,9 @@ public final class OauthTokenDetails extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientId() { return readText("client-id"); }
+    public Optional<String> clientId() {
+        return readText("client-id");
+    }
 
     /**
      * db-instance.
@@ -87,7 +102,9 @@ public final class OauthTokenDetails extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dbInstance() { return readText("db-instance"); }
+    public Optional<String> dbInstance() {
+        return readText("db-instance");
+    }
 
     /**
      * grant-type.
@@ -95,7 +112,9 @@ public final class OauthTokenDetails extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> grantType() { return readText("grant-type"); }
+    public Optional<String> grantType() {
+        return readText("grant-type");
+    }
 
     /**
      * offset. Default: <code>0</code>. The device sets it.
@@ -103,7 +122,9 @@ public final class OauthTokenDetails extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong offset() { return readInteger("offset"); }
+    public OptionalLong offset() {
+        return readInteger("offset");
+    }
 
     /**
      * refresh-token-expires-at.
@@ -111,7 +132,9 @@ public final class OauthTokenDetails extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> refreshTokenExpiresAt() { return readText("refresh-token-expires-at"); }
+    public Optional<String> refreshTokenExpiresAt() {
+        return readText("refresh-token-expires-at");
+    }
 
     /**
      * refresh-token-issued-at.
@@ -119,7 +142,9 @@ public final class OauthTokenDetails extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> refreshTokenIssuedAt() { return readText("refresh-token-issued-at"); }
+    public Optional<String> refreshTokenIssuedAt() {
+        return readText("refresh-token-issued-at");
+    }
 
     /**
      * refresh-token-status.
@@ -127,7 +152,9 @@ public final class OauthTokenDetails extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> refreshTokenStatus() { return readText("refresh-token-status"); }
+    public Optional<String> refreshTokenStatus() {
+        return readText("refresh-token-status");
+    }
 
     /**
      * user-agent.
@@ -135,7 +162,9 @@ public final class OauthTokenDetails extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> userAgent() { return readText("user-agent"); }
+    public Optional<String> userAgent() {
+        return readText("user-agent");
+    }
 
     /**
      * user-id. The device sets it.
@@ -143,5 +172,7 @@ public final class OauthTokenDetails extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> userId() { return readText("user-id"); }
+    public Optional<String> userId() {
+        return readText("user-id");
+    }
 }

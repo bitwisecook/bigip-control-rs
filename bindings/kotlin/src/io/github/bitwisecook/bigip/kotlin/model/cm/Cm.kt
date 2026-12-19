@@ -13,433 +13,562 @@ package io.github.bitwisecook.bigip.kotlin.model.cm
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.model.cm.AddToTrust
 import io.github.bitwisecook.bigip.model.cm.Cert
-import io.github.bitwisecook.bigip.model.cm.Cm
-import io.github.bitwisecook.bigip.model.cm.ConfigSync
 import io.github.bitwisecook.bigip.model.cm.DeviceGroup
 import io.github.bitwisecook.bigip.model.cm.DeviceGroupDevices
 import io.github.bitwisecook.bigip.model.cm.DeviceObject
-import io.github.bitwisecook.bigip.model.cm.FailoverStatus
 import io.github.bitwisecook.bigip.model.cm.KeyObject
 import io.github.bitwisecook.bigip.model.cm.RemoveFromTrust
-import io.github.bitwisecook.bigip.model.cm.Sha1Fingerprint
-import io.github.bitwisecook.bigip.model.cm.SniffUpdates
-import io.github.bitwisecook.bigip.model.cm.SyncStatus
 import io.github.bitwisecook.bigip.model.cm.TrafficGroup
 import io.github.bitwisecook.bigip.model.cm.TrustDomain
-import io.github.bitwisecook.bigip.model.cm.WatchDevicegroupDevice
-import io.github.bitwisecook.bigip.model.cm.WatchSysDevice
-import io.github.bitwisecook.bigip.model.cm.WatchTrafficgroupDevice
 
 /** ca-device. */
-val AddToTrust.caDevice: Boolean? get() = caDevice().orElse(null)
+val AddToTrust.caDevice: Boolean?
+    get() = caDevice().orElse(null)
 
 /** device. */
-val AddToTrust.device: String? get() = device().orElse(null)
+val AddToTrust.device: String?
+    get() = device().orElse(null)
 
 /** device-name. */
-val AddToTrust.deviceName: String? get() = deviceName().orElse(null)
+val AddToTrust.deviceName: String?
+    get() = deviceName().orElse(null)
 
 /** md5-fingerprint. */
-val AddToTrust.md5Fingerprint: String? get() = md5Fingerprint().orElse(null)
+val AddToTrust.md5Fingerprint: String?
+    get() = md5Fingerprint().orElse(null)
 
 /** non-ca-device. */
-val AddToTrust.nonCaDevice: Boolean? get() = nonCaDevice().orElse(null)
+val AddToTrust.nonCaDevice: Boolean?
+    get() = nonCaDevice().orElse(null)
 
 /** password. */
-val AddToTrust.password: String? get() = password().orElse(null)
+val AddToTrust.password: String?
+    get() = password().orElse(null)
 
 /** port. */
-val AddToTrust.port: Long? get() = port().orNull()
+val AddToTrust.port: Long?
+    get() = port().orNull()
 
 /** serial. */
-val AddToTrust.serial: String? get() = serial().orElse(null)
+val AddToTrust.serial: String?
+    get() = serial().orElse(null)
 
 /** sha1-fingerprint. */
-val AddToTrust.sha1Fingerprint: String? get() = sha1Fingerprint().orElse(null)
+val AddToTrust.sha1Fingerprint: String?
+    get() = sha1Fingerprint().orElse(null)
 
 /** signature. */
-val AddToTrust.signature: String? get() = signature().orElse(null)
+val AddToTrust.signature: String?
+    get() = signature().orElse(null)
 
 /** username. */
-val AddToTrust.username: String? get() = username().orElse(null)
+val AddToTrust.username: String?
+    get() = username().orElse(null)
 
 /** app-service. */
-val Cert.appService: String? get() = appService().orElse(null)
+val Cert.appService: String?
+    get() = appService().orElse(null)
 
 /** cache-path. */
-val Cert.cachePath: String? get() = cachePath().orElse(null)
+val Cert.cachePath: String?
+    get() = cachePath().orElse(null)
 
 /** certificate-key-size. */
-val Cert.certificateKeySize: Long? get() = certificateKeySize().orNull()
+val Cert.certificateKeySize: Long?
+    get() = certificateKeySize().orNull()
 
 /** certificate-text. */
-val Cert.certificateText: String? get() = certificateText().orElse(null)
+val Cert.certificateText: String?
+    get() = certificateText().orElse(null)
 
 /** checksum. */
-val Cert.checksum: String? get() = checksum().orElse(null)
+val Cert.checksum: String?
+    get() = checksum().orElse(null)
 
 /** create-time. */
-val Cert.createTime: String? get() = createTime().orElse(null)
+val Cert.createTime: String?
+    get() = createTime().orElse(null)
 
 /** created-by. */
-val Cert.createdBy: String? get() = createdBy().orElse(null)
+val Cert.createdBy: String?
+    get() = createdBy().orElse(null)
 
 /** email. */
-val Cert.email: String? get() = email().orElse(null)
+val Cert.email: String?
+    get() = email().orElse(null)
 
 /** expiration-date. */
-val Cert.expirationDate: Long? get() = expirationDate().orNull()
+val Cert.expirationDate: Long?
+    get() = expirationDate().orNull()
 
 /** expiration-string. */
-val Cert.expirationString: String? get() = expirationString().orElse(null)
+val Cert.expirationString: String?
+    get() = expirationString().orElse(null)
 
 /** fingerprint. */
-val Cert.fingerprint: String? get() = fingerprint().orElse(null)
+val Cert.fingerprint: String?
+    get() = fingerprint().orElse(null)
 
 /** is-bundle. Default: `false`. */
-val Cert.isBundle: String? get() = isBundle().orElse(null)
+val Cert.isBundle: String?
+    get() = isBundle().orElse(null)
 
 /** is-dynamic. Default: `false`. */
-val Cert.isDynamic: String? get() = isDynamic().orElse(null)
+val Cert.isDynamic: String?
+    get() = isDynamic().orElse(null)
 
 /** issuer. */
-val Cert.issuer: String? get() = issuer().orElse(null)
+val Cert.issuer: String?
+    get() = issuer().orElse(null)
 
 /** key-type. Default: `rsa-private`. */
-val Cert.keyType: String? get() = keyType().orElse(null)
+val Cert.keyType: String?
+    get() = keyType().orElse(null)
 
 /** last-update-time. */
-val Cert.lastUpdateTime: String? get() = lastUpdateTime().orElse(null)
+val Cert.lastUpdateTime: String?
+    get() = lastUpdateTime().orElse(null)
 
 /** mode. Default: `0`. */
-val Cert.mode: Long? get() = mode().orNull()
+val Cert.mode: Long?
+    get() = mode().orNull()
 
 /** tm-partition. Default: `Common`. */
-val Cert.tmPartition: String? get() = tmPartition().orElse(null)
+val Cert.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** revision. Default: `0`. */
-val Cert.revision: Long? get() = revision().orNull()
+val Cert.revision: Long?
+    get() = revision().orNull()
 
 /** serial-number. */
-val Cert.serialNumber: String? get() = serialNumber().orElse(null)
+val Cert.serialNumber: String?
+    get() = serialNumber().orElse(null)
 
 /** size. */
-val Cert.size: Long? get() = size().orNull()
+val Cert.size: Long?
+    get() = size().orNull()
 
 /** source-path. */
-val Cert.sourcePath: String? get() = sourcePath().orElse(null)
+val Cert.sourcePath: String?
+    get() = sourcePath().orElse(null)
 
 /** subject. */
-val Cert.subject: String? get() = subject().orElse(null)
+val Cert.subject: String?
+    get() = subject().orElse(null)
 
 /** subject-alternative-name. */
-val Cert.subjectAlternativeName: String? get() = subjectAlternativeName().orElse(null)
+val Cert.subjectAlternativeName: String?
+    get() = subjectAlternativeName().orElse(null)
 
 /** system-path. */
-val Cert.systemPath: String? get() = systemPath().orElse(null)
+val Cert.systemPath: String?
+    get() = systemPath().orElse(null)
 
 /** updated-by. */
-val Cert.updatedBy: String? get() = updatedBy().orElse(null)
+val Cert.updatedBy: String?
+    get() = updatedBy().orElse(null)
 
 /** version. */
-val Cert.version: Long? get() = version().orNull()
+val Cert.version: Long?
+    get() = version().orNull()
 
 /** active-modules. */
-val DeviceObject.activeModules: String? get() = activeModules().orElse(null)
+val DeviceObject.activeModules: String?
+    get() = activeModules().orElse(null)
 
 /** app-service. */
-val DeviceObject.appService: String? get() = appService().orElse(null)
+val DeviceObject.appService: String?
+    get() = appService().orElse(null)
 
 /** base-mac. */
-val DeviceObject.baseMac: String? get() = baseMac().orElse(null)
+val DeviceObject.baseMac: String?
+    get() = baseMac().orElse(null)
 
 /** build. */
-val DeviceObject.build: String? get() = build().orElse(null)
+val DeviceObject.build: String?
+    get() = build().orElse(null)
 
 /** cert. */
-val DeviceObject.cert: String? get() = cert().orElse(null)
+val DeviceObject.cert: String?
+    get() = cert().orElse(null)
 
 /** chassis-id. */
-val DeviceObject.chassisId: String? get() = chassisId().orElse(null)
+val DeviceObject.chassisId: String?
+    get() = chassisId().orElse(null)
 
 /** chassis-type. Default: `individual`. */
-val DeviceObject.chassisType: String? get() = chassisType().orElse(null)
+val DeviceObject.chassisType: String?
+    get() = chassisType().orElse(null)
 
 /** comment. */
-val DeviceObject.comment: String? get() = comment().orElse(null)
+val DeviceObject.comment: String?
+    get() = comment().orElse(null)
 
 /** configsync-ip. */
-val DeviceObject.configsyncIp: String? get() = configsyncIp().orElse(null)
+val DeviceObject.configsyncIp: String?
+    get() = configsyncIp().orElse(null)
 
 /** contact. */
-val DeviceObject.contact: String? get() = contact().orElse(null)
+val DeviceObject.contact: String?
+    get() = contact().orElse(null)
 
 /** description. */
-val DeviceObject.description: String? get() = description().orElse(null)
+val DeviceObject.description: String?
+    get() = description().orElse(null)
 
 /** edition. */
-val DeviceObject.edition: String? get() = edition().orElse(null)
+val DeviceObject.edition: String?
+    get() = edition().orElse(null)
 
 /** failover-state. Default: `unknown`. */
-val DeviceObject.failoverState: String? get() = failoverState().orElse(null)
+val DeviceObject.failoverState: String?
+    get() = failoverState().orElse(null)
 
 /** ha-capacity. Default: `0`. */
-val DeviceObject.haCapacity: Long? get() = haCapacity().orNull()
+val DeviceObject.haCapacity: Long?
+    get() = haCapacity().orNull()
 
 /** hostname. */
-val DeviceObject.hostname: String? get() = hostname().orElse(null)
+val DeviceObject.hostname: String?
+    get() = hostname().orElse(null)
 
 /** inactive-modules. */
-val DeviceObject.inactiveModules: String? get() = inactiveModules().orElse(null)
+val DeviceObject.inactiveModules: String?
+    get() = inactiveModules().orElse(null)
 
 /** key. */
-val DeviceObject.keyValue: String? get() = keyValue().orElse(null)
+val DeviceObject.keyValue: String?
+    get() = keyValue().orElse(null)
 
 /** location. */
-val DeviceObject.location: String? get() = location().orElse(null)
+val DeviceObject.location: String?
+    get() = location().orElse(null)
 
 /** management-ip. */
-val DeviceObject.managementIp: String? get() = managementIp().orElse(null)
+val DeviceObject.managementIp: String?
+    get() = managementIp().orElse(null)
 
 /** marketing-name. */
-val DeviceObject.marketingName: String? get() = marketingName().orElse(null)
+val DeviceObject.marketingName: String?
+    get() = marketingName().orElse(null)
 
 /** mirror-ip. */
-val DeviceObject.mirrorIp: String? get() = mirrorIp().orElse(null)
+val DeviceObject.mirrorIp: String?
+    get() = mirrorIp().orElse(null)
 
 /** mirror-secondary-ip. */
-val DeviceObject.mirrorSecondaryIp: String? get() = mirrorSecondaryIp().orElse(null)
+val DeviceObject.mirrorSecondaryIp: String?
+    get() = mirrorSecondaryIp().orElse(null)
 
 /** multicast-interface. */
-val DeviceObject.multicastInterface: String? get() = multicastInterface().orElse(null)
+val DeviceObject.multicastInterface: String?
+    get() = multicastInterface().orElse(null)
 
 /** multicast-ip. */
-val DeviceObject.multicastIp: String? get() = multicastIp().orElse(null)
+val DeviceObject.multicastIp: String?
+    get() = multicastIp().orElse(null)
 
 /** multicast-port. */
-val DeviceObject.multicastPort: Long? get() = multicastPort().orNull()
+val DeviceObject.multicastPort: Long?
+    get() = multicastPort().orNull()
 
 /** optional-modules. */
-val DeviceObject.optionalModules: String? get() = optionalModules().orElse(null)
+val DeviceObject.optionalModules: String?
+    get() = optionalModules().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val DeviceObject.tmPartition: String? get() = tmPartition().orElse(null)
+val DeviceObject.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** platform-id. */
-val DeviceObject.platformId: String? get() = platformId().orElse(null)
+val DeviceObject.platformId: String?
+    get() = platformId().orElse(null)
 
 /** product. */
-val DeviceObject.product: String? get() = product().orElse(null)
+val DeviceObject.product: String?
+    get() = product().orElse(null)
 
 /** self-device. Default: `false`. */
-val DeviceObject.selfDevice: String? get() = selfDevice().orElse(null)
+val DeviceObject.selfDevice: String?
+    get() = selfDevice().orElse(null)
 
 /** time-limited-modules. */
-val DeviceObject.timeLimitedModules: String? get() = timeLimitedModules().orElse(null)
+val DeviceObject.timeLimitedModules: String?
+    get() = timeLimitedModules().orElse(null)
 
 /** time-zone. */
-val DeviceObject.timeZone: String? get() = timeZone().orElse(null)
+val DeviceObject.timeZone: String?
+    get() = timeZone().orElse(null)
 
 /** unicast-address. */
-val DeviceObject.unicastAddress: String? get() = unicastAddress().orElse(null)
+val DeviceObject.unicastAddress: String?
+    get() = unicastAddress().orElse(null)
 
 /** version. */
-val DeviceObject.version: String? get() = version().orElse(null)
+val DeviceObject.version: String?
+    get() = version().orElse(null)
 
 /** app-service. */
-val DeviceGroup.appService: String? get() = appService().orElse(null)
+val DeviceGroup.appService: String?
+    get() = appService().orElse(null)
 
 /** asm-sync. Default: `disabled`. */
-val DeviceGroup.asmSync: String? get() = asmSync().orElse(null)
+val DeviceGroup.asmSync: String?
+    get() = asmSync().orElse(null)
 
 /** auto-sync. Default: `disabled`. */
-val DeviceGroup.autoSync: String? get() = autoSync().orElse(null)
+val DeviceGroup.autoSync: String?
+    get() = autoSync().orElse(null)
 
 /** description. */
-val DeviceGroup.description: String? get() = description().orElse(null)
+val DeviceGroup.description: String?
+    get() = description().orElse(null)
 
 /** full-load-on-sync. Default: `false`. */
-val DeviceGroup.fullLoadOnSync: String? get() = fullLoadOnSync().orElse(null)
+val DeviceGroup.fullLoadOnSync: String?
+    get() = fullLoadOnSync().orElse(null)
 
 /** hidden. Default: `false`. */
-val DeviceGroup.hidden: String? get() = hidden().orElse(null)
+val DeviceGroup.hidden: String?
+    get() = hidden().orElse(null)
 
 /** incremental-config-sync-size-max. Default: `1024`. */
-val DeviceGroup.incrementalConfigSyncSizeMax: Long? get() = incrementalConfigSyncSizeMax().orNull()
+val DeviceGroup.incrementalConfigSyncSizeMax: Long?
+    get() = incrementalConfigSyncSizeMax().orNull()
 
 /** network-failover. Default: `enabled`. */
-val DeviceGroup.networkFailover: String? get() = networkFailover().orElse(null)
+val DeviceGroup.networkFailover: String?
+    get() = networkFailover().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val DeviceGroup.tmPartition: String? get() = tmPartition().orElse(null)
+val DeviceGroup.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** save-on-auto-sync. Default: `false`. */
-val DeviceGroup.saveOnAutoSync: String? get() = saveOnAutoSync().orElse(null)
+val DeviceGroup.saveOnAutoSync: String?
+    get() = saveOnAutoSync().orElse(null)
 
 /** type. Default: `sync-only`. */
-val DeviceGroup.type: String? get() = type().orElse(null)
+val DeviceGroup.type: String?
+    get() = type().orElse(null)
 
 /** devices. */
-val DeviceGroup.devices: String? get() = devices().orElse(null)
+val DeviceGroup.devices: String?
+    get() = devices().orElse(null)
 
 /** set-sync-leader. Default: `false`. */
-val DeviceGroupDevices.setSyncLeader: Boolean? get() = setSyncLeader().orElse(null)
+val DeviceGroupDevices.setSyncLeader: Boolean?
+    get() = setSyncLeader().orElse(null)
 
 /** app-service. */
-val KeyObject.appService: String? get() = appService().orElse(null)
+val KeyObject.appService: String?
+    get() = appService().orElse(null)
 
 /** cache-path. */
-val KeyObject.cachePath: String? get() = cachePath().orElse(null)
+val KeyObject.cachePath: String?
+    get() = cachePath().orElse(null)
 
 /** certificate-text. */
-val KeyObject.certificateText: String? get() = certificateText().orElse(null)
+val KeyObject.certificateText: String?
+    get() = certificateText().orElse(null)
 
 /** checksum. */
-val KeyObject.checksum: String? get() = checksum().orElse(null)
+val KeyObject.checksum: String?
+    get() = checksum().orElse(null)
 
 /** create-time. */
-val KeyObject.createTime: String? get() = createTime().orElse(null)
+val KeyObject.createTime: String?
+    get() = createTime().orElse(null)
 
 /** created-by. */
-val KeyObject.createdBy: String? get() = createdBy().orElse(null)
+val KeyObject.createdBy: String?
+    get() = createdBy().orElse(null)
 
 /** is-dynamic. Default: `false`. */
-val KeyObject.isDynamic: String? get() = isDynamic().orElse(null)
+val KeyObject.isDynamic: String?
+    get() = isDynamic().orElse(null)
 
 /** key-size. */
-val KeyObject.keySize: Long? get() = keySize().orNull()
+val KeyObject.keySize: Long?
+    get() = keySize().orNull()
 
 /** key-type. Default: `rsa-private`. */
-val KeyObject.keyType: String? get() = keyType().orElse(null)
+val KeyObject.keyType: String?
+    get() = keyType().orElse(null)
 
 /** last-update-time. */
-val KeyObject.lastUpdateTime: String? get() = lastUpdateTime().orElse(null)
+val KeyObject.lastUpdateTime: String?
+    get() = lastUpdateTime().orElse(null)
 
 /** mode. Default: `0`. */
-val KeyObject.mode: Long? get() = mode().orNull()
+val KeyObject.mode: Long?
+    get() = mode().orNull()
 
 /** tm-partition. Default: `Common`. */
-val KeyObject.tmPartition: String? get() = tmPartition().orElse(null)
+val KeyObject.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** revision. Default: `0`. */
-val KeyObject.revision: Long? get() = revision().orNull()
+val KeyObject.revision: Long?
+    get() = revision().orNull()
 
 /** security-type. Default: `normal`. */
-val KeyObject.securityType: String? get() = securityType().orElse(null)
+val KeyObject.securityType: String?
+    get() = securityType().orElse(null)
 
 /** size. */
-val KeyObject.size: Long? get() = size().orNull()
+val KeyObject.size: Long?
+    get() = size().orNull()
 
 /** source-path. */
-val KeyObject.sourcePath: String? get() = sourcePath().orElse(null)
+val KeyObject.sourcePath: String?
+    get() = sourcePath().orElse(null)
 
 /** system-path. */
-val KeyObject.systemPath: String? get() = systemPath().orElse(null)
+val KeyObject.systemPath: String?
+    get() = systemPath().orElse(null)
 
 /** updated-by. */
-val KeyObject.updatedBy: String? get() = updatedBy().orElse(null)
+val KeyObject.updatedBy: String?
+    get() = updatedBy().orElse(null)
 
 /** ca-device. */
-val RemoveFromTrust.caDevice: Boolean? get() = caDevice().orElse(null)
+val RemoveFromTrust.caDevice: Boolean?
+    get() = caDevice().orElse(null)
 
 /** device-name. */
-val RemoveFromTrust.deviceName: String? get() = deviceName().orElse(null)
+val RemoveFromTrust.deviceName: String?
+    get() = deviceName().orElse(null)
 
 /** non-ca-device. */
-val RemoveFromTrust.nonCaDevice: Boolean? get() = nonCaDevice().orElse(null)
+val RemoveFromTrust.nonCaDevice: Boolean?
+    get() = nonCaDevice().orElse(null)
 
 /** app-service. */
-val TrafficGroup.appService: String? get() = appService().orElse(null)
+val TrafficGroup.appService: String?
+    get() = appService().orElse(null)
 
 /** auto-failback-enabled. */
-val TrafficGroup.autoFailbackEnabled: String? get() = autoFailbackEnabled().orElse(null)
+val TrafficGroup.autoFailbackEnabled: String?
+    get() = autoFailbackEnabled().orElse(null)
 
 /** auto-failback-time. Default: `60`. */
-val TrafficGroup.autoFailbackTime: Long? get() = autoFailbackTime().orNull()
+val TrafficGroup.autoFailbackTime: Long?
+    get() = autoFailbackTime().orNull()
 
 /** default-device. */
-val TrafficGroup.defaultDevice: String? get() = defaultDevice().orElse(null)
+val TrafficGroup.defaultDevice: String?
+    get() = defaultDevice().orElse(null)
 
 /** description. */
-val TrafficGroup.description: String? get() = description().orElse(null)
+val TrafficGroup.description: String?
+    get() = description().orElse(null)
 
 /** failover-method. Default: `ha-order`. */
-val TrafficGroup.failoverMethod: String? get() = failoverMethod().orElse(null)
+val TrafficGroup.failoverMethod: String?
+    get() = failoverMethod().orElse(null)
 
 /** ha-group. */
-val TrafficGroup.haGroup: String? get() = haGroup().orElse(null)
+val TrafficGroup.haGroup: String?
+    get() = haGroup().orElse(null)
 
 /** ha-load-factor. Default: `1`. */
-val TrafficGroup.haLoadFactor: Long? get() = haLoadFactor().orNull()
+val TrafficGroup.haLoadFactor: Long?
+    get() = haLoadFactor().orNull()
 
 /** is-floating. Default: `true`. */
-val TrafficGroup.isFloating: String? get() = isFloating().orElse(null)
+val TrafficGroup.isFloating: String?
+    get() = isFloating().orElse(null)
 
 /** mac. */
-val TrafficGroup.mac: String? get() = mac().orElse(null)
+val TrafficGroup.mac: String?
+    get() = mac().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val TrafficGroup.tmPartition: String? get() = tmPartition().orElse(null)
+val TrafficGroup.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** unit-id. */
-val TrafficGroup.unitId: Long? get() = unitId().orNull()
+val TrafficGroup.unitId: Long?
+    get() = unitId().orNull()
 
 /** ha-order. */
-val TrafficGroup.haOrder: List<String>? get() = haOrder().orElse(null)
+val TrafficGroup.haOrder: List<String>?
+    get() = haOrder().orElse(null)
 
 /** app-service. */
-val TrustDomain.appService: String? get() = appService().orElse(null)
+val TrustDomain.appService: String?
+    get() = appService().orElse(null)
 
 /** ca-cert. */
-val TrustDomain.caCert: String? get() = caCert().orElse(null)
+val TrustDomain.caCert: String?
+    get() = caCert().orElse(null)
 
 /** ca-cert-bundle. */
-val TrustDomain.caCertBundle: String? get() = caCertBundle().orElse(null)
+val TrustDomain.caCertBundle: String?
+    get() = caCertBundle().orElse(null)
 
 /** ca-devices. */
-val TrustDomain.caDevices: String? get() = caDevices().orElse(null)
+val TrustDomain.caDevices: String?
+    get() = caDevices().orElse(null)
 
 /** ca-key. */
-val TrustDomain.caKey: String? get() = caKey().orElse(null)
+val TrustDomain.caKey: String?
+    get() = caKey().orElse(null)
 
 /** devices. */
-val TrustDomain.devices: String? get() = devices().orElse(null)
+val TrustDomain.devices: String?
+    get() = devices().orElse(null)
 
 /** guid. */
-val TrustDomain.guid: String? get() = guid().orElse(null)
+val TrustDomain.guid: String?
+    get() = guid().orElse(null)
 
 /** md5-fingerprint. */
-val TrustDomain.md5Fingerprint: String? get() = md5Fingerprint().orElse(null)
+val TrustDomain.md5Fingerprint: String?
+    get() = md5Fingerprint().orElse(null)
 
 /** tm-name. */
-val TrustDomain.tmName: String? get() = tmName().orElse(null)
+val TrustDomain.tmName: String?
+    get() = tmName().orElse(null)
 
 /** non-ca-devices. */
-val TrustDomain.nonCaDevices: String? get() = nonCaDevices().orElse(null)
+val TrustDomain.nonCaDevices: String?
+    get() = nonCaDevices().orElse(null)
 
 /** tm-partition. Default: `Common`. */
-val TrustDomain.tmPartition: String? get() = tmPartition().orElse(null)
+val TrustDomain.tmPartition: String?
+    get() = tmPartition().orElse(null)
 
 /** password. */
-val TrustDomain.password: String? get() = password().orElse(null)
+val TrustDomain.password: String?
+    get() = password().orElse(null)
 
 /** remove-device. */
-val TrustDomain.removeDevice: String? get() = removeDevice().orElse(null)
+val TrustDomain.removeDevice: String?
+    get() = removeDevice().orElse(null)
 
 /** serial. */
-val TrustDomain.serial: String? get() = serial().orElse(null)
+val TrustDomain.serial: String?
+    get() = serial().orElse(null)
 
 /** sha1-fingerprint. */
-val TrustDomain.sha1Fingerprint: String? get() = sha1Fingerprint().orElse(null)
+val TrustDomain.sha1Fingerprint: String?
+    get() = sha1Fingerprint().orElse(null)
 
 /** signature. */
-val TrustDomain.signature: String? get() = signature().orElse(null)
+val TrustDomain.signature: String?
+    get() = signature().orElse(null)
 
 /** status. Default: `not-set`. */
-val TrustDomain.status: String? get() = status().orElse(null)
+val TrustDomain.status: String?
+    get() = status().orElse(null)
 
 /** trust-group. */
-val TrustDomain.trustGroup: String? get() = trustGroup().orElse(null)
+val TrustDomain.trustGroup: String?
+    get() = trustGroup().orElse(null)
 
 /** username. */
-val TrustDomain.username: String? get() = username().orElse(null)
+val TrustDomain.username: String?
+    get() = username().orElse(null)

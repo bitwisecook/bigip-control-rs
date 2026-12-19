@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * apm/policy/psync-status.
@@ -30,7 +31,9 @@ public final class PolicyPsyncStatus extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyPsyncStatus(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicyPsyncStatus(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class PolicyPsyncStatus extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicyPsyncStatus> allIn(View view) { return all(view, KIND, PolicyPsyncStatus::new); }
+    public static Map<String, PolicyPsyncStatus> allIn(View view) {
+        return all(view, KIND, PolicyPsyncStatus::new);
+    }
 
     /**
      * access-profile.
@@ -46,7 +51,9 @@ public final class PolicyPsyncStatus extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> accessProfile() { return readText("access-profile"); }
+    public Optional<String> accessProfile() {
+        return readText("access-profile");
+    }
 
     /**
      * create-time.
@@ -54,7 +61,9 @@ public final class PolicyPsyncStatus extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> createTime() { return readText("create-time"); }
+    public Optional<String> createTime() {
+        return readText("create-time");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -62,7 +71,9 @@ public final class PolicyPsyncStatus extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * source-device.
@@ -70,7 +81,9 @@ public final class PolicyPsyncStatus extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sourceDevice() { return readText("source-device"); }
+    public Optional<String> sourceDevice() {
+        return readText("source-device");
+    }
 
     /**
      * sync-description.
@@ -78,7 +91,9 @@ public final class PolicyPsyncStatus extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> syncDescription() { return readText("sync-description"); }
+    public Optional<String> syncDescription() {
+        return readText("sync-description");
+    }
 
     /**
      * sync-status. Default: <code>not-initiated</code>.
@@ -86,7 +101,9 @@ public final class PolicyPsyncStatus extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> syncStatus() { return readText("sync-status"); }
+    public Optional<String> syncStatus() {
+        return readText("sync-status");
+    }
 
     /**
      * target-device.
@@ -94,7 +111,9 @@ public final class PolicyPsyncStatus extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> targetDevice() { return readText("target-device"); }
+    public Optional<String> targetDevice() {
+        return readText("target-device");
+    }
 
     /**
      * update-time.
@@ -102,5 +121,7 @@ public final class PolicyPsyncStatus extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> updateTime() { return readText("update-time"); }
+    public Optional<String> updateTime() {
+        return readText("update-time");
+    }
 }

@@ -12,8 +12,8 @@ import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.PartsEdit;
 
 /**
- * The changes to one <code>asm/policy</code> in a transaction. A setter sets a field, and a
- * <code>clear</code> method gives it back its default. The edits do no I/O.
+ * The changes to one <code>asm/policy</code> in a transaction. A setter sets a field, and a <code>
+ * clear</code> method gives it back its default. The edits do no I/O.
  */
 public final class PolicyEdit extends Edit {
     /** The kind. */
@@ -26,7 +26,9 @@ public final class PolicyEdit extends Edit {
      * @param key key of the object
      * @throws IllegalArgumentException if the key has another kind
      */
-    public PolicyEdit(Draft tx, Key key) { super(KIND, tx, key); }
+    public PolicyEdit(Draft tx, Key key) {
+        super(KIND, tx, key);
+    }
 
     /**
      * Edits one part of an object, such as a member of a pool.
@@ -35,145 +37,179 @@ public final class PolicyEdit extends Edit {
      * @param field catalogue name of the parts
      * @param name name of the part
      */
-    public PolicyEdit(Edit owner, String field, String name) { super(owner, field, name); }
+    public PolicyEdit(Edit owner, String field, String name) {
+        super(owner, field, name);
+    }
 
     /**
      * Sets: Description.
      *
      * @param value the value. Null is refused: call <code>clearDescription</code>
      */
-    public void setDescription(String value) { change("description", value, "clearDescription"); }
+    public void setDescription(String value) {
+        change("description", value, "clearDescription");
+    }
 
-    /**
-     * Clears <code>description</code>: the field takes its default.
-     */
-    public void clearDescription() { clearField("description"); }
+    /** Clears <code>description</code>: the field takes its default. */
+    public void clearDescription() {
+        clearField("description");
+    }
 
     /**
      * Sets: Enforcement mode.
      *
      * @param value the value. Null is refused: call <code>clearEnforcementMode</code>
      */
-    public void setEnforcementMode(String value) { change("enforcement-mode", value, "clearEnforcementMode"); }
+    public void setEnforcementMode(String value) {
+        change("enforcement-mode", value, "clearEnforcementMode");
+    }
 
-    /**
-     * Clears <code>enforcement-mode</code>: the field takes its default.
-     */
-    public void clearEnforcementMode() { clearField("enforcement-mode"); }
+    /** Clears <code>enforcement-mode</code>: the field takes its default. */
+    public void clearEnforcementMode() {
+        clearField("enforcement-mode");
+    }
 
     /**
      * Sets: Application language. Only a replacement of the object changes it.
      *
      * @param value the value. Null is refused: call <code>clearApplicationLanguage</code>
      */
-    public void setApplicationLanguage(String value) { change("application-language", value, "clearApplicationLanguage"); }
+    public void setApplicationLanguage(String value) {
+        change("application-language", value, "clearApplicationLanguage");
+    }
+
+    /** Clears <code>application-language</code>: the field takes its default. */
+    public void clearApplicationLanguage() {
+        clearField("application-language");
+    }
 
     /**
-     * Clears <code>application-language</code>: the field takes its default.
-     */
-    public void clearApplicationLanguage() { clearField("application-language"); }
-
-    /**
-     * Sets: Case-insensitive. Default: <code>false</code>. Only a replacement of the object changes it.
+     * Sets: Case-insensitive. Default: <code>false</code>. Only a replacement of the object changes
+     * it.
      *
      * @param value the value
      */
-    public void setCaseInsensitive(boolean value) { change("case-insensitive", Value.of(value)); }
+    public void setCaseInsensitive(boolean value) {
+        change("case-insensitive", Value.of(value));
+    }
 
-    /**
-     * Clears <code>case-insensitive</code>: the field takes its default.
-     */
-    public void clearCaseInsensitive() { clearField("case-insensitive"); }
+    /** Clears <code>case-insensitive</code>: the field takes its default. */
+    public void clearCaseInsensitive() {
+        clearField("case-insensitive");
+    }
 
     /**
      * Sets: Differentiate between HTTP/WS and HTTPS/WSS URLs. Default: <code>false</code>.
      *
      * @param value the value
      */
-    public void setProtocolIndependent(boolean value) { change("protocol-independent", Value.of(value)); }
+    public void setProtocolIndependent(boolean value) {
+        change("protocol-independent", Value.of(value));
+    }
 
-    /**
-     * Clears <code>protocol-independent</code>: the field takes its default.
-     */
-    public void clearProtocolIndependent() { clearField("protocol-independent"); }
+    /** Clears <code>protocol-independent</code>: the field takes its default. */
+    public void clearProtocolIndependent() {
+        clearField("protocol-independent");
+    }
 
     /**
      * Sets: Passive mode. Default: <code>false</code>.
      *
      * @param value the value
      */
-    public void setEnablePassiveMode(boolean value) { change("enable-passive-mode", Value.of(value)); }
+    public void setEnablePassiveMode(boolean value) {
+        change("enable-passive-mode", Value.of(value));
+    }
+
+    /** Clears <code>enable-passive-mode</code>: the field takes its default. */
+    public void clearEnablePassiveMode() {
+        clearField("enable-passive-mode");
+    }
 
     /**
-     * Clears <code>enable-passive-mode</code>: the field takes its default.
-     */
-    public void clearEnablePassiveMode() { clearField("enable-passive-mode"); }
-
-    /**
-     * Sets: Policy type. Default: <code>security</code>. Only a replacement of the object changes it.
+     * Sets: Policy type. Default: <code>security</code>. Only a replacement of the object changes
+     * it.
      *
      * @param value the value. Null is refused: call <code>clearType</code>
      */
-    public void setType(String value) { change("type", value, "clearType"); }
+    public void setType(String value) {
+        change("type", value, "clearType");
+    }
 
-    /**
-     * Clears <code>type</code>: the field takes its default.
-     */
-    public void clearType() { clearField("type"); }
+    /** Clears <code>type</code>: the field takes its default. */
+    public void clearType() {
+        clearField("type");
+    }
 
     /**
      * URLs.
      *
      * @return the edits of the parts, by name
      */
-    public PartsEdit<PolicyUrlEdit> urls() { return parts("urls", PolicyUrlEdit::new); }
+    public PartsEdit<PolicyUrlEdit> urls() {
+        return parts("urls", PolicyUrlEdit::new);
+    }
 
     /**
      * Parameters.
      *
      * @return the edits of the parts, by name
      */
-    public PartsEdit<PolicyParameterEdit> parameters() { return parts("parameters", PolicyParameterEdit::new); }
+    public PartsEdit<PolicyParameterEdit> parameters() {
+        return parts("parameters", PolicyParameterEdit::new);
+    }
 
     /**
      * Headers.
      *
      * @return the edits of the parts, by name
      */
-    public PartsEdit<PolicyHeaderEdit> headers() { return parts("headers", PolicyHeaderEdit::new); }
+    public PartsEdit<PolicyHeaderEdit> headers() {
+        return parts("headers", PolicyHeaderEdit::new);
+    }
 
     /**
      * Cookies.
      *
      * @return the edits of the parts, by name
      */
-    public PartsEdit<PolicyCookieEdit> cookies() { return parts("cookies", PolicyCookieEdit::new); }
+    public PartsEdit<PolicyCookieEdit> cookies() {
+        return parts("cookies", PolicyCookieEdit::new);
+    }
 
     /**
      * File types.
      *
      * @return the edits of the parts, by name
      */
-    public PartsEdit<PolicyFiletypeEdit> filetypes() { return parts("filetypes", PolicyFiletypeEdit::new); }
+    public PartsEdit<PolicyFiletypeEdit> filetypes() {
+        return parts("filetypes", PolicyFiletypeEdit::new);
+    }
 
     /**
      * Methods.
      *
      * @return the edits of the parts, by name
      */
-    public PartsEdit<PolicyMethodEdit> methods() { return parts("methods", PolicyMethodEdit::new); }
+    public PartsEdit<PolicyMethodEdit> methods() {
+        return parts("methods", PolicyMethodEdit::new);
+    }
 
     /**
      * Signature sets.
      *
      * @return the edits of the parts, by name
      */
-    public PartsEdit<PolicySignatureSetEdit> signatureSets() { return parts("signature-sets", PolicySignatureSetEdit::new); }
+    public PartsEdit<PolicySignatureSetEdit> signatureSets() {
+        return parts("signature-sets", PolicySignatureSetEdit::new);
+    }
 
     /**
      * Host names.
      *
      * @return the edits of the parts, by name
      */
-    public PartsEdit<PolicyHostNameEdit> hostNames() { return parts("host-names", PolicyHostNameEdit::new); }
+    public PartsEdit<PolicyHostNameEdit> hostNames() {
+        return parts("host-names", PolicyHostNameEdit::new);
+    }
 }

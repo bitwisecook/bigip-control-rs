@@ -5,14 +5,15 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/oauth/oauth-client-app.
@@ -32,7 +33,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public OauthOauthClientApp(Observation observation) { super(KIND, ACCESS, observation); }
+    public OauthOauthClientApp(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -40,7 +43,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, OauthOauthClientApp> allIn(View view) { return all(view, KIND, OauthOauthClientApp::new); }
+    public static Map<String, OauthOauthClientApp> allIn(View view) {
+        return all(view, KIND, OauthOauthClientApp::new);
+    }
 
     /**
      * access-token-lifetime. Default: <code>5</code>.
@@ -48,7 +53,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong accessTokenLifetime() { return readInteger("access-token-lifetime"); }
+    public OptionalLong accessTokenLifetime() {
+        return readInteger("access-token-lifetime");
+    }
 
     /**
      * app-description.
@@ -56,7 +63,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appDescription() { return readText("app-description"); }
+    public Optional<String> appDescription() {
+        return readText("app-description");
+    }
 
     /**
      * app-name.
@@ -64,7 +73,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appName() { return readText("app-name"); }
+    public Optional<String> appName() {
+        return readText("app-name");
+    }
 
     /**
      * app-service.
@@ -72,7 +83,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * auth-code-lifetime. Default: <code>5</code>.
@@ -80,7 +93,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong authCodeLifetime() { return readInteger("auth-code-lifetime"); }
+    public OptionalLong authCodeLifetime() {
+        return readInteger("auth-code-lifetime");
+    }
 
     /**
      * auth-type. Default: <code>secret</code>.
@@ -88,7 +103,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authType() { return readText("auth-type"); }
+    public Optional<String> authType() {
+        return readText("auth-type");
+    }
 
     /**
      * client-cert-dn.
@@ -96,7 +113,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientCertDn() { return readText("client-cert-dn"); }
+    public Optional<String> clientCertDn() {
+        return readText("client-cert-dn");
+    }
 
     /**
      * client-id.
@@ -104,7 +123,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientId() { return readText("client-id"); }
+    public Optional<String> clientId() {
+        return readText("client-id");
+    }
 
     /**
      * client-secret.
@@ -112,7 +133,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> clientSecret() { return readText("client-secret"); }
+    public Optional<String> clientSecret() {
+        return readText("client-secret");
+    }
 
     /**
      * contact.
@@ -120,7 +143,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> contact() { return readText("contact"); }
+    public Optional<String> contact() {
+        return readText("contact");
+    }
 
     /**
      * customization-group.
@@ -128,7 +153,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> customizationGroup() { return readText("customization-group"); }
+    public Optional<String> customizationGroup() {
+        return readText("customization-group");
+    }
 
     /**
      * generate-refresh-token. Default: <code>true</code>.
@@ -136,7 +163,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> generateRefreshToken() { return readText("generate-refresh-token"); }
+    public Optional<String> generateRefreshToken() {
+        return readText("generate-refresh-token");
+    }
 
     /**
      * grant-code. Default: <code>disabled</code>.
@@ -144,7 +173,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> grantCode() { return readText("grant-code"); }
+    public Optional<String> grantCode() {
+        return readText("grant-code");
+    }
 
     /**
      * grant-password. Default: <code>disabled</code>.
@@ -152,7 +183,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> grantPassword() { return readText("grant-password"); }
+    public Optional<String> grantPassword() {
+        return readText("grant-password");
+    }
 
     /**
      * grant-token. Default: <code>disabled</code>.
@@ -160,7 +193,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> grantToken() { return readText("grant-token"); }
+    public Optional<String> grantToken() {
+        return readText("grant-token");
+    }
 
     /**
      * logo-url.
@@ -168,7 +203,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logoUrl() { return readText("logo-url"); }
+    public Optional<String> logoUrl() {
+        return readText("logo-url");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -176,7 +213,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * redirect-uris.
@@ -184,7 +223,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> redirectUris() { return readText("redirect-uris"); }
+    public Optional<String> redirectUris() {
+        return readText("redirect-uris");
+    }
 
     /**
      * refresh-token-lifetime. Default: <code>480</code>.
@@ -192,7 +233,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong refreshTokenLifetime() { return readInteger("refresh-token-lifetime"); }
+    public OptionalLong refreshTokenLifetime() {
+        return readInteger("refresh-token-lifetime");
+    }
 
     /**
      * refresh-token-usage-limit. Default: <code>64</code>.
@@ -200,7 +243,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong refreshTokenUsageLimit() { return readInteger("refresh-token-usage-limit"); }
+    public OptionalLong refreshTokenUsageLimit() {
+        return readInteger("refresh-token-usage-limit");
+    }
 
     /**
      * regenerate-client-secret.
@@ -208,7 +253,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> regenerateClientSecret() { return readFlag("regenerate-client-secret"); }
+    public Optional<Boolean> regenerateClientSecret() {
+        return readFlag("regenerate-client-secret");
+    }
 
     /**
      * reuse-access-token. Default: <code>false</code>.
@@ -216,7 +263,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> reuseAccessToken() { return readText("reuse-access-token"); }
+    public Optional<String> reuseAccessToken() {
+        return readText("reuse-access-token");
+    }
 
     /**
      * reuse-refresh-token. Default: <code>false</code>.
@@ -224,7 +273,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> reuseRefreshToken() { return readText("reuse-refresh-token"); }
+    public Optional<String> reuseRefreshToken() {
+        return readText("reuse-refresh-token");
+    }
 
     /**
      * shadow-client-id.
@@ -232,7 +283,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> shadowClientId() { return readText("shadow-client-id"); }
+    public Optional<String> shadowClientId() {
+        return readText("shadow-client-id");
+    }
 
     /**
      * shadow-client-secret.
@@ -240,7 +293,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> shadowClientSecret() { return readText("shadow-client-secret"); }
+    public Optional<String> shadowClientSecret() {
+        return readText("shadow-client-secret");
+    }
 
     /**
      * use-profile-token-mgmt-settings. Default: <code>true</code>.
@@ -248,7 +303,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> useProfileTokenMgmtSettings() { return readText("use-profile-token-mgmt-settings"); }
+    public Optional<String> useProfileTokenMgmtSettings() {
+        return readText("use-profile-token-mgmt-settings");
+    }
 
     /**
      * website-url.
@@ -256,7 +313,9 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> websiteUrl() { return readText("website-url"); }
+    public Optional<String> websiteUrl() {
+        return readText("website-url");
+    }
 
     /**
      * scopes.
@@ -264,5 +323,7 @@ public final class OauthOauthClientApp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> scopes() { return readNames("scopes"); }
+    public Optional<List<String>> scopes() {
+        return readNames("scopes");
+    }
 }

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/classification/category.
@@ -31,7 +32,9 @@ public final class ClassificationCategory extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ClassificationCategory(Observation observation) { super(KIND, ACCESS, observation); }
+    public ClassificationCategory(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ClassificationCategory extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ClassificationCategory> allIn(View view) { return all(view, KIND, ClassificationCategory::new); }
+    public static Map<String, ClassificationCategory> allIn(View view) {
+        return all(view, KIND, ClassificationCategory::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class ClassificationCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * category-id.
@@ -55,7 +62,9 @@ public final class ClassificationCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong categoryId() { return readInteger("category-id"); }
+    public OptionalLong categoryId() {
+        return readInteger("category-id");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class ClassificationCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * irule-event. Default: <code>disabled</code>.
@@ -71,7 +82,9 @@ public final class ClassificationCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> iruleEvent() { return readText("irule-event"); }
+    public Optional<String> iruleEvent() {
+        return readText("irule-event");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -79,7 +92,9 @@ public final class ClassificationCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * state. Default: <code>enabled</code>.
@@ -87,5 +102,7 @@ public final class ClassificationCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> state() { return readText("state"); }
+    public Optional<String> state() {
+        return readText("state");
+    }
 }

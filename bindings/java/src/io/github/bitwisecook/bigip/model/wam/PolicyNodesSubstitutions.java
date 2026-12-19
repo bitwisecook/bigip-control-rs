@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.wam;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * wam/policy/nodes/substitutions.
@@ -31,7 +32,9 @@ public final class PolicyNodesSubstitutions extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyNodesSubstitutions(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicyNodesSubstitutions(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class PolicyNodesSubstitutions extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicyNodesSubstitutions> allIn(View view) { return all(view, KIND, PolicyNodesSubstitutions::new); }
+    public static Map<String, PolicyNodesSubstitutions> allIn(View view) {
+        return all(view, KIND, PolicyNodesSubstitutions::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class PolicyNodesSubstitutions extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * description.
@@ -55,7 +62,9 @@ public final class PolicyNodesSubstitutions extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * dst-alias.
@@ -63,7 +72,9 @@ public final class PolicyNodesSubstitutions extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dstAlias() { return readText("dst-alias"); }
+    public Optional<String> dstAlias() {
+        return readText("dst-alias");
+    }
 
     /**
      * dst-direction. Default: <code>left-to-right</code>.
@@ -71,7 +82,9 @@ public final class PolicyNodesSubstitutions extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dstDirection() { return readText("dst-direction"); }
+    public Optional<String> dstDirection() {
+        return readText("dst-direction");
+    }
 
     /**
      * dst-name.
@@ -79,7 +92,9 @@ public final class PolicyNodesSubstitutions extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dstName() { return readText("dst-name"); }
+    public Optional<String> dstName() {
+        return readText("dst-name");
+    }
 
     /**
      * dst-ordinal. Default: <code>0</code>.
@@ -87,7 +102,9 @@ public final class PolicyNodesSubstitutions extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong dstOrdinal() { return readInteger("dst-ordinal"); }
+    public OptionalLong dstOrdinal() {
+        return readInteger("dst-ordinal");
+    }
 
     /**
      * dst-type.
@@ -95,7 +112,9 @@ public final class PolicyNodesSubstitutions extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dstType() { return readText("dst-type"); }
+    public Optional<String> dstType() {
+        return readText("dst-type");
+    }
 
     /**
      * dst-urls.
@@ -103,7 +122,9 @@ public final class PolicyNodesSubstitutions extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> dstUrls() { return readText("dst-urls"); }
+    public Optional<String> dstUrls() {
+        return readText("dst-urls");
+    }
 
     /**
      * src-alias.
@@ -111,7 +132,9 @@ public final class PolicyNodesSubstitutions extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> srcAlias() { return readText("src-alias"); }
+    public Optional<String> srcAlias() {
+        return readText("src-alias");
+    }
 
     /**
      * src-direction. Default: <code>left-to-right</code>.
@@ -119,7 +142,9 @@ public final class PolicyNodesSubstitutions extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> srcDirection() { return readText("src-direction"); }
+    public Optional<String> srcDirection() {
+        return readText("src-direction");
+    }
 
     /**
      * src-name.
@@ -127,7 +152,9 @@ public final class PolicyNodesSubstitutions extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> srcName() { return readText("src-name"); }
+    public Optional<String> srcName() {
+        return readText("src-name");
+    }
 
     /**
      * src-ordinal. Default: <code>0</code>.
@@ -135,7 +162,9 @@ public final class PolicyNodesSubstitutions extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong srcOrdinal() { return readInteger("src-ordinal"); }
+    public OptionalLong srcOrdinal() {
+        return readInteger("src-ordinal");
+    }
 
     /**
      * src-type.
@@ -143,7 +172,9 @@ public final class PolicyNodesSubstitutions extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> srcType() { return readText("src-type"); }
+    public Optional<String> srcType() {
+        return readText("src-type");
+    }
 
     /**
      * src-url. Default: <code>absolute</code>.
@@ -151,5 +182,7 @@ public final class PolicyNodesSubstitutions extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> srcUrl() { return readText("src-url"); }
+    public Optional<String> srcUrl() {
+        return readText("src-url");
+    }
 }

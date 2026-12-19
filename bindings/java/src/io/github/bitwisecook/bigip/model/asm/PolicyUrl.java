@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.asm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * URL.
@@ -30,7 +31,9 @@ public final class PolicyUrl extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyUrl(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicyUrl(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class PolicyUrl extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicyUrl> allIn(View view) { return all(view, KIND, PolicyUrl::new); }
+    public static Map<String, PolicyUrl> allIn(View view) {
+        return all(view, KIND, PolicyUrl::new);
+    }
 
     /**
      * Protocol. Only a replacement of the object changes it.
@@ -46,7 +51,9 @@ public final class PolicyUrl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> protocol() { return readText("protocol"); }
+    public Optional<String> protocol() {
+        return readText("protocol");
+    }
 
     /**
      * URL. Only a replacement of the object changes it.
@@ -54,7 +61,9 @@ public final class PolicyUrl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> nameValue() { return readText("name"); }
+    public Optional<String> nameValue() {
+        return readText("name");
+    }
 
     /**
      * Type. Default: <code>explicit</code>. Only a replacement of the object changes it.
@@ -62,7 +71,9 @@ public final class PolicyUrl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 
     /**
      * Method. Default: <code>&#42;</code>.
@@ -70,7 +81,9 @@ public final class PolicyUrl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> method() { return readText("method"); }
+    public Optional<String> method() {
+        return readText("method");
+    }
 
     /**
      * Description.
@@ -78,7 +91,9 @@ public final class PolicyUrl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * Allowed. Default: <code>true</code>.
@@ -86,7 +101,9 @@ public final class PolicyUrl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> isAllowed() { return readFlag("is-allowed"); }
+    public Optional<Boolean> isAllowed() {
+        return readFlag("is-allowed");
+    }
 
     /**
      * Staging.
@@ -94,7 +111,9 @@ public final class PolicyUrl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> performStaging() { return readFlag("perform-staging"); }
+    public Optional<Boolean> performStaging() {
+        return readFlag("perform-staging");
+    }
 
     /**
      * Check attack signatures. Default: <code>true</code>.
@@ -102,7 +121,9 @@ public final class PolicyUrl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> attackSignaturesCheck() { return readFlag("attack-signatures-check"); }
+    public Optional<Boolean> attackSignaturesCheck() {
+        return readFlag("attack-signatures-check");
+    }
 
     /**
      * Clickjacking protection. Default: <code>false</code>.
@@ -110,5 +131,7 @@ public final class PolicyUrl extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> clickjackingProtection() { return readFlag("clickjacking-protection"); }
+    public Optional<Boolean> clickjackingProtection() {
+        return readFlag("clickjacking-protection");
+    }
 }

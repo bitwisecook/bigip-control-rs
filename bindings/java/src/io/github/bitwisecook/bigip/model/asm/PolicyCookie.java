@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.asm;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * Cookie.
@@ -30,7 +31,9 @@ public final class PolicyCookie extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyCookie(Observation observation) { super(KIND, ACCESS, observation); }
+    public PolicyCookie(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class PolicyCookie extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, PolicyCookie> allIn(View view) { return all(view, KIND, PolicyCookie::new); }
+    public static Map<String, PolicyCookie> allIn(View view) {
+        return all(view, KIND, PolicyCookie::new);
+    }
 
     /**
      * Cookie name. Only a replacement of the object changes it.
@@ -46,7 +51,9 @@ public final class PolicyCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> nameValue() { return readText("name"); }
+    public Optional<String> nameValue() {
+        return readText("name");
+    }
 
     /**
      * Type. Default: <code>explicit</code>. Only a replacement of the object changes it.
@@ -54,7 +61,9 @@ public final class PolicyCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> type() { return readText("type"); }
+    public Optional<String> type() {
+        return readText("type");
+    }
 
     /**
      * Enforcement type. Default: <code>allow</code>.
@@ -62,7 +71,9 @@ public final class PolicyCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> enforcementType() { return readText("enforcement-type"); }
+    public Optional<String> enforcementType() {
+        return readText("enforcement-type");
+    }
 
     /**
      * Staging.
@@ -70,7 +81,9 @@ public final class PolicyCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> performStaging() { return readFlag("perform-staging"); }
+    public Optional<Boolean> performStaging() {
+        return readFlag("perform-staging");
+    }
 
     /**
      * Check attack signatures. Default: <code>true</code>.
@@ -78,7 +91,9 @@ public final class PolicyCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> attackSignaturesCheck() { return readFlag("attack-signatures-check"); }
+    public Optional<Boolean> attackSignaturesCheck() {
+        return readFlag("attack-signatures-check");
+    }
 
     /**
      * Insert SameSite attribute.
@@ -86,7 +101,9 @@ public final class PolicyCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> insertSameSiteAttribute() { return readText("insert-same-site-attribute"); }
+    public Optional<String> insertSameSiteAttribute() {
+        return readText("insert-same-site-attribute");
+    }
 
     /**
      * Secure.
@@ -94,7 +111,9 @@ public final class PolicyCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> securedOverHttpsConnection() { return readFlag("secured-over-https-connection"); }
+    public Optional<Boolean> securedOverHttpsConnection() {
+        return readFlag("secured-over-https-connection");
+    }
 
     /**
      * HttpOnly. Default: <code>false</code>.
@@ -102,5 +121,7 @@ public final class PolicyCookie extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> accessibleOnlyThroughTheHttpProtocol() { return readFlag("accessible-only-through-the-http-protocol"); }
+    public Optional<Boolean> accessibleOnlyThroughTheHttpProtocol() {
+        return readFlag("accessible-only-through-the-http-protocol");
+    }
 }

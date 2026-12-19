@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/management-ovsdb.
@@ -31,7 +32,9 @@ public final class ManagementOvsdb extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ManagementOvsdb(Observation observation) { super(KIND, ACCESS, observation); }
+    public ManagementOvsdb(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ManagementOvsdb extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ManagementOvsdb> allIn(View view) { return all(view, KIND, ManagementOvsdb::new); }
+    public static Map<String, ManagementOvsdb> allIn(View view) {
+        return all(view, KIND, ManagementOvsdb::new);
+    }
 
     /**
      * ca-cert-file.
@@ -47,7 +52,9 @@ public final class ManagementOvsdb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> caCertFile() { return readText("ca-cert-file"); }
+    public Optional<String> caCertFile() {
+        return readText("ca-cert-file");
+    }
 
     /**
      * cert-file.
@@ -55,7 +62,9 @@ public final class ManagementOvsdb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> certFile() { return readText("cert-file"); }
+    public Optional<String> certFile() {
+        return readText("cert-file");
+    }
 
     /**
      * cert-key-file.
@@ -63,7 +72,9 @@ public final class ManagementOvsdb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> certKeyFile() { return readText("cert-key-file"); }
+    public Optional<String> certKeyFile() {
+        return readText("cert-key-file");
+    }
 
     /**
      * controller-addresses.
@@ -71,7 +82,9 @@ public final class ManagementOvsdb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> controllerAddresses() { return readText("controller-addresses"); }
+    public Optional<String> controllerAddresses() {
+        return readText("controller-addresses");
+    }
 
     /**
      * description.
@@ -79,7 +92,9 @@ public final class ManagementOvsdb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * disabled. Default: <code>false</code>.
@@ -87,7 +102,9 @@ public final class ManagementOvsdb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> disabled() { return readFlag("disabled"); }
+    public Optional<Boolean> disabled() {
+        return readFlag("disabled");
+    }
 
     /**
      * enabled. Default: <code>false</code>.
@@ -95,7 +112,9 @@ public final class ManagementOvsdb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> enabled() { return readFlag("enabled"); }
+    public Optional<Boolean> enabled() {
+        return readFlag("enabled");
+    }
 
     /**
      * flooding-type. Default: <code>replicator</code>.
@@ -103,7 +122,9 @@ public final class ManagementOvsdb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> floodingType() { return readText("flooding-type"); }
+    public Optional<String> floodingType() {
+        return readText("flooding-type");
+    }
 
     /**
      * log-level. Default: <code>info</code>.
@@ -111,7 +132,9 @@ public final class ManagementOvsdb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logLevel() { return readText("log-level"); }
+    public Optional<String> logLevel() {
+        return readText("log-level");
+    }
 
     /**
      * logical-routing-type. Default: <code>none</code>.
@@ -119,7 +142,9 @@ public final class ManagementOvsdb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> logicalRoutingType() { return readText("logical-routing-type"); }
+    public Optional<String> logicalRoutingType() {
+        return readText("logical-routing-type");
+    }
 
     /**
      * port. Default: <code>6640</code>.
@@ -127,7 +152,9 @@ public final class ManagementOvsdb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong port() { return readInteger("port"); }
+    public OptionalLong port() {
+        return readInteger("port");
+    }
 
     /**
      * tunnel-floating-addresses.
@@ -135,7 +162,9 @@ public final class ManagementOvsdb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tunnelFloatingAddresses() { return readText("tunnel-floating-addresses"); }
+    public Optional<String> tunnelFloatingAddresses() {
+        return readText("tunnel-floating-addresses");
+    }
 
     /**
      * tunnel-local-address.
@@ -143,7 +172,9 @@ public final class ManagementOvsdb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tunnelLocalAddress() { return readText("tunnel-local-address"); }
+    public Optional<String> tunnelLocalAddress() {
+        return readText("tunnel-local-address");
+    }
 
     /**
      * tunnel-maintenance-mode. Default: <code>active</code>.
@@ -151,5 +182,7 @@ public final class ManagementOvsdb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tunnelMaintenanceMode() { return readText("tunnel-maintenance-mode"); }
+    public Optional<String> tunnelMaintenanceMode() {
+        return readText("tunnel-maintenance-mode");
+    }
 }

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/mblb.
@@ -31,7 +32,9 @@ public final class ProfileMblb extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileMblb(Observation observation) { super(KIND, ACCESS, observation); }
+    public ProfileMblb(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class ProfileMblb extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, ProfileMblb> allIn(View view) { return all(view, KIND, ProfileMblb::new); }
+    public static Map<String, ProfileMblb> allIn(View view) {
+        return all(view, KIND, ProfileMblb::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class ProfileMblb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * defaults-from.
@@ -55,7 +62,9 @@ public final class ProfileMblb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultsFrom() { return readText("defaults-from"); }
+    public Optional<String> defaultsFrom() {
+        return readText("defaults-from");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class ProfileMblb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * egress-high.
@@ -71,7 +82,9 @@ public final class ProfileMblb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong egressHigh() { return readInteger("egress-high"); }
+    public OptionalLong egressHigh() {
+        return readInteger("egress-high");
+    }
 
     /**
      * egress-low.
@@ -79,7 +92,9 @@ public final class ProfileMblb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong egressLow() { return readInteger("egress-low"); }
+    public OptionalLong egressLow() {
+        return readInteger("egress-low");
+    }
 
     /**
      * ingress-high.
@@ -87,7 +102,9 @@ public final class ProfileMblb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ingressHigh() { return readInteger("ingress-high"); }
+    public OptionalLong ingressHigh() {
+        return readInteger("ingress-high");
+    }
 
     /**
      * ingress-low.
@@ -95,7 +112,9 @@ public final class ProfileMblb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong ingressLow() { return readInteger("ingress-low"); }
+    public OptionalLong ingressLow() {
+        return readInteger("ingress-low");
+    }
 
     /**
      * isolate-abort.
@@ -103,7 +122,9 @@ public final class ProfileMblb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> isolateAbort() { return readText("isolate-abort"); }
+    public Optional<String> isolateAbort() {
+        return readText("isolate-abort");
+    }
 
     /**
      * isolate-client.
@@ -111,7 +132,9 @@ public final class ProfileMblb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> isolateClient() { return readText("isolate-client"); }
+    public Optional<String> isolateClient() {
+        return readText("isolate-client");
+    }
 
     /**
      * isolate-expire.
@@ -119,7 +142,9 @@ public final class ProfileMblb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> isolateExpire() { return readText("isolate-expire"); }
+    public Optional<String> isolateExpire() {
+        return readText("isolate-expire");
+    }
 
     /**
      * isolate-server.
@@ -127,7 +152,9 @@ public final class ProfileMblb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> isolateServer() { return readText("isolate-server"); }
+    public Optional<String> isolateServer() {
+        return readText("isolate-server");
+    }
 
     /**
      * min-conn.
@@ -135,7 +162,9 @@ public final class ProfileMblb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong minConn() { return readInteger("min-conn"); }
+    public OptionalLong minConn() {
+        return readInteger("min-conn");
+    }
 
     /**
      * shutdown-timeout.
@@ -143,7 +172,9 @@ public final class ProfileMblb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong shutdownTimeout() { return readInteger("shutdown-timeout"); }
+    public OptionalLong shutdownTimeout() {
+        return readInteger("shutdown-timeout");
+    }
 
     /**
      * tag-ttl.
@@ -151,5 +182,7 @@ public final class ProfileMblb extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong tagTtl() { return readInteger("tag-ttl"); }
+    public OptionalLong tagTtl() {
+        return readInteger("tag-ttl");
+    }
 }

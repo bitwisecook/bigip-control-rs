@@ -35,7 +35,7 @@ class Version;
  * Kind `cli`. Access: refer.
  */
 class Cli : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cli";
     /** What a program can do with the objects of the kind. */
@@ -50,13 +50,14 @@ public:
  * Kind `cli/admin-partitions`. Access: read.
  */
 class AdminPartitions : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cli/admin-partitions";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AdminPartitions(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AdminPartitions") {}
+    explicit AdminPartitions(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "AdminPartitions") {}
     /** update-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> update_partition() const { return text_("update-partition"); }
 };
@@ -67,13 +68,14 @@ public:
  * Kind `cli/alias/private`. Access: read.
  */
 class AliasPrivate : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cli/alias/private";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AliasPrivate(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AliasPrivate") {}
+    explicit AliasPrivate(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "AliasPrivate") {}
     /** tm-command. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_command() const { return text_("tm-command"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -90,7 +92,7 @@ public:
  * Kind `cli/alias/shared`. Access: read.
  */
 class AliasShared : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cli/alias/shared";
     /** What a program can do with the objects of the kind. */
@@ -111,13 +113,14 @@ public:
  * Kind `cli/global-settings`. Access: read.
  */
 class GlobalSettings : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cli/global-settings";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit GlobalSettings(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "GlobalSettings") {}
+    explicit GlobalSettings(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "GlobalSettings") {}
     /** audit. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> audit() const { return text_("audit"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -136,7 +139,7 @@ public:
  * Kind `cli/history`. Access: refer.
  */
 class History : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cli/history";
     /** What a program can do with the objects of the kind. */
@@ -151,7 +154,7 @@ public:
  * Kind `cli/preference`. Access: read.
  */
 class Preference : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cli/preference";
     /** What a program can do with the objects of the kind. */
@@ -208,7 +211,7 @@ public:
  * Kind `cli/script`. Access: manage.
  */
 class Script : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cli/script";
     /** What a program can do with the objects of the kind. */
@@ -237,9 +240,11 @@ public:
     ::std::optional<::std::string> signing_action() const { return text_("signing-action"); }
     /** signing-key. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> signing_key() const { return text_("signing-key"); }
-    /** total-signing-status. Default: `init`. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    /** total-signing-status. Default: `init`. The device sets it. @throws bigip::not_loaded_error If the load did not
+     * read it. */
     ::std::optional<::std::string> total_signing_status() const { return text_("total-signing-status"); }
-    /** verification-status. Default: `none`. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    /** verification-status. Default: `none`. The device sets it. @throws bigip::not_loaded_error If the load did not
+     * read it. */
     ::std::optional<::std::string> verification_status() const { return text_("verification-status"); }
 };
 
@@ -248,7 +253,7 @@ public:
  * to give it back its default. It borrows the transaction and the key.
  */
 class ScriptEdit : public ::bigip::model::Edit {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cli/script";
     /**
@@ -309,13 +314,14 @@ public:
  * Kind `cli/transaction`. Access: refer.
  */
 class TransactionObject : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cli/transaction";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TransactionObject(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "TransactionObject") {}
+    explicit TransactionObject(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "TransactionObject") {}
 };
 
 /**
@@ -324,7 +330,7 @@ public:
  * Kind `cli/version`. Access: read.
  */
 class Version : public ::bigip::model::Object {
-public:
+  public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cli/version";
     /** What a program can do with the objects of the kind. */
@@ -341,6 +347,6 @@ public:
     ::std::optional<::std::string> supported() const { return text_("supported"); }
 };
 
-}
+} // namespace bigip::model::cli
 
 #endif

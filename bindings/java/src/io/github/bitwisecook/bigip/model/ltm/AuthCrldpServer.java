@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/auth/crldp-server.
@@ -31,7 +32,9 @@ public final class AuthCrldpServer extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AuthCrldpServer(Observation observation) { super(KIND, ACCESS, observation); }
+    public AuthCrldpServer(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class AuthCrldpServer extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, AuthCrldpServer> allIn(View view) { return all(view, KIND, AuthCrldpServer::new); }
+    public static Map<String, AuthCrldpServer> allIn(View view) {
+        return all(view, KIND, AuthCrldpServer::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class AuthCrldpServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * base-dn.
@@ -55,7 +62,9 @@ public final class AuthCrldpServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> baseDn() { return readText("base-dn"); }
+    public Optional<String> baseDn() {
+        return readText("base-dn");
+    }
 
     /**
      * description.
@@ -63,7 +72,9 @@ public final class AuthCrldpServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * host.
@@ -71,7 +82,9 @@ public final class AuthCrldpServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> host() { return readText("host"); }
+    public Optional<String> host() {
+        return readText("host");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -79,7 +92,9 @@ public final class AuthCrldpServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * port. Default: <code>389</code>.
@@ -87,7 +102,9 @@ public final class AuthCrldpServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong port() { return readInteger("port"); }
+    public OptionalLong port() {
+        return readInteger("port");
+    }
 
     /**
      * reverse-dn. Default: <code>disabled</code>.
@@ -95,5 +112,7 @@ public final class AuthCrldpServer extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> reverseDn() { return readText("reverse-dn"); }
+    public Optional<String> reverseDn() {
+        return readText("reverse-dn");
+    }
 }

@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.security;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * security/blacklist-publisher/category.
@@ -31,7 +32,9 @@ public final class BlacklistPublisherCategory extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public BlacklistPublisherCategory(Observation observation) { super(KIND, ACCESS, observation); }
+    public BlacklistPublisherCategory(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class BlacklistPublisherCategory extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, BlacklistPublisherCategory> allIn(View view) { return all(view, KIND, BlacklistPublisherCategory::new); }
+    public static Map<String, BlacklistPublisherCategory> allIn(View view) {
+        return all(view, KIND, BlacklistPublisherCategory::new);
+    }
 
     /**
      * app-service.
@@ -47,7 +52,9 @@ public final class BlacklistPublisherCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * tm-partition. Default: <code>Common</code>.
@@ -55,7 +62,9 @@ public final class BlacklistPublisherCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * profile-names.
@@ -63,5 +72,7 @@ public final class BlacklistPublisherCategory extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> profileNames() { return readNames("profile-names"); }
+    public Optional<List<String>> profileNames() {
+        return readNames("profile-names");
+    }
 }

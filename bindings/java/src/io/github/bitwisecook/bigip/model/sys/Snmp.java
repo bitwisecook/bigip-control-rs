@@ -5,13 +5,14 @@
 
 package io.github.bitwisecook.bigip.model.sys;
 
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/snmp.
@@ -31,7 +32,9 @@ public final class Snmp extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Snmp(Observation observation) { super(KIND, ACCESS, observation); }
+    public Snmp(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -39,7 +42,9 @@ public final class Snmp extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Snmp> allIn(View view) { return all(view, KIND, Snmp::new); }
+    public static Map<String, Snmp> allIn(View view) {
+        return all(view, KIND, Snmp::new);
+    }
 
     /**
      * agent-addresses.
@@ -47,7 +52,9 @@ public final class Snmp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> agentAddresses() { return readText("agent-addresses"); }
+    public Optional<String> agentAddresses() {
+        return readText("agent-addresses");
+    }
 
     /**
      * agent-trap.
@@ -55,7 +62,9 @@ public final class Snmp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> agentTrap() { return readText("agent-trap"); }
+    public Optional<String> agentTrap() {
+        return readText("agent-trap");
+    }
 
     /**
      * allowed-addresses.
@@ -63,7 +72,9 @@ public final class Snmp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> allowedAddresses() { return readText("allowed-addresses"); }
+    public Optional<String> allowedAddresses() {
+        return readText("allowed-addresses");
+    }
 
     /**
      * auth-trap.
@@ -71,7 +82,9 @@ public final class Snmp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> authTrap() { return readText("auth-trap"); }
+    public Optional<String> authTrap() {
+        return readText("auth-trap");
+    }
 
     /**
      * bigip-traps.
@@ -79,7 +92,9 @@ public final class Snmp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> bigipTraps() { return readText("bigip-traps"); }
+    public Optional<String> bigipTraps() {
+        return readText("bigip-traps");
+    }
 
     /**
      * description.
@@ -87,7 +102,9 @@ public final class Snmp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
      * include.
@@ -95,7 +112,9 @@ public final class Snmp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> include() { return readText("include"); }
+    public Optional<String> include() {
+        return readText("include");
+    }
 
     /**
      * l2forward-vlan.
@@ -103,7 +122,9 @@ public final class Snmp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> l2forwardVlan() { return readText("l2forward-vlan"); }
+    public Optional<String> l2forwardVlan() {
+        return readText("l2forward-vlan");
+    }
 
     /**
      * load-max1.
@@ -111,7 +132,9 @@ public final class Snmp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong loadMax1() { return readInteger("load-max1"); }
+    public OptionalLong loadMax1() {
+        return readInteger("load-max1");
+    }
 
     /**
      * load-max15.
@@ -119,7 +142,9 @@ public final class Snmp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong loadMax15() { return readInteger("load-max15"); }
+    public OptionalLong loadMax15() {
+        return readInteger("load-max15");
+    }
 
     /**
      * load-max5.
@@ -127,7 +152,9 @@ public final class Snmp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong loadMax5() { return readInteger("load-max5"); }
+    public OptionalLong loadMax5() {
+        return readInteger("load-max5");
+    }
 
     /**
      * snmpv1.
@@ -135,7 +162,9 @@ public final class Snmp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> snmpv1() { return readText("snmpv1"); }
+    public Optional<String> snmpv1() {
+        return readText("snmpv1");
+    }
 
     /**
      * snmpv2c.
@@ -143,7 +172,9 @@ public final class Snmp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> snmpv2c() { return readText("snmpv2c"); }
+    public Optional<String> snmpv2c() {
+        return readText("snmpv2c");
+    }
 
     /**
      * sys-contact.
@@ -151,7 +182,9 @@ public final class Snmp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sysContact() { return readText("sys-contact"); }
+    public Optional<String> sysContact() {
+        return readText("sys-contact");
+    }
 
     /**
      * sys-location.
@@ -159,7 +192,9 @@ public final class Snmp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sysLocation() { return readText("sys-location"); }
+    public Optional<String> sysLocation() {
+        return readText("sys-location");
+    }
 
     /**
      * sys-services.
@@ -167,7 +202,9 @@ public final class Snmp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong sysServices() { return readInteger("sys-services"); }
+    public OptionalLong sysServices() {
+        return readInteger("sys-services");
+    }
 
     /**
      * trap-community.
@@ -175,7 +212,9 @@ public final class Snmp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trapCommunity() { return readText("trap-community"); }
+    public Optional<String> trapCommunity() {
+        return readText("trap-community");
+    }
 
     /**
      * trap-source.
@@ -183,7 +222,9 @@ public final class Snmp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trapSource() { return readText("trap-source"); }
+    public Optional<String> trapSource() {
+        return readText("trap-source");
+    }
 
     /**
      * communities.
@@ -191,7 +232,9 @@ public final class Snmp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> communities() { return readText("communities"); }
+    public Optional<String> communities() {
+        return readText("communities");
+    }
 
     /**
      * traps.
@@ -199,7 +242,9 @@ public final class Snmp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> traps() { return readText("traps"); }
+    public Optional<String> traps() {
+        return readText("traps");
+    }
 
     /**
      * users.
@@ -207,5 +252,7 @@ public final class Snmp extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> users() { return readText("users"); }
+    public Optional<String> users() {
+        return readText("users");
+    }
 }

@@ -5,15 +5,16 @@
 
 package io.github.bitwisecook.bigip.model.ltm;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Endpoint;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * Virtual server.
@@ -33,7 +34,9 @@ public final class Virtual extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Virtual(Observation observation) { super(KIND, ACCESS, observation); }
+    public Virtual(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -41,7 +44,9 @@ public final class Virtual extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, Virtual> allIn(View view) { return all(view, KIND, Virtual::new); }
+    public static Map<String, Virtual> allIn(View view) {
+        return all(view, KIND, Virtual::new);
+    }
 
     /**
      * Description. Operator-supplied description.
@@ -49,15 +54,20 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> description() { return readText("description"); }
+    public Optional<String> description() {
+        return readText("description");
+    }
 
     /**
-     * Destination. Listener address and service port. A BIG-IP address can include a route-domain suffix.
+     * Destination. Listener address and service port. A BIG-IP address can include a route-domain
+     * suffix.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Endpoint> destination() { return readEndpoint("destination"); }
+    public Optional<Endpoint> destination() {
+        return readEndpoint("destination");
+    }
 
     /**
      * Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: <code>any</code>.
@@ -65,15 +75,20 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipProtocol() { return readText("ip-protocol"); }
+    public Optional<String> ipProtocol() {
+        return readText("ip-protocol");
+    }
 
     /**
-     * Source address. Source address or network allowed to match this virtual. Default: <code>0.0.0.0/0</code>.
+     * Source address. Source address or network allowed to match this virtual. Default: <code>
+     * 0.0.0.0/0</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> source() { return readText("source"); }
+    public Optional<String> source() {
+        return readText("source");
+    }
 
     /**
      * State. Allows this listener to accept new connections. Default: <code>true</code>.
@@ -81,15 +96,20 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> enabled() { return readFlag("enabled"); }
+    public Optional<Boolean> enabled() {
+        return readFlag("enabled");
+    }
 
     /**
-     * Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it elsewhere.
+     * Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it
+     * elsewhere.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultPool() { return readText("default-pool"); }
+    public Optional<String> defaultPool() {
+        return readText("default-pool");
+    }
 
     /**
      * iRules.
@@ -97,7 +117,9 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> rules() { return readNames("rules"); }
+    public Optional<List<String>> rules() {
+        return readNames("rules");
+    }
 
     /**
      * VLANs and tunnels.
@@ -105,15 +127,20 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> vlans() { return readNames("vlans"); }
+    public Optional<List<String>> vlans() {
+        return readNames("vlans");
+    }
 
     /**
-     * VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual. Default: <code>false</code>.
+     * VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this
+     * virtual. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> vlansEnabled() { return readFlag("vlans-enabled"); }
+    public Optional<Boolean> vlansEnabled() {
+        return readFlag("vlans-enabled");
+    }
 
     /**
      * Traffic matching criteria.
@@ -121,7 +148,9 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trafficMatchingCriteria() { return readText("traffic-matching-criteria"); }
+    public Optional<String> trafficMatchingCriteria() {
+        return readText("traffic-matching-criteria");
+    }
 
     /**
      * ACME HTTP-01 challenge. Default: <code>disabled</code>.
@@ -129,15 +158,20 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> acmev2Challenge() { return readText("acmev2-challenge"); }
+    public Optional<String> acmev2Challenge() {
+        return readText("acmev2-challenge");
+    }
 
     /**
-     * address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: <code>yes</code>.
+     * address-status. Controls whether this virtual contributes to the health shown for its virtual
+     * address. Default: <code>yes</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> addressStatus() { return readText("address-status"); }
+    public Optional<String> addressStatus() {
+        return readText("address-status");
+    }
 
     /**
      * app-service. Application service that owns the object.
@@ -145,15 +179,20 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
-     * auto-lasthop. Controls automatic last-hop selection for return traffic. Default: <code>default</code>.
+     * auto-lasthop. Controls automatic last-hop selection for return traffic. Default: <code>
+     * default</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> autoLasthop() { return readText("auto-lasthop"); }
+    public Optional<String> autoLasthop() {
+        return readText("auto-lasthop");
+    }
 
     /**
      * bwc-policy. Bandwidth controller policy for inbound traffic.
@@ -161,15 +200,20 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> bwcPolicy() { return readText("bwc-policy"); }
+    public Optional<String> bwcPolicy() {
+        return readText("bwc-policy");
+    }
 
     /**
-     * cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: <code>yes</code>.
+     * cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default:
+     * <code>yes</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> cmpEnabled() { return readText("cmp-enabled"); }
+    public Optional<String> cmpEnabled() {
+        return readText("cmp-enabled");
+    }
 
     /**
      * connection-limit. Maximum concurrent connections handled by this listener.
@@ -177,39 +221,53 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong connectionLimit() { return readInteger("connection-limit"); }
+    public OptionalLong connectionLimit() {
+        return readInteger("connection-limit");
+    }
 
     /**
-     * dhcp-relay. Relays DHCP requests to members of the selected pool. Default: <code>pool-based</code>.
+     * dhcp-relay. Relays DHCP requests to members of the selected pool. Default: <code>pool-based
+     * </code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> dhcpRelay() { return readFlag("dhcp-relay"); }
+    public Optional<Boolean> dhcpRelay() {
+        return readFlag("dhcp-relay");
+    }
 
     /**
-     * disabled. Stops accepting new connections while allowing existing connections to finish. Default: <code>true</code>.
+     * disabled. Stops accepting new connections while allowing existing connections to finish.
+     * Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> disabled() { return readFlag("disabled"); }
+    public Optional<Boolean> disabled() {
+        return readFlag("disabled");
+    }
 
     /**
-     * fallback-persistence. Persistence profile used when the default persistence profile is unavailable.
+     * fallback-persistence. Persistence profile used when the default persistence profile is
+     * unavailable.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fallbackPersistence() { return readText("fallback-persistence"); }
+    public Optional<String> fallbackPersistence() {
+        return readText("fallback-persistence");
+    }
 
     /**
-     * null. The vendor table lists this label without defining a corresponding selector or behaviour. The device sets it.
+     * null. The vendor table lists this label without defining a corresponding selector or
+     * behaviour. The device sets it.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> null_() { return readText("null"); }
+    public Optional<String> null_() {
+        return readText("null");
+    }
 
     /**
      * flow-eviction-policy. Policy for evicting flows as connection usage approaches its limit.
@@ -217,7 +275,9 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> flowEvictionPolicy() { return readText("flow-eviction-policy"); }
+    public Optional<String> flowEvictionPolicy() {
+        return readText("flow-eviction-policy");
+    }
 
     /**
      * fw-enforced-policy. Firewall policy actively applied to traffic.
@@ -225,7 +285,9 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fwEnforcedPolicy() { return readText("fw-enforced-policy"); }
+    public Optional<String> fwEnforcedPolicy() {
+        return readText("fw-enforced-policy");
+    }
 
     /**
      * fw-staged-policy. Firewall policy evaluated in staged mode.
@@ -233,7 +295,9 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fwStagedPolicy() { return readText("fw-staged-policy"); }
+    public Optional<String> fwStagedPolicy() {
+        return readText("fw-staged-policy");
+    }
 
     /**
      * gtm-score. Score available to BIG-IP DNS load-balancing decisions.
@@ -241,23 +305,31 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong gtmScore() { return readInteger("gtm-score"); }
+    public OptionalLong gtmScore() {
+        return readInteger("gtm-score");
+    }
 
     /**
-     * internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: <code>pool-based</code>.
+     * internal. Identifies a virtual used internally by another virtual, such as for content
+     * adaptation. Default: <code>pool-based</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> internal() { return readFlag("internal"); }
+    public Optional<Boolean> internal() {
+        return readFlag("internal");
+    }
 
     /**
-     * ip-forward. Forwards packets to the original destination without selecting a pool member. Default: <code>pool-based</code>.
+     * ip-forward. Forwards packets to the original destination without selecting a pool member.
+     * Default: <code>pool-based</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> ipForward() { return readFlag("ip-forward"); }
+    public Optional<Boolean> ipForward() {
+        return readFlag("ip-forward");
+    }
 
     /**
      * ip-intelligence-policy. Attached IP Intelligence policy.
@@ -265,15 +337,20 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> ipIntelligencePolicy() { return readText("ip-intelligence-policy"); }
+    public Optional<String> ipIntelligencePolicy() {
+        return readText("ip-intelligence-policy");
+    }
 
     /**
-     * l2-forward. Enables Layer 2 forwarding for the applicable VLAN. Default: <code>pool-based</code>.
+     * l2-forward. Enables Layer 2 forwarding for the applicable VLAN. Default: <code>pool-based
+     * </code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> l2Forward() { return readFlag("l2-forward"); }
+    public Optional<Boolean> l2Forward() {
+        return readFlag("l2-forward");
+    }
 
     /**
      * last-hop-pool. Pool of last-hop routers used for reply traffic.
@@ -281,15 +358,20 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> lastHopPool() { return readText("last-hop-pool"); }
+    public Optional<String> lastHopPool() {
+        return readText("last-hop-pool");
+    }
 
     /**
-     * mask. Address mask for matching a network virtual destination. Default: <code>ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff</code>.
+     * mask. Address mask for matching a network virtual destination. Default: <code>
+     * ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mask() { return readText("mask"); }
+    public Optional<String> mask() {
+        return readText("mask");
+    }
 
     /**
      * mirror. Controls connection state mirroring to the standby member.
@@ -297,7 +379,9 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mirror() { return readText("mirror"); }
+    public Optional<String> mirror() {
+        return readText("mirror");
+    }
 
     /**
      * mobile-app-tunnel. Deprecated since version 13.1. Default: <code>disabled</code>.
@@ -305,23 +389,31 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> mobileAppTunnel() { return readText("mobile-app-tunnel"); }
+    public Optional<String> mobileAppTunnel() {
+        return readText("mobile-app-tunnel");
+    }
 
     /**
-     * nat64. Controls translation between IPv6 and IPv4 on the virtual. Default: <code>disabled</code>.
+     * nat64. Controls translation between IPv6 and IPv4 on the virtual. Default: <code>disabled
+     * </code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> nat64() { return readText("nat64"); }
+    public Optional<String> nat64() {
+        return readText("nat64");
+    }
 
     /**
-     * tm-partition. Administrative partition indicated by this property. Default: <code>Common</code>.
+     * tm-partition. Administrative partition indicated by this property. Default: <code>Common
+     * </code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tmPartition() { return readText("tm-partition"); }
+    public Optional<String> tmPartition() {
+        return readText("tm-partition");
+    }
 
     /**
      * per-flow-request-access-policy. Per-flow request access policy reference.
@@ -329,7 +421,9 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> perFlowRequestAccessPolicy() { return readText("per-flow-request-access-policy"); }
+    public Optional<String> perFlowRequestAccessPolicy() {
+        return readText("per-flow-request-access-policy");
+    }
 
     /**
      * rate-class. Name of the configured traffic rate class.
@@ -337,7 +431,9 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rateClass() { return readText("rate-class"); }
+    public Optional<String> rateClass() {
+        return readText("rate-class");
+    }
 
     /**
      * rate-limit. Maximum accepted connection rate per second. Default: <code>0</code>.
@@ -345,31 +441,42 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rateLimit() { return readText("rate-limit"); }
+    public Optional<String> rateLimit() {
+        return readText("rate-limit");
+    }
 
     /**
-     * rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: <code>0</code>.
+     * rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The
+     * value 0 means the full address. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong rateLimitDstMask() { return readInteger("rate-limit-dst-mask"); }
+    public OptionalLong rateLimitDstMask() {
+        return readInteger("rate-limit-dst-mask");
+    }
 
     /**
-     * rate-limit-mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: <code>object</code>.
+     * rate-limit-mode. Selects whether rate limits are grouped by virtual, source address,
+     * destination address, or a combination. Default: <code>object</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> rateLimitMode() { return readText("rate-limit-mode"); }
+    public Optional<String> rateLimitMode() {
+        return readText("rate-limit-mode");
+    }
 
     /**
-     * rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: <code>0</code>.
+     * rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The
+     * value 0 means the full address. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong rateLimitSrcMask() { return readInteger("rate-limit-src-mask"); }
+    public OptionalLong rateLimitSrcMask() {
+        return readInteger("rate-limit-src-mask");
+    }
 
     /**
      * reject. Rejects traffic addressed to this virtual. Default: <code>pool-based</code>.
@@ -377,15 +484,20 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> reject() { return readFlag("reject"); }
+    public Optional<Boolean> reject() {
+        return readFlag("reject");
+    }
 
     /**
-     * service-down-immediate-action. Action on a new client SYN while the virtual is unavailable. Default: <code>none</code>.
+     * service-down-immediate-action. Action on a new client SYN while the virtual is unavailable.
+     * Default: <code>none</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> serviceDownImmediateAction() { return readText("service-down-immediate-action"); }
+    public Optional<String> serviceDownImmediateAction() {
+        return readText("service-down-immediate-action");
+    }
 
     /**
      * service-policy. Attached service policy name.
@@ -393,15 +505,20 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> servicePolicy() { return readText("service-policy"); }
+    public Optional<String> servicePolicy() {
+        return readText("service-policy");
+    }
 
     /**
-     * snat. Legacy SNAT automap setting. Use the source address translation group on supported builds.
+     * snat. Legacy SNAT automap setting. Use the source address translation group on supported
+     * builds.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> snat() { return readText("snat"); }
+    public Optional<String> snat() {
+        return readText("snat");
+    }
 
     /**
      * snatpool. Legacy SNAT pool name. See the source address translation group.
@@ -409,23 +526,31 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> snatpool() { return readText("snatpool"); }
+    public Optional<String> snatpool() {
+        return readText("snatpool");
+    }
 
     /**
-     * source-port. Controls whether source ports are preserved or translated. Default: <code>preserve</code>.
+     * source-port. Controls whether source ports are preserved or translated. Default: <code>
+     * preserve</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> sourcePort() { return readText("source-port"); }
+    public Optional<String> sourcePort() {
+        return readText("source-port");
+    }
 
     /**
-     * stateless. Distributes packets without retaining connection state. Default: <code>pool-based</code>.
+     * stateless. Distributes packets without retaining connection state. Default: <code>pool-based
+     * </code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> stateless() { return readFlag("stateless"); }
+    public Optional<Boolean> stateless() {
+        return readFlag("stateless");
+    }
 
     /**
      * syn-cookie-status. TMM-reported SYN cookie status. Default: <code>not-activated</code>.
@@ -433,7 +558,9 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> synCookieStatus() { return readText("syn-cookie-status"); }
+    public Optional<String> synCookieStatus() {
+        return readText("syn-cookie-status");
+    }
 
     /**
      * throughput-capacity. Virtual-server throughput capacity, expressed in Mbps.
@@ -441,39 +568,53 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong throughputCapacity() { return readInteger("throughput-capacity"); }
+    public OptionalLong throughputCapacity() {
+        return readInteger("throughput-capacity");
+    }
 
     /**
-     * traffic-acceleration-status. Shows whether the virtual uses a traffic acceleration profile. The system sets this value. Default: <code>none</code>.
+     * traffic-acceleration-status. Shows whether the virtual uses a traffic acceleration profile.
+     * The system sets this value. Default: <code>none</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> trafficAccelerationStatus() { return readText("traffic-acceleration-status"); }
+    public Optional<String> trafficAccelerationStatus() {
+        return readText("traffic-acceleration-status");
+    }
 
     /**
-     * translate-address. Controls destination address translation to a pool member. Default: <code>enabled</code>.
+     * translate-address. Controls destination address translation to a pool member. Default: <code>
+     * enabled</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> translateAddress() { return readText("translate-address"); }
+    public Optional<String> translateAddress() {
+        return readText("translate-address");
+    }
 
     /**
-     * translate-port. Controls destination port translation to a pool member. Default: <code>enabled</code>.
+     * translate-port. Controls destination port translation to a pool member. Default: <code>
+     * enabled</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> translatePort() { return readText("translate-port"); }
+    public Optional<String> translatePort() {
+        return readText("translate-port");
+    }
 
     /**
-     * transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation.
+     * transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and
+     * thus disables Layer 3 address translation.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> transparentNexthop() { return readText("transparent-nexthop"); }
+    public Optional<String> transparentNexthop() {
+        return readText("transparent-nexthop");
+    }
 
     /**
      * urldb-feed-policy. Legacy attached URL database feed policy.
@@ -481,7 +622,9 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> urldbFeedPolicy() { return readText("urldb-feed-policy"); }
+    public Optional<String> urldbFeedPolicy() {
+        return readText("urldb-feed-policy");
+    }
 
     /**
      * vlans-disabled. Interprets the selected VLAN list as a deny list for this virtual.
@@ -489,7 +632,9 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> vlansDisabled() { return readFlag("vlans-disabled"); }
+    public Optional<Boolean> vlansDisabled() {
+        return readFlag("vlans-disabled");
+    }
 
     /**
      * vs-index. Unique index that the system gives to the virtual. Default: <code>0</code>.
@@ -497,7 +642,9 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong vsIndex() { return readInteger("vs-index"); }
+    public OptionalLong vsIndex() {
+        return readInteger("vs-index");
+    }
 
     /**
      * fw-active. The device sets it.
@@ -505,7 +652,9 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fwActive() { return readText("fw-active"); }
+    public Optional<String> fwActive() {
+        return readText("fw-active");
+    }
 
     /**
      * fw-enforced-policy-rules.
@@ -513,7 +662,9 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fwEnforcedPolicyRules() { return readText("fw-enforced-policy-rules"); }
+    public Optional<String> fwEnforcedPolicyRules() {
+        return readText("fw-enforced-policy-rules");
+    }
 
     /**
      * fw-staged-policy-rules.
@@ -521,7 +672,9 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> fwStagedPolicyRules() { return readText("fw-staged-policy-rules"); }
+    public Optional<String> fwStagedPolicyRules() {
+        return readText("fw-staged-policy-rules");
+    }
 
     /**
      * policies.
@@ -529,15 +682,20 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> policies() { return readNames("policies"); }
+    public Optional<List<String>> policies() {
+        return readNames("policies");
+    }
 
     /**
-     * profiles. Profiles associated with the virtual. REST can return these as a subcollection reference.
+     * profiles. Profiles associated with the virtual. REST can return these as a subcollection
+     * reference.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> profiles() { return readText("profiles"); }
+    public Optional<String> profiles() {
+        return readText("profiles");
+    }
 
     /**
      * security-nat-rules.
@@ -545,7 +703,9 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> securityNatRules() { return readText("security-nat-rules"); }
+    public Optional<String> securityNatRules() {
+        return readText("security-nat-rules");
+    }
 
     /**
      * auth.
@@ -553,7 +713,9 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> auth() { return readNames("auth"); }
+    public Optional<List<String>> auth() {
+        return readNames("auth");
+    }
 
     /**
      * related-rules.
@@ -561,7 +723,9 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> relatedRules() { return readNames("related-rules"); }
+    public Optional<List<String>> relatedRules() {
+        return readNames("related-rules");
+    }
 
     /**
      * security-log-profiles.
@@ -569,7 +733,9 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> securityLogProfiles() { return readNames("security-log-profiles"); }
+    public Optional<List<String>> securityLogProfiles() {
+        return readNames("security-log-profiles");
+    }
 
     /**
      * traffic-classes.
@@ -577,5 +743,7 @@ public final class Virtual extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<List<String>> trafficClasses() { return readNames("traffic-classes"); }
+    public Optional<List<String>> trafficClasses() {
+        return readNames("traffic-classes");
+    }
 }

@@ -65,7 +65,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -110,7 +112,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -164,12 +168,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -199,7 +207,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -237,7 +247,8 @@ extension Analytics {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.ApplicationSecurityAnomaliesReport")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Analytics.ApplicationSecurityAnomaliesReport")
             self.observation = observation
         }
 
@@ -262,7 +273,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -307,7 +320,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -326,7 +341,8 @@ extension Analytics {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.ApplicationSecurityAnomaliesScheduledReport")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Analytics.ApplicationSecurityAnomaliesScheduledReport")
             self.observation = observation
         }
 
@@ -361,12 +377,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -396,7 +416,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -415,7 +437,8 @@ extension Analytics {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.ApplicationSecurityIncidentsReport")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Analytics.ApplicationSecurityIncidentsReport")
             self.observation = observation
         }
 
@@ -440,7 +463,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -485,7 +510,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -529,7 +556,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -574,7 +603,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -593,7 +624,8 @@ extension Analytics {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.ApplicationSecurityNetworkScheduledReport")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Analytics.ApplicationSecurityNetworkScheduledReport")
             self.observation = observation
         }
 
@@ -628,12 +660,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -663,7 +699,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -707,7 +745,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -752,7 +792,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -771,7 +813,8 @@ extension Analytics {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.ApplicationSecurityScheduledReport")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Analytics.ApplicationSecurityScheduledReport")
             self.observation = observation
         }
 
@@ -806,12 +849,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -841,7 +888,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -885,7 +934,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -930,7 +981,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -984,12 +1037,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -1019,7 +1076,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -1063,7 +1122,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -1108,7 +1169,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -1162,12 +1225,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -1197,7 +1264,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -1241,7 +1310,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -1286,7 +1357,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -1330,7 +1403,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -1375,7 +1450,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -1419,7 +1496,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -1464,7 +1543,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -1518,12 +1599,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -1553,7 +1638,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -1597,7 +1684,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -1642,7 +1731,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -1762,7 +1853,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -1807,7 +1900,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -1861,12 +1956,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -1896,7 +1995,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -1978,7 +2079,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -2023,7 +2126,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -2077,12 +2182,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -2112,7 +2221,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -2156,7 +2267,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -2201,7 +2314,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -2245,7 +2360,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -2290,7 +2407,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -2334,7 +2453,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -2379,7 +2500,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -2423,7 +2546,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -2468,7 +2593,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -2550,7 +2677,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -2595,7 +2724,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -2649,12 +2780,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -2684,7 +2819,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -2728,7 +2865,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -2773,7 +2912,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -2827,12 +2968,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -2862,7 +3007,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -2906,7 +3053,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -2951,7 +3100,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -2995,7 +3146,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -3040,7 +3193,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -3084,7 +3239,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -3129,7 +3286,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -3173,7 +3332,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -3218,7 +3379,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -3295,7 +3458,9 @@ extension Analytics {
 
         /// disable-all-internal-logging. Default: `disabled`.
         public var disableAllInternalLogging: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "disable-all-internal-logging") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "disable-all-internal-logging")
+            }
         }
 
         /// ecm-address.
@@ -3310,7 +3475,9 @@ extension Analytics {
 
         /// external-logging-publisher.
         public var externalLoggingPublisher: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "external-logging-publisher") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "external-logging-publisher")
+            }
         }
 
         /// tm-name.
@@ -3374,7 +3541,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -3419,7 +3588,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -3453,17 +3624,23 @@ extension Analytics {
 
         /// cent-report-destination-id.
         public var centReportDestinationId: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "cent-report-destination-id") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "cent-report-destination-id")
+            }
         }
 
         /// cent-report-destination-type. Default: `none`.
         public var centReportDestinationType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "cent-report-destination-type") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "cent-report-destination-type")
+            }
         }
 
         /// drilldown-entities.
         public var drilldownEntities: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "drilldown-entities") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "drilldown-entities")
+            }
         }
 
         /// drilldown-values.
@@ -3473,7 +3650,9 @@ extension Analytics {
 
         /// entity-show-count. Default: `10`.
         public var entityShowCount: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "entity-show-count") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "entity-show-count")
+            }
         }
 
         /// gui-pagecode.
@@ -3552,7 +3731,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -3597,7 +3778,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -3651,12 +3834,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -3686,7 +3873,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -3730,7 +3919,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -3775,7 +3966,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -3829,12 +4022,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -3864,7 +4061,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -3908,7 +4107,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -3953,7 +4154,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -4007,12 +4210,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -4042,7 +4249,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -4086,7 +4295,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -4131,7 +4342,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -4185,12 +4398,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -4220,7 +4437,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -4283,7 +4502,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -4328,7 +4549,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -4382,12 +4605,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -4417,7 +4644,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -4461,7 +4690,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -4506,7 +4737,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -4560,12 +4793,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -4595,7 +4832,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -4629,12 +4868,16 @@ extension Analytics {
 
         /// first-rule-number.
         public var firstRuleNumber: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "first-rule-number") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "first-rule-number")
+            }
         }
 
         /// number-of-rules.
         public var numberOfRules: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "number-of-rules") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "number-of-rules")
+            }
         }
 
         /// range.
@@ -4683,7 +4926,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -4728,7 +4973,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -4782,12 +5029,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -4817,7 +5068,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -4861,7 +5114,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -4906,7 +5161,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -4960,12 +5217,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -4995,7 +5256,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -5024,7 +5287,9 @@ extension Analytics {
 
         /// absolute-time-range.
         public var absoluteTimeRange: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "absolute-time-range") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "absolute-time-range")
+            }
         }
 
         /// app-service.
@@ -5049,17 +5314,23 @@ extension Analytics {
 
         /// has-irrelevant-proxy-log-fields. Default: `disabled`.
         public var hasIrrelevantProxyLogFields: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "has-irrelevant-proxy-log-fields") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "has-irrelevant-proxy-log-fields")
+            }
         }
 
         /// irrelevant-fields-msg.
         public var irrelevantFieldsMsg: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "irrelevant-fields-msg") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "irrelevant-fields-msg")
+            }
         }
 
         /// is-proxy-log-filter. Default: `disabled`.
         public var isProxyLogFilter: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "is-proxy-log-filter") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "is-proxy-log-filter")
+            }
         }
 
         /// limit. Default: `10`.
@@ -5094,7 +5365,9 @@ extension Analytics {
 
         /// relative-time-range. Default: `0`.
         public var relativeTimeRange: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "relative-time-range") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "relative-time-range")
+            }
         }
 
         /// request-type. Default: `regular`.
@@ -5143,7 +5416,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -5188,7 +5463,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -5242,12 +5519,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -5277,7 +5558,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -5340,7 +5623,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -5385,7 +5670,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -5404,7 +5691,8 @@ extension Analytics {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.ProtocolSecurityHttpScheduledReport")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Analytics.ProtocolSecurityHttpScheduledReport")
             self.observation = observation
         }
 
@@ -5439,12 +5727,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -5474,7 +5766,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -5518,7 +5812,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -5563,7 +5859,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -5617,12 +5915,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -5652,7 +5954,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -5696,7 +6000,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -5741,7 +6047,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -5785,7 +6093,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -5830,7 +6140,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -5884,12 +6196,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -5919,7 +6235,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -5963,7 +6281,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -6008,7 +6328,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -6062,12 +6384,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -6097,7 +6423,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -6116,7 +6444,8 @@ extension Analytics {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.SslOrchestratorServiceVirtualReport")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Analytics.SslOrchestratorServiceVirtualReport")
             self.observation = observation
         }
 
@@ -6135,7 +6464,8 @@ extension Analytics {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.SslOrchestratorServiceVirtualScheduledReport")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Analytics.SslOrchestratorServiceVirtualScheduledReport")
             self.observation = observation
         }
 
@@ -6179,7 +6509,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -6224,7 +6556,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -6278,12 +6612,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -6313,7 +6651,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -6357,7 +6697,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -6402,7 +6744,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -6456,12 +6800,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -6491,7 +6839,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -6535,7 +6885,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -6580,7 +6932,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -6634,12 +6988,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -6669,7 +7027,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -6713,7 +7073,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -6758,7 +7120,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -6802,7 +7166,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -6847,7 +7213,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -6901,12 +7269,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -6936,7 +7308,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -6980,7 +7354,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -7025,7 +7401,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -7079,12 +7457,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -7114,7 +7496,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -7158,7 +7542,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -7203,7 +7589,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -7247,7 +7635,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -7292,7 +7682,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -7311,7 +7703,8 @@ extension Analytics {
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
         public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Analytics.TrafficClassificationScheduledReport")
+            try BigipModel._Read.check(
+                observation, Self.kind, "BigipModel.Analytics.TrafficClassificationScheduledReport")
             self.observation = observation
         }
 
@@ -7346,12 +7739,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -7381,7 +7778,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -7425,7 +7824,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -7470,7 +7871,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -7524,12 +7927,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -7559,7 +7966,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -7622,7 +8031,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -7667,7 +8078,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -7721,12 +8134,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -7756,7 +8173,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.
@@ -7800,7 +8219,9 @@ extension Analytics {
 
         /// displayed-measure.
         public var displayedMeasure: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "displayed-measure") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "displayed-measure")
+            }
         }
 
         /// drilldown.
@@ -7845,7 +8266,9 @@ extension Analytics {
 
         /// smtp-config-override.
         public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "smtp-config-override") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "smtp-config-override")
+            }
         }
 
         /// view-by.
@@ -7899,12 +8322,16 @@ extension Analytics {
 
         /// last-failure-time. Default: `0`.
         public var lastFailureTime: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-failure-time") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-failure-time")
+            }
         }
 
         /// last-run-error-message.
         public var lastRunErrorMessage: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-run-error-message") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "last-run-error-message")
+            }
         }
 
         /// last-run-status. Default: `none`.
@@ -7934,7 +8361,9 @@ extension Analytics {
 
         /// predefined-report-name.
         public var predefinedReportName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "predefined-report-name") }
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "predefined-report-name")
+            }
         }
 
         /// smtp-config.

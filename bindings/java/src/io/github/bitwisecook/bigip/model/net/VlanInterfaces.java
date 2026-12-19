@@ -5,12 +5,13 @@
 
 package io.github.bitwisecook.bigip.model.net;
 
-import java.util.Map;
-import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * net/vlan/interfaces.
@@ -30,7 +31,9 @@ public final class VlanInterfaces extends TypedObject {
      * @param observation observation from a view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public VlanInterfaces(Observation observation) { super(KIND, ACCESS, observation); }
+    public VlanInterfaces(Observation observation) {
+        super(KIND, ACCESS, observation);
+    }
 
     /**
      * Returns each object of this kind in a view.
@@ -38,7 +41,9 @@ public final class VlanInterfaces extends TypedObject {
      * @param view view
      * @return each object by its full name, in key order
      */
-    public static Map<String, VlanInterfaces> allIn(View view) { return all(view, KIND, VlanInterfaces::new); }
+    public static Map<String, VlanInterfaces> allIn(View view) {
+        return all(view, KIND, VlanInterfaces::new);
+    }
 
     /**
      * app-service.
@@ -46,7 +51,9 @@ public final class VlanInterfaces extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<String> appService() {
+        return readText("app-service");
+    }
 
     /**
      * tag-mode. Default: <code>none</code>.
@@ -54,7 +61,9 @@ public final class VlanInterfaces extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> tagMode() { return readText("tag-mode"); }
+    public Optional<String> tagMode() {
+        return readText("tag-mode");
+    }
 
     /**
      * tagged. Default: <code>false</code>.
@@ -62,7 +71,9 @@ public final class VlanInterfaces extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> tagged() { return readFlag("tagged"); }
+    public Optional<Boolean> tagged() {
+        return readFlag("tagged");
+    }
 
     /**
      * untagged. Default: <code>false</code>.
@@ -70,5 +81,7 @@ public final class VlanInterfaces extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<Boolean> untagged() { return readFlag("untagged"); }
+    public Optional<Boolean> untagged() {
+        return readFlag("untagged");
+    }
 }
