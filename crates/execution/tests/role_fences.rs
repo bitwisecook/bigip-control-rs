@@ -9,10 +9,10 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use bigip_adaptor::access::{Access, AccountRef, LoginShell, Partition};
+use bigip_adaptor::codec::rest::{RestCodec, pool};
 use bigip_adaptor::port::{
     FENCE_GROUP, Fence, Guarantee, Outcome, Receipt, Recorder, Transactions,
 };
-use bigip_adaptor::codec::rest::{RestCodec, pool};
 use bigip_adaptor::{Appliance, Bound, Preview, Writes};
 use bigip_call::{Call, Class, Problem};
 use bigip_execution::{Executor, MemoryStore, RunState};
@@ -89,7 +89,11 @@ fn a_manager_makes_a_data_group_for_each_fence() {
         "{}",
         unit.fence
     );
-    assert_eq!(unit.route, bigip_adaptor::codec::rest::ROUTE, "the whole pool");
+    assert_eq!(
+        unit.route,
+        bigip_adaptor::codec::rest::ROUTE,
+        "the whole pool"
+    );
 }
 
 #[test]

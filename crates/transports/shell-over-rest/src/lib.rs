@@ -100,7 +100,11 @@ pub fn finished(result: &str) -> Result<(String, i32), Problem> {
 }
 
 fn refused(message: &str) -> Problem {
-    Problem::new(Class::Unsupported, "bigip.transport.shell-over-rest", message)
+    Problem::new(
+        Class::Unsupported,
+        "bigip.transport.shell-over-rest",
+        message,
+    )
 }
 
 impl<E: HttpExchange> ShellCarrier for ShellOverRest<E> {

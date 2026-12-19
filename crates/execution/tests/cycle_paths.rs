@@ -7,8 +7,8 @@
 use std::sync::Mutex;
 
 use bigip_adaptor::audit::Verdict;
-use bigip_adaptor::port::{Outcome, Proof, Receipt, Recorder, Step, Transactions};
 use bigip_adaptor::codec::rest::{RestCodec, access_apply_unit, waf_bulk_unit};
+use bigip_adaptor::port::{Outcome, Proof, Receipt, Recorder, Step, Transactions};
 use bigip_call::{Call, Problem};
 use bigip_object::ObjectRef;
 use bigip_transport_fixture::Device;

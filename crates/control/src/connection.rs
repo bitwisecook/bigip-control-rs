@@ -450,7 +450,10 @@ impl HttpExchange for Connection {
     }
 
     fn protects_secrets(&self) -> bool {
-        self.0.http.as_ref().is_some_and(HttpExchange::protects_secrets)
+        self.0
+            .http
+            .as_ref()
+            .is_some_and(HttpExchange::protects_secrets)
     }
 
     fn batch(&self, call: &Call, requests: &[HttpRequest]) -> Result<Vec<HttpReply>, Problem> {

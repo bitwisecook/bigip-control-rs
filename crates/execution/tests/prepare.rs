@@ -7,9 +7,9 @@
 
 use std::sync::Arc;
 
+use bigip_adaptor::codec::rest::{RestCodec, pool};
 use bigip_adaptor::lock::{LockOp, held_group, lock_group};
 use bigip_adaptor::port::Transactions;
-use bigip_adaptor::codec::rest::{RestCodec, pool};
 use bigip_adaptor::{Appliance, Bound, Writes};
 use bigip_call::{Call, RunRef};
 use bigip_execution::{Executor, LockState, MemoryStore, RunState};

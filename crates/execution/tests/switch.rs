@@ -7,9 +7,9 @@
 
 use std::sync::Arc;
 
-use bigip_adaptor::port::{Outcome, Receipt, Recorder, Transactions, Unit};
 use bigip_adaptor::codec::rest::{RestCodec, pool};
 use bigip_adaptor::codec::tmsh::TmshCodec;
+use bigip_adaptor::port::{Outcome, Receipt, Recorder, Transactions, Unit};
 use bigip_adaptor::{Appliance, Bound, Source, Writes};
 use bigip_call::{Call, Problem};
 use bigip_execution::{Executor, MemoryStore, RunState};

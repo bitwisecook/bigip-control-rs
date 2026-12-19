@@ -4,10 +4,10 @@
 //! The lock pair through each codec, as the lab table of layers.md "Locks"
 //! gives it: each change by a token that is gone fails as a whole.
 
-use bigip_adaptor::lock::{held_group, lock_group};
-use bigip_adaptor::port::Transactions;
 use bigip_adaptor::codec::rest::RestCodec;
 use bigip_adaptor::codec::tmsh::TmshCodec;
+use bigip_adaptor::lock::{held_group, lock_group};
+use bigip_adaptor::port::Transactions;
 use bigip_call::{Call, Class};
 use bigip_object::ObjectRef;
 use bigip_transport_fixture::Device;

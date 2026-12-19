@@ -357,8 +357,7 @@ impl<E: HttpExchange> RestDriver<E> {
     /// # Errors
     /// The problem of the first path that failed.
     pub fn get_all(&self, call: &Call, paths: &[String]) -> Result<Vec<Value>, Problem> {
-        let requests: Vec<HttpRequest> =
-            paths.iter().map(|p| HttpRequest::new("GET", p)).collect();
+        let requests: Vec<HttpRequest> = paths.iter().map(|p| HttpRequest::new("GET", p)).collect();
         let mut tries = bigip_call::Retrying::new(call, steps::READ.class);
         loop {
             call.check()?;
@@ -776,10 +775,7 @@ mod tests {
     #[test]
     fn a_collection_is_read_page_by_page() {
         let first: Vec<Value> = (0..PAGE).map(|n| json!({"id": n})).collect();
-        let driver = script(&[
-            json!({"items": first}),
-            json!({"items": [{"id": "last"}]}),
-        ]);
+        let driver = script(&[json!({"items": first}), json!({"items": [{"id": "last"}]})]);
         let items = driver
             .collection(&Call::new(), "/mgmt/tm/asm/policies/a/urls")
             .unwrap();
@@ -818,10 +814,7 @@ mod tests {
 
     #[test]
     fn a_task_is_followed_until_the_test_of_the_caller_holds() {
-        let driver = script(&[
-            json!({"status": "RUNNING"}),
-            json!({"status": "FINISHED"}),
-        ]);
+        let driver = script(&[json!({"status": "RUNNING"}), json!({"status": "FINISHED"})]);
         let task = driver
             .follow(&Call::new(), "/t/1", Duration::from_secs(5), |t| {
                 t["status"] == "FINISHED"
@@ -832,7 +825,10 @@ mod tests {
 
     #[test]
     fn a_query_value_is_percent_encoded() {
-        assert_eq!(encode("fullPath eq '/P/wp'"), "fullPath%20eq%20%27%2FP%2Fwp%27");
+        assert_eq!(
+            encode("fullPath eq '/P/wp'"),
+            "fullPath%20eq%20%27%2FP%2Fwp%27"
+        );
     }
 
     #[test]
