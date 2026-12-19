@@ -9192,6 +9192,8 @@ export class Virtual extends $kinds.KindObject {
   get vlansEnabled(): boolean | null;
   /** Traffic matching criteria. */
   get trafficMatchingCriteria(): string | null;
+  /** ACME HTTP-01 challenge. Default: `disabled`. */
+  get acmev2Challenge(): string | null;
   /** address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: `yes`. */
   get addressStatus(): string | null;
   /** app-service. Application service that owns the object. */
@@ -9362,6 +9364,11 @@ export class VirtualEdit extends $kinds.KindEdit {
   set trafficMatchingCriteria(value: $kinds.LinkInput);
   /** Clears `traffic-matching-criteria`. */
   clearTrafficMatchingCriteria(): void;
+  /** ACME HTTP-01 challenge. Default: `disabled`. */
+  get acmev2Challenge(): never;
+  set acmev2Challenge(value: string);
+  /** Clears `acmev2-challenge`. */
+  clearAcmev2Challenge(): void;
   /** address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: `yes`. */
   get addressStatus(): never;
   set addressStatus(value: string);

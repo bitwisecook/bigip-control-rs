@@ -10731,6 +10731,8 @@ public:
     ::std::optional<bool> vlans_enabled() const { return flag_("vlans-enabled"); }
     /** Traffic matching criteria. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> traffic_matching_criteria() const { return text_("traffic-matching-criteria"); }
+    /** ACME HTTP-01 challenge. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> acmev2_challenge() const { return text_("acmev2-challenge"); }
     /** address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: `yes`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> address_status() const { return text_("address-status"); }
     /** app-service. Application service that owns the object. @throws bigip::not_loaded_error If the load did not read it. */
@@ -10901,6 +10903,10 @@ public:
     void traffic_matching_criteria(::std::string_view value) { assign_("traffic-matching-criteria", ::bigip::Value(value)); }
     /** Gives `traffic-matching-criteria` back its default. */
     void clear_traffic_matching_criteria() { unset_("traffic-matching-criteria"); }
+    /** Sets `acmev2-challenge`. */
+    void acmev2_challenge(::std::string_view value) { assign_("acmev2-challenge", ::bigip::Value(value)); }
+    /** Gives `acmev2-challenge` back its default. */
+    void clear_acmev2_challenge() { unset_("acmev2-challenge"); }
     /** Sets `address-status`. */
     void address_status(::std::string_view value) { assign_("address-status", ::bigip::Value(value)); }
     /** Gives `address-status` back its default. */

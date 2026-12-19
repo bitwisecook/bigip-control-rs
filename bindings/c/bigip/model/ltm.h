@@ -18010,6 +18010,10 @@ static inline bigip_got bigip_ltm_virtual_get_vlans_enabled(bigip_ltm_virtual ob
 static inline bigip_got bigip_ltm_virtual_get_traffic_matching_criteria(bigip_ltm_virtual object, const char **value) {
     return bigip_model_text(object.observation, "traffic-matching-criteria", value);
 }
+/** ACME HTTP-01 challenge. Default: `disabled`. */
+static inline bigip_got bigip_ltm_virtual_get_acmev2_challenge(bigip_ltm_virtual object, const char **value) {
+    return bigip_model_text(object.observation, "acmev2-challenge", value);
+}
 /** address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: `yes`. */
 static inline bigip_got bigip_ltm_virtual_get_address_status(bigip_ltm_virtual object, const char **value) {
     return bigip_model_text(object.observation, "address-status", value);
@@ -18318,6 +18322,14 @@ static inline bigip_result bigip_ltm_virtual_set_traffic_matching_criteria(bigip
 /** Gives `traffic-matching-criteria` back its default. */
 static inline bigip_result bigip_ltm_virtual_clear_traffic_matching_criteria(bigip_ltm_virtual_edit edit, bigip_error **error) {
     return bigip_model_clear(&edit.edit, "traffic-matching-criteria", error);
+}
+/** Sets `acmev2-challenge`. */
+static inline bigip_result bigip_ltm_virtual_set_acmev2_challenge(bigip_ltm_virtual_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "acmev2-challenge", value, error);
+}
+/** Gives `acmev2-challenge` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_acmev2_challenge(bigip_ltm_virtual_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "acmev2-challenge", error);
 }
 /** Sets `address-status`. */
 static inline bigip_result bigip_ltm_virtual_set_address_status(bigip_ltm_virtual_edit edit, const char *value, bigip_error **error) {

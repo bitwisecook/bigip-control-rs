@@ -19821,6 +19821,11 @@ extension Ltm {
             get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "traffic-matching-criteria") }
         }
 
+        /// ACME HTTP-01 challenge. Default: `disabled`.
+        public var acmev2Challenge: Swift.String? {
+            get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "acmev2-challenge") }
+        }
+
         /// address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: `yes`.
         public var addressStatus: Swift.String? {
             get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "address-status") }
@@ -20166,6 +20171,11 @@ extension Ltm {
         public func set(trafficMatchingCriteria value: Swift.String) throws(BigipControl.BigipError) { try _target.set("traffic-matching-criteria", .text(value)) }
         /// Gives `traffic-matching-criteria` back its default.
         public func clearTrafficMatchingCriteria() throws(BigipControl.BigipError) { try _target.clear("traffic-matching-criteria") }
+
+        /// Sets `acmev2-challenge`.
+        public func set(acmev2Challenge value: Swift.String) throws(BigipControl.BigipError) { try _target.set("acmev2-challenge", .text(value)) }
+        /// Gives `acmev2-challenge` back its default.
+        public func clearAcmev2Challenge() throws(BigipControl.BigipError) { try _target.clear("acmev2-challenge") }
 
         /// Sets `address-status`.
         public func set(addressStatus value: Swift.String) throws(BigipControl.BigipError) { try _target.set("address-status", .text(value)) }

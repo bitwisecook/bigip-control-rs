@@ -9407,6 +9407,9 @@ val Virtual.vlansEnabled: Boolean? get() = vlansEnabled().orElse(null)
 /** Traffic matching criteria. */
 val Virtual.trafficMatchingCriteria: String? get() = trafficMatchingCriteria().orElse(null)
 
+/** ACME HTTP-01 challenge. Default: `disabled`. */
+val Virtual.acmev2Challenge: String? get() = acmev2Challenge().orElse(null)
+
 /** address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: `yes`. */
 val Virtual.addressStatus: String? get() = addressStatus().orElse(null)
 
@@ -9627,6 +9630,11 @@ var VirtualEdit.vlansEnabled: Boolean
 var VirtualEdit.trafficMatchingCriteria: String
     get() = writeOnly("traffic-matching-criteria")
     set(value) = setTrafficMatchingCriteria(value)
+
+/** ACME HTTP-01 challenge. Default: `disabled`. */
+var VirtualEdit.acmev2Challenge: String
+    get() = writeOnly("acmev2-challenge")
+    set(value) = setAcmev2Challenge(value)
 
 /** address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: `yes`. */
 var VirtualEdit.addressStatus: String

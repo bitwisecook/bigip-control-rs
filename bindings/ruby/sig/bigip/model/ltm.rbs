@@ -11326,6 +11326,9 @@ module BigIP
         # Traffic matching criteria.
         def traffic_matching_criteria: () -> String?
 
+        # ACME HTTP-01 challenge. Default: <tt>disabled</tt>.
+        def acmev2_challenge: () -> String?
+
         # address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: <tt>yes</tt>.
         def address_status: () -> String?
 
@@ -11549,6 +11552,11 @@ module BigIP
         def traffic_matching_criteria=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
         # Clears <tt>traffic-matching-criteria</tt>.
         def clear_traffic_matching_criteria: () -> self
+
+        # ACME HTTP-01 challenge. Default: <tt>disabled</tt>.
+        def acmev2_challenge=: (String value) -> String
+        # Clears <tt>acmev2-challenge</tt>.
+        def clear_acmev2_challenge: () -> self
 
         # address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: <tt>yes</tt>.
         def address_status=: (String value) -> String

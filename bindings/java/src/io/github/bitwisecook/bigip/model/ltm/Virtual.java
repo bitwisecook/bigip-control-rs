@@ -124,6 +124,14 @@ public final class Virtual extends TypedObject {
     public Optional<String> trafficMatchingCriteria() { return readText("traffic-matching-criteria"); }
 
     /**
+     * ACME HTTP-01 challenge. Default: <code>disabled</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> acmev2Challenge() { return readText("acmev2-challenge"); }
+
+    /**
      * address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: <code>yes</code>.
      *
      * @return the value, or empty when it is not set or is null

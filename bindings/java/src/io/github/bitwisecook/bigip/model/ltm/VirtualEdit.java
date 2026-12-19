@@ -158,6 +158,18 @@ public final class VirtualEdit extends Edit {
     public void clearTrafficMatchingCriteria() { clearField("traffic-matching-criteria"); }
 
     /**
+     * Sets: ACME HTTP-01 challenge. Default: <code>disabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearAcmev2Challenge</code>
+     */
+    public void setAcmev2Challenge(String value) { change("acmev2-challenge", value, "clearAcmev2Challenge"); }
+
+    /**
+     * Clears <code>acmev2-challenge</code>: the field takes its default.
+     */
+    public void clearAcmev2Challenge() { clearField("acmev2-challenge"); }
+
+    /**
      * Sets: address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: <code>yes</code>.
      *
      * @param value the value. Null is refused: call <code>clearAddressStatus</code>

@@ -4074,6 +4074,7 @@
             vlans {vlans links 1 clear_vlans {} {}}
             vlans_enabled {vlans-enabled flag 1 clear_vlans_enabled {} {}}
             traffic_matching_criteria {traffic-matching-criteria link 1 clear_traffic_matching_criteria {} {}}
+            acmev2_challenge {acmev2-challenge text 1 clear_acmev2_challenge {} {}}
             address_status {address-status text 1 clear_address_status {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
             auto_lasthop {auto-lasthop text 1 clear_auto_lasthop {} {}}

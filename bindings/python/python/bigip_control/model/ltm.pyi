@@ -12285,6 +12285,9 @@ class Virtual(Object):
     def traffic_matching_criteria(self) -> str | None:
         """Traffic matching criteria."""
     @property
+    def acmev2_challenge(self) -> str | None:
+        """ACME HTTP-01 challenge. Default: ``disabled``."""
+    @property
     def address_status(self) -> str | None:
         """address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: ``yes``."""
     @property
@@ -12530,6 +12533,13 @@ class VirtualEdit(Edit):
         """Traffic matching criteria."""
     def clear_traffic_matching_criteria(self) -> None:
         """Clears ``traffic-matching-criteria``."""
+    @property
+    def acmev2_challenge(self) -> str | None: ...
+    @acmev2_challenge.setter
+    def acmev2_challenge(self, value: str) -> None:
+        """ACME HTTP-01 challenge. Default: ``disabled``."""
+    def clear_acmev2_challenge(self) -> None:
+        """Clears ``acmev2-challenge``."""
     @property
     def address_status(self) -> str | None: ...
     @address_status.setter

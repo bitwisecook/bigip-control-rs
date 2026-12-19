@@ -26717,6 +26717,14 @@ impl<'v> Virtual<'v> {
         self.0.text("traffic-matching-criteria")
     }
 
+    /// ACME HTTP-01 challenge. Default: `disabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn acmev2_challenge(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("acmev2-challenge")
+    }
+
     /// address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: `yes`.
     ///
     /// # Errors
@@ -27310,6 +27318,20 @@ impl VirtualEdit<'_> {
     /// Clears `traffic-matching-criteria`.
     pub fn clear_traffic_matching_criteria(&mut self) -> &mut Self {
         self.0.clear("traffic-matching-criteria");
+        self
+    }
+
+    /// Sets `acmev2-challenge`.
+    ///
+    /// ACME HTTP-01 challenge. Default: `disabled`.
+    pub fn set_acmev2_challenge(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("acmev2-challenge", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `acmev2-challenge`.
+    pub fn clear_acmev2_challenge(&mut self) -> &mut Self {
+        self.0.clear("acmev2-challenge");
         self
     }
 
