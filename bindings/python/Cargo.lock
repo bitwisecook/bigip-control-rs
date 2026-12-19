@@ -182,8 +182,11 @@ dependencies = [
  "bigip-planner",
  "bigip-secrets",
  "bigip-transport",
+ "form_urlencoded",
  "getrandom 0.4.4",
  "hex",
+ "httparse",
+ "percent-encoding",
  "serde",
  "serde_json",
  "sha2",
@@ -286,6 +289,10 @@ version = "0.1.0"
 dependencies = [
  "bigip-adaptor",
  "bigip-object",
+ "html-escape",
+ "serde",
+ "serde_yaml_ng",
+ "toml",
 ]
 
 [[package]]
@@ -375,6 +382,8 @@ dependencies = [
  "bigip-secrets",
  "bigip-transport",
  "getrandom 0.4.4",
+ "httpdate",
+ "percent-encoding",
  "serde_json",
  "zeroize",
 ]
@@ -385,6 +394,7 @@ version = "0.1.0"
 dependencies = [
  "bigip-call",
  "bigip-transport",
+ "csv",
 ]
 
 [[package]]
@@ -401,6 +411,7 @@ version = "0.1.0"
 dependencies = [
  "bigip-call",
  "bigip-transport",
+ "csv",
 ]
 
 [[package]]
@@ -409,6 +420,8 @@ version = "0.1.0"
 dependencies = [
  "bigip-call",
  "bigip-transport",
+ "cookie",
+ "form_urlencoded",
  "scraper",
 ]
 
@@ -548,7 +561,9 @@ name = "bigip-transport-fixture"
 version = "0.1.0"
 dependencies = [
  "bigip-call",
+ "bigip-conf-tree",
  "bigip-transport",
+ "form_urlencoded",
  "serde_json",
 ]
 
@@ -579,6 +594,7 @@ dependencies = [
  "base64",
  "bigip-call",
  "bigip-transport",
+ "http",
  "russh",
  "russh-sftp",
  "serde",
@@ -747,6 +763,16 @@ name = "const-oid"
 version = "0.10.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "be95d4a884358a21a199689323c29e9256b4a1b315e22f183d155422041d3a9a"
+
+[[package]]
+name = "cookie"
+version = "0.18.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6d1051564d50bd034562c2205b1757823903e6bdf5f9cc4b0bb1d3d757889010"
+dependencies = [
+ "time",
+ "version_check",
+]
 
 [[package]]
 name = "cpu-dispatch"
@@ -1227,6 +1253,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "form_urlencoded"
+version = "1.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e"
+dependencies = [
+ "percent-encoding",
+]
+
+[[package]]
 name = "fs_extra"
 version = "1.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1449,6 +1484,12 @@ checksum = "6303bc9732ae41b04cb554b844a762b4115a61bfaa81e3e83050991eeb56863f"
 dependencies = [
  "digest",
 ]
+
+[[package]]
+name = "html-escape"
+version = "0.2.15"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c9356095b4b41197bba32173600e1582792cda618f65d12f68e2e77d273413c5"
 
 [[package]]
 name = "html5ever"
@@ -2714,6 +2755,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "serde_yaml_ng"
+version = "0.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7b4db627b98b36d4203a7b458cf3573730f2bb591b28871d916dfa9efabfd41f"
+dependencies = [
+ "indexmap",
+ "itoa",
+ "ryu",
+ "serde",
+ "unsafe-libyaml",
+]
+
+[[package]]
 name = "serdect"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3329,6 +3383,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "unsafe-libyaml"
+version = "0.2.11"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "673aac59facbab8a9007c7f6108d11f63b603f7cabff99fabf650fea5c32b861"
+
+[[package]]
 name = "untrusted"
 version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3368,6 +3428,12 @@ name = "utf8-zero"
 version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b8c0a043c9540bae7c578c88f91dda8bd82e59ae27c21baca69c8b191aaf5a6e"
+
+[[package]]
+name = "version_check"
+version = "0.9.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "wasi"

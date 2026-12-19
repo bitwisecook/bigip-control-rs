@@ -89,7 +89,8 @@ impl PyFixture {
 
     /// Adds a virtual server that uses `profile`, so traffic uses it.
     fn serve(&self, virtual_server: &str, profile: &str) {
-        self.0.add_virtual(virtual_server, &["/Common/http", profile]);
+        self.0
+            .add_virtual(virtual_server, &["/Common/http", profile]);
     }
 
     /// The profiles of a virtual server.

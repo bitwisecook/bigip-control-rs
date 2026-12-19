@@ -319,11 +319,13 @@ impl CredentialProvider for PyCredentials {
         };
         Python::attach(|py| {
             let arguments = [
-                authority.into_pyobject(py).map_err(|_| failed())?.into_any(),
+                authority
+                    .into_pyobject(py)
+                    .map_err(|_| failed())?
+                    .into_any(),
                 account.into_pyobject(py).map_err(|_| failed())?.into_any(),
             ];
-            let found =
-                call_program(self.0.bind(py), &arguments, false).map_err(|_| failed())?;
+            let found = call_program(self.0.bind(py), &arguments, false).map_err(|_| failed())?;
             if found.is_none() {
                 return Err(failed());
             }

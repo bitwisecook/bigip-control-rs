@@ -20,11 +20,11 @@ use bigip_control::Error as CoreError;
 use bigip_control::blocking;
 use pyo3::prelude::*;
 
+use crate::connection::{PyProviders, drivers_of};
 use crate::device::{PyClaim, read_of};
 use crate::error::{core, raise};
 use crate::key::PyKey;
 use crate::preview::PyPreview;
-use crate::connection::{PyProviders, drivers_of};
 use crate::run::PyRunStatus;
 use crate::source::{PyPlace, add_source};
 use crate::transaction::{PyPrepared, Shared, draft_methods, run_of, shared, submit, with_draft};
@@ -505,7 +505,9 @@ impl AsyncOutcome {
     }
 
     fn get(&self) -> std::sync::MutexGuard<'_, blocking::CommitOutcome> {
-        self.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+        self.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 }
 

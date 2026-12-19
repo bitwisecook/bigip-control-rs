@@ -37,10 +37,7 @@ pub(crate) fn interface_digest() -> PyResult<String> {
 /// A field is `(name, id, form, part, part_edit, editable, clear, doc)`, where
 /// `part` and `part_edit` are the full names of the classes of a part kind.
 #[pyfunction]
-pub(crate) fn interface_module<'py>(
-    py: Python<'py>,
-    module: &str,
-) -> PyResult<Bound<'py, PyList>> {
+pub(crate) fn interface_module<'py>(py: Python<'py>, module: &str) -> PyResult<Bound<'py, PyList>> {
     let interface = interface()?;
     let Some(found) = interface.module(module) else {
         return Err(pyo3::exceptions::PyLookupError::new_err(format!(

@@ -25,10 +25,10 @@ use pyo3::{create_exception, exceptions::PyValueError, prelude::*, types::PyByte
 use serde_json::{Map, Value};
 
 use crate::call::{async_in_sync, is_async, wait};
+use crate::connection::{PyProviders, drivers_of};
 use crate::device::PyDevice;
 use crate::driver::{self, PyTransport};
 use crate::error::core;
-use crate::connection::{PyProviders, drivers_of};
 use crate::run::{PyRun, PyRunStatus};
 use crate::source::{PyPlace, add_source};
 

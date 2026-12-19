@@ -311,9 +311,7 @@ pub(crate) fn shared(tx: blocking::Transaction) -> Shared {
 ///
 /// # Errors
 /// `conflict` while another call uses the draft.
-pub(crate) fn draft(
-    tx: &Shared,
-) -> Result<MutexGuard<'_, blocking::Transaction>, CoreError> {
+pub(crate) fn draft(tx: &Shared) -> Result<MutexGuard<'_, blocking::Transaction>, CoreError> {
     match tx.tx.try_lock() {
         Ok(guard) => Ok(guard),
         Err(std::sync::TryLockError::Poisoned(poisoned)) => Ok(poisoned.into_inner()),

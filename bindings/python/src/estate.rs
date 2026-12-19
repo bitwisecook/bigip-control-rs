@@ -6,8 +6,8 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
 use bigip_control::blocking::{
-    self, Cohort, Estate, EstateStatus, EstateTransaction, PreparedEstate,
-    ReleasePolicy, Rule, ServingPath, Stage, TrafficPlan,
+    self, Cohort, Estate, EstateStatus, EstateTransaction, PreparedEstate, ReleasePolicy, Rule,
+    ServingPath, Stage, TrafficPlan,
 };
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
@@ -53,7 +53,9 @@ fn rule_of(name: String, rule: Py<PyAny>) -> (String, Rule) {
             if answer.is_none() {
                 Ok(())
             } else {
-                Err(answer.str().map_or_else(|e| e.to_string(), |s| s.to_string()))
+                Err(answer
+                    .str()
+                    .map_or_else(|e| e.to_string(), |s| s.to_string()))
             }
         })
     });
@@ -99,7 +101,12 @@ impl PyServingPath {
         clippy::needless_pass_by_value,
         reason = "pyo3 extracts a tuple by value"
     )]
-    fn new(name: String, dns: String, wide_ip: String, cohorts: (PyRef<'_, PyCohort>, PyRef<'_, PyCohort>)) -> Self {
+    fn new(
+        name: String,
+        dns: String,
+        wide_ip: String,
+        cohorts: (PyRef<'_, PyCohort>, PyRef<'_, PyCohort>),
+    ) -> Self {
         Self(ServingPath {
             name,
             dns,
@@ -195,7 +202,13 @@ impl PyEstate {
     #[pyo3(signature = (*, timeout = None))]
     fn recover(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<Vec<PyEstateStatus>> {
         let estate = self.0.clone();
-        let statuses = wait(py, timeout, false, || None, move |call| estate.recover(call))?;
+        let statuses = wait(
+            py,
+            timeout,
+            false,
+            || None,
+            move |call| estate.recover(call),
+        )?;
         Ok(statuses.into_iter().map(PyEstateStatus).collect())
     }
 
@@ -267,7 +280,9 @@ fn taken(handle: &Mutex<Option<PreparedEstate>>) -> PyResult<PreparedEstate> {
         .unwrap_or_else(PoisonError::into_inner)
         .take()
         .ok_or_else(|| {
-            pyo3::exceptions::PyRuntimeError::new_err("the prepared estate was committed or stopped")
+            pyo3::exceptions::PyRuntimeError::new_err(
+                "the prepared estate was committed or stopped",
+            )
         })
 }
 
@@ -278,7 +293,9 @@ impl PyPreparedEstate {
     fn id(&self) -> PyResult<String> {
         let handle = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         handle.as_ref().map(|p| p.id().to_owned()).ok_or_else(|| {
-            pyo3::exceptions::PyRuntimeError::new_err("the prepared estate was committed or stopped")
+            pyo3::exceptions::PyRuntimeError::new_err(
+                "the prepared estate was committed or stopped",
+            )
         })
     }
 
@@ -288,7 +305,13 @@ impl PyPreparedEstate {
     #[pyo3(signature = (*, timeout = None))]
     fn commit<'py>(&self, py: Python<'py>, timeout: Option<f64>) -> PyResult<Bound<'py, PyDict>> {
         let prepared = taken(&self.0)?;
-        let outcomes = wait(py, timeout, false, || None, move |call| prepared.commit(call))?;
+        let outcomes = wait(
+            py,
+            timeout,
+            false,
+            || None,
+            move |call| prepared.commit(call),
+        )?;
         let out = PyDict::new(py);
         for (authority, outcome) in outcomes {
             out.set_item(authority, PyCommitOutcome::new(outcome))?;
@@ -343,9 +366,17 @@ impl PyEstateTransaction {
     #[pyo3(signature = (*, timeout = None))]
     fn preview<'py>(&self, py: Python<'py>, timeout: Option<f64>) -> PyResult<Bound<'py, PyDict>> {
         let tx = Arc::clone(&self.tx);
-        let previews = wait(py, timeout, false, || None, move |call| {
-            tx.lock().unwrap_or_else(PoisonError::into_inner).preview(call)
-        })?;
+        let previews = wait(
+            py,
+            timeout,
+            false,
+            || None,
+            move |call| {
+                tx.lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .preview(call)
+            },
+        )?;
         let out = PyDict::new(py);
         for (authority, preview) in previews {
             out.set_item(authority, PyPreview(preview))?;
@@ -358,9 +389,17 @@ impl PyEstateTransaction {
     #[pyo3(signature = (*, timeout = None))]
     fn cohorts(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<Vec<PyTrafficPlan>> {
         let tx = Arc::clone(&self.tx);
-        let plans = wait(py, timeout, false, || None, move |call| {
-            tx.lock().unwrap_or_else(PoisonError::into_inner).cohorts(call)
-        })?;
+        let plans = wait(
+            py,
+            timeout,
+            false,
+            || None,
+            move |call| {
+                tx.lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .cohorts(call)
+            },
+        )?;
         Ok(plans.into_iter().map(PyTrafficPlan).collect())
     }
 
@@ -404,9 +443,17 @@ impl PyEstateTransaction {
     #[pyo3(signature = (*, timeout = None))]
     fn prepare(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<PyPreparedEstate> {
         let tx = Arc::clone(&self.tx);
-        let prepared = wait(py, timeout, false, || None, move |call| {
-            tx.lock().unwrap_or_else(PoisonError::into_inner).prepare(call)
-        })?;
+        let prepared = wait(
+            py,
+            timeout,
+            false,
+            || None,
+            move |call| {
+                tx.lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .prepare(call)
+            },
+        )?;
         Ok(PyPreparedEstate(Arc::new(Mutex::new(Some(prepared)))))
     }
 
@@ -417,9 +464,17 @@ impl PyEstateTransaction {
     #[pyo3(signature = (*, timeout = None))]
     fn commit<'py>(&self, py: Python<'py>, timeout: Option<f64>) -> PyResult<Bound<'py, PyDict>> {
         let tx = Arc::clone(&self.tx);
-        let outcomes = wait(py, timeout, false, || None, move |call| {
-            tx.lock().unwrap_or_else(PoisonError::into_inner).commit(call)
-        })?;
+        let outcomes = wait(
+            py,
+            timeout,
+            false,
+            || None,
+            move |call| {
+                tx.lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .commit(call)
+            },
+        )?;
         let out = PyDict::new(py);
         for (authority, outcome) in outcomes {
             out.set_item(authority, PyCommitOutcome::new(outcome))?;
