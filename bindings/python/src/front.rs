@@ -1267,9 +1267,80 @@ impl PyDevice {
     }
 
     /// A transaction: a draft bound to this device and its journal. No I/O.
-    #[pyo3(signature = (request_id = None))]
-    fn transaction(&self, request_id: Option<&str>) -> PyTransaction {
-        PyTransaction(shared(self.0.transaction(request_id)))
+    /// With `owner`, it changes objects for that owner; a claim of another
+    /// owner is a blocker. Without one, it changes only unclaimed objects.
+    #[pyo3(signature = (request_id = None, *, owner = None))]
+    fn transaction(&self, request_id: Option<&str>, owner: Option<&str>) -> PyTransaction {
+        let mut tx = self.0.transaction(request_id);
+        if let Some(owner) = owner {
+            tx.set_owner(owner);
+        }
+        PyTransaction(shared(tx))
+    }
+
+    /// Records ownership claims of existing objects, with no change to their
+    /// fields: the live revision, the managed fields, the actor and the
+    /// approval. With `expected`, each object must be as that view read it.
+    #[pyo3(signature = (keys, *, owner, managed = Vec::new(), actor, approval, expected = None, timeout = None))]
+    #[expect(clippy::too_many_arguments, reason = "the keyword arguments of Python")]
+    fn adopt(
+        &self,
+        py: Python<'_>,
+        keys: Vec<PyKey>,
+        owner: String,
+        managed: Vec<String>,
+        actor: String,
+        approval: String,
+        expected: Option<PyRef<'_, PyView>>,
+        timeout: Option<f64>,
+    ) -> PyResult<Vec<PyClaim>> {
+        let keys: Vec<ObjectRef> = keys.into_iter().map(|k| k.0).collect();
+        let adoption = bigip_control::Adoption {
+            owner,
+            managed,
+            actor,
+            approval,
+        };
+        let expected = expected.map(|view| view.0.clone());
+        let device = self.0.clone();
+        let caller = device.place() == CorePlace::Caller;
+        wait(
+            py,
+            timeout,
+            caller,
+            || None,
+            move |call| device.adopt(call, &keys, &adoption, expected.as_ref()),
+        )
+        .map(|claims| claims.into_iter().map(PyClaim).collect())
+    }
+
+    /// The ownership claim of each key, or `None`. Reads the journal only.
+    fn claims(&self, py: Python<'_>, keys: Vec<PyKey>) -> PyResult<Vec<Option<PyClaim>>> {
+        let keys: Vec<ObjectRef> = keys.into_iter().map(|k| k.0).collect();
+        core(py, self.0.claims(&keys))
+            .map(|claims| claims.into_iter().map(|c| c.map(PyClaim)).collect())
+    }
+
+    /// Ends the management of objects by their owner, and leaves the objects
+    /// in place. Refused while a run that is not final changes one.
+    #[pyo3(signature = (keys, *, owner, actor, approval))]
+    fn relinquish(
+        &self,
+        py: Python<'_>,
+        keys: Vec<PyKey>,
+        owner: String,
+        actor: String,
+        approval: String,
+    ) -> PyResult<Vec<PyClaim>> {
+        let keys: Vec<ObjectRef> = keys.into_iter().map(|k| k.0).collect();
+        let adoption = bigip_control::Adoption {
+            owner,
+            managed: vec![],
+            actor,
+            approval,
+        };
+        core(py, self.0.relinquish(&keys, &adoption))
+            .map(|claims| claims.into_iter().map(PyClaim).collect())
     }
 
     /// A transaction from the stored form of a preview, such as `terraform
@@ -1283,6 +1354,77 @@ impl PyDevice {
         let stored: serde_json::Value =
             serde_json::from_str(&text).map_err(|e| PyValueError::new_err(e.to_string()))?;
         core(py, self.0.restore(&stored)).map(|tx| PyTransaction(shared(tx)))
+    }
+}
+
+/// An ownership claim of one object, in the journal of the adaptor.
+#[pyclass(frozen, module = "bigip_control._native", name = "Claim")]
+pub(crate) struct PyClaim(pub(crate) bigip_control::journal::Claim);
+
+#[pymethods]
+impl PyClaim {
+    #[getter]
+    fn authority(&self) -> String {
+        self.0.authority.clone()
+    }
+
+    /// The key of the object.
+    #[getter]
+    fn key(&self) -> Option<PyKey> {
+        self.0.object().map(PyKey)
+    }
+
+    #[getter]
+    fn owner(&self) -> String {
+        self.0.owner.clone()
+    }
+
+    /// The fields that the owner manages. Empty for the full object.
+    #[getter]
+    fn managed(&self) -> Vec<String> {
+        self.0.managed.clone()
+    }
+
+    /// The revision of the object when the owner adopted it.
+    #[getter]
+    fn revision(&self) -> Option<u64> {
+        self.0.revision
+    }
+
+    /// The digest of the object when the owner adopted it.
+    #[getter]
+    fn digest(&self) -> String {
+        self.0.digest.clone()
+    }
+
+    #[getter]
+    fn actor(&self) -> String {
+        self.0.actor.clone()
+    }
+
+    #[getter]
+    fn approval(&self) -> String {
+        self.0.approval.clone()
+    }
+
+    /// Seconds since 1970 of the adoption.
+    #[getter]
+    fn at(&self) -> u64 {
+        self.0.at
+    }
+
+    fn __eq__(&self, other: &Self) -> bool {
+        self.0 == other.0
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "Claim({}, owner={:?})",
+            self.0
+                .object()
+                .map_or_else(|| self.0.key.to_string(), |k| k.to_string()),
+            self.0.owner
+        )
     }
 }
 
@@ -2153,6 +2295,7 @@ pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<PyAdaptor>()?;
     module.add_class::<PyDevice>()?;
     module.add_class::<PyView>()?;
+    module.add_class::<PyClaim>()?;
     module.add_class::<PySourceDifference>()?;
     module.add_class::<PyPreview>()?;
     module.add_class::<PyTransaction>()?;

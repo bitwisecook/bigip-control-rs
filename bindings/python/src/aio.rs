@@ -21,7 +21,8 @@ use bigip_control::blocking;
 use pyo3::prelude::*;
 
 use crate::front::{
-    PyKey, PyPlace, PyPrepared, PyPreview, PyProfile, PyProviders, PyRunStatus, PyView, Shared,
+    PyClaim, PyKey, PyPlace, PyPrepared, PyPreview, PyProfile, PyProviders, PyRunStatus, PyView,
+    Shared,
     add_source,
     core, draft_methods, raise, read_of, run_of, shared, submit, with_draft,
 };
@@ -236,9 +237,75 @@ impl AsyncDevice {
     }
 
     /// A transaction: a draft bound to this device and its journal. No I/O.
-    #[pyo3(signature = (request_id = None))]
-    fn transaction(&self, request_id: Option<&str>) -> AsyncTransaction {
-        AsyncTransaction(shared(self.0.transaction(request_id)))
+    /// `owner` is as in `Device.transaction`.
+    #[pyo3(signature = (request_id = None, *, owner = None))]
+    fn transaction(&self, request_id: Option<&str>, owner: Option<&str>) -> AsyncTransaction {
+        let mut tx = self.0.transaction(request_id);
+        if let Some(owner) = owner {
+            tx.set_owner(owner);
+        }
+        AsyncTransaction(shared(tx))
+    }
+
+    /// Records ownership claims of existing objects, as `Device.adopt` does.
+    #[pyo3(signature = (keys, *, owner, managed = Vec::new(), actor, approval, expected = None))]
+    #[expect(clippy::too_many_arguments, reason = "the keyword arguments of Python")]
+    fn adopt<'py>(
+        &self,
+        py: Python<'py>,
+        keys: Vec<PyKey>,
+        owner: String,
+        managed: Vec<String>,
+        actor: String,
+        approval: String,
+        expected: Option<PyRef<'_, PyView>>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let keys: Vec<bigip_control::ObjectRef> = keys.into_iter().map(|k| k.0).collect();
+        let adoption = bigip_control::Adoption {
+            owner,
+            managed,
+            actor,
+            approval,
+        };
+        let expected = expected.map(|view| view.0.clone());
+        let device = self.0.clone();
+        spawn(
+            py,
+            move |call| device.adopt(call, &keys, &adoption, expected.as_ref()),
+            |py, claims| {
+                let claims: Vec<PyClaim> = claims.into_iter().map(PyClaim).collect();
+                Ok(claims.into_pyobject(py)?.into_any().unbind())
+            },
+        )
+    }
+
+    /// The ownership claim of each key, or `None`. Reads the journal only.
+    fn claims(&self, py: Python<'_>, keys: Vec<PyKey>) -> PyResult<Vec<Option<PyClaim>>> {
+        let keys: Vec<bigip_control::ObjectRef> = keys.into_iter().map(|k| k.0).collect();
+        core(py, self.0.claims(&keys))
+            .map(|claims| claims.into_iter().map(|c| c.map(PyClaim)).collect())
+    }
+
+    /// Ends the management of objects by their owner, as
+    /// `Device.relinquish` does. Reads and writes the journal only.
+    #[pyo3(signature = (keys, *, owner, actor, approval))]
+    fn relinquish(
+        &self,
+        py: Python<'_>,
+        keys: Vec<PyKey>,
+        owner: String,
+        actor: String,
+        approval: String,
+    ) -> PyResult<Vec<PyClaim>> {
+        let keys: Vec<bigip_control::ObjectRef> = keys.into_iter().map(|k| k.0).collect();
+        let adoption = bigip_control::Adoption {
+            owner,
+            managed: vec![],
+            actor,
+            approval,
+        };
+        core(py, self.0.relinquish(&keys, &adoption))
+            .map(|claims| claims.into_iter().map(PyClaim).collect())
     }
 
     /// A transaction from the stored form of a preview. No I/O: qualify reads

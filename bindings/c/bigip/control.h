@@ -326,9 +326,58 @@ bigip_result bigip_device_transaction(const bigip_device *device, const char *re
 /** A transaction from the stored form of a preview. Qualify reads again. */
 bigip_result bigip_device_restore(const bigip_device *device, const char *stored,
                                   bigip_transaction **transaction, bigip_error **error);
+
+/** What an adoption or a relinquishment records, and the limit of its wait. */
+typedef struct bigip_adoption {
+    const char *owner;            /**< The owner, such as an application. */
+    const char *const *managed;   /**< The managed fields; none is the full object. */
+    size_t managed_count;
+    const char *actor;            /**< Who adopts. */
+    const char *approval;         /**< The approval, such as a change ticket. */
+    const bigip_view *expected;   /**< The view of the review, or NULL. */
+    const bigip_call *call;       /**< The call of the wait, or NULL. */
+} bigip_adoption;
+/** The claims of a call: one entry for each key. Free them with bigip_claims_free(). */
+typedef struct bigip_claims bigip_claims;
+/** One ownership claim. The claims lend it. */
+typedef struct bigip_claim bigip_claim;
+/**
+ * Records ownership claims of existing objects, with no change to their fields. With
+ * `expected`, each object must be as that view read it. All claims are written, or none.
+ */
+bigip_result bigip_device_adopt(const bigip_device *device, const bigip_key *const *keys,
+                                size_t key_count, const bigip_adoption *adoption,
+                                bigip_claims **claims, bigip_error **error);
+/** The ownership claim of each key, or none. Reads the journal only. */
+bigip_result bigip_device_claims(const bigip_device *device, const bigip_key *const *keys,
+                                 size_t key_count, bigip_claims **claims, bigip_error **error);
+/** Ends the management of objects by their owner, and leaves the objects in place. */
+bigip_result bigip_device_relinquish(const bigip_device *device, const bigip_key *const *keys,
+                                     size_t key_count, const bigip_adoption *adoption,
+                                     bigip_claims **claims, bigip_error **error);
+void bigip_claims_free(bigip_claims *claims);
+size_t bigip_claims_count(const bigip_claims *claims);
+/** The claim of an entry, or NULL when its object has none. */
+const bigip_claim *bigip_claims_at(const bigip_claims *claims, size_t index);
+const char *bigip_claim_authority(const bigip_claim *claim);
+/** The key of the object, lent until the claims are freed. */
+const bigip_key *bigip_claim_key(const bigip_claim *claim);
+const char *bigip_claim_owner(const bigip_claim *claim);
+size_t bigip_claim_managed_count(const bigip_claim *claim);
+const char *bigip_claim_managed_at(const bigip_claim *claim, size_t index);
+/** The revision at the adoption. False when the source gave none. */
+bool bigip_claim_revision(const bigip_claim *claim, uint64_t *revision);
+const char *bigip_claim_digest(const bigip_claim *claim);
+const char *bigip_claim_actor(const bigip_claim *claim);
+const char *bigip_claim_approval(const bigip_claim *claim);
+/** Seconds since 1970 of the adoption. */
+uint64_t bigip_claim_at(const bigip_claim *claim);
 /** Frees a transaction. A draft without a submit is discarded; a submitted run continues. */
 void bigip_transaction_free(bigip_transaction *transaction);
 const char *bigip_transaction_request_id(const bigip_transaction *transaction);
+/** Changes objects for an owner; a claim of another owner is a blocker. No I/O. */
+bigip_result bigip_transaction_set_owner(bigip_transaction *transaction, const char *owner,
+                                         bigip_error **error);
 
 /**
  * Sets a field. The path names the field, such as `{"members", "/Common/web1:80", "ratio"}`.
