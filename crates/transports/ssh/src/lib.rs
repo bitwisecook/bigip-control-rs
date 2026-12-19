@@ -160,29 +160,25 @@ impl Ssh {
     }
 }
 
-/// The host and the port of an authority.
+/// The host and the port of an authority, such as `bigip.example:2222` or
+/// `[2001:db8::1]:830`.
 fn split_authority(authority: &str) -> Result<(String, u16), SshError> {
     let invalid = || SshError::Authority(authority.into());
-    if authority.is_empty() || authority.contains(['@', '/', ' ']) {
+    // The user of the login is a setting of its own, not part of the authority.
+    if authority.contains('@') {
         return Err(invalid());
     }
-    let (host, port) = if let Some(rest) = authority.strip_prefix('[') {
-        let (host, rest) = rest.split_once(']').ok_or_else(invalid)?;
-        match rest {
-            "" => (host, None),
-            _ => (host, Some(rest.strip_prefix(':').ok_or_else(invalid)?)),
-        }
+    let parsed: http::uri::Authority = authority.parse().map_err(|_| invalid())?;
+    let host = parsed.host();
+    let port = if host.len() == authority.len() {
+        default_port()
     } else {
-        match authority.split_once(':') {
-            Some((host, port)) if !port.contains(':') => (host, Some(port)),
-            Some(_) => return Err(invalid()),
-            None => (authority, None),
-        }
+        parsed.port_u16().ok_or_else(invalid)?
     };
-    let port = match port {
-        Some(port) => port.parse().map_err(|_| invalid())?,
-        None => default_port(),
-    };
+    let host = host
+        .strip_prefix('[')
+        .and_then(|host| host.strip_suffix(']'))
+        .unwrap_or(host);
     if host.is_empty() {
         return Err(invalid());
     }
@@ -998,7 +994,18 @@ mod tests {
                 "{authority}"
             );
         }
-        for authority in ["", "admin@bigip.example", "bigip:x", "2001:db8::1", "[::1"] {
+        for authority in [
+            "",
+            "admin@bigip.example",
+            "bigip:x",
+            "bigip:",
+            "bigip:99999",
+            "bigip/x",
+            "a b",
+            "2001:db8::1",
+            "[::1",
+            "[]",
+        ] {
             assert!(split_authority(authority).is_err(), "{authority}");
         }
     }

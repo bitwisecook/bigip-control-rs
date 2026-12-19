@@ -186,8 +186,11 @@ dependencies = [
  "bigip-transport-shell-over-rest",
  "bigip-transport-ssh",
  "flate2",
+ "form_urlencoded",
  "getrandom 0.4.4",
  "hex",
+ "httparse",
+ "percent-encoding",
  "russh",
  "serde",
  "serde_json",
@@ -287,6 +290,7 @@ dependencies = [
  "bigip-transport-https",
  "bigip-transport-shell-over-rest",
  "bigip-transport-ssh",
+ "csv",
  "serde",
  "serde_json",
 ]
@@ -414,6 +418,8 @@ dependencies = [
  "bigip-secrets",
  "bigip-transport",
  "getrandom 0.4.4",
+ "httpdate",
+ "percent-encoding",
  "serde_json",
  "zeroize",
 ]
@@ -424,6 +430,7 @@ version = "0.1.0"
 dependencies = [
  "bigip-call",
  "bigip-transport",
+ "csv",
 ]
 
 [[package]]
@@ -441,6 +448,7 @@ dependencies = [
  "bigip-call",
  "bigip-transport",
  "bigip-transport-file",
+ "csv",
 ]
 
 [[package]]
@@ -449,6 +457,8 @@ version = "0.1.0"
 dependencies = [
  "bigip-call",
  "bigip-transport",
+ "cookie",
+ "form_urlencoded",
  "scraper",
 ]
 
@@ -595,7 +605,9 @@ name = "bigip-transport-fixture"
 version = "0.1.0"
 dependencies = [
  "bigip-call",
+ "bigip-conf-tree",
  "bigip-transport",
+ "form_urlencoded",
  "serde_json",
 ]
 
@@ -627,6 +639,7 @@ dependencies = [
  "base64",
  "bigip-call",
  "bigip-transport",
+ "http",
  "russh",
  "russh-sftp",
  "serde",
@@ -795,6 +808,16 @@ name = "const-oid"
 version = "0.10.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "be95d4a884358a21a199689323c29e9256b4a1b315e22f183d155422041d3a9a"
+
+[[package]]
+name = "cookie"
+version = "0.18.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6d1051564d50bd034562c2205b1757823903e6bdf5f9cc4b0bb1d3d757889010"
+dependencies = [
+ "time",
+ "version_check",
+]
 
 [[package]]
 name = "cpu-dispatch"
@@ -1272,6 +1295,15 @@ dependencies = [
  "crc32fast",
  "miniz_oxide",
  "zlib-rs",
+]
+
+[[package]]
+name = "form_urlencoded"
+version = "1.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e"
+dependencies = [
+ "percent-encoding",
 ]
 
 [[package]]
@@ -3372,6 +3404,12 @@ name = "utf8-zero"
 version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b8c0a043c9540bae7c578c88f91dda8bd82e59ae27c21baca69c8b191aaf5a6e"
+
+[[package]]
+name = "version_check"
+version = "0.9.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "wasi"

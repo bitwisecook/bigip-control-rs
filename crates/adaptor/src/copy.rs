@@ -263,16 +263,20 @@ pub fn waf_users(
 
 /// The WAF policy that a step of [`retarget_step`] attaches, if it is one.
 #[must_use]
-pub fn attaches(step: &Step) -> Option<&str> {
+pub fn attaches(step: &Step) -> Option<String> {
     match step {
         Step::Rest { method, path, body }
             if method == "PATCH" && path.contains("/rules/") && path.contains("/actions/") =>
         {
-            body.get("policy").and_then(Json::as_str)
+            body.get("policy").and_then(Json::as_str).map(str::to_owned)
         }
-        Step::Tmsh { command } if command.starts_with("modify ltm policy ") => command
-            .split_once("asm enable policy ")
-            .and_then(|(_, rest)| rest.split_whitespace().next()),
+        Step::Tmsh { command } if command.starts_with("modify ltm policy ") => {
+            let words = bigip_conf_tree::tmsh::words(command);
+            words
+                .windows(4)
+                .find(|w| w[..3] == ["asm", "enable", "policy"])
+                .map(|w| w[3].clone())
+        }
         _ => None,
     }
 }

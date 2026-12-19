@@ -14,6 +14,8 @@ authors.workspace = true
 
 [dependencies]
 bigip-call.workspace = true
+bigip-conf-tree.workspace = true
+form_urlencoded.workspace = true
 bigip-transport.workspace = true
 serde_json.workspace = true
 

@@ -470,10 +470,15 @@ impl TmuiCodec {
         let mut out: Vec<String> = bigip_driver_tmui::html::links(&page.html)
             .iter()
             .filter_map(|link| {
+                // The link of the item ends with the query pair of the name
+                // of the object, such as `properties.jsp?name=`.
                 let at = link.find(&item.link)?;
-                let name = &link[at + item.link.len()..];
-                let name = name.split('&').next().unwrap_or_default();
-                Some(percent_decode(name))
+                let (_, key) = item.link.rsplit_once(['?', '&'])?;
+                let key = key.strip_suffix('=')?;
+                let (_, query) = link[at..].split_once('?')?;
+                form_urlencoded::parse(query.as_bytes())
+                    .find(|(name, _)| name == key)
+                    .map(|(_, name)| name.into_owned())
             })
             .filter(|name| name.starts_with(&item.folder))
             .collect();
@@ -751,35 +756,6 @@ fn unix_now() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs())
-}
-
-/// The text of a percent-encoded query value.
-fn percent_decode(text: &str) -> String {
-    let bytes = text.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    while i < bytes.len() {
-        match bytes[i] {
-            b'%' if i + 2 < bytes.len() => {
-                if let Ok(byte) = u8::from_str_radix(&text[i + 1..i + 3], 16) {
-                    out.push(byte);
-                    i += 3;
-                } else {
-                    out.push(b'%');
-                    i += 1;
-                }
-            }
-            b'+' => {
-                out.push(b' ');
-                i += 1;
-            }
-            byte => {
-                out.push(byte);
-                i += 1;
-            }
-        }
-    }
-    String::from_utf8_lossy(&out).into_owned()
 }
 
 #[cfg(test)]

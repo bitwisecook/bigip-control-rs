@@ -14,6 +14,7 @@ use std::fmt::Write as _;
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use bigip_call::{Call, Problem};
+use bigip_conf_tree::tmsh;
 use bigip_transport::{
     HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest, lost_reply, not_sent,
 };
@@ -553,36 +554,6 @@ fn error(status: u16, message: &str) -> HttpReply {
     )
 }
 
-/// The text of a percent-encoded query value.
-fn decode(text: &str) -> String {
-    let bytes = text.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    while i < bytes.len() {
-        match bytes[i] {
-            b'%' if i + 2 < bytes.len() => {
-                let hex = std::str::from_utf8(&bytes[i + 1..i + 3]).unwrap_or("");
-                if let Ok(byte) = u8::from_str_radix(hex, 16) {
-                    out.push(byte);
-                    i += 3;
-                } else {
-                    out.push(b'%');
-                    i += 1;
-                }
-            }
-            b'+' => {
-                out.push(b' ');
-                i += 1;
-            }
-            byte => {
-                out.push(byte);
-                i += 1;
-            }
-        }
-    }
-    String::from_utf8_lossy(&out).into_owned()
-}
-
 fn path_name(segment: &str) -> String {
     segment.replace('~', "/")
 }
@@ -883,10 +854,11 @@ impl State {
             404,
             format!("01020036:3: The requested value list ({full}) was not found."),
         ))?;
-        let words: Vec<&str> = options.split_whitespace().collect();
-        match words.as_slice() {
-            ["records", "add", "{", name, "{", "data", data, "}", "}"] => {
-                if records.contains_key(*name) {
+        let (verb, found) = tmsh_records(options);
+        let verb: Vec<&str> = verb.iter().map(String::as_str).collect();
+        match verb.as_slice() {
+            ["records", "add"] if !found.is_empty() => {
+                if let Some(name) = found.keys().find(|name| records.contains_key(*name)) {
                     return Err((
                         409,
                         format!(
@@ -894,10 +866,10 @@ impl State {
                         ),
                     ));
                 }
-                records.insert((*name).to_owned(), (*data).to_owned());
+                records.extend(found);
             }
-            ["records", "delete", "{", name, "}"] => {
-                if records.remove(*name).is_none() {
+            ["records", "delete"] if !found.is_empty() => {
+                if let Some(name) = found.keys().find(|name| !records.contains_key(*name)) {
                     return Err((
                         404,
                         format!(
@@ -905,6 +877,7 @@ impl State {
                         ),
                     ));
                 }
+                records.retain(|name, _| !found.contains_key(name));
             }
             _ => return Err((400, format!("unsupported options {options}"))),
         }
@@ -951,9 +924,10 @@ impl State {
         if let Some(rest) = route.strip_prefix("/mgmt/tm/ltm/data-group/internal/") {
             let full = path_name(rest);
             if method == "PATCH"
-                && let Some(options) = query.strip_prefix("options=")
+                && let Some((_, options)) =
+                    form_urlencoded::parse(query.as_bytes()).find(|(key, _)| key == "options")
             {
-                return Some(self.record_options(&full, &decode(options), generation));
+                return Some(self.record_options(&full, &options, generation));
             }
             // A PATCH with a body replaces the records, or changes only the
             // description, which the fixture does not keep.
@@ -1682,34 +1656,45 @@ impl HttpExchange for Device {
     }
 }
 
-/// The records of `records VERB { NAME { data DATA } … }` in tmsh words.
-fn tmsh_records(words: &[&str]) -> BTreeMap<String, String> {
-    let mut records = BTreeMap::new();
-    let mut i = 0;
-    while i < words.len() {
-        // NAME { data DATA }
-        if words.get(i + 1) == Some(&"{") && words.get(i + 2) == Some(&"data") {
-            records.insert(
-                words[i].trim_matches('"').to_owned(),
-                words.get(i + 3).unwrap_or(&"").trim_matches('"').to_owned(),
-            );
-            i += 5;
-        } else {
-            i += 1;
-        }
-    }
-    records
+/// The text between the outer braces of a tmsh value, such as `{ data x }`.
+fn inner(value: &str) -> &str {
+    let value = value.trim();
+    let value = value.strip_prefix('{').unwrap_or(value);
+    value.strip_suffix('}').unwrap_or(value)
+}
+
+/// The words before the first brace of tmsh text such as
+/// `records add { NAME { data DATA } … }`, and the records in the braces:
+/// the name and the data of each. A record without data has empty data.
+fn tmsh_records(text: &str) -> (Vec<String>, BTreeMap<String, String>) {
+    let Some(stanza) = tmsh::stanzas(text).0.into_iter().next() else {
+        return (tmsh::words(text), BTreeMap::new());
+    };
+    let words = tmsh::words(&stanza.header);
+    let records = tmsh::settings(&stanza.body)
+        .into_iter()
+        .map(|record| {
+            let data = tmsh::settings(inner(&record.value))
+                .into_iter()
+                .find(|setting| setting.key == "data")
+                .map_or_else(String::new, |setting| {
+                    tmsh::unquote(&setting.value).to_owned()
+                });
+            (tmsh::unquote(&record.key).to_owned(), data)
+        })
+        .collect();
+    (words, records)
 }
 
 /// One data group line of a `cli transaction`, or the native error.
 fn tmsh_group_line(
     state: &mut State,
     folder: &str,
+    line: &str,
     verb: &str,
     name: &str,
     rest: &[&str],
 ) -> Result<(), String> {
-    let name = name.trim_matches('"');
     let full = if name.starts_with('/') {
         name.to_owned()
     } else {
@@ -1729,11 +1714,8 @@ fn tmsh_group_line(
         ("create", _) if exists => Err(format!(
             "01020066:3: The requested value list ({full}) already exists in partition {partition}."
         )),
-        ("create", rest) => {
-            let records = rest
-                .iter()
-                .position(|w| *w == "records")
-                .map_or_else(BTreeMap::new, |at| tmsh_records(&rest[at + 3..]));
+        ("create", _) => {
+            let (_, records) = tmsh_records(line);
             state.data_groups.insert(full, (records, generation));
             Ok(())
         }
@@ -1744,16 +1726,8 @@ fn tmsh_group_line(
             state.data_groups.remove(&full);
             Ok(())
         }
-        (
-            "modify",
-            [
-                "records",
-                verb @ ("replace-all-with" | "add"),
-                "{",
-                records @ ..,
-            ],
-        ) => {
-            let records = tmsh_records(records);
+        ("modify", ["records", verb @ ("replace-all-with" | "add"), "{", ..]) => {
+            let (_, records) = tmsh_records(line);
             let group = state.data_groups.get_mut(&full).ok_or_else(unknown)?;
             if *verb == "add" {
                 if let Some(name) = records.keys().find(|n| group.0.contains_key(*n)) {
@@ -1783,6 +1757,7 @@ fn tmsh_group_line(
 fn tmsh_pool_line(
     state: &mut State,
     folder: &str,
+    line: &str,
     name: &str,
     rest: &[&str],
 ) -> Result<(), String> {
@@ -1791,26 +1766,36 @@ fn tmsh_pool_line(
     } else {
         format!("{folder}/{name}")
     };
-    let ["members", "modify", "{", members @ .., "}"] = rest else {
+    let ["members", "modify", "{", .., "}"] = rest else {
         return Err(format!("Syntax Error: the fixture does not model {rest:?}"));
     };
+    let members = tmsh::stanzas(line).0;
+    let members = members
+        .first()
+        .map_or_else(Vec::new, |stanza| tmsh::settings(&stanza.body));
     state.generation += 1;
     let generation = state.generation;
     let pool = state
         .pools
         .get_mut(&full)
         .ok_or_else(|| format!("01020036:3: The requested Pool ({full}) was not found."))?;
-    for chunk in members.chunks(5) {
-        let [member, "{", "ratio", ratio, "}"] = chunk else {
-            return Err(format!(
-                "Syntax Error: the fixture does not model {members:?}"
-            ));
+    for member in members {
+        let ratio = tmsh::settings(inner(&member.value));
+        let [ratio] = ratio.as_slice() else {
+            return Err(format!("Syntax Error: the fixture does not model {line}"));
         };
+        if ratio.key != "ratio" {
+            return Err(format!("Syntax Error: the fixture does not model {line}"));
+        }
+        let member = tmsh::unquote(&member.key);
         let entry = pool
             .members
-            .get_mut(*member)
+            .get_mut(member)
             .ok_or_else(|| format!("01070726:3: Pool member {member} was not found."))?;
-        entry.ratio = ratio.parse().map_err(|_| format!("bad ratio {ratio}"))?;
+        entry.ratio = ratio
+            .value
+            .parse()
+            .map_err(|_| format!("bad ratio {}", ratio.value))?;
         entry.generation = generation;
     }
     pool.generation = generation;
@@ -1827,7 +1812,8 @@ impl Device {
         let mut inside = false;
         let mut failure = None;
         for line in input.lines() {
-            let words: Vec<&str> = line.split_whitespace().collect();
+            let words = tmsh::words(line);
+            let words: Vec<&str> = words.iter().map(String::as_str).collect();
             let result = match words.as_slice() {
                 ["cd", path] => {
                     (*path).clone_into(&mut folder);
@@ -1839,10 +1825,10 @@ impl Device {
                 }
                 ["submit", "cli", "transaction"] => break,
                 [verb, "ltm", "data-group", "internal", name, rest @ ..] if inside => {
-                    tmsh_group_line(&mut state, &folder, verb, name, rest)
+                    tmsh_group_line(&mut state, &folder, line, verb, name, rest)
                 }
                 ["modify", "ltm", "pool", name, rest @ ..] if inside => {
-                    tmsh_pool_line(&mut state, &folder, name, rest)
+                    tmsh_pool_line(&mut state, &folder, line, name, rest)
                 }
                 [] => Ok(()),
                 _ if inside => Err(format!("Syntax Error: the fixture does not model {line}")),
@@ -1896,16 +1882,17 @@ impl TmshCarrier for Device {
                 exit: Some(0),
             });
         }
-        let name = command
-            .split_whitespace()
+        let words = tmsh::words(&command);
+        let name = words
+            .iter()
             .skip_while(|w| *w != "pool")
             .nth(1)
-            .unwrap_or_default()
-            .to_owned();
-        if let Some(pattern) = command
-            .split("list ltm data-group internal ")
-            .nth(1)
-            .and_then(|rest| rest.split_whitespace().next())
+            .cloned()
+            .unwrap_or_default();
+        if let Some(pattern) = words
+            .windows(5)
+            .find(|w| w[..4] == ["list", "ltm", "data-group", "internal"])
+            .map(|w| w[4].as_str())
         {
             // A name with `*` at its end lists each data group that starts so.
             let prefix = pattern.trim_end_matches('*');

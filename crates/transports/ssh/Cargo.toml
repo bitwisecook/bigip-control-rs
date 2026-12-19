@@ -16,6 +16,7 @@ authors.workspace = true
 base64.workspace = true
 bigip-call.workspace = true
 bigip-transport.workspace = true
+http.workspace = true
 russh = "0.66.1"
 russh-sftp = "4"
 serde.workspace = true

@@ -19,6 +19,7 @@ writer = []
 [dependencies]
 bigip-call.workspace = true
 bigip-transport.workspace = true
+csv.workspace = true
 
 [dev-dependencies]
 bigip-transport-file.workspace = true

@@ -14,9 +14,16 @@ fn main() -> Result<(), Box<dyn Error>> {
         verify_tls: false,
         ..RestConnection::new("127.0.0.1", "reader", "fixture")
     })?;
-    for line in io::stdin().lines() {
-        let line = line?;
-        let mut fields = line.split('\t');
+    // Each line of the input is one row of tab-separated values, without quotes.
+    let mut rows = csv::ReaderBuilder::new()
+        .delimiter(b'\t')
+        .has_headers(false)
+        .quoting(false)
+        .flexible(true)
+        .from_reader(io::stdin());
+    for row in rows.records() {
+        let row = row?;
+        let mut fields = row.iter();
         let probe = fields.next().ok_or("missing fixture probe")?;
         let verb = fields.next().ok_or("missing method")?;
         let method: InspectMethod = verb.parse()?;

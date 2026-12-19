@@ -684,10 +684,11 @@ impl<X: HttpExchange> AsmCodec<X> {
                 Step::Rest { method, path, body } => {
                     let uri = if index == 0 {
                         let join = if path.contains('?') { '&' } else { '?' };
-                        format!(
-                            "{path}{join}{UNIT_MARK}={}&{ATTEMPT_MARK}={attempt}",
-                            unit.fence
-                        )
+                        let marks = form_urlencoded::Serializer::new(String::new())
+                            .append_pair(UNIT_MARK, &unit.fence)
+                            .append_pair(ATTEMPT_MARK, attempt)
+                            .finish();
+                        format!("{path}{join}{marks}")
                     } else {
                         path.clone()
                     };
@@ -879,7 +880,6 @@ impl<X: HttpExchange> AsmCodec<X> {
         attempt: Option<&str>,
     ) -> Result<Vec<Json>, Problem> {
         let tasks = self.driver.get(call, BULK_PATH)?;
-        let unit_mark = format!("{UNIT_MARK}={}", unit.fence);
         Ok(tasks["items"]
             .as_array()
             .into_iter()
@@ -887,9 +887,10 @@ impl<X: HttpExchange> AsmCodec<X> {
             .filter(|task| {
                 let uri = task["commands"][0]["uri"].as_str().unwrap_or_default();
                 let query = uri.split_once('?').map_or("", |(_, q)| q);
-                let mut pairs = query.split('&');
-                pairs.clone().any(|p| p == unit_mark)
-                    && attempt.is_none_or(|a| pairs.any(|p| p == format!("{ATTEMPT_MARK}={a}")))
+                let pairs = form_urlencoded::parse(query.as_bytes());
+                let has =
+                    |name: &str, value: &str| pairs.clone().any(|(n, v)| n == name && v == value);
+                has(UNIT_MARK, &unit.fence) && attempt.is_none_or(|a| has(ATTEMPT_MARK, a))
             })
             .cloned()
             .collect())
@@ -1121,22 +1122,9 @@ fn part_kind(policy: &Kind, segment_word: &str) -> Option<Kind> {
 
 /// Reverses [`encode`].
 fn decode(text: &str) -> String {
-    let bytes = text.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'%'
-            && i + 2 < bytes.len()
-            && let Ok(byte) = u8::from_str_radix(&text[i + 1..i + 3], 16)
-        {
-            out.push(byte);
-            i += 3;
-        } else {
-            out.push(bytes[i]);
-            i += 1;
-        }
-    }
-    String::from_utf8_lossy(&out).into_owned()
+    percent_encoding::percent_decode_str(text)
+        .decode_utf8_lossy()
+        .into_owned()
 }
 
 #[cfg(test)]

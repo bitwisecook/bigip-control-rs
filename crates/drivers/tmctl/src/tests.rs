@@ -94,6 +94,10 @@ fn a_name_that_the_shell_would_read_is_refused_before_the_send() {
 fn a_row_of_another_length_is_refused() {
     let error = parse_table("t", "a,b\n1,2,3\n").unwrap_err();
     assert_eq!(error.code, "bigip.tmctl.output");
+    assert!(error.message.contains("a row has 3 values for 2 columns"));
+    // A quote is part of a value, and empty lines are not rows.
+    let rows = parse_table("t", "a,b\r\n\r\n\"x,y\"\n").unwrap();
+    assert_eq!(rows.rows, [["\"x", "y\""]]);
     assert_eq!(parse_table("t", "").unwrap_err().class, Class::Invalid);
 }
 

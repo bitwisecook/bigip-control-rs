@@ -31,6 +31,9 @@ fn a_placeholder_keeps_any_name_and_reads_back() {
         .unwrap()
         .trim_end_matches('}');
     assert_eq!(decode(inner), "http:/a b}%");
+    // A `%` before a character of more than one byte stays as it is. The
+    // hand decoder before the library panicked on it.
+    assert_eq!(decode("a%\u{e9}%20b"), "a%\u{e9} b");
 }
 
 #[test]

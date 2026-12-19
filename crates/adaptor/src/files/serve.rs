@@ -54,22 +54,29 @@ fn token() -> Result<String, FileError> {
     Ok(hex::encode(bytes))
 }
 
-/// The path of the request in the first line, such as `GET /a/b HTTP/1.1`.
+/// The path of a `GET` request, such as `/a/b` in `GET /a/b HTTP/1.1`, once
+/// its head is complete.
 fn requested(stream: &mut TcpStream) -> Option<String> {
     stream.set_read_timeout(Some(Duration::from_secs(5))).ok()?;
     let mut head = Vec::new();
     let mut buf = [0u8; 1024];
-    while !head.windows(4).any(|w| w == b"\r\n\r\n") && head.len() < 8192 {
+    while head.len() < 8192 {
         let n = stream.read(&mut buf).ok()?;
         if n == 0 {
             break;
         }
         head.extend_from_slice(&buf[..n]);
+        let mut headers = [httparse::EMPTY_HEADER; 64];
+        let mut request = httparse::Request::new(&mut headers);
+        match request.parse(&head) {
+            Ok(httparse::Status::Complete(_)) => {
+                return (request.method? == "GET").then(|| request.path.map(str::to_owned))?;
+            }
+            Ok(httparse::Status::Partial) => {}
+            Err(_) => return None,
+        }
     }
-    let text = String::from_utf8_lossy(&head);
-    let mut words = text.lines().next()?.split_whitespace();
-    (words.next()? == "GET").then_some(())?;
-    words.next().map(str::to_owned)
+    None
 }
 
 impl SourceUrl {

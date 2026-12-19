@@ -631,7 +631,9 @@ impl Access {
     /// `invalid` when the text has no user, no shell or a partition access
     /// with no role.
     pub fn from_tmsh(account: AccountRef, text: &str) -> Result<Self, Problem> {
-        let words = words(text);
+        // tmsh writes each brace as a word, also in the one-line form, so
+        // the words of the conf crates give the braces as words.
+        let words = bigip_conf_tree::tmsh::words(text);
         let mut shell = None;
         let mut roles = BTreeMap::new();
         let mut depth = 0usize;
@@ -892,43 +894,6 @@ impl Grants {
             ),
         ))
     }
-}
-
-/// The words of tmsh text: braces are words, and a quoted string is one word
-/// without its quotes.
-fn words(text: &str) -> Vec<String> {
-    let mut out = Vec::new();
-    let mut chars = text.chars().peekable();
-    while let Some(&c) = chars.peek() {
-        if c.is_whitespace() {
-            chars.next();
-        } else if c == '{' || c == '}' {
-            out.push(c.to_string());
-            chars.next();
-        } else if c == '"' {
-            chars.next();
-            let mut word = String::new();
-            while let Some(c) = chars.next() {
-                match c {
-                    '\\' => word.extend(chars.next()),
-                    '"' => break,
-                    c => word.push(c),
-                }
-            }
-            out.push(word);
-        } else {
-            let mut word = String::new();
-            while let Some(&c) = chars.peek() {
-                if c.is_whitespace() || c == '{' || c == '}' {
-                    break;
-                }
-                word.push(c);
-                chars.next();
-            }
-            out.push(word);
-        }
-    }
-    out
 }
 
 #[cfg(test)]

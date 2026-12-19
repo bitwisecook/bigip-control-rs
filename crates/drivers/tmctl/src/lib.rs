@@ -245,25 +245,31 @@ fn not_csv(table: &str, message: &str) -> Problem {
 /// # Errors
 /// `invalid` for output with no header, or a row of another length.
 pub fn parse_table(table: &str, text: &str) -> Result<Rows, Problem> {
-    let mut lines = text.lines().filter(|line| !line.is_empty());
-    let header = lines
-        .next()
-        .ok_or_else(|| not_csv(table, "it has no line of column names"))?;
-    let columns: Vec<String> = header.split(',').map(str::to_owned).collect();
+    // tmctl does not quote, so a `"` is part of a value.
+    let mut reader = csv::ReaderBuilder::new()
+        .quoting(false)
+        .from_reader(text.as_bytes());
+    let columns: Vec<String> = reader
+        .headers()
+        .map_err(|error| not_csv(table, &error.to_string()))?
+        .iter()
+        .map(str::to_owned)
+        .collect();
+    if columns.is_empty() {
+        return Err(not_csv(table, "it has no line of column names"));
+    }
     let mut rows = Vec::new();
-    for line in lines {
-        let row: Vec<String> = line.split(',').map(str::to_owned).collect();
-        if row.len() != columns.len() {
-            return Err(not_csv(
+    for record in reader.records() {
+        let record = record.map_err(|error| match error.kind() {
+            csv::ErrorKind::UnequalLengths {
+                expected_len, len, ..
+            } => not_csv(
                 table,
-                &format!(
-                    "a row has {} values for {} columns",
-                    row.len(),
-                    columns.len()
-                ),
-            ));
-        }
-        rows.push(row);
+                &format!("a row has {len} values for {expected_len} columns"),
+            ),
+            _ => not_csv(table, &error.to_string()),
+        })?;
+        rows.push(record.iter().map(str::to_owned).collect());
     }
     Ok(Rows {
         table: table.into(),

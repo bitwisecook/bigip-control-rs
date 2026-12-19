@@ -336,31 +336,28 @@ fn policy_json(id: &str, policy: &Policy) -> Value {
 
 /// The full path in a filter such as `fullPath eq '/P/wp'`, encoded.
 fn filter_path(query: &str) -> Option<String> {
-    let filter = query.split('&').find_map(|pair| {
-        pair.strip_prefix("%24filter=")
-            .or_else(|| pair.strip_prefix("$filter="))
-    })?;
-    let text = decode(filter);
+    let (_, text) = form_urlencoded::parse(query.as_bytes()).find(|(key, _)| key == "$filter")?;
     let start = text.find('\'')? + 1;
     let end = text[start..].find('\'')? + start;
     Some(text[start..end].to_owned())
 }
 
-fn decode(text: &str) -> String {
-    let bytes = text.as_bytes();
-    let mut out = Vec::new();
-    let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'%'
-            && i + 2 < bytes.len()
-            && let Ok(byte) = u8::from_str_radix(&text[i + 1..i + 3], 16)
-        {
-            out.push(byte);
-            i += 3;
-            continue;
-        }
-        out.push(if bytes[i] == b'+' { b' ' } else { bytes[i] });
-        i += 1;
-    }
-    String::from_utf8_lossy(&out).into_owned()
+#[cfg(test)]
+#[test]
+fn the_filter_path_comes_from_the_query() {
+    assert_eq!(
+        filter_path("%24filter=fullPath+eq+%27%2FP%2Fwp%27&%24select=id").as_deref(),
+        Some("/P/wp")
+    );
+    assert_eq!(
+        filter_path("$filter=fullPath%20eq%20%27%2FP%2Fwp%27").as_deref(),
+        Some("/P/wp")
+    );
+    // A `%` before a character of more than one byte stays as it is. The
+    // hand decoder before the library panicked on it.
+    assert_eq!(
+        filter_path("$filter=x%\u{e9}+eq+%27%2FP%2Fw\u{e9}%27").as_deref(),
+        Some("/P/w\u{e9}")
+    );
+    assert_eq!(filter_path("%24top=1"), None);
 }

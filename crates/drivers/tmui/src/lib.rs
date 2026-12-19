@@ -117,40 +117,25 @@ fn to_login(reply: &HttpReply) -> bool {
         && header(reply, "location").is_some_and(|l| l.contains(LOGIN_PAGE))
 }
 
-/// The value of `a=b; ...` in a `Set-Cookie` header.
+/// The name and the value of the cookie in a `Set-Cookie` header.
 fn cookie(value: &str) -> Option<(String, String)> {
-    let pair = value.split(';').next()?;
-    let (name, value) = pair.split_once('=')?;
-    Some((name.trim().to_owned(), value.trim().to_owned()))
+    let cookie = cookie::Cookie::parse(value).ok()?;
+    Some((cookie.name().to_owned(), cookie.value().to_owned()))
 }
 
-/// Percent-encodes one name or value of a form.
+/// Percent-encodes one name or value of a form, as
+/// `application/x-www-form-urlencoded` does.
 #[must_use]
 pub fn encode(text: &str) -> String {
-    use std::fmt::Write as _;
-    let mut out = String::new();
-    for byte in text.bytes() {
-        match byte {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'*' => {
-                out.push(char::from(byte));
-            }
-            b' ' => out.push('+'),
-            _ => {
-                let _ = write!(out, "%{byte:02X}");
-            }
-        }
-    }
-    out
+    form_urlencoded::byte_serialize(text.as_bytes()).collect()
 }
 
 /// The body of a form: each name and value, in order.
 #[must_use]
 pub fn body(fields: &[(String, String)]) -> String {
-    fields
-        .iter()
-        .map(|(name, value)| format!("{}={}", encode(name), encode(value)))
-        .collect::<Vec<_>>()
-        .join("&")
+    form_urlencoded::Serializer::new(String::new())
+        .extend_pairs(fields)
+        .finish()
 }
 
 /// The account of a driver, and where its password comes from.

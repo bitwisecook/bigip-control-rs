@@ -70,15 +70,19 @@ impl Rows {
     /// The rows as CSV: a line of column names, then a line for each row.
     #[must_use]
     pub fn to_csv(&self) -> String {
-        let mut out = String::new();
-        let names: Vec<&str> = self.columns.iter().map(|c| c.name.as_str()).collect();
-        out.push_str(&names.join(","));
-        out.push('\n');
+        // As tmctl does, the values go without quotes.
+        let mut writer = csv::WriterBuilder::new()
+            .quote_style(csv::QuoteStyle::Never)
+            .flexible(true)
+            .from_writer(Vec::new());
+        let names = self.columns.iter().map(|c| c.name.as_str());
+        // A write to memory does not fail.
+        let _ = writer.write_record(names);
         for row in &self.rows {
-            out.push_str(&row.join(","));
-            out.push('\n');
+            let _ = writer.write_record(row);
         }
-        out
+        let bytes = writer.into_inner().unwrap_or_default();
+        String::from_utf8(bytes).unwrap_or_default()
     }
 
     /// The same rows without the merge rules, as tmctl gives them.

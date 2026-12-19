@@ -302,3 +302,23 @@ fn the_links_of_a_page_come_in_order() {
         ]
     );
 }
+
+#[test]
+fn a_form_body_is_urlencoded() {
+    let fields = [
+        ("username".to_owned(), "a b".to_owned()),
+        ("pass".to_owned(), "x&y=z*~".to_owned()),
+    ];
+    assert_eq!(body(&fields), "username=a+b&pass=x%26y%3Dz*%7E");
+    assert_eq!(encode("/Common/a.b-c_d"), "%2FCommon%2Fa.b-c_d");
+}
+
+#[test]
+fn the_cookie_comes_from_set_cookie() {
+    assert_eq!(
+        cookie("BIGIPAuthCookie=abc123; path=/; Secure; HttpOnly"),
+        Some(("BIGIPAuthCookie".into(), "abc123".into()))
+    );
+    assert_eq!(cookie(" a = b "), Some(("a".into(), "b".into())));
+    assert_eq!(cookie("no-pair"), None);
+}

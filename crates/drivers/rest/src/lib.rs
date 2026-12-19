@@ -647,28 +647,45 @@ fn unpaged(message: String) -> Problem {
         .source(SOURCE)
 }
 
+/// The bytes that a value of a query option keeps as they are: the
+/// unreserved characters of RFC 3986.
+const QUERY_VALUE: &percent_encoding::AsciiSet = &percent_encoding::NON_ALPHANUMERIC
+    .remove(b'-')
+    .remove(b'_')
+    .remove(b'.')
+    .remove(b'~');
+
 /// Percent-encodes a value of a query option.
 #[must_use]
 pub fn encode(value: &str) -> String {
-    use std::fmt::Write as _;
-    let mut out = String::new();
-    for byte in value.bytes() {
-        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~') {
-            out.push(char::from(byte));
-        } else {
-            let _ = write!(out, "%{byte:02X}");
-        }
-    }
-    out
+    percent_encoding::utf8_percent_encode(value, QUERY_VALUE).to_string()
 }
 
-/// The delay of a `Retry-After` header in seconds.
+/// The delay of a `Retry-After` header: a number of seconds, or an HTTP date.
+/// The delay to a date is from the `Date` header of the same reply, which is
+/// the clock of the device; without it, from the clock of this host.
 fn retry_after(headers: &[(String, String)]) -> Option<std::time::Duration> {
-    headers
-        .iter()
-        .find(|(name, _)| name.eq_ignore_ascii_case("retry-after"))
-        .and_then(|(_, value)| value.trim().parse::<u64>().ok())
-        .map(std::time::Duration::from_secs)
+    let header = |wanted: &str| {
+        headers
+            .iter()
+            .find(|(name, _)| name.eq_ignore_ascii_case(wanted))
+            .map(|(_, value)| value.trim())
+    };
+    let value = header("retry-after")?;
+    if let Ok(seconds) = value.parse::<u64>() {
+        return Some(std::time::Duration::from_secs(seconds));
+    }
+    let at = httpdate::parse_http_date(value).ok()?;
+    let now = match header("date").map(httpdate::parse_http_date) {
+        Some(Ok(now)) => now,
+        _ => now()?,
+    };
+    Some(at.duration_since(now).unwrap_or_default())
+}
+
+/// The clock of this host. A WebAssembly host has no clock here.
+fn now() -> Option<std::time::SystemTime> {
+    (!cfg!(target_family = "wasm")).then(std::time::SystemTime::now)
 }
 
 /// The native error of a reply with a failure status. The class comes from the
@@ -821,6 +838,33 @@ mod tests {
             })
             .unwrap();
         assert_eq!(task["status"], "FINISHED");
+    }
+
+    #[test]
+    fn retry_after_is_seconds_or_an_http_date() {
+        let headers = |pairs: &[(&str, &str)]| -> Vec<(String, String)> {
+            pairs
+                .iter()
+                .map(|(name, value)| ((*name).to_owned(), (*value).to_owned()))
+                .collect()
+        };
+        assert_eq!(
+            retry_after(&headers(&[("Retry-After", " 7 ")])),
+            Some(Duration::from_secs(7))
+        );
+        // The library reads the date form, which the driver ignored before.
+        let dated = headers(&[
+            ("Date", "Sat, 19 Dec 2026 10:00:00 GMT"),
+            ("retry-after", "Sat, 19 Dec 2026 10:00:30 GMT"),
+        ]);
+        assert_eq!(retry_after(&dated), Some(Duration::from_secs(30)));
+        let past = headers(&[
+            ("Date", "Sat, 19 Dec 2026 10:00:00 GMT"),
+            ("Retry-After", "Sat, 19 Dec 2026 09:00:00 GMT"),
+        ]);
+        assert_eq!(retry_after(&past), Some(Duration::ZERO));
+        assert_eq!(retry_after(&headers(&[("Retry-After", "soon")])), None);
+        assert_eq!(retry_after(&[]), None);
     }
 
     #[test]

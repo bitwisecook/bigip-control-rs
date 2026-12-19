@@ -29,9 +29,16 @@ fn main() -> Result<(), Box<dyn Error>> {
     };
     let writer = Api::new(client(Access::ReadWrite)?);
     let reader = Api::new(client(Options::default().access)?);
-    for line in io::stdin().lines() {
-        let line = line?;
-        let mut fields = line.split('\t');
+    // Each line of the input is one row of tab-separated values, without quotes.
+    let mut rows = csv::ReaderBuilder::new()
+        .delimiter(b'\t')
+        .has_headers(false)
+        .quoting(false)
+        .flexible(true)
+        .from_reader(io::stdin());
+    for row in rows.records() {
+        let row = row?;
+        let mut fields = row.iter();
         let template = fields.next().ok_or("missing route template")?;
         let endpoint = RouteCatalogue::v21()
             .endpoint(template)

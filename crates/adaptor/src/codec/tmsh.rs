@@ -13,6 +13,7 @@ use bigip_call::{Call, Class, Delivery, Problem};
 use std::fmt::Write as _;
 
 use bigip_conf_tree::objects::{quote, read_objects};
+use bigip_conf_tree::tmsh;
 use bigip_driver_tmsh::TmshDriver;
 use bigip_object::{Form, Kind, ObjectRef, Observation, Value};
 use bigip_planner::{Change, Operation};
@@ -190,13 +191,10 @@ impl<C: TmshCarrier> TmshCodec<C> {
             .run(call, &request, crate::steps::TMSH_READ.class)
         {
             // Each record is `name { data <copy> }`.
-            Ok(reply) => Ok(reply
-                .stdout
-                .split_whitespace()
-                .collect::<Vec<_>>()
-                .windows(2)
-                .filter(|w| w[0] == "data")
-                .map(|w| w[1].to_owned())
+            Ok(reply) => Ok(records(&reply.stdout)
+                .into_iter()
+                .map(|(_, data)| data)
+                .filter(|data| !data.is_empty())
                 .collect()),
             Err(problem) if problem.class == Class::NotFound => Ok(vec![]),
             Err(problem) => Err(problem),
@@ -886,13 +884,13 @@ impl<C: TmshCarrier> TmshCodec<C> {
             Err(problem) if problem.class == Class::NotFound => String::new(),
             Err(problem) => return Err(problem.operation("adaptor.load")),
         };
-        let mut names: Vec<String> = text
-            .lines()
-            .filter_map(|line| {
-                line.strip_prefix("ltm data-group internal ")?
-                    .split_whitespace()
-                    .next()
-                    .map(str::to_owned)
+        let mut names: Vec<String> = tmsh::stanzas(&text)
+            .0
+            .iter()
+            .filter_map(|stanza| {
+                let words = tmsh::words(&stanza.header);
+                (words.len() == 4 && words[..3] == ["ltm", "data-group", "internal"])
+                    .then(|| words[3].clone())
             })
             .collect();
         // The records of the fences of roles that cannot make data groups.
@@ -1070,58 +1068,48 @@ pub fn check_merge(unit: &Unit) -> Result<(), Problem> {
     Ok(())
 }
 
+/// The records of the data groups in tmsh text, in order: the name and the
+/// data of each record. A record without data has empty data.
+fn records(text: &str) -> Vec<(String, String)> {
+    let inner = |value: &str| {
+        let value = value.trim();
+        let value = value.strip_prefix('{').unwrap_or(value);
+        value.strip_suffix('}').unwrap_or(value).to_owned()
+    };
+    tmsh::stanzas(text)
+        .0
+        .iter()
+        .flat_map(|stanza| tmsh::settings(&stanza.body))
+        .filter(|setting| setting.key == "records")
+        .flat_map(|setting| tmsh::settings(&inner(&setting.value)))
+        .map(|record| {
+            let data = tmsh::settings(&inner(&record.value))
+                .into_iter()
+                .find(|setting| setting.key == "data")
+                .map_or_else(String::new, |setting| {
+                    tmsh::unquote(&setting.value).to_owned()
+                });
+            (tmsh::unquote(&record.key).to_owned(), data)
+        })
+        .collect()
+}
+
 /// The names of the records of a data group in tmsh text.
 fn record_names(text: &str) -> Vec<String> {
-    let Some((_, records)) = text.split_once("records {") else {
-        return vec![];
-    };
-    let mut names = vec![];
-    let mut depth = 0usize;
-    let mut previous = "";
-    for word in records.split_whitespace() {
-        match word {
-            "{" => {
-                if depth == 0 {
-                    names.push(previous.trim_matches('"').to_owned());
-                }
-                depth += 1;
-            }
-            "}" if depth == 0 => break,
-            "}" => depth -= 1,
-            _ => {}
-        }
-        previous = word;
-    }
-    names
+    records(text).into_iter().map(|(name, _)| name).collect()
 }
 
 /// The data of one named record of a data group in tmsh text.
 fn named_record_data(text: &str, record: &str) -> Option<String> {
-    let records = text.split_once("records {")?.1;
-    let after = records
-        .split_once(&format!("{record} {{"))
-        .or_else(|| records.split_once(&format!("\"{record}\" {{")))?
-        .1;
-    let body = after.split_once('}')?.0;
-    let data = body.split_once("data ")?.1.split_whitespace().next()?;
-    Some(data.trim_matches('"').to_owned())
+    records(text)
+        .into_iter()
+        .find(|(name, _)| name == record)
+        .map(|(_, data)| data)
 }
 
 /// The first record of a data group in tmsh text: its name and its data.
 fn fence_record(text: &str) -> Option<(String, String)> {
-    let records = text.split_once("records {")?.1;
-    let mut words = records.split_whitespace();
-    let name = words.next()?.trim_matches('"').to_owned();
-    if name == "}" {
-        return None;
-    }
-    let data = records
-        .split_once("data ")
-        .and_then(|(_, rest)| rest.split_whitespace().next())
-        .unwrap_or_default()
-        .trim_matches('"')
-        .to_owned();
-    Some((name, data))
+    records(text).into_iter().next()
 }
 
 impl<C: TmshCarrier> Transactions for TmshCodec<C> {
@@ -1472,12 +1460,14 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
 
 /// The value of `request-timeout` in a `list sys httpd` reply.
 fn request_timeout(text: &str) -> Option<u64> {
-    text.lines().find_map(|line| {
-        let mut words = line.split_whitespace();
-        (words.next() == Some("request-timeout"))
-            .then(|| words.next()?.parse().ok())
-            .flatten()
-    })
+    tmsh::stanzas(text)
+        .0
+        .iter()
+        .flat_map(|stanza| tmsh::settings(&stanza.body))
+        .find(|setting| setting.key == "request-timeout")?
+        .value
+        .parse()
+        .ok()
 }
 
 #[cfg(test)]
@@ -1629,6 +1619,12 @@ mod write_tests {
             record_names("ltm data-group internal /P/x {\n    type string\n}"),
             Vec::<String>::new()
         );
+
+        // The reader of the conf crates also reads records on one line and
+        // quoted names, which the word scan before it did not.
+        let line = "ltm data-group internal /P/x { records { \"a-1\" { data \"6.7\" } b { } } }";
+        assert_eq!(record_names(line), ["a-1", "b"]);
+        assert_eq!(named_record_data(line, "a-1").as_deref(), Some("6.7"));
     }
 
     #[test]
