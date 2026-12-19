@@ -2,7 +2,8 @@
  * SPDX-License-Identifier: MIT
  */
 
-/* A driver and a resolver of the program, which run on the thread of their interpreter. */
+/* An exchange, a resolver and a credentials command of the program, which run on the thread of
+ * their interpreter. */
 
 #include "internal.h"
 
@@ -17,12 +18,16 @@ callback_state(const Callback *callback)
     return Tcl_GetAssocData(callback->interp, STATE_KEY, NULL);
 }
 
+/* Runs a command prefix with more arguments, at the global level. */
 static int
-call_back(Tcl_Interp *interp, State *state, Tcl_Obj *prefix, Tcl_Obj *argument)
+call_back(Tcl_Interp *interp, State *state, Tcl_Obj *prefix, Tcl_Size count, Tcl_Obj *const arguments[])
 {
     Tcl_Obj *command = Tcl_DuplicateObj(prefix);
     Tcl_IncrRefCount(command);
-    int status = Tcl_ListObjAppendElement(interp, command, argument);
+    int status = TCL_OK;
+    for (Tcl_Size i = 0; i < count && status == TCL_OK; ++i) {
+        status = Tcl_ListObjAppendElement(interp, command, arguments[i]);
+    }
     if (status == TCL_OK) {
         ++state->depth;
         status = Tcl_EvalObjEx(interp, command, TCL_EVAL_GLOBAL | TCL_EVAL_DIRECT);
@@ -153,7 +158,8 @@ drive_here(Callback *callback, const bigip_rest_message *request, bigip_rest_ans
     Tcl_InterpState saved = Tcl_SaveInterpState(interp, TCL_OK);
     Pending previous = state->pending;
     state->pending = (Pending) {answer, false, false};
-    int status = call_back(interp, state, callback->command, request_value(state, request));
+    Tcl_Obj *argument = request_value(state, request);
+    int status = call_back(interp, state, callback->command, 1, &argument);
     bool answered;
     if (state->pending.used) {
         answered = status == TCL_OK && state->pending.ok;
@@ -164,6 +170,20 @@ drive_here(Callback *callback, const bigip_rest_message *request, bigip_rest_ans
     state->pending = previous;
     Tcl_RestoreInterpState(interp, saved);
     return answered;
+}
+
+/* Gives the result of the interpreter to the answer of a secret, and clears the copy. */
+static bool
+answer_secret(Tcl_Interp *interp, State *state, bigip_secret_answer *answer)
+{
+    Tcl_Size size;
+    const char *text = Tcl_GetStringFromObj(Tcl_GetObjResult(interp), &size);
+    Tcl_DString value;
+    Tcl_UtfToExternalDString(state->utf8, text, size, &value);
+    bool result = bigip_secret_answer_set(answer, Tcl_DStringValue(&value), (size_t) Tcl_DStringLength(&value));
+    memset(Tcl_DStringValue(&value), 0, (size_t) Tcl_DStringLength(&value));
+    Tcl_DStringFree(&value);
+    return result;
 }
 
 /* Gives a lookup to the command of a resolver, as ::bigip::_resolve does. */
@@ -187,16 +207,10 @@ resolve_here(Callback *callback, const bigip_secret_lookup *lookup, bigip_secret
     }
     put(request, "settings", settings);
     put(request, "application", new_text(state, lookup->application));
-    int status = call_back(interp, state, callback->command, request);
+    int status = call_back(interp, state, callback->command, 1, &request);
     bool result = false;
     if (status == TCL_OK) {
-        Tcl_Size size;
-        const char *text = Tcl_GetStringFromObj(Tcl_GetObjResult(interp), &size);
-        Tcl_DString value;
-        Tcl_UtfToExternalDString(state->utf8, text, size, &value);
-        result = bigip_secret_answer_set(answer, Tcl_DStringValue(&value), (size_t) Tcl_DStringLength(&value));
-        memset(Tcl_DStringValue(&value), 0, (size_t) Tcl_DStringLength(&value));
-        Tcl_DStringFree(&value);
+        result = answer_secret(interp, state, answer);
     } else if (status == TCL_ERROR) {
         /* {BIGIP SECRET not_found}: the store does not have the secret. */
         Tcl_Obj *code = NULL;
@@ -217,11 +231,35 @@ resolve_here(Callback *callback, const bigip_secret_lookup *lookup, bigip_secret
     return result;
 }
 
+/* Gives an authority and an account to the credentials command of the providers. An error of the
+ * command means that it has no password. The interpreter then gets its earlier state again. */
+static bool
+credentials_here(Callback *callback, const char *authority, const char *account, bigip_secret_answer *answer)
+{
+    State *state = callback_state(callback);
+    if (state == NULL) {
+        return false;
+    }
+    Tcl_Interp *interp = callback->interp;
+    Tcl_InterpState saved = Tcl_SaveInterpState(interp, TCL_OK);
+    Tcl_Obj *arguments[] = {new_text(state, authority), new_text(state, account)};
+    int status = call_back(interp, state, callback->command, 2, arguments);
+    bool result = status == TCL_OK && answer_secret(interp, state, answer);
+    keep_cancel(interp, status);
+    Tcl_RestoreInterpState(interp, saved);
+    return result;
+}
+
 bool
 job_here(Job *job)
 {
-    return job->kind == JOB_DRIVER ? drive_here(job->callback, job->request, job->answer)
-                                   : resolve_here(job->callback, job->lookup, job->secret);
+    switch (job->kind) {
+    case JOB_DRIVER: return drive_here(job->callback, job->request, job->answer);
+    case JOB_RESOLVER: return resolve_here(job->callback, job->lookup, job->secret);
+    case JOB_CREDENTIALS: return credentials_here(job->callback, job->authority, job->account, job->secret);
+    case JOB_RELEASE: break;
+    }
+    return false;
 }
 
 bool
@@ -235,5 +273,13 @@ bool
 resolve_secret(void *context, const bigip_secret_lookup *lookup, bigip_secret_answer *answer)
 {
     Job job = {.kind = JOB_RESOLVER, .callback = context, .lookup = lookup, .secret = answer};
+    return run_job(&job);
+}
+
+bool
+provide_credentials(void *context, const char *authority, const char *account, bigip_secret_answer *answer)
+{
+    Job job = {.kind = JOB_CREDENTIALS, .callback = context, .authority = authority, .account = account,
+               .secret = answer};
     return run_job(&job);
 }

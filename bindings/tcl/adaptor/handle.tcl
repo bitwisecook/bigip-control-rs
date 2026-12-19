@@ -5,7 +5,8 @@
 # change them through a transaction, which gives a durable run and its outcome. Each handle with
 # state is a TclOO object, and each result without state is a typed dictionary or list.
 #
-#   set adaptor [::bigip::Adaptor open [dict create east-a [list rest $command]]]
+#   set connection [::bigip::Connection exchange [::bigip::Exchange new $command]]
+#   set adaptor [::bigip::Adaptor open [dict create east-a [::bigip::RestDriver new $connection]]]
 #   set device [$adaptor device east-a]
 #   set pool [$device key ltm/pool /Common/checkout]
 #   set view [$device load -keys [list $pool]]
@@ -28,13 +29,13 @@
 #
 # A wait takes -timeout ms, and 0 has no limit. The limit ends the wait, never the run: the error
 # then has the code bigip.wait.timeout, the type CANCELLED, and the run in its fields. interp
-# cancel also ends a wait, with the error of the cancel. A Tcl driver or resolver runs only on the
-# thread of its interpreter: during the wait of its command, or later in the event loop or in the
+# cancel also ends a wait, with the error of the cancel. A Tcl exchange, resolver or credentials
+# command runs only on the thread of its interpreter: during the wait of its command, or later in the event loop or in the
 # next wait of that thread.
 #
 # This file has the parts that each class of the layer uses: errors, options, and the handle of
 # the native extension. adaptor.tcl, device.tcl, transaction.tcl, run.tcl and fixture.tcl have
-# the classes.
+# the classes, transport/connection.tcl the connections and driver/driver.tcl the drivers.
 
 namespace eval ::bigip::adaptor {}
 

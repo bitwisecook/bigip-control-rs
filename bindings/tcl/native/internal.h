@@ -28,7 +28,7 @@ typedef int Tcl_Size;
 
 #define STATE_KEY "bigip::adaptor"
 
-typedef enum { ADAPTOR, DEVICE, TRANSACTION, RUN, PREPARED, OUTCOME, FIXTURE } Type;
+typedef enum { ADAPTOR, DEVICE, TRANSACTION, RUN, PREPARED, OUTCOME, FIXTURE, CONNECTION, DRIVER } Type;
 
 typedef struct Handle {
     Type type;
@@ -53,7 +53,8 @@ typedef struct {
     int depth;
 } State;
 
-/* A driver or a resolver of the program: a command prefix of one interpreter. */
+/* An exchange, a resolver or a credentials command of the program: a command prefix of one
+ * interpreter. */
 typedef struct {
     Tcl_Interp *interp;
     Tcl_ThreadId thread;
@@ -67,16 +68,18 @@ typedef struct {
     size_t capacity;
 } Arena;
 
-typedef enum { JOB_DRIVER, JOB_RESOLVER, JOB_RELEASE } JobKind;
+typedef enum { JOB_DRIVER, JOB_RESOLVER, JOB_CREDENTIALS, JOB_RELEASE } JobKind;
 
-/* One callback for the thread of its interpreter. The thread of the library that posts a driver or
- * a resolver waits on `ready` until `done`. The thread frees a release. */
+/* One callback for the thread of its interpreter. The thread of the library that posts an exchange,
+ * a resolver or a credentials command waits on `ready` until `done`. The thread frees a release. */
 typedef struct Job {
     JobKind kind;
     Callback *callback;
     const bigip_rest_message *request;
     bigip_rest_answer *answer;
     const bigip_secret_lookup *lookup;
+    const char *authority;
+    const char *account;
     bigip_secret_answer *secret;
     bool result;
     bool done;
@@ -114,7 +117,7 @@ typedef struct {
 
 typedef struct {
     Operation op;
-    void *subject;        /* the handle of the call: the profiles of an open */
+    void *subject;        /* the handle of the call: the drivers of an open */
     const void *argument; /* the providers of an open, the options of a load, or an ID */
     const bigip_call *call;
     Queue *queue;
@@ -163,11 +166,12 @@ int wait_for(Tcl_Interp *interp, State *state, Wait *wait, uint32_t limit);
 int busy(Tcl_Interp *interp, State *state);
 int handle_wait(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[], Type from, Operation op, Type to);
 
-/* Drivers and resolvers of the program, in callback.c. */
+/* Exchanges, resolvers and credentials commands of the program, in callback.c. */
 const unsigned char *bytes_of(Tcl_Obj *value, Tcl_Size *length);
 bool job_here(Job *job);
 bool send_request(void *context, const bigip_rest_message *request, bigip_rest_answer *answer);
 bool resolve_secret(void *context, const bigip_secret_lookup *lookup, bigip_secret_answer *answer);
+bool provide_credentials(void *context, const char *authority, const char *account, bigip_secret_answer *answer);
 
 /* Views, in view.c. */
 Tcl_Obj *view_out(State *state, const bigip_view *view);
@@ -175,8 +179,21 @@ void retained_release(Retained *retained);
 Tcl_Obj *retained_out(bigip_view *view);
 int retained_in(Tcl_Interp *interp, Tcl_Obj *value, Retained **retained);
 
-/* Profiles, in profile.c. */
-int add_profile(Tcl_Interp *interp, State *state, bigip_profiles *profiles, const char *authority, Tcl_Obj *value);
+/* Connections and drivers, in connection.c. */
+int cmd_connection_https(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_connection_ssh(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_connection_shell_over_rest(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_connection_asm_shell(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_connection_file(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_connection_bytes(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_connection_fixture(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_connection_exchange(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_connection_with_account(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_driver(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_driver_tmui(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_driver_asm(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_driver_shell(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int add_drivers(Tcl_Interp *interp, State *state, bigip_drivers *drivers, const char *authority, Tcl_Obj *value);
 
 /* Devices, in device.c. */
 int cmd_authority(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

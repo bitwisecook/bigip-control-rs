@@ -38,7 +38,9 @@ proc ::kinds_test::with_fixture {script} {
     variable web2
     upvar 1 lab lab device device key key
     set lab [::bigip::FixtureDevice new $pool [dict create $web1 2 $web2 3]]
-    set adaptor [::bigip::Adaptor open [dict create east-a [list fixture $lab]]]
+    set connection [::bigip::Connection fixture $lab]
+    set adaptor [::bigip::Adaptor open [dict create east-a [::bigip::RestDriver new $connection]]]
+    $connection destroy
     try {
         set device [$adaptor device east-a]
         set key [$device key ltm/pool $pool]

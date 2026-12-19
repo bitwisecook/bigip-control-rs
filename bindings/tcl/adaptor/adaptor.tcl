@@ -416,72 +416,45 @@ oo::class create ::bigip::adaptor::Adaptor {
     superclass ::bigip::adaptor::Handle
     variable devices
 
-    # Opens an adaptor. `profiles` is a dictionary from an authority to its profile:
-    #
-    #   fixture device                    iControl REST of a ::bigip::FixtureDevice, for tests.
-    #   tmsh device                       tmsh of a ::bigip::FixtureDevice, for tests.
-    #   rest command ?-verify_tls bool?   iControl REST through a driver that you write, as for
-    #                                     ::bigip::RestDriver.
-    #   ordered profile ?profile ...?     One device through more than one driver, in this order.
-    #                                     Each part is a fixture, tmsh or rest profile. A read uses
-    #                                     the next driver only when the one before it did not
-    #                                     send. A write goes through the first driver that carries
-    #                                     the whole change. When no driver does, it runs as
-    #                                     ordered groups, which need accept_ordered.
-    #   archive name bytes                A UCS or an SCF, which is read-only.
+    # Opens an adaptor. `drivers` is a dictionary from an authority to its driver, or to a list of
+    # drivers in order: a ::bigip::RestDriver, a ::bigip::TmshDriver or a ::bigip::ArchiveDriver.
+    # A read uses the next driver only when the one before it did not send. A write goes through
+    # the first driver that carries the whole change. When no driver does, it runs as ordered
+    # groups, which need accept_ordered. More than one driver for an authority must all be REST
+    # or tmsh drivers: another driver gives the error bigip.adaptor.drivers. The adaptor takes a
+    # copy of each driver.
     #
     # -providers is a dictionary: `journal` is a folder for a durable journal, which is in memory
-    # without it; `secrets` is a resolver, as for -secrets of a driver.
-    self method open {profiles args} {
+    # without it; `secrets` is a resolver, as for -secrets of a driver; `credentials` is a command
+    # prefix that gets the authority and the account at each login, and returns the password or a
+    # ::bigip::SecretValue. An error of the command means that it has no password.
+    self method open {drivers args} {
         package require bigip::native 1.0
         set options [::bigip::_options $args {-providers {}}]
         set providers [dict get $options -providers]
         foreach key [dict keys $providers] {
-            if {$key ni {journal secrets}} {::bigip::_invalid "unknown provider $key: use journal or secrets"}
+            if {$key ni {journal secrets credentials}} {
+                ::bigip::_invalid "unknown provider $key: use journal, secrets or credentials"
+            }
+        }
+        if {[dict exists $providers credentials]} {
+            dict set providers credentials [list ::bigip::_credentials [dict get $providers credentials]]
         }
         set native {}
-        dict for {authority profile} $profiles {
-            if {[lindex $profile 0] eq "archive"} {
-                if {[llength $profile] != 3} {::bigip::_invalid "an archive profile is {archive name bytes}"}
-            } else {
-                set profile [my Profile $profile 0]
+        dict for {authority value} $drivers {
+            if {[llength $value] == 0} {::bigip::_invalid "$authority has no driver"}
+            set handles {}
+            foreach driver $value {
+                if {![info object isa typeof $driver ::bigip::RestDriver] &&
+                    ![info object isa typeof $driver ::bigip::TmshDriver] &&
+                    ![info object isa typeof $driver ::bigip::ArchiveDriver]} {
+                    ::bigip::_invalid "a driver of $authority is a RestDriver, a TmshDriver or an ArchiveDriver"
+                }
+                lappend handles [[info object namespace $driver]::my Handle]
             }
-            dict set native $authority $profile
+            dict set native $authority $handles
         }
         return [my new [::bigip::_adaptor open $native $providers]]
-    }
-
-    # The native form of a profile that is not an archive.
-    self method Profile {profile depth} {
-        set rest [lassign $profile kind]
-        switch -- $kind {
-            fixture - tmsh {
-                if {[llength $rest] != 1 || ![info object isa typeof [lindex $rest 0] ::bigip::FixtureDevice]} {
-                    ::bigip::_invalid "a $kind profile is {$kind device}"
-                }
-                return [list $kind [[info object namespace [lindex $rest 0]]::my Handle]]
-            }
-            rest {
-                set rest [lassign $rest command]
-                set verifies [dict get [::bigip::_options $rest {-verify_tls 0}] -verify_tls]
-                if {![string is boolean -strict $verifies]} {::bigip::_invalid "-verify_tls takes a Boolean"}
-                return [list rest $command [expr {$verifies ? 1 : 0}]]
-            }
-            ordered {
-                if {[llength $rest] == 0} {::bigip::_invalid "an ordered profile is {ordered profile ?profile ...?}"}
-                if {$depth > 8} {::bigip::_invalid "an ordered profile is too deep"}
-                set parts [list ordered]
-                foreach part $rest {
-                    if {[lindex $part 0] eq "archive"} {
-                        ::bigip::_invalid "an ordered profile holds only rest, fixture and tmsh profiles" \
-                            bigip.profile.drivers
-                    }
-                    lappend parts [my Profile $part [expr {$depth + 1}]]
-                }
-                return $parts
-            }
-            default {::bigip::_invalid "unknown profile $kind: use fixture, tmsh, rest, ordered or archive"}
-        }
     }
 
     constructor {name} {
@@ -509,6 +482,15 @@ oo::class create ::bigip::adaptor::Adaptor {
 }
 
 # Opens the adaptor of the front door. The constructor of ::bigip::Adaptor is deprecated.
-oo::objdefine ::bigip::Adaptor method open {profiles args} {
-    tailcall ::bigip::adaptor::Adaptor open $profiles {*}$args
+oo::objdefine ::bigip::Adaptor method open {drivers args} {
+    tailcall ::bigip::adaptor::Adaptor open $drivers {*}$args
+}
+
+# The password of an account from the credentials command of the program, as text.
+proc ::bigip::_credentials {command authority account} {
+    set password [uplevel #0 [list {*}$command $authority $account]]
+    if {[info object isa typeof $password ::bigip::SecretValue]} {
+        return [$password reveal]
+    }
+    return $password
 }

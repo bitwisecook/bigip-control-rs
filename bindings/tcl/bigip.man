@@ -20,8 +20,8 @@ values of secrets, as in [sectref {Use secrets}].
 The default transport is ssh, which must have known_hosts. The other
 transport is rest. It uses the iControl REST utility route of the device, and cannot
 write a secret.
-[call [cmd ::bigip::RestDriver] new [arg command] [opt {-secrets resolver}]]
-Your command sends each request, as in [sectref {Write a driver}].
+[call [cmd ::bigip::Exchange] new [arg command] [opt {-verify_tls bool}] [opt {-secrets resolver}]]
+Your command sends each request, as in [sectref {Write an exchange}].
 [call [cmd ::bigip::SCF] new [arg path]]
 [call [cmd ::bigip::UCS] new [arg path] [opt [arg options]]]
 [call [cmd ::bigip::QKView] new [arg path]]
@@ -35,26 +35,51 @@ handle with state is a TclOO object. Each result without state is a typed dictio
 list. An object owns the objects that it gives. Destroy an object to free its handle and
 the objects that it owns. When the interpreter is deleted, the handles that stay are freed.
 [list_begin definitions]
-[call [cmd ::bigip::Adaptor] [method open] [arg profiles] [opt {-providers providers}]]
-Opens an adaptor. [arg profiles] is a dictionary from an authority to a profile:
-[list_begin definitions]
-[def "[const fixture] [arg device]"] iControl REST of a [cmd ::bigip::FixtureDevice], for
-tests.
-[def "[const tmsh] [arg device]"] tmsh of a [cmd ::bigip::FixtureDevice], for tests.
-[def "[const rest] [arg command] [opt {-verify_tls bool}]"] iControl REST through a driver
-that you write. The command gets a request and returns an answer, as for
-[cmd ::bigip::RestDriver].
-[def "[const ordered] [arg profile] [opt [arg {profile ...}]]"] One device through more
-than one driver, in this order. Each part is a [const fixture], [const tmsh] or [const rest]
-profile; another part is the error [const bigip.profile.drivers]. A read uses the next
-driver only when the one before it did not send. A write goes through the first driver that
-carries the whole change. When no driver does, it runs as ordered groups, which need
-[method accept_ordered].
-[def "[const archive] [arg name] [arg bytes]"] A UCS or an SCF. It is read-only.
-[list_end]
+[call [cmd ::bigip::Connection] [method https] [arg authority] [arg account] [opt {-verify_tls bool}]]
+[call [cmd ::bigip::Connection] [method ssh] [arg authority] [arg account] [arg knownHosts]]
+[call [cmd ::bigip::Connection] [method shell_over_rest] [arg https]]
+[call [cmd ::bigip::Connection] [method asm_shell] [arg shell]]
+[call [cmd ::bigip::Connection] [method file] [arg path]]
+[call [cmd ::bigip::Connection] [method bytes] [arg name] [arg content]]
+[call [cmd ::bigip::Connection] [method fixture] [arg device]]
+[call [cmd ::bigip::Connection] [method exchange] [arg exchange]]
+A connection is the transport to one authority. It holds no password: at each login the
+driver asks the [const credentials] command of the providers. HTTPS goes to a management
+authority, such as bigip.example:443, and verifies the certificate unless
+[option -verify_tls] is 0. SSH records the key of a new host in the OpenSSH known-hosts
+file, and refuses a changed key. [method shell_over_rest] gives the device shell and tmsh
+through the iControl REST of an HTTPS connection. [method asm_shell] gives the
+/mgmt/tm/asm routes through a shell connection. [method file] and [method bytes] give an
+archive. [method fixture] gives iControl REST and tmsh of a [cmd ::bigip::FixtureDevice],
+for tests. [method exchange] gives iControl REST through a [cmd ::bigip::Exchange] that you
+write. A driver keeps its own copy, so you can destroy the connection after.
+[call [arg connection] [method with_account] [arg account]]
+Returns a new connection for another account. A driver reads the roles of the account at
+the first qualify, and refuses what they do not permit.
+[call [cmd ::bigip::RestDriver] new [arg connection] [opt {-tmui tmuiDriver}]]
+[call [cmd ::bigip::TmshDriver] new [arg connection] [opt {-tmui tmuiDriver}] [opt {-asm connection}] [opt {-shell connection}]]
+[call [cmd ::bigip::ArchiveDriver] new [arg connection]]
+[call [cmd ::bigip::TmuiDriver] new [arg connection]]
+A driver is the raw interface over a connection. The REST and tmsh drivers read and
+write; the archive driver reads a UCS, an SCF or a QKView. A tmui driver is only the
+[option -tmui] option of a REST or tmsh driver, for the items that only the Configuration
+utility writes. [option -asm] gives a tmsh driver the carrier of the /mgmt/tm/asm routes,
+and [option -shell] a shell of the same device, for ZoneRunner.
+[call [cmd ::bigip::Adaptor] [method open] [arg drivers] [opt {-providers providers}]]
+Opens an adaptor. [arg drivers] is a dictionary from an authority to its driver, or to a
+list of drivers in order. A read uses the next driver only when the one before it did not
+send. A write goes through the first driver that carries the whole change. When no driver
+does, it runs as ordered groups, which need [method accept_ordered]. More than one driver
+for an authority must all be REST or tmsh drivers; another driver gives the error
+[const bigip.adaptor.drivers]. The adaptor takes a copy of each driver.
+[para]
 [arg providers] is a dictionary. [const journal] is a folder for a durable journal.
 Without it, the journal is in memory. [const secrets] is a resolver, as in
-[sectref {Use secrets}].
+[sectref {Use secrets}]. [const credentials] is a command prefix. At each login it gets
+the authority and the account, and returns the password or a [cmd ::bigip::SecretValue].
+An error of the command means that it has no password: the login then fails with the
+error [const bigip.credentials.failed]. Without the command, a login fails with
+[const bigip.credentials.none].
 [call [arg adaptor] [method device] [arg authority]]
 Returns the device of the authority. No I/O.
 [call [arg adaptor] [method run] [arg id]]
@@ -73,7 +98,7 @@ Each field has a [const state] (known, null, unset, unread or opaque). A known f
 has its [const type] and its [const value]. [const sources] maps each field that another
 driver gave to that driver. [const differences] maps each field that another driver gives
 with a different value to a dictionary from that driver to its value. The field keeps the
-value of the first driver in the order of the profile. [const parts], such as the members
+value of the first driver in the order of the drivers. [const parts], such as the members
 of a pool, maps each name to an observation. Each item of the [const differences] of the
 view has [const key], [const field], [const source], the driver of the kept value,
 [const kept] if there is a kept value, and [const others], a dictionary from each other
@@ -203,8 +228,8 @@ Throws the error of a record, such as the record of an error in another process.
 A wait takes [option -timeout] [arg ms], and 0 has no limit. The limit ends the wait,
 never the run. Then the error code is [const bigip.wait.timeout], the type is CANCELLED,
 and the fields have the run if it was admitted. [cmd {interp cancel}] also ends a wait,
-with the error of the cancel. A Tcl driver or resolver runs only on the thread of its
-interpreter: during the wait of its command, or later in the event loop or in the next
+with the error of the cancel. A Tcl exchange, resolver or credentials command runs only on
+the thread of its interpreter: during the wait of its command, or later in the event loop or in the next
 wait. A callback cannot call the library during its wait.
 [para]
 An error has the error code [const {BIGIP TYPE code fields}]. TYPE is the class in
@@ -214,8 +239,10 @@ with [const class], [const kind], [const code], [const retry], [const delivery],
 where they apply. [cmd try] [const trap] matches a prefix, so a program can match a class
 or one code.
 [example {
-set adaptor [::bigip::Adaptor open [dict create east-a [list rest send]] \
-    -providers [dict create secrets [::bigip::EnvSecretResolver]]]
+set https [::bigip::Connection https bigip.example:443 admin]
+set driver [::bigip::RestDriver new $https]
+set adaptor [::bigip::Adaptor open [dict create east-a $driver] \
+    -providers [dict create secrets [::bigip::EnvSecretResolver] credentials password_of]]
 try {
     set device [$adaptor device east-a]
     set pool [$device key ltm/pool /Common/checkout]
@@ -511,7 +538,7 @@ port to the script. [method sample_connections] on an adaptor with an iControl
 REST driver returns a [uri ConnectionSample.html ConnectionSample] that the
 adaptor owns. The adaptor compares the [method device] before and after the
 read. The [method table] has a [method query], a list of
-[uri Connection.html connections] and an optional [method warning].
+[uri SampledConnection.html connections] and an optional [method warning].
 [para]
 Each row has client and listener endpoints, and can have endpoints for the
 origin leg. [method address_object] on a
@@ -636,8 +663,9 @@ TMSH and then NotSent, MaybeDelivered or Answered.
 Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and BIGIP_KNOWN_HOSTS, or
 BIGIP_TMSH_TRANSPORT=rest. Then pass the path of a pool and a description to this script.
 [comment {example driver/tmsh_change.tcl}]
-[section {Write a driver}]
-To use your own HTTP client, give a command prefix to [uri RestDriver.html RestDriver].
+[section {Write an exchange}]
+To use your own HTTP client, give a command prefix to [uri Exchange.html Exchange], and the
+exchange to [cmd {::bigip::Connection exchange}].
 The library makes each request, and decodes and checks each answer. The command adds the
 credentials, sends the request one time, and returns the answer with any status. It runs
 at the global level. The request is a dictionary:
@@ -652,10 +680,10 @@ so do not decode it. Without headers or a body, you can omit the two fields.
 [para]
 If the command causes an error, the library reports that the result is not known. The text
 of that error stays out of the message and the error options, because it can repeat the
-request. The [method failure] method of the driver returns the message and the error
+request. The [method failure] method of the exchange returns the message and the error
 options of the command. Do not log them.
 [para]
-The driver needs the native package, and does not work with a bridge program. The command
+The exchange needs the native package, and does not work with a bridge program. The command
 cannot use yield. An [uri Estate.html Estate] and the adaptor method
 [method apply_declared] need a driver of the library.
 [para]

@@ -10,8 +10,8 @@
  * transaction, has a count of references, so the order of the destructors has no effect. When the
  * interpreter is deleted, the table frees each handle that is left.
  *
- * A driver and a resolver of secrets are Tcl command prefixes, which run only on the thread of
- * their interpreter. Each wait uses a bigip_call: its limit is the -timeout of the wait. A thread of
+ * An exchange, a resolver of secrets and a credentials command are Tcl command prefixes, which run
+ * only on the thread of their interpreter. Each wait uses a bigip_call: its limit is the -timeout of the wait. A thread of
  * this module makes the call of the library, and the library does the work on its own thread. The
  * thread of the interpreter waits: it runs each callback that the library gives to its queue, and
  * it cancels the call if the interpreter is cancelled (interp cancel). A callback that comes after
@@ -22,27 +22,28 @@
 
 #include "internal.h"
 
-/* open profiles providers: profiles is a dictionary from an authority to a profile; providers is a
- * dictionary with the optional keys journal and secrets. */
+/* open drivers providers: drivers is a dictionary from an authority to a list of driver handles, in
+ * order; providers is a dictionary with the optional keys journal, secrets and credentials. */
 static int
 cmd_open(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
-    Tcl_Obj *journal = NULL, *secrets = NULL;
+    Tcl_Obj *journal = NULL, *secrets = NULL, *credentials = NULL;
     if (Tcl_DictObjGet(interp, objv[1], Tcl_NewStringObj("journal", -1), &journal) != TCL_OK ||
-        Tcl_DictObjGet(interp, objv[1], Tcl_NewStringObj("secrets", -1), &secrets) != TCL_OK) {
+        Tcl_DictObjGet(interp, objv[1], Tcl_NewStringObj("secrets", -1), &secrets) != TCL_OK ||
+        Tcl_DictObjGet(interp, objv[1], Tcl_NewStringObj("credentials", -1), &credentials) != TCL_OK) {
         return TCL_ERROR;
     }
     Tcl_DictSearch search;
-    Tcl_Obj *authority, *profile;
+    Tcl_Obj *authority, *list;
     int done;
-    if (Tcl_DictObjFirst(interp, objv[0], &search, &authority, &profile, &done) != TCL_OK) {
+    if (Tcl_DictObjFirst(interp, objv[0], &search, &authority, &list, &done) != TCL_OK) {
         return TCL_ERROR;
     }
-    bigip_profiles *profiles = bigip_profiles_new();
-    int status = TCL_OK;
+    bigip_drivers *drivers = bigip_drivers_new();
+    int status = drivers == NULL ? refuse(interp, "internal", "bigip.tcl.memory", "the library has no memory") : TCL_OK;
     Arena arena = {0};
-    for (; !done && status == TCL_OK; Tcl_DictObjNext(&search, &authority, &profile, &done)) {
-        status = add_profile(interp, state, profiles, arena_text(&arena, state, authority), profile);
+    for (; !done && status == TCL_OK; Tcl_DictObjNext(&search, &authority, &list, &done)) {
+        status = add_drivers(interp, state, drivers, arena_text(&arena, state, authority), list);
     }
     Tcl_DictObjDone(&search);
     bigip_providers *providers = NULL;
@@ -69,8 +70,15 @@ cmd_open(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
             bigip_secret_resolver_free(resolver);
         }
     }
+    if (status == TCL_OK && credentials != NULL) {
+        Callback *callback = new_callback(interp, credentials);
+        if (!bigip_providers_set_credentials(providers, provide_credentials, callback, free_callback)) {
+            free_callback(callback);
+            status = refuse(interp, "invalid", "bigip.tcl.credentials", "the providers did not take the credentials");
+        }
+    }
     if (status == TCL_OK) {
-        Wait wait = {.op = OP_OPEN, .subject = profiles, .argument = providers};
+        Wait wait = {.op = OP_OPEN, .subject = drivers, .argument = providers};
         status = wait_for(interp, state, &wait, 0);
         if (status == TCL_OK) {
             Tcl_SetObjResult(interp, add_handle(state, ADAPTOR, wait.out, NULL));
@@ -78,7 +86,7 @@ cmd_open(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     }
     arena_free(&arena);
     bigip_providers_free(providers);
-    bigip_profiles_free(profiles);
+    bigip_drivers_free(drivers);
     return status;
 }
 
@@ -149,8 +157,21 @@ typedef struct {
 } Entry;
 
 static const Entry ENTRIES[] = {
-    {"open", cmd_open, 2, "profiles providers"},
+    {"open", cmd_open, 2, "drivers providers"},
     {"free", cmd_free, 1, "handle"},
+    {"connection_https", cmd_connection_https, 3, "authority account verifies"},
+    {"connection_ssh", cmd_connection_ssh, 3, "authority account knownHosts"},
+    {"connection_shell_over_rest", cmd_connection_shell_over_rest, 1, "https"},
+    {"connection_asm_shell", cmd_connection_asm_shell, 1, "shell"},
+    {"connection_file", cmd_connection_file, 1, "path"},
+    {"connection_bytes", cmd_connection_bytes, 2, "name content"},
+    {"connection_fixture", cmd_connection_fixture, 1, "fixture"},
+    {"connection_exchange", cmd_connection_exchange, 2, "command verifies"},
+    {"connection_with_account", cmd_connection_with_account, 2, "connection account"},
+    {"driver", cmd_driver, 2, "kind connection"},
+    {"driver_tmui", cmd_driver_tmui, 2, "driver tmui"},
+    {"driver_asm", cmd_driver_asm, 2, "driver connection"},
+    {"driver_shell", cmd_driver_shell, 2, "driver connection"},
     {"device", cmd_device, 2, "adaptor authority"},
     {"authority", cmd_authority, 1, "device"},
     {"key", cmd_key, 3, "device kind path"},

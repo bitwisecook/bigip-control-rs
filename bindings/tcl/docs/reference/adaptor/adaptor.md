@@ -9,13 +9,14 @@ through a transaction. The transaction gives a durable run and its outcome. The
 ```tcl
 package require bigip::binding 2.0
 
-proc send {request} {
-    # Send the request one time with your HTTP client, and return
-    # [dict create status 200 headers {} body $bytes].
+proc password_of {authority account} {
+    # Give the password of the account, or cause an error if you do not have it.
 }
 
-set adaptor [::bigip::Adaptor open [dict create east-a [list rest send -verify_tls 1]] \
-    -providers [dict create secrets [::bigip::EnvSecretResolver]]]
+set https [::bigip::Connection https bigip.example:443 admin]
+set driver [::bigip::RestDriver new $https]
+set adaptor [::bigip::Adaptor open [dict create east-a $driver] \
+    -providers [dict create secrets [::bigip::EnvSecretResolver] credentials password_of]]
 try {
     set device [$adaptor device east-a]
     set pool [$device key ltm/pool /Common/checkout]
@@ -37,7 +38,9 @@ try {
 
 | Object | Methods |
 |---|---|
-| `::bigip::Adaptor open profiles ?-providers p?` | `device authority`, `run id`, `recover` |
+| `::bigip::Connection https\|ssh\|shell_over_rest\|asm_shell\|file\|bytes\|fixture\|exchange ...` | `with_account account` |
+| `::bigip::RestDriver new connection ?-tmui t?`, `::bigip::TmshDriver new connection ?-tmui t? ?-asm c? ?-shell c?`, `::bigip::ArchiveDriver new connection`, `::bigip::TmuiDriver new connection` | none |
+| `::bigip::Adaptor open drivers ?-providers p?` | `device authority`, `run id`, `recover` |
 | Device | `authority`, `key kind path`, `load`, `transaction ?-request-id id? ?-owner owner?`, `restore stored`, `adopt keys`, `claims keys`, `relinquish keys` |
 | Transaction | `set`, `clear`, `pending`, `add`, `delete`, `activation`, `converge`, `secret`, `stored`, `load`, `preview`, `check`, `accept_irreversible`, `forbid_irreversible`, `accept_ordered`, `qualify`, `submit`, `commit`, `prepare`, `set_hold_limit seconds`, `run`, `request_id` |
 | Prepared | `run`, `preview`, `commit ?-timeout ms?`, `stop` |
@@ -47,19 +50,25 @@ try {
 - **Ownership.** An object owns the objects that it gives. Destroy an object to free its
   handle and the objects that it owns. When the interpreter is deleted, the handles that
   stay are freed.
-- **Profiles.** A dictionary from an authority to `{fixture device}`, `{tmsh device}`,
-  `{rest command ?-verify_tls bool?}`, `{ordered profile ?profile ...?}` or
-  `{archive name bytes}`. `fixture` is iControl REST of the fixture, and `tmsh` is tmsh of
-  the fixture. The command of `rest` has the contract of
-  [`RestDriver`](../../index.md#write-a-driver-in-tcl). An archive is read-only.
-- **Ordered profile.** One device through more than one driver, in this order, such as
-  `[list ordered [list tmsh $lab] [list fixture $lab]]`. Each part is a `fixture`, `tmsh`
-  or `rest` profile: another part gives `bigip.profile.drivers`. A read uses the next
-  driver only when the one before it did not send. A write goes through the first driver
-  that carries the whole change. When no driver does, it runs as ordered groups.
+- **Connection.** The transport to one authority. `https authority account
+  ?-verify_tls bool?`, `ssh authority account knownHosts`, `shell_over_rest https`,
+  `asm_shell shell`, `file path`, `bytes name content`, `fixture device` (iControl REST and
+  tmsh of the fixture) and `exchange exchange`. The exchange has the contract of
+  [`Exchange`](../../index.md#write-an-exchange-in-tcl). A connection holds no password,
+  and a driver keeps its own copy of it.
+- **Drivers.** A dictionary from an authority to a `RestDriver`, a `TmshDriver` or an
+  `ArchiveDriver`, or to a list of them in order, such as `[list $tmsh $rest]`. A read uses
+  the next driver only when the one before it did not send. A write goes through the first
+  driver that carries the whole change. When no driver does, it runs as ordered groups.
+  More than one driver for an authority must all be REST or tmsh drivers: another driver
+  gives `bigip.adaptor.drivers`. An archive is read-only. A `TmuiDriver` is only the
+  `-tmui` option of a REST or tmsh driver.
 - **Providers.** A dictionary. `journal` is a folder for a durable journal. Without it,
   the journal is in memory. `secrets` is a resolver, as in
-  [Use secrets](../../index.md#use-secrets).
+  [Use secrets](../../index.md#use-secrets). `credentials` is a command prefix that gets the
+  authority and the account at each login, and returns the password or a `SecretValue`. An
+  error of the command gives `bigip.credentials.failed`; a login without the command gives
+  `bigip.credentials.none`.
 - **Key.** The list `{kind name}`, such as `{ltm/pool /Common/checkout}`.
 - **View.** A dictionary with `authority`, `objects`, `differences` and `native`. `objects`
   maps each key to an observation: `key`, `source`, `presence`, `revision`, `fields`,
@@ -81,7 +90,7 @@ try {
 - **Sources.** `sources` maps each field that another driver gave to that driver.
   `::bigip::source_of $observation name` gives the driver of a field.
 - **Differences.** When two drivers give a field differently, the first driver in the
-  order of the profile wins. The `differences` of an observation map each such field to a
+  order of the drivers wins. The `differences` of an observation map each such field to a
   dictionary from the other driver to its value. Each item of the `differences` of the view
   has `key`, `field`, `source` (the driver of the kept value), `kept` if there is one, and
   `others`, a dictionary from each other driver to its value.
@@ -161,9 +170,10 @@ try {
 
 ## Tests
 
-`::bigip::FixtureDevice new pool members` is a device in memory with one pool. Give it to a
-profile as `{fixture $lab}` for iControl REST, or as `{tmsh $lab}` for tmsh. A driver in
-Tcl can call `$lab answer $request` to give each request to the fixture.
+`::bigip::FixtureDevice new pool members` is a device in memory with one pool.
+`::bigip::Connection fixture $lab` gives its iControl REST to a `RestDriver` and its tmsh to a
+`TmshDriver`. The command of an exchange in Tcl can call `$lab answer $request` to give each
+request to the fixture.
 `$lab add_portal /P/portal` adds an access profile with a policy,
 so a change of its item `/P/portal_ent` with another change makes a switch. `$lab locks`
 gives the number of lock and token data groups.

@@ -34,8 +34,9 @@ oo::class create ::bigip::Driver {
     method verify_tls {} {return 0}
 }
 
-# A driver that you write, with your own HTTP client. It is a command prefix. The library
-# makes each request, and decodes and checks each answer. The driver adds the credentials.
+# An exchange that you write, with your own HTTP client. It is a command prefix. The library
+# makes each request, and decodes and checks each answer. The exchange adds the credentials.
+# Give it to `::bigip::Connection exchange`, and give the connection to a `::bigip::RestDriver`.
 #
 # The command gets one more argument, sends the request one time, and returns the answer
 # with any status. It runs at the global level. The request is a dictionary:
@@ -46,7 +47,7 @@ oo::class create ::bigip::Driver {
 #   body     The bytes to send. They can contain the value of a secret, so do not log them.
 #
 # Give the option `-verify_tls 1` if the command verifies the certificate of the appliance.
-# The library sends a secret only through a driver that does, because another host could
+# The library sends a secret only through an exchange that does, because another host could
 # read it.
 #
 # The answer is a dictionary with the `status`, the `headers` and the `body`. The body is
@@ -57,14 +58,14 @@ oo::class create ::bigip::Driver {
 # the request. The method `failure` returns it.
 #
 # An estate and the method `apply_declared` of an adaptor need a driver of the library.
-oo::class create ::bigip::RestDriver {
+oo::class create ::bigip::Exchange {
     superclass ::bigip::Driver
     variable sender failure verifies
 
     constructor {command args} {
         set verifies 0
         set options {}
-        if {[llength $args] % 2} {error "driver options require values"}
+        if {[llength $args] % 2} {error "exchange options require values"}
         foreach {option value} $args {
             if {$option eq "-verify_tls"} {
                 if {![string is boolean -strict $value]} {error "-verify_tls requires a Boolean value"}
@@ -101,7 +102,19 @@ oo::class create ::bigip::RestDriver {
             return $answer
         }
         set failure [list $answer $options]
-        error "the command of the driver failed"
+        error "the command of the exchange failed"
+    }
+
+    # Returns the answer as a dictionary, for a connection of the native package, which checks
+    # it. An error goes up with its options, so a cancel of the interpreter stays a cancel.
+    method Reply {request} {
+        set failure {}
+        try {
+            return [uplevel #0 [list {*}$sender $request]]
+        } on error {message options} {
+            set failure [list $message $options]
+            return -options $options $message
+        }
     }
 }
 

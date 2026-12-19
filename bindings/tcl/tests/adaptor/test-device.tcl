@@ -57,8 +57,7 @@ proc ::adaptor_test::an_adoption_is_a_claim_in_the_journal_and_writes_nothing {}
     close [file tempfile journal]
     file delete $journal
     file mkdir $journal
-    set profiles [dict create east-a [list fixture $lab]]
-    set adaptor [::bigip::Adaptor open $profiles -providers [dict create journal $journal]]
+    set adaptor [open_fixture $lab -providers [dict create journal $journal]]
     set later {}
     try {
         set device [$adaptor device east-a]
@@ -74,7 +73,7 @@ proc ::adaptor_test::an_adoption_is_a_claim_in_the_journal_and_writes_nothing {}
         }
         if {![dict exists $claim revision]} {error "the claim has no revision"}
         if {[dict get $claim digest] eq {} || [dict get $claim at] <= 0} {error "the claim has no digest or time"}
-        set later [::bigip::Adaptor open $profiles -providers [dict create journal $journal]]
+        set later [open_fixture $lab -providers [dict create journal $journal]]
         same [[$later device east-a] claims [list $key]] [list $claim] "claims of another adaptor"
         same [$lab writes] 0 "writes of an adoption"
     } finally {

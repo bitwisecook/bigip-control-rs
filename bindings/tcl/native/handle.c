@@ -8,7 +8,8 @@
 
 /* Handles. */
 
-static const char *const TYPE_NAMES[] = {"adaptor", "device", "transaction", "run", "prepared", "outcome", "fixture"};
+static const char *const TYPE_NAMES[] = {"adaptor", "device", "transaction", "run", "prepared",
+                                         "outcome", "fixture", "connection", "driver"};
 
 static void
 release(Handle *handle)
@@ -24,6 +25,8 @@ release(Handle *handle)
     case PREPARED: bigip_prepared_free(handle->pointer); break;
     case OUTCOME: bigip_outcome_free(handle->pointer); break;
     case FIXTURE: bigip_fixture_device_free(handle->pointer); break;
+    case CONNECTION: bigip_connection_free(handle->pointer); break;
+    case DRIVER: bigip_driver_free(handle->pointer); break;
     }
     release(handle->parent);
     Tcl_Free((char *) handle);

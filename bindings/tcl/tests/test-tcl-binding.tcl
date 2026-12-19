@@ -743,10 +743,10 @@ proc device::send {name request} {
     return [dict create status 200 body "{$kind$secret}"]
 }
 # The device is in this process.
-set source [::bigip::RestDriver new {device::send {two words}} -secrets password -verify_tls 1]
+set source [::bigip::Exchange new {device::send {two words}} -secrets password -verify_tls 1]
 set adaptor [::bigip::Adaptor new $source]
-# A driver that does not say that it verifies the appliance gets no secret.
-set unverified [::bigip::Adaptor new [::bigip::RestDriver new {device::send {two words}} -secrets password]]
+# An exchange that does not say that it verifies the appliance gets no secret.
+set unverified [::bigip::Adaptor new [::bigip::Exchange new {device::send {two words}} -secrets password]]
 refused {BIGIP SECRET not_written} {$unverified write_secret "ltm monitor http" /Common/probe password $probe}
 proc version {} {return [$::adaptor rest_inspect GET /mgmt/tm/sys/version]}
 proc secret {{object /Common/probe}} {
@@ -773,14 +773,14 @@ foreach {before failed} [list \
     {return {status 200 headers a}} {} [list return [dict create status 200 body €]] {} \
 ] {
     set device::before $before
-    if {![catch version message options]} {error "the driver accepted a failure"}
+    if {![catch version message options]} {error "the exchange accepted a failure"}
     same [dict get $options -errorcode] {BIGIP driver_error}
     if {[string first sentinel [list $message $options $::errorInfo [info errorstack]]] >= 0} {
         error "the error has the text of the command"
     }
-    if {![string match "*: the command of the driver failed" $message]} {error "unexpected message: $message"}
+    if {![string match "*: the command of the exchange failed" $message]} {error "unexpected message: $message"}
     lassign [$source failure] text details
-    if {$text eq {} && [dict get $details -code] != 3} {error "the driver has no failure"}
+    if {$text eq {} && [dict get $details -code] != 3} {error "the exchange has no failure"}
     if {$failed ne {}} {
         same [dict get $details -errorcode] [lindex $failed 0]
         if {![string match [lindex $failed 1]* $text]} {error "unexpected failure: $text"}

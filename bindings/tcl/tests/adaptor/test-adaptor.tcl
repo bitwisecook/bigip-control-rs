@@ -5,7 +5,7 @@
 # outcome, over the fixture device. It mirrors the C test in bindings/c/tests/adaptor/adaptor_test.c.
 #
 # This file has the helpers and the tests of the adaptor and its handles. test-device.tcl,
-# test-transaction.tcl, test-profile.tcl and test-driver.tcl have the tests of each type. This
+# test-transaction.tcl, test-connection.tcl and test-driver.tcl have the tests of each type. This
 # file runs all of them.
 
 if {[info exists ::env(BIGIP_TCL_PACKAGE_DIR)] && $::env(BIGIP_TCL_PACKAGE_DIR) ni $auto_path} {
@@ -43,11 +43,36 @@ proc ::adaptor_test::fixture {} {
     return [::bigip::FixtureDevice new $pool [dict create $web1 2 $web2 1]]
 }
 
-proc ::adaptor_test::open_fixture {lab} {
-    return [::bigip::Adaptor open [dict create east-a [list fixture $lab]]]
+# A REST driver over a connection. The driver keeps its own copy, so the connection goes.
+proc ::adaptor_test::rest_over {connection} {
+    try {
+        return [::bigip::RestDriver new $connection]
+    } finally {
+        $connection destroy
+    }
 }
 
-# An interpreter that is deleted frees its handles, also with a driver in Tcl.
+# The iControl REST of the fixture.
+proc ::adaptor_test::fixture_driver {lab} {
+    return [rest_over [::bigip::Connection fixture $lab]]
+}
+
+# A REST driver through an exchange in Tcl with the command and the options of the exchange.
+proc ::adaptor_test::exchange_driver {command args} {
+    return [rest_over [::bigip::Connection exchange [::bigip::Exchange new $command {*}$args]]]
+}
+
+# Opens the adaptor of the fixture. The adaptor takes a copy of the driver, so the driver goes.
+proc ::adaptor_test::open_fixture {lab args} {
+    set driver [fixture_driver $lab]
+    try {
+        return [::bigip::Adaptor open [dict create east-a $driver] {*}$args]
+    } finally {
+        $driver destroy
+    }
+}
+
+# An interpreter that is deleted frees its handles, also with an exchange in Tcl.
 proc ::adaptor_test::a_deleted_interpreter_frees_its_handles {} {
     set child [interp create]
     try {
@@ -56,7 +81,8 @@ proc ::adaptor_test::a_deleted_interpreter_frees_its_handles {} {
             package require bigip::binding 2.0
             set lab [::bigip::FixtureDevice new /P/checkout {/P/web1:8443 2}]
             proc send {request} {$::lab answer $request}
-            set adaptor [::bigip::Adaptor open [dict create east-a [list rest send]]]
+            set connection [::bigip::Connection exchange [::bigip::Exchange new send]]
+            set adaptor [::bigip::Adaptor open [dict create east-a [::bigip::RestDriver new $connection]]]
             set device [$adaptor device east-a]
             set tx [$device transaction]
             $tx set [$device key ltm/pool /P/checkout] {members /P/web1:8443 ratio} 3
@@ -81,7 +107,7 @@ proc ::adaptor_test::older_names_warn {root} {
     }
 }
 
-foreach part {device transaction profile driver} {
+foreach part {device transaction connection driver} {
     source [file join [file dirname [info script]] test-$part.tcl]
 }
 unset part
@@ -93,14 +119,16 @@ set ::adaptor_test::root [file normalize [file join [file dirname [info script]]
 ::adaptor_test::each_edit_and_each_wait
 ::adaptor_test::a_prepared_transaction_switches_on_commit_or_stops
 ::adaptor_test::an_owner_that_traffic_uses_changes_by_copy_or_in_place
-::adaptor_test::an_ordered_profile_reads_and_writes_through_its_first_driver
+::adaptor_test::a_list_of_drivers_reads_and_writes_through_its_first_driver
+::adaptor_test::a_driver_takes_its_options
+::adaptor_test::a_connection_takes_the_credentials_of_the_providers
 ::adaptor_test::a_deleted_interpreter_frees_its_handles
-::adaptor_test::a_driver_in_tcl_carries_a_secret
+::adaptor_test::an_exchange_in_tcl_carries_a_secret
 ::adaptor_test::a_limit_ends_a_held_wait_and_not_the_run
 ::adaptor_test::an_interp_cancel_ends_a_wait
 ::adaptor_test::an_adoption_is_a_claim_in_the_journal_and_writes_nothing
 ::adaptor_test::a_claim_blocks_another_owner_until_it_is_relinquished
 ::adaptor_test::an_adoption_needs_the_object_as_reviewed
-::adaptor_test::an_archive_is_a_profile $::adaptor_test::root
+::adaptor_test::an_archive_is_a_driver $::adaptor_test::root
 ::adaptor_test::older_names_warn $::adaptor_test::root
 puts "Tcl [info patchlevel]: adaptor layer verified"

@@ -1,10 +1,10 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-# The tests of a driver and a resolver in Tcl, and of the waits that run them. test-adaptor.tcl
+# The tests of an exchange and a resolver in Tcl, and of the waits that run them. test-adaptor.tcl
 # runs them.
 
-# A driver of the program in Tcl: it gives each request to the fixture.
+# An exchange of the program in Tcl: it gives each request to the fixture.
 proc ::adaptor_test::send {lab request} {
     variable calls
     incr calls
@@ -22,14 +22,14 @@ proc ::adaptor_test::resolve {lookup} {
     return dummy-one
 }
 
-proc ::adaptor_test::a_driver_in_tcl_carries_a_secret {} {
+proc ::adaptor_test::an_exchange_in_tcl_carries_a_secret {} {
     variable calls
     set plain [fixture]
     set lab [$plain verified]
     $lab add_monitor /P/probe 5
     set calls 0
     set adaptor [::bigip::Adaptor open \
-        [dict create east-a [list rest [list ::adaptor_test::send $lab] -verify_tls 1]] \
+        [dict create east-a [exchange_driver [list ::adaptor_test::send $lab] -verify_tls 1]] \
         -providers [dict create secrets ::adaptor_test::resolve]]
     try {
         set device [$adaptor device east-a]
@@ -56,12 +56,12 @@ proc ::adaptor_test::a_driver_in_tcl_carries_a_secret {} {
         set tx [$device transaction]
         $tx secret $probe password [::bigip::SecretToken new probe-v1]
         $tx accept_irreversible
-        # The library calls the driver and the resolver on its own thread for a wait with a
+        # The library calls the exchange and the resolver on its own thread for a wait with a
         # limit. They run on the thread of this interpreter, in the wait.
         set outcome [$tx commit -timeout 10000]
         same [$outcome committed] 1 "secret committed"
         same [$lab has_password /P/probe] 1 "the fixture has the password"
-        if {$calls == 0} {error "the driver in Tcl got no request"}
+        if {$calls == 0} {error "the exchange in Tcl got no request"}
 
         set options [refused {BIGIP} {$outcome revert}]
         same [lindex [dict get $options -errorcode] 2] bigip.revert.irreversible "revert code"
@@ -69,16 +69,16 @@ proc ::adaptor_test::a_driver_in_tcl_carries_a_secret {} {
         $outcome forbid_irreversible
         if {[string first dummy $options] >= 0} {error "the error has the secret"}
 
-        # The library refuses a second call while it waits for the driver.
+        # The library refuses a second call while it waits for the exchange.
         proc ::adaptor_test::reenter {device request} {
             $device load -kind ltm/pool
         }
         set nested [::bigip::Adaptor open [dict create east-a \
-            [list rest [list ::adaptor_test::reenter $device]]]]
+            [exchange_driver [list ::adaptor_test::reenter $device]]]]
         try {
             set options [refused {BIGIP} {[$nested device east-a] load -kind ltm/pool}]
             same [dict get [lindex [dict get $options -errorcode] 3] delivery] maybe-delivered \
-                "delivery of a driver without an answer"
+                "delivery of an exchange without an answer"
         } finally {
             $nested destroy
         }
@@ -89,7 +89,7 @@ proc ::adaptor_test::a_driver_in_tcl_carries_a_secret {} {
     }
 }
 
-# A driver that holds each write for `hold` ms, then gives the request to the fixture.
+# An exchange that holds each write for `hold` ms, then gives the request to the fixture.
 proc ::adaptor_test::hold {lab hold request} {
     variable held
     if {[dict get $request method] ne "GET"} {
@@ -99,20 +99,20 @@ proc ::adaptor_test::hold {lab hold request} {
     $lab answer $request
 }
 
-# The limit passes while the driver holds the write, so it always ends the wait.
+# The limit passes while the exchange holds the write, so it always ends the wait.
 proc ::adaptor_test::a_limit_ends_a_held_wait_and_not_the_run {} {
     variable pool
     variable web1
     variable held 0
     set lab [fixture]
-    set adaptor [::bigip::Adaptor open [dict create east-a [list rest [list ::adaptor_test::hold $lab 200]]]]
+    set adaptor [::bigip::Adaptor open [dict create east-a [exchange_driver [list ::adaptor_test::hold $lab 200]]]]
     try {
         set device [$adaptor device east-a]
         set tx [$device transaction -request-id held-1]
         $tx set [$device key ltm/pool $pool] [list members $web1 ratio] 6
         set before [clock milliseconds]
         set options [refused {BIGIP CANCELLED bigip.wait.timeout} {$tx commit -timeout 50}]
-        if {$held == 0} {error "the driver held no write"}
+        if {$held == 0} {error "the exchange held no write"}
         set run [$tx run]
         if {$run eq {}} {error "the limit left no run"}
         same [dict get [lindex [dict get $options -errorcode] 3] run] [$run id] "run of the limit"
@@ -134,8 +134,8 @@ proc ::adaptor_test::a_limit_ends_a_held_wait_and_not_the_run {} {
     }
 }
 
-# A driver that cancels its interpreter on the first write, as `interp cancel` from another
-# thread does while the driver runs. Tcl then cancels the driver too.
+# An exchange that cancels its interpreter on the first write, as `interp cancel` from another
+# thread does while the exchange runs. Tcl then cancels the exchange too.
 proc ::adaptor_test::cancel {lab request} {
     variable cancelled
     if {[dict get $request method] ne "GET" && !$cancelled} {
@@ -151,14 +151,14 @@ proc ::adaptor_test::an_interp_cancel_ends_a_wait {} {
     variable web1
     variable cancelled 0
     set lab [fixture]
-    set adaptor [::bigip::Adaptor open [dict create east-a [list rest [list ::adaptor_test::cancel $lab]]]]
+    set adaptor [::bigip::Adaptor open [dict create east-a [exchange_driver [list ::adaptor_test::cancel $lab]]]]
     try {
         set device [$adaptor device east-a]
         set key [$device key ltm/pool $pool]
         set tx [$device transaction -request-id cancelled-1]
         $tx set $key [list members $web1 ratio] 9
         refused {TCL CANCEL} {$tx commit}
-        same $cancelled 1 "the driver cancelled"
+        same $cancelled 1 "the exchange cancelled"
         if {[$tx run] eq {}} {error "the cancel left no run"}
         # The cancel ended: the interpreter goes on.
         same [dict get [$device load -keys [list $key]] authority] east-a "a load after the cancel"

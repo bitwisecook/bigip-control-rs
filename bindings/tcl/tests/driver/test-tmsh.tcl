@@ -88,7 +88,7 @@ proc device {request} {
     }
     return [dict create status 200 headers {Content-Type application/json} body $body]
 }
-set own [::bigip::Adaptor new [::bigip::RestDriver new device]]
+set own [::bigip::Adaptor new [::bigip::Exchange new device]]
 same [$own tmsh_run {verb save component {sys config}}] done
 refused {BIGIP TMSH MaybeDelivered} "not known" {$own tmsh_run {verb reboot}}
 puts "tmsh: ok"

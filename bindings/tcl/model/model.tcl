@@ -221,11 +221,11 @@ foreach {name fields} {
     WeightedTarget {target ObjectId basis_points -}
     DeviceIdentity {member - version - build -}
     ConnectionSample {device DeviceIdentity table ConnectionTable}
-    ConnectionTable {query ConnectionQuery connections {list Connection} warning ?}
+    ConnectionTable {query ConnectionQuery connections {list SampledConnection} warning ?}
     ConnectionQuery {listener_port -}
-    Connection {client ConnectionEndpoint listener ConnectionEndpoint appliance ConnectionEndpoint
-                origin ConnectionEndpoint client_leg LegCounters origin_leg LegCounters
-                ip_protocol counter idle_seconds counter slot ? tmm counter}
+    SampledConnection {client ConnectionEndpoint listener ConnectionEndpoint appliance ConnectionEndpoint
+                       origin ConnectionEndpoint client_leg LegCounters origin_leg LegCounters
+                       ip_protocol counter idle_seconds counter slot ? tmm counter}
     ConnectionEndpoint {ip - route_domain counter port counter}
     LegCounters {bytes_received counter bytes_sent counter packets_received counter packets_sent counter}
     DeclaredPlan {application - action - changes {list DeclaredChange} previous - desired -}

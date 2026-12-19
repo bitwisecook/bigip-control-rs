@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-# Reads a pool and writes a secret with a driver that uses the program curl.
+# Reads a pool and writes a secret with an exchange that uses the program curl.
 
 package require bigip::binding 2.0
 
@@ -52,9 +52,9 @@ if {$host eq "127.0.0.1" && [info exists ::env(BIGIP_REST_TEST_INSECURE)] &&
 }
 
 # curl verifies the certificate, except for a test fixture on this host.
-set driver [::bigip::RestDriver new [list curl https://$host:$port $settings] \
+set exchange [::bigip::Exchange new [list curl https://$host:$port $settings] \
     -secrets [::bigip::EnvSecretResolver SHOP_] -verify_tls 1]
-set adaptor [::bigip::Adaptor new $driver]
+set adaptor [::bigip::Adaptor new $exchange]
 try {
     puts "$pool has [llength [[$adaptor pool $pool] members]] members"
     set state [$adaptor write_secret "ltm monitor http" $monitor password \
@@ -65,5 +65,5 @@ try {
     exit 1
 } finally {
     $adaptor destroy
-    $driver destroy
+    $exchange destroy
 }

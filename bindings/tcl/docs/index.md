@@ -15,14 +15,21 @@ TclOO objects call the Rust library in the same process and wait for the result.
 
 ## Open an adaptor and change a device
 
-`::bigip::Adaptor open` takes a profile for each authority: a driver that you write, an
-archive or the fixture device. `$adaptor device` gives a device. `$device load` gives a
+`::bigip::Adaptor open` takes a driver, or a list of drivers in order, for each authority.
+A driver goes over a connection: `::bigip::Connection https`, `ssh`, `shell_over_rest`,
+`asm_shell`, `file`, `bytes`, `fixture` or `exchange`. A connection holds no password: at
+each login the driver asks the `credentials` command of the providers. `$adaptor device`
+gives a device. `$device load` gives a
 view, which is a typed dictionary. `$device transaction` gives a transaction, and
 `$tx commit` gives the outcome of its durable run. Each wait takes `-timeout ms`, and an
 error has `-errorcode {BIGIP TYPE code fields}`.
 
 ```tcl
-set adaptor [::bigip::Adaptor open [dict create east-a [list rest send -verify_tls 1]]]
+proc password_of {authority account} {return $::env(BIGIP_PASSWORD)}
+set https [::bigip::Connection https bigip.example:443 admin]
+set driver [::bigip::RestDriver new $https]
+set adaptor [::bigip::Adaptor open [dict create east-a $driver] \
+    -providers [dict create credentials password_of]]
 try {
     set device [$adaptor device east-a]
     set pool [$device key ltm/pool /Common/checkout]
@@ -288,11 +295,12 @@ Add the native package to `auto_path`. Then run
 
 [TclOO API reference](../../../tcl-api/Adaptor.html#tmsh_run) · [Rules and limits](../../protocol/docs/tmsh.md)
 
-## Write a driver in Tcl
+## Write an exchange in Tcl
 
 To send iControl REST requests with your own HTTP client, give a command prefix to
-`RestDriver`. The driver adds a request, which is a dictionary, and the command returns
-the answer as a dictionary. The library makes the requests, checks the answers and puts
+`::bigip::Exchange`. For an adaptor, give the exchange to `::bigip::Connection exchange`,
+and the connection to `::bigip::RestDriver`. The exchange gives the command a request, which
+is a dictionary, and the command returns the answer as a dictionary. The library makes the requests, checks the answers and puts
 the value of each secret in the request.
 
 The example uses the program `curl`. It reads a pool and writes a password to a monitor.
@@ -306,15 +314,15 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SHOP_CHECKOUT_PROBE`. 
   the package `http`. The two bodies are bytes.
 - Send each request one time, with a time limit, and do not follow a redirect.
 - If the command causes an error, the library reports that the result is not known. The
-  text of that error is not in the message. Use the method `failure` of the driver to get
+  text of that error is not in the message. Use the method `failure` of the exchange to get
   it.
 - Do not log the body of a request or the result of `failure`, because they can contain a
   secret.
-- The driver needs the native package, and does not work with a bridge program. Its command
+- The exchange needs the native package, and does not work with a bridge program. Its command
   cannot use `yield`.
 - `apply_declared` and the methods of an estate need a driver of the library.
 
-TclOO API reference: [RestDriver](../../../tcl-api/RestDriver.html)
+TclOO API reference: [Exchange](../../../tcl-api/Exchange.html) · [Connection](../../../tcl-api/Connection.html) · [RestDriver](../../../tcl-api/RestDriver.html)
 
 ## Read a pool's configured members
 

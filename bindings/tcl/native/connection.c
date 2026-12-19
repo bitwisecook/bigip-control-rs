@@ -1,0 +1,245 @@
+/* Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+ * SPDX-License-Identifier: MIT
+ */
+
+/* Connections and the drivers over them, and the drivers of an open. */
+
+#include "internal.h"
+
+/* The result of a C call that makes a connection or a driver: its handle, or the error. */
+static int
+made(Tcl_Interp *interp, State *state, bigip_result result, Type type, void *pointer, bigip_error *error)
+{
+    if (result != BIGIP_SUCCEEDED) {
+        return fail(interp, state, error);
+    }
+    Tcl_SetObjResult(interp, add_handle(state, type, pointer, NULL));
+    return TCL_OK;
+}
+
+/* connection_https authority account verifies */
+int
+cmd_connection_https(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    int verifies;
+    if (Tcl_GetBooleanFromObj(interp, objv[2], &verifies) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    Arena arena = {0};
+    bigip_connection *connection = NULL;
+    bigip_error *error = NULL;
+    bigip_result result = bigip_connection_https(arena_text(&arena, state, objv[0]), arena_text(&arena, state, objv[1]),
+                                                 verifies != 0, &connection, &error);
+    arena_free(&arena);
+    return made(interp, state, result, CONNECTION, connection, error);
+}
+
+/* connection_ssh authority account known_hosts */
+int
+cmd_connection_ssh(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Arena arena = {0};
+    bigip_connection *connection = NULL;
+    bigip_error *error = NULL;
+    bigip_result result = bigip_connection_ssh(arena_text(&arena, state, objv[0]), arena_text(&arena, state, objv[1]),
+                                               arena_text(&arena, state, objv[2]), &connection, &error);
+    arena_free(&arena);
+    return made(interp, state, result, CONNECTION, connection, error);
+}
+
+/* connection_shell_over_rest https and connection_asm_shell shell. */
+static int
+carrier_of(Tcl_Interp *interp, State *state, Tcl_Obj *name,
+           bigip_result (*make)(const bigip_connection *, bigip_connection **, bigip_error **))
+{
+    Handle *from = get_handle(interp, state, name, CONNECTION);
+    if (from == NULL) {
+        return TCL_ERROR;
+    }
+    bigip_connection *connection = NULL;
+    bigip_error *error = NULL;
+    bigip_result result = make(from->pointer, &connection, &error);
+    return made(interp, state, result, CONNECTION, connection, error);
+}
+
+int
+cmd_connection_shell_over_rest(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    return carrier_of(interp, state, objv[0], bigip_connection_shell_over_rest);
+}
+
+int
+cmd_connection_asm_shell(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    return carrier_of(interp, state, objv[0], bigip_connection_asm_shell);
+}
+
+/* connection_file path */
+int
+cmd_connection_file(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Arena arena = {0};
+    bigip_connection *connection = NULL;
+    bigip_error *error = NULL;
+    bigip_result result = bigip_connection_file(arena_text(&arena, state, objv[0]), &connection, &error);
+    arena_free(&arena);
+    return made(interp, state, result, CONNECTION, connection, error);
+}
+
+/* connection_bytes name content */
+int
+cmd_connection_bytes(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Tcl_Size length;
+    const unsigned char *data = bytes_of(objv[1], &length);
+    if (data == NULL) {
+        return invalid(interp, "the content of a connection is bytes");
+    }
+    Arena arena = {0};
+    bigip_bytes content = {length > 0 ? data : NULL, (size_t) length};
+    bigip_connection *connection = NULL;
+    bigip_error *error = NULL;
+    bigip_result result = bigip_connection_bytes(arena_text(&arena, state, objv[0]), content, &connection, &error);
+    arena_free(&arena);
+    return made(interp, state, result, CONNECTION, connection, error);
+}
+
+/* connection_fixture fixture */
+int
+cmd_connection_fixture(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *fixture = get_handle(interp, state, objv[0], FIXTURE);
+    if (fixture == NULL) {
+        return TCL_ERROR;
+    }
+    bigip_connection *connection = NULL;
+    bigip_error *error = NULL;
+    bigip_result result = bigip_connection_fixture(fixture->pointer, &connection, &error);
+    return made(interp, state, result, CONNECTION, connection, error);
+}
+
+/* connection_exchange command verifies: iControl REST through a command prefix of the program. */
+int
+cmd_connection_exchange(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    int verifies;
+    if (Tcl_GetBooleanFromObj(interp, objv[1], &verifies) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    Callback *callback = new_callback(interp, objv[0]);
+    char *message = NULL;
+    const bigip_exchange *exchange = bigip_exchange_new(send_request, callback, free_callback, &message);
+    if (exchange == NULL) {
+        free_callback(callback);
+        bigip_parse_error_free(message);
+        return refuse(interp, "internal", "bigip.tcl.driver", "the library cannot make the exchange");
+    }
+    bigip_exchange_set_verifies_tls(exchange, verifies != 0);
+    bigip_connection *connection = NULL;
+    bigip_error *error = NULL;
+    bigip_result result = bigip_connection_exchange(exchange, &connection, &error);
+    bigip_exchange_free(exchange);
+    return made(interp, state, result, CONNECTION, connection, error);
+}
+
+/* connection_with_account connection account */
+int
+cmd_connection_with_account(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *from = get_handle(interp, state, objv[0], CONNECTION);
+    if (from == NULL) {
+        return TCL_ERROR;
+    }
+    Arena arena = {0};
+    bigip_connection *connection = NULL;
+    bigip_error *error = NULL;
+    bigip_result result =
+        bigip_connection_with_account(from->pointer, arena_text(&arena, state, objv[1]), &connection, &error);
+    arena_free(&arena);
+    return made(interp, state, result, CONNECTION, connection, error);
+}
+
+/* driver kind connection: kind is rest, tmsh, archive or tmui. */
+int
+cmd_driver(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    static const char *const KINDS[] = {"rest", "tmsh", "archive", "tmui", NULL};
+    static bigip_result (*const MAKE[])(const bigip_connection *, bigip_driver **, bigip_error **) = {
+        bigip_driver_rest, bigip_driver_tmsh, bigip_driver_archive, bigip_driver_tmui,
+    };
+    int kind;
+    if (Tcl_GetIndexFromObj(interp, objv[0], KINDS, "driver", 0, &kind) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    Handle *connection = get_handle(interp, state, objv[1], CONNECTION);
+    if (connection == NULL) {
+        return TCL_ERROR;
+    }
+    bigip_driver *driver = NULL;
+    bigip_error *error = NULL;
+    bigip_result result = MAKE[kind](connection->pointer, &driver, &error);
+    return made(interp, state, result, DRIVER, driver, error);
+}
+
+/* driver_tmui driver tmui */
+int
+cmd_driver_tmui(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *driver = get_handle(interp, state, objv[0], DRIVER);
+    Handle *tmui = driver == NULL ? NULL : get_handle(interp, state, objv[1], DRIVER);
+    if (tmui == NULL) {
+        return TCL_ERROR;
+    }
+    bigip_error *error = NULL;
+    return bigip_driver_set_tmui(driver->pointer, tmui->pointer, &error) == BIGIP_SUCCEEDED
+               ? TCL_OK
+               : fail(interp, state, error);
+}
+
+/* driver_asm driver connection and driver_shell driver connection. */
+static int
+carrier_option(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[],
+               bigip_result (*set)(bigip_driver *, const bigip_connection *, bigip_error **))
+{
+    Handle *driver = get_handle(interp, state, objv[0], DRIVER);
+    Handle *carrier = driver == NULL ? NULL : get_handle(interp, state, objv[1], CONNECTION);
+    if (carrier == NULL) {
+        return TCL_ERROR;
+    }
+    bigip_error *error = NULL;
+    return set(driver->pointer, carrier->pointer, &error) == BIGIP_SUCCEEDED ? TCL_OK : fail(interp, state, error);
+}
+
+int
+cmd_driver_asm(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    return carrier_option(interp, state, objv, bigip_driver_set_asm);
+}
+
+int
+cmd_driver_shell(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    return carrier_option(interp, state, objv, bigip_driver_set_shell);
+}
+
+int
+add_drivers(Tcl_Interp *interp, State *state, bigip_drivers *drivers, const char *authority, Tcl_Obj *value)
+{
+    Tcl_Obj **items;
+    Tcl_Size count;
+    if (Tcl_ListObjGetElements(interp, value, &count, &items) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    for (Tcl_Size i = 0; i < count; ++i) {
+        Handle *driver = get_handle(interp, state, items[i], DRIVER);
+        if (driver == NULL) {
+            return TCL_ERROR;
+        }
+        bigip_error *error = NULL;
+        if (bigip_drivers_add(drivers, authority, driver->pointer, &error) != BIGIP_SUCCEEDED) {
+            return fail(interp, state, error);
+        }
+    }
+    return TCL_OK;
+}
+
