@@ -256,8 +256,8 @@ func (tx *Transaction) AcceptIrreversible() error {
 	})
 }
 
-// AcceptOrdered accepts an ordered plan: a change that no single driver of an
-// [Ordered] profile carries runs as the groups that [Preview.Groups] lists,
+// AcceptOrdered accepts an ordered plan: a change that no single driver in the
+// [Drivers] of the device carries runs as the groups that [Preview.Groups] lists,
 // each in its own native transaction, not as one switch. Without it, Submit,
 // Commit and Prepare refuse such a plan with the code bigip.plan.ordered.
 func (tx *Transaction) AcceptOrdered() error {

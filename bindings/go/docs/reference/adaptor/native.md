@@ -16,6 +16,7 @@ process for each call, so it cannot hold a session, a transaction or a run.
 |---|---|---|
 | `Open`, `Device`, `Load`, `Transaction`, `Run`, `Outcome` | `adaptor/native` | Yes |
 | Your `http.RoundTripper` for the older adaptor calls | `transport/native` | Yes |
+| Your `transport.Exchange` for a connection | `transport` (the interface), `adaptor/native` (the connection) | Yes |
 | `adaptor.New`, the estate, the model drafts, the profile decoders | The bridge | No |
 | The error taxonomy: `bigip.Error`, `bigip.Retryable` | `bigip` | No |
 
@@ -27,10 +28,20 @@ so a program that calls `Open` does not compile.
 ## Open an adaptor
 
 ```go
-adaptor, err := native.Open(ctx, native.Profiles{
-	"east-a": native.REST(driver, true),
-	"lab":    native.Archive("lab.ucs", content),
-}, native.Providers{Journal: "/var/lib/shop/journal", Secrets: resolver})
+https, err := native.HTTPS("bigip.example:443", "deploy", native.TLSOptions{})
+if err != nil {
+	return err
+}
+defer https.Close()
+lab, err := native.Bytes("lab.ucs", content)
+if err != nil {
+	return err
+}
+defer lab.Close()
+adaptor, err := native.Open(ctx, native.Drivers{
+	"east-a": {native.RestDriver{Connection: https}},
+	"lab":    {native.ArchiveDriver{Connection: lab}},
+}, native.Providers{Journal: "/var/lib/shop/journal", Secrets: resolver, Credentials: password})
 if err != nil {
 	return err
 }
@@ -38,20 +49,60 @@ defer adaptor.Close()
 device, err := adaptor.Device("east-a")
 ```
 
-- `REST(driver, verifiesTLS)` uses your `Driver`. Set `verifiesTLS` only if the
-  driver verifies the certificate of the appliance. The library sends a secret
-  only through such a driver.
-- `Archive(name, content)` reads a UCS or an SCF file. It is read-only.
-- `Fixture(device)` uses iControl REST of a `FixtureDevice` in memory, for
-  tests. `FixtureTmsh(device)` uses tmsh of the same device.
-- `Ordered(parts...)` reaches one device through more than one driver, in this
-  order, such as `Ordered(REST(driver, true), FixtureTmsh(lab))`. A read uses
-  the next driver only when the one before it did not send. A write goes
-  through the first driver that carries the whole change. A part is REST or
-  tmsh: an archive is the error `bigip.profile.drivers`.
-- An empty `Journal` keeps the journal in memory, until the process ends.
-- `Secrets` is a `secret.SecretResolver`. The driver calls it just before the
+Three things open a device: a connection, a driver over it, and the adaptor.
+
+A `Connection` is the transport to one authority. It holds no password.
+
+| Constructor | Transport |
+|---|---|
+| `HTTPS(authority, account, TLSOptions)` | HTTPS to a management authority, such as `bigip.example:443`. The zero `TLSOptions` verifies the certificate. |
+| `SSH(authority, account, knownHosts)` | SSH, with an OpenSSH known-hosts file. A changed host key fails. |
+| `ShellOverREST(https)` | The device shell and tmsh through iControl REST of an HTTPS connection |
+| `ASMShell(shell)` | The `/mgmt/tm/asm` routes through the device shell, for `TmshDriver.ASM` |
+| `File(path)` | A local UCS, SCF or QKView file, read when a driver asks |
+| `Bytes(name, content)` | An archive in memory. The connection keeps a copy. |
+| `Fixture(device)` | iControl REST and tmsh of a `FixtureDevice` in memory, for tests |
+| `Exchange(exchange, verifiesTLS)` | iControl REST through your `transport.Exchange`. Set `verifiesTLS` only if it verifies the certificate of the appliance. The library sends a secret only through such an exchange. |
+
+- Each constructor returns `(*Connection, error)`. An authority that is not
+  valid is the code `bigip.connection.authority`. A connection that has no
+  shell for `ShellOverREST` or `ASMShell` is `bigip.connection.carrier`.
+- `Connection.WithAccount(account)` is a copy for another account. A driver
+  reads the roles of the account at the first qualify, and refuses what they
+  do not permit.
+- A driver keeps a copy of its connection, so you can close yours after `Open`.
+
+A driver takes a connection. It is a Go value:
+
+- `RestDriver{Connection, Tmui}`: iControl REST, for reads and writes.
+- `TmshDriver{Connection, Tmui, ASM, Shell}`: tmsh, for reads and writes. `ASM`
+  carries the `/mgmt/tm/asm` routes, and `Shell` is for ZoneRunner.
+- `ArchiveDriver{Connection}`: a UCS, an SCF or a QKView. It is read-only.
+- `TmuiDriver{Connection}`: the tmui driver over HTTPS, for the items that only
+  the Configuration utility writes. It is only the `Tmui` option of a REST or a
+  tmsh driver.
+
+`Drivers` give each authority one driver or more, in order, such as
+`native.Drivers{"east-a": {native.TmshDriver{Connection: fixture}, native.RestDriver{Connection: exchange}}}`.
+A read uses the next driver only when the one before it did not send. A write
+goes through the first driver that carries the whole change. More than one
+driver for an authority must all be REST or tmsh drivers: another list is the
+error `bigip.adaptor.drivers`.
+
+`Providers` has three fields:
+
+- `Journal`: the folder of a durable journal. An empty one keeps the journal in
+  memory, until the process ends.
+- `Secrets`: a `secret.SecretResolver`. The driver calls it just before the
   send. Use `secret.SecretResolverFunc` for a function.
+- `Credentials`: a `CredentialsFunc`,
+  `func(ctx, authority, account string) ([]byte, error)`. The driver asks it
+  for the password of an account at each login, so a rotation needs no new
+  connection. The library overwrites the slice after the login. An error or an
+  empty password fails the login with the code `bigip.credentials.failed`, of
+  the class unauthenticated. A login without a function is
+  `bigip.credentials.none`. `Open` gives the function to each connection that
+  has none yet, and a connection keeps the first one that it gets.
 
 ## Load a view
 
@@ -71,7 +122,7 @@ and access does no I/O. A field has a state: `Known`, `Null`, `Unset`, `Unread` 
 `Opaque`. Examine the state before you use the value. A `Value` is a tagged
 value: text, integer, flag, address, endpoint or list.
 
-With an `Ordered` profile, the first driver in the order of the profile gives
+With more than one driver, the first driver in the order of the `Drivers` gives
 `Observation.Source`. When two drivers give a field differently, the first
 driver wins.
 
@@ -125,7 +176,7 @@ reverted, err := outcome.Revert(ctx)
   `bigip.qualify.irreversible` until `AcceptIrreversible`. After
   `ForbidIrreversible`, they refuse it with `bigip.call.irreversible`, also
   after an accept.
-- With an `Ordered` profile, a change that no single driver carries runs as
+- With more than one driver, a change that no single driver carries runs as
   ordered groups, each in its own native transaction, not as one switch.
   `Preview.Groups` lists each `Group`: its `Driver` and its `Keys`. The list is
   empty when one driver carries the whole change. `Submit`, `Commit` and
@@ -217,35 +268,38 @@ Go has no async form. Each call that does I/O blocks, and takes a
 - `Open`, `Adaptor.Run`, `Adaptor.Recover`, `Run.Status` and `Run.Stop` also
   take a context, and obey it in the same way.
 
-## Your driver
+## Your exchange
 
 ```go
-driver := native.DriverFunc(func(ctx context.Context, request *native.Request) (*native.Response, error) {
+exchange := transport.ExchangeFunc(func(ctx context.Context, request *transport.Request) (*transport.Response, error) {
 	// Add the credentials and a time limit. Do not follow a redirect.
-	return &native.Response{Status: 200, Header: header, Body: body}, nil
+	return &transport.Response{Status: 200, Header: header, Body: body}, nil
 })
+connection, err := native.Exchange(exchange, true)
+driver := native.RestDriver{Connection: connection}
 ```
 
-- `Driver` is an interface that you own. `DriverFunc` makes one from a function.
+- `transport.Exchange` is an interface that you own. `transport.ExchangeFunc`
+  makes one from a function.
 - Send each request one time. An error says that there is no answer, so the
   result is not known.
 - Do not log or keep the body of a request, because it can contain a secret. The
   library overwrites it after `Send` returns.
-- The library calls the driver and the resolver in a goroutine of their own. A
-  panic or `runtime.Goexit` there never crosses the library. The call settles one
-  time, with no answer.
-- The registration holds the driver and the resolver with a `runtime/cgo.Handle`,
-  until the library frees its last copy.
-- `FixtureDevice.Send` answers a request of the library. A test driver can give
-  each request to the fixture.
+- The library calls the exchange, the resolver and the credentials function in
+  a goroutine of their own. A panic or `runtime.Goexit` there never crosses the
+  library. The call settles one time, with no answer.
+- The registration holds the exchange, the resolver and the credentials
+  function with a `runtime/cgo.Handle`, until the library frees its last copy.
+- `FixtureDevice.Send` answers a request of the library, so a `FixtureDevice` is
+  a `transport.Exchange`. A test exchange can give each request to the fixture.
 - With a context that has a deadline or a `Done` channel, the library calls the
-  driver on a thread of its own. After the wait ends, an admitted run continues
-  and calls the driver again.
+  exchange on a thread of its own. After the wait ends, an admitted run
+  continues and calls the exchange again.
 
 ## Handles
 
-`Adaptor`, `Device`, `Transaction`, `Run`, `Outcome` and `FixtureDevice` hold
-memory of the library. Call `Close` when you no longer need one. A finaliser frees
+`Connection`, `Adaptor`, `Device`, `Transaction`, `Run`, `Outcome` and
+`FixtureDevice` hold memory of the library. Call `Close` when you no longer need one. A finaliser frees
 a handle that you forgot, and does no I/O. A handle that another handle gave stays
 usable after `Close` of its parent. A draft that you close without a submit is
 discarded. A run continues after `Close` of its handle.
@@ -291,5 +345,5 @@ case bigip.Retryable(err):
 | `model.Draft.Plan` | `model.Draft.Preview` offline, or `Transaction.Preview` |
 
 The older name stays for one minor version, with a `Deprecated` comment.
-`adaptor.New` stays without a deprecation: `Open` has no profile for the
-built-in REST and SSH drivers yet.
+`adaptor.New` stays without a deprecation: it is the bridge form of the older
+adaptor calls.

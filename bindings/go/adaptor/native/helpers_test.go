@@ -39,9 +39,29 @@ func ratio(t *testing.T, device *native.FixtureDevice, member string) int64 {
 	return value
 }
 
-func open(t *testing.T, profiles native.Profiles, providers native.Providers) (*native.Adaptor, *native.Device) {
+// connection gives a connection, and closes it at the end of the test.
+func connection(t *testing.T) func(*native.Connection, error) *native.Connection {
+	return func(made *native.Connection, err error) *native.Connection {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = made.Close() })
+		return made
+	}
+}
+
+// rest gives the REST driver over a connection.
+func rest(t *testing.T) func(*native.Connection, error) native.Driver {
+	return func(made *native.Connection, err error) native.Driver {
+		t.Helper()
+		return native.RestDriver{Connection: connection(t)(made, err)}
+	}
+}
+
+func open(t *testing.T, drivers native.Drivers, providers native.Providers) (*native.Adaptor, *native.Device) {
 	t.Helper()
-	adaptor, err := native.Open(context.Background(), profiles, providers)
+	adaptor, err := native.Open(context.Background(), drivers, providers)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -59,7 +79,7 @@ func open(t *testing.T, profiles native.Profiles, providers native.Providers) (*
 
 func openFixture(t *testing.T, lab *native.FixtureDevice) (*native.Adaptor, *native.Device) {
 	t.Helper()
-	return open(t, native.Profiles{"east-a": native.Fixture(lab)}, native.Providers{})
+	return open(t, native.Drivers{"east-a": {rest(t)(native.Fixture(lab))}}, native.Providers{})
 }
 
 func key(t *testing.T, device *native.Device, kind, path string) native.Key {

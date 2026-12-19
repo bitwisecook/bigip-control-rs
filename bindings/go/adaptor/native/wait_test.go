@@ -14,9 +14,10 @@ import (
 
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
 )
 
-// hold is a driver of the program that gives each request to the fixture, and
+// hold is an exchange of the program that gives each request to the fixture, and
 // holds each write until the test releases it. held gets a value at the first
 // write.
 type hold struct {
@@ -34,7 +35,7 @@ func holding(t *testing.T, lab *native.FixtureDevice) *hold {
 	return made
 }
 
-func (h *hold) Send(ctx context.Context, request *native.Request) (*native.Response, error) {
+func (h *hold) Send(ctx context.Context, request *transport.Request) (*transport.Response, error) {
 	if request.Method != "GET" {
 		h.first.Do(func() { close(h.held) })
 		<-h.release
@@ -46,12 +47,12 @@ func (h *hold) Send(ctx context.Context, request *native.Request) (*native.Respo
 func (h *hold) open() { h.end.Do(func() { close(h.release) }) }
 
 // heldTransaction is a transaction that sets the ratio of web1 through a held
-// driver.
+// exchange.
 func heldTransaction(t *testing.T, requestID string, ratio int64) (*native.FixtureDevice, *hold, *native.Transaction) {
 	t.Helper()
 	lab := fixture(t)
 	driver := holding(t, lab)
-	_, device := open(t, native.Profiles{"east-a": native.REST(driver, false)}, native.Providers{})
+	_, device := open(t, native.Drivers{"east-a": {rest(t)(native.Exchange(driver, false))}}, native.Providers{})
 	poolKey := key(t, device, "ltm/pool", pool)
 	tx := transaction(t, device, requestID)
 	setRatio(t, tx, poolKey, web1, ratio)
@@ -144,7 +145,7 @@ func TestACancelledContextSendsNothing(t *testing.T) {
 	if lab.Commits() != 0 || lab.Writes() != 0 || ratio(t, lab, web1) != 2 {
 		t.Fatalf("commits %d, writes %d, ratio %d", lab.Commits(), lab.Writes(), ratio(t, lab, web1))
 	}
-	if _, err := native.Open(ctx, native.Profiles{"east-a": native.Fixture(lab)}, native.Providers{}); err != nil {
+	if _, err := native.Open(ctx, native.Drivers{"east-a": {rest(t)(native.Fixture(lab))}}, native.Providers{}); err != nil {
 		expectWaitEnded(t, err, context.Canceled)
 	} else {
 		t.Fatal("a cancelled context opened an adaptor")

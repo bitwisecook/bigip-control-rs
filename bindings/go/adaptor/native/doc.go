@@ -5,7 +5,9 @@
 // an adaptor, get the device of an authority, load objects into a view, and
 // change them through a transaction, which gives a durable run and its outcome.
 //
-//	adaptor, err := native.Open(ctx, native.Profiles{"east-a": native.REST(driver, true)}, native.Providers{})
+//	https, err := native.HTTPS("bigip.example:443", "deploy", native.TLSOptions{})
+//	adaptor, err := native.Open(ctx, native.Drivers{"east-a": {native.RestDriver{Connection: https}}},
+//		native.Providers{Credentials: password})
 //	device, err := adaptor.Device("east-a")
 //	pool, err := device.Key("ltm/pool", "/P/checkout")
 //	view, err := device.Load(ctx, native.LoadOptions{Keys: []native.Key{pool}})
@@ -18,6 +20,15 @@
 // in a folder of CGO_LDFLAGS. Without cgo the package has only the value types,
 // so a program that opens an adaptor does not compile. The bridge cannot hold a
 // session, a transaction or a run, so no call of this package works through it.
+//
+// # Connections and drivers
+//
+// A [Connection] is the transport to one authority: [HTTPS], [SSH],
+// [ShellOverREST], [ASMShell], [File], [Bytes], [Fixture], or [Exchange] for
+// your own exchange. It holds no password: at each login the driver asks
+// [Providers.Credentials]. A driver takes a connection: [RestDriver],
+// [TmshDriver] or [ArchiveDriver]. A [TmuiDriver] is an option of a REST or a
+// tmsh driver. [Drivers] give each authority one driver or more, in order.
 //
 // # Waits
 //
@@ -37,8 +48,8 @@
 //
 // # Handles
 //
-// [Adaptor], [Device], [Transaction], [Prepared], [Run], [Outcome] and
-// [FixtureDevice] hold memory of the library. Call Close when you no longer
+// [Connection], [Adaptor], [Device], [Transaction], [Prepared], [Run], [Outcome]
+// and [FixtureDevice] hold memory of the library. Call Close when you no longer
 // need one. A finaliser frees a handle that you forgot, and does no I/O. A
 // handle that another handle gave stays usable after Close of its parent. A
 // [View] and a [Preview] are Go values: they never change, and access does no
@@ -46,9 +57,10 @@
 //
 // # Callbacks
 //
-// Your [Driver] and your secret resolver run in a goroutine of their own for
-// each call. A panic or runtime.Goexit in them never crosses the library: the
-// call settles one time, with no answer. The registration holds them with a
+// Your exchange (a transport.Exchange), your secret resolver and your
+// [CredentialsFunc] run in a goroutine of their own for each call. A panic or
+// runtime.Goexit in them never crosses the library: the call settles one time,
+// with no answer. The registration holds them with a
 // runtime/cgo.Handle until the library frees its last copy.
 //
 // # Errors

@@ -7,9 +7,11 @@
 
 #include "bigip.h"
 
-/* Makes a driver that calls the Go driver with this handle. The release deletes the handle. */
-const bigip_exchange *bigip_go_rest_driver(uintptr_t handle);
+/* Makes an exchange that calls the Go exchange with this handle. The release deletes the handle. */
+const bigip_exchange *bigip_go_exchange(uintptr_t handle);
 /* Makes a resolver that calls the Go resolver with this handle. The release deletes the handle. */
 const bigip_secret_resolver *bigip_go_secret_resolver(uintptr_t handle);
+/* Gives the providers the Go credentials function with this handle. The release deletes the handle. */
+bool bigip_go_set_credentials(bigip_providers *providers, uintptr_t handle);
 
 #endif

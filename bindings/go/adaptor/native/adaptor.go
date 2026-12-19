@@ -20,7 +20,14 @@ import (
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/secret"
 )
 
-// Providers are the journal and the resolver of secrets of an adaptor.
+// CredentialsFunc gives the password of an account on an authority. The
+// library overwrites the slice after the login, so give a copy that it can
+// clear. An error, or an empty password, fails the login with the class
+// unauthenticated and the code bigip.credentials.failed.
+type CredentialsFunc func(ctx context.Context, authority, account string) ([]byte, error)
+
+// Providers are the journal, the resolver of secrets and the credentials
+// function of an adaptor.
 type Providers struct {
 	// Journal is the folder of a durable journal. If it is empty, the journal is
 	// in memory and ends with the process.
@@ -28,25 +35,31 @@ type Providers struct {
 	// Secrets gets the value of a secret. The driver calls it just before the
 	// send. secret.SecretResolverFunc makes one from a function.
 	Secrets secret.SecretResolver
+	// Credentials gives the password of an account at each login, so a
+	// rotation needs no new connection. It runs in a goroutine of its own.
+	// Open gives it to each connection that has no credentials function yet; a
+	// connection keeps the first one that it gets. A login without one fails
+	// with the code bigip.credentials.none.
+	Credentials CredentialsFunc
 }
 
-// Adaptor is an open adaptor: the devices of its profiles, and the runs of its
+// Adaptor is an open adaptor: the devices of its drivers, and the runs of its
 // journal.
 type Adaptor struct{ h *handle }
 
-// Open opens an adaptor for the profiles.
-func Open(ctx context.Context, profiles Profiles, providers Providers) (*Adaptor, error) {
-	table := C.bigip_profiles_new()
-	defer C.bigip_profiles_free(table)
+// Open opens an adaptor for the drivers of each authority.
+func Open(ctx context.Context, drivers Drivers, providers Providers) (*Adaptor, error) {
+	table := C.bigip_drivers_new()
+	defer C.bigip_drivers_free(table)
 	var args memory
 	defer args.release()
-	authorities := make([]string, 0, len(profiles))
-	for authority := range profiles {
+	authorities := make([]string, 0, len(drivers))
+	for authority := range drivers {
 		authorities = append(authorities, authority)
 	}
 	sort.Strings(authorities)
 	for _, authority := range authorities {
-		if err := addProfile(table, &args, authority, profiles[authority]); err != nil {
+		if err := addDrivers(table, &args, authority, drivers[authority]); err != nil {
 			return nil, err
 		}
 	}
@@ -73,6 +86,11 @@ func Open(ctx context.Context, profiles Profiles, providers Providers) (*Adaptor
 		C.bigip_secret_resolver_free(resolver)
 		if !set {
 			return nil, &bigip.Error{Code: "bigip.go.fault", Class: bigip.ClassInternal, Message: "the providers refused the resolver"}
+		}
+	}
+	if providers.Credentials != nil {
+		if err := setCredentials(held, providers.Credentials); err != nil {
+			return nil, err
 		}
 	}
 	found, err := wait(ctx, nil, &memory{}, func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {

@@ -14,14 +14,17 @@
 //   - transport: the settings of a driver, such as REST, TMSHOverSSH and
 //     Archive, and RESTOver for your own [net/http.RoundTripper]. To use your
 //     transport, import the package transport/native, which needs cgo.
+//     Exchange is your own sender of iControl REST requests, for a connection
+//     of adaptor/native.
 //   - secret: SecretToken in place of a secret, the SecretResolver of a
 //     driver, the resolvers of the package, and the SecretAgent.
 //   - driver/rest, driver/tmsh and driver/declared: raw REST routes, tmsh, and
 //     the Declarative API. driver/declared plans a change to an application.
 //   - model: paths, addresses, endpoints, object identities, the views of a
 //     load, the typed LTM objects and the drafts of a change.
-//   - adaptor/native: the front door, in this process. Open an adaptor, get
-//     the Device of an authority, Load objects into a View, and change them
+//   - adaptor/native: the front door, in this process. Make a Connection and a
+//     driver over it, Open an adaptor with the Drivers, get the Device of an
+//     authority, Load objects into a View, and change them
 //     through a Transaction, which gives a durable Run and its Outcome. It needs
 //     cgo, because the bridge cannot hold a session, a transaction or a run.
 //   - adaptor: the Adaptor of a device or an archive. Connect it to follow

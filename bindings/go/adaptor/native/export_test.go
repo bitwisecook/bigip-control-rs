@@ -5,6 +5,6 @@
 
 package native
 
-// Settlements returns the number of calls of a driver or a resolver that
-// settled.
+// Settlements returns the number of calls of an exchange, a resolver or a
+// credentials function that settled.
 func Settlements() uint64 { return settlements.Load() }

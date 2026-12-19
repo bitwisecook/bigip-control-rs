@@ -3,7 +3,9 @@
 
 // Package transport has the settings of a driver: an archive, or a device
 // over iControl REST or SSH. With [RESTOver], the library sends the requests of
-// a driver through your own [net/http.RoundTripper].
+// a driver through your own [net/http.RoundTripper]. An [Exchange] is your own
+// sender of iControl REST requests, for a connection of the package
+// adaptor/native.
 package transport
 
 import (

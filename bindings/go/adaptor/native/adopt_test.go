@@ -23,8 +23,8 @@ func adopt(device *native.Device, poolKey native.Key, owner string, expected *na
 func TestAnAdoptionIsAClaimInTheJournalAndWritesNothing(t *testing.T) {
 	lab := fixture(t)
 	journal := t.TempDir()
-	profiles := native.Profiles{"east-a": native.Fixture(lab)}
-	_, device := open(t, profiles, native.Providers{Journal: journal})
+	drivers := native.Drivers{"east-a": {rest(t)(native.Fixture(lab))}}
+	_, device := open(t, drivers, native.Providers{Journal: journal})
 	poolKey := key(t, device, "ltm/pool", pool)
 	review, err := device.Load(context.Background(), native.LoadOptions{Keys: []native.Key{poolKey}})
 	if err != nil {
@@ -45,7 +45,7 @@ func TestAnAdoptionIsAClaimInTheJournalAndWritesNothing(t *testing.T) {
 	if claim.Revision == nil || claim.Digest == "" || claim.At.IsZero() {
 		t.Fatalf("claim %+v", claim)
 	}
-	_, later := open(t, profiles, native.Providers{Journal: journal})
+	_, later := open(t, drivers, native.Providers{Journal: journal})
 	found, err := later.Claims([]native.Key{poolKey})
 	if err != nil {
 		t.Fatal(err)

@@ -18,7 +18,7 @@ import (
 func TestAFinaliserFreesAForgottenHandle(t *testing.T) {
 	lab := fixture(t)
 	func() {
-		adaptor, err := native.Open(context.Background(), native.Profiles{"east-a": native.Fixture(lab)}, native.Providers{})
+		adaptor, err := native.Open(context.Background(), native.Drivers{"east-a": {rest(t)(native.Fixture(lab))}}, native.Providers{})
 		if err != nil {
 			t.Fatal(err)
 		}

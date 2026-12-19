@@ -16,6 +16,8 @@ import (
 	"errors"
 	"runtime"
 	"unsafe"
+
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
 )
 
 // FixtureMember is a member of the pool of a fixture device.
@@ -26,7 +28,7 @@ type FixtureMember struct {
 }
 
 // FixtureDevice is a device in memory, for tests. Give it to an adaptor with
-// [Fixture], or answer the requests of your own driver with
+// a [Fixture] connection, or answer the requests of your own exchange with
 // [FixtureDevice.Send].
 type FixtureDevice struct{ h *handle }
 
@@ -194,23 +196,29 @@ func (device *FixtureDevice) Writes() int {
 	return writes
 }
 
-// Send answers one request that your driver got from the library, as the
-// library made it, so the fixture device is a [Driver]. A test driver can give
-// each request to it. It works only during the call of the driver.
-func (device *FixtureDevice) Send(_ context.Context, request *Request) (*Response, error) {
-	call := request.exchange
-	if call == nil {
-		return nil, errors.New("the fixture device answers only a request of the library")
+// Send answers one request that your exchange got from the library, as the
+// library made it, so the fixture device is a [transport.Exchange]. A test
+// exchange can give each request to it. It works only during the call of the
+// exchange.
+func (device *FixtureDevice) Send(_ context.Context, request *transport.Request) (*transport.Response, error) {
+	found, ok := calls.Load(request)
+	if !ok {
+		return nil, errors.New("the fixture device answers only a live request of the library")
 	}
+	call := found.(*liveCall)
 	call.lock.Lock()
 	defer call.lock.Unlock()
 	if !call.live {
-		return nil, errors.New("the call of the driver has ended")
+		return nil, errors.New("the call of the exchange has ended")
+	}
+	if call.answered {
+		return nil, errors.New("the request has an answer")
 	}
 	if !device.with(func(ptr *C.bigip_fixture_device, _ *memory) bool {
 		return bool(C.bigip_fixture_device_answer(ptr, (*C.bigip_rest_message)(call.message), (*C.bigip_rest_answer)(call.answer)))
 	}) {
 		return nil, errors.New("the fixture device gave no answer")
 	}
-	return &Response{answered: true}, nil
+	call.answered = true
+	return &transport.Response{}, nil
 }

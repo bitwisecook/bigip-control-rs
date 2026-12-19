@@ -7,7 +7,10 @@
 To change a device, use the [front door](reference/adaptor/native.md) of the
 package `adaptor/native`: `native.Open`, `Adaptor.Device`, `Device.Load` and
 `Device.Transaction`. It needs cgo, because the bridge cannot hold a session or
-a run.
+a run. A `Connection` (`native.HTTPS`, `native.SSH`, `native.Fixture`,
+`native.Exchange` and others) goes to a driver (`RestDriver`, `TmshDriver` or
+`ArchiveDriver`), and `native.Open` takes the `Drivers` of each authority. The
+`Credentials` function of the `Providers` gives the password at each login.
 
 `adaptor.New` connects an authority to a driver. The `Pool(ctx)` method of a
 virtual server follows the default pool. `Members(ctx)` returns the configured

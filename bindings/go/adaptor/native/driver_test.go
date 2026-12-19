@@ -17,17 +17,18 @@ import (
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/secret"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
 )
 
-// forward is a driver of the program: it gives each request to the fixture.
-func forward(lab *native.FixtureDevice, calls *atomic.Int64) native.Driver {
-	return native.DriverFunc(func(ctx context.Context, request *native.Request) (*native.Response, error) {
+// forward is an exchange of the program: it gives each request to the fixture.
+func forward(lab *native.FixtureDevice, calls *atomic.Int64) transport.Exchange {
+	return transport.ExchangeFunc(func(ctx context.Context, request *transport.Request) (*transport.Response, error) {
 		calls.Add(1)
 		return lab.Send(ctx, request)
 	})
 }
 
-func TestADriverOfTheProgramCarriesASecret(t *testing.T) {
+func TestAnExchangeOfTheProgramCarriesASecret(t *testing.T) {
 	ctx := context.Background()
 	plain := fixture(t)
 	lab, err := plain.Verified()
@@ -45,7 +46,7 @@ func TestADriverOfTheProgramCarriesASecret(t *testing.T) {
 		}
 		return []byte("dummy-one"), nil
 	})
-	_, device := open(t, native.Profiles{"east-a": native.REST(forward(lab, &calls), true)},
+	_, device := open(t, native.Drivers{"east-a": {rest(t)(native.Exchange(forward(lab, &calls), true))}},
 		native.Providers{Secrets: resolver})
 	probe := key(t, device, "ltm/monitor/http", "/P/probe")
 
@@ -106,7 +107,7 @@ func TestADriverOfTheProgramCarriesASecret(t *testing.T) {
 	expectCode(t, err, "bigip.revert.irreversible")
 }
 
-func TestADriverThatPanicsSettlesOneTime(t *testing.T) {
+func TestAnExchangeThatPanicsSettlesOneTime(t *testing.T) {
 	for name, fail := range map[string]func(){
 		"panic":  func() { panic("a fault in the driver") },
 		"Goexit": runtime.Goexit,
@@ -114,17 +115,17 @@ func TestADriverThatPanicsSettlesOneTime(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			lab := fixture(t)
 			var calls atomic.Int64
-			driver := native.DriverFunc(func(context.Context, *native.Request) (*native.Response, error) {
+			exchange := transport.ExchangeFunc(func(context.Context, *transport.Request) (*transport.Response, error) {
 				calls.Add(1)
 				fail()
 				return nil, nil
 			})
-			_, device := open(t, native.Profiles{"east-a": native.REST(driver, false)}, native.Providers{})
+			_, device := open(t, native.Drivers{"east-a": {rest(t)(native.Exchange(exchange, false))}}, native.Providers{})
 			poolKey := key(t, device, "ltm/pool", pool)
 			before := native.Settlements()
 			_, err := device.Load(context.Background(), native.LoadOptions{Keys: []native.Key{poolKey}})
 			if err == nil {
-				t.Fatal("a load through a driver that fails succeeded")
+				t.Fatal("a load through an exchange that fails succeeded")
 			}
 			var problem *bigip.Error
 			if !errors.As(err, &problem) {

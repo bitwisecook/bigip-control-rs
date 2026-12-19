@@ -4,16 +4,12 @@
 package native
 
 import (
-	"context"
 	"fmt"
 	"maps"
-	"net/http"
 	"slices"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
-	"unsafe"
 )
 
 // ValueKind is the type of a [Value].
@@ -263,7 +259,7 @@ func (observation *Observation) Field(name string) (Field, bool) {
 
 // Sources returns the driver of each field that another driver of the device
 // gave, because the driver of [Observation.Source] does not give it. It is
-// empty for a profile with one driver.
+// empty for a device with one driver.
 func (observation *Observation) Sources() map[string]string {
 	return maps.Clone(observation.sources)
 }
@@ -278,7 +274,7 @@ func (observation *Observation) SourceOf(name string) string {
 
 // Differences returns each field that another driver gives with a different
 // value: each other driver and its field. The field keeps the value of the
-// first driver in the order of the profile.
+// first driver in the order of the [Drivers].
 func (observation *Observation) Differences() map[string][]SourceField {
 	copied := make(map[string][]SourceField, len(observation.differences))
 	for name, others := range observation.differences {
@@ -339,7 +335,7 @@ func (view *View) Close() error {
 
 // SourceDifference is one field that two drivers of a device give with
 // different values. The view keeps the value of the first driver in the order
-// of the profile.
+// of the [Drivers].
 type SourceDifference struct {
 	// Key is the object or the part.
 	Key Key
@@ -508,8 +504,8 @@ func (preview *Preview) Irreversible() []error { return slices.Clone(preview.irr
 // as the message.
 func (preview *Preview) InPlace() []error { return slices.Clone(preview.inPlace) }
 
-// Groups returns the ordered groups of a plan for an [Ordered] profile. It is
-// empty when one driver carries the whole change as one switch. A commit
+// Groups returns the ordered groups of a plan for a device with more than one
+// driver. It is empty when one driver carries the whole change as one switch. A commit
 // refuses groups until [Transaction.AcceptOrdered].
 func (preview *Preview) Groups() []Group {
 	copied := slices.Clone(preview.groups)
@@ -527,62 +523,6 @@ type RunStatus struct {
 	State string
 	// Attempts is the number of attempts.
 	Attempts uint32
-}
-
-// Driver sends the iControl REST requests of the library with your HTTP
-// client. It is an interface that you own: [DriverFunc] makes one from a
-// function.
-//
-// Send sends the request one time and gives the answer of the device, with any
-// status. Add the credentials and a time limit, and do not follow a redirect.
-// An error says that there is no answer, so the result is not known. The
-// library calls Send in a goroutine of its own for each request, and can call
-// it from more than one goroutine at a time.
-type Driver interface {
-	Send(ctx context.Context, request *Request) (*Response, error)
-}
-
-// DriverFunc is a function that is a [Driver].
-type DriverFunc func(ctx context.Context, request *Request) (*Response, error)
-
-// Send calls the function.
-func (send DriverFunc) Send(ctx context.Context, request *Request) (*Response, error) {
-	return send(ctx, request)
-}
-
-// Request is one iControl REST request of the library. The body can contain the
-// value of a secret: do not log it. The library overwrites the body after Send
-// returns, so do not keep it.
-type Request struct {
-	// Method is the HTTP method, such as GET.
-	Method string
-	// Target is the path and the query, without the host.
-	Target string
-	// Header has no credentials.
-	Header http.Header
-	// Body is empty for a read.
-	Body []byte
-
-	exchange *exchange
-}
-
-// Response is the answer of the device.
-type Response struct {
-	// Status is the HTTP status, from 100 to 999.
-	Status int
-	Header http.Header
-	Body   []byte
-
-	answered bool
-}
-
-// exchange is the request and the answer of the library during one call of a
-// driver. They are valid only while live is true.
-type exchange struct {
-	lock    sync.Mutex
-	live    bool
-	message unsafe.Pointer
-	answer  unsafe.Pointer
 }
 
 // WaitError says that the context of a call ended its wait. It unwraps to the
