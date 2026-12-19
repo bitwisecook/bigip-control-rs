@@ -94,7 +94,7 @@ bigip_call_free(call);
 - A secret field takes a `bigip_secret_token`. The providers have the resolver,
   and only a driver that verifies the device gets the value.
 
-The [test](../tests/adaptor/front_test.c) uses each function with the fixture
+The [test](../tests/adaptor/adaptor_test.c) uses each function with the fixture
 device.
 
 ## Adopt objects for an owner

@@ -1,0 +1,150 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! Calls: the limit and the cancellation of a wait.
+
+use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
+use std::thread;
+use std::time::{Duration, Instant};
+
+use bigip_control::{Call, Class, Problem};
+
+use super::error::Outcome;
+/// A call: the limit and the cancellation of the waits that use it.
+pub struct CallHandle(Arc<CallShared>);
+
+struct CallShared {
+    deadline: Option<Instant>,
+    cancelled: Mutex<bool>,
+    wake: Condvar,
+}
+
+impl CallShared {
+    pub(super) fn cancelled(&self) -> MutexGuard<'_, bool> {
+        self.cancelled
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+/// A new call. Its limit counts from now, for every wait that uses it, and 0
+/// has no limit.
+#[unsafe(no_mangle)]
+#[expect(
+    clippy::unnecessary_box_returns,
+    reason = "the C caller owns the handle"
+)]
+pub extern "C" fn bigip_call_new(timeout_ms: u32) -> Box<CallHandle> {
+    let deadline =
+        (timeout_ms > 0).then(|| Instant::now() + Duration::from_millis(u64::from(timeout_ms)));
+    Box::new(CallHandle(Arc::new(CallShared {
+        deadline,
+        cancelled: Mutex::new(false),
+        wake: Condvar::new(),
+    })))
+}
+
+/// Ends each wait that uses the call, now and later. Any thread can call it,
+/// also while a wait is in progress. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_call_cancel(call: Option<&CallHandle>) {
+    if let Some(call) = call {
+        *call.0.cancelled() = true;
+        call.0.wake.notify_all();
+    }
+}
+
+/// True after `bigip_call_cancel()`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_call_cancelled(call: Option<&CallHandle>) -> bool {
+    call.is_some_and(|call| *call.0.cancelled())
+}
+
+/// Frees a call. Free it only after each wait that uses it has returned.
+/// NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_call_free(_: Option<Box<CallHandle>>) {}
+
+/// Runs a wait. Without a call, the work runs on the thread of the caller.
+/// With a call, it runs on a thread of the library, and the wait ends when the
+/// work ends, the call is cancelled, or its limit passes. Then work before an
+/// admission stops at its next check, and a run continues on its own call.
+pub(super) fn wait<T: Send + 'static>(
+    call: Option<&CallHandle>,
+    run: impl FnOnce() -> Option<String>,
+    work: impl FnOnce(&Call) -> Outcome<T> + Send + 'static,
+) -> Outcome<T> {
+    let Some(handle) = call else {
+        return work(&Call::new());
+    };
+    let shared = Arc::clone(&handle.0);
+    let ended = |code: &str, message: &str| {
+        let mut problem = Problem::new(Class::Cancelled, code, message);
+        if let Some(run) = run() {
+            problem = problem.target(run);
+        }
+        Err(problem.into())
+    };
+    if *shared.cancelled() {
+        return ended(
+            bigip_control::record::WAIT_CANCELLED,
+            "the call was cancelled before the work started",
+        );
+    }
+    let core = Call::new();
+    let worker = core.clone();
+    let slot: Arc<Mutex<Option<Outcome<T>>>> = Arc::new(Mutex::new(None));
+    let (put, notify) = (Arc::clone(&slot), Arc::clone(&shared));
+    thread::Builder::new()
+        .name("bigip-call".into())
+        .spawn(move || {
+            let result = catch_unwind(AssertUnwindSafe(|| work(&worker))).unwrap_or_else(|_| {
+                Err(Problem::new(Class::Internal, "bigip.c.panic", "a fault in the library").into())
+            });
+            // The result goes in under the lock of the call, so the wait
+            // never misses the wake.
+            let _held = notify.cancelled();
+            *put.lock().unwrap_or_else(PoisonError::into_inner) = Some(result);
+            notify.wake.notify_all();
+        })
+        .map_err(|e| Problem::new(Class::Internal, "bigip.c.thread", e.to_string()))?;
+    let mut cancelled = shared.cancelled();
+    loop {
+        if let Some(result) = slot.lock().unwrap_or_else(PoisonError::into_inner).take() {
+            return result;
+        }
+        if *cancelled {
+            drop(cancelled);
+            core.cancel();
+            return ended(
+                bigip_control::record::WAIT_CANCELLED,
+                "the wait was cancelled; a run that was admitted continues",
+            );
+        }
+        let now = Instant::now();
+        match shared.deadline {
+            Some(deadline) if now >= deadline => {
+                drop(cancelled);
+                core.cancel();
+                return ended(
+                    bigip_control::record::WAIT_TIMEOUT,
+                    "the wait ended at its limit; a run that was admitted continues",
+                );
+            }
+            Some(deadline) => {
+                cancelled = shared
+                    .wake
+                    .wait_timeout(cancelled, deadline - now)
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .0;
+            }
+            None => {
+                cancelled = shared
+                    .wake
+                    .wait(cancelled)
+                    .unwrap_or_else(PoisonError::into_inner);
+            }
+        }
+    }
+}

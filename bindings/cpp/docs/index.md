@@ -131,7 +131,7 @@ try {
 `monitor_timing` and `Writer::write_secret` are deprecated. Use
 `Device::load` and `Transaction::secret`. They go in the next minor version.
 
-The [test](../tests/adaptor/front_test.cpp) uses each call with the fixture
+The [test](../tests/adaptor/adaptor_test.cpp) uses each call with the fixture
 device.
 
 ## Read and change typed objects

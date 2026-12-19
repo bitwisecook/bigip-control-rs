@@ -554,6 +554,6 @@ int main() {
     an_owner_that_traffic_uses_changes_by_copy_or_in_place();
     an_ordered_profile_reads_and_writes_through_its_first_driver();
     an_adoption_is_a_claim_that_blocks_another_owner();
-    std::cout << "front: ok\n";
+    std::cout << "adaptor: ok\n";
     return 0;
 }

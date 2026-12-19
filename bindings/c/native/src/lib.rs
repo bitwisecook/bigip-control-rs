@@ -6,12 +6,12 @@
 mod application;
 mod archive;
 mod connections;
+mod control;
 mod declared;
 mod driver;
 mod endpoint;
 mod ffi;
 mod fixture;
-mod front;
 mod object;
 mod profile;
 mod resolver;

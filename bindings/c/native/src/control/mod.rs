@@ -1,0 +1,26 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The C ABI of `bigip/control.h`: `bigip_adaptor_open`, a device for each
+//! authority, loads into views, and transactions with durable runs and
+//! outcomes.
+//!
+//! Each call returns `BIGIP_OK` or `BIGIP_FAILED`, and gives a
+//! `bigip_error` through its last parameter. A handle that a call makes
+//! belongs to the caller, who frees it with its own function. A text or a
+//! struct that a handle lends stays valid until that handle is freed.
+
+mod adaptor;
+mod call;
+mod claim;
+mod device;
+mod error;
+mod fixture;
+mod generated;
+mod key;
+mod preview;
+mod profile;
+mod run;
+mod transaction;
+mod value;
+mod view;

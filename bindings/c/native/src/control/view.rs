@@ -1,0 +1,363 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! Views and their observations.
+
+use std::ffi::{CString, c_char};
+
+use bigip_control::{FieldState, Observation, Presence};
+
+use crate::ffi::Out;
+
+use super::error::{borrowed, text};
+use super::key::KeyHandle;
+use super::preview::copy;
+use super::value::{CValue, OwnedValue, VALUE_TEXT, text_in};
+/// The state of a field.
+pub const FIELD_KNOWN: u32 = 0;
+pub const FIELD_NULL: u32 = 1;
+pub const FIELD_UNSET: u32 = 2;
+pub const FIELD_UNREAD: u32 = 3;
+pub const FIELD_OPAQUE: u32 = 4;
+
+/// One field of an observation, as C reads it.
+#[repr(C)]
+pub struct CField {
+    name: *const c_char,
+    state: u32,
+    value: CValue,
+}
+
+struct FieldHandle {
+    view: CField,
+    name: CString,
+    _value: OwnedValue,
+}
+
+/// The facts about one object from one source.
+pub struct ObservationHandle {
+    key: KeyHandle,
+    source: CString,
+    present: bool,
+    absent: bool,
+    revision: Option<u64>,
+    fields: Vec<FieldHandle>,
+    parts: Vec<(CString, ObservationHandle)>,
+    /// The source of each field that another driver gave.
+    sources: Vec<(String, CString)>,
+}
+
+impl FieldHandle {
+    pub(super) fn new(name: &str, state: &FieldState) -> Self {
+        let name = text(name);
+        let (state, value) = match state {
+            FieldState::Known { value, .. } => (FIELD_KNOWN, OwnedValue::of(value)),
+            FieldState::ExplicitNull => (FIELD_NULL, OwnedValue::none()),
+            FieldState::Unset => (FIELD_UNSET, OwnedValue::none()),
+            FieldState::Unread(_) => (FIELD_UNREAD, OwnedValue::none()),
+            FieldState::Opaque(raw) => (FIELD_OPAQUE, OwnedValue::texted(VALUE_TEXT, raw)),
+        };
+        let view = CField {
+            name: name.as_ptr(),
+            state,
+            value: copy(&value.view),
+        };
+        Self {
+            view,
+            name,
+            _value: value,
+        }
+    }
+}
+
+impl ObservationHandle {
+    pub(super) fn new(observation: &Observation) -> Self {
+        let fields = observation
+            .fields
+            .iter()
+            .map(|(name, state)| FieldHandle::new(name, state))
+            .collect();
+        Self {
+            sources: observation
+                .sources
+                .iter()
+                .map(|(name, p)| (name.to_string(), text(&p.source)))
+                .collect(),
+            key: KeyHandle::new(observation.key.clone()),
+            source: text(&observation.provenance.source),
+            present: observation.presence == Presence::Present,
+            absent: observation.presence == Presence::Absent,
+            revision: observation.provenance.revision,
+            fields,
+            parts: observation
+                .parts
+                .iter()
+                .map(|(name, part)| (text(name), Self::new(part)))
+                .collect(),
+        }
+    }
+}
+
+/// One field that two drivers of a device give with different values.
+#[repr(C)]
+pub struct CDifference {
+    key: *const KeyHandle,
+    field: *const c_char,
+    kept_source: *const c_char,
+    kept: *const CField,
+    source: *const c_char,
+    other: *const CField,
+}
+
+/// A difference and the storage that its pointers lend. Each pointer points
+/// to the heap, so a move of the handle keeps them valid.
+struct DifferenceHandle {
+    view: CDifference,
+    _key: Box<KeyHandle>,
+    _field: CString,
+    _kept_source: CString,
+    _kept: Option<Box<FieldHandle>>,
+    _source: CString,
+    _other: Box<FieldHandle>,
+}
+
+impl DifferenceHandle {
+    pub(super) fn new(
+        difference: &bigip_control::SourceDifference<'_>,
+        source: &bigip_control::Provenance,
+        state: &FieldState,
+    ) -> Self {
+        let key = Box::new(KeyHandle::new(difference.key.clone()));
+        let field = text(difference.field);
+        let kept_source = text(&difference.source.source);
+        let kept = difference
+            .kept
+            .map(|state| Box::new(FieldHandle::new(difference.field, state)));
+        let other_source = text(&source.source);
+        let other = Box::new(FieldHandle::new(difference.field, state));
+        Self {
+            view: CDifference {
+                key: &raw const *key,
+                field: field.as_ptr(),
+                kept_source: kept_source.as_ptr(),
+                kept: kept
+                    .as_ref()
+                    .map_or(std::ptr::null(), |k| &raw const k.view),
+                source: other_source.as_ptr(),
+                other: &raw const other.view,
+            },
+            _key: key,
+            _field: field,
+            _kept_source: kept_source,
+            _kept: kept,
+            _source: other_source,
+            _other: other,
+        }
+    }
+}
+
+/// A loaded view. It never changes, and access does no I/O.
+pub struct ViewHandle {
+    authority: CString,
+    observations: Vec<ObservationHandle>,
+    differences: Vec<DifferenceHandle>,
+    /// The view itself, for a call that compares with it, such as an adoption.
+    pub(super) view: bigip_control::View,
+}
+
+impl ViewHandle {
+    pub(super) fn new(view: &bigip_control::View) -> Self {
+        Self {
+            differences: view
+                .differences()
+                .iter()
+                .flat_map(|d| {
+                    d.others
+                        .iter()
+                        .map(move |(source, state)| DifferenceHandle::new(d, source, state))
+                })
+                .collect(),
+            authority: text(view.authority()),
+            observations: view
+                .observations()
+                .values()
+                .map(ObservationHandle::new)
+                .collect(),
+            view: view.clone(),
+        }
+    }
+}
+
+/// Frees a view and everything that it lent. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_view_free(_: Option<Box<ViewHandle>>) {}
+
+/// The authority of a view.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_view_authority(view: Option<&ViewHandle>) -> *const c_char {
+    borrowed(view.map(|v| &v.authority))
+}
+
+/// The number of objects.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_view_count(view: Option<&ViewHandle>) -> usize {
+    view.map_or(0, |v| v.observations.len())
+}
+
+/// An object by index, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_view_at(
+    view: Option<&ViewHandle>,
+    index: usize,
+) -> Option<&ObservationHandle> {
+    view.and_then(|v| v.observations.get(index))
+}
+
+/// The object of a key, or NULL if the view does not have it.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_view_get<'a>(
+    view: Option<&'a ViewHandle>,
+    key: Option<&KeyHandle>,
+) -> Option<&'a ObservationHandle> {
+    let (view, key) = (view?, key?);
+    view.observations.iter().find(|o| o.key.key == key.key)
+}
+
+/// The number of fields that two drivers give with different values: one
+/// for each other driver of each field.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_view_difference_count(view: Option<&ViewHandle>) -> usize {
+    view.map_or(0, |v| v.differences.len())
+}
+
+/// A difference by index, lent until the view is freed, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_view_difference_at(
+    view: Option<&ViewHandle>,
+    index: usize,
+) -> Option<&CDifference> {
+    view.and_then(|v| v.differences.get(index)).map(|d| &d.view)
+}
+
+/// The driver that gave a field: the source of the observation, or another
+/// driver of the device when the first does not give the field.
+///
+/// # Safety
+/// The name is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_observation_field_source(
+    observation: Option<&ObservationHandle>,
+    name: *const c_char,
+) -> *const c_char {
+    let Some(observation) = observation else {
+        return std::ptr::null();
+    };
+    // SAFETY: the caller promises a readable string.
+    let Ok(name) = (unsafe { text_in(name, "name") }) else {
+        return std::ptr::null();
+    };
+    observation
+        .sources
+        .iter()
+        .find(|(field, _)| field == name)
+        .map_or(observation.source.as_ptr(), |(_, source)| source.as_ptr())
+}
+
+/// The key of an observation.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_observation_key(
+    observation: Option<&ObservationHandle>,
+) -> Option<&KeyHandle> {
+    observation.map(|o| &o.key)
+}
+
+/// The source of the facts, such as `rest`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_observation_source(
+    observation: Option<&ObservationHandle>,
+) -> *const c_char {
+    borrowed(observation.map(|o| &o.source))
+}
+
+/// 1 when the object exists, 0 when a read proved that it does not, and -1
+/// when no source can tell.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_observation_presence(observation: Option<&ObservationHandle>) -> i32 {
+    match observation {
+        Some(o) if o.present => 1,
+        Some(o) if o.absent => 0,
+        _ => -1,
+    }
+}
+
+/// The revision of the object, if the source gives one.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_observation_revision(
+    observation: Option<&ObservationHandle>,
+    revision: Out<'_, u64>,
+) -> bool {
+    let (Some(r), Some(out)) = (observation.and_then(|o| o.revision), revision) else {
+        return false;
+    };
+    out.write(r);
+    true
+}
+
+/// The number of fields.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_observation_field_count(observation: Option<&ObservationHandle>) -> usize {
+    observation.map_or(0, |o| o.fields.len())
+}
+
+/// A field by index, in name order, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_observation_field_at(
+    observation: Option<&ObservationHandle>,
+    index: usize,
+) -> Option<&CField> {
+    observation
+        .and_then(|o| o.fields.get(index))
+        .map(|f| &f.view)
+}
+
+/// A field by its catalogue name, or NULL if the source did not give it.
+///
+/// # Safety
+/// The name is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_observation_field(
+    observation: Option<&ObservationHandle>,
+    name: *const c_char,
+) -> Option<&CField> {
+    // SAFETY: the caller promises a readable string.
+    let name = unsafe { text_in(name, "name") }.ok()?;
+    observation?
+        .fields
+        .iter()
+        .find(|f| f.name.to_bytes() == name.as_bytes())
+        .map(|f| &f.view)
+}
+
+/// The number of parts, such as the members of a pool.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_observation_part_count(observation: Option<&ObservationHandle>) -> usize {
+    observation.map_or(0, |o| o.parts.len())
+}
+
+/// A part by index, in name order, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_observation_part_at(
+    observation: Option<&ObservationHandle>,
+    index: usize,
+) -> Option<&ObservationHandle> {
+    observation.and_then(|o| o.parts.get(index)).map(|(_, p)| p)
+}
+
+/// The name of a part by index, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_observation_part_name(
+    observation: Option<&ObservationHandle>,
+    index: usize,
+) -> *const c_char {
+    borrowed(observation.and_then(|o| o.parts.get(index)).map(|(n, _)| n))
+}

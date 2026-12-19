@@ -1,0 +1,248 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! Runs, their statuses and their outcomes.
+
+use std::ffi::{CString, c_char};
+use std::sync::{Mutex, MutexGuard, PoisonError};
+
+use bigip_control::Call;
+use bigip_control::blocking::{self};
+
+use crate::ffi::Out;
+
+use super::call::{CallHandle, wait};
+use super::error::{ErrorOut, borrowed, invalid, status, text};
+/// The statuses of the runs that a recovery continued.
+pub struct RunStatuses(pub(super) Vec<RunStatusHandle>);
+
+/// The number of statuses.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_statuses_count(statuses: Option<&RunStatuses>) -> usize {
+    statuses.map_or(0, |s| s.0.len())
+}
+
+/// A status, lent until the list is freed, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_statuses_at(
+    statuses: Option<&RunStatuses>,
+    index: usize,
+) -> Option<&RunStatusHandle> {
+    statuses.and_then(|s| s.0.get(index))
+}
+
+/// Frees a list of statuses. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_statuses_free(_: Option<Box<RunStatuses>>) {}
+
+/// A durable run.
+pub struct RunHandle {
+    run: blocking::Run,
+    id: CString,
+}
+
+impl RunHandle {
+    pub(super) fn new(run: blocking::Run) -> Self {
+        Self {
+            id: text(run.id()),
+            run,
+        }
+    }
+}
+
+/// The status of a run, from the journal.
+pub struct RunStatusHandle {
+    id: CString,
+    state: CString,
+    attempts: u32,
+}
+
+impl RunStatusHandle {
+    pub(super) fn new(status: &blocking::RunStatus) -> Self {
+        Self {
+            id: text(&status.id),
+            state: text(&status.state),
+            attempts: u32::try_from(status.attempts).unwrap_or(u32::MAX),
+        }
+    }
+}
+
+/// Frees a run. The run continues. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_free(_: Option<Box<RunHandle>>) {}
+
+/// The run ID. `bigip_adaptor_run()` finds it from another process.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_id(run: Option<&RunHandle>) -> *const c_char {
+    borrowed(run.map(|r| &r.id))
+}
+
+/// The status. It reads only the journal.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_status_of(
+    run: Option<&RunHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<RunStatusHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let run = run.ok_or_else(|| invalid("missing run"))?.run.clone();
+        let status = wait(call, || None, move |_| run.status())?;
+        Ok(RunStatusHandle::new(&status))
+    })
+}
+
+/// Continues the run until it has an outcome or is in doubt. The limit ends
+/// the wait, never the run.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_outcome(
+    run: Option<&RunHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<OutcomeHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let run = run.ok_or_else(|| invalid("missing run"))?.run.clone();
+        let id = run.id().to_owned();
+        wait(call, move || Some(id), move |_| run.outcome(&Call::new())).map(OutcomeHandle::new)
+    })
+}
+
+/// Asks the core to stop the run at the next safe point.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_stop(
+    run: Option<&RunHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<RunStatusHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let run = run.ok_or_else(|| invalid("missing run"))?.run.clone();
+        let status = wait(call, || None, move |_| run.stop())?;
+        Ok(RunStatusHandle::new(&status))
+    })
+}
+
+/// The run ID of a status.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_status_id(status: Option<&RunStatusHandle>) -> *const c_char {
+    borrowed(status.map(|s| &s.id))
+}
+
+/// The state, such as `admitted`, `committed` or `in-doubt`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_status_state(status: Option<&RunStatusHandle>) -> *const c_char {
+    borrowed(status.map(|s| &s.state))
+}
+
+/// The number of attempts.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_status_attempts(status: Option<&RunStatusHandle>) -> u32 {
+    status.map_or(0, |s| s.attempts)
+}
+
+/// Frees a status. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_run_status_free(_: Option<Box<RunStatusHandle>>) {}
+
+/// The outcome of a run.
+pub struct OutcomeHandle {
+    outcome: Mutex<blocking::CommitOutcome>,
+    attempt: Option<CString>,
+    audit: Option<CString>,
+}
+
+impl OutcomeHandle {
+    pub(super) fn new(outcome: blocking::CommitOutcome) -> Self {
+        Self {
+            attempt: outcome.attempt().map(text),
+            audit: outcome.audit().map(|a| text(&a.to_string())),
+            outcome: Mutex::new(outcome),
+        }
+    }
+
+    pub(super) fn outcome(&self) -> MutexGuard<'_, blocking::CommitOutcome> {
+        self.outcome.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+/// Frees an outcome. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_outcome_free(_: Option<Box<OutcomeHandle>>) {}
+
+/// The audit of the commit as JSON, or null when the run has none. The
+/// outcome owns the text.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_outcome_audit(outcome: Option<&OutcomeHandle>) -> *const c_char {
+    borrowed(outcome.and_then(|o| o.audit.as_ref()))
+}
+
+/// True when the run committed. False when the device already had the
+/// values, so the run owns nothing.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_outcome_committed(outcome: Option<&OutcomeHandle>) -> bool {
+    outcome.is_some_and(|o| o.outcome().is_committed())
+}
+
+/// The attempt that committed, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_outcome_attempt(outcome: Option<&OutcomeHandle>) -> *const c_char {
+    borrowed(outcome.and_then(|o| o.attempt.as_ref()))
+}
+
+/// The run of the outcome.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_outcome_run(
+    outcome: Option<&OutcomeHandle>,
+    out: Out<'_, Option<Box<RunHandle>>>,
+) -> bool {
+    let run = outcome.map(|o| RunHandle::new(o.outcome().run().clone()));
+    let found = run.is_some();
+    if let Some(out) = out {
+        out.write(run.map(Box::new));
+    }
+    found
+}
+
+/// Accepts the steps of the revert that have no inverse. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_outcome_accept_irreversible(outcome: Option<&OutcomeHandle>) {
+    if let Some(outcome) = outcome {
+        outcome.outcome().accept_irreversible();
+    }
+}
+
+/// Accepts a revert that runs as ordered groups. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_outcome_accept_ordered(outcome: Option<&OutcomeHandle>) {
+    if let Some(outcome) = outcome {
+        outcome.outcome().accept_ordered();
+    }
+}
+
+/// Refuses every step of the revert that has no inverse, also after an
+/// accept. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_outcome_forbid_irreversible(outcome: Option<&OutcomeHandle>) {
+    if let Some(outcome) = outcome {
+        outcome.outcome().forbid_irreversible();
+    }
+}
+
+/// A new transaction that restores the values before the run, and its
+/// outcome.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_outcome_revert(
+    outcome: Option<&OutcomeHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<OutcomeHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let outcome = outcome
+            .ok_or_else(|| invalid("missing outcome"))?
+            .outcome()
+            .clone();
+        wait(call, || None, move |_| outcome.revert(&Call::new())).map(OutcomeHandle::new)
+    })
+}

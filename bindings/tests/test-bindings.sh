@@ -40,11 +40,11 @@ for language in "$@"; do
             "${compiler[@]}" "bindings/$language/tests/model/endpoint_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/endpoint-test"
             "$scratch/endpoint-test"
             if [[ "$language" == c ]]; then
-                "${compiler[@]}" bindings/c/tests/adaptor/front_test.c "$library" -lpthread -ldl -lm -o "$scratch/front-test"
+                "${compiler[@]}" bindings/c/tests/adaptor/adaptor_test.c "$library" -lpthread -ldl -lm -o "$scratch/adaptor-test"
             else
-                "${compiler[@]}" bindings/cpp/tests/adaptor/front_test.cpp "$library" -lpthread -ldl -lm -o "$scratch/front-test"
+                "${compiler[@]}" bindings/cpp/tests/adaptor/adaptor_test.cpp "$library" -lpthread -ldl -lm -o "$scratch/adaptor-test"
             fi
-            "$scratch/front-test" >&2
+            "$scratch/adaptor-test" >&2
             "${compiler[@]}" "bindings/$language/tests/errors/errors_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/errors-test"
             python3 bindings/tests/test_errors.py "$language" -- "$scratch/errors-test" >&2
             "${compiler[@]}" "bindings/$language/tests/model/kinds_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/kinds-test"
