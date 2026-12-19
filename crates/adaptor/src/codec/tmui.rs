@@ -24,7 +24,7 @@ use std::fmt::Write as _;
 use std::sync::{Arc, OnceLock};
 
 use bigip_call::{Call, Class, Delivery, Problem};
-use bigip_driver_tmui::{Field, Form, TmuiDriver, Page, Tag};
+use bigip_driver_tmui::{Field, Form, Page, Tag, TmuiDriver};
 use bigip_object::catalogue::Part;
 use bigip_object::{Input, Kind, ObjectRef, Observation, Presence};
 use bigip_planner::{Change, Operation};

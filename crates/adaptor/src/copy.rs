@@ -21,9 +21,9 @@ use bigip_object::{FieldState, ObjectRef, Observation, Presence, Value};
 use bigip_transport::{HttpExchange, HttpRequest};
 use serde_json::{Value as Json, json};
 
+use crate::codec::asm::AsmCodec;
 use crate::lock::GroupChange;
 use crate::port::{Evidence, Guarantee, Need, Outcome, Proof, Step, Unit, next_check};
-use crate::codec::asm::AsmCodec;
 
 pub mod access;
 
@@ -584,8 +584,12 @@ impl<X: HttpExchange> AsmCodec<X> {
         let task = if crate::codec::asm::is_final(&task) {
             task
         } else {
-            self.driver()
-                .follow(call, &format!("{path}/{id}"), FOLLOW, crate::codec::asm::is_final)?
+            self.driver().follow(
+                call,
+                &format!("{path}/{id}"),
+                FOLLOW,
+                crate::codec::asm::is_final,
+            )?
         };
         // The service keeps each task, with the whole policy document,
         // until a client deletes it.

@@ -9,11 +9,10 @@ use std::{collections::BTreeMap, sync::Arc, time::UNIX_EPOCH};
 use bigip_adaptor::{
     Bound, Read, Source, View,
     codec::archive::ArchiveCodec,
-    load,
     codec::rest::RestCodec,
-    tls,
-    tls::{Certificate, Certificates, Side, SslProfile},
     codec::tmsh::TmshCodec,
+    load, tls,
+    tls::{Certificate, Certificates, Side, SslProfile},
 };
 use bigip_call::{Call, Problem};
 use bigip_object::{Kind, ObjectRef};

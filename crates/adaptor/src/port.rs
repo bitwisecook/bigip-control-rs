@@ -397,7 +397,9 @@ impl Unit {
         let carried = |unit: &Unit| {
             !matches!(
                 unit.route.as_str(),
-                crate::codec::asm::ROUTE | crate::declared::ROUTE | crate::codec::rest::ACCESS_APPLY_ROUTE
+                crate::codec::asm::ROUTE
+                    | crate::declared::ROUTE
+                    | crate::codec::rest::ACCESS_APPLY_ROUTE
             ) && unit.guarantee != Guarantee::PerStep
                 && !unit.steps.iter().any(|s| {
                     matches!(

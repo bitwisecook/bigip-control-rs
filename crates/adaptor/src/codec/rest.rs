@@ -352,7 +352,11 @@ impl<E: HttpExchange> Source for RestCodec<E> {
             tmui.read_into(call, plan, &mut batch)
                 .map_err(|problem| problem.operation("adaptor.load"))?;
         }
-        for key in plan.names.iter().filter(|k| !crate::codec::tmui::is_tmui(&k.kind)) {
+        for key in plan
+            .names
+            .iter()
+            .filter(|k| !crate::codec::tmui::is_tmui(&k.kind))
+        {
             // A declared application is read through the Declarative API of
             // the same session.
             if key.kind == Kind::new(crate::declared::KIND) {
@@ -381,7 +385,11 @@ impl<E: HttpExchange> Source for RestCodec<E> {
                 Err(problem) => return Err(problem.operation("adaptor.load")),
             }
         }
-        for kind in plan.kinds.iter().filter(|k| !crate::codec::tmui::is_tmui(k)) {
+        for kind in plan
+            .kinds
+            .iter()
+            .filter(|k| !crate::codec::tmui::is_tmui(k))
+        {
             if crate::codec::asm::is_waf(kind) {
                 if kind.as_str() == "asm policy" {
                     self.asm()

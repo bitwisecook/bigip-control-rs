@@ -7,7 +7,9 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use bigip_adaptor::{Bound, Read, codec::archive::ArchiveCodec, catalogue, load, codec::rest::RestCodec, schema};
+use bigip_adaptor::{
+    Bound, Read, catalogue, codec::archive::ArchiveCodec, codec::rest::RestCodec, load, schema,
+};
 use bigip_call::{Call, Problem};
 use bigip_object::catalogue::{Catalogue, Part};
 use bigip_object::{FieldState, Form, Kind, ObjectRef, Origin, Value};
@@ -115,7 +117,11 @@ fn the_approved_writes_are_capability_records() {
             operation,
             bigip_adaptor::codec::rest::OBJECT_ROUTE
         ));
-        assert!(cycle("ltm/policy", operation, bigip_adaptor::codec::tmsh::ROUTE));
+        assert!(cycle(
+            "ltm/policy",
+            operation,
+            bigip_adaptor::codec::tmsh::ROUTE
+        ));
     }
     assert!(cycle(
         "apm/profile/access",
@@ -130,7 +136,11 @@ fn the_approved_writes_are_capability_records() {
         "set-member-field",
         "apply",
     ] {
-        assert!(cycle("asm/policy", operation, bigip_adaptor::codec::asm::ROUTE));
+        assert!(cycle(
+            "asm/policy",
+            operation,
+            bigip_adaptor::codec::asm::ROUTE
+        ));
     }
     // A staged copy of a WAF policy.
     assert!(cycle(

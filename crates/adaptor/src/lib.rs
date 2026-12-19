@@ -65,8 +65,8 @@ pub mod steps {
 
 pub mod access;
 pub mod appliance;
-pub mod codec;
 pub mod audit;
+pub mod codec;
 pub mod content;
 pub mod copy;
 pub mod cycle;

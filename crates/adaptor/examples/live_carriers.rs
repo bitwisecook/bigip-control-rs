@@ -24,7 +24,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::Arc;
 
-use bigip_adaptor::{Bound, Read, View, load, codec::rest::RestCodec, codec::tmsh::TmshCodec};
+use bigip_adaptor::{Bound, Read, View, codec::rest::RestCodec, codec::tmsh::TmshCodec, load};
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_driver_rest::RestDriver;
 use bigip_object::ObjectRef;
@@ -355,9 +355,9 @@ fn main() {
         ),
         (
             "shell-over-rest",
-            Bound::Codec(Arc::new(TmshCodec::new(ShellOverRest::new(RestDriver::new(
-                CurlExchange::https(&shell, "eq_bash", &bash),
-            ))))),
+            Bound::Codec(Arc::new(TmshCodec::new(ShellOverRest::new(
+                RestDriver::new(CurlExchange::https(&shell, "eq_bash", &bash)),
+            )))),
         ),
     ];
     let call = Call::default();
