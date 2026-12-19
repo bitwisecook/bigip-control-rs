@@ -49,10 +49,13 @@ Then open an adaptor, get a device, load a view and change it in a
 transaction:
 
 ```js
-import { Adaptor, Profile, Providers } from "./index.mjs";
+import { Adaptor, Connection, Providers, RestDriver } from "./index.mjs";
 
-const adaptor = await Adaptor.open({ "east-a": Profile.rest(driver) },
-  { providers: Providers.inMemory().secrets(resolver) });
+const https = Connection.https("bigip.example:443", "admin");
+const providers = Providers.inMemory()
+  .credentials((authority, account) => vault.password(authority, account))
+  .secrets(resolver);
+const adaptor = await Adaptor.open({ "east-a": new RestDriver(https) }, { providers });
 try {
   const device = adaptor.device("east-a");              // no I/O
   const pool = device.key("ltm/pool", "/Common/web");   // no I/O
@@ -85,9 +88,16 @@ try {
   `tx.forbidIrreversible()` refuses it also after an accept, with
   `bigip.call.irreversible`. `outcome.acceptIrreversible()` and
   `outcome.forbidIrreversible()` do the same for `outcome.revert()`.
-- `Profile.ordered([Profile.rest(driver), Profile.tmsh(fixture)])` reaches
-  one device through more than one driver, in this order. The parts are REST
-  or tmsh only. A read uses the next driver only when the one before it did
+- A `Connection` is the transport to one authority: `Connection.https`,
+  `ssh`, `shellOverRest`, `asmShell`, `file`, `bytes`, `fixture` or
+  `exchange`. It holds no password: at each login, a driver asks the
+  `credentials` function of the `Providers`. A driver takes a connection:
+  `RestDriver`, `TmshDriver` or `ArchiveDriver`. `TmuiDriver` is only the
+  `tmui` option of a REST or tmsh driver.
+- A list, such as `[new TmshDriver(ssh), new RestDriver(https)]`, reaches
+  one device through more than one driver, in this order. A list takes REST
+  and tmsh drivers only: else `Adaptor.open` rejects with
+  `bigip.adaptor.drivers`. A read uses the next driver only when the one before it did
   not send. A write goes through the first driver that carries the whole
   change. When no driver carries it alone, it runs as ordered groups, each in
   its own native transaction, and `tx.preview().groups` lists them as
@@ -118,12 +128,13 @@ try {
 - A view never changes. A field has a `state`: `known`, `null`, `unset`,
   `unread` or `opaque`. Only a known field has a `value`. A value has a `type`.
   An integer is a `bigint`.
-- A driver is a `FixtureDevice`, a `CustomRestDriver`, an object with
-  `send(request)` and `verifiesTls`, or a function. `send` and a resolver can
-  be sync or `async`. They run on the event loop, and the event loop does not
+- `Connection.exchange` takes your HTTP client: an `Exchange`, an object with
+  `send(request)` and `verifiesTls`, or a function. `send`, a resolver and a
+  credentials function can be sync or `async`. They run on the event loop, and the event loop does not
   stop while the library waits.
-- `Profile.archive(name, bytes)` reads an archive. `Profile.tmsh(fixture)`
-  reaches a `FixtureDevice` through tmsh, for tests.
+- `new ArchiveDriver(Connection.bytes(name, bytes))` reads an archive.
+  `new TmshDriver(Connection.fixture(fixture))` reaches a `FixtureDevice`
+  through tmsh, for tests.
 - `await using` closes an adaptor or a transaction. A close before a submit
   discards the draft.
 
@@ -131,8 +142,8 @@ try {
 
 For a Node.js script, import `bigip-control/sync` (`sync/index.mjs`). It has
 the same names. Each call gives its result, and takes `{ timeout }` in
-milliseconds. It accepts only a sync driver and a sync resolver, and runs them
-on the thread that waits. `Adaptor.open` refuses an `async` function with an
+milliseconds. It accepts only a sync exchange, a sync resolver and a sync
+credentials function, and runs them on the thread that waits. `Adaptor.open` refuses an `async` function with an
 `UnsupportedError` with the code `bigip.call.async-in-sync`. When the limit
 passes, the call throws a `WaitTimeoutError` with the name `TimeoutError`.
 Its `run` has the run, if the device admitted it. A limit before the
@@ -468,15 +479,15 @@ node bindings/js/examples/driver/tmsh_change.mjs /Common/web "Web service"
 - `transaction` sends commands together or not at all, `merge` sends configuration text such
   as an iRule, and `edit` gives the text of one object to your function.
 - A `TmshError` has the `delivery`, which tells how far the change came.
-- With a `CustomRestDriver`, `tmsh` gives a promise. The methods of a `TmshWriter` always
+- With an `Exchange`, `tmsh` gives a promise. The methods of a `TmshWriter` always
   give one.
 
 [Rules and limits](../protocol/docs/tmsh.md)
 
-## Write a driver in JavaScript
+## Write an exchange in JavaScript
 
 To send iControl REST requests with your own HTTP client, give a function to
-`CustomRestDriver`. It gets a `RestRequest` and returns the `Response` of `fetch`, or an
+`Exchange`. It gets a `RestRequest` and returns the `Response` of `fetch`, or an
 object with `status`, `headers` and `body`. It can be `async`. The library makes the
 requests, checks the answers and puts the value of each secret in the request.
 

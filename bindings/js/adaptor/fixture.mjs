@@ -51,6 +51,6 @@ export class FixtureDevice {
    */
   send(request) { return host.fixtureSend(this.#handle, request); }
 
-  /** For Profile.rest. */
+  /** For Connection.fixture. */
   get _handle() { return this.#handle; }
 }

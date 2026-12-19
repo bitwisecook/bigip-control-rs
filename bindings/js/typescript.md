@@ -36,9 +36,11 @@ the list. `index.mjs` exports the declarations of all layers.
 tells how to build the native module.
 
 ```typescript
-import { Adaptor, InDoubtError, Profile, type View } from "./index.mjs";
+import { Adaptor, Connection, InDoubtError, Providers, RestDriver, type View } from "./index.mjs";
 
-await using adaptor = await Adaptor.open({ "east-a": Profile.rest(driver) });
+const https = Connection.https("bigip.example:443", "admin");
+const providers = Providers.inMemory().credentials((authority, account) => vault.password(authority, account));
+await using adaptor = await Adaptor.open({ "east-a": new RestDriver(https) }, { providers });
 const device = adaptor.device("east-a");
 const pool = device.key("ltm/pool", "/Common/web");
 const view: View = await device.load({ keys: [pool] });
@@ -377,15 +379,15 @@ node bindings/js/examples/driver/tmsh_change.mts /Common/web "Web service"
 - `transaction` sends commands together or not at all, `merge` sends configuration text such
   as an iRule, and `edit` gives the text of one object to your function.
 - A `TmshError` has the `delivery`, which tells how far the change came.
-- With a `CustomRestDriver`, `tmsh` gives a promise. The methods of a `TmshWriter` always
+- With an `Exchange`, `tmsh` gives a promise. The methods of a `TmshWriter` always
   give one.
 
 [Rules and limits](../protocol/docs/tmsh.md)
 
-## Write a driver in TypeScript
+## Write an exchange in TypeScript
 
 To send iControl REST requests with your own HTTP client, give a function to
-`CustomRestDriver`. It gets a `RestRequest` and returns the `Response` of `fetch`, or an
+`Exchange`. It gets a `RestRequest` and returns the `Response` of `fetch`, or an
 object with `status`, `headers` and `body`. It can be `async`. The library makes the
 requests, checks the answers and puts the value of each secret in the request.
 
@@ -396,7 +398,7 @@ The example uses `fetch`. It reads a pool and writes a password to a monitor. Se
 <!-- example: source bindings/js/examples/transport/driver.mts -->
 
 - **Each read gives a promise**, for example `await pool.members`, because your function
-  can be `async`. The type `Adaptor<CustomRestDriver>` has these promises. With a driver
+  can be `async`. The type `Adaptor<Exchange>` has these promises. With a driver
   of the library, a read gives the value.
 - Send each request one time, with a time limit, and do not follow a redirect.
 - If the function fails, the library reports that the result is not known. Its error is
