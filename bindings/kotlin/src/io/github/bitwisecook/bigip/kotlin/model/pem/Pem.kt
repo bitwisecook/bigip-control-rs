@@ -10,7 +10,9 @@
 
 package io.github.bitwisecook.bigip.kotlin.model.pem
 
+import io.github.bitwisecook.bigip.kotlin.Transaction
 import io.github.bitwisecook.bigip.kotlin.model.orNull
+import io.github.bitwisecook.bigip.kotlin.model.writeOnly
 import io.github.bitwisecook.bigip.model.pem.ForwardingEndpoint
 import io.github.bitwisecook.bigip.model.pem.GlobalSettingsAnalytics
 import io.github.bitwisecook.bigip.model.pem.GlobalSettingsGx
@@ -41,6 +43,8 @@ import io.github.bitwisecook.bigip.model.pem.QuotaMgmtRatingGroup
 import io.github.bitwisecook.bigip.model.pem.ReportingFormatScript
 import io.github.bitwisecook.bigip.model.pem.ServiceChainEndpoint
 import io.github.bitwisecook.bigip.model.pem.Sessiondb
+import io.github.bitwisecook.bigip.model.pem.SfcMetadataFormat
+import io.github.bitwisecook.bigip.model.pem.SfcMetadataFormatEdit
 import io.github.bitwisecook.bigip.model.pem.StatsAction
 import io.github.bitwisecook.bigip.model.pem.StatsDtos
 import io.github.bitwisecook.bigip.model.pem.StatsGx
@@ -548,6 +552,25 @@ val Sessiondb.userName: String? get() = userName().orElse(null)
 
 /** view-mode. Default: `extended`. */
 val Sessiondb.viewMode: String? get() = viewMode().orElse(null)
+
+/** Description. */
+val SfcMetadataFormat.description: String? get() = description().orElse(null)
+
+/** Definition of the format. */
+val SfcMetadataFormat.definition: String? get() = definition().orElse(null)
+
+/** Returns the edit of a `pem/sfc/metadata-format` in this transaction. No I/O. */
+fun Transaction.edit(target: SfcMetadataFormat): SfcMetadataFormatEdit = edit(target.key(), ::SfcMetadataFormatEdit)
+
+/** Description. */
+var SfcMetadataFormatEdit.description: String
+    get() = writeOnly("description")
+    set(value) = setDescription(value)
+
+/** Definition of the format. */
+var SfcMetadataFormatEdit.definition: String
+    get() = writeOnly("definition")
+    set(value) = setDefinition(value)
 
 /** app-service. */
 val Subscriber.appService: String? get() = appService().orElse(null)

@@ -321,6 +321,13 @@
             view_mode {view-mode text 1 clear_view_mode {} {}}
         }
     }
+    SfcMetadataFormat {
+        kind pem/sfc/metadata-format access manage
+        fields {
+            description {description text 1 clear_description {} {}}
+            definition {definition text 1 clear_definition {} {}}
+        }
+    }
     StatsAction {
         kind pem/stats/action access refer
         fields {

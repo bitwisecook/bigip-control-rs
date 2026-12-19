@@ -639,6 +639,38 @@ export class Sessiondb extends $kinds.KindObject {
 }
 
 /**
+ * Service chain metadata format.
+ *
+ * Kind `pem/sfc/metadata-format`. Access: manage.
+ */
+export class SfcMetadataFormat extends $kinds.KindObject {
+  static readonly KIND: "pem/sfc/metadata-format";
+  static readonly ACCESS: "manage";
+  /** Description. */
+  get description(): string | null;
+  /** Definition of the format. */
+  get definition(): string | null;
+}
+
+/**
+ * The changes to one `pem/sfc/metadata-format` in a transaction. Set a field to set it, and call its `clear` method to
+ * clear it.
+ */
+export class SfcMetadataFormatEdit extends $kinds.KindEdit {
+  static readonly KIND: "pem/sfc/metadata-format";
+  /** Description. */
+  get description(): never;
+  set description(value: string);
+  /** Clears `description`. */
+  clearDescription(): void;
+  /** Definition of the format. */
+  get definition(): never;
+  set definition(value: string);
+  /** Clears `definition`. */
+  clearDefinition(): void;
+}
+
+/**
  * pem/stats/action.
  *
  * Kind `pem/stats/action`. Access: refer.

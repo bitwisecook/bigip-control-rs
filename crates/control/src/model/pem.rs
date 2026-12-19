@@ -1588,6 +1588,67 @@ impl<'v> Sessiondb<'v> {
 }
 
 read_kind! {
+    /// Service chain metadata format.
+    ///
+    /// Kind `pem/sfc/metadata-format`. Access: manage.
+    SfcMetadataFormat, "pem/sfc/metadata-format", Manage
+}
+
+impl<'v> SfcMetadataFormat<'v> {
+    /// Description.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// Definition of the format.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn definition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("definition")
+    }
+}
+
+edit_kind! {
+    /// The changes to one `pem/sfc/metadata-format` in a transaction. A \`set_\` method sets a field,
+    /// and a \`clear_\` method clears it.
+    SfcMetadataFormatEdit, "pem/sfc/metadata-format"
+}
+
+impl SfcMetadataFormatEdit<'_> {
+    /// Sets `description`.
+    ///
+    /// Description.
+    pub fn set_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("description", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `description`.
+    pub fn clear_description(&mut self) -> &mut Self {
+        self.0.clear("description");
+        self
+    }
+
+    /// Sets `definition`.
+    ///
+    /// Definition of the format.
+    pub fn set_definition(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("definition", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `definition`.
+    pub fn clear_definition(&mut self) -> &mut Self {
+        self.0.clear("definition");
+        self
+    }
+}
+
+read_kind! {
     /// pem/stats/action.
     ///
     /// Kind `pem/stats/action`. Access: refer.

@@ -289,6 +289,19 @@ typedef struct bigip_pem_sessiondb {
 } bigip_pem_sessiondb;
 
 /**
+ * Service chain metadata format.
+ *
+ * Kind `pem/sfc/metadata-format`. Access: manage.
+ */
+typedef struct bigip_pem_sfc_metadata_format {
+    const bigip_observation *observation; /**< The observation, which its view lends. */
+} bigip_pem_sfc_metadata_format;
+/** The changes to one `pem/sfc/metadata-format` in a transaction. */
+typedef struct bigip_pem_sfc_metadata_format_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_pem_sfc_metadata_format_edit;
+
+/**
  * pem/stats/action.
  *
  * Kind `pem/stats/action`. Access: refer.
@@ -1407,6 +1420,46 @@ static inline bigip_got bigip_pem_sessiondb_get_user_name(bigip_pem_sessiondb ob
 /** view-mode. Default: `extended`. */
 static inline bigip_got bigip_pem_sessiondb_get_view_mode(bigip_pem_sessiondb object, const char **value) {
     return bigip_model_text(object.observation, "view-mode", value);
+}
+
+// pem/sfc/metadata-format
+
+/** The kind `pem/sfc/metadata-format`. */
+#define BIGIP_PEM_SFC_METADATA_FORMAT_KIND "pem/sfc/metadata-format"
+/** The access to `pem/sfc/metadata-format`: `manage`. */
+#define BIGIP_PEM_SFC_METADATA_FORMAT_ACCESS "manage"
+/** True, and the object, if the observation has the kind `pem/sfc/metadata-format`. */
+static inline bool bigip_pem_sfc_metadata_format_of(const bigip_observation *observation, bigip_pem_sfc_metadata_format *object) {
+    return bigip_model_of(observation, "pem/sfc/metadata-format", &object->observation);
+}
+/** Description. */
+static inline bigip_got bigip_pem_sfc_metadata_format_get_description(bigip_pem_sfc_metadata_format object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** Definition of the format. */
+static inline bigip_got bigip_pem_sfc_metadata_format_get_definition(bigip_pem_sfc_metadata_format object, const char **value) {
+    return bigip_model_text(object.observation, "definition", value);
+}
+
+/** True, and the edit, if the key has the kind `pem/sfc/metadata-format`. The edit borrows the transaction and the key. */
+static inline bool bigip_pem_sfc_metadata_format_edit_of(bigip_transaction *transaction, const bigip_key *key, bigip_pem_sfc_metadata_format_edit *edit) {
+    return bigip_model_edit(transaction, key, "pem/sfc/metadata-format", &edit->edit);
+}
+/** Sets `description`. */
+static inline bigip_result bigip_pem_sfc_metadata_format_set_description(bigip_pem_sfc_metadata_format_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "description", value, error);
+}
+/** Gives `description` back its default. */
+static inline bigip_result bigip_pem_sfc_metadata_format_clear_description(bigip_pem_sfc_metadata_format_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "description", error);
+}
+/** Sets `definition`. */
+static inline bigip_result bigip_pem_sfc_metadata_format_set_definition(bigip_pem_sfc_metadata_format_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "definition", value, error);
+}
+/** Gives `definition` back its default. */
+static inline bigip_result bigip_pem_sfc_metadata_format_clear_definition(bigip_pem_sfc_metadata_format_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "definition", error);
 }
 
 // pem/stats/action

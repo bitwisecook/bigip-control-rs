@@ -802,6 +802,44 @@ class Sessiondb(Object):
         """view-mode. Default: ``extended``."""
 
 
+class SfcMetadataFormat(Object):
+    """Service chain metadata format.
+
+    Kind ``pem/sfc/metadata-format``. Access: manage.
+    """
+
+    KIND: ClassVar[str]
+    ACCESS: ClassVar[str]
+    @property
+    def description(self) -> str | None:
+        """Description."""
+    @property
+    def definition(self) -> str | None:
+        """Definition of the format."""
+
+
+class SfcMetadataFormatEdit(Edit):
+    """The changes to one ``pem/sfc/metadata-format`` in a transaction. Assign a field to set it, and call
+    its ``clear_`` method to clear it.
+    """
+
+    KIND: ClassVar[str]
+    @property
+    def description(self) -> str | None: ...
+    @description.setter
+    def description(self, value: str) -> None:
+        """Description."""
+    def clear_description(self) -> None:
+        """Clears ``description``."""
+    @property
+    def definition(self) -> str | None: ...
+    @definition.setter
+    def definition(self, value: str) -> None:
+        """Definition of the format."""
+    def clear_definition(self) -> None:
+        """Clears ``definition``."""
+
+
 class StatsAction(Object):
     """pem/stats/action.
 
@@ -1016,6 +1054,8 @@ __all__ = [
     "ReportingFormatScript",
     "ServiceChainEndpoint",
     "Sessiondb",
+    "SfcMetadataFormat",
+    "SfcMetadataFormatEdit",
     "StatsAction",
     "StatsDtos",
     "StatsGx",

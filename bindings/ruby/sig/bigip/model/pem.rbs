@@ -739,6 +739,36 @@ module BigIP
         def view_mode: () -> String?
       end
 
+      # Service chain metadata format.
+      #
+      # Kind <tt>pem/sfc/metadata-format</tt>. Access: manage.
+      class SfcMetadataFormat < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Description.
+        def description: () -> String?
+
+        # Definition of the format.
+        def definition: () -> String?
+      end
+
+      # The changes to one <tt>pem/sfc/metadata-format</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class SfcMetadataFormatEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # Description.
+        def description=: (String value) -> String
+        # Clears <tt>description</tt>.
+        def clear_description: () -> self
+
+        # Definition of the format.
+        def definition=: (String value) -> String
+        # Clears <tt>definition</tt>.
+        def clear_definition: () -> self
+      end
+
       # pem/stats/action.
       #
       # Kind <tt>pem/stats/action</tt>. Access: refer.

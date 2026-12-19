@@ -17,7 +17,7 @@ public final class Catalogue {
     private Catalogue() {}
 
     /** The digest of the compiled catalogue, as <code>sha256:</code> and hex. */
-    public static final String DIGEST = "sha256:001c2f5e4ea042250b8955ed57f5b8b2ac71f9f8732e87ca7d5b68ce834b78ad";
+    public static final String DIGEST = "sha256:d10671bb766f26dd9083bf8c897f66290ca831b9b57604adb6a2ef5b77c2cc5f";
 
     /** The package of each module, in name order. */
     public static final List<String> PACKAGES = List.of(
@@ -1158,6 +1158,7 @@ public final class Catalogue {
             "pem/reporting/format-script", "io.github.bitwisecook.bigip.model.pem.ReportingFormatScript",
             "pem/service-chain-endpoint", "io.github.bitwisecook.bigip.model.pem.ServiceChainEndpoint",
             "pem/sessiondb", "io.github.bitwisecook.bigip.model.pem.Sessiondb",
+            "pem/sfc/metadata-format", "io.github.bitwisecook.bigip.model.pem.SfcMetadataFormat",
             "pem/stats/action", "io.github.bitwisecook.bigip.model.pem.StatsAction",
             "pem/stats/dtos", "io.github.bitwisecook.bigip.model.pem.StatsDtos",
             "pem/stats/gx", "io.github.bitwisecook.bigip.model.pem.StatsGx",

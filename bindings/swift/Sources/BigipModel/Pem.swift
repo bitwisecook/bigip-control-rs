@@ -1400,6 +1400,61 @@ extension Pem {
         }
     }
 
+    /// Service chain metadata format.
+    ///
+    /// Kind `pem/sfc/metadata-format`. Access: manage.
+    public struct SfcMetadataFormat: BigipModel.ModelObject {
+        public static let kind = "pem/sfc/metadata-format"
+        public static let access = BigipModel.KindAccess.manage
+        public let observation: BigipControl.Observation
+
+        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
+        public init(_ observation: BigipControl.Observation) throws(BigipControl.BigipError) {
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Pem.SfcMetadataFormat")
+            self.observation = observation
+        }
+
+        init(unchecked observation: BigipControl.Observation) {
+            self.observation = observation
+        }
+
+        /// Description.
+        public var descriptionValue: Swift.String? {
+            get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
+        }
+
+        /// Definition of the format.
+        public var definition: Swift.String? {
+            get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "definition") }
+        }
+    }
+
+    /// The changes to one `pem/sfc/metadata-format` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct SfcMetadataFormatEdit: BigipModel.ModelEdit {
+        public static let kind = "pem/sfc/metadata-format"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipControl.Transaction, _ key: BigipControl.Key) throws(BigipControl.BigipError) {
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Pem.SfcMetadataFormatEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `description`.
+        public func set(descriptionValue value: Swift.String) throws(BigipControl.BigipError) { try _target.set("description", .text(value)) }
+        /// Gives `description` back its default.
+        public func clearDescription() throws(BigipControl.BigipError) { try _target.clear("description") }
+
+        /// Sets `definition`.
+        public func set(definition value: Swift.String) throws(BigipControl.BigipError) { try _target.set("definition", .text(value)) }
+        /// Gives `definition` back its default.
+        public func clearDefinition() throws(BigipControl.BigipError) { try _target.clear("definition") }
+    }
+
     /// pem/stats/action.
     ///
     /// Kind `pem/stats/action`. Access: refer.

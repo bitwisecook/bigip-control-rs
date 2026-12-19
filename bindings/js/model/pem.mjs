@@ -43,6 +43,8 @@ export const {
   ReportingFormatScript,
   ServiceChainEndpoint,
   Sessiondb,
+  SfcMetadataFormat,
+  SfcMetadataFormatEdit,
   StatsAction,
   StatsDtos,
   StatsGx,

@@ -47,6 +47,8 @@ class QuotaMgmtRatingGroup;
 class ReportingFormatScript;
 class ServiceChainEndpoint;
 class Sessiondb;
+class SfcMetadataFormat;
+class SfcMetadataFormatEdit;
 class StatsAction;
 class StatsDtos;
 class StatsGx;
@@ -839,6 +841,49 @@ public:
     ::std::optional<::std::string> user_name() const { return text_("user-name"); }
     /** view-mode. Default: `extended`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> view_mode() const { return text_("view-mode"); }
+};
+
+/**
+ * Service chain metadata format.
+ *
+ * Kind `pem/sfc/metadata-format`. Access: manage.
+ */
+class SfcMetadataFormat : public ::bigip::model::Object {
+public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/sfc/metadata-format";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
+    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
+    explicit SfcMetadataFormat(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "SfcMetadataFormat") {}
+    /** Description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** Definition of the format. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> definition() const { return text_("definition"); }
+};
+
+/**
+ * The changes to one `pem/sfc/metadata-format` in a transaction. Call a field to set it, and its `clear_` function
+ * to give it back its default. It borrows the transaction and the key.
+ */
+class SfcMetadataFormatEdit : public ::bigip::model::Edit {
+public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/sfc/metadata-format";
+    /**
+     * The changes to the object of a key, or with a path, to a part of it.
+     * @throws bigip::invalid_error If the key has another kind.
+     */
+    SfcMetadataFormatEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "SfcMetadataFormatEdit", ::std::move(path)) {}
+    /** Sets `description`. */
+    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
+    /** Gives `description` back its default. */
+    void clear_description() { unset_("description"); }
+    /** Sets `definition`. */
+    void definition(::std::string_view value) { assign_("definition", ::bigip::Value(value)); }
+    /** Gives `definition` back its default. */
+    void clear_definition() { unset_("definition"); }
 };
 
 /**
