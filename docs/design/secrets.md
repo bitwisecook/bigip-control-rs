@@ -226,7 +226,7 @@ class VaultSecretResolver:                          # a class of the user
     def resolve(self, lookup):
         return read_vault(lookup.location, lookup.version)
 
-with Adaptor.open(profile, providers=Providers(secrets=VaultSecretResolver())) as adaptor:
+with Adaptor.open(drivers, providers=Providers(secrets=VaultSecretResolver())) as adaptor:
     device = adaptor.device("east-a")
     with device.transaction() as tx:
         probe = tx.edit(ltm.MonitorHttp.key("/Common/probe"))
@@ -271,7 +271,7 @@ These functions are for one device. The first three only read.
 | `export_key(key, sink, grant)` | Gives a private key to a `SecretSink`. See [off the device](#off-the-device). |
 
 ```python
-with Adaptor.open(profile, providers=providers) as adaptor:
+with Adaptor.open(drivers, providers=providers) as adaptor:
     device = adaptor.device("east-a")
     store = device.key_store()
     print(store.unit_key)                       # UnitKey.FILE on Virtual Edition

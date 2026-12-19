@@ -29,7 +29,7 @@ This page is part of the [design](workspace.md). Its rules are decided, and the 
 ## Python
 
 ```python
-async with AsyncAdaptor.open(profile) as adaptor:
+async with AsyncAdaptor.open(drivers) as adaptor:
     async with asyncio.TaskGroup() as group:                 # all devices in parallel
         loads = [group.create_task(adaptor.device(a).load("ltm/virtual")) for a in authorities]
     device = adaptor.device("east-a")                        # sync: no I/O
@@ -59,7 +59,7 @@ async with AsyncAdaptor.open(profile) as adaptor:
 ## Java
 
 ```java
-try (var adaptor = Adaptor.open(profile);                    // blocking: suits virtual threads
+try (var adaptor = Adaptor.open(drivers);                    // blocking: suits virtual threads
      var tx = adaptor.device("east-a").transaction()) {      // close() discards a draft without a submit
     var vs = tx.edit(view.ltm().virtuals().get("/Common/dns"));
     vs.setDestination(new Destination(InetAddress.getByName("1.1.1.1"), 53));
@@ -106,7 +106,7 @@ device.scan("ltm/pool").collect { page -> /* ... */ }            // Flow<Page>
 ## JavaScript and TypeScript
 
 ```ts
-await using adaptor = await Adaptor.open(profile);
+await using adaptor = await Adaptor.open(drivers);
 const device = adaptor.device("east-a");             // no I/O
 await using tx = device.transaction();               // Symbol.asyncDispose discards a draft without a submit
 tx.edit(view.ltm.virtuals.get("/Common/dns")).destination = new Destination("1.1.1.1", 53);
@@ -151,8 +151,8 @@ The C callbacks now prove that the design is possible. The REST hook returns a B
 | Node: the native callback holds an OS thread for each operation | Bounded async completions |
 | Go, Ruby, JavaScript, TypeScript, the raw clients of C, C++ and Java, and the secret calls of Java use the one-request bridge, as the [bindings](../../bindings/README.md) say | Native sessions; the bridge only as a compatibility process |
 | Python, Ruby, Go and JavaScript: some properties read the device | A property reads the loaded view only |
-| Java: `ReadSession` with `openSsh`, `openRest` and `openTmshOverRest`, and four checked exceptions | `Adaptor.open(profile)`, and the unchecked taxonomy |
-| Each binding has its own constructor: `Adaptor(driver=)`, `createClient().adaptor`, `Client{}.Adaptor`, `client.adaptor` | `Adaptor.open(profile)` and `adaptor.device(authority)`, as the [layers](layers.md#what-goes-away) list |
+| Java: `ReadSession` with `openSsh`, `openRest` and `openTmshOverRest`, and four checked exceptions | `Adaptor.open(drivers)`, and the unchecked taxonomy |
+| Each binding has its own constructor: `Adaptor(driver=)`, `createClient().adaptor`, `Client{}.Adaptor`, `client.adaptor` | `Adaptor.open(drivers)` and `adaptor.device(authority)`, as the [layers](layers.md#what-goes-away) list |
 | Browser: a sync `invoke` with `free()` | Promises, and `Symbol.dispose` |
 | Ruby: no async form | Sync only. Ruby gets no async form. |
 

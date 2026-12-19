@@ -1502,11 +1502,25 @@ No driver can do everything. Some kinds can be made or changed only with tmsh. S
 - An `Appliance` closes the sessions that it opened. A session from the caller stays open.
 - **Shared sessions.** A caller can export a session of the REST driver as a handle: an opaque reference to a broker, with its expiry, its revocation and the scope of its principal, as [secrets](secrets.md#the-path-of-a-value) say. The token and the password stay in the broker. Another process imports the handle and uses the same login through the broker. Only the process that opened the session revokes it. BIG-IP limits the number of tokens for each user, so a host that starts a process for each task, such as Ansible, must share one session.
 
+### Connections and drivers
+
+Three things open a device, one for each layer, with the same names in each binding.
+
+| Thing | Layer | What it gives |
+|---|---|---|
+| `Connection` | Transport | The carrier to one authority: `Connection.https(authority, account=…, tls=…)`, `Connection.ssh(authority, account=…, known_hosts=…)`, `Connection.shell_over_rest(https)`, `Connection.file(path)` or bytes, a fixture device, or an exchange function of the user. It holds no password. |
+| A driver | Driver | The raw interface over a connection: `RestDriver(https)`, `TmshDriver(ssh)`, `TmctlDriver(ssh)`, `TmstatDriver(ssh)`, `TmuiDriver(https)`, `ArchiveDriver(file)`. It is the raw layer of the binding, so a program can also use it alone. |
+| The adaptor | Adaptor | `Adaptor.open({authority: driver or [drivers]}, providers=…)`. A list is the order of the drivers for that authority. |
+
+- **Credentials.** `Providers(credentials=…)` is a function of the user. The driver asks it for the secret of an account at each login, so a rotation needs no new connection, and no connection or driver holds a password. The REST driver of the library uses the token login; the SSH transport uses the password.
+- A carrier that a driver needs beside its own, such as the shell for files or the carrier of the `/mgmt/tm/asm` routes, is an option of the driver.
+- The word `profile` is not used for this, because it names BIG-IP objects.
+
 ### Capabilities
 
 - The codec of each source registers what it can do: the operation, the kind or family, the facet, the schema range, the build range and the evidence.
 - `describe` gives the coverage of a kind for each operation: observable, understood and manageable, as the [shared catalogue](shared-catalogue.md#coverage-by-operation) specifies.
-- If an appliance has more than one source, its profile gives the order: `Profile.ordered([Profile.rest(...), Profile.tmsh(...)])`, with the same name in each binding. Each part keeps its own account. The adaptor uses the next source only after a failure with `NotSent`. Each observation keeps its own source. Two sources that give different identities stop the read with `bigip.device.identity-changed`.
+- If an appliance has more than one source, the list of its drivers gives the order: `Adaptor.open({"east-a": [RestDriver(https), TmshDriver(ssh)]})`, with the same names in each binding. Each driver keeps the account of its connection. The adaptor uses the next source only after a failure with `NotSent`. Each observation keeps its own source. Two sources that give different identities stop the read with `bigip.device.identity-changed`.
 - SSH and shell over REST are two transports of the tmsh and tmctl drivers. They must pass the same tests.
 
 ### What goes away
@@ -1518,10 +1532,10 @@ No driver can do everything. Some kinds can be made or changed only with tmsh. S
 | Now | The one way |
 |---|---|
 | Rust `Appliance::connect`, `ReadSession::open`, `ReadDriver::observe`, `ArchiveDriver::open` | `Adaptor.open`, `adaptor.device`, `device.load` |
-| Python `Adaptor(driver=…, authority=…)` and its handles for each object, such as `Adaptor.pool()` and `virtual_server().read_configuration()` | `Adaptor.open(profile)`, `adaptor.device`, `device.load` |
+| Python `Adaptor(driver=…, authority=…)` and its handles for each object, such as `Adaptor.pool()` and `virtual_server().read_configuration()` | `Adaptor.open(drivers)`, `adaptor.device`, `device.load` |
 | `Adaptor.tmsh` and other raw calls on the adaptor | The driver, as a raw layer, as the [rule for drivers](#layers) says |
-| JavaScript `createClient().adaptor({…})`, Go `Client{}.Adaptor(…)`, Ruby `client.adaptor(driver:, authority:)` | `Adaptor.open(profile)` |
-| Java `ReadSession` with `openSsh`, `openRest` and `openTmshOverRest`, and its checked exceptions | `Adaptor.open(profile)`, and the unchecked taxonomy |
+| JavaScript `createClient().adaptor({…})`, Go `Client{}.Adaptor(…)`, Ruby `client.adaptor(driver:, authority:)` | `Adaptor.open(drivers)` |
+| Java `ReadSession` with `openSsh`, `openRest` and `openTmshOverRest`, and its checked exceptions | `Adaptor.open(drivers)`, and the unchecked taxonomy |
 | Properties that read the device for each access, in Python, Ruby, Go and JavaScript | A property of a loaded view, and `device.load` |
 | `draft.plan`, Go `Draft.Plan(ctx)`, `Plan::preview` and `Plan::preview_readers` | `tx.preview()`, or `draft.preview()` offline |
 | `CheckedChange`, `ensure`, `Writer`, `apply_declared` | The transaction |

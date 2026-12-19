@@ -8,7 +8,7 @@ This page is part of the [design](../workspace.md). The [language manuals](../..
 
 | Step | The one way |
 |---|---|
-| Open | `Adaptor.open(profiles, providers=…)`, or `AsyncAdaptor.open` in the async form. `profiles` is one connection profile, an archive, or a map from authority to profile. |
+| Open | `Adaptor.open(drivers, providers=…)`, or `AsyncAdaptor.open` in the async form. `drivers` is a map from each authority to one driver or a list of drivers, each over a [connection](../layers.md#connections-and-drivers). |
 | One device | `device = adaptor.device("east-a")` |
 | Read | `view = device.load(kind, name=…, follow=[…])`, then `device.extend(view, follow=[…])` |
 | Write | `with device.transaction() as tx:`, then `tx.edit`, `tx.load`, `tx.preview` and `tx.commit` |
@@ -19,10 +19,10 @@ You can use it in a script, an inventory collector, a controller or a worker. It
 
 ## One pool without an estate
 
-In this Python example, the host supplies the connection profile.
+In this Python example, the host supplies the drivers.
 
 ```python
-with Adaptor.open(profile) as adaptor:
+with Adaptor.open(drivers) as adaptor:
     device = adaptor.device("east-a")
     view = device.load("ltm/pool", name="/Payments/checkout")
     pool = view.ltm.pools["/Payments/checkout"]
@@ -61,7 +61,7 @@ An archive and a live session have the same read API. A difference in provenance
 
 | Operation | Inputs → result | Behaviour |
 |---|---|---|
-| `Adaptor.open` | Profiles and providers → adaptor | The one constructor. A source of the customer registers with `adaptor.add_source`. |
+| `Adaptor.open` | The drivers of each authority, and providers → adaptor | The one constructor. A source of the customer registers with `adaptor.add_source`. |
 | `adaptor.device` | Authority → appliance | Makes sure that the live identity is correct when it first connects. |
 | `describe` | Kind, optional paths and operation → schema, semantics version, coverage and capabilities | Local lookup. Reports unsupported and unknown separately. |
 | `key` | Kind, full path, optional parent → key | Validates the namespace, makes aliases canonical and keeps a stable identity. |
@@ -286,7 +286,7 @@ Appliance → registry → codec (Source, Transactions) → driver → transport
 
 | Boundary | Contract |
 |---|---|
-| `DriverFactory.open` | Profile, trust and session settings → bound session, verified identity, build, dialect and the native operations of the driver |
+| `DriverFactory.open` | Connection, trust and session settings → bound session, verified identity, build, dialect and the native operations of the driver |
 | The registry | Driver, pack, supported versions and authority constraints → a codec for each kind and operation, or incompatibility |
 | `Source.read` | The codec encodes a projection as a native read, and decodes the reply → fields, missing paths, identity evidence and coverage, with provenance. A readback is a read. The verifier is the same one that a rehearsal uses. |
 | `Transactions` | The codec encodes semantic operations as units, and each lock, stage, submit, resolution, revocation and release as native steps. Qualification gives the footprint, the inverse capability, the expiry and the proof, or a refusal. |

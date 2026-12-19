@@ -40,7 +40,7 @@ providers = Providers(
     events=structured_log_callback,
     telemetry=host_telemetry,
 )
-with Adaptor.open(profile, providers=providers) as adaptor:
+with Adaptor.open(drivers, providers=providers) as adaptor:
     device = adaptor.device("east-a")
     view = device.load("ltm/pool", name="/Payments/checkout")
 ```
@@ -55,7 +55,7 @@ An application can name a logical reference to a certificate or a key. The host 
 | `SecretLease.use_with` | Approved operation callback → operation result. The material does not go into ordinary return records. |
 | `SecretProvider.renew / release` | Lease handle and expected version → renewed lease, superseded, revoked, expired or released |
 | `CredentialProvider.resolve` | Verified binding, caller, purpose, trust profile and deadline → scoped session or credential grant for the session factory |
-| `SessionFactory.open / close` | Approved profile and grant → identified session and capabilities. A close releases only resources that the session owns. |
+| `SessionFactory.open / close` | Approved connection and grant → identified session and capabilities. A close releases only resources that the session owns. |
 | `KeyProvider.open` | Store namespace, key ID and purpose → local encryption handle or refusal |
 
 ### Values that the caller supplies
