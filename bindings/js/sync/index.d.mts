@@ -24,18 +24,18 @@
 import type { RestAnswer, RestRequest } from "../transport/index.mjs";
 import type { FoundSecret, SecretLookup, SecretToken } from "../secret/index.mjs";
 import type {
-  BigipError, FieldInput, FieldPath, FixtureAnswer, FixtureDevice, Key, LoadOptions, Pending, Preview, RunStatus,
-  StoredPreview, View,
+  AdoptOptions, BigipError, Claim, FieldInput, FieldPath, FixtureAnswer, FixtureDevice, Key, LoadOptions, Pending,
+  Preview, RelinquishOptions, RunStatus, StoredPreview, TransactionOptions, View,
 } from "../adaptor/front.mjs";
 
 export {
-  AttemptRecord, BigipError, CancelledError, Change, ConflictError, DeadlineError, DeniedError, DeviceRef, ErrorClass,
-  ExhaustedError, Field, FieldInput, FieldPath, FixtureAnswer, FixtureDevice, InDoubtError, InPlaceOwner,
-  IntegrityError, InternalError, InvalidError, InvalidRangeError, IrreversibleStep, Key, LoadOptions, LostRaceError,
-  MissingInputError, NativeDetail, NotFoundError, NotLoadedError, ObservedObject, OperationRef, OrderedGroup,
-  PartialError, Pending, Preview, RefusedError, RunRef, RunStatus, Scalar, SourceDifference, SourceValue, StaleError,
-  StoredPreview, UnauthenticatedError, UnavailableError, UnsupportedError, Value, View, WaitTimeoutError, isBigipError,
-  isRetryable,
+  AdoptOptions, AttemptRecord, BigipError, CancelledError, Change, Claim, ConflictError, DeadlineError, DeniedError,
+  DeviceRef, ErrorClass, ExhaustedError, Field, FieldInput, FieldPath, FixtureAnswer, FixtureDevice, InDoubtError,
+  InPlaceOwner, IntegrityError, InternalError, InvalidError, InvalidRangeError, IrreversibleStep, Key, LoadOptions,
+  LostRaceError, MissingInputError, NativeDetail, NotFoundError, NotLoadedError, ObservedObject, OperationRef,
+  OrderedGroup, PartialError, Pending, Preview, RefusedError, RelinquishOptions, RunRef, RunStatus, Scalar,
+  SourceDifference, SourceValue, StaleError, StoredPreview, TransactionOptions, UnauthenticatedError,
+  UnavailableError, UnsupportedError, Value, View, WaitTimeoutError, isBigipError, isRetryable,
 } from "../adaptor/front.mjs";
 export { SecretToken } from "../secret/index.mjs";
 
@@ -201,9 +201,23 @@ export class Device {
   /** Loads objects into an immutable view. */
   load(options: LoadOptions & SyncOptions): View;
   /** A transaction on the device. No I/O. */
-  transaction(options?: { requestId?: string | null }): Transaction;
+  transaction(options?: TransactionOptions): Transaction;
   /** A transaction from the stored form of a preview. Qualify reads again. */
   restore(stored: StoredPreview | string): Transaction;
+  /**
+   * Records ownership claims of existing objects, with no change to their fields. All claims are written, or none.
+   * @throws `NotFoundError` (`bigip.adopt.absent`), `StaleError` (`bigip.adopt.changed`) or `ConflictError`
+   * (`bigip.ownership.other`).
+   */
+  adopt(keys: Iterable<Key>, options: AdoptOptions & SyncOptions): readonly Claim[];
+  /** The claim of each key, or null. It reads the journal only. */
+  claims(keys: Iterable<Key>): readonly (Claim | null)[];
+  /**
+   * Ends the management of objects by their owner, and leaves the objects in place. It reads and writes the journal
+   * only.
+   * @throws `NotFoundError` (`bigip.ownership.none`) for an object with no claim.
+   */
+  relinquish(keys: Iterable<Key>, options: RelinquishOptions): readonly Claim[];
 }
 
 /** The adaptor of the sync entry. */

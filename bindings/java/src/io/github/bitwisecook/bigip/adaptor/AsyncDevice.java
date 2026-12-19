@@ -6,6 +6,7 @@ package io.github.bitwisecook.bigip.adaptor;
 import java.lang.ref.Cleaner;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.Executor;
 import io.github.bitwisecook.bigip.NativeText;
 
@@ -57,7 +58,7 @@ public final class AsyncDevice {
         var names = Front.texts(options.keys().stream().map(Key::name).toList(), "name");
         var follow = Front.texts(options.follow(), "link path");
         boolean whole = options.whole();
-        return Front.start(executor, call -> Front.view(
+        return Front.start(executor, call -> Front.ownedView(
             handle.use(pointer -> Front.Native.deviceLoad(pointer, kind, kinds, names, follow, whole, call))));
     }
 
@@ -97,6 +98,78 @@ public final class AsyncDevice {
      * @return the transaction
      */
     public AsyncTransaction restore(String stored) { return new AsyncTransaction(this, restoreNative(stored)); }
+
+    /**
+     * Records ownership claims of existing objects, with no change to their fields: the live
+     * revision, the managed fields, the actor and the approval. All claims are written, or none.
+     * A claim of another owner blocks the changes of each other transaction.
+     *
+     * @param keys keys of the objects
+     * @param adoption owner, managed fields, actor, approval, and the view of the review
+     * @return the claims, one for each key
+     * @throws io.github.bitwisecook.bigip.errors.NotFoundException {@code bigip.adopt.absent} if an
+     *     object is not present
+     * @throws io.github.bitwisecook.bigip.errors.StaleException {@code bigip.adopt.changed} if an
+     *     object changed since the expected view
+     * @throws io.github.bitwisecook.bigip.errors.ConflictException {@code bigip.ownership.other} if
+     *     another owner claims an object
+     * @throws IllegalArgumentException if the expected view is not from a load
+     */
+    public BigipFuture<List<Claim>> adopt(List<Key> keys, Adoption adoption) {
+        Objects.requireNonNull(adoption, "adoption");
+        var kinds = Front.texts(keys.stream().map(Key::kind).toList(), "kind");
+        var names = Front.texts(keys.stream().map(Key::name).toList(), "name");
+        var owner = NativeText.encode(adoption.owner(), "owner");
+        var managed = Front.texts(adoption.managed(), "field");
+        var actor = NativeText.encode(adoption.actor(), "actor");
+        var approval = NativeText.encode(adoption.approval(), "approval");
+        var expected = adoption.expected().map(view -> {
+            if (view.handle == null) throw new IllegalArgumentException("The expected view is not from a load");
+            return view.handle;
+        });
+        return Front.start(executor, call -> Front.claims(handle.use(pointer -> expected
+            .map(view -> view.use(v -> Front.Native.deviceAdopt(pointer, kinds, names, owner, managed, actor,
+                approval, v, call)))
+            .orElseGet(() -> Front.Native.deviceAdopt(pointer, kinds, names, owner, managed, actor, approval, 0,
+                call)))));
+    }
+
+    /**
+     * Returns the ownership claim of each key. Reads the journal only.
+     *
+     * @param keys keys of the objects
+     * @return the claim of each key, or empty if its object has none
+     */
+    public List<Optional<Claim>> claims(List<Key> keys) {
+        var kinds = Front.texts(keys.stream().map(Key::kind).toList(), "kind");
+        var names = Front.texts(keys.stream().map(Key::name).toList(), "name");
+        return Front.someClaims(handle.use(pointer -> Front.Native.deviceClaims(pointer, kinds, names)));
+    }
+
+    /**
+     * Ends the management of objects by their owner, and leaves the objects in place. Reads and
+     * writes the journal only.
+     *
+     * @param keys keys of the objects
+     * @param owner owner of the claims
+     * @param actor who relinquishes
+     * @param approval approval, such as a change ticket
+     * @return the claims that ended, one for each key
+     * @throws io.github.bitwisecook.bigip.errors.NotFoundException {@code bigip.ownership.none} if an
+     *     object has no claim
+     * @throws io.github.bitwisecook.bigip.errors.ConflictException {@code bigip.ownership.other} if
+     *     another owner claims an object, or {@code bigip.ownership.active} while a run that is not
+     *     final changes one
+     */
+    public List<Claim> relinquish(List<Key> keys, String owner, String actor, String approval) {
+        var kinds = Front.texts(keys.stream().map(Key::kind).toList(), "kind");
+        var names = Front.texts(keys.stream().map(Key::name).toList(), "name");
+        var ownerText = NativeText.encode(owner, "owner");
+        var actorText = NativeText.encode(actor, "actor");
+        var approvalText = NativeText.encode(approval, "approval");
+        return Front.claims(handle.use(pointer -> Front.Native.deviceRelinquish(pointer, kinds, names, ownerText,
+            actorText, approvalText)));
+    }
 
     long open(byte[] requestId) { return handle.use(pointer -> Front.Native.deviceTransaction(pointer, requestId)); }
 

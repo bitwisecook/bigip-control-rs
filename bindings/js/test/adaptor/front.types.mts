@@ -5,7 +5,7 @@
 
 import {
   Adaptor, BigipError, FixtureDevice, InDoubtError, InvalidError, Pending, Profile, Providers, RefusedError, SecretToken,
-  isRetryable, type AttemptRecord, type DeviceRef, type OperationRef, type Field, type InPlaceOwner, type IrreversibleStep, type ObservedObject, type Outcome, type Prepared, type Preview,
+  isRetryable, type AttemptRecord, type Claim, type DeviceRef, type OperationRef, type Field, type InPlaceOwner, type IrreversibleStep, type ObservedObject, type Outcome, type Prepared, type Preview,
   type OrderedGroup, type Run, type RunStatus, type SourceDifference, type SourceValue, type Value, type View,
 } from "../../index.mjs";
 import * as sync from "../../sync/index.mjs";
@@ -159,5 +159,33 @@ const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
   syncTx.acceptOrdered();
   const syncGroups: readonly sync.OrderedGroup[] = syncTx.preview().groups;
   check(syncGroups.length === 0, "a draft with no edit has no groups");
+}
+{
+  const owned = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
+  await using adaptor = await Adaptor.open({ "east-a": Profile.rest(owned) });
+  const device = adaptor.device("east-a");
+  const pool = device.key("ltm/pool", POOL);
+  const review: View = await device.load({ keys: [pool] });
+  const claims: readonly Claim[] = await device.adopt([pool], {
+    owner: "shop", managed: ["members"], actor: "ops", approval: "CHG-1", expected: review,
+  });
+  const revision: bigint | null = claims[0].revision;
+  const found: Claim | null = device.claims([pool])[0];
+  check(revision !== null && found !== null && found.equals(claims[0]), "the claim is in the journal");
+  // @ts-expect-error An adoption has an actor and an approval.
+  void (() => device.adopt([pool], { owner: "shop" }));
+  await using other = device.transaction({ owner: "billing" });
+  other.set(pool, ["members", WEB1, "ratio"], 5);
+  await other.load();
+  const blockers: readonly string[] = other.preview().blockers.map(blocker => blocker.code);
+  check(blockers.join() === "bigip.ownership.other", "a claim of another owner is a blocker");
+  const gone: readonly Claim[] = device.relinquish([pool], { owner: "shop", actor: "ops", approval: "CHG-2" });
+  check(gone[0].owner === "shop", "the claim ends");
+  using syncAdaptor = sync.Adaptor.open({ "east-a": sync.Profile.rest(owned) });
+  const syncDevice = syncAdaptor.device("east-a");
+  const syncClaims: readonly sync.Claim[] = syncDevice.adopt([syncDevice.key("ltm/pool", POOL)], {
+    owner: "shop", actor: "ops", approval: "CHG-3", timeout: 10_000,
+  });
+  check(syncClaims[0].managed.length === 0, "the sync entry adopts the full object");
 }
 console.log("front types: ok");

@@ -3,12 +3,14 @@
 
 package io.github.bitwisecook.bigip.kotlin
 
+import io.github.bitwisecook.bigip.adaptor.Adoption
 import io.github.bitwisecook.bigip.adaptor.AsyncAdaptor
 import io.github.bitwisecook.bigip.adaptor.AsyncDevice
 import io.github.bitwisecook.bigip.adaptor.AsyncOutcome
 import io.github.bitwisecook.bigip.adaptor.AsyncPrepared
 import io.github.bitwisecook.bigip.adaptor.AsyncRun
 import io.github.bitwisecook.bigip.adaptor.AsyncTransaction
+import io.github.bitwisecook.bigip.adaptor.Claim
 import io.github.bitwisecook.bigip.adaptor.Desired
 import io.github.bitwisecook.bigip.adaptor.Draft
 import io.github.bitwisecook.bigip.adaptor.Key
@@ -25,6 +27,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.future.await
+import java.util.Optional
 
 /**
  * The front door for Kotlin: each call that does I/O is a `suspend fun`. A cancellation of the
@@ -92,16 +95,53 @@ class Device internal constructor(private val device: AsyncDevice) {
     /** Loads objects by key. */
     suspend fun load(vararg keys: Key): View = load(LoadOptions.keys(keys.toList()))
 
-    /** Returns a new transaction. No I/O. A second submit with the same request ID finds the same run. */
-    fun transaction(requestId: String? = null): Transaction =
-        Transaction(if (requestId == null) device.transaction() else device.transaction(requestId))
+    /**
+     * Returns a new transaction. No I/O. A second submit with the same request ID finds the same run.
+     * With [owner], it changes objects for that owner: a claim of another owner is a blocker. Without
+     * one, it changes only unclaimed objects.
+     */
+    fun transaction(requestId: String? = null, owner: String? = null): Transaction {
+        val tx = if (requestId == null) device.transaction() else device.transaction(requestId)
+        try {
+            if (owner != null) tx.setOwner(owner)
+        } catch (failure: Throwable) {
+            tx.close()
+            throw failure
+        }
+        return Transaction(tx)
+    }
 
     /**
      * Runs a block on a new transaction, and then frees it. An exception discards the draft. A run that
      * the block submitted continues.
      */
-    suspend fun <T> transaction(requestId: String? = null, block: suspend Transaction.() -> T): T =
-        transaction(requestId).use { it.block() }
+    suspend fun <T> transaction(
+        requestId: String? = null,
+        owner: String? = null,
+        block: suspend Transaction.() -> T,
+    ): T = transaction(requestId, owner).use { it.block() }
+
+    /**
+     * Records ownership claims of existing objects, with no change to their fields: the live revision,
+     * the [managed] fields (none is the full object), the [actor] and the [approval]. With [expected],
+     * each object must be as that view read it. All claims are written, or none.
+     */
+    suspend fun adopt(
+        keys: List<Key>,
+        owner: String,
+        actor: String,
+        approval: String,
+        managed: List<String> = emptyList(),
+        expected: View? = null,
+    ): List<Claim> =
+        device.adopt(keys, Adoption(owner, managed, actor, approval, Optional.ofNullable(expected))).await()
+
+    /** The ownership claim of each key, or null. Reads the journal only. */
+    fun claims(keys: List<Key>): List<Claim?> = device.claims(keys).map { it.orElse(null) }
+
+    /** Ends the management of objects by their owner, and leaves the objects in place. Journal only. */
+    fun relinquish(keys: List<Key>, owner: String, actor: String, approval: String): List<Claim> =
+        device.relinquish(keys, owner, actor, approval)
 
     /** Returns a transaction from the stored form of a preview. Qualify reads again. */
     fun restore(stored: String): Transaction = Transaction(device.restore(stored))

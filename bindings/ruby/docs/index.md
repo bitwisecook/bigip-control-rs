@@ -68,6 +68,13 @@ puts outcome.committed?
   `prepare` wait.
 - `stored` gives the preview as a `Hash` with no secret. `device.restore(stored)`
   gives the same transaction in another adaptor or process.
+- `device.adopt(keys, owner:, actor:, approval:)` records a `Claim` of each
+  existing object in the journal, and writes nothing to the device. `managed:`
+  limits the claim to these fields. `expected:`, a `View` of the review, raises
+  `StaleError` when an object changed. `device.claims` reads the claims, and
+  `device.relinquish` ends them. `device.transaction(owner:)` changes objects
+  for that owner: a claim of another owner is the blocker
+  `bigip.ownership.other`, and a commit raises `ConflictError`.
 - `submit` gives a `Run`. `adaptor.run(id)` finds a run again, also from another
   process with the same journal. `adaptor.recover` continues each run that has no
   outcome.

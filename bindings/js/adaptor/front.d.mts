@@ -363,7 +363,10 @@ export interface SourceDifference {
   readonly others: readonly SourceValue[];
 }
 
-/** A loaded view. It never changes, and access does no I/O. Iteration gives each object in key order. */
+/**
+ * A loaded view. It never changes, and access does no I/O. Iteration gives each object in key order. A view from a
+ * load also keeps the native view, for the `expected` of `device.adopt`.
+ */
 export class View implements Iterable<ObservedObject> {
   private constructor();
   readonly authority: string;
@@ -378,6 +381,58 @@ export class View implements Iterable<ObservedObject> {
    * object.
    */
   differences(): readonly SourceDifference[];
+}
+
+/** An ownership claim of one object, in the journal of the adaptor. It never changes. */
+export class Claim {
+  private constructor();
+  /** Authority of the device. */
+  readonly authority: string;
+  /** Key of the object. */
+  readonly key: Key;
+  /** Owner, such as an application. */
+  readonly owner: string;
+  /** Fields that the owner manages. Empty for the full object. */
+  readonly managed: readonly string[];
+  /** Revision of the object at the adoption, or null. */
+  readonly revision: bigint | null;
+  /** Digest of the object at the adoption. */
+  readonly digest: string;
+  /** Who adopted it. */
+  readonly actor: string;
+  /** Approval of the adoption, such as a change ticket. */
+  readonly approval: string;
+  /** Seconds since 1970 of the adoption. */
+  readonly at: number;
+  /** True if the other claim has the same values. */
+  equals(other: unknown): boolean;
+  toString(): string;
+}
+
+/** Who relinquishes a claim, and why. */
+export interface RelinquishOptions {
+  /** Owner of the claims. */
+  owner: string;
+  /** Who relinquishes. */
+  actor: string;
+  /** Approval, such as a change ticket. */
+  approval: string;
+}
+
+/** What an adoption records. */
+export interface AdoptOptions extends RelinquishOptions {
+  /** Fields that the owner manages. None is the full object. */
+  managed?: FieldPath;
+  /** View of the review, from `device.load`. A change since it gives `bigip.adopt.changed`. */
+  expected?: View | null;
+}
+
+/** Options of a new transaction. */
+export interface TransactionOptions {
+  /** Request ID. A second submit with it finds the same run. */
+  requestId?: string | null;
+  /** Owner. A claim of another owner is a blocker. Without one, only unclaimed objects change. */
+  owner?: string | null;
 }
 
 /** One change of a preview. */
@@ -687,9 +742,23 @@ export class Device {
   /** Loads objects into an immutable view. */
   load(options: LoadOptions & WaitOptions): Promise<View>;
   /** A transaction on the device. No I/O. */
-  transaction(options?: { requestId?: string | null }): Transaction;
+  transaction(options?: TransactionOptions): Transaction;
   /** A transaction from the stored form of a preview. Qualify reads again. */
   restore(stored: StoredPreview | string): Transaction;
+  /**
+   * Records ownership claims of existing objects, with no change to their fields. All claims are written, or none.
+   * @throws `NotFoundError` (`bigip.adopt.absent`), `StaleError` (`bigip.adopt.changed`) or `ConflictError`
+   * (`bigip.ownership.other`).
+   */
+  adopt(keys: Iterable<Key>, options: AdoptOptions & WaitOptions): Promise<readonly Claim[]>;
+  /** The claim of each key, or null. It reads the journal only. */
+  claims(keys: Iterable<Key>): readonly (Claim | null)[];
+  /**
+   * Ends the management of objects by their owner, and leaves the objects in place. It reads and writes the journal
+   * only.
+   * @throws `NotFoundError` (`bigip.ownership.none`) for an object with no claim.
+   */
+  relinquish(keys: Iterable<Key>, options: RelinquishOptions): readonly Claim[];
 }
 
 /** Profiles keyed by authority. */

@@ -104,6 +104,17 @@ try {
   that traffic uses before the switch, with no copy, and
   `tx.preview().inPlace` lists it as `{ target, reason }`. `"copy"` stages a
   copy and switches to it. Another mode throws an `InvalidError`.
+- `device.adopt(keys, { owner, actor, approval, managed, expected })` records
+  a `Claim` of each existing object in the journal. It writes nothing to the
+  device. `managed` limits the claim to these fields. `expected`, a view of the
+  review, gives a `StaleError` with `bigip.adopt.changed` when an object
+  changed. `device.claims(keys)` reads the claims, and
+  `device.relinquish(keys, { owner, actor, approval })` ends them. Both read
+  only the journal, so they are sync.
+- `device.transaction({ owner })` changes objects for that owner. A claim of
+  another owner is the blocker `bigip.ownership.other`, and a commit rejects
+  with a `ConflictError`. A transaction with no owner changes only unclaimed
+  objects.
 - A view never changes. A field has a `state`: `known`, `null`, `unset`,
   `unread` or `opaque`. Only a known field has a `value`. A value has a `type`.
   An integer is a `bigint`.

@@ -4,6 +4,7 @@
 package io.github.bitwisecook.bigip.adaptor;
 
 import java.util.List;
+import java.util.Optional;
 
 /** A device of an adaptor. More than one thread can use it. */
 public final class Device {
@@ -60,6 +61,50 @@ public final class Device {
     public Transaction transaction(String requestId) {
         return new Transaction(device, device.open(io.github.bitwisecook.bigip.NativeText.encode(requestId,
             "request ID")));
+    }
+
+    /**
+     * Records ownership claims of existing objects, with no change to their fields: the live
+     * revision, the managed fields, the actor and the approval. All claims are written, or none.
+     * A claim of another owner blocks the changes of each other transaction.
+     *
+     * @param keys keys of the objects
+     * @param adoption owner, managed fields, actor, approval, and the view of the review
+     * @return the claims, one for each key
+     * @throws io.github.bitwisecook.bigip.errors.NotFoundException {@code bigip.adopt.absent} if an
+     *     object is not present
+     * @throws io.github.bitwisecook.bigip.errors.StaleException {@code bigip.adopt.changed} if an
+     *     object changed since the expected view
+     * @throws io.github.bitwisecook.bigip.errors.ConflictException {@code bigip.ownership.other} if
+     *     another owner claims an object
+     */
+    public List<Claim> adopt(List<Key> keys, Adoption adoption) { return Front.await(device.adopt(keys, adoption)); }
+
+    /**
+     * Returns the ownership claim of each key. Reads the journal only.
+     *
+     * @param keys keys of the objects
+     * @return the claim of each key, or empty if its object has none
+     */
+    public List<Optional<Claim>> claims(List<Key> keys) { return device.claims(keys); }
+
+    /**
+     * Ends the management of objects by their owner, and leaves the objects in place. Reads and
+     * writes the journal only.
+     *
+     * @param keys keys of the objects
+     * @param owner owner of the claims
+     * @param actor who relinquishes
+     * @param approval approval, such as a change ticket
+     * @return the claims that ended, one for each key
+     * @throws io.github.bitwisecook.bigip.errors.NotFoundException {@code bigip.ownership.none} if an
+     *     object has no claim
+     * @throws io.github.bitwisecook.bigip.errors.ConflictException {@code bigip.ownership.other} if
+     *     another owner claims an object, or {@code bigip.ownership.active} while a run that is not
+     *     final changes one
+     */
+    public List<Claim> relinquish(List<Key> keys, String owner, String actor, String approval) {
+        return device.relinquish(keys, owner, actor, approval);
     }
 
     /**

@@ -18,6 +18,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import io.github.bitwisecook.bigip.adaptor.Adaptor;
+import io.github.bitwisecook.bigip.adaptor.Adoption;
 import io.github.bitwisecook.bigip.adaptor.AsyncAdaptor;
 import io.github.bitwisecook.bigip.adaptor.AsyncOutcome;
 import io.github.bitwisecook.bigip.adaptor.AsyncRun;
@@ -34,6 +35,9 @@ import io.github.bitwisecook.bigip.adaptor.Run;
 import io.github.bitwisecook.bigip.adaptor.Transaction;
 import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.errors.BigipException;
+import io.github.bitwisecook.bigip.errors.ConflictException;
+import io.github.bitwisecook.bigip.errors.NotFoundException;
+import io.github.bitwisecook.bigip.errors.StaleException;
 import io.github.bitwisecook.bigip.errors.InvalidException;
 import io.github.bitwisecook.bigip.secret.SecretToken;
 import io.github.bitwisecook.bigip.secret.SecretValue;
@@ -62,6 +66,9 @@ public class FrontTest {
         aPreparedTransactionSwitchesOnCommitOrStops();
         anOwnerThatTrafficUsesChangesByCopyOrInPlace();
         anOrderedProfileReadsAndWritesThroughItsFirstDriver();
+        anAdoptionIsAClaimInTheJournalAndWritesNothing();
+        aClaimBlocksAnotherOwnerUntilItIsRelinquished();
+        anAdoptionNeedsTheObjectAsReviewed();
         System.out.println("front: ok");
     }
 
@@ -610,6 +617,90 @@ public class FrontTest {
                 () -> Profile.ordered(List.of(Profile.fixture(lab), Profile.archive("a.scf", new byte[0]))));
             expect(NullPointerException.class, () -> Profile.ordered(java.util.Arrays.asList(Profile.tmsh(lab), null)));
             expectCode("bigip.profile.drivers", () -> Adaptor.open(Map.of("east-a", Profile.ordered(List.of()))));
+        }
+    }
+
+    static Adoption shop() { return Adoption.of("shop", "ops", "CHG-1").managed("members"); }
+
+    static void anAdoptionIsAClaimInTheJournalAndWritesNothing() throws Exception {
+        var journal = Files.createTempDirectory("bigip-adopt");
+        try (var lab = fixture()) {
+            long before = lab.writes();
+            try (var adaptor = Adaptor.open(Map.of("east-a", Profile.fixture(lab)), Providers.journal(journal))) {
+                var device = adaptor.device("east-a");
+                var pool = device.key("ltm/pool", POOL);
+                var review = device.load(pool);
+                var claims = device.adopt(List.of(pool), shop().expected(review));
+                assert claims.size() == 1;
+                var claim = claims.get(0);
+                assert claim.owner().equals("shop") && claim.managed().equals(List.of("members"));
+                assert claim.actor().equals("ops") && claim.approval().equals("CHG-1");
+                assert claim.key().equals(pool) && claim.authority().equals("east-a");
+                assert claim.revision().isPresent() && !claim.digest().isEmpty() && claim.at() > 0;
+                try (var later = Adaptor.open(Map.of("east-a", Profile.fixture(lab)), Providers.journal(journal))) {
+                    assert later.device("east-a").claims(List.of(pool)).equals(List.of(Optional.of(claim)));
+                }
+                expect(IllegalArgumentException.class, () -> device.adopt(List.of(pool),
+                    shop().expected(new io.github.bitwisecook.bigip.adaptor.View("east-a", Map.of(), List.of()))));
+            }
+            assert lab.writes() == before : "an adoption writes nothing";
+        }
+        try (var adaptor = AsyncAdaptor.open(Map.of("east-a", Profile.fixture(fixture())))) {
+            var device = adaptor.device("east-a");
+            var pool = device.key("ltm/pool", POOL);
+            var claims = device.adopt(List.of(pool), Adoption.of("shop", "ops", "CHG-1")).get(10, TimeUnit.SECONDS);
+            assert claims.get(0).managed().isEmpty();
+            assert device.claims(List.of(pool)).equals(List.of(Optional.of(claims.get(0))));
+        }
+    }
+
+    static void aClaimBlocksAnotherOwnerUntilItIsRelinquished() {
+        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", Profile.fixture(lab)))) {
+            var device = adaptor.device("east-a");
+            var pool = device.key("ltm/pool", POOL);
+            device.adopt(List.of(pool), shop());
+            for (var owner : java.util.Arrays.asList(null, "billing")) {
+                try (var tx = device.transaction()) {
+                    if (owner != null) tx.setOwner(owner);
+                    tx.set(pool, ratioPath(WEB1), 5);
+                    tx.load();
+                    assert tx.preview().blockerCodes().equals(List.of("bigip.ownership.other"))
+                        : tx.preview().blockerCodes();
+                    var refused = expect(ConflictException.class, tx::commit);
+                    assert refused.code().equals("bigip.ownership.other") : refused.code();
+                }
+            }
+            expect(ConflictException.class, () -> device.adopt(List.of(pool), Adoption.of("billing", "ops", "CHG-1")));
+            assert ratio(lab, WEB1) == 2;
+            try (var tx = device.transaction()) {
+                tx.setOwner("shop");
+                tx.set(pool, ratioPath(WEB1), 5);
+                assert tx.commit().committed() && ratio(lab, WEB1) == 5;
+            }
+            var gone = device.relinquish(List.of(pool), "shop", "ops", "CHG-2");
+            assert gone.size() == 1 && gone.get(0).owner().equals("shop");
+            assert device.claims(List.of(pool)).equals(List.of(Optional.empty()));
+            expectCode("bigip.ownership.none", () -> device.relinquish(List.of(pool), "shop", "ops", "CHG-2"));
+        }
+    }
+
+    static void anAdoptionNeedsTheObjectAsReviewed() {
+        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", Profile.fixture(lab)))) {
+            var device = adaptor.device("east-a");
+            var pool = device.key("ltm/pool", POOL);
+            var review = device.load(pool);
+            try (var tx = device.transaction()) {
+                tx.set(pool, ratioPath(WEB1), 7);
+                tx.commit();
+            }
+            var stale = expect(StaleException.class, () -> device.adopt(List.of(pool), shop().expected(review)));
+            assert stale.code().equals("bigip.adopt.changed");
+            var absent = expect(NotFoundException.class,
+                () -> device.adopt(List.of(device.key("ltm/pool", "/P/none")), shop()));
+            assert absent.code().equals("bigip.adopt.absent");
+            var invalid = expect(InvalidException.class,
+                () -> device.adopt(List.of(pool), Adoption.of("shop", "ops", "")));
+            assert invalid.code().equals("bigip.adopt.invalid");
         }
     }
 }

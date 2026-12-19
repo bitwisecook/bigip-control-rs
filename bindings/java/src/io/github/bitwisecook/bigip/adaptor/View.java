@@ -12,20 +12,48 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * A loaded view. It never changes, access does no I/O, and more than one thread can use it.
- *
- * @param authority authority of the device
- * @param objects each object by key, in key order
- * @param differences each field that two drivers of the device give with different values, in key
- *     order, the parts after their object
+ * A loaded view. It never changes, access does no I/O, and more than one thread can use it. A view
+ * from a load also keeps the native view, for {@link Adoption#expected(View)}. Two views with the same
+ * values are equal.
  */
-public record View(String authority, Map<Key, Observation> objects, List<SourceDifference> differences) {
-    /** Keeps immutable copies that keep their order. */
-    public View {
-        Objects.requireNonNull(authority, "authority");
-        objects = Collections.unmodifiableMap(new LinkedHashMap<>(objects));
-        differences = List.copyOf(differences);
+public final class View {
+    private final String authority;
+    private final Map<Key, Observation> objects;
+    private final List<SourceDifference> differences;
+    /** The native view of a load, or null. */
+    final Front.Handle handle;
+
+    /**
+     * Makes a view with no native view. An adoption cannot compare with it.
+     *
+     * @param authority authority of the device
+     * @param objects each object by key, in key order
+     * @param differences each field that two drivers of the device give with different values, in
+     *     key order, the parts after their object
+     */
+    public View(String authority, Map<Key, Observation> objects, List<SourceDifference> differences) {
+        this(authority, objects, differences, 0);
     }
+
+    View(String authority, Map<Key, Observation> objects, List<SourceDifference> differences, long pointer) {
+        this.authority = Objects.requireNonNull(authority, "authority");
+        this.objects = Collections.unmodifiableMap(new LinkedHashMap<>(objects));
+        this.differences = List.copyOf(differences);
+        handle = pointer == 0 ? null : new Front.Handle("view", pointer, Front.Native::viewFree);
+        if (handle != null) Front.own(this, handle);
+    }
+
+    /** {@return the authority of the device} */
+    public String authority() { return authority; }
+
+    /** {@return each object by key, in key order} */
+    public Map<Key, Observation> objects() { return objects; }
+
+    /**
+     * {@return each field that two drivers of the device give with different values, in key order,
+     * the parts after their object}
+     */
+    public List<SourceDifference> differences() { return differences; }
 
     /**
      * Returns the object of a key.
@@ -40,4 +68,18 @@ public record View(String authority, Map<Key, Observation> objects, List<SourceD
 
     /** {@return the number of objects} */
     public int size() { return objects.size(); }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof View view && authority.equals(view.authority) && objects.equals(view.objects)
+            && differences.equals(view.differences);
+    }
+
+    @Override
+    public int hashCode() { return Objects.hash(authority, objects, differences); }
+
+    @Override
+    public String toString() {
+        return "View[authority=" + authority + ", objects=" + objects + ", differences=" + differences + "]";
+    }
 }

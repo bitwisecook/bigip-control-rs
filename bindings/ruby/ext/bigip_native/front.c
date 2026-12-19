@@ -33,7 +33,7 @@
 
 static VALUE mFront, cAdaptor, cDevice, cKey, cView, cObservation, cField, cTransaction,
     cPreview, cChange, cPrepared, cRun, cRunStatus, cOutcome, cFixtureDevice, cRestRequest,
-    cPending, cSecretToken, cExchange, cViewHandle;
+    cPending, cSecretToken, cExchange, cViewHandle, cClaim;
 static ID id_new, id_call, id_drive_answer, id_resolve, id_error, id_raise_error, id_exchange;
 
 /* ---------------------------------------------------------------- texts and values */
@@ -889,8 +889,16 @@ resolve_secret(void *context, const bigip_secret_lookup *lookup, bigip_secret_an
 
 enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE, OP_PREPARED_COMMIT,
-    OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_OUTCOME, OP_RUN_STOP, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER
+    OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_OUTCOME, OP_RUN_STOP, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
+    OP_ADOPT
 };
+
+/* The input of an adoption. */
+typedef struct {
+    const bigip_key *const *keys;
+    size_t key_count;
+    bigip_adoption adoption;
+} adopt_input;
 
 typedef struct {
     int op;
@@ -964,6 +972,14 @@ wait_body(void *data)
     case OP_RECOVER:
         self->result = bigip_adaptor_recover(self->a, call, (bigip_run_statuses **) &self->out, &self->error);
         break;
+    case OP_ADOPT: {
+        /* The adoption is on the stack of device_adopt, with its keys. */
+        adopt_input *input = (adopt_input *) self->b;
+        input->adoption.call = call;
+        self->result = bigip_device_adopt(self->a, input->keys, input->key_count, &input->adoption,
+                                          (bigip_claims **) &self->out, &self->error);
+        break;
+    }
     default:
         self->result = BIGIP_FAILED;
     }
@@ -986,6 +1002,7 @@ free_output(int op, void *out)
     case OP_COMMIT: case OP_PREPARED_COMMIT: case OP_RUN_OUTCOME: case OP_REVERT: bigip_outcome_free(out); break;
     case OP_PREPARED_STOP: case OP_RUN_STATUS: case OP_RUN_STOP: bigip_run_status_free(out); break;
     case OP_RECOVER: bigip_run_statuses_free(out); break;
+    case OP_ADOPT: bigip_claims_free(out); break;
     default: break;
     }
 }
@@ -1654,8 +1671,167 @@ device_load(VALUE self, VALUE kind, VALUE keys, VALUE follow, VALUE whole, VALUE
     for (size_t i = 0; i < bigip_view_count(view); ++i) {
         rb_ary_push(observations, observation_value(bigip_view_at(view, i), view, owner));
     }
-    return rb_ary_new_from_args(3, str(bigip_view_authority(view)), rb_obj_freeze(observations),
-                                view_differences(view, owner));
+    return rb_ary_new_from_args(4, str(bigip_view_authority(view)), rb_obj_freeze(observations),
+                                view_differences(view, owner), owner);
+}
+
+/* ---------------------------------------------------------------- ownership */
+
+/* The keys of a call, which the arena keeps. */
+static const bigip_key *const *
+arena_keys(arena *memory, VALUE keys, size_t *count)
+{
+    const bigip_key **list = arena_alloc(memory, sizeof(bigip_key *) * (size_t) RARRAY_LEN(keys));
+    for (long i = 0; i < RARRAY_LEN(keys); ++i) {
+        list[i] = key_of(rb_ary_entry(keys, i));
+    }
+    *count = (size_t) RARRAY_LEN(keys);
+    return list;
+}
+
+struct claims_conversion {
+    bigip_claims *claims;
+    const bigip_device *device;
+    VALUE adaptor;
+};
+
+/* A Claim, or nil. Its Key is a copy, so it stays valid after the claims are freed. */
+static VALUE
+claim_value(const bigip_claim *claim, const bigip_device *device, VALUE adaptor)
+{
+    if (claim == NULL) {
+        return Qnil;
+    }
+    const bigip_key *lent = bigip_claim_key(claim);
+    bigip_key *key = NULL;
+    bigip_error *error = NULL;
+    if (bigip_device_key(device, bigip_key_kind(lent), bigip_key_name(lent), &key, &error) != BIGIP_SUCCEEDED) {
+        raise_error(error, adaptor, Qnil);
+    }
+    VALUE key_object = key_value(key, true, Qnil);
+    VALUE managed = rb_ary_new();
+    for (size_t i = 0; i < bigip_claim_managed_count(claim); ++i) {
+        rb_ary_push(managed, str(bigip_claim_managed_at(claim, i)));
+    }
+    uint64_t revision = 0;
+    VALUE arguments[] = {
+        str(bigip_claim_authority(claim)),
+        key_object,
+        str(bigip_claim_owner(claim)),
+        rb_obj_freeze(managed),
+        bigip_claim_revision(claim, &revision) ? ULL2NUM(revision) : Qnil,
+        str(bigip_claim_digest(claim)),
+        str(bigip_claim_actor(claim)),
+        str(bigip_claim_approval(claim)),
+        ULL2NUM(bigip_claim_at(claim)),
+    };
+    return rb_funcallv(cClaim, id_new, 9, arguments);
+}
+
+static VALUE
+convert_claims(VALUE data)
+{
+    struct claims_conversion *self = (struct claims_conversion *) data;
+    VALUE list = rb_ary_new();
+    for (size_t i = 0; i < bigip_claims_count(self->claims); ++i) {
+        rb_ary_push(list, claim_value(bigip_claims_at(self->claims, i), self->device, self->adaptor));
+    }
+    return rb_obj_freeze(list);
+}
+
+static VALUE
+free_claims(VALUE data)
+{
+    bigip_claims_free(((struct claims_conversion *) data)->claims);
+    return Qnil;
+}
+
+/* An Array with a Claim, or nil, for each key. Frees the claims. */
+static VALUE
+claims_value(bigip_claims *claims, const bigip_device *device, VALUE adaptor)
+{
+    struct claims_conversion data = {claims, device, adaptor};
+    return rb_ensure(convert_claims, (VALUE) &data, free_claims, (VALUE) &data);
+}
+
+/* device.native_adopt(keys, owner, managed, actor, approval, view handle or nil, limit_ms) => [Claim] */
+static VALUE
+device_adopt(VALUE self, VALUE keys, VALUE owner, VALUE managed, VALUE actor, VALUE approval, VALUE view,
+             VALUE timeout)
+{
+    handle *device = DEVICE(self);
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    keys = rb_Array(keys);
+    managed = rb_Array(managed);
+    adopt_input input;
+    memset(&input, 0, sizeof input);
+    input.keys = arena_keys(memory, keys, &input.key_count);
+    input.adoption.owner = arena_text(memory, owner, "the owner");
+    const char **fields = arena_alloc(memory, sizeof(char *) * (size_t) RARRAY_LEN(managed));
+    for (long i = 0; i < RARRAY_LEN(managed); ++i) {
+        fields[i] = arena_text(memory, rb_ary_entry(managed, i), "a managed field");
+    }
+    input.adoption.managed = fields;
+    input.adoption.managed_count = (size_t) RARRAY_LEN(managed);
+    input.adoption.actor = arena_text(memory, actor, "the actor");
+    input.adoption.approval = arena_text(memory, approval, "the approval");
+    if (!NIL_P(view)) {
+        input.adoption.expected = unwrap(view, &view_type, "BigIP::View::Handle")->pointer;
+    }
+
+    wait_call call = {.op = OP_ADOPT, .a = device->pointer, .b = &input, .limit = limit_ms(timeout)};
+    bigip_claims *claims = wait_for(&call, device->adaptor);
+    RB_GC_GUARD(keys);
+    RB_GC_GUARD(managed);
+    RB_GC_GUARD(view);
+    RB_GC_GUARD(holder);
+    return claims_value(claims, device->pointer, device->adaptor);
+}
+
+/* device.native_claims(keys) => [Claim or nil]. Reads the journal only. */
+static VALUE
+device_claims(VALUE self, VALUE keys)
+{
+    handle *device = DEVICE(self);
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    keys = rb_Array(keys);
+    size_t count = 0;
+    const bigip_key *const *list = arena_keys(memory, keys, &count);
+    bigip_claims *claims = NULL;
+    bigip_error *error = NULL;
+    if (bigip_device_claims(device->pointer, list, count, &claims, &error) != BIGIP_SUCCEEDED) {
+        raise_error(error, device->adaptor, Qnil);
+    }
+    RB_GC_GUARD(keys);
+    RB_GC_GUARD(holder);
+    return claims_value(claims, device->pointer, device->adaptor);
+}
+
+/* device.native_relinquish(keys, owner, actor, approval) => [Claim]. Reads and writes the journal only. */
+static VALUE
+device_relinquish(VALUE self, VALUE keys, VALUE owner, VALUE actor, VALUE approval)
+{
+    handle *device = DEVICE(self);
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    keys = rb_Array(keys);
+    size_t count = 0;
+    const bigip_key *const *list = arena_keys(memory, keys, &count);
+    bigip_adoption adoption;
+    memset(&adoption, 0, sizeof adoption);
+    adoption.owner = arena_text(memory, owner, "the owner");
+    adoption.actor = arena_text(memory, actor, "the actor");
+    adoption.approval = arena_text(memory, approval, "the approval");
+    bigip_claims *claims = NULL;
+    bigip_error *error = NULL;
+    if (bigip_device_relinquish(device->pointer, list, count, &adoption, &claims, &error) != BIGIP_SUCCEEDED) {
+        raise_error(error, device->adaptor, Qnil);
+    }
+    RB_GC_GUARD(keys);
+    RB_GC_GUARD(holder);
+    return claims_value(claims, device->pointer, device->adaptor);
 }
 
 static VALUE
@@ -1946,6 +2122,20 @@ transaction_prepare(VALUE self, VALUE timeout)
     bigip_prepared *prepared = wait_for(&call, tx->adaptor);
     RB_GC_GUARD(self);
     return rb_obj_freeze(wrap(cPrepared, &prepared_type, prepared, tx->adaptor, Qnil));
+}
+
+/* transaction.native_set_owner(owner) */
+static VALUE
+transaction_set_owner(VALUE self, VALUE owner)
+{
+    handle *tx = TRANSACTION(self);
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    const char *text = arena_text(memory, owner, "the owner");
+    bigip_error *error = NULL;
+    edited(bigip_transaction_set_owner(tx->pointer, text, &error), error, tx->adaptor);
+    RB_GC_GUARD(holder);
+    return self;
 }
 
 /* transaction.native_set_hold_limit(seconds): seconds is an Integer that is not negative. */
@@ -2342,6 +2532,7 @@ bigip_front_init(void)
     cRestRequest = klass("BigIP::RestRequest");
     cPending = klass("BigIP::Pending");
     cSecretToken = klass("BigIP::SecretToken");
+    cClaim = klass("BigIP::Claim");
     cExchange = rb_define_class_under(mFront, "Exchange", rb_cObject);
     rb_undef_alloc_func(cExchange);
     cViewHandle = rb_define_class_under(cView, "Handle", rb_cObject);
@@ -2367,6 +2558,9 @@ bigip_front_init(void)
     rb_define_private_method(cDevice, "native_load", device_load, 5);
     rb_define_private_method(cDevice, "native_transaction", device_transaction, 1);
     rb_define_private_method(cDevice, "native_restore", device_restore, 1);
+    rb_define_private_method(cDevice, "native_adopt", device_adopt, 7);
+    rb_define_private_method(cDevice, "native_claims", device_claims, 1);
+    rb_define_private_method(cDevice, "native_relinquish", device_relinquish, 4);
 
     rb_define_private_method(cTransaction, "native_set", transaction_set, 3);
     rb_define_private_method(cTransaction, "native_clear", transaction_clear, 2);
@@ -2385,6 +2579,7 @@ bigip_front_init(void)
     rb_define_private_method(cTransaction, "native_commit", transaction_commit, 1);
     rb_define_private_method(cTransaction, "native_prepare", transaction_prepare, 1);
     rb_define_private_method(cTransaction, "native_set_hold_limit", transaction_set_hold_limit, 1);
+    rb_define_private_method(cTransaction, "native_set_owner", transaction_set_owner, 1);
     rb_define_private_method(cTransaction, "native_accept_irreversible", transaction_accept_irreversible, 0);
     rb_define_private_method(cTransaction, "native_accept_ordered", transaction_accept_ordered, 0);
     rb_define_private_method(cTransaction, "native_forbid_irreversible", transaction_forbid_irreversible, 0);

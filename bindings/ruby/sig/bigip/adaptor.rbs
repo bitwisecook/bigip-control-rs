@@ -54,8 +54,28 @@ module BigIP
 
     def key: (String kind, String path) -> Key
     def load: (?kind: String?, ?keys: Array[Key], ?follow: Array[String], ?whole: bool, ?timeout: Numeric?) -> View
-    def transaction: (?request_id: String?) -> Transaction
+    def transaction: (?request_id: String?, ?owner: String?) -> Transaction
     def restore: (Hash[String, untyped] | String stored) -> Transaction
+    def adopt: (Array[Key] keys, owner: String, actor: String, approval: String, ?managed: Array[String], ?expected: View?, ?timeout: Numeric?) -> Array[Claim]
+    def claims: (Array[Key] keys) -> Array[Claim?]
+    def relinquish: (Array[Key] keys, owner: String, actor: String, approval: String) -> Array[Claim]
+  end
+
+  class Claim
+    attr_reader authority: String
+    attr_reader key: Key
+    attr_reader owner: String
+    attr_reader managed: Array[String]
+    attr_reader revision: Integer?
+    attr_reader digest: String
+    attr_reader actor: String
+    attr_reader approval: String
+    attr_reader at: Integer
+
+    def to_a: () -> [String, Key, String, Array[String], Integer?, String, String, String, Integer]
+    def ==: (untyped other) -> bool
+    def eql?: (untyped other) -> bool
+    def hash: () -> Integer
   end
 
   class Key

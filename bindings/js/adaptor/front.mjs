@@ -218,12 +218,24 @@ class ReadonlyMap extends Map {
   clear() { throw new TypeError("a view cannot change"); }
 }
 
-/** A loaded view. It never changes, and access does no I/O. Iteration gives each object in key order. */
+/** The native view of a View from a load, or null. */
+let nativeView;
+
+/**
+ * A loaded view. It never changes, and access does no I/O. Iteration gives each object in key order. A view from a
+ * load also keeps the native view, for the `expected` of `device.adopt`.
+ */
 export class View {
   #objects;
   #differences;
+  #handle;
+
+  static {
+    nativeView = view => view.#handle;
+  }
 
   constructor(raw) {
+    this.#handle = raw.handle ?? null;
     /** @readonly */
     this.authority = raw.authority;
     this.#differences = sourceDifferences(raw.differences);
@@ -257,6 +269,49 @@ export class View {
    */
   differences() { return this.#differences; }
 }
+
+/**
+ * An ownership claim of one object, in the journal of the adaptor. `device.adopt`, `device.claims` and
+ * `device.relinquish` give it. It never changes.
+ */
+export class Claim {
+  /** Use `device.adopt`, `device.claims` or `device.relinquish`. */
+  constructor(token, raw) {
+    if (token !== keyBrand) throw new TypeError("use device.adopt(keys, options) or device.claims(keys)");
+    /** Authority of the device. @readonly */
+    this.authority = raw.authority;
+    /** Key of the object. @readonly */
+    this.key = new Key(keyBrand, raw.kind, raw.name);
+    /** Owner, such as an application. @readonly */
+    this.owner = raw.owner;
+    /** Fields that the owner manages. Empty for the full object. @readonly */
+    this.managed = Object.freeze([...raw.managed]);
+    /** Revision of the object at the adoption, or null. @readonly */
+    this.revision = raw.revision;
+    /** Digest of the object at the adoption. @readonly */
+    this.digest = raw.digest;
+    /** Who adopted it. @readonly */
+    this.actor = raw.actor;
+    /** Approval of the adoption, such as a change ticket. @readonly */
+    this.approval = raw.approval;
+    /** Seconds since 1970 of the adoption. @readonly */
+    this.at = raw.at;
+    Object.freeze(this);
+  }
+
+  /** True if the other claim has the same values. */
+  equals(other) {
+    return other instanceof Claim && this.key.equals(other.key) && this.authority === other.authority
+      && this.owner === other.owner && this.managed.length === other.managed.length
+      && this.managed.every((field, i) => field === other.managed[i]) && this.revision === other.revision
+      && this.digest === other.digest && this.actor === other.actor && this.approval === other.approval
+      && this.at === other.at;
+  }
+
+  toString() { return `${this.key} owner=${this.owner}`; }
+}
+
+const claimOf = raw => raw === null ? null : new Claim(keyBrand, raw);
 
 /** A preview: the changes, the units and the blockers. It never changes. */
 export class Preview {
@@ -577,10 +632,60 @@ export class Device {
     return this.#sync ? new View(result) : result.then(raw => new View(raw));
   }
 
-  /** A transaction on the device. No I/O. */
-  transaction({ requestId = null } = {}) {
+  /**
+   * A transaction on the device. No I/O. With an `owner`, it changes objects for that owner: a claim of another owner
+   * is a blocker. Without one, it changes only unclaimed objects.
+   */
+  transaction({ requestId = null, owner = null } = {}) {
     const raw = unwrap(native().deviceTransaction(this.#handle, requestId));
+    if (owner !== null && owner !== undefined) {
+      try {
+        unwrap(native().txSetOwner(raw[0], String(owner)));
+      } catch (error) {
+        native().close(raw[0]);
+        throw error;
+      }
+    }
     return new Transaction(keyBrand, raw, this.#handle, this.#sync);
+  }
+
+  /**
+   * Records ownership claims of existing objects, with no change to their fields: the live revision, the `managed`
+   * fields (none is the full object), the `actor` and the `approval`. With `expected`, a view of the review, each
+   * object must be as that view read it. All claims are written, or none. It gives a `Claim` for each key.
+   *
+   * A `NotFoundError` (`bigip.adopt.absent`) is for an object that is not present, a `StaleError`
+   * (`bigip.adopt.changed`) for an object that changed since `expected`, and a `ConflictError`
+   * (`bigip.ownership.other`) for an object of another owner.
+   */
+  adopt(keys, { owner, actor, approval, managed = [], expected = null, ...options } = {}) {
+    const names = [...keys].map(key => [keyOf(key).kind, key.name]);
+    let view = null;
+    if (expected !== null && expected !== undefined) {
+      if (!(expected instanceof View)) throw new TypeError("expected is a View from device.load");
+      view = nativeView(expected);
+      if (view === null) throw new TypeError("expected is a View from device.load");
+    }
+    const claims = raw => Object.freeze(raw.map(claimOf));
+    const result = io(this.#sync, options, (sync, call) =>
+      native().deviceAdopt(sync, call, this.#handle, names, owner, path(managed), actor, approval, view));
+    return this.#sync ? claims(result) : result.then(claims);
+  }
+
+  /** The `Claim` of each key, or null. It reads the journal only, with no I/O on the device. */
+  claims(keys) {
+    const names = [...keys].map(key => [keyOf(key).kind, key.name]);
+    return Object.freeze(unwrap(native().deviceClaims(this.#handle, names)).map(claimOf));
+  }
+
+  /**
+   * Ends the management of objects by their owner, and leaves the objects in place. It gives the `Claim` that ended
+   * for each key. A `NotFoundError` (`bigip.ownership.none`) is for an object with no claim. It reads and writes the
+   * journal only, with no I/O on the device.
+   */
+  relinquish(keys, { owner, actor, approval } = {}) {
+    const names = [...keys].map(key => [keyOf(key).kind, key.name]);
+    return Object.freeze(unwrap(native().deviceRelinquish(this.#handle, names, owner, actor, approval)).map(claimOf));
   }
 
   /** A transaction from the stored form of a preview. Qualify reads again. */

@@ -9,7 +9,7 @@ import "../adaptor/native.mjs";
 import { OpenAdaptor, dispose } from "../adaptor/front.mjs";
 
 export {
-  Device, FixtureDevice, Key, ObservedObject, Outcome, Pending, Prepared, Preview, Profile, Providers, Run,
+  Claim, Device, FixtureDevice, Key, ObservedObject, Outcome, Pending, Prepared, Preview, Profile, Providers, Run,
   Transaction, View,
 } from "../adaptor/front.mjs";
 export {

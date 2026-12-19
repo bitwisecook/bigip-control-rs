@@ -60,7 +60,10 @@ try {
 - `Field` and `Value` are discriminated unions. Test `state`, then `type`.
 - Each call that does I/O returns a `Promise`. Only the functions that you give
   can return a value or a `Promise`.
-- `bigint` holds each 64-bit integer.
+- `bigint` holds each 64-bit integer, such as `Claim.revision`.
+- `device.adopt` takes `AdoptOptions` and gives `readonly Claim[]`.
+  `device.claims` gives `readonly (Claim | null)[]`. `device.transaction` takes
+  `TransactionOptions`, with `owner`.
 - `error.class` is a string union of the classes of the
   [taxonomy](../../docs/design/errors.md#one-taxonomy).
 

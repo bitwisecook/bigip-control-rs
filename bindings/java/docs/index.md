@@ -80,6 +80,15 @@ try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)),
 - **Edits.** `set`, `clear`, `pending`, `add`, `delete`, `converge` and `secret` do
   no I/O. `stored` gives the preview as JSON, and `device.restore` reads it, also in
   another adaptor.
+- **Ownership.** `device.adopt(keys, Adoption.of(owner, actor, approval))` records a
+  `Claim` of each existing object in the journal. It writes nothing to the device.
+  `.managed(fields)` limits the claim to these fields. `.expected(view)` compares
+  each object with the view of the review: a change gives `StaleException` with
+  `bigip.adopt.changed`. `device.claims(keys)` reads the claims, and
+  `device.relinquish(keys, owner, actor, approval)` ends them. `tx.setOwner(owner)`
+  makes a transaction change objects for that owner. A claim of another owner is the
+  blocker `bigip.ownership.other`, and a commit throws `ConflictException`. A
+  transaction with no owner changes only unclaimed objects.
 - **Steps with no inverse.** `preview().irreversible()` lists each step that a
   revert cannot undo, such as a secret write with no record of the old secret.
   Submit and commit refuse them with `bigip.qualify.irreversible` until

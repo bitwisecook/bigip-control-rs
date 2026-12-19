@@ -240,6 +240,21 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
     }
 
     /**
+     * Changes objects for an owner. A claim of another owner is a blocker of the preview, and a
+     * commit fails with {@code bigip.ownership.other}. Without an owner, a transaction changes only
+     * unclaimed objects. No I/O.
+     *
+     * @param owner owner, such as an application
+     */
+    public void setOwner(String owner) {
+        var text = NativeText.encode(owner, "owner");
+        handle.use(tx -> {
+            Front.Native.transactionSetOwner(tx, text);
+            return null;
+        });
+    }
+
+    /**
      * Sets how long a prepared transaction waits for the program. When this time is over, the run
      * aborts. No I/O.
      *

@@ -7,7 +7,7 @@ export {
   ProjectionError, Rule, VirtualReadback, VirtualServer, WideIp,
 } from "./adaptor.mjs";
 export {
-  Device, FixtureDevice, Key, ObservedObject, Outcome, Pending, Prepared, Preview, Profile, Providers, Run,
+  Claim, Device, FixtureDevice, Key, ObservedObject, Outcome, Pending, Prepared, Preview, Profile, Providers, Run,
   Transaction, View,
 } from "./front.mjs";
 export {

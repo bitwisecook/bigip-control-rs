@@ -26,7 +26,7 @@
 #include <string.h>
 
 /* Kinds of handle. */
-enum { H_FIXTURE = 1, H_ADAPTOR, H_DEVICE, H_TX, H_RUN, H_OUTCOME, H_CALL, H_PREPARED };
+enum { H_FIXTURE = 1, H_ADAPTOR, H_DEVICE, H_TX, H_RUN, H_OUTCOME, H_CALL, H_PREPARED, H_VIEW };
 
 /* A bigip_call with a count of references: the value of JavaScript, and each job that uses it. */
 typedef struct {
@@ -76,6 +76,7 @@ static void free_pointer(uint32_t type, void *ptr) {
     case H_OUTCOME: bigip_outcome_free(ptr); break;
     case H_CALL: wait_call_release(ptr); break;
     case H_PREPARED: bigip_prepared_free(ptr); break;
+    case H_VIEW: bigip_view_free(ptr); break;
     default: break;
     }
 }
@@ -1018,11 +1019,55 @@ static napi_value slot_pending(napi_env env, napi_callback_info info) {
     return result;
 }
 
+/* A claim: { authority, kind, name, owner, managed, revision (a bigint or null), digest, actor, approval, at },
+ * or null. */
+static napi_value claim_value(napi_env env, const bigip_claim *claim) {
+    napi_value object, managed, revision, at;
+    if (claim == NULL) {
+        napi_get_null(env, &object);
+        return object;
+    }
+    const bigip_key *key = bigip_claim_key(claim);
+    napi_create_object(env, &object);
+    set_text(env, object, "authority", bigip_claim_authority(claim));
+    set_text(env, object, "kind", bigip_key_kind(key));
+    set_text(env, object, "name", bigip_key_name(key));
+    set_text(env, object, "owner", bigip_claim_owner(claim));
+    const size_t count = bigip_claim_managed_count(claim);
+    napi_create_array_with_length(env, count, &managed);
+    for (size_t i = 0; i < count; ++i) {
+        napi_set_element(env, managed, (uint32_t)i, string_or_null(env, bigip_claim_managed_at(claim, i)));
+    }
+    napi_set_named_property(env, object, "managed", managed);
+    uint64_t number;
+    if (bigip_claim_revision(claim, &number)) napi_create_bigint_uint64(env, number, &revision);
+    else napi_get_null(env, &revision);
+    napi_set_named_property(env, object, "revision", revision);
+    set_text(env, object, "digest", bigip_claim_digest(claim));
+    set_text(env, object, "actor", bigip_claim_actor(claim));
+    set_text(env, object, "approval", bigip_claim_approval(claim));
+    napi_create_double(env, (double)bigip_claim_at(claim), &at);
+    napi_set_named_property(env, object, "at", at);
+    return object;
+}
+
+/* One claim, or null, for each key. */
+static napi_value claims_value(napi_env env, const bigip_claims *claims) {
+    napi_value list;
+    const size_t count = bigip_claims_count(claims);
+    napi_create_array_with_length(env, count, &list);
+    for (size_t i = 0; i < count; ++i) {
+        napi_set_element(env, list, (uint32_t)i, claim_value(env, bigip_claims_at(claims, i)));
+    }
+    return list;
+}
+
 /* Jobs: one call that can do I/O. */
 
 enum {
     OP_OPEN = 1, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE,
-    OP_STATUS, OP_OUTCOME, OP_STOP, OP_REVERT, OP_RUN, OP_RECOVER, OP_PREPARED_COMMIT, OP_PREPARED_STOP
+    OP_STATUS, OP_OUTCOME, OP_STOP, OP_REVERT, OP_RUN, OP_RECOVER, OP_PREPARED_COMMIT, OP_PREPARED_STOP,
+    OP_ADOPT
 };
 
 typedef struct {
@@ -1041,6 +1086,10 @@ typedef struct {
     size_t key_count;
     /* OP_RUN */
     const char *id;
+    /* OP_ADOPT: the keys of OP_LOAD, and the view of the review, which the job holds until it ends */
+    bigip_adoption adoption;
+    handle *view;
+    napi_ref view_ref;
     /* the result */
     bigip_result result;
     bigip_error *error;
@@ -1114,6 +1163,12 @@ static void execute(job *self) {
     case OP_RECOVER:
         self->result = bigip_adaptor_recover(subject, call, (bigip_run_statuses **)&self->out, error);
         break;
+    case OP_ADOPT:
+        self->adoption.call = call;
+        self->adoption.expected = self->view != NULL ? self->view->ptr : NULL;
+        self->result = bigip_device_adopt(subject, (const bigip_key *const *)self->keys, self->key_count,
+                                          &self->adoption, (bigip_claims **)&self->out, error);
+        break;
     default:
         break;
     }
@@ -1126,6 +1181,10 @@ static void job_free(napi_env env, job *self) {
             release_use(self->subject);
             napi_delete_reference(env, self->subject_ref);
         }
+    }
+    if (self->view != NULL && env != NULL) {
+        release_use(self->view);
+        napi_delete_reference(env, self->view_ref);
     }
     for (size_t i = 0; i < self->key_count; ++i) bigip_key_free(self->keys[i]);
     wait_call_release(self->call);
@@ -1153,9 +1212,16 @@ static napi_value job_value(napi_env env, job *self) {
     napi_value value = NULL;
     switch (self->op) {
     case OP_OPEN: value = wrap(env, H_ADAPTOR, out); break;
-    case OP_LOAD:
+    case OP_LOAD: {
+        /* The view keeps the native view, for an adoption that compares with it. */
         value = view_value(env, out);
-        bigip_view_free(out);
+        napi_value kept = wrap(env, H_VIEW, out);
+        if (kept != NULL) napi_set_named_property(env, value, "handle", kept);
+        break;
+    }
+    case OP_ADOPT:
+        value = claims_value(env, out);
+        bigip_claims_free(out);
         break;
     case OP_QUALIFY:
         value = preview_value(env, out);
@@ -1740,6 +1806,183 @@ static napi_value device_restore(napi_env env, napi_callback_info info) {
     const bigip_result result = bigip_device_restore(device->ptr, stored, &tx, &error);
     arena_free(&texts);
     return result == BIGIP_SUCCEEDED ? pair(env, NULL, transaction_value(env, tx)) : failed(env, error);
+}
+
+/* Ownership. */
+
+/*
+ * The keys of a device from [[kind, name], ...]. False with a pending exception. True with *keys NULL and the
+ * error for a key that the library refused. The caller frees the keys with keys_free().
+ */
+static bool keys_arg(napi_env env, const handle *device, napi_value list, arena *texts, bigip_key ***keys,
+                     size_t *count, bigip_error **error) {
+    bool array = false;
+    uint32_t length = 0;
+    *keys = NULL;
+    *count = 0;
+    if (napi_is_array(env, list, &array) != napi_ok || !array || napi_get_array_length(env, list, &length) != napi_ok) {
+        napi_throw_type_error(env, NULL, "expected an array of keys");
+        return false;
+    }
+    bigip_key **made = keep(texts, calloc(length ? length : 1, sizeof *made));
+    if (made == NULL) {
+        napi_throw_error(env, NULL, "there is not sufficient memory");
+        return false;
+    }
+    for (uint32_t i = 0; i < length; ++i) {
+        napi_value entry, kind, name;
+        if (napi_get_element(env, list, i, &entry) != napi_ok || napi_get_element(env, entry, 0, &kind) != napi_ok ||
+            napi_get_element(env, entry, 1, &name) != napi_ok ||
+            !key_arg(env, device, kind, name, texts, &made[i], error)) {
+            for (uint32_t j = 0; j < i; ++j) bigip_key_free(made[j]);
+            return false;
+        }
+        if (made[i] == NULL) {
+            for (uint32_t j = 0; j < i; ++j) bigip_key_free(made[j]);
+            return true;
+        }
+    }
+    *keys = made;
+    *count = length;
+    return true;
+}
+
+static void keys_free(bigip_key **keys, size_t count) {
+    for (size_t i = 0; keys != NULL && i < count; ++i) bigip_key_free(keys[i]);
+}
+
+/* The value of a library error as the call of its form gives it: [error, null], or a Promise of it. */
+static napi_value refused(napi_env env, bigip_error *error, bool sync) {
+    napi_value value = failed(env, error);
+    if (sync) return value;
+    napi_deferred deferred;
+    napi_value promise;
+    napi_create_promise(env, &deferred, &promise);
+    napi_resolve_deferred(env, deferred, value);
+    return promise;
+}
+
+/* deviceAdopt(sync, call, device, keys, owner, managed, actor, approval, view|null): keys are [kind, name]. */
+static napi_value device_adopt(napi_env env, napi_callback_info info) {
+    size_t count = 9;
+    napi_value args[9];
+    bool sync;
+    wait_call *call;
+    if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count < 9 ||
+        !form_of(env, args, &sync, &call)) {
+        return NULL;
+    }
+    job *self = new_job(env, OP_ADOPT, args[2], H_DEVICE);
+    if (self == NULL) return NULL;
+    self->call = wait_call_retain(call);
+    bigip_error *error = NULL;
+    if (!keys_arg(env, self->subject, args[3], &self->texts, &self->keys, &self->key_count, &error)) {
+        job_free(env, self);
+        return NULL;
+    }
+    if (self->keys == NULL) {
+        job_free(env, self);
+        return refused(env, error, sync);
+    }
+    if ((self->adoption.owner = text_arg(env, args[4], &self->texts)) == NULL ||
+        !texts_arg(env, args[5], &self->texts, (const char ***)&self->adoption.managed,
+                   &self->adoption.managed_count) ||
+        (self->adoption.actor = text_arg(env, args[6], &self->texts)) == NULL ||
+        (self->adoption.approval = text_arg(env, args[7], &self->texts)) == NULL) {
+        job_free(env, self);
+        return NULL;
+    }
+    if (!is_nullish(env, args[8])) {
+        handle *view = handle_of(env, args[8], H_VIEW);
+        if (view == NULL || napi_create_reference(env, args[8], 1, &self->view_ref) != napi_ok) {
+            job_free(env, self);
+            return NULL;
+        }
+        ++view->busy;
+        self->view = view;
+    }
+    return run_job(env, self, sync);
+}
+
+/* deviceClaims(device, keys) gives one claim, or null, for each key. It reads the journal only. */
+static napi_value device_claims(napi_env env, napi_callback_info info) {
+    ARGS(2)
+    arena texts = {0};
+    bigip_key **keys = NULL;
+    size_t key_count = 0;
+    bigip_error *error = NULL;
+    handle *device = handle_of(env, args[0], H_DEVICE);
+    if (device == NULL || !keys_arg(env, device, args[1], &texts, &keys, &key_count, &error)) {
+        arena_free(&texts);
+        return NULL;
+    }
+    napi_value value;
+    bigip_claims *claims = NULL;
+    if (keys == NULL) {
+        value = failed(env, error);
+    } else if (bigip_device_claims(device->ptr, (const bigip_key *const *)keys, key_count, &claims, &error) !=
+               BIGIP_SUCCEEDED) {
+        value = failed(env, error);
+    } else {
+        value = pair(env, NULL, claims_value(env, claims));
+    }
+    bigip_claims_free(claims);
+    keys_free(keys, key_count);
+    arena_free(&texts);
+    return value;
+}
+
+/* deviceRelinquish(device, keys, owner, actor, approval) gives the claim that ended for each key. */
+static napi_value device_relinquish(napi_env env, napi_callback_info info) {
+    ARGS(5)
+    arena texts = {0};
+    bigip_key **keys = NULL;
+    size_t key_count = 0;
+    bigip_error *error = NULL;
+    bigip_adoption adoption;
+    memset(&adoption, 0, sizeof adoption);
+    handle *device = handle_of(env, args[0], H_DEVICE);
+    if (device == NULL || !keys_arg(env, device, args[1], &texts, &keys, &key_count, &error)) {
+        arena_free(&texts);
+        return NULL;
+    }
+    if (keys != NULL && ((adoption.owner = text_arg(env, args[2], &texts)) == NULL ||
+                         (adoption.actor = text_arg(env, args[3], &texts)) == NULL ||
+                         (adoption.approval = text_arg(env, args[4], &texts)) == NULL)) {
+        keys_free(keys, key_count);
+        arena_free(&texts);
+        return NULL;
+    }
+    napi_value value;
+    bigip_claims *claims = NULL;
+    if (keys == NULL) {
+        value = failed(env, error);
+    } else if (bigip_device_relinquish(device->ptr, (const bigip_key *const *)keys, key_count, &adoption, &claims,
+                                       &error) != BIGIP_SUCCEEDED) {
+        value = failed(env, error);
+    } else {
+        value = pair(env, NULL, claims_value(env, claims));
+    }
+    bigip_claims_free(claims);
+    keys_free(keys, key_count);
+    arena_free(&texts);
+    return value;
+}
+
+/* txSetOwner(tx, owner): the transaction changes objects for the owner. */
+static napi_value tx_set_owner(napi_env env, napi_callback_info info) {
+    ARGS(2)
+    arena texts = {0};
+    handle *tx = handle_of(env, args[0], H_TX);
+    char *owner = tx != NULL ? text_arg(env, args[1], &texts) : NULL;
+    if (owner == NULL) {
+        arena_free(&texts);
+        return NULL;
+    }
+    bigip_error *error = NULL;
+    const bigip_result result = bigip_transaction_set_owner(tx->ptr, owner, &error);
+    arena_free(&texts);
+    return result == BIGIP_SUCCEEDED ? pair(env, NULL, NULL) : failed(env, error);
 }
 
 /* The parts of an edit: the transaction, the device, the kind and the name of the key. */
@@ -2333,7 +2576,9 @@ static bool front_init(napi_env env, napi_value exports) {
     } functions[] = {
         {"adaptorOpen", adaptor_open}, {"adaptorDevice", adaptor_device}, {"adaptorRun", adaptor_run},
         {"adaptorRecover", adaptor_recover}, {"deviceKey", device_key}, {"deviceLoad", device_load},
-        {"deviceTransaction", device_transaction}, {"deviceRestore", device_restore}, {"txSet", tx_set},
+        {"deviceTransaction", device_transaction}, {"deviceRestore", device_restore}, {"deviceAdopt", device_adopt},
+        {"deviceClaims", device_claims}, {"deviceRelinquish", device_relinquish}, {"txSetOwner", tx_set_owner},
+        {"txSet", tx_set},
         {"txClear", tx_clear}, {"txPending", tx_pending}, {"txAdd", tx_add}, {"txDelete", tx_delete},
         {"txActivation", tx_activation},
         {"txConverge", tx_converge}, {"txSecret", tx_secret}, {"txStored", tx_stored}, {"txPreview", tx_preview},

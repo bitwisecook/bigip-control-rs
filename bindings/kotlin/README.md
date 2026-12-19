@@ -82,6 +82,14 @@ device.transaction {
 - **Activation.** `activation(key, "in-place")` changes a WAF policy or an access
   profile that traffic uses before the switch, with no copy, and
   `preview().inPlace()` lists it. `"copy"` stages a copy and switches to it.
+- **Ownership.** `adopt(keys, owner, actor, approval, managed, expected)` is a
+  `suspend fun`. It records a `Claim` of each existing object in the journal, and
+  writes nothing to the device. With `expected`, a change since that view throws
+  `StaleException` with `bigip.adopt.changed`. `claims(keys)` and
+  `relinquish(keys, owner, actor, approval)` read and write only the journal, so they
+  do not suspend. `transaction(owner = "shop")` changes objects for that owner: a
+  claim of another owner is the blocker `bigip.ownership.other`, and a commit throws
+  `ConflictException`. A transaction with no owner changes only unclaimed objects.
 - **Prepare.** `prepare()` locks, runs each step before the switch, and gives a
   `Prepared` with its `run` and `preview`. `commit()` sends the switch, and `stop()`
   aborts the run and gives up the locks. One of them uses the handle up: a second use

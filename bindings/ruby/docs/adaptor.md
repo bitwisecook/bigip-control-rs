@@ -61,8 +61,12 @@ the view keeps the value of the first driver.
 | `device.authority` | The authority |
 | `device.key(kind, path)` | A `Key`. No I/O. Two keys with the same kind and name are equal. |
 | `device.load(kind: nil, keys: [], follow: [], whole: false, timeout: nil)` | A `View`. Give a kind, or keys, or both. |
-| `device.transaction(request_id: nil)` | A `Transaction`. No I/O. |
+| `device.transaction(request_id: nil, owner: nil)` | A `Transaction`. No I/O. With an owner, a claim of another owner is the blocker `bigip.ownership.other`. With no owner, only unclaimed objects change. |
 | `device.restore(stored)` | A `Transaction` from `tx.stored`, as a `Hash` or JSON text |
+| `device.adopt(keys, owner:, actor:, approval:, managed: [], expected: nil, timeout: nil)` | A `Claim` for each key, in the journal. No write to the device. With `expected`, a change since that `View` raises `StaleError` with `bigip.adopt.changed`. |
+| `device.claims(keys)` | The `Claim` of each key, or `nil`. Reads the journal only. |
+| `device.relinquish(keys, owner:, actor:, approval:)` | Ends the claims, and gives them. No claim raises `NotFoundError` with `bigip.ownership.none`. |
+| `claim.key`, `.owner`, `.managed`, `.revision`, `.digest`, `.actor`, `.approval`, `.at` | `managed` is empty for the full object. `revision` can be `nil`. |
 | `view.get(key)`, `view[key]`, `view.fetch(key)` | The `Observation`, `nil`, or `KeyError` from `fetch` |
 | `view.each`, `view.size`, `view.keys` | `View` is `Enumerable` |
 | `observation.key`, `.source`, `.presence`, `.revision` | `presence` is `:present`, `:absent` or `:unknown` |

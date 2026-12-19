@@ -270,7 +270,46 @@ final class Front {
             var observed = observation(item, others);
             objects.put(observed.key(), observed);
         }
-        return new View(text(parts[0]), objects, differences);
+        return new View(text(parts[0]), objects, differences, parts[3] == null ? 0 : number(parts[3]));
+    }
+
+    /**
+     * Reads a view, and frees its native view if the read fails. The view owns the native view
+     * after the read.
+     */
+    static View ownedView(Object tree) {
+        try {
+            return view(tree);
+        } catch (RuntimeException | Error failed) {
+            var parts = (Object[]) tree;
+            if (parts != null && parts[3] != null) Native.viewFree(number(parts[3]));
+            throw failed;
+        }
+    }
+
+    /** Reads a claim: {kind, name, authority, owner, managed, revision or null, digest, actor, approval, at}. */
+    static Claim claim(Object tree) {
+        if (tree == null) return null;
+        var parts = (Object[]) tree;
+        var managed = new ArrayList<String>();
+        for (var name : (Object[]) parts[4]) managed.add(text(name));
+        return new Claim(text(parts[2]), new Key(text(parts[0]), text(parts[1])), text(parts[3]), managed,
+            parts[5] == null ? OptionalLong.empty() : OptionalLong.of(number(parts[5])), text(parts[6]),
+            text(parts[7]), text(parts[8]), number(parts[9]));
+    }
+
+    /** Reads the claims of a call that gives one claim for each key. */
+    static List<Claim> claims(Object[] trees) {
+        var claims = new ArrayList<Claim>();
+        for (var tree : trees) claims.add(claim(tree));
+        return List.copyOf(claims);
+    }
+
+    /** Reads the claims of a call that gives a claim or none for each key. */
+    static List<Optional<Claim>> someClaims(Object[] trees) {
+        var claims = new ArrayList<Optional<Claim>>();
+        for (var tree : trees) claims.add(Optional.ofNullable(claim(tree)));
+        return List.copyOf(claims);
     }
 
     /** The fields of a native error, from the record that the native library gives. */
@@ -390,9 +429,17 @@ final class Front {
                                           byte[][] follow, boolean whole, long call);
         static native long deviceTransaction(long device, byte[] requestId);
         static native long deviceRestore(long device, byte[] stored);
+        static native Object[] deviceAdopt(long device, byte[][] keyKinds, byte[][] keyNames, byte[] owner,
+                                           byte[][] managed, byte[] actor, byte[] approval, long view, long call);
+        static native Object[] deviceClaims(long device, byte[][] keyKinds, byte[][] keyNames);
+        static native Object[] deviceRelinquish(long device, byte[][] keyKinds, byte[][] keyNames, byte[] owner,
+                                                byte[] actor, byte[] approval);
+
+        static native void viewFree(long view);
 
         static native void transactionFree(long tx);
         static native byte[] transactionRequestId(long tx);
+        static native void transactionSetOwner(long tx, byte[] owner);
         static native void transactionSet(long tx, long device, byte[] kind, byte[] name, byte[][] path, Object value);
         static native void transactionClear(long tx, long device, byte[] kind, byte[] name, byte[][] path);
         static native void transactionPending(long tx, long device, byte[] kind, byte[] name, byte[][] path,

@@ -10,7 +10,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import * as main from "../../index.mjs";
 import {
   Adaptor, BigipError, ConflictError, FixtureDevice, InvalidError, Prepared, Profile, Providers, SecretToken,
-  UnsupportedError, WaitTimeoutError,
+  StaleError, UnsupportedError, WaitTimeoutError,
 } from "../../sync/index.mjs";
 
 // The front door needs the native module, which tools/node_binding.py builds.
@@ -263,4 +263,27 @@ test("a sync limit before the admission ends the request", { skip }, async () =>
   assert.equal(lab.commits, 0);
   assert.equal(lab.writes, 0);
   adaptor.close();
+});
+
+test("a sync adoption claims, blocks another owner and relinquishes", { skip }, () => {
+  const lab = fixture();
+  const device = Adaptor.open({ "east-a": Profile.rest(lab) }).device("east-a");
+  const pool = device.key("ltm/pool", POOL);
+  const review = device.load({ keys: [pool] });
+  const adoption = { owner: "shop", managed: ["members"], actor: "ops", approval: "CHG-1" };
+  const [claim] = device.adopt([pool], { ...adoption, expected: review, timeout: 10_000 });
+  assert.equal(claim.owner, "shop");
+  assert.ok(device.claims([pool])[0].equals(claim));
+  assert.equal(lab.writes, 0);
+  const other = device.transaction({ owner: "billing" });
+  other.set(pool, ["members", WEB1, "ratio"], 5);
+  assert.throws(() => other.commit(), error => error instanceof ConflictError && error.code === "bigip.ownership.other");
+  const tx = device.transaction({ owner: "shop" });
+  tx.set(pool, ["members", WEB1, "ratio"], 5);
+  assert.ok(tx.commit().committed);
+  assert.throws(() => device.adopt([pool], { ...adoption, expected: review }),
+    error => error instanceof StaleError && error.code === "bigip.adopt.changed");
+  const [gone] = device.relinquish([pool], { owner: "shop", actor: "ops", approval: "CHG-2" });
+  assert.equal(gone.owner, "shop");
+  assert.deepEqual(device.claims([pool]), [null]);
 });

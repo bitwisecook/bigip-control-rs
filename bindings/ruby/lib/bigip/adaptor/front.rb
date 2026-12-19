@@ -337,14 +337,47 @@ module BigIP
     # that a link path of +follow+ reaches. With +whole+, the account sees every partition, so a
     # missing object is absent.
     def load(kind: nil, keys: [], follow: [], whole: false, timeout: nil)
-      authority, observations, differences = native_load(kind, Array(keys), Array(follow), whole ? true : false,
-                                                         Front.milliseconds(timeout))
-      View.__send__(:new, authority, observations, differences)
+      authority, observations, differences, handle = native_load(kind, Array(keys), Array(follow),
+                                                                 whole ? true : false, Front.milliseconds(timeout))
+      View.__send__(:new, authority, observations, differences, handle)
     end
 
-    # A Transaction on this device. No I/O. The request ID finds the same run again.
-    def transaction(request_id: nil)
-      native_transaction(request_id&.to_s)
+    # A Transaction on this device. No I/O. The request ID finds the same run again. With an
+    # +owner+, it changes objects for that owner: a claim of another owner is a blocker. Without
+    # one, it changes only unclaimed objects.
+    def transaction(request_id: nil, owner: nil)
+      tx = native_transaction(request_id&.to_s)
+      tx.__send__(:native_set_owner, owner.to_s) unless owner.nil?
+      tx
+    end
+
+    # Records ownership claims of existing objects, with no change to their fields: the live
+    # revision, the +managed+ fields (none is the full object), the +actor+ and the +approval+.
+    # With +expected+, a View of the review, each object must be as that view read it. All claims
+    # are written, or none. Returns a Claim for each key.
+    #
+    # Raises NotFoundError (bigip.adopt.absent) for an object that is not present, StaleError
+    # (bigip.adopt.changed) for an object that changed since +expected+, and ConflictError
+    # (bigip.ownership.other) for an object of another owner.
+    def adopt(keys, owner:, actor:, approval:, managed: [], expected: nil, timeout: nil)
+      unless expected.nil? || expected.is_a?(View)
+        raise TypeError, "expected a BigIP::View, not #{expected.class}"
+      end
+
+      native_adopt(Array(keys), owner, Array(managed), actor, approval, expected&.native_handle,
+                   Front.milliseconds(timeout))
+    end
+
+    # The Claim of each key, or nil. Reads the journal only.
+    def claims(keys)
+      native_claims(Array(keys))
+    end
+
+    # Ends the management of objects by their owner, and leaves the objects in place. Returns the
+    # Claim that ended for each key. Raises NotFoundError (bigip.ownership.none) for an object
+    # with no claim. Reads and writes the journal only.
+    def relinquish(keys, owner:, actor:, approval:)
+      native_relinquish(Array(keys), owner, actor, approval)
     end
 
     # A Transaction from the stored form of a preview: a Hash, or its JSON text. Qualify reads
@@ -525,14 +558,20 @@ module BigIP
     # in key order, the parts after their object.
     attr_reader :differences
 
-    def initialize(authority, observations, differences)
+    def initialize(authority, observations, differences, handle = nil)
       @authority = authority
       @observations = observations
       @index = observations.map { |observation| [observation.key, observation] }.to_h.freeze
       @differences = SourceDifference.from_entries(differences)
+      @handle = handle
       freeze
     end
     private_class_method :new
+
+    # The native view, for Device#adopt. Raises ArgumentError for a view that is not from a load.
+    def native_handle # :nodoc:
+      @handle or raise ArgumentError, "the view is not from a load"
+    end
 
     def each(&block)
       return enum_for(:each) { size } unless block
@@ -568,6 +607,60 @@ module BigIP
 
     def inspect
       "#<#{self.class} #{authority} size=#{size}>"
+    end
+  end
+
+  # An ownership claim of one object, in the journal of the adaptor. Device#adopt, Device#claims
+  # and Device#relinquish give it. Two claims with the same values are equal.
+  class Claim
+    # The authority of the device.
+    attr_reader :authority
+    # The Key of the object.
+    attr_reader :key
+    # The owner, such as an application.
+    attr_reader :owner
+    # A frozen Array of the fields that the owner manages. Empty for the full object.
+    attr_reader :managed
+    # The revision of the object at the adoption, or nil.
+    attr_reader :revision
+    # The digest of the object at the adoption.
+    attr_reader :digest
+    # Who adopted it.
+    attr_reader :actor
+    # The approval of the adoption, such as a change ticket.
+    attr_reader :approval
+    # Seconds since 1970 of the adoption.
+    attr_reader :at
+
+    def initialize(authority, key, owner, managed, revision, digest, actor, approval, at)
+      @authority = authority
+      @key = key
+      @owner = owner
+      @managed = managed
+      @revision = revision
+      @digest = digest
+      @actor = actor
+      @approval = approval
+      @at = at
+      freeze
+    end
+    private_class_method :new
+
+    def to_a
+      [authority, key, owner, managed, revision, digest, actor, approval, at]
+    end
+
+    def ==(other)
+      other.is_a?(Claim) && to_a == other.to_a
+    end
+    alias eql? ==
+
+    def hash
+      to_a.hash
+    end
+
+    def inspect
+      "#<#{self.class} #{key} owner=#{owner}>"
     end
   end
 

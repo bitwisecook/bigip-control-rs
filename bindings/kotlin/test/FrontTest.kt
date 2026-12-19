@@ -9,6 +9,9 @@ import io.github.bitwisecook.bigip.adaptor.Desired
 import io.github.bitwisecook.bigip.adaptor.Presence
 import io.github.bitwisecook.bigip.adaptor.Value
 import io.github.bitwisecook.bigip.errors.BigipException
+import io.github.bitwisecook.bigip.errors.ConflictException
+import io.github.bitwisecook.bigip.errors.NotFoundException
+import io.github.bitwisecook.bigip.errors.StaleException
 import io.github.bitwisecook.bigip.errors.InvalidException
 import io.github.bitwisecook.bigip.kotlin.Adaptor
 import io.github.bitwisecook.bigip.kotlin.Driver
@@ -332,8 +335,55 @@ suspend fun anOrderedProfileReadsAndWritesThroughItsFirstDriver() {
     }
 }
 
+suspend fun anAdoptionClaimsAndBlocksAnotherOwner() {
+    val journal = java.nio.file.Files.createTempDirectory("bigip-kotlin-adopt")
+    fixture().use { lab ->
+        val before = lab.writes()
+        Adaptor.open(mapOf("east-a" to Profile.fixture(lab)), Providers.journal(journal)).use { adaptor ->
+            val device = adaptor.device("east-a")
+            val pool = device.key("ltm/pool", POOL)
+            val review = device.load(pool)
+            val (claim) = device.adopt(listOf(pool), "shop", "ops", "CHG-1", listOf("members"), review)
+            check(claim.owner() == "shop" && claim.managed() == listOf("members") && claim.key() == pool)
+            check(claim.actor() == "ops" && claim.approval() == "CHG-1" && claim.revision().isPresent)
+            Adaptor.open(mapOf("east-a" to Profile.fixture(lab)), Providers.journal(journal)).use { later ->
+                check(later.device("east-a").claims(listOf(pool)) == listOf(claim))
+            }
+            check(lab.writes() == before) { "an adoption writes nothing" }
+
+            for (owner in listOf(null, "billing")) {
+                device.transaction(owner = owner) {
+                    set(pool, ratioPath(WEB1), 5L)
+                    load()
+                    check(preview().blockerCodes() == listOf("bigip.ownership.other")) { preview().blockerCodes().toString() }
+                    val refused = expect<ConflictException> { commit() }
+                    check(refused.code() == "bigip.ownership.other") { refused.code() }
+                }
+            }
+            expect<ConflictException> { device.adopt(listOf(pool), "billing", "ops", "CHG-1") }
+            check(ratio(lab, WEB1) == 2L)
+            val outcome = device.transaction(owner = "shop") {
+                set(pool, ratioPath(WEB1), 5L)
+                commit()
+            }
+            check(outcome.committed && ratio(lab, WEB1) == 5L)
+            val (gone) = device.relinquish(listOf(pool), "shop", "ops", "CHG-2")
+            check(gone.owner() == "shop")
+            check(device.claims(listOf(pool)) == listOf(null))
+            val none = expect<NotFoundException> { device.relinquish(listOf(pool), "shop", "ops", "CHG-2") }
+            check(none.code() == "bigip.ownership.none") { none.code() }
+
+            val stale = expect<StaleException> { device.adopt(listOf(pool), "shop", "ops", "CHG-3", expected = review) }
+            check(stale.code() == "bigip.adopt.changed") { stale.code() }
+            val invalid = expect<InvalidException> { device.adopt(listOf(pool), "shop", "ops", "") }
+            check(invalid.code() == "bigip.adopt.invalid") { invalid.code() }
+        }
+    }
+}
+
 fun main() = runBlocking {
     aLoadAndATransactionBlock()
+    anAdoptionClaimsAndBlocksAnotherOwner()
     anOrderedProfileReadsAndWritesThroughItsFirstDriver()
     aPreparedTransactionSwitchesOnCommitOrStops()
     anOwnerThatTrafficUsesChangesByCopyOrInPlace()

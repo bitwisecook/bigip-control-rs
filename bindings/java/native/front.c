@@ -196,10 +196,11 @@ static jobject difference_tree(const jni_context *c, const bigip_difference *dif
     return keep(c, tree);
 }
 
-/* Object[]{authority, Object[] observations, Object[] differences}. */
+/* Object[]{authority, Object[] observations, Object[] differences, Long view}. The load puts the
+ * pointer of the native view in the last entry. */
 static jobject view_tree(const jni_context *c, const bigip_view *view) {
     if (!frame(c)) return NULL;
-    jobjectArray tree = objects(c, 3);
+    jobjectArray tree = objects(c, 4);
     put(c, tree, 0, text(c, bigip_view_authority(view)));
     const size_t count = bigip_view_count(view);
     jobjectArray items = objects(c, count);
@@ -963,8 +964,11 @@ JNIEXPORT jobjectArray FRONT(deviceLoad)(JNIEnv *env, jclass type, jlong device,
         throw_error(env, error);
     } else if (context_init(env, &c)) {
         tree = view_tree(&c, view);
+        /* The view of Java owns the native view, for an adoption that compares with it. */
+        if (tree != NULL) put(&c, tree, 3, box(&c, (int64_t)(intptr_t)view));
+        if (failed(&c)) tree = NULL;
     }
-    bigip_view_free(view);
+    if (tree == NULL) bigip_view_free(view);
 done:
     for (jsize i = 0; keys != NULL && i < key_count; ++i) bigip_key_free(keys[i]);
     arena_free(&a);
@@ -998,6 +1002,163 @@ JNIEXPORT jlong FRONT(deviceRestore)(JNIEnv *env, jclass type, jlong device, jby
     return HANDLE(tx);
 }
 
+JNIEXPORT void FRONT(viewFree)(JNIEnv *env, jclass type, jlong view) {
+    (void)env;
+    (void)type;
+    bigip_view_free(POINTER(bigip_view, view));
+}
+
+// Ownership.
+
+/* Makes the keys of a call. Returns NULL if Java has an exception; the keys that it made are freed. */
+static bigip_key **keys_new(JNIEnv *env, arena *a, jlong device, jobjectArray kinds, jobjectArray names,
+                            size_t *count) {
+    *count = 0;
+    const jsize key_count = kinds == NULL ? 0 : (*env)->GetArrayLength(env, kinds);
+    bigip_key **keys = arena_keep(env, a, calloc((size_t)key_count + 1, sizeof *keys));
+    for (jsize i = 0; keys != NULL && i < key_count; ++i) {
+        jbyteArray kind = (*env)->GetObjectArrayElement(env, kinds, i);
+        jbyteArray name = (*env)->GetObjectArrayElement(env, names, i);
+        keys[i] = key_of(env, device, kind, name);
+        (*env)->DeleteLocalRef(env, kind);
+        (*env)->DeleteLocalRef(env, name);
+        if (keys[i] == NULL) {
+            for (jsize j = 0; j < i; ++j) bigip_key_free(keys[j]);
+            return NULL;
+        }
+    }
+    *count = (size_t)key_count;
+    return keys;
+}
+
+static void keys_free(bigip_key **keys, size_t count) {
+    for (size_t i = 0; keys != NULL && i < count; ++i) bigip_key_free(keys[i]);
+}
+
+/* Object[]{kind, name, authority, owner, Object[] managed, Long revision or null, digest, actor, approval,
+ * Long at}, or NULL for no claim. */
+static jobject claim_tree(const jni_context *c, const bigip_claim *claim) {
+    if (claim == NULL || !frame(c)) return NULL;
+    const bigip_key *key = bigip_claim_key(claim);
+    jobjectArray tree = objects(c, 10);
+    put(c, tree, 0, text(c, bigip_key_kind(key)));
+    put(c, tree, 1, text(c, bigip_key_name(key)));
+    put(c, tree, 2, text(c, bigip_claim_authority(claim)));
+    put(c, tree, 3, text(c, bigip_claim_owner(claim)));
+    const size_t managed_count = bigip_claim_managed_count(claim);
+    jobjectArray managed = objects(c, managed_count);
+    for (size_t i = 0; i < managed_count && !failed(c); ++i) {
+        put(c, managed, i, text(c, bigip_claim_managed_at(claim, i)));
+    }
+    put(c, tree, 4, managed);
+    uint64_t revision = 0;
+    if (bigip_claim_revision(claim, &revision)) put(c, tree, 5, box(c, (int64_t)revision));
+    put(c, tree, 6, text(c, bigip_claim_digest(claim)));
+    put(c, tree, 7, text(c, bigip_claim_actor(claim)));
+    put(c, tree, 8, text(c, bigip_claim_approval(claim)));
+    put(c, tree, 9, box(c, (int64_t)bigip_claim_at(claim)));
+    return keep(c, tree);
+}
+
+/* Object[] with one claim tree, or null, for each key. */
+static jobject claims_tree(const jni_context *c, const bigip_claims *claims) {
+    if (!frame(c)) return NULL;
+    const size_t count = bigip_claims_count(claims);
+    jobjectArray tree = objects(c, count);
+    for (size_t i = 0; i < count && !failed(c); ++i) put(c, tree, i, claim_tree(c, bigip_claims_at(claims, i)));
+    return keep(c, tree);
+}
+
+JNIEXPORT jobjectArray FRONT(deviceAdopt)(JNIEnv *env, jclass type, jlong device, jobjectArray key_kinds,
+                                          jobjectArray key_names, jbyteArray owner, jobjectArray managed,
+                                          jbyteArray actor, jbyteArray approval, jlong view, jlong call) {
+    (void)type;
+    arena a = {0};
+    jobject tree = NULL;
+    size_t key_count = 0;
+    bigip_key **keys = keys_new(env, &a, device, key_kinds, key_names, &key_count);
+    size_t managed_count = 0;
+    const char **fields = arena_texts(env, &a, managed, &managed_count);
+    const bigip_adoption adoption = {
+        .owner = arena_text(env, &a, owner),
+        .managed = fields,
+        .managed_count = managed_count,
+        .actor = arena_text(env, &a, actor),
+        .approval = arena_text(env, &a, approval),
+        .expected = POINTER(const bigip_view, view),
+        .call = CALL(call),
+    };
+    if (keys != NULL && !(*env)->ExceptionCheck(env)) {
+        bigip_claims *claims = NULL;
+        jni_context c;
+        bigip_error *error = NULL;
+        if (bigip_device_adopt(POINTER(bigip_device, device), (const bigip_key *const *)keys, key_count, &adoption,
+                               &claims, &error) != BIGIP_SUCCEEDED) {
+            throw_error(env, error);
+        } else if (context_init(env, &c)) {
+            tree = claims_tree(&c, claims);
+        }
+        bigip_claims_free(claims);
+    }
+    keys_free(keys, key_count);
+    arena_free(&a);
+    return tree;
+}
+
+JNIEXPORT jobjectArray FRONT(deviceClaims)(JNIEnv *env, jclass type, jlong device, jobjectArray key_kinds,
+                                           jobjectArray key_names) {
+    (void)type;
+    arena a = {0};
+    jobject tree = NULL;
+    size_t key_count = 0;
+    bigip_key **keys = keys_new(env, &a, device, key_kinds, key_names, &key_count);
+    if (keys != NULL && !(*env)->ExceptionCheck(env)) {
+        bigip_claims *claims = NULL;
+        jni_context c;
+        bigip_error *error = NULL;
+        if (bigip_device_claims(POINTER(bigip_device, device), (const bigip_key *const *)keys, key_count, &claims,
+                                &error) != BIGIP_SUCCEEDED) {
+            throw_error(env, error);
+        } else if (context_init(env, &c)) {
+            tree = claims_tree(&c, claims);
+        }
+        bigip_claims_free(claims);
+    }
+    keys_free(keys, key_count);
+    arena_free(&a);
+    return tree;
+}
+
+JNIEXPORT jobjectArray FRONT(deviceRelinquish)(JNIEnv *env, jclass type, jlong device, jobjectArray key_kinds,
+                                               jobjectArray key_names, jbyteArray owner, jbyteArray actor,
+                                               jbyteArray approval) {
+    (void)type;
+    arena a = {0};
+    jobject tree = NULL;
+    size_t key_count = 0;
+    bigip_key **keys = keys_new(env, &a, device, key_kinds, key_names, &key_count);
+    const bigip_adoption adoption = {
+        .owner = arena_text(env, &a, owner),
+        .actor = arena_text(env, &a, actor),
+        .approval = arena_text(env, &a, approval),
+    };
+    if (keys != NULL && !(*env)->ExceptionCheck(env)) {
+        bigip_claims *claims = NULL;
+        jni_context c;
+        bigip_error *error = NULL;
+        if (bigip_device_relinquish(POINTER(bigip_device, device), (const bigip_key *const *)keys, key_count,
+                                    &adoption, &claims, &error) != BIGIP_SUCCEEDED) {
+            throw_error(env, error);
+        } else if (context_init(env, &c)) {
+            tree = claims_tree(&c, claims);
+        }
+        bigip_claims_free(claims);
+    }
+    keys_free(keys, key_count);
+    arena_free(&a);
+    return tree;
+}
+
 // The transaction.
 
 JNIEXPORT void FRONT(transactionFree)(JNIEnv *env, jclass type, jlong tx) {
@@ -1009,6 +1170,17 @@ JNIEXPORT void FRONT(transactionFree)(JNIEnv *env, jclass type, jlong tx) {
 JNIEXPORT jbyteArray FRONT(transactionRequestId)(JNIEnv *env, jclass type, jlong tx) {
     (void)type;
     return jni_text(env, bigip_transaction_request_id(POINTER(bigip_transaction, tx)));
+}
+
+JNIEXPORT void FRONT(transactionSetOwner)(JNIEnv *env, jclass type, jlong tx, jbyteArray owner) {
+    (void)type;
+    char *text = jni_copy_text(env, owner);
+    bigip_error *error = NULL;
+    if (text != NULL &&
+        bigip_transaction_set_owner(POINTER(bigip_transaction, tx), text, &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+    }
+    free(text);
 }
 
 /* The parts of one edit: the key, the path, and the memory of the call. */
