@@ -691,7 +691,7 @@ The planner gives semantic operations, such as "set the ratio of this member". I
 
 - A codec can make the footprint wider than the step, for example a write of the whole pool. The preview shows the actual footprint, as the [canonical change example](api/adapter.md#canonical-change-example) says.
 - `qualify` refuses a write until a capability record exists for the operation, the kind, the driver and the build. The list of approved writes in `appliance.rs` becomes such records.
-- Apply, save and activate are three separate operations. `save sys config` and policy apply are never a side effect of another operation. The [apply cycle](#apply-cycles) of a kind is a step of the plan.
+- Apply, save and activate are three separate operations. `save sys config` and policy apply are never a side effect of another operation. When to save is a [decision of the user](#decisions-of-the-user). The [apply cycle](#apply-cycles) of a kind is a step of the plan.
 - The device saves its configuration by itself shortly after a WAF change, with the unsaved changes of all sessions. The adaptor cannot prevent this, so `qualify` treats each WAF change as a save.
 - A write that was possibly delivered is never sent again on a different transport.
 - A secret field accepts only a secret reference. The resolver of the driver, in the worker, resolves it just before the write, and the driver writes it. No other layer holds the value.
@@ -1622,7 +1622,7 @@ A plan has two sets of needs: the operations to prepare a mechanism, and the ope
 
 An engine is a service of the device that takes a document and makes native objects from it: the Declarative API, AS3, FAST, iApps, DO and the declaration of TS. An engine is not an interface, so it is not a driver. Each engine has a codec in the adaptor, over the iControl REST driver, which gives paging, batches and tasks.
 
-**Engine applications.** An engine document is an application beside the native applications, in `bigip-application`. Its engine package renders the document, and gives these facts to the planner:
+**Engine applications.** An engine document is an application beside the native applications. The code of an engine is split by layer, as all other code is: its codec is in `adaptor/src/codec/`, its planner rules are a module of `bigip-planner`, and its application part is a module of `bigip-application`. No package is for one engine. The application part renders the document, and gives these facts to the planner:
 
 | Fact | What it is |
 |---|---|
@@ -1635,9 +1635,39 @@ An engine is a service of the device that takes a document and makes native obje
 
 **Order and links.** An engine document can link to objects in `/Common` and to objects of another owner, such as a VLAN that DO declares. The planner orders the steps by these links, and blocks a change that removes an object that another document uses.
 
-**Device engines.** DO and the TS declaration change the device, not an application. They are documents of the device baseline of the estate, with device scope. The data path of TS (the streams and their consumers) is a package of its own, not part of this library.
+**Device engines.** DO and the TS declaration change the device, not an application. They are engines of the [baseline](#baseline), with device scope. The data path of TS (the streams and their consumers) is a package of its own, not part of this library.
 
-**Extensions.** The iApps LX package manager installs and removes extension packages. This is a typed operation of the device in the adaptor. `describe` gives each installed extension and its version, so `qualify` refuses a deploy to a device that does not have the engine at the pinned version.
+**Extensions.** The iApps LX package manager installs and removes extension packages. This is a typed operation of the device in the adaptor. `describe` gives each installed extension and its version, There is no pin. The codec reads the installed version and the schema that the engine gives, and uses them. `qualify` refuses a deploy to a device that does not have the engine, or a document that the installed schema refuses.
+
+## Baseline
+
+The baseline is the second branch beside the workload branch. It makes a device ready and keeps its base configuration: the first contact, the licence, the modules, the software, the network of the device, its HA, and the device engines. The workload branch (native applications and the engine applications) needs a device that its baseline made ready.
+
+| Level | What it gives |
+|---|---|
+| Driver | The raw interfaces, as for any step |
+| Adaptor | Typed operations of the device, over tmsh or REST: first contact, licence, provision, install, boot, trust, device group, sync, failover. Each one names its effects. |
+| Estate | The baseline of each device, from the estate definition. `orchestrator::rollout` plans and applies it, and the audit compares it. |
+
+- **Native first.** The first baseline engine is our own: typed steps with their effects. DO, Ansible and Terraform are other ways to deploy a baseline, and come after it.
+- **First contact is in the library.** The first password change (with SecretTokens), the licence (activation with a key, a dossier for a function of the user, or a licence text), and readiness. The management address of a new device comes from outside: the hypervisor, the cloud, DHCP or the console.
+- **Effects.** A device step can save the configuration, load the saved configuration again, restart services or need a reboot. A licence, a change of modules, trust and a received sync save on their own. The preview gives each effect, and a transaction accepts each one, as it accepts an irreversible step. The planner orders the steps of a device so that a save or a load loses no change.
+- **Readiness** is a set of checks: MCP running, `sys ready`, REST available, and the services that the next step needs. A login is not readiness.
+- **The audit of a device group** compares the commit IDs of its members, not the sync summary.
+- **Destroy** relinquishes the device by default: the library releases its claims and stops management. It does not reset or delete the device.
+
+### Decisions of the user
+
+A business rule is a function of the user, in Rust or the language of the binding, with a default in the library. The planner and `orchestrator::rollout` ask it at a fixed point, with the facts of that point, and record its answer in the plan digest. The user can replace each default.
+
+| Decision | Asked | The function gets | It returns | Default |
+|---|---|---|---|---|
+| Save | After a commit, after the audit of a run, and at the end of a rollout | The device, the outcome, the result of the audit, and the unsaved changes of other owners | Save now, save at a later point, or do not save | In a rollout, save after the audit passes (the finish step). In a device transaction, do not save. |
+| Accept an effect | In `qualify`, for each step with an effect: a save by the device, a load of the saved configuration, a restart, a reboot, the loss of contact | The step, the effect and the device | Accept, or refuse with a reason | Refuse a load of the saved configuration while there are unsaved changes; accept the others that the transaction accepted |
+| Destroy | When a device goes out of the estate | The device and its claims | Relinquish, or reset to the default configuration | Relinquish |
+| Licence | At first contact and when a licence ends | The device, its dossier | A key to activate, a licence text, or a refusal | Activate with the key of the device |
+
+Examples in the manuals show other rules: save after the audit and only in a change window; save on each member of a device group after its sync; never save on a device that another tool owns.
 
 ## Advanced WAF
 
@@ -1945,8 +1975,6 @@ Each milestone gives its contract change, its code, tests that repeat, and an ev
 | Facts for the public packs | Public F5 tables and reviewed packs only, or also data from the iRules registry under a licence that permits it | Public tables and reviews. Data from the registry would need a licence change from its contributors. |
 | `Raw::Json` in `bigip-object` | A `serde_json` feature, or conversion to `Block` in the REST source | Conversion in the source, so the model stays on the standard library |
 | A package for each layer | As shown, or modules in fewer packages | A package for each layer |
-| Engines that save the configuration | AS3, FAST and DO save the configuration after each deploy. Drive them with the save as an effect in the preview, or do not drive them | Open: a decision of the owner |
-| Versions of the engines | The rule "21.1.0.4 only", or a second pin for each engine | A pin for each engine, such as AS3 3.56.0, FAST 1.26.0 and DO 1.47.0, the versions of the lab |
 | Saving a partition through REST | Find a scoped form, or use tmsh for the save, or do not save from a REST session of a tenant | Use tmsh where the session has it. Otherwise report that the change is not saved. |
 | Remote roles from LDAP, RADIUS or TACACS+ | The same `Access` from the role that the device gives, or a separate model | The same `Access`. Not tested yet. |
 | A driver for the Configuration utility | A driver that reads the WAF pages, or none | None. The pages are a client of the WAF service. See [Advanced WAF](#advanced-waf). |
