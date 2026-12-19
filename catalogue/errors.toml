@@ -1861,6 +1861,12 @@ facts = { class = "unauthenticated", advice = "never", template = "the Configura
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.gui.limit"
+facts = { class = "unsupported", advice = "inspect-attempt", template = "sys httpd has no request timeout" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.gui.lost"
 facts = { class = "unavailable", advice = "refresh", template = "the save of the attempt did not take effect" }
 

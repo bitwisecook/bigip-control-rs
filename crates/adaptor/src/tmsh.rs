@@ -258,6 +258,26 @@ impl<C: TmshCarrier> TmshCodec<C> {
         self
     }
 
+    /// The request limit of the web server in front of the GUI, in seconds.
+    fn request_limit(&self, call: &Call) -> Result<u64, Problem> {
+        let reply = self.driver.run(
+            call,
+            &TmshRequest {
+                command: Some("list sys httpd request-timeout".into()),
+                input: None,
+                secret: false,
+            },
+            crate::steps::TMSH_READ.class,
+        )?;
+        request_timeout(&reply.stdout).ok_or_else(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.gui.limit",
+                "sys httpd has no request timeout",
+            )
+        })
+    }
+
     /// The codec with a shell of the same device for `ZoneRunner`, such as SSH
     /// with a bash login. Without one, `ZoneRunner` goes through `run util
     /// bash -c`.
@@ -1321,7 +1341,9 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
             return self.zonerunner(|zr| zr.resolve(call, unit, attempt, self));
         }
         if let (true, Some(gui)) = (crate::gui::owns(unit), &self.gui) {
-            return gui.resolve(call, unit, attempt, receipt, self);
+            return gui.resolve(call, unit, attempt, receipt, self, &|call| {
+                self.request_limit(call)
+            });
         }
         if unit.route == crate::waf::ROUTE
             && let Some(waf) = &self.waf
@@ -1445,6 +1467,26 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
             _ => Ok(()),
         }
     }
+}
+
+/// The value of `request-timeout` in a `list sys httpd` reply.
+fn request_timeout(text: &str) -> Option<u64> {
+    text.lines().find_map(|line| {
+        let mut words = line.split_whitespace();
+        (words.next() == Some("request-timeout"))
+            .then(|| words.next()?.parse().ok())
+            .flatten()
+    })
+}
+
+#[cfg(test)]
+#[test]
+fn the_request_limit_of_the_gui_comes_from_sys_httpd() {
+    assert_eq!(
+        request_timeout("sys httpd {\n    request-timeout 300\n}\n"),
+        Some(300)
+    );
+    assert_eq!(request_timeout("sys httpd { }\n"), None);
 }
 
 #[cfg(test)]

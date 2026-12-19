@@ -54,9 +54,6 @@ properties = "pem/sfc/metadata_format/properties.jsp?name="
 create-button = "finished"
 update-button = "update"
 delete-button = "delete"
-# The device can still run a request for this many seconds after the send:
-# the time limit of the web server in front of the GUI (lab, 2026-12-18).
-request-limit = "300"
 name-field = "name"
 "field.description" = "description"
 "field.definition" = "definition"

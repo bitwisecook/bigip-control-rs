@@ -119,6 +119,18 @@ impl<E: HttpExchange> RestCodec<E> {
         self
     }
 
+    /// The request limit of the web server in front of the GUI, in seconds.
+    fn request_limit(&self, call: &Call) -> Result<u64, Problem> {
+        let reply = self.driver.get(call, "/mgmt/tm/sys/httpd")?;
+        reply["requestTimeout"].as_u64().ok_or_else(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.gui.limit",
+                "sys httpd has no request timeout",
+            )
+        })
+    }
+
     /// A codec over the exchange whose driver resolves the secret tokens of
     /// its bodies just before the send.
     pub fn with_secrets(exchange: E, resolver: Arc<dyn bigip_secrets::SecretResolver>) -> Self {
@@ -1373,7 +1385,9 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         receipt: Option<&Receipt>,
     ) -> Outcome {
         if let (true, Some(gui)) = (crate::gui::owns(unit), &self.gui) {
-            return gui.resolve(call, unit, attempt, receipt, self);
+            return gui.resolve(call, unit, attempt, receipt, self, &|call| {
+                self.request_limit(call)
+            });
         }
         match unit.route.as_str() {
             crate::declared::ROUTE => self.declared().resolve(call, unit, attempt, receipt),

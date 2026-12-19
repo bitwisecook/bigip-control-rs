@@ -578,9 +578,45 @@ fn a_lost_reply_resolves_by_a_readback_after_the_request_limit() {
             panic!("a form receipt: {receipt:?}");
         };
         let src = Src(gui.clone());
-        let resolve = |now| resolve_at(&Call::new(), &unit, "a1", receipt.as_ref(), &src, now);
+        // The device gives its request limit, 300 s.
+        let limit = |_: &Call| Ok(300);
+        let resolve = |now| {
+            resolve_at(
+                &Call::new(),
+                &unit,
+                "a1",
+                receipt.as_ref(),
+                &src,
+                &limit,
+                now,
+            )
+        };
         let soon = resolve(at + 10);
         let late = resolve(at + 300);
+        // A limit that cannot be read proves nothing, however late.
+        let unread = |_: &Call| {
+            Err(Problem::new(
+                Class::Unavailable,
+                "bigip.transport.lost-reply",
+                "lost",
+            ))
+        };
+        let blind = resolve_at(
+            &Call::new(),
+            &unit,
+            "a1",
+            receipt.as_ref(),
+            &src,
+            &unread,
+            at + 10_000,
+        );
+        if !applied {
+            assert!(
+                matches!(&blind, Outcome::InDoubt { cause, .. }
+                    if cause.code == "bigip.gui.pending" && cause.message.contains("could not be read")),
+                "{blind:#?}"
+            );
+        }
         if applied {
             assert!(committed(&soon), "{soon:#?}");
             assert!(committed(&late), "{late:#?}");

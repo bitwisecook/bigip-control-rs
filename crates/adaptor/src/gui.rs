@@ -65,9 +65,6 @@ pub struct Item {
     pub name_field: String,
     /// The form field of each field of the model.
     pub fields: BTreeMap<String, String>,
-    /// How long the device can still run a request after it was sent: the
-    /// time limit of the web server in front of the GUI.
-    pub limit: std::time::Duration,
 }
 
 impl Item {
@@ -84,7 +81,6 @@ impl Item {
             update_button: fact("update-button")?,
             delete_button: fact("delete-button")?,
             name_field: fact("name-field")?,
-            limit: std::time::Duration::from_secs(fact("request-limit")?.parse().ok()?),
             fields: record
                 .facts
                 .iter()
@@ -656,7 +652,9 @@ impl GuiCodec {
     /// limit of the device has passed since the send, the save can still
     /// take effect, so a readback that does not show the change leaves the
     /// attempt in doubt. After the limit, the same readback proves that the
-    /// attempt is dead.
+    /// attempt is dead. `limit` reads the request limit of the device, in
+    /// seconds, from the time limit of its web server, which an operator can
+    /// change; a limit that cannot be read leaves the attempt in doubt.
     pub fn resolve(
         &self,
         call: &Call,
@@ -664,8 +662,9 @@ impl GuiCodec {
         attempt: &str,
         receipt: Option<&Receipt>,
         source: &dyn crate::Source,
+        limit: &dyn Fn(&Call) -> Result<u64, Problem>,
     ) -> Outcome {
-        resolve_at(call, unit, attempt, receipt, source, unix_now())
+        resolve_at(call, unit, attempt, receipt, source, limit, unix_now())
     }
 }
 
@@ -676,13 +675,37 @@ fn resolve_at(
     attempt: &str,
     receipt: Option<&Receipt>,
     source: &dyn crate::Source,
+    limit: &dyn Fn(&Call) -> Result<u64, Problem>,
     now: u64,
 ) -> Outcome {
     let drift = match crate::port::verify(source, call, unit, attempt) {
         Outcome::Committed { readback, .. } if !readback.drift.is_empty() => readback.drift,
         other => return other,
     };
-    let limit = item(&unit.key.kind).map_or(0, |item| item.limit.as_secs());
+    let limit = match limit(call) {
+        Ok(limit) if limit > 0 => limit,
+        Ok(_) => {
+            return pending(
+                receipt,
+                30,
+                format!(
+                    "the device gives no request limit, so the save of the attempt can still take effect: {} differs",
+                    drift.join(", ")
+                ),
+            );
+        }
+        Err(cause) => {
+            return pending(
+                receipt,
+                30,
+                format!(
+                    "the request limit of the device could not be read ({}), so the save of the attempt can still take effect: {} differs",
+                    cause.message,
+                    drift.join(", ")
+                ),
+            );
+        }
+    };
     // A receipt without a time comes from an older store: the time of
     // the send is not known, so the limit counts from now.
     let at = match receipt {
@@ -691,18 +714,14 @@ fn resolve_at(
     };
     if now < at.saturating_add(limit) {
         let wait = at.saturating_add(limit) - now;
-        return Outcome::InDoubt {
-            receipt: receipt.cloned(),
-            next_check: std::time::SystemTime::now() + std::time::Duration::from_secs(wait),
-            cause: problem(
-                Class::Unavailable,
-                "bigip.gui.pending",
-                format!(
-                    "the save of the attempt has not taken effect, but the device can still run it for {wait} s: {} differs",
-                    drift.join(", ")
-                ),
+        return pending(
+            receipt,
+            wait,
+            format!(
+                "the save of the attempt has not taken effect, but the device can still run it for {wait} s: {} differs",
+                drift.join(", ")
             ),
-        };
+        );
     }
     Outcome::NotCommitted {
         proof: Proof::Revoked,
@@ -714,6 +733,16 @@ fn resolve_at(
                 drift.join(", ")
             ),
         ),
+    }
+}
+
+/// An attempt whose save can still take effect: it is in doubt until a later
+/// readback.
+fn pending(receipt: Option<&Receipt>, wait: u64, message: String) -> Outcome {
+    Outcome::InDoubt {
+        receipt: receipt.cloned(),
+        next_check: std::time::SystemTime::now() + std::time::Duration::from_secs(wait),
+        cause: problem(Class::Unavailable, "bigip.gui.pending", message),
     }
 }
 
