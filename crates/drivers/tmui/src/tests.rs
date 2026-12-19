@@ -80,10 +80,12 @@ const PAGE: &str = r#"<html><body>
 <input name="handler" type="hidden" value="/tmui/x/properties" />
 <input type="text" name="poll_interval" value="10" />
 <input type="checkbox" name="flag" value="true" checked />
+<table>
 <tr id="row" style="display: none;"><td>
 <select name="hidden_select"><option value="A">a</option></select>
 </td></tr>
 <tr id="adv" style="display:none" display="advanced"><td><input name="adv" value="1"/></td></tr>
+</table>
 <select name="many" multiple submit="all"><option value="1" selected>one</option><option value="2">two &amp; more</option></select>
 <textarea name="definition">
 set x 1</textarea>
@@ -232,6 +234,26 @@ fn a_page_read_goes_again_after_a_failure() {
     let device = Device::with(vec![logged_in(), Err(lost), reply(200, &[], PAGE)]);
     let driver = driver(device);
     assert!(driver.page(&Call::default(), "x.jsp").is_ok());
+}
+
+#[test]
+fn a_form_in_a_table_gets_the_fields_after_it() {
+    // The parser closes a form that starts inside a table at once; a browser
+    // still gives it the fields that follow, until the next form.
+    let html = r#"<table><form name="a" method="post" action="/x"><tr><td>
+<input name="one" value="1"></td></tr></form></table>
+<form name="b"><input name="two"></form>"#;
+    let forms = html::forms(html);
+    let names: Vec<(&str, Vec<&str>)> = forms
+        .iter()
+        .map(|f| {
+            (
+                f.name.as_str(),
+                f.fields.iter().map(|x| x.name.as_str()).collect(),
+            )
+        })
+        .collect();
+    assert_eq!(names, [("a", vec!["one"]), ("b", vec!["two"])]);
 }
 
 #[test]
