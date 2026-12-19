@@ -51,7 +51,8 @@ Kept on purpose:
 ### Step 13. Hosts
 
 - Done: the Terraform schema and the Ansible options come from the catalogue. The schema test of the provider passes.
-- Open: the provider runtime over the Go binding (read, preview, import), the Ansible modules over the new API, and the lab tests that drop the connection during a Terraform apply and an Ansible task.
+- The Ansible collection opens the device with a connection and its own exchange. Its unit tests and the playbook of the five kinds pass on fixtures.
+- Open: the provider runtime over the Go binding (read, preview, import), and the lab tests that drop the connection during a Terraform apply and an Ansible task.
 - The two host repositories have no remote yet.
 
 ## Open
