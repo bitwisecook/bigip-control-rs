@@ -344,6 +344,7 @@ fn render(module: &Module) -> String {
          run:\n  description: The ID of the run of the change.\n  returned: when the module sends a change\n  type: str\n\
          preview:\n  description: The preview of the change, with the redacted value of each field.\n  returned: always\n  type: dict\n\
          object:\n  description: The fields of the object on the device after the task, as the catalogue names them.\n  returned: when the object is present\n  type: dict\n\
+         audit:\n  description: The audit of the change, with the value before, the planned value and the value now of each field.\n  returned: when the provider sets audit to always, or after a recovery\n  type: dict\n\
          \"\"\"\n\
          \n\
          from ansible_collections.bitwisecook.bigip_control.plugins.module_utils.host import KindModule\n\
