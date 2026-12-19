@@ -10,7 +10,7 @@ Three things are separate:
 
 | Thing | What it is | Who owns it |
 |---|---|---|
-| **Definition** | An `Estate` and its items: devices, groups, roles, links, networks, translations and more. The user can change it at any time. | The program of the user |
+| **Definition** | An `Estate` and its items: devices, the network from ports up, links, translations, and the metadata of the user on each item. The user can change it at any time. | The program of the user |
 | **Snapshot** | The definition after all its functions gave an answer, with indexes. It does not change. The planners ask their questions here. | The Rust core |
 | **Text** | One line for each item, in Tcl syntax. It is a helper, and the planners do not use it. | The user stores it and reads it back |
 
@@ -66,17 +66,49 @@ A large estate uses the same items. The program makes them in a loop from the ta
 | Hundreds of shops | One statement of the user for each shop, such as `shop leeds -region eu` |
 | Folders that another tool owns | `folder -owner`, with a management mode |
 
-## Items
+## Core items and examples
+
+The core has only the facts of the network and of BIG-IP, and the metadata of the user on each item. Groups, buckets, roles and capabilities are not core items. The library gives each one as an **example**: a statement that expands into labels and functions on core items. A user can use the examples, change them, or make concepts of their own in the same way.
+
+| Example | What it expands into |
+|---|---|
+| `capability dns -devices {…}` | The label `capability.dns` on each device, and a `-where` function that tests it. A default function can also set it from the provisioned modules. |
+| `role edge -capabilities {http2 dns}` | A selector: the devices whose capabilities contain the set |
+| `bucket b1 -devices {…} -by rack` | The labels `bucket` and `rack` on the devices, and a `-choose` function: units in the same bucket, each in a different rack |
+| `tier t2 -as pool` | A link from tier 1 to tier 2 of a named shape |
+
+A **selector** is any item that answers the placement questions: `-where`, `-count`, `-prefer`, `-choose` and `-address`. A role is the example of a selector. In the rest of this page, `role` means a selector of this example.
+
+**Link shapes.** A link becomes configuration by a named shape: `pool` (the far devices are pool members), `l2` (the same address, L2 load balancing to the far devices), `route` (the far devices are next hops), `wide-ip` (GTM answers with the far devices). A `-targets` function does the rest.
+
+### The network
+
+The definition goes down to the physical network and builds up from it. Each item can have labels and data of the user.
+
+| Item | Meaning |
+|---|---|
+| `port` | A port of a device, with its name, speed and trunk |
+| `physical_link` | A cable between two ports. `link` is the path of traffic, not a cable. |
+| `vlan` | A VLAN, its tag, and the ports or trunks that carry it |
+| `interface` | An address on a device, its VLAN, and its MAC address. On VE the MAC ties a NIC of the hypervisor to a port name. An L2 pool member is found by its MAC. |
+| `network` | An address range, and its name, space, VLAN, site and zone |
+| `address`, `alias`, `fqdn` | An address, another address of the same endpoint, and a host name with its addresses |
+| `route`, `routing` | A static route, and a routing protocol with its peers, such as BGP or OSPF |
+| `zone` | A set of VLANs that a firewall treats as one, such as internet, DMZ, internal or servers |
+
+The network items give DO, Ansible, Terraform and the native baseline what they need to set up a device, and give the planners what they need for placement.
+
+### All items
 
 | Item | Meaning |
 |---|---|
 | `space` | A range in which each address has one meaning: a VRF, a VPC, a tenant or the internet. `-route-domain` gives its number on the devices. |
-| `site`, `zone` | A location, and a security zone. Each device of a site gets the labels of the site. |
+| `site` | A location. Each device of a site gets the labels of the site. |
 | `network` | An address range, and its name, space, VLAN, site and zone |
-| `device` | Equipment that traffic goes through. `-kind` is `bigip` if it is not set. Only a BIG-IP has configuration that a plan can change. |
-| `group` | Devices that share configuration or that replace each other: the members, who writes, how they synchronise and how they serve. `-floating` is the address that the active member has. |
-| `role` | A job that devices do, the conditions for it, and how many units an application gets. It also gives the folder and the space for the objects of the application. A device can have more than one role. |
-| `link` | Traffic that goes from some devices to others. Each end is a device, a group or a role. `-by` says what selects the far end: the address or the host name. |
+| `device` | Equipment that traffic goes through. `-kind` is `bigip` if it is not set. Only a BIG-IP has configuration that a plan can change. Its facts, such as the software version, the modules and the HA state, come from the device, and each function can read them. |
+| `group` | A BIG-IP device group: devices that share configuration or that replace each other, the members, who writes, how they synchronise and how they serve. `-floating` is the address that the active member has. This is a fact of BIG-IP, not the `group` example. |
+| `role` | The example selector: a job that devices do, the conditions for it, and how many units an application gets. It also gives the folder and the space for the objects of the application. A device can have more than one role. |
+| `link` | Traffic that goes from some devices to others. Each end is a device, a group or a selector. `-as` gives its shape, and `-by` says what selects the far end: the address or the host name. |
 | `route` | The next hop for an address range. `-into` gives the space after that hop. `-within` limits it to some sites. |
 | `nat`, `snat` | A translation of destination addresses, and a translation of source addresses |
 | `dns-zone` | A DNS zone, who answers for it, and the space of its addresses |

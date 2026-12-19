@@ -296,7 +296,7 @@ with Adaptor.open(profile, providers=providers) as adaptor:
 
 ## Estate
 
-The estate continues to [contain no credentials](estate-definition.md#items), and it gets no question about secrets. A plan has only tokens, so it is safe to store, send and review. The program gives the resolver to the driver of each agent:
+The estate continues to [contain no credentials](estate-definition.md#all-items), and it gets no question about secrets. A plan has only tokens, so it is safe to store, send and review. The program gives the resolver to the driver of each agent:
 
 ```python
 agent = SecretAgent(SecretMap.loads(Path("agent.toml").read_text()), {"vault": VaultSecretResolver()})
