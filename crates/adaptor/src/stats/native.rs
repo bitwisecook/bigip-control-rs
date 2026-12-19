@@ -4,6 +4,7 @@
 //! The rows of iControl REST `/stats` and of tmsh `show` with `field-fmt`.
 
 use bigip_call::{Advice, Class, Problem};
+use bigip_conf_tree::tmsh::show::{self, Section};
 use serde_json::Value as Json;
 
 use super::{Driver, NativeRow, NativeRows, RowsOf};
@@ -43,14 +44,6 @@ pub fn rest_rows(reply: &Json) -> NativeRows {
     }
 }
 
-/// One block of `field-fmt` output: its header, its lines and its blocks.
-#[derive(Debug, Default)]
-struct Block {
-    header: String,
-    lines: Vec<(String, String)>,
-    blocks: Vec<Block>,
-}
-
 fn not_field_fmt(message: &str) -> Problem {
     let mut problem = Problem::new(
         Class::Invalid,
@@ -59,46 +52,6 @@ fn not_field_fmt(message: &str) -> Problem {
     );
     problem.retry = Advice::Never;
     problem
-}
-
-fn blocks(text: &str) -> Result<Vec<Block>, Problem> {
-    let mut stack: Vec<Block> = vec![Block::default()];
-    for line in text.lines() {
-        let line = line.trim();
-        if line.is_empty() {
-            continue;
-        }
-        if line == "}" {
-            let block = stack.pop().ok_or_else(|| not_field_fmt("a } too many"))?;
-            stack
-                .last_mut()
-                .ok_or_else(|| not_field_fmt("a } too many"))?
-                .blocks
-                .push(block);
-        } else if let Some(header) = line.strip_suffix('{') {
-            stack.push(Block {
-                header: header.trim().into(),
-                ..Block::default()
-            });
-        } else {
-            let (name, value) = line.split_once(char::is_whitespace).unwrap_or((line, ""));
-            let value = value.trim();
-            let value = value
-                .strip_prefix('"')
-                .and_then(|v| v.strip_suffix('"'))
-                .unwrap_or(value);
-            stack
-                .last_mut()
-                .ok_or_else(|| not_field_fmt("a line outside a block"))?
-                .lines
-                .push((name.into(), value.into()));
-        }
-    }
-    let root = stack.pop().ok_or_else(|| not_field_fmt("no blocks"))?;
-    if !stack.is_empty() {
-        return Err(not_field_fmt("a block has no }"));
-    }
-    Ok(root.blocks)
 }
 
 /// The rows of tmsh `show` output with `field-fmt`. Each block of the
@@ -110,39 +63,44 @@ fn blocks(text: &str) -> Result<Vec<Block>, Problem> {
 /// # Errors
 /// `invalid` for output whose blocks are not closed.
 pub fn tmsh_rows(of: &RowsOf, text: &str) -> Result<NativeRows, Problem> {
-    let name = |header: &str| -> Box<str> {
+    let show = show::field_fmt(text);
+    if !show.complete {
+        return Err(not_field_fmt(
+            "a line outside a block, or a block without its }",
+        ));
+    }
+    let name = |section: &Section| -> Box<str> {
         of.tmsh_header
             .as_deref()
-            .and_then(|words| header.strip_prefix(words))
-            .unwrap_or(header)
-            .trim()
+            .and_then(|kind| section.named(kind))
+            .unwrap_or(&section.header)
             .into()
     };
-    let row = |block: &Block| -> NativeRow {
-        block
-            .lines
+    let row = |section: &Section| -> NativeRow {
+        section
+            .fields
             .iter()
-            .map(|(k, v)| (k.as_str().into(), v.as_str().into()))
+            .map(|field| (field.path.as_str().into(), field.value.as_str().into()))
             .collect()
     };
     let mut rows = Vec::new();
-    for block in blocks(text)? {
-        if let Some(section) = &of.tmsh_section {
-            let owner = name(&block.header);
-            for part in block
-                .blocks
+    for object in &show.sections {
+        if let Some(part) = &of.tmsh_section {
+            let owner = name(object);
+            for member in object
+                .sections
                 .iter()
-                .filter(|b| b.header == **section)
-                .flat_map(|b| &b.blocks)
+                .filter(|section| section.header == **part)
+                .flat_map(|section| &section.sections)
             {
-                let mut row = row(part);
-                row.insert("@name".into(), part.header.as_str().into());
+                let mut row = row(member);
+                row.insert("@name".into(), member.named("").unwrap_or_default().into());
                 row.insert("@owner".into(), owner.clone());
                 rows.push(row);
             }
         } else {
-            let mut row = row(&block);
-            row.insert("@name".into(), name(&block.header));
+            let mut row = row(object);
+            row.insert("@name".into(), name(object));
             rows.push(row);
         }
     }

@@ -380,7 +380,9 @@ pub fn arrange_with(
             Apply::Publish => out.extend(drafted(baselines, cycle, unit)?),
             // The WAF service takes the apply as the last request of the
             // bulk task of the stores, so both commit together.
-            Apply::Task if unit.route == crate::codec::asm::ROUTE && !unit.operations.is_empty() => {
+            Apply::Task
+                if unit.route == crate::codec::asm::ROUTE && !unit.operations.is_empty() =>
+            {
                 pending(baselines, cycle, &unit.key)?;
                 let attached = baselines.get(&unit.key).is_some_and(crate::copy::attached);
                 if attached && by_copy(&unit.key, cycle) {
@@ -1022,7 +1024,9 @@ fn to_draft(step: &mut Step, owner: &ObjectRef, owner_name: &str, draft_name: &s
                 let draft = ObjectRef::new(owner.kind.clone(), draft_name);
                 *path = format!(
                     "{}{rest}",
-                    crate::codec::rest::RestCodec::<crate::preview::NoExchange>::object_path(&draft)
+                    crate::codec::rest::RestCodec::<crate::preview::NoExchange>::object_path(
+                        &draft
+                    )
                 );
             } else if method == "POST"
                 && let Some(object) = body.as_object_mut()
@@ -1123,14 +1127,13 @@ pub fn tmsh_activation(
     let marker = cycle.markers.get("tmsh").map(AsRef::as_ref);
     let unapplied = match marker {
         Some("draft") => flag(words.get("draft-copy").is_some_and(|d| &**d != "none")),
-        Some(m) if m.starts_with("show:") => show
-            .and_then(|text| {
-                let label = &m["show:".len()..];
-                text.lines()
-                    .find_map(|line| line.trim().strip_prefix(label)?.trim().strip_prefix(':'))
-                    .map(str::trim)
-            })
-            .map_or(Unapplied::Unknown, required),
+        Some(m) if m.starts_with("show:") => {
+            let label = &m["show:".len()..];
+            let read = show.map(bigip_conf_tree::tmsh::show::pretty);
+            read.as_ref()
+                .and_then(|show| show.field(label))
+                .map_or(Unapplied::Unknown, required)
+        }
         _ => Unapplied::Unknown,
     };
     let active = cycle

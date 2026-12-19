@@ -311,8 +311,10 @@ impl<C: TmshCarrier> TmshCodec<C> {
 
     fn asm_or_refuse(
         &self,
-    ) -> Result<&crate::codec::asm::AsmCodec<std::sync::Arc<dyn bigip_transport::HttpExchange>>, Problem>
-    {
+    ) -> Result<
+        &crate::codec::asm::AsmCodec<std::sync::Arc<dyn bigip_transport::HttpExchange>>,
+        Problem,
+    > {
         self.asm.as_ref().ok_or_else(|| {
             Problem::new(
                 Class::Unsupported,
@@ -334,14 +336,9 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             },
             crate::steps::TMSH_READ.class,
         )?;
+        let show = bigip_conf_tree::tmsh::show::pretty(&reply.stdout);
         let field = |name: &str| {
-            reply
-                .stdout
-                .lines()
-                .find_map(|line| {
-                    let mut words = line.split_whitespace();
-                    (words.next() == Some(name)).then(|| words.next().unwrap_or_default())
-                })
+            show.field(&format!("Main Package.{name}"))
                 .unwrap_or_default()
                 .to_owned()
         };
@@ -378,7 +375,8 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             .names
             .iter()
             .filter(|key| {
-                !crate::codec::zonerunner::is_zonerunner(&key.kind) && !crate::codec::tmui::is_tmui(&key.kind)
+                !crate::codec::zonerunner::is_zonerunner(&key.kind)
+                    && !crate::codec::tmui::is_tmui(&key.kind)
             })
             .partition(|key| self.asm.is_some() && crate::codec::asm::is_waf(&key.kind));
         if let Some(waf) = &self.asm {
@@ -1197,13 +1195,16 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
     }
 
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
-        let (tmui, rest) = crate::codec::rest::split_by(change, |key| crate::codec::tmui::is_tmui(&key.kind));
+        let (tmui, rest) =
+            crate::codec::rest::split_by(change, |key| crate::codec::tmui::is_tmui(&key.kind));
         if self.tmui.is_none() {
             crate::codec::tmui::refuse(&tmui)?;
         }
-        let (zonerunner, rest) =
-            crate::codec::rest::split_by(&rest, |key| crate::codec::zonerunner::is_zonerunner(&key.kind));
-        let (waf, rest) = crate::codec::rest::split_by(&rest, |key| crate::codec::asm::is_waf(&key.kind));
+        let (zonerunner, rest) = crate::codec::rest::split_by(&rest, |key| {
+            crate::codec::zonerunner::is_zonerunner(&key.kind)
+        });
+        let (waf, rest) =
+            crate::codec::rest::split_by(&rest, |key| crate::codec::asm::is_waf(&key.kind));
         let mut out = units(&rest)?;
         if !zonerunner.operations.is_empty() {
             out.extend(crate::codec::zonerunner::units(&zonerunner)?);
