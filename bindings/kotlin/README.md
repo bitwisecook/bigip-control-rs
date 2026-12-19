@@ -8,8 +8,11 @@ not export the Java `AsyncAdaptor`. Views, keys, values, previews and errors are
 Java types.
 
 ```kotlin
-Adaptor.open(mapOf("east-a" to Profile.driver(driver, verifiesTls = true)),
-             Providers.inMemory().secrets { lookup -> vault.get(lookup.location()) }).use { adaptor ->
+val https = Connection.https("bigip.example:443", "admin")
+val providers = Providers.inMemory()
+    .credentials { _, account -> vault.password(account) }
+    .secrets { lookup -> vault.get(lookup.location()) }
+Adaptor.open(mapOf("east-a" to RestDriver(https)), providers).use { adaptor ->
     val device = adaptor.device("east-a")
     val pool = device.key("ltm/pool", "/Common/web")
     val view = device.load(pool)                    // suspend; no I/O after the load
@@ -29,8 +32,9 @@ The packages have the layer names of the Java binding:
 
 | Package | Contents |
 |---|---|
-| `io.github.bitwisecook.bigip.kotlin.adaptor` | `Adaptor`, `Device`, `Transaction`, `Prepared`, `Run`, `Outcome`, `Profile` and `Providers` |
-| `io.github.bitwisecook.bigip.kotlin.transport` | `Driver` |
+| `io.github.bitwisecook.bigip.kotlin.adaptor` | `Adaptor`, `Device`, `Transaction`, `Prepared`, `Run`, `Outcome`, `Providers` and `CredentialFunction` |
+| `io.github.bitwisecook.bigip.kotlin.transport` | `Connection` and `Exchange` |
+| `io.github.bitwisecook.bigip.kotlin.driver` | `Driver`, `RestDriver`, `TmshDriver`, `ArchiveDriver` and `TmuiDriver` |
 | `io.github.bitwisecook.bigip.kotlin.secret` | `SecretResolver` |
 | `io.github.bitwisecook.bigip.kotlin.errors` | The fields of an error, and `errorOf` |
 | `io.github.bitwisecook.bigip.kotlin.model` | The generated properties of each kind |
@@ -75,20 +79,29 @@ device.transaction {
   call. Before the admission, this ends the request: the core sends no change, and
   there is no run. After the admission, the run continues: `tx.run` has it, and
   `run.outcome()` waits for it.
-- **Your code.** `Driver` and `SecretResolver` are `fun interface` types with a
-  `suspend` function. The adaptor runs each call in its own scope, on the dispatcher
-  of the registration. The default is `Dispatchers.IO`. A resolver returns null if
+- **Your code.** `Exchange`, `SecretResolver` and `CredentialFunction` are
+  `fun interface` types with a `suspend` function. `Connection.exchange(mine)` sends
+  iControl REST through your `Exchange`. The adaptor runs each call in its own
+  scope, on the dispatcher of the registration. The default is `Dispatchers.IO`. A resolver returns null if
   its store does not have the secret.
 - **Steps with no inverse.** `preview().irreversible()` lists them. A commit refuses
   them with `bigip.qualify.irreversible` until `acceptIrreversible()`.
   `forbidIrreversible()` refuses them also after an accept. `Outcome` has the same
   two calls for its revert.
-- **More than one driver.** `Profile.ordered(listOf(...))` reaches one device through
-  each driver in order. A write goes through the first driver that carries the whole
-  change. When no driver carries it, `preview().groups()` lists the ordered groups,
+- **Connections and drivers.** A `Connection` is the transport to one authority:
+  `https`, `ssh`, `shellOverRest`, `asmShell`, `file`, `bytes`, `fixture` or
+  `exchange`. It holds no password: at each login, a driver asks the
+  `credentials` function of the `Providers`. A driver takes a connection:
+  `RestDriver`, `TmshDriver` or `ArchiveDriver`. `TmuiDriver` is only an option of a
+  REST or tmsh driver.
+- **More than one driver.** A list, such as
+  `listOf(TmshDriver(ssh), RestDriver(https))`, reaches one device through each
+  driver in order. A list takes only REST and tmsh drivers: else `Adaptor.open`
+  fails with `bigip.adaptor.drivers`. A write goes through the first driver that
+  carries the whole change. When no driver carries it, `preview().groups()` lists the ordered groups,
   and a commit refuses them with `bigip.plan.ordered` until `acceptOrdered()`.
-  `Outcome` has `acceptOrdered()` for its revert. `Profile.tmsh(fixture)` gives tmsh
-  of the fixture device. An `Observation` gives the driver of each field with
+  `Outcome` has `acceptOrdered()` for its revert. `TmshDriver(Connection.fixture(lab))`
+  gives tmsh of the fixture device. An `Observation` gives the driver of each field with
   `sourceOf(name)`, and `view.differences()` lists the fields that two drivers give
   differently.
 - **Activation.** `activation(key, "in-place")` changes a WAF policy or an access
