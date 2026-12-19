@@ -378,6 +378,12 @@ const char *bigip_transaction_request_id(const bigip_transaction *transaction);
 /** Changes objects for an owner; a claim of another owner is a blocker. No I/O. */
 bigip_result bigip_transaction_set_owner(bigip_transaction *transaction, const char *owner,
                                          bigip_error **error);
+/**
+ * Sets when the run audits a commit: "on-recovery", the default, or "always", which also
+ * audits a commit with no failure. No I/O.
+ */
+bigip_result bigip_transaction_set_audit(bigip_transaction *transaction, const char *policy,
+                                         bigip_error **error);
 
 /**
  * Sets a field. The path names the field, such as `{"members", "/Common/web1:80", "ratio"}`.
@@ -555,6 +561,8 @@ void bigip_run_status_free(bigip_run_status *status);
 void bigip_outcome_free(bigip_outcome *outcome);
 /** True when the run committed. False when the device already had the values. */
 bool bigip_outcome_committed(const bigip_outcome *outcome);
+/** The audit of the commit as JSON, or NULL when the run has none. The outcome owns the text. */
+const char *bigip_outcome_audit(const bigip_outcome *outcome);
 /** Attempt that committed, or NULL. */
 const char *bigip_outcome_attempt(const bigip_outcome *outcome);
 /** Run of the outcome. */

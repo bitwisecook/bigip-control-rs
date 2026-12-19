@@ -1886,6 +1886,27 @@ pub extern "C" fn bigip_claim_at(claim: Option<&ClaimHandle>) -> u64 {
     claim.map_or(0, |c| c.at)
 }
 
+/// Sets when the run audits a commit: `on-recovery`, the default, or
+/// `always`, which also audits a commit with no failure. No I/O.
+///
+/// # Safety
+/// The policy is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_transaction_set_audit(
+    tx: Option<&TransactionHandle>,
+    policy: *const c_char,
+    error: ErrorOut<'_>,
+) -> u32 {
+    edit(tx, error, |tx| {
+        // SAFETY: the caller promises a readable string.
+        let name = unsafe { text_in(policy, "audit policy") }?;
+        let policy = bigip_control::AuditPolicy::parse(name)
+            .ok_or_else(|| invalid(format!("no audit policy {name}: on-recovery or always")))?;
+        tx.set_audit(policy);
+        Ok(())
+    })
+}
+
 /// Changes objects for an owner. A claim of another owner is a blocker of
 /// the preview; without an owner, a transaction changes only unclaimed
 /// objects. No I/O.
@@ -2860,12 +2881,14 @@ pub extern "C" fn bigip_run_status_free(_: Option<Box<RunStatusHandle>>) {}
 pub struct OutcomeHandle {
     outcome: Mutex<blocking::CommitOutcome>,
     attempt: Option<CString>,
+    audit: Option<CString>,
 }
 
 impl OutcomeHandle {
     fn new(outcome: blocking::CommitOutcome) -> Self {
         Self {
             attempt: outcome.attempt().map(text),
+            audit: outcome.audit().map(|a| text(&a.to_string())),
             outcome: Mutex::new(outcome),
         }
     }
@@ -2878,6 +2901,13 @@ impl OutcomeHandle {
 /// Frees an outcome. NULL is safe.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_outcome_free(_: Option<Box<OutcomeHandle>>) {}
+
+/// The audit of the commit as JSON, or null when the run has none. The
+/// outcome owns the text.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_outcome_audit(outcome: Option<&OutcomeHandle>) -> *const c_char {
+    borrowed(outcome.and_then(|o| o.audit.as_ref()))
+}
 
 /// True when the run committed. False when the device already had the
 /// values, so the run owns nothing.

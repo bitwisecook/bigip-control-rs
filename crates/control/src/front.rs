@@ -172,6 +172,14 @@ impl Transaction {
         }
     }
 
+    /// Sets when the run audits a commit, as
+    /// [`blocking::Transaction::set_audit`].
+    pub fn set_audit(&self, policy: crate::AuditPolicy) {
+        if let Ok(mut tx) = self.0.lock() {
+            tx.set_audit(policy);
+        }
+    }
+
     /// Changes objects for an owner, as [`blocking::Transaction::set_owner`].
     pub fn set_owner(&self, owner: &str) {
         if let Ok(mut tx) = self.0.lock() {

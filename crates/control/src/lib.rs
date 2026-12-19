@@ -39,6 +39,7 @@ pub use bigip_adaptor::{ObservationSource, Preview, Read, UnitPreview, View};
 pub use bigip_call::clock;
 pub use bigip_call::{Advice, Call, Class, Delivery, Error, InDoubt, Problem, Result, RunRef};
 pub use bigip_driver_rest::Credentials;
+pub use bigip_execution::AuditPolicy;
 pub use bigip_object::{
     FieldState, Kind, ObjectRef, Observation, Origin, Presence, Provenance, SourceDifference,
     UnreadReason, Value,

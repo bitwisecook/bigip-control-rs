@@ -228,6 +228,14 @@ fn py_value<'py>(py: Python<'py>, value: &Value) -> PyResult<Bound<'py, PyAny>> 
     })
 }
 
+pub(crate) fn audit_policy(name: &str) -> PyResult<bigip_control::AuditPolicy> {
+    bigip_control::AuditPolicy::parse(name).ok_or_else(|| {
+        pyo3::exceptions::PyValueError::new_err(format!(
+            "no audit policy {name:?}: 'on-recovery' or 'always'"
+        ))
+    })
+}
+
 pub(crate) fn py_json<'py>(
     py: Python<'py>,
     value: &serde_json::Value,
@@ -1269,13 +1277,21 @@ impl PyDevice {
     /// A transaction: a draft bound to this device and its journal. No I/O.
     /// With `owner`, it changes objects for that owner; a claim of another
     /// owner is a blocker. Without one, it changes only unclaimed objects.
-    #[pyo3(signature = (request_id = None, *, owner = None))]
-    fn transaction(&self, request_id: Option<&str>, owner: Option<&str>) -> PyTransaction {
+    /// `audit` is `"on-recovery"`, the default, or `"always"`, which also
+    /// audits a commit with no failure; `CommitOutcome.audit` gives it.
+    #[pyo3(signature = (request_id = None, *, owner = None, audit = "on-recovery"))]
+    fn transaction(
+        &self,
+        request_id: Option<&str>,
+        owner: Option<&str>,
+        audit: &str,
+    ) -> PyResult<PyTransaction> {
         let mut tx = self.0.transaction(request_id);
         if let Some(owner) = owner {
             tx.set_owner(owner);
         }
-        PyTransaction(shared(tx))
+        tx.set_audit(audit_policy(audit)?);
+        Ok(PyTransaction(shared(tx)))
     }
 
     /// Records ownership claims of existing objects, with no change to their
@@ -2244,6 +2260,13 @@ impl PyCommitOutcome {
     #[getter]
     fn attempt(&self) -> Option<String> {
         self.get().attempt().map(str::to_owned)
+    }
+
+    /// The audit of the commit, or `None`: the unit, the attempt, the
+    /// verdict, the read, and the three images of each field.
+    #[getter]
+    fn audit<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyAny>>> {
+        self.get().audit().map(|a| py_json(py, a)).transpose()
     }
 
     #[getter]

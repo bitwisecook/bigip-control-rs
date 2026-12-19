@@ -150,6 +150,9 @@ pub struct RunRecord {
     /// gone on.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub held_until: Option<u64>,
+    /// When the run audits a commit.
+    #[serde(default, skip_serializing_if = "AuditPolicy::is_default")]
+    pub audit_policy: AuditPolicy,
 }
 
 /// The durable store of runs. A host gives one; the journal is one
@@ -695,10 +698,53 @@ impl Recorder for StoreRecorder<'_> {
 }
 
 /// The local executor of one device.
+#[derive(Clone, Copy)]
 pub struct Executor<'a> {
     store: &'a dyn Store,
     appliance: &'a Appliance,
     gate: Option<&'a Gate>,
+    audit: AuditPolicy,
+}
+
+/// When a run audits a commit: the readback with the three images of each
+/// field. A recovery always audits.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum AuditPolicy {
+    /// Only after a recovery. The default and the minimum.
+    #[default]
+    OnRecovery,
+    /// Also after a commit with no failure.
+    Always,
+}
+
+impl AuditPolicy {
+    /// The policy of its name: `on-recovery` or `always`.
+    #[must_use]
+    pub fn parse(name: &str) -> Option<Self> {
+        match name {
+            "on-recovery" => Some(Self::OnRecovery),
+            "always" => Some(Self::Always),
+            _ => None,
+        }
+    }
+
+    /// The name of the policy.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::OnRecovery => "on-recovery",
+            Self::Always => "always",
+        }
+    }
+
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        reason = "skip_serializing_if passes a reference"
+    )]
+    fn is_default(&self) -> bool {
+        *self == Self::OnRecovery
+    }
 }
 
 impl std::fmt::Debug for Executor<'_> {
@@ -727,7 +773,15 @@ impl<'a> Executor<'a> {
             store,
             appliance,
             gate: None,
+            audit: AuditPolicy::OnRecovery,
         }
+    }
+
+    /// The executor that admits runs with an audit policy.
+    #[must_use]
+    pub fn audit(mut self, policy: AuditPolicy) -> Self {
+        self.audit = policy;
+        self
     }
 
     /// The executor with the gate of its appliance, which the threads of one
@@ -832,6 +886,7 @@ impl<'a> Executor<'a> {
             locks: vec![],
             hold,
             held_until: None,
+            audit_policy: self.audit,
         })?;
         Ok(RunRef(id))
     }
@@ -1148,6 +1203,7 @@ impl<'a> Executor<'a> {
                     run: &shared,
                 },
             );
+            let outcome = self.audited(call, &shared, &unit, &attempt, outcome)?;
             if switch && matches!(outcome, Outcome::Committed { .. }) {
                 self.switched(&shared)?;
             }
@@ -1155,6 +1211,59 @@ impl<'a> Executor<'a> {
                 continue;
             }
             return self.end(call, &shared, tx, &outcome);
+        }
+    }
+
+    /// The outcome of a commit with no failure, audited when the policy of
+    /// the run says so. A commit that a recovery settled has its audit.
+    fn audited(
+        &self,
+        call: &Call,
+        shared: &Mutex<RunRecord>,
+        unit: &Unit,
+        attempt: &str,
+        outcome: Outcome,
+    ) -> Result<Outcome, Problem> {
+        let policy = shared.lock().map_err(store_problem)?.audit_policy;
+        match &outcome {
+            Outcome::Committed {
+                attempt: winner,
+                readback,
+            } if policy == AuditPolicy::Always && readback.audit.is_none() => {
+                let Some(writes) = self.appliance.writes() else {
+                    return Ok(outcome);
+                };
+                // The generation of the readback of the commit: a later
+                // write elsewhere is drift, not a fault of the commit.
+                let audited = bigip_adaptor::audit::audit(
+                    writes.source.as_ref(),
+                    call,
+                    unit,
+                    attempt,
+                    bigip_adaptor::audit::Settled::Fenced {
+                        winner: winner.clone(),
+                        generation: readback.revision,
+                    },
+                );
+                Ok(match audited {
+                    Outcome::Committed {
+                        readback: mut audit,
+                        ..
+                    } => {
+                        // Keep the evidence of the commit; add the audit.
+                        let mut evidence = readback.clone();
+                        evidence.audit = audit.audit.take();
+                        Outcome::Committed {
+                            attempt: winner.clone(),
+                            readback: evidence,
+                        }
+                    }
+                    // The commit is known. An audit that cannot read gives
+                    // the commit without it.
+                    _ => outcome,
+                })
+            }
+            _ => Ok(outcome),
         }
     }
 

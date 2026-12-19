@@ -238,13 +238,19 @@ impl AsyncDevice {
 
     /// A transaction: a draft bound to this device and its journal. No I/O.
     /// `owner` is as in `Device.transaction`.
-    #[pyo3(signature = (request_id = None, *, owner = None))]
-    fn transaction(&self, request_id: Option<&str>, owner: Option<&str>) -> AsyncTransaction {
+    #[pyo3(signature = (request_id = None, *, owner = None, audit = "on-recovery"))]
+    fn transaction(
+        &self,
+        request_id: Option<&str>,
+        owner: Option<&str>,
+        audit: &str,
+    ) -> PyResult<AsyncTransaction> {
         let mut tx = self.0.transaction(request_id);
         if let Some(owner) = owner {
             tx.set_owner(owner);
         }
-        AsyncTransaction(shared(tx))
+        tx.set_audit(crate::front::audit_policy(audit)?);
+        Ok(AsyncTransaction(shared(tx)))
     }
 
     /// Records ownership claims of existing objects, as `Device.adopt` does.
@@ -512,6 +518,15 @@ impl AsyncOutcome {
     #[getter]
     fn attempt(&self) -> Option<String> {
         self.get().attempt().map(str::to_owned)
+    }
+
+    /// The audit of the commit, as `CommitOutcome.audit`.
+    #[getter]
+    fn audit<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyAny>>> {
+        self.get()
+            .audit()
+            .map(|a| crate::front::py_json(py, a))
+            .transpose()
     }
 
     #[getter]

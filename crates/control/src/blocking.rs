@@ -38,7 +38,8 @@ use bigip_adaptor::{
 use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Conflict, Error, Problem, RunRef};
 use bigip_execution::{
-    Claim, Executor, FileStore, Gate, MemoryStore, RunRecord, RunState, Store, problem_of,
+    AuditPolicy, Claim, Executor, FileStore, Gate, MemoryStore, RunRecord, RunState, Store,
+    problem_of,
 };
 use bigip_object::{ObjectRef, Value};
 use bigip_planner::{Change, Desired, Edit, FieldPath};
@@ -762,6 +763,10 @@ impl Device {
             hold_limit: HOLD_LIMIT,
             owner: stored["owner"].as_str().map(str::to_owned),
             claimed: vec![],
+            audit: stored["audit"]
+                .as_str()
+                .and_then(AuditPolicy::parse)
+                .unwrap_or_default(),
         })
     }
 
@@ -790,6 +795,7 @@ impl Device {
             hold_limit: HOLD_LIMIT,
             owner: None,
             claimed: vec![],
+            audit: AuditPolicy::OnRecovery,
         }
     }
 
@@ -1171,6 +1177,8 @@ pub struct Transaction {
     hold_limit: std::time::Duration,
     /// The owner that the transaction changes objects for.
     owner: Option<String>,
+    /// When the run audits a commit.
+    audit: AuditPolicy,
     /// The objects that another owner claims, as the last load read them.
     claimed: Vec<Problem>,
 }
@@ -1204,6 +1212,13 @@ impl Transaction {
     /// transaction without an owner can change only objects without a claim.
     pub fn set_owner(&mut self, owner: &str) {
         self.owner = Some(owner.to_owned());
+    }
+
+    /// Sets when the run audits a commit: `OnRecovery`, the default, or
+    /// `Always`, which also audits a commit with no failure. The outcome
+    /// gives the audit, with the three images of each field.
+    pub fn set_audit(&mut self, policy: AuditPolicy) {
+        self.audit = policy;
     }
 
     /// The owner, if the program set one.
@@ -1486,6 +1501,7 @@ impl Transaction {
             "authority": self.device.authority,
             "request_id": self.request_id,
             "owner": self.owner,
+            "audit": self.audit.as_str(),
             "edits": self.edits.iter().map(bigip_execution::edit_json).collect::<Vec<_>>(),
             "digest": preview_digest(&preview),
             "preview": preview,
@@ -1512,7 +1528,8 @@ impl Transaction {
             .device
             .adaptor
             .with_executor(&self.device.authority, |e| {
-                Ok(e.admit(&self.request_id, &preview, &self.edits)?)
+                Ok(e.audit(self.audit)
+                    .admit(&self.request_id, &preview, &self.edits)?)
             })?;
         let run = Run {
             adaptor: self.device.adaptor.clone(),
@@ -1597,7 +1614,9 @@ impl Transaction {
             .device
             .adaptor
             .with_executor(&self.device.authority, |e| {
-                let id = e.prepare(&self.request_id, &preview, &self.edits, limit)?;
+                let id =
+                    e.audit(self.audit)
+                        .prepare(&self.request_id, &preview, &self.edits, limit)?;
                 let record = e.drive(call, &id)?;
                 Ok((id, record))
             })?;
@@ -1824,6 +1843,7 @@ fn outcome_of(
             attempt: record.winner.clone(),
             irreversible: Irreversible::Refuse,
             ordered: false,
+            audit: record.audit.clone(),
         }),
         RunState::Satisfied => Ok(CommitOutcome {
             run,
@@ -1831,6 +1851,7 @@ fn outcome_of(
             attempt: None,
             irreversible: Irreversible::Refuse,
             ordered: false,
+            audit: record.audit.clone(),
         }),
         RunState::Prepared => Err(Problem::new(
             Class::Conflict,
@@ -1874,9 +1895,19 @@ pub struct CommitOutcome {
     attempt: Option<String>,
     irreversible: Irreversible,
     ordered: bool,
+    audit: Option<Json>,
 }
 
 impl CommitOutcome {
+    /// The audit of the commit: the unit, the attempt, the verdict, the
+    /// read and the three images of each field. A recovery always gives
+    /// one; a commit with no failure gives one when the transaction audits
+    /// always.
+    #[must_use]
+    pub fn audit(&self) -> Option<&Json> {
+        self.audit.as_ref()
+    }
+
     /// Accepts the steps of the revert that have no inverse, such as the
     /// delete of an object that this run made and that a create could not
     /// give back. Without this, `revert` refuses such a revert.
