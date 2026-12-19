@@ -1,8 +1,8 @@
 /* Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
  * SPDX-License-Identifier: MIT
  *
- * The registry of callbacks, the calls of a driver and of a resolver, and the dispatcher:
- * the Ruby thread that runs them.
+ * The registry of callbacks, the calls of an exchange, a resolver and a credentials function,
+ * and the dispatcher: the Ruby thread that runs them.
  */
 
 #include "adaptor.h"
@@ -107,7 +107,7 @@ callback_release(void *context)
 /* Set only while this thread waits without the GVL. */
 _Thread_local call_context *current_call;
 
-enum { JOB_DRIVER, JOB_RESOLVER };
+enum { JOB_DRIVER, JOB_RESOLVER, JOB_CREDENTIALS };
 
 typedef struct job {
     int kind;
@@ -115,6 +115,7 @@ typedef struct job {
     const bigip_rest_message *request;
     bigip_rest_answer *answer;
     const bigip_secret_lookup *lookup;
+    const char *authority, *account; /* of a credentials function */
     bigip_secret_answer *secret_answer;
     call_context *context; /* NULL on the dispatcher */
     uint64_t wait;         /* on the dispatcher: the wait that gets an exception, or 0 */
@@ -124,13 +125,14 @@ typedef struct job {
                             * does not see the stack of a thread of the library */
     struct exchange *exchange;
     bool ok;
+    bool none;             /* a resolver or a credentials function gave nil */
     int state;             /* on the dispatcher: a jump to continue after the job */
     int done;
     struct job *next;
 } job;
 
 
-const rb_data_type_t exchange_type = {.wrap_struct_name = "BigIP::Exchange",
+const rb_data_type_t exchange_type = {.wrap_struct_name = "BigIP::AdaptorNative::Exchange",
                                              .function = {.dfree = RUBY_TYPED_DEFAULT_FREE},
                                              .flags = RUBY_TYPED_FREE_IMMEDIATELY};
 
@@ -248,6 +250,33 @@ resolver_call(VALUE data)
     return rb_ensure(resolver_body, data, resolver_cleanup, data);
 }
 
+static VALUE
+credentials_body(VALUE data)
+{
+    job *self = (job *) data;
+    VALUE found = rb_funcall(mAdaptorNative, id_credentials, 3, self->entry->target,
+                             rb_utf8_str_new_cstr(self->authority), rb_utf8_str_new_cstr(self->account));
+    if (NIL_P(found)) {
+        self->none = true;
+        return Qtrue;
+    }
+    StringValue(found);
+    rb_ary_push(self->keep, found);
+    self->secret = found;
+    if (!bigip_secret_answer_set(self->secret_answer, RSTRING_PTR(found), (size_t) RSTRING_LEN(found))) {
+        rb_raise(rb_eArgError, "the library refused the password");
+    }
+    return Qtrue;
+}
+
+static VALUE
+credentials_call(VALUE data)
+{
+    return rb_ensure(credentials_body, data, resolver_cleanup, data);
+}
+
+static VALUE (*const job_functions[])(VALUE) = {driver_call, resolver_call, credentials_call};
+
 /* Runs the Ruby code of a job, with the GVL. Nothing leaves this function by a jump. */
 static void *
 job_run(void *data)
@@ -260,13 +289,17 @@ job_run(void *data)
     self->secret = Qnil;
     self->error = Qnil;
     self->exchange = NULL;
-    rb_protect(self->kind == JOB_DRIVER ? driver_call : resolver_call, (VALUE) self, &state);
+    self->none = false;
+    rb_protect(job_functions[self->kind], (VALUE) self, &state);
     RB_GC_GUARD(keep);
-    self->ok = state == 0;
+    self->ok = state == 0 && !(self->kind == JOB_CREDENTIALS && self->none);
     if (state != 0) {
         VALUE error = rb_errinfo();
         const bool object = RB_TYPE_P(error, T_OBJECT) && RTEST(rb_obj_is_kind_of(error, rb_eException));
-        if (self->context != NULL) {
+        if (self->kind == JOB_CREDENTIALS && object && RTEST(rb_obj_is_kind_of(error, rb_eStandardError))) {
+            /* Its text can contain the password, so it is not the cause. */
+            rb_set_errinfo(Qnil);
+        } else if (self->context != NULL) {
             /* The Ruby thread that waits. */
             if (object && RTEST(rb_obj_is_kind_of(error, rb_eStandardError))) {
                 self->context->cause = error;
@@ -567,6 +600,19 @@ resolve_secret(void *context, const bigip_secret_lookup *lookup, bigip_secret_an
     self.kind = JOB_RESOLVER;
     self.entry = context;
     self.lookup = lookup;
+    self.secret_answer = answer;
+    return run_job(&self);
+}
+
+bool
+give_credentials(void *context, const char *authority, const char *account, bigip_secret_answer *answer)
+{
+    job self;
+    memset(&self, 0, sizeof self);
+    self.kind = JOB_CREDENTIALS;
+    self.entry = context;
+    self.authority = authority;
+    self.account = account;
     self.secret_answer = answer;
     return run_job(&self);
 }

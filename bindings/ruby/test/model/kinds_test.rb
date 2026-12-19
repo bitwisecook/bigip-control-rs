@@ -18,7 +18,7 @@ class KindsTest < Minitest::Test
 
   def opened
     lab = BigIP::FixtureDevice.with_pool(POOL, [[WEB1, 2], [WEB2, 3]])
-    [lab, BigIP::Adaptor.open({ "east-a" => BigIP::Profile.rest(lab) }).device("east-a")]
+    [lab, BigIP::Adaptor.open({ "east-a" => BigIP::RestDriver.new(BigIP::Connection.fixture(lab)) }).device("east-a")]
   end
 
   def loaded

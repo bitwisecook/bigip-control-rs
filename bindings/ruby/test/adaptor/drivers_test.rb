@@ -1,0 +1,212 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+# Connections, drivers and providers: an archive, a list of drivers, the credentials function, and
+# values that hide their providers.
+
+require_relative "adaptor_case"
+
+class DriversTest < AdaptorCase
+  ARCHIVE = File.expand_path("../../../../fixtures/archive-objects.scf", __dir__)
+
+  def test_an_archive_is_read_only
+    sources = [BigIP::Connection.bytes("archive-objects.scf", File.binread(ARCHIVE)), BigIP::Connection.file(ARCHIVE)]
+    sources.each do |source|
+      device = device_of(BigIP::ArchiveDriver.new(source))
+      backend = device.key("ltm/pool", "/Tenant/App/backend")
+      observed = device.load(keys: [backend]).fetch(backend)
+      assert_equal [:present, "archive"], [observed.presence, observed.source]
+      tx = device.transaction
+      tx.set(backend, ["description"], "changed")
+      refused = assert_raises(BigIP::UnsupportedError) { tx.commit }
+      assert_equal "bigip.qualify.read-only", refused.code
+    end
+  end
+
+  def test_a_list_of_drivers_reads_and_writes_through_its_first_driver
+    lab = fixture
+    exchange = Forward.new(lab)
+    drivers = [BigIP::TmshDriver.new(BigIP::Connection.fixture(lab)), rest_over(exchange)]
+    device = device_of(drivers)
+    pool = device.key("ltm/pool", POOL)
+    view = device.load(keys: [pool])
+    observed = view.fetch(pool)
+    # tmsh answers first and gives each field that it reads.
+    assert_equal "tmsh", observed.source
+    name = observed.fields.keys.first
+    refute_nil name
+    assert_equal "tmsh", observed.source_of(name)
+    assert_empty observed.sources
+    assert observed.sources.frozen?
+    view.differences.each do |difference|
+      assert_kind_of BigIP::SourceDifference, difference
+      assert_equal "tmsh", difference.source
+      refute_empty difference.others
+      assert_equal difference.others, observed.differences.fetch(difference.field) if difference.key == pool
+    end
+
+    tx = device.transaction(request_id: "ordered-1")
+    tx.set(pool, ratio_path, 5)
+    tx.load
+    # tmsh carries the whole change, so it is one switch, not groups.
+    assert_empty tx.preview.groups
+    assert_same tx, tx.accept_ordered
+    outcome = tx.commit
+    assert outcome.committed?
+    assert_equal 5, lab.ratio(POOL, WEB1)
+    assert_same outcome, outcome.accept_ordered
+  end
+
+  def test_a_list_of_drivers_takes_only_rest_and_tmsh
+    archive = BigIP::ArchiveDriver.new(BigIP::Connection.bytes("a.scf", ""))
+    refused = assert_raises(BigIP::InvalidError) do
+      BigIP::Adaptor.open({ "east-a" => [BigIP::RestDriver.new(BigIP::Connection.fixture(fixture)), archive] })
+    end
+    assert_equal "bigip.adaptor.drivers", refused.code
+    tmui = BigIP::TmuiDriver.new(BigIP::Connection.fixture(fixture))
+    assert_raises(TypeError) { BigIP::Adaptor.open({ "east-a" => tmui }) }
+    assert_raises(TypeError) { BigIP::Adaptor.open({ "east-a" => [archive, "rest"] }) }
+    assert_raises(ArgumentError) { BigIP::Adaptor.open({ "east-a" => [] }) }
+    twice = assert_raises(BigIP::InvalidError) { BigIP::Adaptor.open({ "east-a" => archive, "east-a": archive }) }
+    assert_equal "bigip.adaptor.duplicate", twice.code
+  end
+
+  def test_a_connection_names_its_authority_and_account
+    https = BigIP::Connection.https("bigip.example:443", "admin", verify_tls: false)
+    assert_equal [:https, "bigip.example:443", "admin"], [https.kind, https.authority, https.account]
+    tenant = https.with_account("tenant-op")
+    assert_equal ["bigip.example:443", "tenant-op", "admin"], [tenant.authority, tenant.account, https.account]
+    shell = BigIP::Connection.shell_over_rest(tenant)
+    assert_equal [:shell_over_rest, "bigip.example:443", "tenant-op"], [shell.kind, shell.authority, shell.account]
+    asm = BigIP::Connection.asm_shell(shell)
+    assert_equal :asm_shell, asm.kind
+    ssh = BigIP::Connection.ssh("bigip.example:2222", "admin", "known_hosts")
+    assert_equal [:ssh, "bigip.example:2222"], [ssh.kind, ssh.authority]
+    assert_nil BigIP::Connection.fixture(fixture).authority
+
+    driver = BigIP::TmshDriver.new(ssh, tmui: BigIP::TmuiDriver.new(https), asm: asm, shell: shell)
+    assert_equal [ssh, asm, shell], [driver.connection, driver.asm, driver.shell]
+    assert_kind_of BigIP::TmuiDriver, BigIP::RestDriver.new(https, tmui: BigIP::TmuiDriver.new(https)).tmui
+
+    refused = assert_raises(BigIP::InvalidError) { BigIP::Connection.https("bigip example", "admin") }
+    assert_equal "bigip.connection.authority", refused.code
+    assert_raises(TypeError) { BigIP::Connection.https(:host, "admin") }
+    assert_raises(TypeError) { BigIP::Connection.fixture("lab") }
+    assert_raises(TypeError) { BigIP::Connection.exchange(fixture) }
+    assert_raises(TypeError) { BigIP::Connection.shell_over_rest("https") }
+    assert_raises(TypeError) { BigIP::RestDriver.new(https, tmui: https) }
+    assert_raises(TypeError) { BigIP::TmshDriver.new(ssh, asm: "asm") }
+    assert_raises(ArgumentError) { BigIP::Connection.exchange }
+  end
+
+  def test_the_account_of_a_connection_limits_its_roles
+    lab = fixture
+    device = device_of(BigIP::RestDriver.new(BigIP::Connection.exchange(Forward.new(lab)).with_account("tenant-op")))
+    pool = device.key("ltm/pool", POOL)
+    assert_equal 1, device.load(keys: [pool]).size
+  end
+
+  # An HTTPS server on 127.0.0.1 that refuses each login, and keeps each request.
+  def refusing_server
+    key = OpenSSL::PKey::RSA.new(2048)
+    name = OpenSSL::X509::Name.parse("/CN=localhost")
+    certificate = OpenSSL::X509::Certificate.new
+    certificate.version = 2
+    certificate.serial = 1
+    certificate.subject = certificate.issuer = name
+    certificate.public_key = key.public_key
+    certificate.not_before = Time.now - 60
+    certificate.not_after = Time.now + 3600
+    certificate.sign(key, OpenSSL::Digest.new("SHA256"))
+    context = OpenSSL::SSL::SSLContext.new
+    context.cert = certificate
+    context.key = key
+    listener = TCPServer.new("127.0.0.1", 0)
+    server = OpenSSL::SSL::SSLServer.new(listener, context)
+    requests = Queue.new
+    worker = Thread.new do
+      loop do
+        socket = begin
+          server.accept
+        rescue OpenSSL::SSL::SSLError, IOError
+          next
+        end
+        head = socket.gets("\r\n\r\n").to_s
+        length = head[/^content-length: *(\d+)/i, 1].to_i
+        requests << head + socket.read(length).to_s
+        socket.write("HTTP/1.1 401 Unauthorized\r\ncontent-type: application/json\r\ncontent-length: 2\r\n" \
+                     "connection: close\r\n\r\n{}")
+        socket.close
+      end
+    end
+    [listener.addr[1], requests, worker]
+  end
+
+  def test_the_credentials_function_gives_the_password_at_each_login
+    require "openssl"
+    require "socket"
+    port, requests, worker = refusing_server
+    asked = []
+    password = BigIP::SecretValue.new("dummy-one")
+    providers = BigIP::Providers.in_memory(credentials: lambda do |authority, account|
+      asked << [authority, account]
+      account == "admin" ? password : nil
+    end)
+    assert providers.credentials?
+    https = BigIP::Connection.https("127.0.0.1:#{port}", "admin", verify_tls: false)
+    device = device_of(BigIP::RestDriver.new(https), providers: providers)
+    pool = device.key("ltm/pool", POOL)
+    refused = assert_raises(BigIP::UnauthenticatedError) { device.load(keys: [pool], timeout: 10) }
+    assert_equal "bigip.rest.401", refused.code
+    assert_equal [["127.0.0.1:#{port}", "admin"]], asked
+    login = requests.pop
+    assert_includes login, "POST /mgmt/shared/authn/login"
+    assert_includes login, "dummy-one"
+
+    tenant = device_of(BigIP::RestDriver.new(https.with_account("tenant-op")), providers: providers)
+    failed = assert_raises(BigIP::UnauthenticatedError) { tenant.load(keys: [pool], timeout: 10) }
+    assert_equal "bigip.credentials.failed", failed.code
+    assert_nil failed.cause
+    assert_equal ["127.0.0.1:#{port}", "tenant-op"], asked.last
+
+    assert_raises(TypeError) { providers.with_credentials("password") }
+    assert_raises(ArgumentError) { providers.with_credentials }
+    assert providers.with_credentials { |_authority, _account| "dummy-one" }.credentials?
+  ensure
+    worker&.kill
+  end
+
+  def test_the_values_are_immutable_and_hide_their_providers
+    connection = BigIP::Connection.exchange(->(_request) { [200, {}, "dummy-one"] })
+    driver = BigIP::RestDriver.new(connection)
+    assert connection.frozen?
+    assert driver.frozen?
+    refute_includes connection.inspect, "Proc"
+    refute_includes driver.inspect, "Proc"
+    refute_includes BigIP::Connection.bytes("a.scf", "dummy-one").inspect, "dummy-one"
+    providers = BigIP::Providers.in_memory(secrets: ->(_lookup) { "dummy-one" },
+                                           credentials: ->(_authority, _account) { "dummy-two" })
+    assert providers.secrets?
+    refute_includes providers.inspect, "Proc"
+    assert_raises(NoMethodError) { BigIP::View.new("east-a", []) }
+    assert_raises(NoMethodError) { BigIP::Connection.new(:https, [], nil, nil) }
+    assert_raises(TypeError) { BigIP::Adaptor.open({ "east-a" => "rest" }) }
+    assert_raises(TypeError) { BigIP::Adaptor.open({ "east-a" => connection }) }
+  end
+
+  def test_an_exchange_is_a_block_an_object_or_a_subclass
+    lab = fixture
+    block = BigIP::Exchange.new { |request| lab.answer(request) }
+    assert_equal false, block.verifies_tls?
+    object = BigIP::Exchange.new(Forward.new(lab), verifies_tls: true)
+    assert object.verifies_tls?
+    [block, object, Forward.new(lab)].each do |exchange|
+      device = device_of(BigIP::RestDriver.new(BigIP::Connection.exchange(exchange)))
+      pool = device.key("ltm/pool", POOL)
+      assert_equal 1, device.load(keys: [pool]).size
+    end
+    assert_raises(ArgumentError) { BigIP::Exchange.new }
+    assert_raises(ArgumentError) { BigIP::Exchange.new(Forward.new(lab)) { nil } }
+    assert_raises(ArgumentError) { BigIP::Connection.exchange(block) { nil } }
+  end
+end

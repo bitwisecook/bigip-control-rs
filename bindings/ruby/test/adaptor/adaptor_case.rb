@@ -1,7 +1,7 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-# The base of the adaptor tests in Ruby: the fixture device, and a driver and a resolver of the
+# The base of the adaptor tests in Ruby: the fixture device, and an exchange and a resolver of the
 # program. The tests have the same cases as the adaptor tests of the C binding, in
 # bindings/c/tests/adaptor.
 
@@ -16,11 +16,12 @@ class AdaptorCase < Minitest::Test
   WEB2 = "/P/web2:8443"
   PROBE = "/P/probe"
 
-  # A driver of the program: it gives each request to the fixture, and can wait before a write.
-  class Driver
+  # An exchange of the program: it gives each request to the fixture, and can wait before a write.
+  class Forward < BigIP::Exchange
     attr_reader :calls, :threads
 
     def initialize(fixture, pause: 0, &before)
+      super(&nil)
       @fixture = fixture
       @pause = pause
       @before = before
@@ -58,8 +59,13 @@ class AdaptorCase < Minitest::Test
     BigIP::FixtureDevice.with_pool(POOL, [[WEB1, 2], [WEB2, 1]])
   end
 
-  def device_of(profile, providers: nil)
-    BigIP::Adaptor.open({ "east-a" => profile }, providers: providers).device("east-a")
+  def device_of(drivers, providers: nil)
+    BigIP::Adaptor.open({ "east-a" => drivers }, providers: providers).device("east-a")
+  end
+
+  # The REST driver over an exchange of the program.
+  def rest_over(exchange = nil, verifies_tls: nil, &block)
+    BigIP::RestDriver.new(BigIP::Connection.exchange(exchange, verifies_tls: verifies_tls, &block))
   end
 
   def ratio_path(member = WEB1)

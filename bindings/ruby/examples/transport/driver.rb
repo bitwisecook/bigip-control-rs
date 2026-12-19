@@ -40,7 +40,7 @@ http = NetHttpDriver.new(
 )
 # The secret checkout-probe is in SHOP_CHECKOUT_PROBE. NetHttpDriver verifies the certificate,
 # except for a test fixture on this host.
-driver = BigIP::CustomRestDriver.new(http, secrets: BigIP::EnvSecretResolver.new(prefix: "SHOP_"),
+driver = BigIP::Exchange.new(http, secrets: BigIP::EnvSecretResolver.new(prefix: "SHOP_"),
                                            verifies_tls: true)
 adaptor = BigIP::Client.new.adaptor(driver: driver, authority: "site")
 begin

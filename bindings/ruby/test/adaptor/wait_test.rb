@@ -8,8 +8,8 @@ require_relative "adaptor_case"
 class WaitTest < AdaptorCase
   def test_a_limit_ends_the_wait_and_not_the_run
     lab = fixture
-    driver = Driver.new(lab, pause: 0.15)
-    device = device_of(BigIP::Profile.rest(driver))
+    exchange = Forward.new(lab, pause: 0.15)
+    device = device_of(rest_over(exchange))
     pool = device.key("ltm/pool", POOL)
     tx = device.transaction(request_id: "late")
     tx.set(pool, ratio_path, 6)
@@ -34,15 +34,15 @@ class WaitTest < AdaptorCase
     assert_equal 1, lab.commits
     assert_equal run, limit.run if limit.run_id
     # The thread of the library gave the calls to a Ruby thread of the binding.
-    refute driver.threads.all? { |thread| thread.equal?(Thread.main) }
+    refute exchange.threads.all? { |thread| thread.equal?(Thread.main) }
 
     assert_raises(ArgumentError) { tx.commit(timeout: 0) }
     assert_raises(TypeError) { tx.commit(timeout: "1") }
   end
 
-  # A driver that holds each write until the gate closes, and tells when a write starts.
-  def held_driver(lab, started, gate)
-    Driver.new(lab) do |request|
+  # An exchange that holds each write until the gate closes, and tells when a write starts.
+  def held_exchange(lab, started, gate)
+    Forward.new(lab) do |request|
       if request.method != "GET"
         started << request
         gate.pop
@@ -65,13 +65,13 @@ class WaitTest < AdaptorCase
     lab = fixture
     started = Queue.new
     gate = Queue.new
-    driver = held_driver(lab, started, gate)
-    device = device_of(BigIP::Profile.rest(driver))
+    exchange = held_exchange(lab, started, gate)
+    device = device_of(rest_over(exchange))
     tx = device.transaction(request_id: "interrupted")
     tx.set(device.key("ltm/pool", POOL), ratio_path, 8)
     stop = Class.new(StandardError)
 
-    # The wait has no limit, and the driver holds the write: only the interrupt ends the wait.
+    # The wait has no limit, and the exchange holds the write: only the interrupt ends the wait.
     waiter = Thread.new { tx.commit }
     waiter.report_on_exception = false
     started.pop
@@ -87,14 +87,14 @@ class WaitTest < AdaptorCase
     assert outcome.committed?
     assert_equal 8, lab.ratio(POOL, WEB1)
     assert_equal 1, lab.commits
-    refute driver.threads.any? { |thread| thread.equal?(waiter) }
+    refute exchange.threads.any? { |thread| thread.equal?(waiter) }
   end
 
   def test_timeout_timeout_ends_a_held_wait_and_not_the_run
     lab = fixture
     started = Queue.new
     gate = Queue.new
-    device = device_of(BigIP::Profile.rest(held_driver(lab, started, gate)))
+    device = device_of(rest_over(held_exchange(lab, started, gate)))
     tx = device.transaction(request_id: "timed-out")
     tx.set(device.key("ltm/pool", POOL), ratio_path, 9)
 
@@ -116,7 +116,7 @@ class WaitTest < AdaptorCase
     lab = fixture
     started = Queue.new
     gate = Queue.new
-    device = device_of(BigIP::Profile.rest(held_driver(lab, started, gate)))
+    device = device_of(rest_over(held_exchange(lab, started, gate)))
     tx = device.transaction(request_id: "held")
     tx.set(device.key("ltm/pool", POOL), ratio_path, 3)
 
@@ -143,8 +143,8 @@ class WaitTest < AdaptorCase
       end
     end
     seen = []
-    driver = Driver.new(lab, pause: 0.05) { |_request| seen << ticks }
-    device = device_of(BigIP::Profile.rest(driver))
+    exchange = Forward.new(lab, pause: 0.05) { |_request| seen << ticks }
+    device = device_of(rest_over(exchange))
     tx = device.transaction
     tx.set(device.key("ltm/pool", POOL), ratio_path, 4)
     before = ticks
@@ -157,18 +157,18 @@ class WaitTest < AdaptorCase
     assert_equal 4, lab.ratio(POOL, WEB1)
   end
 
-  def test_an_exception_of_the_driver_is_the_cause
+  def test_an_exception_of_the_exchange_is_the_cause
     lab = fixture
     offline = IOError.new("offline")
     failing = true
-    device = device_of(BigIP::Profile.rest(Driver.new(lab) { |_request| raise offline if failing }))
+    device = device_of(rest_over(Forward.new(lab) { |_request| raise offline if failing }))
     pool = device.key("ltm/pool", POOL)
     error = assert_raises(BigIP::Error) { device.load(keys: [pool]) }
     assert_same offline, error.cause
     refute_includes error.message, "offline"
 
     stopped = catch(:stop) do
-      device_of(BigIP::Profile.rest { |_request| throw :stop, :stopped }).load(keys: [pool])
+      device_of(rest_over { |_request| throw :stop, :stopped }).load(keys: [pool])
     end
     assert_equal :stopped, stopped
 

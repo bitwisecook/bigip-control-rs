@@ -13,7 +13,7 @@ end
 
 application, option = ARGV
 host = ENV.fetch("BIGIP_HOST")
-driver = BigIP::RestDriver.new(
+driver = BigIP::IControlRest.new(
   host: host, username: ENV.fetch("BIGIP_USERNAME"), password: ENV.fetch("BIGIP_PASSWORD"),
   port: Integer(ENV.fetch("BIGIP_REST_PORT", "443"), 10),
   verify_tls: !(host == "127.0.0.1" && ENV["BIGIP_REST_TEST_INSECURE"] == "1")

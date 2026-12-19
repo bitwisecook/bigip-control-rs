@@ -12,15 +12,18 @@
  *   the GVL with an unblocking function that cancels the call, so Thread#raise, Thread#kill,
  *   Timeout.timeout and a signal end the wait promptly with their own exception. Only the wait
  *   ends: a run that was admitted continues, and Transaction#run gives it.
- * - With a call, the library does the work on its own thread. A Ruby driver or resolver runs only
- *   in a context that Ruby owns: a Ruby thread of this module (the dispatcher) runs it, and the
- *   thread of the library waits.
+ * - With a call, the library does the work on its own thread. A Ruby exchange, resolver or
+ *   credentials function runs only in a context that Ruby owns: a Ruby thread of this module (the
+ *   dispatcher) runs it, and the thread of the library waits.
  * - An exception never goes through the frames of the library. rb_protect() catches it, and the
- *   callback reports "no answer". A StandardError becomes the cause of the error of the wait.
- *   Another exception, or a throw, goes on in the thread that waits, after the wait returns.
- *   The library does not tell a callback its call, so the dispatcher gives the exception to the
- *   wait only when that wait is the one wait of its adaptor.
- * - The registry marks each driver and resolver for the GC until the library releases it.
+ *   callback reports "no answer". A StandardError becomes the cause of the error of the wait,
+ *   except from a credentials function: its text can contain the password. Another exception,
+ *   or a throw, goes on in the thread that waits, after the wait returns. The library does not
+ *   tell a callback its call, so the dispatcher gives the exception to the wait only when that
+ *   wait is the one wait of its adaptor.
+ * - Adaptor.open makes each connection and driver from the values of Ruby, so each callback
+ *   has the waits of its adaptor.
+ * - The registry marks each callback for the GC until the library releases it.
  */
 
 #ifndef BIGIP_RUBY_ADAPTOR_H
@@ -52,7 +55,7 @@ typedef struct group {
 } group;
 
 typedef struct callback {
-    VALUE target; /* a callable for a driver; a resolver */
+    VALUE target; /* a callable for an exchange or credentials; a resolver */
     group *group;
     struct callback *prev, *next;
 } callback;
@@ -117,7 +120,7 @@ struct preview_conversion {
 extern VALUE mAdaptorNative, cAdaptor, cDevice, cKey, cView, cObservation, cField, cTransaction,
     cPreview, cChange, cPrepared, cRun, cRunStatus, cOutcome, cFixtureDevice, cRestRequest,
     cPending, cSecretToken, cExchange, cViewHandle, cClaim;
-extern ID id_new, id_call, id_drive_answer, id_resolve, id_error, id_raise_error, id_exchange;
+extern ID id_new, id_call, id_drive_answer, id_resolve, id_credentials, id_error, id_raise_error, id_exchange;
 extern VALUE eUncaughtThrow;
 
 /* value.c */
@@ -154,6 +157,7 @@ void wait_leave(call_context *context);
 void ensure_dispatcher(void);
 bool send_request(void *context, const bigip_rest_message *request, bigip_rest_answer *answer);
 bool resolve_secret(void *context, const bigip_secret_lookup *lookup, bigip_secret_answer *answer);
+bool give_credentials(void *context, const char *authority, const char *account, bigip_secret_answer *answer);
 void callbacks_init(void);
 
 /* wait.c */

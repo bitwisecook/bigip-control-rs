@@ -12,7 +12,7 @@ driver = case ENV.fetch("BIGIP_TMSH_TRANSPORT", "ssh")
              known_hosts: ENV.fetch("BIGIP_KNOWN_HOSTS"), port: Integer(ENV.fetch("BIGIP_SSH_PORT", "22"), 10)
            )
          when "rest"
-           BigIP::RestDriver.new(
+           BigIP::IControlRest.new(
              host: host, username: username, password: password,
              port: Integer(ENV.fetch("BIGIP_REST_PORT", "443"), 10),
              verify_tls: !(host == "127.0.0.1" && ENV["BIGIP_REST_TEST_INSECURE"] == "1")

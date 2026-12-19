@@ -9,7 +9,7 @@ require_relative "adaptor_case"
 class TransactionTest < AdaptorCase
   def test_a_transaction_commits_and_reverts
     lab = fixture
-    adaptor = BigIP::Adaptor.open({ "east-a" => BigIP::Profile.rest(lab) })
+    adaptor = BigIP::Adaptor.open({ "east-a" => BigIP::RestDriver.new(BigIP::Connection.fixture(lab)) })
     device = adaptor.device("east-a")
     pool = device.key("ltm/pool", POOL)
     tx = device.transaction(request_id: "change-1")
@@ -47,7 +47,7 @@ class TransactionTest < AdaptorCase
 
   def test_edits_converge_pending_and_a_stored_preview
     lab = fixture
-    device = device_of(BigIP::Profile.fixture(lab))
+    device = device_of(BigIP::RestDriver.new(BigIP::Connection.fixture(lab)))
     pool = device.key("ltm/pool", POOL)
 
     later = device.transaction
@@ -64,7 +64,7 @@ class TransactionTest < AdaptorCase
     assert stored.frozen?
     assert_equal planned.preview.digest, stored.fetch("digest")
 
-    again = device_of(BigIP::Profile.fixture(lab))
+    again = device_of(BigIP::RestDriver.new(BigIP::Connection.fixture(lab)))
     restored = again.restore(stored)
     assert restored.commit.committed?
     assert_equal 7, lab.ratio(POOL, WEB1)
@@ -81,7 +81,7 @@ class TransactionTest < AdaptorCase
   def test_a_prepared_transaction_switches_on_commit_or_stops
     lab = fixture
     lab.add_portal("/P/portal")
-    device = device_of(BigIP::Profile.fixture(lab))
+    device = device_of(BigIP::RestDriver.new(BigIP::Connection.fixture(lab)))
     pool = device.key("ltm/pool", POOL)
     item = device.key("apm/policy/policy-item", "/P/portal_ent")
 
@@ -110,7 +110,7 @@ class TransactionTest < AdaptorCase
   def test_an_owner_that_traffic_uses_changes_by_copy_or_in_place
     lab = fixture
     lab.add_portal("/P/portal").serve("/P/vs", "/P/portal")
-    device = device_of(BigIP::Profile.fixture(lab))
+    device = device_of(BigIP::RestDriver.new(BigIP::Connection.fixture(lab)))
     item = device.key("apm/policy/policy-item", "/P/portal_ent")
     profile = device.key("apm/profile/access", "/P/portal")
 

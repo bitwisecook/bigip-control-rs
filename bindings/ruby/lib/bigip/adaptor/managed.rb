@@ -111,7 +111,7 @@ module BigIP
     end
 
     # Reads the path of each application of the Declarative API into DeclaredApplications.
-    # The driver must be a RestDriver. This method and the other declared methods raise
+    # The driver must be an IControlRest. This method and the other declared methods raise
     # BindingError if a request fails or the device changes during it.
     def declared_applications
       DeclaredApplications.new(@client.invoke("declared_applications", driver: @configuration))
@@ -145,7 +145,7 @@ module BigIP
     end
 
     # Reads the timing counters of an iRule. Raises ArgumentError if the driver is not a
-    # RestDriver, and BindingError if the device changes during the read.
+    # IControlRest, and BindingError if the device changes during the read.
     def sample_rule_timing(path)
       unless @configuration.fetch(:kind) == "rest" && !@configuration[:tmsh]
         raise ArgumentError, "rule timing requires direct REST"

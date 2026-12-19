@@ -1,7 +1,7 @@
 /* Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
  * SPDX-License-Identifier: MIT
  *
- * Adaptor, and the init of the native adaptor.
+ * Connections, drivers, Adaptor, and the init of the native adaptor.
  */
 
 #include "adaptor.h"
@@ -9,110 +9,265 @@
 VALUE mAdaptorNative, cAdaptor, cDevice, cKey, cView, cObservation, cField, cTransaction,
     cPreview, cChange, cPrepared, cRun, cRunStatus, cOutcome, cFixtureDevice, cRestRequest,
     cPending, cSecretToken, cExchange, cViewHandle, cClaim;
-ID id_new, id_call, id_drive_answer, id_resolve, id_error, id_raise_error, id_exchange;
+ID id_new, id_call, id_drive_answer, id_resolve, id_credentials, id_error, id_raise_error, id_exchange;
 
-/* ---------------------------------------------------------------- Adaptor */
+/* ---------------------------------------------------------------- Connections and drivers */
 
-/* The profile of an entry [authority, kind, target, extra] that is not an archive: :rest,
- * :fixture, :tmsh, or :ordered with an Array of entries. NULL with the error, or with a message
- * for a driver that was not made. The caller frees the profile. */
-static bigip_profile *
-make_profile(arena *memory, VALUE entry, group *owner, bigip_error **error, VALUE *message)
+/* lib/bigip/transport/connection.rb gives a connection as [kind, a, b, c, account]:
+ *
+ *   :https [authority, account, verify_tls]      :ssh [authority, account, known_hosts]
+ *   :shell_over_rest [connection]                :asm_shell [connection]
+ *   :file [path]                                 :bytes [name, content]
+ *   :fixture [FixtureDevice]                     :exchange [callable, verifies_tls]
+ *
+ * The account, if not nil, is the account of bigip_connection_with_account(). A driver is
+ * [kind, connection, tmui, asm, shell]: :rest, :tmsh, :archive or :tmui, with a tmui driver and
+ * two connections, or nil. */
+
+static bool
+is(VALUE value, const char *name)
 {
-    const char *kind = rb_id2name(SYM2ID(rb_ary_entry(entry, 1)));
-    VALUE target = rb_ary_entry(entry, 2);
-    bigip_profile *profile = NULL;
-    if (strcmp(kind, "rest") == 0) {
-        callback *entry_of_driver = callback_new(target, owner);
+    return value == ID2SYM(rb_intern(name));
+}
+
+/* Checks a connection and copies each text, before any allocation of the library. */
+static void
+check_connection(arena *memory, VALUE spec)
+{
+    Check_Type(spec, T_ARRAY);
+    VALUE kind = rb_ary_entry(spec, 0);
+    VALUE a = rb_ary_entry(spec, 1), b = rb_ary_entry(spec, 2), c = rb_ary_entry(spec, 3);
+    if (is(kind, "https")) {
+        arena_text(memory, a, "the authority");
+        arena_text(memory, b, "the account");
+    } else if (is(kind, "ssh")) {
+        arena_text(memory, a, "the authority");
+        arena_text(memory, b, "the account");
+        arena_text(memory, c, "the known-hosts file");
+    } else if (is(kind, "shell_over_rest") || is(kind, "asm_shell")) {
+        check_connection(memory, a);
+    } else if (is(kind, "file")) {
+        arena_text(memory, a, "the path");
+    } else if (is(kind, "bytes")) {
+        arena_text(memory, a, "the name");
+        Check_Type(b, T_STRING);
+    } else if (is(kind, "fixture")) {
+        FIXTURE(a);
+    } else if (is(kind, "exchange")) {
+        if (!rb_respond_to(a, id_call)) {
+            rb_raise(rb_eTypeError, "an exchange has the method call");
+        }
+    } else {
+        rb_raise(rb_eArgError, "the kind of a connection is not known");
+    }
+    VALUE account = rb_ary_entry(spec, 4);
+    if (!NIL_P(account)) {
+        arena_text(memory, account, "the account");
+    }
+}
+
+static void
+check_driver(arena *memory, VALUE spec)
+{
+    Check_Type(spec, T_ARRAY);
+    VALUE kind = rb_ary_entry(spec, 0);
+    if (!is(kind, "rest") && !is(kind, "tmsh") && !is(kind, "archive") && !is(kind, "tmui")) {
+        rb_raise(rb_eArgError, "the kind of a driver is not known");
+    }
+    check_connection(memory, rb_ary_entry(spec, 1));
+    VALUE tmui = rb_ary_entry(spec, 2);
+    if (!NIL_P(tmui)) {
+        check_driver(memory, tmui);
+    }
+    for (long i = 3; i <= 4; ++i) {
+        VALUE carrier = rb_ary_entry(spec, i);
+        if (!NIL_P(carrier)) {
+            check_connection(memory, carrier);
+        }
+    }
+}
+
+/* The exchange of a check: the library never calls it, because the check frees it at once. */
+static bool
+no_answer(void *context, const bigip_rest_message *request, bigip_rest_answer *answer)
+{
+    (void) context;
+    (void) request;
+    (void) answer;
+    return false;
+}
+
+/* A connection that check_connection() accepted. With no owner, this is a check, and an exchange
+ * calls no Ruby code. NULL with the error, or with a message. The caller frees the connection. */
+static bigip_connection *
+make_connection(arena *memory, VALUE spec, group *owner, bigip_error **error, VALUE *message)
+{
+    VALUE kind = rb_ary_entry(spec, 0);
+    VALUE a = rb_ary_entry(spec, 1), b = rb_ary_entry(spec, 2), c = rb_ary_entry(spec, 3);
+    bigip_connection *made = NULL;
+    if (is(kind, "https")) {
+        bigip_connection_https(arena_text(memory, a, "the authority"), arena_text(memory, b, "the account"),
+                               RTEST(c), &made, error);
+    } else if (is(kind, "ssh")) {
+        bigip_connection_ssh(arena_text(memory, a, "the authority"), arena_text(memory, b, "the account"),
+                             arena_text(memory, c, "the known-hosts file"), &made, error);
+    } else if (is(kind, "shell_over_rest") || is(kind, "asm_shell")) {
+        bigip_connection *inner = make_connection(memory, a, owner, error, message);
+        if (inner == NULL) {
+            return NULL;
+        }
+        if (is(kind, "shell_over_rest")) {
+            bigip_connection_shell_over_rest(inner, &made, error);
+        } else {
+            bigip_connection_asm_shell(inner, &made, error);
+        }
+        bigip_connection_free(inner);
+    } else if (is(kind, "file")) {
+        bigip_connection_file(arena_text(memory, a, "the path"), &made, error);
+    } else if (is(kind, "bytes")) {
+        bigip_bytes content = {(const uint8_t *) RSTRING_PTR(b), (size_t) RSTRING_LEN(b)};
+        bigip_connection_bytes(arena_text(memory, a, "the name"), content, &made, error);
+        RB_GC_GUARD(b);
+    } else if (is(kind, "fixture")) {
+        bigip_connection_fixture(FIXTURE(a)->pointer, &made, error);
+    } else {
         char *text = NULL;
-        const bigip_exchange *driver = bigip_exchange_new(send_request, entry_of_driver, callback_release, &text);
-        if (driver == NULL) {
-            callback_release(entry_of_driver);
-            *message = rb_str_new_cstr(text ? text : "the driver was not made");
+        const bigip_exchange *exchange;
+        if (owner == NULL) {
+            exchange = bigip_exchange_new(no_answer, NULL, NULL, &text);
+        } else {
+            callback *entry = callback_new(a, owner);
+            exchange = bigip_exchange_new(send_request, entry, callback_release, &text);
+            if (exchange == NULL) {
+                callback_release(entry);
+            }
+        }
+        if (exchange == NULL) {
+            *message = rb_str_new_cstr(text ? text : "the exchange was not made");
             bigip_parse_error_free(text);
             return NULL;
         }
-        bigip_exchange_set_verifies_tls(driver, RTEST(rb_ary_entry(entry, 3)));
-        bigip_profile_driver(driver, &profile, error);
-        bigip_exchange_free(driver);
-    } else if (strcmp(kind, "fixture") == 0) {
-        bigip_profile_fixture(FIXTURE(target)->pointer, &profile, error);
-    } else if (strcmp(kind, "tmsh") == 0) {
-        bigip_profile_fixture_tmsh(FIXTURE(target)->pointer, &profile, error);
+        bigip_exchange_set_verifies_tls(exchange, RTEST(b));
+        bigip_connection_exchange(exchange, &made, error);
+        bigip_exchange_free(exchange);
+    }
+    VALUE account = rb_ary_entry(spec, 4);
+    if (made != NULL && !NIL_P(account)) {
+        bigip_connection *copy = NULL;
+        bigip_connection_with_account(made, arena_text(memory, account, "the account"), &copy, error);
+        bigip_connection_free(made);
+        made = copy;
+    }
+    if (made == NULL && *error == NULL && NIL_P(*message)) {
+        *message = rb_str_new_cstr("the connection was not made");
+    }
+    return made;
+}
+
+/* Gives a driver a connection of an option, with bigip_driver_set_asm() or _set_shell(). */
+static bool
+set_carrier(bigip_driver *driver, arena *memory, VALUE spec, group *owner, bigip_error **error, VALUE *message,
+            bigip_result (*set)(bigip_driver *, const bigip_connection *, bigip_error **))
+{
+    if (NIL_P(spec)) {
+        return true;
+    }
+    bigip_connection *carrier = make_connection(memory, spec, owner, error, message);
+    if (carrier == NULL) {
+        return false;
+    }
+    const bool done = set(driver, carrier, error) == BIGIP_SUCCEEDED;
+    bigip_connection_free(carrier);
+    return done;
+}
+
+/* A driver that check_driver() accepted, as make_connection() makes a connection. */
+static bigip_driver *
+make_driver(arena *memory, VALUE spec, group *owner, bigip_error **error, VALUE *message)
+{
+    VALUE kind = rb_ary_entry(spec, 0);
+    bigip_connection *connection = make_connection(memory, rb_ary_entry(spec, 1), owner, error, message);
+    if (connection == NULL) {
+        return NULL;
+    }
+    bigip_driver *made = NULL;
+    if (is(kind, "rest")) {
+        bigip_driver_rest(connection, &made, error);
+    } else if (is(kind, "tmsh")) {
+        bigip_driver_tmsh(connection, &made, error);
+    } else if (is(kind, "archive")) {
+        bigip_driver_archive(connection, &made, error);
     } else {
-        const size_t count = (size_t) RARRAY_LEN(target);
-        bigip_profile **parts = arena_alloc(memory, sizeof(bigip_profile *) * count);
-        size_t made = 0;
-        for (; made < count; ++made) {
-            parts[made] = make_profile(memory, rb_ary_entry(target, (long) made), owner, error, message);
-            if (parts[made] == NULL) {
-                break;
-            }
+        bigip_driver_tmui(connection, &made, error);
+    }
+    bigip_connection_free(connection);
+    if (made == NULL) {
+        if (*error == NULL && NIL_P(*message)) {
+            *message = rb_str_new_cstr("the driver was not made");
         }
-        if (made == count) {
-            bigip_profile_ordered((const bigip_profile *const *) parts, count, &profile, error);
-        }
-        for (size_t i = 0; i < made; ++i) {
-            bigip_profile_free(parts[i]);
+        return NULL;
+    }
+    VALUE tmui_spec = rb_ary_entry(spec, 2);
+    bool done = true;
+    if (!NIL_P(tmui_spec)) {
+        bigip_driver *tmui = make_driver(memory, tmui_spec, owner, error, message);
+        done = tmui != NULL && bigip_driver_set_tmui(made, tmui, error) == BIGIP_SUCCEEDED;
+        if (tmui != NULL) {
+            bigip_driver_free(tmui);
         }
     }
-    if (profile == NULL && *error == NULL && NIL_P(*message)) {
-        *message = rb_str_new_cstr("the profile was not made");
+    done = done && set_carrier(made, memory, rb_ary_entry(spec, 3), owner, error, message, bigip_driver_set_asm);
+    done = done && set_carrier(made, memory, rb_ary_entry(spec, 4), owner, error, message, bigip_driver_set_shell);
+    if (!done) {
+        bigip_driver_free(made);
+        if (*error == NULL && NIL_P(*message)) {
+            *message = rb_str_new_cstr("the driver was not made");
+        }
+        return NULL;
     }
-    return profile;
+    return made;
 }
 
-static void
-add_profile(bigip_profiles *profiles, arena *memory, VALUE entry, group *owner, bigip_error **error)
+/* AdaptorNative.native_check(:connection or :driver, spec): makes the connection or the driver
+ * and frees it, so that an error comes from the constructor of Ruby, not from Adaptor.open. */
+static VALUE
+native_check(VALUE module, VALUE what, VALUE spec)
 {
-    const char *authority = arena_text(memory, rb_ary_entry(entry, 0), "an authority");
-    if (rb_ary_entry(entry, 1) == ID2SYM(rb_intern("archive"))) {
-        const char *name = arena_text(memory, rb_ary_entry(entry, 2), "the name of the archive");
-        VALUE content = rb_ary_entry(entry, 3);
-        bigip_bytes bytes = {(const uint8_t *) RSTRING_PTR(content), (size_t) RSTRING_LEN(content)};
-        bigip_profiles_add_archive(profiles, authority, name, bytes, error);
-        RB_GC_GUARD(content);
-        return;
+    (void) module;
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    const bool driver = is(what, "driver");
+    if (driver) {
+        check_driver(memory, spec);
+    } else {
+        check_connection(memory, spec);
     }
+    bigip_error *error = NULL;
     VALUE message = Qnil;
-    bigip_profile *profile = make_profile(memory, entry, owner, error, &message);
-    if (profile == NULL) {
-        if (*error == NULL) {
-            bigip_profiles_free(profiles);
-            rb_raise(rb_eArgError, "%" PRIsVALUE, message);
+    if (driver) {
+        bigip_driver *made = make_driver(memory, spec, NULL, &error, &message);
+        if (made != NULL) {
+            bigip_driver_free(made);
         }
-        return;
+    } else {
+        bigip_connection *made = make_connection(memory, spec, NULL, &error, &message);
+        if (made != NULL) {
+            bigip_connection_free(made);
+        }
     }
-    bigip_profiles_add(profiles, authority, profile, error);
-    bigip_profile_free(profile);
-    RB_GC_GUARD(message);
+    if (error != NULL) {
+        raise_error(error, Qnil, Qnil);
+    }
+    if (!NIL_P(message)) {
+        rb_raise(rb_eArgError, "%" PRIsVALUE, message);
+    }
+    RB_GC_GUARD(holder);
+    return Qnil;
 }
 
-/* Checks an entry before any allocation: its kind, and its fixture, archive or parts. */
-static void
-check_entry(arena *memory, VALUE entry, int depth)
-{
-    Check_Type(entry, T_ARRAY);
-    VALUE kind = rb_ary_entry(entry, 1);
-    VALUE target = rb_ary_entry(entry, 2);
-    if (kind == ID2SYM(rb_intern("fixture")) || kind == ID2SYM(rb_intern("tmsh"))) {
-        FIXTURE(target);
-    } else if (kind == ID2SYM(rb_intern("archive")) && depth == 0) {
-        arena_text(memory, target, "the name of the archive");
-        Check_Type(rb_ary_entry(entry, 3), T_STRING);
-    } else if (kind == ID2SYM(rb_intern("ordered"))) {
-        Check_Type(target, T_ARRAY);
-        for (long i = 0; i < RARRAY_LEN(target); ++i) {
-            check_entry(memory, rb_ary_entry(target, i), depth + 1);
-        }
-    } else if (kind == ID2SYM(rb_intern("archive"))) {
-        rb_raise(rb_eArgError, "an ordered profile holds only REST and tmsh profiles");
-    } else if (kind != ID2SYM(rb_intern("rest"))) {
-        rb_raise(rb_eArgError, "the kind of a profile is not known");
-    }
-}
+/* ---------------------------------------------------------------- Adaptor */
 
-/* Adaptor.native_open([[authority, kind, target, extra], ...], [journal, resolver] or nil) */
+/* Adaptor.native_open([[authority, [driver, ...]], ...], [journal, resolver, credentials] or nil) */
 static VALUE
 adaptor_open(VALUE klass, VALUE entries, VALUE providers_spec)
 {
@@ -123,26 +278,50 @@ adaptor_open(VALUE klass, VALUE entries, VALUE providers_spec)
     /* Each text is copied first, so a conversion cannot raise after an allocation. */
     for (long i = 0; i < RARRAY_LEN(entries); ++i) {
         VALUE entry = rb_ary_entry(entries, i);
-        check_entry(memory, entry, 0);
+        Check_Type(entry, T_ARRAY);
         arena_text(memory, rb_ary_entry(entry, 0), "an authority");
+        VALUE drivers = rb_ary_entry(entry, 1);
+        Check_Type(drivers, T_ARRAY);
+        for (long j = 0; j < RARRAY_LEN(drivers); ++j) {
+            check_driver(memory, rb_ary_entry(drivers, j));
+        }
     }
     const char *journal = NULL;
-    VALUE resolver = Qnil;
+    VALUE resolver = Qnil, credentials = Qnil;
     if (!NIL_P(providers_spec)) {
+        Check_Type(providers_spec, T_ARRAY);
         journal = arena_optional_text(memory, rb_ary_entry(providers_spec, 0), "the directory of the journal");
         resolver = rb_ary_entry(providers_spec, 1);
+        credentials = rb_ary_entry(providers_spec, 2);
     }
     group *waits;
     VALUE waits_holder = group_new(&waits);
     ensure_dispatcher();
 
     bigip_error *error = NULL;
-    bigip_profiles *profiles = bigip_profiles_new();
+    bigip_drivers *drivers = bigip_drivers_new();
+    if (drivers == NULL) {
+        rb_raise(rb_eNoMemError, "no memory for the drivers");
+    }
     for (long i = 0; i < RARRAY_LEN(entries); ++i) {
-        add_profile(profiles, memory, rb_ary_entry(entries, i), waits, &error);
-        if (error != NULL) {
-            bigip_profiles_free(profiles);
-            raise_error(error, Qnil, Qnil);
+        VALUE entry = rb_ary_entry(entries, i);
+        const char *authority = arena_text(memory, rb_ary_entry(entry, 0), "an authority");
+        VALUE list = rb_ary_entry(entry, 1);
+        for (long j = 0; j < RARRAY_LEN(list); ++j) {
+            VALUE message = Qnil;
+            bigip_driver *driver = make_driver(memory, rb_ary_entry(list, j), waits, &error, &message);
+            if (driver != NULL) {
+                bigip_drivers_add(drivers, authority, driver, &error);
+                bigip_driver_free(driver);
+            }
+            if (error != NULL) {
+                bigip_drivers_free(drivers);
+                raise_error(error, Qnil, Qnil);
+            }
+            if (driver == NULL) {
+                bigip_drivers_free(drivers);
+                rb_raise(rb_eArgError, "%" PRIsVALUE, message);
+            }
         }
     }
     bigip_providers *providers = NULL;
@@ -150,7 +329,7 @@ adaptor_open(VALUE klass, VALUE entries, VALUE providers_spec)
         if (journal == NULL) {
             providers = bigip_providers_in_memory();
         } else if (bigip_providers_journal(journal, &providers, &error) != BIGIP_SUCCEEDED) {
-            bigip_profiles_free(profiles);
+            bigip_drivers_free(drivers);
             raise_error(error, Qnil, Qnil);
         }
         if (!NIL_P(resolver)) {
@@ -162,15 +341,24 @@ adaptor_open(VALUE klass, VALUE entries, VALUE providers_spec)
                 callback_release(entry);
                 bigip_parse_error_free(message);
                 bigip_providers_free(providers);
-                bigip_profiles_free(profiles);
+                bigip_drivers_free(drivers);
                 rb_raise(rb_eArgError, "the resolver was not made");
             }
             bigip_providers_set_secrets(providers, made);
             bigip_secret_resolver_free(made);
         }
+        if (!NIL_P(credentials)) {
+            callback *entry = callback_new(credentials, waits);
+            if (!bigip_providers_set_credentials(providers, give_credentials, entry, callback_release)) {
+                callback_release(entry);
+                bigip_providers_free(providers);
+                bigip_drivers_free(drivers);
+                rb_raise(rb_eArgError, "the credentials function was not set");
+            }
+        }
     }
-    /* The wait frees the profiles and the providers. */
-    wait_call call = {.op = OP_OPEN, .a = profiles, .b = providers, .group = waits};
+    /* The wait frees the drivers and the providers. */
+    wait_call call = {.op = OP_OPEN, .a = drivers, .b = providers, .group = waits};
     bigip_adaptor *adaptor = wait_for(&call, Qnil);
     RB_GC_GUARD(holder);
     VALUE object = wrap(cAdaptor, &adaptor_type, adaptor, Qnil, Qnil);
@@ -237,6 +425,7 @@ bigip_adaptor_init(void)
     id_call = rb_intern("call");
     id_drive_answer = rb_intern("driver_answer");
     id_resolve = rb_intern("resolve_secret");
+    id_credentials = rb_intern("credential");
     id_error = rb_intern("error");
     id_raise_error = rb_intern("raise_error");
     id_exchange = rb_intern("bigip_exchange"); /* no @: Ruby code cannot see it */
@@ -274,6 +463,7 @@ bigip_adaptor_init(void)
         rb_undef_alloc_func(handles[i]);
     }
 
+    rb_define_module_function(mAdaptorNative, "native_check", native_check, 2);
     rb_define_private_method(rb_singleton_class(cAdaptor), "native_open", adaptor_open, 2);
     rb_define_private_method(cAdaptor, "native_device", adaptor_device, 1);
     rb_define_private_method(cAdaptor, "native_run", adaptor_run, 1);

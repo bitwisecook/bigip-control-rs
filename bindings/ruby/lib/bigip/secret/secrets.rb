@@ -203,7 +203,7 @@ module BigIP
   # if a person that you do not trust can write the tokens.
   #
   # Each resolver of the library has the method +resolve+, which gets a SecretLookup and
-  # returns the value or nil. For your own store, write a class with that method. RestDriver
+  # returns the value or nil. For your own store, write a class with that method. IControlRest
   # has an example.
   class EnvSecretResolver
     def initialize(prefix: "")
@@ -339,8 +339,8 @@ module BigIP
   #   map = client.secret_map(File.read("agent.toml"))
   #   agent = BigIP::SecretAgent.new(map, "vault" => VaultSecretResolver.new(vault))
   #   agent.check("shop", BigIP::SecretToken.new("checkout-probe")) # before the first write
-  #   driver = BigIP::RestDriver.new(host: host, username: user, password: password,
-  #                                  secrets: agent.for_application("shop"))
+  #   driver = BigIP::IControlRest.new(host: host, username: user, password: password,
+  #                                    secrets: agent.for_application("shop"))
   class SecretAgent
     attr_reader :map
 

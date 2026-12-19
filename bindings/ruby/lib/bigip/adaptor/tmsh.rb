@@ -7,7 +7,7 @@ require_relative "managed"
 module BigIP
   class ReadAdaptor
     # Reads any component of tmsh into a TmshOutput. The driver can use SSH or iControl REST, or
-    # it can be a CustomRestDriver. Raises ArgumentError if it reads an archive, and BindingError
+    # it can be an Exchange. Raises ArgumentError if it reads an archive, and BindingError
     # if the TmshQuery is not valid or tmsh refuses it.
     def tmsh(query)
       raise TypeError, "expected a TmshQuery, not #{query.class}" unless query.is_a?(TmshQuery)

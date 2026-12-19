@@ -101,12 +101,12 @@ free_output(int op, void *out)
     }
 }
 
-/* The inputs that the wait owns: the profiles and the providers of an open. */
+/* The inputs that the wait owns: the drivers and the providers of an open. */
 static void
 free_inputs(wait_call *self)
 {
     if (self->op == OP_OPEN) {
-        bigip_profiles_free((bigip_profiles *) self->a);
+        bigip_drivers_free((bigip_drivers *) self->a);
         bigip_providers_free((bigip_providers *) self->b);
         self->a = self->b = NULL;
     }

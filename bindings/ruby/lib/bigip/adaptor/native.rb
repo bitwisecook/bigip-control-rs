@@ -4,12 +4,12 @@
 require "json"
 require_relative "../error"
 require_relative "../secret/secrets"
-require_relative "../transport/custom_rest"
+require_relative "../transport/exchange"
 require_relative "errors"
 
 module BigIP
   # The Ruby side of the native adaptor. It loads the native module, and the native code calls it
-  # for each driver, resolver and error.
+  # for each exchange, resolver, credentials function and error.
   module AdaptorNative # :nodoc:
     MAXIMUM_MS = 0xFFFF_FFFF
     @loaded = false
@@ -37,10 +37,10 @@ module BigIP
       milliseconds
     end
 
-    # The answer of a driver as [status, pairs of headers, body].
+    # The answer of an exchange as [status, pairs of headers, body].
     def self.driver_answer(found)
       unless found.is_a?(Array) && found.size == 3
-        raise TypeError, "a driver returns [status, headers, body], not #{found.class}"
+        raise TypeError, "an exchange returns [status, headers, body], not #{found.class}"
       end
 
       status, headers, body = found
@@ -71,6 +71,25 @@ module BigIP
       end
     end
 
+    # Asks the credentials function of the program for the password of an account. Returns a
+    # copy that the native code overwrites, or nil.
+    def self.credential(function, authority, account)
+      found = function.call(authority.freeze, account.freeze)
+      case found
+      when nil then nil
+      when SecretValue
+        revealed = found.reveal
+        begin
+          copy(revealed)
+        ensure
+          revealed.bytesize.times { |index| revealed.setbyte(index, 0) }
+          found.clear
+        end
+      when String then copy(found)
+      else raise TypeError, "a credentials function returns a String, a SecretValue or nil, not #{found.class}"
+      end
+    end
+
     def self.copy(text)
       (String.new(capacity: text.bytesize) << text).force_encoding(Encoding::BINARY)
     end
@@ -87,7 +106,7 @@ module BigIP
       fields && ErrorRecord.value_of_fields(fields, nil)
     end
 
-    # Raises the error of a call. With a cause from a driver or a resolver, that is the cause.
+    # Raises the error of a call. With a cause from an exchange or a resolver, that is the cause.
     # Else the error of the layer below in the record is the cause. Without either, Ruby sets the
     # cause when the call was in a rescue.
     def self.raise_error(fields, adaptor, cause)

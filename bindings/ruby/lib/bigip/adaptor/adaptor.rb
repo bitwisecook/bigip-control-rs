@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: MIT
 
 require_relative "native"
-require_relative "profile"
+require_relative "../transport/connection"
+require_relative "../driver/drivers"
 require_relative "providers"
 require_relative "device"
 require_relative "key"
@@ -16,7 +17,9 @@ require_relative "fixture"
 module BigIP
   # The front door, in the native module of the gem:
   #
-  #   adaptor = BigIP::Adaptor.open({ "east-a" => BigIP::Profile.rest(driver) })
+  #   https = BigIP::Connection.https("bigip.example:443", "admin")
+  #   providers = BigIP::Providers.in_memory(credentials: ->(_authority, account) { ENV.fetch("BIGIP_PASSWORD") })
+  #   adaptor = BigIP::Adaptor.open({ "east-a" => BigIP::RestDriver.new(https) }, providers: providers)
   #   device = adaptor.device("east-a")
   #   pool = device.key("ltm/pool", "/Common/checkout")
   #   view = device.load(keys: [pool])
@@ -28,28 +31,56 @@ module BigIP
   # raises WaitTimeoutError, and never ends the run: tx.run then gives the run, and run.outcome
   # waits again. Each wait releases the GVL, so other Ruby threads run. Thread#raise,
   # Thread#kill, Timeout.timeout and Ctrl-C end a wait promptly with their own exception, and the
-  # run continues in the same way. A driver and a resolver always run in the Ruby thread
-  # "bigip-callbacks" of the binding.
+  # run continues in the same way. An exchange, a resolver and a credentials function always
+  # run in the Ruby thread "bigip-callbacks" of the binding.
 
   # An open adaptor. Adaptor.open gives it.
   class Adaptor
-    # Opens an adaptor. The profiles are a Hash from each authority to a Profile. Without
-    # providers, the journal is in memory. Raises LoadError if the gem has no native module for
-    # this Ruby.
-    def self.open(profiles, providers: nil)
-      raise TypeError, "the profiles are a Hash from each authority to a BigIP::Profile" unless profiles.is_a?(Hash)
+    # Opens an adaptor. The drivers are a Hash from each authority to a RestDriver, a TmshDriver
+    # or an ArchiveDriver, or to an Array of them in order. A read uses the next driver only when
+    # the one before it did not send. A write goes through the first driver that carries the whole
+    # change. When no driver carries it, it runs as ordered groups, which need
+    # Transaction#accept_ordered. An Array holds only REST and tmsh drivers: else this raises
+    # InvalidError, code bigip.adaptor.drivers. Two keys with the same name raise InvalidError,
+    # code bigip.adaptor.duplicate. Without providers, the journal is in memory. Raises LoadError
+    # if the gem has no native module for this Ruby.
+    def self.open(drivers, providers: nil)
+      unless drivers.is_a?(Hash)
+        raise TypeError, "the drivers are a Hash from each authority to a driver or an Array of drivers"
+      end
       unless providers.nil? || providers.is_a?(Providers)
         raise TypeError, "expected BigIP::Providers, not #{providers.class}"
       end
 
       AdaptorNative.load_native
-      entries = profiles.map do |authority, profile|
-        raise TypeError, "expected a BigIP::Profile, not #{profile.class}" unless profile.is_a?(Profile)
+      seen = {}
+      entries = drivers.map do |authority, value|
+        name = authority.to_s
+        if seen[name]
+          raise ErrorRecord.build({ "class" => "invalid", "code" => "bigip.adaptor.duplicate",
+                                    "message" => "#{name} has drivers twice" }, nil)
+        end
 
-        profile.to_native(authority.to_s)
+        seen[name] = true
+        list = value.is_a?(Array) ? value : [value]
+        raise ArgumentError, "give #{name} a driver" if list.empty?
+
+        [name, list.map { |driver| native_driver(driver) }]
       end
       native_open(entries, providers&.to_native)
     end
+
+    def self.native_driver(driver)
+      case driver
+      when RestDriver, TmshDriver, ArchiveDriver then driver.to_native
+      when TmuiDriver
+        raise TypeError, "a TmuiDriver goes to the tmui: option of RestDriver or TmshDriver"
+      else
+        raise TypeError, "an authority takes a RestDriver, a TmshDriver, an ArchiveDriver or an Array of them, " \
+                         "not #{driver.class}"
+      end
+    end
+    private_class_method :native_driver
 
     # The Device of an authority. No I/O.
     def device(authority)

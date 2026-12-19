@@ -4,13 +4,14 @@
 require_relative "../adaptor/managed"
 
 module BigIP
-  # Connection options for iControl REST.
+  # Options for iControl REST through bigip-control-bridge, for Client#adaptor and Client#rest.
+  # It holds the password. For Adaptor.open, use RestDriver with a Connection.
   #
   # A driver that can write a secret has a resolver, which gets the value of a SecretToken
   # immediately before the driver sends it:
   #
-  #   driver = BigIP::RestDriver.new(host: host, username: user, password: password,
-  #                                  secrets: BigIP::EnvSecretResolver.new)
+  #   driver = BigIP::IControlRest.new(host: host, username: user, password: password,
+  #                                    secrets: BigIP::EnvSecretResolver.new)
   #   adaptor = BigIP::Client.new.adaptor(driver: driver, authority: "east")
   #   # The value is in the environment variable CHECKOUT_PROBE.
   #   adaptor.write_secret("ltm monitor http", "/Common/probe", "password",
@@ -34,7 +35,7 @@ module BigIP
   #
   # A Proc or a Method that gets the lookup is also a resolver. The driver calls the resolver
   # one time for each token in a change. The call can block, so give it a timeout.
-  class RestDriver
+  class IControlRest
     include HoldsCredentials
 
     # The timeout is in seconds.
@@ -68,7 +69,7 @@ module BigIP
     end
   end
 
-  # Reads managed objects through tmsh commands on HTTPS. RestDriver#tmsh returns it.
+  # Reads managed objects through tmsh commands on HTTPS. IControlRest#tmsh returns it.
   class TmshRestDriver
     include HoldsCredentials
 

@@ -45,7 +45,7 @@ def adaptor_of(driver, client = BigIP::Client.new)
   client.adaptor(driver: driver, authority: "fixture")
 end
 
-adaptor = adaptor_of(BigIP::RestDriver.new(**SETTINGS))
+adaptor = adaptor_of(BigIP::IControlRest.new(**SETTINGS))
 writer = adaptor.tmsh_writer(limit: 90)
 
 pool = BigIP::TmshQuery.new("ltm pool", name: BigIP::ObjectPath.new("/Common/web"))
@@ -83,10 +83,10 @@ refused("NotSent", "no commands") { writer.transaction([], :apply) }
 refused("NotSent", "only create, modify and delete") { writer.transaction([command(:reboot)], :apply) }
 password = command(:modify, "ltm monitor http", name: "p", arguments: [:password, BigIP::SecretToken.new("probe")])
 same(fails(BigIP::SecretError) { writer.run(password) }.reason, :no_resolver)
-with_secrets = adaptor_of(BigIP::RestDriver.new(secrets: ->(_) { "sentinel-hunter2" }, **SETTINGS)).tmsh_writer
+with_secrets = adaptor_of(BigIP::IControlRest.new(secrets: ->(_) { "sentinel-hunter2" }, **SETTINGS)).tmsh_writer
 refused("NotSent", "Use SSH") { with_secrets.run(password) }
 fails(TypeError) { command(:reboot, arguments: "slot") }
-no_bridge = adaptor_of(BigIP::RestDriver.new(**SETTINGS), BigIP::Client.new(executable: "does-not-exist"))
+no_bridge = adaptor_of(BigIP::IControlRest.new(**SETTINGS), BigIP::Client.new(executable: "does-not-exist"))
 refused("NotSent", "") { no_bridge.tmsh_writer.run(command(:reboot)) }
 
 # A driver of the user gets the same request. This one is offline after the first change.
@@ -99,7 +99,7 @@ answers = {
   "/mgmt/tm/util/bash" => { kind: "tm:util:bash:runstate", command: "run",
                             commandResult: "done\n__tcl_lsp_tmsh_status=ok\n" }
 }
-own = adaptor_of(BigIP::CustomRestDriver.new do |request|
+own = adaptor_of(BigIP::Exchange.new do |request|
   raise "sentinel-hunter2" if offline && request.method == "POST"
 
   [200, { "Content-Type" => "application/json" }, JSON.generate(answers.fetch(request.target))]

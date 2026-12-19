@@ -10,7 +10,7 @@ pool, description = ARGV
 host = ENV.fetch("BIGIP_HOST")
 account = { host: host, username: ENV.fetch("BIGIP_USERNAME"), password: ENV.fetch("BIGIP_PASSWORD") }
 driver = if ENV["BIGIP_TMSH_TRANSPORT"] == "rest"
-           BigIP::RestDriver.new(
+           BigIP::IControlRest.new(
              port: Integer(ENV.fetch("BIGIP_REST_PORT", "443"), 10),
              verify_tls: !(host == "127.0.0.1" && ENV["BIGIP_REST_TEST_INSECURE"] == "1"), **account
            )

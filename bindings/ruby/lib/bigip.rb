@@ -5,7 +5,7 @@ require "open3"
 require_relative "bigip/envelope"
 require_relative "bigip/error"
 require_relative "bigip/transport/rest"
-require_relative "bigip/transport/custom_rest"
+require_relative "bigip/transport/exchange"
 require_relative "bigip/transport/ssh"
 require_relative "bigip/driver/rest"
 require_relative "bigip/driver/declared"
@@ -115,10 +115,10 @@ module BigIP
     # Returns a ReadAdaptor for a driver. The authority is the name of the configuration
     # source in each ObjectIdentity.
     #
-    # Deprecated: use BigIP::Adaptor.open with a BigIP::Profile, then Adaptor#device and
-    # Device#load. This goes away in the next minor version.
+    # Deprecated: use BigIP::Adaptor.open with a RestDriver, a TmshDriver or an ArchiveDriver,
+    # then Adaptor#device and Device#load. This goes away in the next minor version.
     def adaptor(driver:, authority:)
-      Deprecation.warn("BigIP::Client#adaptor", "BigIP::Adaptor.open(profiles)")
+      Deprecation.warn("BigIP::Client#adaptor", "BigIP::Adaptor.open(drivers)")
       driver.adaptor(self, authority: authority)
     end
 
@@ -127,10 +127,9 @@ module BigIP
       invoke("rest_bind", RestInput.bind(template, parameters, query))
     end
 
-    # Returns a RestClient for a RestDriver or a CustomRestDriver. It accepts only read
-    # methods.
+    # Returns a RestClient for an IControlRest or an Exchange. It accepts only read methods.
     def rest(driver)
-      unless [RestDriver, CustomRestDriver].any? { |type| driver.is_a?(type) }
+      unless [IControlRest, Exchange].any? { |type| driver.is_a?(type) }
         raise ArgumentError, "expected a direct REST driver"
       end
 

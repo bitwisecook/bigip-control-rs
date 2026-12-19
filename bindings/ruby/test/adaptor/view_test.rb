@@ -7,7 +7,7 @@ require_relative "adaptor_case"
 
 class ViewTest < AdaptorCase
   def test_a_load_gives_a_typed_view
-    device = device_of(BigIP::Profile.fixture(fixture))
+    device = device_of(BigIP::RestDriver.new(BigIP::Connection.fixture(fixture)))
     assert_equal "east-a", device.authority
     pool = device.key("ltm/pool", POOL)
     assert_equal ["ltm/pool", POOL], [pool.kind, pool.name]

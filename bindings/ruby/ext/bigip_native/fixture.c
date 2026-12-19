@@ -135,7 +135,7 @@ fixture_writes(VALUE self)
     return ULL2NUM(bigip_fixture_device_writes(FIXTURE(self)->pointer));
 }
 
-/* Answers a RestRequest that a driver got in this call of the driver. */
+/* Answers a RestRequest that an exchange got in this call of the exchange. */
 static VALUE
 fixture_answer(VALUE self, VALUE request)
 {
@@ -146,7 +146,7 @@ fixture_answer(VALUE self, VALUE request)
     }
     exchange *place = RTYPEDDATA_DATA(holder);
     if (place->request == NULL || place->answered) {
-        rb_raise(rb_eArgError, "the call of the driver for this request ended, or has an answer");
+        rb_raise(rb_eArgError, "the call of the exchange for this request ended, or has an answer");
     }
     place->answered = bigip_fixture_device_answer(device->pointer, place->request, place->answer);
     return place->answered ? Qtrue : Qfalse;

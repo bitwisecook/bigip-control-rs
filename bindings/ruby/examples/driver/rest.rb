@@ -2,7 +2,7 @@
 
 require "bigip"
 
-driver = BigIP::RestDriver.new(
+driver = BigIP::IControlRest.new(
   host: ENV.fetch("BIGIP_HOST"), username: ENV.fetch("BIGIP_USERNAME"), password: ENV.fetch("BIGIP_PASSWORD")
 )
 rest = BigIP::Client.new.rest(driver)

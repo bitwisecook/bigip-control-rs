@@ -14,7 +14,7 @@ class ClaimTest < AdaptorCase
     lab = fixture
     Dir.mktmpdir do |journal|
       providers = BigIP::Providers.journal(journal)
-      device = device_of(BigIP::Profile.fixture(lab), providers: providers)
+      device = device_of(BigIP::RestDriver.new(BigIP::Connection.fixture(lab)), providers: providers)
       pool = device.key("ltm/pool", POOL)
       review = device.load(keys: [pool])
       claim, = adopt(device, pool, expected: review)
@@ -22,7 +22,7 @@ class ClaimTest < AdaptorCase
       assert_equal [pool, "east-a"], [claim.key, claim.authority]
       refute_nil claim.revision
       assert claim.frozen? && claim.managed.frozen?
-      later = device_of(BigIP::Profile.fixture(lab), providers: providers)
+      later = device_of(BigIP::RestDriver.new(BigIP::Connection.fixture(lab)), providers: providers)
       assert_equal [claim], later.claims([pool])
     end
     assert_equal 0, lab.writes
@@ -30,7 +30,7 @@ class ClaimTest < AdaptorCase
 
   def test_a_claim_blocks_another_owner_until_it_is_relinquished
     lab = fixture
-    device = device_of(BigIP::Profile.fixture(lab))
+    device = device_of(BigIP::RestDriver.new(BigIP::Connection.fixture(lab)))
     pool = device.key("ltm/pool", POOL)
     adopt(device, pool)
     [nil, "billing"].each do |owner|
@@ -57,7 +57,7 @@ class ClaimTest < AdaptorCase
   end
 
   def test_an_adoption_needs_the_object_as_reviewed
-    device = device_of(BigIP::Profile.fixture(fixture))
+    device = device_of(BigIP::RestDriver.new(BigIP::Connection.fixture(fixture)))
     pool = device.key("ltm/pool", POOL)
     review = device.load(keys: [pool])
     tx = device.transaction

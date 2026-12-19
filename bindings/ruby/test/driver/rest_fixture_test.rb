@@ -2,7 +2,7 @@
 
 require "bigip"
 
-driver = BigIP::RestDriver.new(
+driver = BigIP::IControlRest.new(
   host: "127.0.0.1", username: "reader", password: "fixture",
   port: Integer(ENV.fetch("BIGIP_REST_FIXTURE_PORT")), verify_tls: false
 )

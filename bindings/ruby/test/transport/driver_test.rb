@@ -67,7 +67,7 @@ GIVES = ->(_) { SECRET }
 
 # The device is in this process.
 def open(sender, secrets: nil, verifies_tls: true)
-  CLIENT.adaptor(driver: BigIP::CustomRestDriver.new(sender, secrets: secrets, verifies_tls: verifies_tls),
+  CLIENT.adaptor(driver: BigIP::Exchange.new(sender, secrets: secrets, verifies_tls: verifies_tls),
                  authority: "site")
 end
 
@@ -76,7 +76,7 @@ def write(sender, secrets: GIVES, object: "/Common/probe", field: "password", ve
 end
 
 device = Device.new
-rest = CLIENT.rest(BigIP::CustomRestDriver.new { |request| device.call(request) })
+rest = CLIENT.rest(BigIP::Exchange.new { |request| device.call(request) })
 version = rest["/mgmt/tm/sys/version"]
 response = version.get
 same(response.status, 200)
@@ -96,7 +96,7 @@ device.before_answer = nil
 same(fails(BigIP::BindingError) { rest["not a route"].get }.cause, nil)
 
 [-1, 0, 99, 1000, 65_736, nil, "text"].each do |status|
-  wrong = BigIP::CustomRestDriver.new { [status, {}, ""] }
+  wrong = BigIP::Exchange.new { [status, {}, ""] }
   raise "expected a cause" unless fails(BigIP::BindingError) { CLIENT.rest(wrong)["/mgmt/tm/sys/version"].get }.cause
 end
 [{ "not a name" => "text" }, { "X-Text" => "two\nlines" }, { "X-Text" => "a\0b" }].each do |headers|
@@ -160,9 +160,9 @@ same(write(Device.new, secrets: ->(_) { "a\0#{SECRET}" }), :encrypted)
 
 secret_sender = ->(_) { SECRET }
 secret_sender.define_singleton_method(:inspect) { SECRET }
-shown = [open(secret_sender, secrets: GIVES), BigIP::CustomRestDriver.new(secret_sender, secrets: GIVES)]
+shown = [open(secret_sender, secrets: GIVES), BigIP::Exchange.new(secret_sender, secrets: GIVES)]
 raise "the driver shows its sender" if shown.any? { |object| /sentinel|Proc/.match?(object.inspect) }
 
-fails(ArgumentError) { BigIP::CustomRestDriver.new }
-fails(ArgumentError) { BigIP::CustomRestDriver.new(device) { nil } }
+fails(ArgumentError) { BigIP::Exchange.new }
+fails(ArgumentError) { BigIP::Exchange.new(device) { nil } }
 puts "Ruby calls a driver of the user in this process, and keeps the secret out of text and errors"

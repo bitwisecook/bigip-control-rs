@@ -37,7 +37,7 @@ def same(found, expected)
 end
 
 # An adaptor that gives each request to the block, and not to the bridge.
-def adaptor(driver = BigIP::RestDriver, **options, &answer)
+def adaptor(driver = BigIP::IControlRest, **options, &answer)
   client = BigIP::Client.new
   client.define_singleton_method(:invoke, &answer) if answer
   client.adaptor(driver: driver.new(host: "test.invalid", username: "writer", password: "fixture", **options),
@@ -181,7 +181,7 @@ same(reason { write(adaptor(&accept)) }, :no_resolver)
 same(reason { write(adaptor(secrets: ->(_) {}, &accept)) }, :not_found)
 refused(TypeError) { write(adaptor(secrets: ->(_) { VALUE }, &accept), VALUE) }
 never = ->(_) { raise "a driver that cannot write asked for the value" }
-tmsh = BigIP::RestDriver.new(host: "test.invalid", username: "writer", password: "fixture", secrets: never).tmsh
+tmsh = BigIP::IControlRest.new(host: "test.invalid", username: "writer", password: "fixture", secrets: never).tmsh
 [client.adaptor(driver: tmsh, authority: "east"), client.archive("absent.scf", format: :scf)].each do |target|
   refused(ArgumentError) { write(target) }
 end
@@ -190,7 +190,7 @@ same(sent, [])
 # The bridge refuses a field that is not for a secret, before it opens a connection.
 unsafe = adaptor(secrets: ->(_) { VALUE })
 same(refused(BigIP::BindingError) { write(unsafe, field: "description") }.code, "invalid_request")
-driver = BigIP::RestDriver.new(host: "test.invalid", username: "writer", password: "fixture", secrets: arguments)
+driver = BigIP::IControlRest.new(host: "test.invalid", username: "writer", password: "fixture", secrets: arguments)
 raise "the driver shows its resolver" if [driver, unsafe, chain, shop].any? { |object| /Resolver.*Resolver|sentinel|Proc/.match?(object.inspect) }
 
 # Marshal and YAML cannot write a holder of a credential.

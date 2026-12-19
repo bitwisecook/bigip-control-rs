@@ -9,7 +9,7 @@ require_relative "rest"
 require_relative "../driver/rest"
 
 module BigIP
-  # One iControl REST request for a CustomRestDriver.
+  # One iControl REST request for an Exchange.
   #
   # The body can contain the value of a secret, so +inspect+ does not show it. Do not log it.
   # It is nil for a read. The library overwrites it after the call.
@@ -30,34 +30,53 @@ module BigIP
     end
   end
 
-  # A driver that you write, with your own HTTP client:
+  # An exchange that you write, with your own HTTP client. It sends one RestRequest and returns
+  # the answer. Give it to Connection.exchange:
   #
-  #   driver = BigIP::CustomRestDriver.new(secrets: BigIP::EnvSecretResolver.new, verifies_tls: true) do |request|
+  #   exchange = BigIP::Exchange.new(verifies_tls: true) do |request|
   #     answer = http.send_request(request.method, request.target, request.body, request.headers)
   #     [answer.code, answer.to_hash, answer.body]
   #   end
-  #   adaptor = BigIP::Client.new.adaptor(driver: driver, authority: "east")
+  #   connection = BigIP::Connection.exchange(exchange)
+  #   adaptor = BigIP::Adaptor.open({ "east" => BigIP::RestDriver.new(connection) })
   #
-  # The library makes each RestRequest, and decodes and checks each answer. The driver adds the
+  # Or make a subclass with the method +call+:
+  #
+  #   class SessionExchange < BigIP::Exchange
+  #     def initialize(http)
+  #       super(verifies_tls: true)
+  #       @http = http
+  #     end
+  #
+  #     def call(request)
+  #       answer = @http.send_request(request.method, request.target, request.body, request.headers)
+  #       [answer.code, answer.to_hash, answer.body]
+  #     end
+  #   end
+  #
+  # The library makes each RestRequest, and decodes and checks each answer. The exchange adds the
   # credentials, sends the request one time, and returns an Array with the status, the headers
   # and the body, for each status. The headers are a Hash or an Array of pairs, and a value can
   # be an Array.
   #
-  # Give +verifies_tls: true+ if the driver verifies the certificate of the appliance. The library
-  # sends a secret only through a driver that does, because another host could read it.
+  # Give +verifies_tls: true+ if the exchange verifies the certificate of the appliance. The
+  # library sends a secret only through an exchange that does, because another host could read
+  # it.
   #
-  # If the driver raises an exception, the library reports that the result is not known. The
-  # exception is the +cause+ of the BindingError or the SecretError, and its text is not in
-  # their message.
+  # If the exchange raises an exception, the library reports that the result is not known. The
+  # exception is the +cause+ of the error, and its text is not in its message.
   #
-  # The driver needs the native module of this gem. The library calls it in the thread that
-  # uses the adaptor. ReadAdaptor#apply_declared needs a driver of the library.
-  class CustomRestDriver
-    # The driver is an object with the method +call+, or the block. The secrets are the resolver
-    # for ReadAdaptor#write_secret, as in RestDriver. Raises LoadError if the gem has no native
-    # module for this Ruby.
+  # The exchange needs the native module of this gem. It runs in the Ruby thread
+  # "bigip-callbacks" of the binding. ReadAdaptor#apply_declared needs a driver of the library.
+  class Exchange
+    # The sender is an object with the method +call+, or the block. A subclass that has the
+    # method +call+ gives neither. The secrets are the resolver for ReadAdaptor#write_secret, as
+    # in IControlRest. Raises LoadError if the gem has no native module for this Ruby.
     def initialize(sender = nil, secrets: nil, verifies_tls: false, &block)
-      raise ArgumentError, "give an object with the method call, or a block" if sender.nil? == block.nil?
+      raise ArgumentError, "give an object with the method call, or a block, not both" if sender && block
+      if sender.nil? && block.nil? && self.class.instance_method(:call).owner == Exchange
+        raise ArgumentError, "give an object with the method call, or a block, or make a subclass with call"
+      end
 
       DriverClient.load_native
       @sender = sender || block
@@ -65,20 +84,25 @@ module BigIP
       @verifies_tls = verifies_tls ? true : false
     end
 
+    # Sends one RestRequest, and returns [status, headers, body].
+    def call(request)
+      @sender.call(request)
+    end
+
+    # True if the exchange verifies the certificate of the appliance.
+    def verifies_tls?
+      @verifies_tls
+    end
+
     # See Client#adaptor.
     def adaptor(client, authority:)
-      ReadAdaptor.new(DriverClient.new(client, @sender, @verifies_tls), DriverClient::CONFIGURATION,
+      ReadAdaptor.new(DriverClient.new(client, self, @verifies_tls), DriverClient::CONFIGURATION,
                       authority: authority, secrets: @secrets)
     end
 
     # See RestClient#[].
     def route(client, template, parameters)
-      RestRoute.new(DriverClient.new(client, @sender, @verifies_tls), DriverClient::CONFIGURATION, template, parameters)
-    end
-
-    # The sender and whether it verifies the device, for Profile.rest.
-    def profile_sender # :nodoc:
-      [@sender, @verifies_tls]
+      RestRoute.new(DriverClient.new(client, self, @verifies_tls), DriverClient::CONFIGURATION, template, parameters)
     end
 
     # Omits the sender and the resolver.
@@ -95,7 +119,7 @@ module BigIP
     def self.load_native
       require_relative "../native/#{RbConfig::CONFIG.fetch('ruby_version')}/bigip_native"
     rescue LoadError => error
-      raise LoadError, "a CustomRestDriver needs the native module of bigip-control for Ruby " \
+      raise LoadError, "an Exchange needs the native module of bigip-control for Ruby " \
                        "#{RUBY_VERSION} on #{RUBY_PLATFORM}. See docs/build-bindings.md (#{error.message})"
     end
 

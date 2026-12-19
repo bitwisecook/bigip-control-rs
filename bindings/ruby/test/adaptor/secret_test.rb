@@ -1,18 +1,18 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-# A secret field: only a driver that verifies the device gets the value.
+# A secret field: only an exchange that verifies the device gets the value.
 
 require_relative "adaptor_case"
 
 class SecretTest < AdaptorCase
-  def test_a_driver_of_the_program_carries_a_secret
+  def test_an_exchange_of_the_program_carries_a_secret
     lab = fixture.verified
     lab.add_monitor(PROBE, 5)
-    driver = Driver.new(lab)
+    exchange = Forward.new(lab)
     store = Store.new
     providers = BigIP::Providers.in_memory(secrets: store)
-    device = device_of(BigIP::Profile.rest(driver, verifies_tls: true), providers: providers)
+    device = device_of(rest_over(exchange, verifies_tls: true), providers: providers)
     probe = device.key("ltm/monitor/http", PROBE)
 
     tx = device.transaction
@@ -44,7 +44,7 @@ class SecretTest < AdaptorCase
     assert outcome.committed?
     assert lab.password?(PROBE)
     assert_equal ["probe-v1"], store.asked
-    assert_operator driver.calls, :>, 0
+    assert_operator exchange.calls, :>, 0
 
     revert = assert_raises(BigIP::Error) { outcome.revert }
     assert_equal "bigip.revert.irreversible", revert.code
@@ -53,7 +53,7 @@ class SecretTest < AdaptorCase
 
     # A block is a resolver too. A SecretValue gives its value and is cleared.
     value = BigIP::SecretValue.new("dummy-two")
-    blocked = device_of(BigIP::Profile.rest(Driver.new(lab), verifies_tls: true),
+    blocked = device_of(rest_over(Forward.new(lab), verifies_tls: true),
                         providers: BigIP::Providers.in_memory { |_lookup| value })
     other = blocked.transaction
     other.secret(probe, ["password"], BigIP::SecretToken.new("probe-v2"))
@@ -62,11 +62,11 @@ class SecretTest < AdaptorCase
     assert_equal 0, value.bytesize
   end
 
-  def test_a_secret_needs_a_driver_that_verifies_the_device
+  def test_a_secret_needs_an_exchange_that_verifies_the_device
     lab = fixture
     lab.add_monitor(PROBE, 5)
     providers = BigIP::Providers.in_memory(secrets: Store.new)
-    device = device_of(BigIP::Profile.rest(Driver.new(lab)), providers: providers)
+    device = device_of(rest_over(Forward.new(lab)), providers: providers)
     tx = device.transaction
     tx.secret(device.key("ltm/monitor/http", PROBE), ["password"], BigIP::SecretToken.new("probe-v1"))
     refused = assert_raises(BigIP::Error) { tx.commit }

@@ -4,8 +4,8 @@
 require_relative "native"
 
 module BigIP
-  # A device in memory with one pool, for tests. Give it to Profile.fixture, or answer the
-  # requests of your own driver with #answer.
+  # A device in memory with one pool, for tests. Give it to Connection.fixture, or answer the
+  # requests of your own exchange with #answer.
   class FixtureDevice
     # The members are pairs of a full name and a ratio, or a Hash.
     def self.with_pool(pool, members)
@@ -63,8 +63,8 @@ module BigIP
       native_writes
     end
 
-    # Answers a RestRequest that your driver got, during that call of the driver. The driver
-    # then returns anything: the library uses this answer.
+    # Answers a RestRequest that your exchange got, during that call of the exchange. The
+    # exchange then returns anything: the library uses this answer.
     def answer(request)
       native_answer(request)
     end
