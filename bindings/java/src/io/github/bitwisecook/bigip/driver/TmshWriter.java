@@ -20,9 +20,9 @@ import io.github.bitwisecook.bigip.secret.SecretException;
 import io.github.bitwisecook.bigip.secret.SecretLookup;
 import io.github.bitwisecook.bigip.secret.SecretResolver;
 import io.github.bitwisecook.bigip.secret.SecretToken;
-import io.github.bitwisecook.bigip.transport.NativeDriver;
+import io.github.bitwisecook.bigip.transport.Exchange;
+import io.github.bitwisecook.bigip.transport.NativeExchange;
 import io.github.bitwisecook.bigip.transport.NativeHandle;
-import io.github.bitwisecook.bigip.transport.RestDriver;
 
 /**
  * Connection that changes a device through tmsh. It sends each change one time. It does not read the
@@ -92,15 +92,15 @@ public final class TmshWriter implements AutoCloseable {
     }
 
     /**
-     * Opens a writer that runs tmsh through your iControl REST driver.
+     * Opens a writer that runs tmsh through your iControl REST exchange.
      *
-     * @param driver driver. The caller keeps it
+     * @param exchange exchange. The caller keeps it
      * @return the open writer
      * @throws IOException if the library cannot read the identity of the device
      */
-    public static TmshWriter open(RestDriver driver) throws IOException {
+    public static TmshWriter open(Exchange exchange) throws IOException {
         return new TmshWriter(Tmsh.Native.openDriver(
-            NativeDriver.share(Objects.requireNonNull(driver, "driver"))));
+            NativeExchange.share(Objects.requireNonNull(exchange, "exchange"))));
     }
 
     /**
@@ -132,7 +132,7 @@ public final class TmshWriter implements AutoCloseable {
     /** Returns the native writer for one call. */
     private long pointer() {
         if (handle.pointer == 0) throw new IllegalStateException("tmsh writer is closed");
-        NativeDriver.forget();
+        NativeExchange.forget();
         return handle.pointer;
     }
 

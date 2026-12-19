@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * The HTTP client that you write for iControl REST, and the connection of that client to the
- * native library. {@link io.github.bitwisecook.bigip.transport.FixtureDevice} is a device in memory,
- * for tests.
+ * The transport layer: a {@link io.github.bitwisecook.bigip.transport.Connection} to one authority,
+ * and the {@link io.github.bitwisecook.bigip.transport.Exchange} that you write for iControl REST with
+ * your own HTTP client. {@link io.github.bitwisecook.bigip.transport.FixtureDevice} is a device in
+ * memory, for tests.
  */
 package io.github.bitwisecook.bigip.transport;

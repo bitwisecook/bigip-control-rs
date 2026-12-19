@@ -13,7 +13,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.NativeText;
-import io.github.bitwisecook.bigip.transport.NativeDriver;
+import io.github.bitwisecook.bigip.transport.NativeExchange;
 
 import static io.github.bitwisecook.bigip.profile.NativeStats.counter;
 
@@ -172,7 +172,7 @@ public record ConnectionSample(Device device, Table table) {
                 case 4 -> Failure.WRONG_DEVICE;
                 default -> Failure.DRIVER_ERROR;
             };
-            throw NativeDriver.explain(new ReadException(failure,
+            throw NativeExchange.explain(new ReadException(failure,
                 message == null ? "Cannot sample BIG-IP connections" : NativeText.decode(message)));
         }
     }

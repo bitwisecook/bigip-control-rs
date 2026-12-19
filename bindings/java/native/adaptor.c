@@ -6,11 +6,35 @@
 
 // The adaptor.
 
-JNIEXPORT jlong NATIVE(adaptorOpen)(JNIEnv *env, jclass type, jlong profiles, jlong providers) {
+JNIEXPORT jlong NATIVE(driversNew)(JNIEnv *env, jclass type) {
+    (void)type;
+    bigip_drivers *drivers = bigip_drivers_new();
+    if (drivers == NULL) jni_throw(env, "java/lang/OutOfMemoryError", "BIG-IP drivers");
+    return HANDLE(drivers);
+}
+
+JNIEXPORT void NATIVE(driversAdd)(JNIEnv *env, jclass type, jlong drivers, jbyteArray authority, jlong driver) {
+    (void)type;
+    char *name = jni_copy_text(env, authority);
+    bigip_error *error = NULL;
+    if (name != NULL && bigip_drivers_add(POINTER(bigip_drivers, drivers), name, POINTER(const bigip_driver, driver),
+                                          &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+    }
+    free(name);
+}
+
+JNIEXPORT void NATIVE(driversFree)(JNIEnv *env, jclass type, jlong drivers) {
+    (void)env;
+    (void)type;
+    bigip_drivers_free(POINTER(bigip_drivers, drivers));
+}
+
+JNIEXPORT jlong NATIVE(adaptorOpen)(JNIEnv *env, jclass type, jlong drivers, jlong providers) {
     (void)type;
     bigip_adaptor *adaptor = NULL;
     bigip_error *error = NULL;
-    if (bigip_adaptor_open(POINTER(bigip_profiles, profiles), POINTER(bigip_providers, providers), NULL,
+    if (bigip_adaptor_open(POINTER(bigip_drivers, drivers), POINTER(bigip_providers, providers), NULL,
                            &adaptor, &error) != BIGIP_SUCCEEDED) {
         throw_error(env, error);
         return 0;

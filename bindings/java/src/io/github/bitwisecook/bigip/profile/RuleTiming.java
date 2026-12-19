@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import io.github.bitwisecook.bigip.NativeText;
-import io.github.bitwisecook.bigip.transport.NativeDriver;
+import io.github.bitwisecook.bigip.transport.NativeExchange;
 
 import static io.github.bitwisecook.bigip.profile.NativeStats.counter;
 
@@ -120,7 +120,7 @@ public record RuleTiming(String path, Optional<BigInteger> generation, List<Even
                 case 4 -> TimingSample.Failure.WRONG_DEVICE;
                 default -> TimingSample.Failure.DRIVER_ERROR;
             };
-            throw NativeDriver.explain(new TimingSample.ReadException(failure,
+            throw NativeExchange.explain(new TimingSample.ReadException(failure,
                 message == null ? "Cannot sample BIG-IP rule timing" : NativeText.decode(message)));
         }
     }

@@ -9,13 +9,13 @@ import java.util.Optional;
 
 /**
  * One field that two drivers of a device give with different values. The view keeps the value of
- * the first driver in the order of the profile.
+ * the first driver in the order of the drivers.
  *
  * @param key the object or the part
  * @param field catalogue name of the field
  * @param kept the value that the view keeps, or empty
  * @param source the driver of the kept value
- * @param others the driver and the value of each other driver, in the order of the profile
+ * @param others the driver and the value of each other driver, in the order of the drivers
  */
 public record SourceDifference(Key key, String field, Optional<Field> kept, String source, List<Other> others) {
     /** Keeps an immutable copy. */

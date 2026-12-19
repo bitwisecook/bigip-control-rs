@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 import io.github.bitwisecook.bigip.NativeText;
 
-/** Request that a {@link RestDriver} sends. */
+/** Request that an {@link Exchange} sends. */
 public final class RestRequest {
     private final String method;
     private final String target;

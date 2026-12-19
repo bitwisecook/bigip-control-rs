@@ -10,6 +10,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.Executor;
 import io.github.bitwisecook.bigip.NativeText;
+import io.github.bitwisecook.bigip.driver.Driver;
+import io.github.bitwisecook.bigip.errors.BigipException;
 import io.github.bitwisecook.bigip.transport.Callbacks;
 
 /**
@@ -18,7 +20,7 @@ import io.github.bitwisecook.bigip.transport.Callbacks;
  * each task. {@link #device} does no I/O, so it is sync.
  *
  * <pre>{@code
- * try (var adaptor = AsyncAdaptor.open(Map.of("east-a", profile))) {
+ * try (var adaptor = AsyncAdaptor.open(Map.of("east-a", new RestDriver(connection)))) {
  *     var tx = adaptor.device("east-a").transaction();
  *     tx.set(pool, List.of("members", "/Common/web1:80", "ratio"), 5);
  *     tx.load().thenCompose(loaded -> tx.commit()).thenAccept(outcome -> log(outcome.committed()));
@@ -39,45 +41,62 @@ public final class AsyncAdaptor implements AutoCloseable {
     /**
      * Opens an adaptor with a journal in memory.
      *
-     * @param profiles profile of each authority
+     * @param drivers for each authority, one driver or a list of drivers in order
      * @return the adaptor
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if a profile is not valid
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the drivers are not valid
      */
-    public static AsyncAdaptor open(Map<String, Profile> profiles) { return open(profiles, Providers.inMemory()); }
+    public static AsyncAdaptor open(Map<String, ? extends Iterable<? extends Driver>> drivers) {
+        return open(drivers, Providers.inMemory());
+    }
 
     /**
      * Opens an adaptor.
      *
-     * @param profiles profile of each authority
-     * @param providers journal and secrets
+     * @param drivers for each authority, one driver or a list of drivers in order
+     * @param providers journal, secrets and credentials
      * @return the adaptor
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if a profile is not valid
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the drivers are not valid
      */
-    public static AsyncAdaptor open(Map<String, Profile> profiles, Providers providers) {
-        return open(profiles, providers, Callbacks.VIRTUAL);
+    public static AsyncAdaptor open(Map<String, ? extends Iterable<? extends Driver>> drivers, Providers providers) {
+        return open(drivers, providers, Callbacks.VIRTUAL);
     }
 
     /**
      * Opens an adaptor whose futures complete on an executor that you give.
      *
-     * @param profiles profile of each authority
-     * @param providers journal and secrets
+     * @param drivers for each authority, one driver or a list of drivers in order
+     * @param providers journal, secrets and credentials
      * @param executor where each future completes
      * @return the adaptor
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if a profile is not valid
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the drivers are not valid
      */
-    public static AsyncAdaptor open(Map<String, Profile> profiles, Providers providers, Executor executor) {
-        return new AsyncAdaptor(openNative(profiles, providers), executor);
+    public static AsyncAdaptor open(Map<String, ? extends Iterable<? extends Driver>> drivers, Providers providers,
+                                    Executor executor) {
+        return new AsyncAdaptor(openNative(drivers, providers), executor);
     }
 
     /** Opens the native adaptor. */
-    static long openNative(Map<String, Profile> profiles, Providers providers) {
+    static long openNative(Map<String, ? extends Iterable<? extends Driver>> drivers, Providers providers) {
         Objects.requireNonNull(providers, "providers");
-        long natives = Native.profilesNew();
+        long natives = Native.driversNew();
         try {
-            for (var entry : profiles.entrySet()) {
-                Objects.requireNonNull(entry.getValue(), "profile")
-                    .addTo(natives, NativeText.encode(entry.getKey(), "authority"));
+            for (var entry : drivers.entrySet()) {
+                var authority = NativeText.encode(entry.getKey(), "authority");
+                boolean none = true;
+                for (var driver : Objects.requireNonNull(entry.getValue(), "drivers")) {
+                    long pointer = Objects.requireNonNull(driver, "driver").borrow();
+                    try {
+                        Native.driversAdd(natives, authority, pointer);
+                    } finally {
+                        driver.giveBack();
+                    }
+                    none = false;
+                }
+                // The same refusal as the core gives for an empty list.
+                if (none) {
+                    throw BigipException.fromRecord("{\"kind\":\"error\",\"code\":\"bigip.adaptor.drivers\","
+                        + "\"class\":\"invalid\",\"message\":\"an authority has an empty list of drivers\"}");
+                }
             }
             long provided = providers.open();
             try {
@@ -86,7 +105,7 @@ public final class AsyncAdaptor implements AutoCloseable {
                 Native.providersFree(provided);
             }
         } finally {
-            Native.profilesFree(natives);
+            Native.driversFree(natives);
         }
     }
 
@@ -95,9 +114,9 @@ public final class AsyncAdaptor implements AutoCloseable {
     /**
      * Returns the device of an authority. No I/O.
      *
-     * @param authority authority of a profile
+     * @param authority authority of the drivers
      * @return the device
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the adaptor has no such profile
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the adaptor has no drivers for it
      */
     public AsyncDevice device(String authority) {
         var name = NativeText.encode(authority, "authority");

@@ -17,7 +17,7 @@ import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
 import io.github.bitwisecook.bigip.NativeText;
-import io.github.bitwisecook.bigip.transport.NativeDriver;
+import io.github.bitwisecook.bigip.transport.NativeExchange;
 import io.github.bitwisecook.bigip.transport.NativeHandle;
 
 /**
@@ -320,7 +320,7 @@ public final class Archive implements AutoCloseable, Estate.Reader {
         private static native long fieldAt(long value, int index);
 
         private static void fail(byte[] message) throws IOException {
-            throw NativeDriver.explain(
+            throw NativeExchange.explain(
                 new IOException(message == null ? "BIG-IP read operation failed" : NativeText.decode(message)));
         }
     }

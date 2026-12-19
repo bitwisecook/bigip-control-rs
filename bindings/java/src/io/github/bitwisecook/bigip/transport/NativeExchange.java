@@ -15,47 +15,47 @@ import io.github.bitwisecook.bigip.secret.SecretResolver;
 import io.github.bitwisecook.bigip.secret.SecretState;
 import io.github.bitwisecook.bigip.secret.SecretToken;
 
-/** Connects a {@link RestDriver} to the native library, and writes secrets through it. */
-public final class NativeDriver implements SessionWriter {
-    /** What the driver threw in the native call of this thread. */
+/** Connects an {@link Exchange} to the native library, and writes secrets through it. */
+public final class NativeExchange implements SessionWriter {
+    /** What the exchange threw in the native call of this thread. */
     private static final ThreadLocal<Throwable> THROWN = new ThreadLocal<>();
 
-    private final RestDriver driver;
+    private final Exchange exchange;
     private final SecretResolver secrets;
 
     /**
-     * Writes secrets through the driver, with the values of the resolver. Only the packages of this binding use it.
+     * Writes secrets through the exchange, with the values of the resolver. Only the packages of this binding use it.
      *
-     * @param driver driver that sends the requests
+     * @param exchange exchange that sends the requests
      * @param secrets resolver that has the values
      */
-    public NativeDriver(RestDriver driver, SecretResolver secrets) {
-        this.driver = driver;
+    public NativeExchange(Exchange exchange, SecretResolver secrets) {
+        this.exchange = exchange;
         this.secrets = secrets;
     }
 
     /**
-     * Returns a native session that reads through the driver. Only the packages of this binding use it.
+     * Returns a native session that reads through the exchange. Only the packages of this binding use it.
      *
-     * @param driver driver that sends the requests
+     * @param exchange exchange that sends the requests
      * @return the native session, which its user must free
      * @throws IOException if the library cannot make the session
      */
-    public static long open(RestDriver driver) throws IOException {
+    public static long open(Exchange exchange) throws IOException {
         forget();
-        return Native.open(driver);
+        return Native.open(exchange);
     }
 
     /**
-     * Returns a native driver, which its user must free. Only the packages of this binding use it.
+     * Returns a native exchange, which its user must free. Only the packages of this binding use it.
      *
-     * @param driver driver that sends the requests
-     * @return the native driver
-     * @throws IOException if the library cannot make the driver
+     * @param exchange exchange that sends the requests
+     * @return the native exchange
+     * @throws IOException if the library cannot make the exchange
      */
-    public static long share(RestDriver driver) throws IOException {
+    public static long share(Exchange exchange) throws IOException {
         forget();
-        return Native.share(driver);
+        return Native.share(exchange);
     }
 
     /**
@@ -65,7 +65,7 @@ public final class NativeDriver implements SessionWriter {
     public static void forget() { THROWN.remove(); }
 
     /**
-     * Adds what the driver threw to the exception of the native call. Only the packages of this binding use it.
+     * Adds what the exchange threw to the exception of the native call. Only the packages of this binding use it.
      *
      * @param <T> type of the exception
      * @param error exception of the native call
@@ -93,35 +93,35 @@ public final class NativeDriver implements SessionWriter {
         };
         try (var value = SecretAgent.ask(secrets, SecretLookup.of(token), token)) {
             forget();
-            return Native.writeSecret(driver, request, value.reveal()) ? SecretState.ENCRYPTED : SecretState.NOT_SHOWN;
+            return Native.writeSecret(exchange, request, value.reveal()) ? SecretState.ENCRYPTED : SecretState.NOT_SHOWN;
         }
     }
 
-    /** Does nothing. The caller owns the driver. */
+    /** Does nothing. The caller owns the exchange. */
     @Override
     public void close() {}
 
     private static final class Native {
         static { System.loadLibrary("bigip_control_jni"); }
 
-        private static native long open(RestDriver driver) throws IOException;
-        private static native long share(RestDriver driver) throws IOException;
+        private static native long open(Exchange exchange) throws IOException;
+        private static native long share(Exchange exchange) throws IOException;
 
         /** Returns true if the device shows encrypted text. */
-        private static native boolean writeSecret(RestDriver driver, byte[][] request, byte[] value) throws IOException;
+        private static native boolean writeSecret(Exchange exchange, byte[][] request, byte[] value) throws IOException;
 
         /** Gives a response to the native library. Returns false if the status or a header is not valid. */
         private static native boolean answer(long answer, int status, byte[][] headers, byte[] body);
 
         /** Receives a request from the native library. Returns false if there is no response. */
-        private static boolean send(RestDriver driver, long answer, byte[][] request) {
+        private static boolean send(Exchange exchange, long answer, byte[][] request) {
             try {
-                var response = Objects.requireNonNull(driver.send(new RestRequest(request)), "The driver returned null");
+                var response = Objects.requireNonNull(exchange.send(new RestRequest(request)), "The exchange returned null");
                 var headers = response.headers().stream()
                     .flatMap(header -> Arrays.stream(new byte[][] {NativeText.encode(header.name(), "header"), header.value()}))
                     .toArray(byte[][]::new);
                 if (answer(answer, response.status(), headers, response.body())) return true;
-                throw new IllegalArgumentException("The response of the driver has an invalid status or header");
+                throw new IllegalArgumentException("The response of the exchange has an invalid status or header");
             } catch (Throwable thrown) { // nothing can pass through the native library
                 if (thrown instanceof InterruptedException) Thread.currentThread().interrupt();
                 THROWN.set(thrown);
@@ -132,7 +132,7 @@ public final class NativeDriver implements SessionWriter {
         }
 
         private static void fail(byte[] message) throws IOException {
-            throw explain(new IOException(message == null ? "BIG-IP driver operation failed" : NativeText.decode(message)));
+            throw explain(new IOException(message == null ? "BIG-IP exchange operation failed" : NativeText.decode(message)));
         }
 
         private static void refuse(byte[] reason, byte[] message) {

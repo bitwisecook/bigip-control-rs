@@ -16,16 +16,16 @@ import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509ExtendedTrustManager;
 import io.github.bitwisecook.bigip.secret.EnvSecretResolver;
 import io.github.bitwisecook.bigip.adaptor.ReadSession;
-import io.github.bitwisecook.bigip.transport.RestDriver;
+import io.github.bitwisecook.bigip.transport.Exchange;
 import io.github.bitwisecook.bigip.transport.RestRequest;
 import io.github.bitwisecook.bigip.transport.RestResponse;
 import io.github.bitwisecook.bigip.secret.SecretException;
 import io.github.bitwisecook.bigip.secret.SecretToken;
 
-/** Reads a pool and writes a secret through a driver that uses the HTTP client of the JDK. */
+/** Reads a pool and writes a secret through an exchange that uses the HTTP client of the JDK. */
 public class BigipDriver {
-    /** A driver for one device. The client does not follow a redirect. */
-    record JdkRestDriver(HttpClient client, URI origin, String authorization) implements RestDriver {
+    /** An exchange for one device. The client does not follow a redirect. */
+    record JdkExchange(HttpClient client, URI origin, String authorization) implements Exchange {
         @Override
         public RestResponse send(RestRequest request) throws IOException, InterruptedException {
             var message = HttpRequest.newBuilder(origin.resolve(request.target()))
@@ -43,7 +43,7 @@ public class BigipDriver {
 
         /** Does not show the credentials. */
         @Override
-        public String toString() { return "JdkRestDriver[" + origin + ']'; }
+        public String toString() { return "JdkExchange[" + origin + ']'; }
     }
 
     private static String required(String name) {
@@ -79,11 +79,11 @@ public class BigipDriver {
             client.sslContext(acceptEachCertificate());
         }
         var account = required("BIGIP_USERNAME") + ':' + required("BIGIP_PASSWORD");
-        var driver = new JdkRestDriver(client.build(), origin,
+        var exchange = new JdkExchange(client.build(), origin,
             "Basic " + Base64.getEncoder().encodeToString(account.getBytes()));
 
         // The secret checkout-probe is in SHOP_CHECKOUT_PROBE.
-        try (var session = ReadSession.open(driver, new EnvSecretResolver("SHOP_"))) {
+        try (var session = ReadSession.open(exchange, new EnvSecretResolver("SHOP_"))) {
             System.out.printf("%s has %d members%n", args[0], session.poolMembers(args[0]).size());
             var state = session.writeSecret("ltm monitor http", args[1], "password", SecretToken.named(args[2]));
             System.out.printf("password of ltm monitor http %s: %s%n", args[1], state.name().toLowerCase(Locale.ROOT));

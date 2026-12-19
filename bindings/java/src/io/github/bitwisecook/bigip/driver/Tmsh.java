@@ -12,7 +12,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import io.github.bitwisecook.bigip.NativeText;
 import io.github.bitwisecook.bigip.secret.SecretToken;
-import io.github.bitwisecook.bigip.transport.NativeDriver;
+import io.github.bitwisecook.bigip.transport.NativeExchange;
 
 /**
  * Requests and results of tmsh, the command line of BIG-IP. A {@link Query} reads any component with
@@ -203,7 +203,7 @@ public final class Tmsh {
          * @throws IOException if the query fails
          */
         public Output run(long connection, boolean isWriter) throws IOException {
-            NativeDriver.forget();
+            NativeExchange.forget();
             return Output.take(Native.read(connection, isWriter, action, withoutDefaults, encode()));
         }
     }
@@ -486,7 +486,7 @@ public final class Tmsh {
             throws IOException;
         static native long openSsh(byte[] host, byte[] username, byte[] password, byte[] knownHosts, int port)
             throws IOException;
-        /** Takes a driver of {@link NativeDriver}. */
+        /** Takes a driver of {@link NativeExchange}. */
         static native long openDriver(long driver) throws IOException;
         static native void freeWriter(long writer);
         /** Each secret has three parts of a token and the value. */
@@ -497,11 +497,11 @@ public final class Tmsh {
         static native void merge(long writer, byte[] configuration, int mode, double limit) throws IOException;
 
         private static void fail(byte[] message) throws IOException {
-            throw NativeDriver.explain(new IOException(text(message)));
+            throw NativeExchange.explain(new IOException(text(message)));
         }
 
         private static void refuse(byte[] message, int delivery) throws IOException {
-            throw NativeDriver.explain(new ChangeException(Delivery.values()[delivery - 1], text(message)));
+            throw NativeExchange.explain(new ChangeException(Delivery.values()[delivery - 1], text(message)));
         }
 
         private static String text(byte[] message) {

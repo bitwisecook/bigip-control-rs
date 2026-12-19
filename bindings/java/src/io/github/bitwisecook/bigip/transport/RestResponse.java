@@ -36,7 +36,7 @@ public final class RestResponse {
     }
 
     /**
-     * Makes the response that a {@link RestDriver} returns. The parts fit an
+     * Makes the response that an {@link Exchange} returns. The parts fit an
      * {@code HttpResponse<byte[]>} of the JDK. This ignores a header whose name starts with a colon,
      * because it is the status of HTTP/2.
      * @param status HTTP status, from 100 to 999

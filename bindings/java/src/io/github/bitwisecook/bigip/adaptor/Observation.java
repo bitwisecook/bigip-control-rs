@@ -23,7 +23,7 @@ import java.util.OptionalLong;
  * @param sources the driver of each field that another driver of the device gave, because the
  *     driver of {@code source} does not give it
  * @param differences each field that another driver gives with a different value: the driver and
- *     its value. The field keeps the value of the first driver in the order of the profile
+ *     its value. The field keeps the value of the first driver in the order of the drivers
  */
 public record Observation(Key key, String source, Presence presence, OptionalLong revision,
                           Map<String, Field> fields, Map<String, Observation> parts,

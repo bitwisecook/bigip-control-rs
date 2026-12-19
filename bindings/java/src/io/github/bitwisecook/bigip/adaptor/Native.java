@@ -18,23 +18,16 @@ final class Native {
     static native void callCancel(long call);
     static native void callFree(long call);
 
-    static native long profilesNew();
-    static native void profilesFree(long profiles);
-    static native void profilesAddFixture(long profiles, byte[] authority, long fixture);
-    static native void profilesAddDriver(long profiles, byte[] authority, Object driver, boolean verifiesTls);
-    static native void profilesAddArchive(long profiles, byte[] authority, byte[] name, byte[] content);
-    static native long profileFixture(long fixture);
-    static native long profileFixtureTmsh(long fixture);
-    static native long profileDriver(Object driver, boolean verifiesTls);
-    static native long profileOrdered(long[] parts);
-    static native void profileFree(long profile);
-    static native void profilesAdd(long profiles, byte[] authority, long profile);
+    static native long driversNew();
+    static native void driversAdd(long drivers, byte[] authority, long driver);
+    static native void driversFree(long drivers);
     static native long providersInMemory();
     static native long providersJournal(byte[] directory);
     static native void providersSetSecrets(long providers, Object resolver);
+    static native void providersSetCredentials(long providers, Object function);
     static native void providersFree(long providers);
 
-    static native long adaptorOpen(long profiles, long providers);
+    static native long adaptorOpen(long drivers, long providers);
     static native void adaptorFree(long adaptor);
     static native long adaptorDevice(long adaptor, byte[] authority);
     static native long adaptorRun(long adaptor, byte[] id, long call);

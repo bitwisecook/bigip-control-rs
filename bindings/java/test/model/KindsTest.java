@@ -14,7 +14,7 @@ import java.util.OptionalLong;
 import io.github.bitwisecook.bigip.adaptor.Adaptor;
 import io.github.bitwisecook.bigip.adaptor.Device;
 import io.github.bitwisecook.bigip.adaptor.FieldState;
-import io.github.bitwisecook.bigip.adaptor.Profile;
+import io.github.bitwisecook.bigip.driver.RestDriver;
 import io.github.bitwisecook.bigip.errors.NotLoadedException;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.BigipObject;
@@ -24,6 +24,7 @@ import io.github.bitwisecook.bigip.model.ltm.PoolEdit;
 import io.github.bitwisecook.bigip.model.ltm.PoolMembers;
 import io.github.bitwisecook.bigip.model.ltm.Virtual;
 import io.github.bitwisecook.bigip.model.ltm.VirtualEdit;
+import io.github.bitwisecook.bigip.transport.Connection;
 import io.github.bitwisecook.bigip.transport.FixtureDevice;
 
 public class KindsTest {
@@ -69,7 +70,7 @@ public class KindsTest {
     }
 
     static void aClassReadsTypedFieldsOfAnObservation() {
-        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", Profile.fixture(lab)))) {
+        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))))) {
             var device = adaptor.device("east-a");
             var key = device.key(Pool.KIND, POOL);
             var view = device.load(key);
@@ -94,7 +95,7 @@ public class KindsTest {
     }
 
     static void aFieldThatTheLoadDidNotReadIsAnErrorNotEmpty() {
-        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", Profile.fixture(lab)))) {
+        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))))) {
             var pool = checkout(adaptor.device("east-a"));
             assert pool.fieldState("allow-nat") == FieldState.UNREAD : pool.fieldState("allow-nat");
             var error = expect(NotLoadedException.class, pool::allowNat);
@@ -117,7 +118,7 @@ public class KindsTest {
     }
 
     static void aClassRefusesAnObservationOfAnotherKind() {
-        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", Profile.fixture(lab)))) {
+        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))))) {
             var pool = checkout(adaptor.device("east-a"));
             expect(IllegalArgumentException.class, () -> new Virtual(pool.observation()));
             try (var tx = adaptor.device("east-a").transaction()) {
@@ -127,7 +128,7 @@ public class KindsTest {
     }
 
     static void anEditClassSetsAndClearsThroughTheTransaction() {
-        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", Profile.fixture(lab)))) {
+        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))))) {
             var device = adaptor.device("east-a");
             try (var tx = device.transaction()) {
                 var edit = new PoolEdit(tx, device.key(Pool.KIND, POOL));
@@ -144,7 +145,7 @@ public class KindsTest {
 
     static void anEditOfAPoolFieldIsInThePreview() {
         // The fixture device writes only members, so this checks the preview.
-        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", Profile.fixture(lab)))) {
+        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))))) {
             var device = adaptor.device("east-a");
             try (var tx = device.transaction()) {
                 new PoolEdit(tx, device.key(Pool.KIND, POOL)).setDescription("checkout");

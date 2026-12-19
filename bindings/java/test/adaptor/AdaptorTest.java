@@ -29,11 +29,15 @@ import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.adaptor.LoadOptions;
 import io.github.bitwisecook.bigip.adaptor.Prepared;
 import io.github.bitwisecook.bigip.adaptor.Presence;
-import io.github.bitwisecook.bigip.adaptor.Profile;
 import io.github.bitwisecook.bigip.adaptor.Providers;
 import io.github.bitwisecook.bigip.adaptor.Run;
 import io.github.bitwisecook.bigip.adaptor.Transaction;
 import io.github.bitwisecook.bigip.adaptor.Value;
+import io.github.bitwisecook.bigip.driver.ArchiveDriver;
+import io.github.bitwisecook.bigip.driver.Driver;
+import io.github.bitwisecook.bigip.driver.RestDriver;
+import io.github.bitwisecook.bigip.driver.TmshDriver;
+import io.github.bitwisecook.bigip.driver.TmuiDriver;
 import io.github.bitwisecook.bigip.errors.BigipException;
 import io.github.bitwisecook.bigip.errors.ConflictException;
 import io.github.bitwisecook.bigip.errors.NotFoundException;
@@ -41,8 +45,9 @@ import io.github.bitwisecook.bigip.errors.StaleException;
 import io.github.bitwisecook.bigip.errors.InvalidException;
 import io.github.bitwisecook.bigip.secret.SecretToken;
 import io.github.bitwisecook.bigip.secret.SecretValue;
+import io.github.bitwisecook.bigip.transport.Connection;
+import io.github.bitwisecook.bigip.transport.Exchange;
 import io.github.bitwisecook.bigip.transport.FixtureDevice;
-import io.github.bitwisecook.bigip.transport.RestDriver;
 import io.github.bitwisecook.bigip.transport.RestRequest;
 import io.github.bitwisecook.bigip.transport.RestResponse;
 
@@ -65,7 +70,8 @@ public class AdaptorTest {
         aCancelBeforeTheAdmissionEndsTheRequest();
         aPreparedTransactionSwitchesOnCommitOrStops();
         anOwnerThatTrafficUsesChangesByCopyOrInPlace();
-        anOrderedProfileReadsAndWritesThroughItsFirstDriver();
+        aListOfDriversReadsAndWritesThroughItsFirstDriver();
+        connectionsAndDriversCheckWhatTheyCarry();
         anAdoptionIsAClaimInTheJournalAndWritesNothing();
         aClaimBlocksAnotherOwnerUntilItIsRelinquished();
         anAdoptionNeedsTheObjectAsReviewed();
@@ -112,7 +118,7 @@ public class AdaptorTest {
      * the next read or write until {@link #release}. A held read comes before the admission, and a
      * held write after it.
      */
-    static final class Forward implements RestDriver {
+    static final class Forward implements Exchange {
         final FixtureDevice device;
         final AtomicInteger calls = new AtomicInteger();
         final AtomicInteger writes = new AtomicInteger();
@@ -159,7 +165,7 @@ public class AdaptorTest {
     }
 
     static void aLoadGivesATypedView() {
-        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", Profile.fixture(lab)))) {
+        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))))) {
             Device device = adaptor.device("east-a");
             assert device.authority().equals("east-a");
             Key pool = device.key("ltm/pool", POOL);
@@ -187,7 +193,7 @@ public class AdaptorTest {
     }
 
     static void aTransactionCommitsAndReverts() {
-        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", Profile.fixture(lab)))) {
+        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))))) {
             var device = adaptor.device("east-a");
             var pool = device.key("ltm/pool", POOL);
             try (Transaction tx = device.transaction("change-1")) {
@@ -225,7 +231,7 @@ public class AdaptorTest {
     }
 
     static void editsConvergePendingAndAStoredPreview() {
-        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", Profile.fixture(lab)))) {
+        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))))) {
             var device = adaptor.device("east-a");
             var pool = device.key("ltm/pool", POOL);
 
@@ -243,7 +249,7 @@ public class AdaptorTest {
                 assert stored.contains("\"digest\"");
             }
 
-            try (var other = Adaptor.open(Map.of("east-a", Profile.fixture(lab)))) {
+            try (var other = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))))) {
                 var again = other.device("east-a");
                 try (var restored = again.restore(stored)) {
                     var outcome = restored.commit();
@@ -264,7 +270,7 @@ public class AdaptorTest {
                 resolved.incrementAndGet();
                 return Optional.of(SecretValue.of("dummy-one"));
             });
-            try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)), providers)) {
+            try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.exchange(driver))), providers)) {
                 var device = adaptor.device("east-a");
                 var probe = device.key("ltm/monitor/http", "/P/probe");
                 try (var tx = device.transaction()) {
@@ -298,10 +304,10 @@ public class AdaptorTest {
 
     static void aFailingDriverGivesNoAnswer() {
         var failure = new java.io.IOException("no route to the dummy device");
-        RestDriver broken = request -> {
+        Exchange broken = request -> {
             throw failure;
         };
-        try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(broken)))) {
+        try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.exchange(broken))))) {
             var device = adaptor.device("east-a");
             var pool = device.key("ltm/pool", POOL);
             var error = expect(BigipException.class, () -> device.load(pool));
@@ -319,7 +325,7 @@ public class AdaptorTest {
     static void anInterruptEndsTheWaitAndNotTheRun() throws Exception {
         try (var lab = fixture()) {
             var driver = new Forward(lab);
-            try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)))) {
+            try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.exchange(driver))))) {
                 var device = adaptor.device("east-a");
                 var pool = device.key("ltm/pool", POOL);
                 try (var tx = lateChange(device, pool)) {
@@ -362,7 +368,7 @@ public class AdaptorTest {
     static void anInterruptBeforeTheAdmissionEndsTheRequest() throws Exception {
         try (var lab = fixture()) {
             var driver = new Forward(lab);
-            try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)))) {
+            try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.exchange(driver))))) {
                 var device = adaptor.device("east-a");
                 var pool = device.key("ltm/pool", POOL);
                 try (var tx = lateChange(device, pool)) {
@@ -389,7 +395,7 @@ public class AdaptorTest {
     }
 
     static void theAsyncFormGivesTheSameOutcome() throws Exception {
-        try (var lab = fixture(); var adaptor = AsyncAdaptor.open(Map.of("east-a", Profile.fixture(lab)))) {
+        try (var lab = fixture(); var adaptor = AsyncAdaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))))) {
             var device = adaptor.device("east-a");
             var pool = device.key("ltm/pool", POOL);
             var view = device.load(LoadOptions.keys(pool)).get(10, TimeUnit.SECONDS);
@@ -436,7 +442,7 @@ public class AdaptorTest {
     static void aCancelOfTheFutureStopsOnlyTheWait() throws Exception {
         try (var lab = fixture()) {
             var driver = new Forward(lab);
-            try (var adaptor = AsyncAdaptor.open(Map.of("east-a", Profile.driver(driver)))) {
+            try (var adaptor = AsyncAdaptor.open(Map.of("east-a", new RestDriver(Connection.exchange(driver))))) {
                 var device = adaptor.device("east-a");
                 var pool = device.key("ltm/pool", POOL);
                 try (var tx = device.transaction("cancel-1")) {
@@ -473,7 +479,7 @@ public class AdaptorTest {
     static void aCancelBeforeTheAdmissionEndsTheRequest() throws Exception {
         try (var lab = fixture()) {
             var driver = new Forward(lab);
-            try (var adaptor = AsyncAdaptor.open(Map.of("east-a", Profile.driver(driver)))) {
+            try (var adaptor = AsyncAdaptor.open(Map.of("east-a", new RestDriver(Connection.exchange(driver))))) {
                 var device = adaptor.device("east-a");
                 var pool = device.key("ltm/pool", POOL);
                 try (var tx = device.transaction("early-cancel")) {
@@ -504,7 +510,7 @@ public class AdaptorTest {
     }
 
     static void aPreparedTransactionSwitchesOnCommitOrStops() {
-        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", Profile.fixture(lab)))) {
+        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))))) {
             lab.addPortal("/P/portal");
             var device = adaptor.device("east-a");
             var pool = device.key("ltm/pool", POOL);
@@ -544,7 +550,7 @@ public class AdaptorTest {
     }
 
     static void anOwnerThatTrafficUsesChangesByCopyOrInPlace() {
-        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", Profile.fixture(lab)))) {
+        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))))) {
             lab.addPortal("/P/portal");
             lab.serve("/P/vs", "/P/portal");
             var device = adaptor.device("east-a");
@@ -578,11 +584,11 @@ public class AdaptorTest {
         }
     }
 
-    static void anOrderedProfileReadsAndWritesThroughItsFirstDriver() {
+    static void aListOfDriversReadsAndWritesThroughItsFirstDriver() {
         try (var lab = fixture()) {
             var driver = new Forward(lab);
-            var profile = Profile.ordered(List.of(Profile.tmsh(lab), Profile.driver(driver)));
-            try (var adaptor = Adaptor.open(Map.of("east-a", profile))) {
+            var drivers = List.of(new TmshDriver(Connection.fixture(lab)), new RestDriver(Connection.exchange(driver)));
+            try (var adaptor = Adaptor.open(Map.of("east-a", drivers))) {
                 var device = adaptor.device("east-a");
                 var pool = device.key("ltm/pool", POOL);
 
@@ -613,10 +619,71 @@ public class AdaptorTest {
                     outcome.acceptOrdered();
                 }
             }
-            expectCode("bigip.profile.drivers",
-                () -> Profile.ordered(List.of(Profile.fixture(lab), Profile.archive("a.scf", new byte[0]))));
-            expect(NullPointerException.class, () -> Profile.ordered(java.util.Arrays.asList(Profile.tmsh(lab), null)));
-            expectCode("bigip.profile.drivers", () -> Adaptor.open(Map.of("east-a", Profile.ordered(List.of()))));
+            var archive = new ArchiveDriver(Connection.bytes("a.scf", new byte[0]));
+            expectCode("bigip.adaptor.drivers",
+                () -> Adaptor.open(Map.of("east-a", List.of(new RestDriver(Connection.fixture(lab)), archive))));
+            expect(NullPointerException.class,
+                () -> Adaptor.open(Map.of("east-a", java.util.Arrays.asList(new TmshDriver(Connection.fixture(lab)), null))));
+            expectCode("bigip.adaptor.drivers", () -> Adaptor.open(Map.of("east-a", List.<Driver>of())));
+            // A map can hold a driver and a list.
+            Map<String, Iterable<? extends Driver>> mixed = Map.of(
+                "east-a", new RestDriver(Connection.fixture(lab)),
+                "east-b", List.of(new TmshDriver(Connection.fixture(lab)), new RestDriver(Connection.fixture(lab))));
+            try (var adaptor = Adaptor.open(mixed)) {
+                var pool = adaptor.device("east-b").key("ltm/pool", POOL);
+                assert adaptor.device("east-b").load(pool).get(pool).orElseThrow().source().equals("tmsh");
+                assert adaptor.device("east-a").load(pool).get(pool).orElseThrow().source().equals("rest");
+            }
+        }
+    }
+
+    static void connectionsAndDriversCheckWhatTheyCarry() {
+        try (var lab = fixture()) {
+            var fixture = Connection.fixture(lab);
+            var https = Connection.https("bigip.example:443", "admin");
+            var rest = new RestDriver(https);
+            var both = rest.withTmui(new TmuiDriver(https));
+            assert rest.tmui().isEmpty() && both.tmui().isPresent() && both.connection() == https;
+            var tmsh = new TmshDriver(fixture).withShell(fixture);
+            assert tmsh.shell().isPresent() && tmsh.asm().isEmpty() && tmsh.tmui().isEmpty();
+            expectCode("bigip.connection.authority", () -> Connection.https("not a host:xx", "admin"));
+            expectCode("bigip.connection.carrier", () -> Connection.asmShell(fixture));
+            var archive = Connection.bytes("a.scf", new byte[0]);
+            expectCode("bigip.connection.carrier", () -> Adaptor.open(Map.of("east-a", new RestDriver(archive))));
+            expect(NullPointerException.class, () -> new RestDriver(null));
+            expect(NullPointerException.class, () -> Providers.inMemory().credentials(null));
+        }
+        // No port listens on 127.0.0.1:1, so each login asks for the password and then fails. A
+        // connection keeps the first credentials function that it gets, so each case has its own.
+        expectCode("bigip.credentials.none", () -> loadThrough(closed(), Providers.inMemory()));
+        var asked = new java.util.concurrent.ConcurrentLinkedQueue<String>();
+        var threads = new java.util.concurrent.ConcurrentLinkedQueue<Boolean>();
+        var none = Providers.inMemory().credentials((authority, account) -> {
+            asked.add(authority + " " + account);
+            threads.add(Thread.currentThread().isVirtual());
+            return Optional.empty();
+        });
+        expectCode("bigip.credentials.failed", () -> loadThrough(closed(), none));
+        expectCode("bigip.credentials.failed", () -> loadThrough(closed().withAccount("reader"), none));
+        // Each login asks again, so a rotation needs no new connection.
+        assert asked.stream().distinct().toList().equals(List.of("127.0.0.1:1 admin", "127.0.0.1:1 reader")) : asked;
+        assert !threads.contains(false) : "the function runs on a virtual thread";
+        var broken = Providers.inMemory().credentials((authority, account) -> {
+            throw new IllegalStateException("the vault is sealed");
+        });
+        expectCode("bigip.credentials.failed", () -> loadThrough(closed(), broken));
+        var given = Providers.inMemory().credentials((authority, account) -> Optional.of(SecretValue.of("dummy-one")));
+        expectCode("bigip.transport.not-sent", () -> loadThrough(closed(), given));
+    }
+
+    /** HTTPS to a port where nothing listens. */
+    static Connection closed() { return Connection.https("127.0.0.1:1", "admin"); }
+
+    /** Loads a pool through the REST driver of a connection. */
+    static void loadThrough(Connection connection, Providers providers) {
+        try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(connection)), providers)) {
+            var device = adaptor.device("east-a");
+            device.load(device.key("ltm/pool", POOL));
         }
     }
 
@@ -626,7 +693,7 @@ public class AdaptorTest {
         var journal = Files.createTempDirectory("bigip-adopt");
         try (var lab = fixture()) {
             long before = lab.writes();
-            try (var adaptor = Adaptor.open(Map.of("east-a", Profile.fixture(lab)), Providers.journal(journal))) {
+            try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))), Providers.journal(journal))) {
                 var device = adaptor.device("east-a");
                 var pool = device.key("ltm/pool", POOL);
                 var review = device.load(pool);
@@ -637,7 +704,7 @@ public class AdaptorTest {
                 assert claim.actor().equals("ops") && claim.approval().equals("CHG-1");
                 assert claim.key().equals(pool) && claim.authority().equals("east-a");
                 assert claim.revision().isPresent() && !claim.digest().isEmpty() && claim.at() > 0;
-                try (var later = Adaptor.open(Map.of("east-a", Profile.fixture(lab)), Providers.journal(journal))) {
+                try (var later = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))), Providers.journal(journal))) {
                     assert later.device("east-a").claims(List.of(pool)).equals(List.of(Optional.of(claim)));
                 }
                 expect(IllegalArgumentException.class, () -> device.adopt(List.of(pool),
@@ -645,7 +712,7 @@ public class AdaptorTest {
             }
             assert lab.writes() == before : "an adoption writes nothing";
         }
-        try (var adaptor = AsyncAdaptor.open(Map.of("east-a", Profile.fixture(fixture())))) {
+        try (var adaptor = AsyncAdaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(fixture()))))) {
             var device = adaptor.device("east-a");
             var pool = device.key("ltm/pool", POOL);
             var claims = device.adopt(List.of(pool), Adoption.of("shop", "ops", "CHG-1")).get(10, TimeUnit.SECONDS);
@@ -655,7 +722,7 @@ public class AdaptorTest {
     }
 
     static void aClaimBlocksAnotherOwnerUntilItIsRelinquished() {
-        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", Profile.fixture(lab)))) {
+        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))))) {
             var device = adaptor.device("east-a");
             var pool = device.key("ltm/pool", POOL);
             device.adopt(List.of(pool), shop());
@@ -685,7 +752,7 @@ public class AdaptorTest {
     }
 
     static void anAdoptionNeedsTheObjectAsReviewed() {
-        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", Profile.fixture(lab)))) {
+        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))))) {
             var device = adaptor.device("east-a");
             var pool = device.key("ltm/pool", POOL);
             var review = device.load(pool);

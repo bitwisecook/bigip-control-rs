@@ -13,7 +13,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 import io.github.bitwisecook.bigip.NativeText;
 import io.github.bitwisecook.bigip.profile.ConnectionSample;
-import io.github.bitwisecook.bigip.transport.NativeDriver;
+import io.github.bitwisecook.bigip.transport.NativeExchange;
 
 /**
  * Applications of the BIG-IP 21.1 Declarative API.
@@ -648,7 +648,7 @@ public final class Declared {
         }
 
         private static void failSample(int code, byte[] message) throws RequestException {
-            throw NativeDriver.explain(new RequestException(failure(code), text(message)));
+            throw NativeExchange.explain(new RequestException(failure(code), text(message)));
         }
 
         private static void failDeclared(int code, byte[] message, NativeResult rows) throws RequestException {

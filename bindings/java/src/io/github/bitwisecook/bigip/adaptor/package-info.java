@@ -4,8 +4,8 @@
 /**
  * The front door, and the readers of a device or a saved configuration.
  *
- * <p>{@link io.github.bitwisecook.bigip.adaptor.Adaptor#open Adaptor.open} takes a
- * {@link io.github.bitwisecook.bigip.adaptor.Profile} for each authority. A
+ * <p>{@link io.github.bitwisecook.bigip.adaptor.Adaptor#open Adaptor.open} takes a driver of
+ * {@link io.github.bitwisecook.bigip.driver}, or a list of drivers in order, for each authority. A
  * {@link io.github.bitwisecook.bigip.adaptor.Device} loads a
  * {@link io.github.bitwisecook.bigip.adaptor.View} and gives a
  * {@link io.github.bitwisecook.bigip.adaptor.Transaction}, whose commit gives a durable

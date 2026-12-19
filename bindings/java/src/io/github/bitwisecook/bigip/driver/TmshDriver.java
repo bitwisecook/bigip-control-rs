@@ -1,0 +1,82 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+package io.github.bitwisecook.bigip.driver;
+
+import java.util.Objects;
+import java.util.Optional;
+import io.github.bitwisecook.bigip.transport.Connection;
+
+/**
+ * The tmsh driver over a connection, for reads and writes. Its options are the tmui driver, a
+ * carrier of the {@code /mgmt/tm/asm} routes, and a shell for ZoneRunner.
+ *
+ * <pre>{@code
+ * var ssh = Connection.ssh("bigip.example", "admin", Path.of("known_hosts"));
+ * var tmsh = new TmshDriver(ssh).withAsm(Connection.asmShell(ssh));
+ * }</pre>
+ */
+public final class TmshDriver extends Driver {
+    private final Optional<TmuiDriver> tmui;
+    private final Optional<Connection> asm;
+    private final Optional<Connection> shell;
+
+    /**
+     * Makes the driver.
+     *
+     * @param connection connection with tmsh, such as SSH, the shell over REST or the fixture
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the connection does not carry it
+     */
+    public TmshDriver(Connection connection) { this(connection, Optional.empty(), Optional.empty(), Optional.empty()); }
+
+    private TmshDriver(Connection connection, Optional<TmuiDriver> tmui, Optional<Connection> asm,
+                       Optional<Connection> shell) {
+        super(connection, Native::tmsh);
+        this.tmui = tmui;
+        this.asm = asm;
+        this.shell = shell;
+        tmui.ifPresent(this::set);
+        asm.ifPresent(carrier -> set(carrier, Native::setAsm));
+        shell.ifPresent(device -> set(device, Native::setShell));
+    }
+
+    /**
+     * Returns a copy with the tmui driver of the same device.
+     *
+     * @param tmui tmui driver
+     * @return the new driver
+     */
+    public TmshDriver withTmui(TmuiDriver tmui) {
+        return new TmshDriver(connection(), Optional.of(Objects.requireNonNull(tmui, "tmui")), asm, shell);
+    }
+
+    /**
+     * Returns a copy with a carrier of the {@code /mgmt/tm/asm} routes, such as
+     * {@link Connection#asmShell}.
+     *
+     * @param carrier carrier
+     * @return the new driver
+     */
+    public TmshDriver withAsm(Connection carrier) {
+        return new TmshDriver(connection(), tmui, Optional.of(Objects.requireNonNull(carrier, "asm")), shell);
+    }
+
+    /**
+     * Returns a copy with a shell of the same device, for ZoneRunner.
+     *
+     * @param shell connection with a device shell
+     * @return the new driver
+     */
+    public TmshDriver withShell(Connection shell) {
+        return new TmshDriver(connection(), tmui, asm, Optional.of(Objects.requireNonNull(shell, "shell")));
+    }
+
+    /** {@return the tmui driver, if there is one} */
+    public Optional<TmuiDriver> tmui() { return tmui; }
+
+    /** {@return the carrier of the {@code /mgmt/tm/asm} routes, if there is one} */
+    public Optional<Connection> asm() { return asm; }
+
+    /** {@return the shell for ZoneRunner, if there is one} */
+    public Optional<Connection> shell() { return shell; }
+}

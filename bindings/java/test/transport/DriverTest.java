@@ -12,7 +12,7 @@ import io.github.bitwisecook.bigip.profile.ConnectionSample;
 import io.github.bitwisecook.bigip.driver.Declared;
 import io.github.bitwisecook.bigip.adaptor.ReadSession;
 import io.github.bitwisecook.bigip.adaptor.ReadSession.RestMethod;
-import io.github.bitwisecook.bigip.transport.RestDriver;
+import io.github.bitwisecook.bigip.transport.Exchange;
 import io.github.bitwisecook.bigip.transport.RestRequest;
 import io.github.bitwisecook.bigip.transport.RestResponse;
 import io.github.bitwisecook.bigip.secret.SecretException;
@@ -32,7 +32,7 @@ public class DriverTest {
     private interface Call { void run() throws Exception; }
 
     /** A device in memory that has one monitor. */
-    private static class Device implements RestDriver {
+    private static class Device implements Exchange {
         Call beforeResponse = () -> {};
         Map<String, List<String>> headers = HEADERS;
         OptionalInt status = OptionalInt.empty();

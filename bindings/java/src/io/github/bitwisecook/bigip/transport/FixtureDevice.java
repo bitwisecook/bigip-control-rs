@@ -13,7 +13,7 @@ import io.github.bitwisecook.bigip.NativeText;
 
 /**
  * A device in memory, for tests. It has one pool, and it answers iControl REST as the device does.
- * Give it to {@code Profile.fixture}, or forward the requests of your own driver to {@link #answer}.
+ * Give it to {@link Connection#fixture}, or forward the requests of your own exchange to {@link #answer}.
  * Close it, or a cleaner frees it.
  */
 public final class FixtureDevice implements AutoCloseable {
@@ -160,10 +160,10 @@ public final class FixtureDevice implements AutoCloseable {
     public long writes() { return use(Native::writes); }
 
     /**
-     * Answers one request that your driver got from {@code Profile.driver}. Return the result
-     * from {@link RestDriver#send}.
+     * Answers one request that your exchange got from {@link Connection#exchange}. Return the
+     * result from {@link Exchange#send}.
      *
-     * @param request request that your driver got
+     * @param request request that your exchange got
      * @return the response of the fixture, also for an HTTP error status
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the fixture cannot answer
      */

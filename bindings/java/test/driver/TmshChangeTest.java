@@ -6,7 +6,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import io.github.bitwisecook.bigip.adaptor.ReadSession;
-import io.github.bitwisecook.bigip.transport.RestDriver;
+import io.github.bitwisecook.bigip.transport.Exchange;
 import io.github.bitwisecook.bigip.transport.RestResponse;
 import io.github.bitwisecook.bigip.secret.SecretException;
 import io.github.bitwisecook.bigip.secret.SecretToken;
@@ -99,7 +99,7 @@ public class TmshChangeTest {
     /** A device in memory that answers to each command, or throws an exception. */
     private static void checkDriver() throws IOException {
         var offline = new boolean[1];
-        RestDriver driver = request -> {
+        Exchange driver = request -> {
             var body = switch (request.target()) {
                 case "/mgmt/tm/sys/version" -> "{\"entries\":{\"version\":{\"nestedStats\":{\"entries\":{"
                     + "\"Version\":{\"description\":\"21.1.0.4\"},\"Build\":{\"description\":\"0.0.3\"}}}}}}";

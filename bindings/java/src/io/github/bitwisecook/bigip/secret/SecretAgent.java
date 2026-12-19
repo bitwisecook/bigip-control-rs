@@ -24,7 +24,7 @@ import io.github.bitwisecook.bigip.secret.SecretException.Reason;
  * var agent = new SecretAgent(map, Map.of("vault", new VaultSecretResolver(vault)));
  * agent.check("shop", token); // before the first write
  * var providers = Providers.inMemory().secrets(agent.forApplication("shop"));
- * try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)), providers);
+ * try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(https)), providers);
  *      var tx = adaptor.device("east-a").transaction()) {
  *     tx.secret(adaptor.device("east-a").key("ltm/monitor/http", "/Common/probe"), List.of("password"), token);
  *     tx.load();

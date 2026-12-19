@@ -55,6 +55,32 @@ static bool resolve_secret(void *context, const bigip_secret_lookup *lookup, big
     return resolved;
 }
 
+/* Asks the credentials function of the program for a password. Every failure is "no password". */
+static bool give_credentials(void *context, const char *authority, const char *account,
+                             bigip_secret_answer *answer) {
+    const java_callback *callback = context;
+    bool attached = false;
+    JNIEnv *env = attach(callback, &attached);
+    if (env == NULL) return false;
+    bool given = false;
+    if ((*env)->PushLocalFrame(env, 8) == JNI_OK) {
+        jbyteArray place = jni_text(env, authority);
+        jbyteArray user = place == NULL ? NULL : jni_text(env, account);
+        jobject found = user == NULL || (*env)->ExceptionCheck(env) ? NULL
+            : (*env)->CallStaticObjectMethod(env, callback->type, callback->method, callback->registration, place, user);
+        if (found != NULL && !(*env)->ExceptionCheck(env) && (*env)->GetArrayLength(env, (jobjectArray)found) != 0) {
+            given = give_secret(env, (jobjectArray)found, answer);
+        }
+        (*env)->PopLocalFrame(env, NULL);
+    }
+    if ((*env)->ExceptionCheck(env)) {
+        (*env)->ExceptionClear(env);
+        given = false;
+    }
+    detach(callback, attached);
+    return given;
+}
+
 JNIEXPORT jlong NATIVE(providersInMemory)(JNIEnv *env, jclass type) {
     (void)type;
     bigip_providers *providers = bigip_providers_in_memory();
@@ -91,6 +117,17 @@ JNIEXPORT void NATIVE(providersSetSecrets)(JNIEnv *env, jclass type, jlong provi
         jni_throw(env, "java/lang/IllegalStateException", "Cannot give the providers the resolver");
     }
     bigip_secret_resolver_free(resolver); // the providers keep their own copy
+}
+
+JNIEXPORT void NATIVE(providersSetCredentials)(JNIEnv *env, jclass type, jlong providers, jobject registration) {
+    (void)type;
+    java_callback *callback = make_callback(env, "credentials", "(Ljava/lang/Object;[B[B)[[B", registration);
+    if (callback == NULL) return;
+    if (!bigip_providers_set_credentials(POINTER(bigip_providers, providers), give_credentials, callback,
+                                         release_callback)) {
+        release_callback(callback);
+        jni_throw(env, "java/lang/IllegalStateException", "Cannot give the providers the credentials function");
+    }
 }
 
 JNIEXPORT void NATIVE(providersFree)(JNIEnv *env, jclass type, jlong providers) {

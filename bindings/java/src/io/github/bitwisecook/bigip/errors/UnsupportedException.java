@@ -3,7 +3,7 @@
 
 package io.github.bitwisecook.bigip.errors;
 
-/** The build, the driver or the carrier cannot do this. Use another profile, or do not do it. */
+/** The build, the driver or the carrier cannot do this. Use another driver, or do not do it. */
 public final class UnsupportedException extends BigipException {
     private static final long serialVersionUID = 1L;
 

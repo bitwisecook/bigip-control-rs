@@ -26,9 +26,9 @@ import io.github.bitwisecook.bigip.secret.SecretException;
 import io.github.bitwisecook.bigip.secret.SecretResolver;
 import io.github.bitwisecook.bigip.secret.SecretState;
 import io.github.bitwisecook.bigip.secret.SecretToken;
-import io.github.bitwisecook.bigip.transport.NativeDriver;
+import io.github.bitwisecook.bigip.transport.Exchange;
+import io.github.bitwisecook.bigip.transport.NativeExchange;
 import io.github.bitwisecook.bigip.transport.NativeHandle;
-import io.github.bitwisecook.bigip.transport.RestDriver;
 import io.github.bitwisecook.bigip.transport.RestResponse;
 import io.github.bitwisecook.bigip.transport.SessionWriter;
 
@@ -104,10 +104,11 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
      * @param port SSH port, from 1 to 65535
      * @return the session
      * @throws IOException if the library cannot make the session
-     * @deprecated Use {@link Adaptor#open(java.util.Map, Providers)} with a {@link Profile} for each
-     *     authority, and {@code adaptor.device(authority)} with {@code device.load}. Errors are the
-     *     unchecked {@link io.github.bitwisecook.bigip.errors.BigipException}. This method goes in a
-     *     later minor version.
+     * @deprecated Use {@link Adaptor#open(java.util.Map, Providers)} with a driver of
+     *     {@link io.github.bitwisecook.bigip.driver} for each authority, and
+     *     {@code adaptor.device(authority)} with {@code device.load}. Errors are the unchecked
+     *     {@link io.github.bitwisecook.bigip.errors.BigipException}. This method goes in a later
+     *     minor version.
      */
     @Deprecated(since = "0.2.0", forRemoval = true)
     public static ReadSession openSsh(String host, String username, String password, Path knownHosts, int port)
@@ -127,10 +128,11 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
      * @param secrets resolver for {@link #writeSecret}
      * @return the session
      * @throws IOException if the library cannot make the session
-     * @deprecated Use {@link Adaptor#open(java.util.Map, Providers)} with a {@link Profile} for each
-     *     authority, and {@code adaptor.device(authority)} with {@code device.load}. Errors are the
-     *     unchecked {@link io.github.bitwisecook.bigip.errors.BigipException}. This method goes in a
-     *     later minor version.
+     * @deprecated Use {@link Adaptor#open(java.util.Map, Providers)} with a driver of
+     *     {@link io.github.bitwisecook.bigip.driver} for each authority, and
+     *     {@code adaptor.device(authority)} with {@code device.load}. Errors are the unchecked
+     *     {@link io.github.bitwisecook.bigip.errors.BigipException}. This method goes in a later
+     *     minor version.
      */
     @Deprecated(since = "0.2.0", forRemoval = true)
     public static ReadSession openSsh(String host, String username, String password, Path knownHosts, int port,
@@ -182,10 +184,11 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
      * @param port HTTPS port, from 1 to 65535
      * @return the open session
      * @throws IOException if the library cannot read the identity of the device
-     * @deprecated Use {@link Adaptor#open(java.util.Map, Providers)} with a {@link Profile} for each
-     *     authority, and {@code adaptor.device(authority)} with {@code device.load}. Errors are the
-     *     unchecked {@link io.github.bitwisecook.bigip.errors.BigipException}. This method goes in a
-     *     later minor version.
+     * @deprecated Use {@link Adaptor#open(java.util.Map, Providers)} with a driver of
+     *     {@link io.github.bitwisecook.bigip.driver} for each authority, and
+     *     {@code adaptor.device(authority)} with {@code device.load}. Errors are the unchecked
+     *     {@link io.github.bitwisecook.bigip.errors.BigipException}. This method goes in a later
+     *     minor version.
      */
     @Deprecated(since = "0.2.0", forRemoval = true)
     public static ReadSession openRest(String host, String username, String password, int port)
@@ -203,10 +206,11 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
      * @param verifyTls false disables the validation of the server certificate
      * @return the open session
      * @throws IOException if the library cannot read the identity of the device
-     * @deprecated Use {@link Adaptor#open(java.util.Map, Providers)} with a {@link Profile} for each
-     *     authority, and {@code adaptor.device(authority)} with {@code device.load}. Errors are the
-     *     unchecked {@link io.github.bitwisecook.bigip.errors.BigipException}. This method goes in a
-     *     later minor version.
+     * @deprecated Use {@link Adaptor#open(java.util.Map, Providers)} with a driver of
+     *     {@link io.github.bitwisecook.bigip.driver} for each authority, and
+     *     {@code adaptor.device(authority)} with {@code device.load}. Errors are the unchecked
+     *     {@link io.github.bitwisecook.bigip.errors.BigipException}. This method goes in a later
+     *     minor version.
      */
     @Deprecated(since = "0.2.0", forRemoval = true)
     public static ReadSession openRest(String host, String username, String password, int port, boolean verifyTls)
@@ -227,10 +231,11 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
      * @param secrets resolver for {@link #writeSecret}
      * @return the open session
      * @throws IOException if the library cannot read the identity of the device
-     * @deprecated Use {@link Adaptor#open(java.util.Map, Providers)} with a {@link Profile} for each
-     *     authority, and {@code adaptor.device(authority)} with {@code device.load}. Errors are the
-     *     unchecked {@link io.github.bitwisecook.bigip.errors.BigipException}. This method goes in a
-     *     later minor version.
+     * @deprecated Use {@link Adaptor#open(java.util.Map, Providers)} with a driver of
+     *     {@link io.github.bitwisecook.bigip.driver} for each authority, and
+     *     {@code adaptor.device(authority)} with {@code device.load}. Errors are the unchecked
+     *     {@link io.github.bitwisecook.bigip.errors.BigipException}. This method goes in a later
+     *     minor version.
      */
     @Deprecated(since = "0.2.0", forRemoval = true)
     public static ReadSession openRest(String host, String username, String password, int port, boolean verifyTls,
@@ -248,10 +253,11 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
      * @param port HTTPS port, from 1 to 65535
      * @return the open session
      * @throws IOException if the library cannot read the identity of the device
-     * @deprecated Use {@link Adaptor#open(java.util.Map, Providers)} with a {@link Profile} for each
-     *     authority, and {@code adaptor.device(authority)} with {@code device.load}. Errors are the
-     *     unchecked {@link io.github.bitwisecook.bigip.errors.BigipException}. This method goes in a
-     *     later minor version.
+     * @deprecated Use {@link Adaptor#open(java.util.Map, Providers)} with a driver of
+     *     {@link io.github.bitwisecook.bigip.driver} for each authority, and
+     *     {@code adaptor.device(authority)} with {@code device.load}. Errors are the unchecked
+     *     {@link io.github.bitwisecook.bigip.errors.BigipException}. This method goes in a later
+     *     minor version.
      */
     @Deprecated(since = "0.2.0", forRemoval = true)
     public static ReadSession openTmshOverRest(String host, String username, String password, int port)
@@ -280,10 +286,11 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
      * @param verifyTls false disables the validation of the server certificate
      * @return the open session
      * @throws IOException if the library cannot read the identity of the device
-     * @deprecated Use {@link Adaptor#open(java.util.Map, Providers)} with a {@link Profile} for each
-     *     authority, and {@code adaptor.device(authority)} with {@code device.load}. Errors are the
-     *     unchecked {@link io.github.bitwisecook.bigip.errors.BigipException}. This method goes in a
-     *     later minor version.
+     * @deprecated Use {@link Adaptor#open(java.util.Map, Providers)} with a driver of
+     *     {@link io.github.bitwisecook.bigip.driver} for each authority, and
+     *     {@code adaptor.device(authority)} with {@code device.load}. Errors are the unchecked
+     *     {@link io.github.bitwisecook.bigip.errors.BigipException}. This method goes in a later
+     *     minor version.
      */
     @Deprecated(since = "0.2.0", forRemoval = true)
     public static ReadSession openTmshOverRest(String host, String username, String password,
@@ -308,37 +315,37 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
     }
 
     /**
-     * Opens a session that uses your driver, and reads the identity of the device. The caller keeps
-     * the driver, and closes its HTTP client if that is necessary.
+     * Opens a session that uses your exchange, and reads the identity of the device. The caller
+     * keeps the exchange, and closes its HTTP client if that is necessary.
      *
-     * @param driver driver
+     * @param exchange exchange
      * @return the open session
      * @throws IOException if the library cannot read the identity of the device
      */
-    public static ReadSession open(RestDriver driver) throws IOException {
-        return own(NativeDriver.open(Objects.requireNonNull(driver, "driver")), null);
+    public static ReadSession open(Exchange exchange) throws IOException {
+        return own(NativeExchange.open(Objects.requireNonNull(exchange, "exchange")), null);
     }
 
     /**
-     * Opens a session that uses your driver and can write secrets.
+     * Opens a session that uses your exchange and can write secrets.
      *
      * {@snippet file="transport/BigipDriver.java"}
      *
-     * @param driver driver. It gets the value of a secret in the body of a request
+     * @param exchange exchange. It gets the value of a secret in the body of a request
      * @param secrets resolver for {@link #writeSecret}
      * @return the open session
      * @throws IOException if the library cannot read the identity of the device
      */
-    public static ReadSession open(RestDriver driver, SecretResolver secrets) throws IOException {
-        Objects.requireNonNull(driver, "driver");
+    public static ReadSession open(Exchange exchange, SecretResolver secrets) throws IOException {
+        Objects.requireNonNull(exchange, "exchange");
         Objects.requireNonNull(secrets, "secrets");
-        return own(NativeDriver.open(driver), new NativeDriver(driver, secrets));
+        return own(NativeExchange.open(exchange), new NativeExchange(exchange, secrets));
     }
 
     /** Returns the native session for one call. */
     private long pointer() {
         if (handle.pointer == 0) throw new IllegalStateException("Read session is closed");
-        NativeDriver.forget();
+        NativeExchange.forget();
         return handle.pointer;
     }
 
@@ -347,7 +354,7 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
      * resolver of the session, and then overwrites it. This reads the field again, and makes sure that
      * the device encrypted the value. It does not save the configuration.
      *
-     * <p>If the session has a {@link RestDriver}, that driver sends the change. Other sessions make a
+     * <p>If the session has an {@link Exchange}, that exchange sends the change. Other sessions make a
      * connection of their own with the bigip-control-bridge program, which must be on PATH. The
      * program gets the value on its standard input.
      *
