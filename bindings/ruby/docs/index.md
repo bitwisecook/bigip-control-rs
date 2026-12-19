@@ -29,14 +29,16 @@ the folder of the Ruby binding.
 ## Open an adaptor and change a pool
 
 `BigIP::Adaptor` is the front door. It is in the native module of the gem, and does
-not use the bridge. Give `Adaptor.open` a `Hash` from each authority to a `Profile`.
+not use the bridge. Give `Adaptor.open` a `Hash` from each authority to a driver, or
+to an `Array` of drivers in order.
 
 ```ruby
 require "bigip"
 
-# The block sends the request with your HTTP client, and returns [status, headers, body].
-driver = BigIP::CustomRestDriver.new(verifies_tls: true) { |request| http.call(request) }
-adaptor = BigIP::Adaptor.open({ "east-a" => BigIP::Profile.rest(driver) })
+https = BigIP::Connection.https("bigip.example:443", "admin")
+# A driver asks the credentials function at each login.
+providers = BigIP::Providers.in_memory(credentials: ->(_authority, account) { vault.password(account) })
+adaptor = BigIP::Adaptor.open({ "east-a" => BigIP::RestDriver.new(https) }, providers: providers)
 device = adaptor.device("east-a")
 pool = device.key("ltm/pool", "/Common/checkout")
 
@@ -55,13 +57,19 @@ puts outcome.committed?
   An `Observation` has the key, the source, the presence, the revision, the fields
   and the parts. Each `Field` has a state (`:known`, `:null`, `:unset`, `:unread` or
   `:opaque`), a value and a type. Access to a view does no I/O.
-- `Profile.rest` takes a `CustomRestDriver`, an object with the method `call`, or a
-  block. `Profile.fixture` and `Profile.tmsh` take a `FixtureDevice`, for tests.
-  `Profile.archive` takes the name and the bytes of a UCS or SCF file, and is
-  read-only. `Profile.ordered` takes REST and tmsh profiles, in their order.
+- A `Connection` is the transport to one authority: `https`, `ssh`,
+  `shell_over_rest`, `asm_shell`, `file`, `bytes`, `fixture` or `exchange`. It holds
+  no password. A driver takes a connection: `RestDriver`, `TmshDriver` or
+  `ArchiveDriver`. `TmuiDriver` is only the `tmui:` option of a REST or tmsh driver.
+  `Connection.exchange` takes your HTTP client: an `Exchange`, an object with the
+  method `call`, or a block. `Connection.fixture` takes a `FixtureDevice`, for tests.
+  `ArchiveDriver` is read-only.
+- An `Array` of drivers takes only REST and tmsh drivers, in their order. Else
+  `Adaptor.open` raises `InvalidError` with `bigip.adaptor.drivers`.
 - `Providers.in_memory` and `Providers.journal(directory)` set the journal. Give
-  `secrets:` or a block for the resolver of secrets. A secret field takes a
-  `SecretToken`. Only a driver with `verifies_tls: true` gets the value.
+  `secrets:` or a block for the resolver of secrets, and `credentials:` for the
+  credentials function. A secret field takes a `SecretToken`. Only an exchange with
+  `verifies_tls: true` gets the value.
 - The edits of a transaction are `set`, `clear`, `pending`, `add`, `delete`,
   `converge` and `secret`. They do no I/O, and each returns the transaction.
   `preview` and `check` do no I/O. `load`, `qualify`, `submit`, `commit` and
@@ -125,7 +133,7 @@ These names stay for one minor version. With `ruby -w`, or with
 
 | Older name | Use |
 |---|---|
-| `client.adaptor(driver:, authority:)` | `BigIP::Adaptor.open(profiles)` |
+| `client.adaptor(driver:, authority:)` | `BigIP::Adaptor.open(drivers)` |
 | A property of `ManagedObject` that reads the device for each access, such as `ManagedPool#members` | `device.load`, then the fields of the loaded view |
 
 ## API reference
@@ -266,10 +274,10 @@ Install the gem and put the bridge on PATH. Then run
 
 [Ruby API reference](../../../ruby-api/BigIP/TmshWriter.html) · [Rules and limits](../../protocol/docs/tmsh.md)
 
-## Write a driver in Ruby
+## Write an exchange in Ruby
 
 To send iControl REST requests with your own HTTP client, give a block to
-`BigIP::CustomRestDriver`, or an object with the method `call`. It gets a
+`BigIP::Exchange`, or an object with the method `call`. It gets a
 `BigIP::RestRequest` and returns an array with the status, the headers and the body. The
 library makes the requests, checks the answers and puts the value of each secret in the
 request.
@@ -281,19 +289,19 @@ The example uses `Net::HTTP`. It reads a pool and writes a password to a monitor
 <!-- example: source bindings/ruby/examples/transport/driver.rb -->
 
 - Send each request one time, with a time limit, and do not follow a redirect.
-- If the driver raises an exception, the library reports that the result is not known.
+- If the exchange raises an exception, the library reports that the result is not known.
   The exception is the `cause`, and its text is not in the message.
 - Do not log the body of a request, because it can contain a secret. The library
   overwrites the body after the call.
-- The driver needs the native module of the gem, which is for one platform and one
-  version of Ruby. Without it, `CustomRestDriver.new` raises `LoadError`. [Build the
+- The exchange needs the native module of the gem, which is for one platform and one
+  version of Ruby. Without it, `Exchange.new` raises `LoadError`. [Build the
   module](../../../docs/build-bindings.md#native-modules-for-your-own-driver) for other
   ones.
-- The library calls the driver in the thread that uses the adaptor. Operations that do
+- The library calls the exchange in the Ruby thread `bigip-callbacks`. Operations that do
   not use a device continue to use the bridge.
 - `apply_declared` and an estate need a driver of the library.
 
-[Ruby API reference](../../../ruby-api/BigIP/CustomRestDriver.html)
+[Ruby API reference](../../../ruby-api/BigIP/Exchange.html)
 
 ## Read a pool's configured members
 

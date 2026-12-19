@@ -8,8 +8,12 @@ module BigIP
   type scalar = String | Integer | bool
   type field_value = scalar | Array[scalar]
 
-  interface _Driver
-    def call: (RestRequest request) -> untyped
+  # The answer of an exchange: [status, headers, body]. A header value can be an Array.
+  type rest_headers = Hash[String | Symbol, untyped] | Array[[String | Symbol, untyped]]
+  type rest_answer = [Integer | String, rest_headers, String?]
+
+  interface _Exchange
+    def call: (RestRequest request) -> rest_answer
   end
 
   interface _CallResolver
@@ -22,28 +26,115 @@ module BigIP
 
   type resolver = _Resolver | _CallResolver
 
-  class Profile
-    attr_reader kind: :rest | :fixture | :tmsh | :archive | :ordered
-
-    def self.rest: (?(_Driver | CustomRestDriver | FixtureDevice)? driver, ?verifies_tls: bool?) -> Profile
-                 | (?verifies_tls: bool?) { (RestRequest request) -> untyped } -> Profile
-    def self.fixture: (FixtureDevice device) -> Profile
-    def self.tmsh: (FixtureDevice device) -> Profile
-    def self.ordered: (Array[Profile] parts) -> Profile
-    def self.archive: (String name, String content) -> Profile
+  interface _CredentialsFunction
+    def call: (String authority, String account) -> (String | SecretValue | nil)
   end
+
+  class SecretToken
+    attr_reader secret: String
+    attr_reader source: String?
+    attr_reader version: String?
+
+    def initialize: (String secret, ?source: String?, ?version: String?) -> void
+  end
+
+  class SecretLookup
+    attr_reader location: String
+    attr_reader source: String
+    attr_reader version: String?
+    attr_reader kind: String
+    attr_reader settings: Hash[String, untyped]
+    attr_reader application: String
+  end
+
+  class SecretValue
+    def initialize: (String value) -> void
+    def reveal: () -> String
+    def bytesize: () -> Integer
+    def clear: () -> nil
+  end
+
+  # One iControl REST request for an exchange. The body can contain a secret: do not log it.
+  class RestRequest
+    attr_reader method: String
+    attr_reader target: String
+    attr_reader headers: Hash[String, String]
+    attr_reader body: String?
+  end
+
+  # An exchange of the program: your HTTP client. Give it to Connection.exchange.
+  class Exchange
+    def initialize: (?_Exchange? sender, ?secrets: resolver?, ?verifies_tls: bool) ?{ (RestRequest request) -> rest_answer } -> void
+    def call: (RestRequest request) -> rest_answer
+    def verifies_tls?: () -> bool
+  end
+
+  # The transport to one authority. It holds no password: a driver asks the credentials function
+  # of the Providers at each login.
+  class Connection
+    attr_reader kind: :https | :ssh | :shell_over_rest | :asm_shell | :file | :bytes | :fixture | :exchange
+    attr_reader authority: String?
+    attr_reader account: String?
+
+    def self.https: (String authority, String account, ?verify_tls: bool) -> Connection
+    def self.ssh: (String authority, String account, String | _ToS known_hosts) -> Connection
+    def self.shell_over_rest: (Connection https) -> Connection
+    def self.asm_shell: (Connection shell) -> Connection
+    def self.file: (String | _ToS path) -> Connection
+    def self.bytes: (String name, String content) -> Connection
+    def self.fixture: (FixtureDevice device) -> Connection
+    def self.exchange: (?(Exchange | _Exchange)? mine, ?verifies_tls: bool?) ?{ (RestRequest request) -> rest_answer } -> Connection
+    def with_account: (String account) -> Connection
+  end
+
+  # The tmui driver over an HTTPS connection: only the tmui: option of RestDriver or TmshDriver.
+  class TmuiDriver
+    attr_reader connection: Connection
+
+    def initialize: (Connection connection) -> void
+  end
+
+  # The iControl REST driver, for reads and writes.
+  class RestDriver
+    attr_reader connection: Connection
+    attr_reader tmui: TmuiDriver?
+
+    def initialize: (Connection connection, ?tmui: TmuiDriver?) -> void
+  end
+
+  # The tmsh driver, for reads and writes.
+  class TmshDriver
+    attr_reader connection: Connection
+    attr_reader tmui: TmuiDriver?
+    attr_reader asm: Connection?
+    attr_reader shell: Connection?
+
+    def initialize: (Connection connection, ?tmui: TmuiDriver?, ?asm: Connection?, ?shell: Connection?) -> void
+  end
+
+  # The archive driver (UCS, SCF or QKView): read-only.
+  class ArchiveDriver
+    attr_reader connection: Connection
+
+    def initialize: (Connection connection) -> void
+  end
+
+  type driver = RestDriver | TmshDriver | ArchiveDriver
 
   class Providers
     attr_reader journal: String?
 
-    def self.in_memory: (?secrets: resolver?) ?{ (SecretLookup lookup) -> (String | SecretValue | nil) } -> Providers
-    def self.journal: (String | _ToS directory, ?secrets: resolver?) ?{ (SecretLookup lookup) -> (String | SecretValue | nil) } -> Providers
+    def self.in_memory: (?secrets: resolver?, ?credentials: _CredentialsFunction?) ?{ (SecretLookup lookup) -> (String | SecretValue | nil) } -> Providers
+    def self.journal: (String | _ToS directory, ?secrets: resolver?, ?credentials: _CredentialsFunction?) ?{ (SecretLookup lookup) -> (String | SecretValue | nil) } -> Providers
     def with_secrets: (?resolver? resolver) ?{ (SecretLookup lookup) -> (String | SecretValue | nil) } -> Providers
+    def with_credentials: (?_CredentialsFunction? function) ?{ (String authority, String account) -> (String | SecretValue | nil) } -> Providers
     def secrets?: () -> bool
+    def credentials?: () -> bool
   end
 
   class Adaptor
-    def self.open: (Hash[String | Symbol, Profile] profiles, ?providers: Providers?) -> Adaptor
+    # A driver, or an Array of drivers in order, for each authority.
+    def self.open: (Hash[String | Symbol, driver | Array[driver]] drivers, ?providers: Providers?) -> Adaptor
     def device: (String | Symbol authority) -> Device
     def run: (String id) -> Run
     def recover: () -> Array[RunStatus]
@@ -313,7 +404,7 @@ module BigIP
     include Error
   end
 
-  class MissingInputError < KeyError
+  class MissingInputError < KeyError[untyped, untyped]
     include Error
   end
 
@@ -325,11 +416,11 @@ module BigIP
     include Error
   end
 
-  class NotFoundError < KeyError
+  class NotFoundError < KeyError[untyped, untyped]
     include Error
   end
 
-  class NotLoadedError < KeyError
+  class NotLoadedError < KeyError[untyped, untyped]
     include Error
   end
 

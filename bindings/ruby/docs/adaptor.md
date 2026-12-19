@@ -15,9 +15,9 @@ raises `LoadError`. A wait takes `timeout:` in seconds, and `nil` has no limit.
   wait with `CancelledError`.
 - The limit or an interrupt ends the wait, never the run. After the admission,
   `tx.run` gives the run, and `run.outcome` waits again.
-- Drivers and resolvers run in the Ruby thread `bigip-callbacks`, never in the
-  thread that waits. A `StandardError` of a driver is the `cause` of the error of
-  the wait. Another exception, or a `throw`, goes on in the thread that waits.
+- Exchanges, resolvers and credentials functions run in the Ruby thread
+  `bigip-callbacks`, never in the thread that waits. A `StandardError` of an
+  exchange is the `cause` of the error of the wait. Another exception, or a `throw`, goes on in the thread that waits.
   With waits in more than one thread on one adaptor, the binding cannot find the
   wait of an exception, and the error has no `cause`.
 
@@ -25,34 +25,55 @@ raises `LoadError`. A wait takes `timeout:` in seconds, and `nil` has no limit.
 
 | Call | Result |
 |---|---|
-| `BigIP::Adaptor.open(profiles, providers: nil)` | An `Adaptor`. `profiles` is a `Hash` from each authority to a `Profile`. |
+| `BigIP::Adaptor.open(drivers, providers: nil)` | An `Adaptor`. `drivers` is a `Hash` from each authority to a driver, or to an `Array` of drivers in order. |
 | `adaptor.device(authority)` | A `Device`. No I/O. |
 | `adaptor.run(id)` | The `Run` of an ID, from the journal |
 | `adaptor.recover` | An `Array` of `RunStatus`, for each run that the call continued |
 
-## Profile and Providers
+## Connections and drivers
+
+A `Connection` is the transport to one authority. It holds no password: at each
+login, a driver asks the credentials function of the `Providers`. Each
+connection and each driver is frozen.
 
 | Call | Result |
 |---|---|
-| `BigIP::Profile.rest(driver = nil, verifies_tls: nil) { \|request\| ... }` | iControl REST through your driver: a `CustomRestDriver`, an object with `call`, or the block |
-| `BigIP::Profile.fixture(device)` | The `FixtureDevice` in memory, for tests |
-| `BigIP::Profile.tmsh(device)` | tmsh of the `FixtureDevice`, for tests |
-| `BigIP::Profile.ordered(parts)` | One device through more than one driver, in this order. Only REST and tmsh profiles: else `Adaptor.open` raises `InvalidError` with `bigip.profile.drivers`. |
-| `BigIP::Profile.archive(name, content)` | A UCS or SCF file from its bytes. Read-only. |
-| `BigIP::Providers.in_memory(secrets: nil) { \|lookup\| ... }` | A journal that ends with the process |
-| `BigIP::Providers.journal(directory, secrets: nil) { \|lookup\| ... }` | A durable journal |
+| `BigIP::Connection.https(authority, account, verify_tls: true)` | HTTPS to a management authority, such as `bigip.example:443` |
+| `BigIP::Connection.ssh(authority, account, known_hosts)` | SSH, with an OpenSSH known-hosts file |
+| `BigIP::Connection.shell_over_rest(https)` | The device shell and tmsh through iControl REST of an HTTPS connection |
+| `BigIP::Connection.asm_shell(shell)` | The `/mgmt/tm/asm` routes through the device shell, for `asm:` of `TmshDriver` |
+| `BigIP::Connection.file(path)`, `BigIP::Connection.bytes(name, content)` | A UCS, SCF or QKView, from a file or from its bytes |
+| `BigIP::Connection.fixture(device)` | The `FixtureDevice` in memory, for tests: iControl REST and tmsh |
+| `BigIP::Connection.exchange(mine = nil, verifies_tls: nil) { \|request\| ... }` | iControl REST through your exchange: an `Exchange`, an object with `call`, or the block |
+| `connection.with_account(account)` | A copy for another account |
+| `BigIP::RestDriver.new(connection, tmui: nil)` | The iControl REST driver, for reads and writes |
+| `BigIP::TmshDriver.new(connection, tmui: nil, asm: nil, shell: nil)` | The tmsh driver, for reads and writes. `shell:` is for ZoneRunner. |
+| `BigIP::ArchiveDriver.new(connection)` | The archive driver. Read-only. |
+| `BigIP::TmuiDriver.new(connection)` | The tmui driver over HTTPS. Only for `tmui:` of a REST or tmsh driver. |
+
+## Providers
+
+| Call | Result |
+|---|---|
+| `BigIP::Providers.in_memory(secrets: nil, credentials: nil) { \|lookup\| ... }` | A journal that ends with the process |
+| `BigIP::Providers.journal(directory, secrets: nil, credentials: nil) { \|lookup\| ... }` | A durable journal |
 | `providers.with_secrets(resolver)` | The same providers with this resolver |
+| `providers.with_credentials(function) { \|authority, account\| ... }` | The same providers with this credentials function |
 
-A driver gets a `RestRequest` and returns `[status, headers, body]`. A resolver has
-`resolve` or `call`. It gets a `SecretLookup` and returns a `String`, a
-`SecretValue` or `nil`.
+An exchange gets a `RestRequest` and returns `[status, headers, body]`. A resolver
+has `resolve` or `call`. It gets a `SecretLookup` and returns a `String`, a
+`SecretValue` or `nil`. A credentials function has `call`. It gets the authority
+and the account, and returns the password as a `String` or a `SecretValue`, or
+`nil`. `nil` or an exception fails the login with `UnauthenticatedError`, code
+`bigip.credentials.failed`.
 
-An ordered profile reads through the next driver only when the driver before it
-did not send. A write goes through the first driver that carries the whole
-change, as one switch. When no driver carries it, it runs as ordered groups,
-each in its own native transaction: `preview.groups` lists them, and the commit
-needs `tx.accept_ordered`. When two drivers give a field with different values,
-the view keeps the value of the first driver.
+An `Array` of drivers holds only REST and tmsh drivers: else `Adaptor.open`
+raises `InvalidError` with `bigip.adaptor.drivers`. A read uses the next driver
+only when the driver before it did not send. A write goes through the first
+driver that carries the whole change, as one switch. When no driver carries it,
+it runs as ordered groups, each in its own native transaction: `preview.groups`
+lists them, and the commit needs `tx.accept_ordered`. When two drivers give a
+field with different values, the view keeps the value of the first driver.
 
 ## Device and View
 

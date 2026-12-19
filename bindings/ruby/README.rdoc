@@ -17,12 +17,15 @@ call raises IOError.
 
 BigIP::Adaptor is the front door. It is in the native module of the gem, and does
 not use the bridge. Give BigIP::Adaptor.open a Hash from each authority to a
-BigIP::Profile.
+driver, such as BigIP::RestDriver, or to an Array of drivers in order. A driver takes
+a BigIP::Connection, the transport to one authority. A connection holds no
+password: at each login, a driver asks the credentials function of
+BigIP::Providers.
 
   require "bigip"
 
   lab = BigIP::FixtureDevice.with_pool("/P/checkout", [["/P/web1:8443", 2]])
-  adaptor = BigIP::Adaptor.open({ "east-a" => BigIP::Profile.fixture(lab) })
+  adaptor = BigIP::Adaptor.open({ "east-a" => BigIP::RestDriver.new(BigIP::Connection.fixture(lab)) })
   device = adaptor.device("east-a")
   pool = device.key("ltm/pool", "/P/checkout")
   puts device.load(keys: [pool]).get(pool).field("members").value.inspect
@@ -35,8 +38,8 @@ BigIP::Profile.
 A load gives an immutable BigIP::View, which is Enumerable over each
 BigIP::Observation. A wait takes +timeout:+ in seconds. The limit ends the wait
 with BigIP::WaitTimeoutError, and never ends the run: tx.run then gives the
-BigIP::Run, and run.outcome waits again. Each wait releases the GVL. A driver and a
-resolver always run in a Ruby thread. Each error includes BigIP::Error, and
+BigIP::Run, and run.outcome waits again. Each wait releases the GVL. An exchange, a
+resolver and a credentials function always run in a Ruby thread. Each error includes BigIP::Error, and
 retryable? is the one retry question. The RBS signatures are in sig/bigip/adaptor.rbs.
 
 BigIP::Client#adaptor and the properties of BigIP::ManagedObject that read the device
@@ -352,10 +355,10 @@ REST, set BIGIP_TMSH_TRANSPORT=rest instead of the known hosts. Then run
 
   :include: driver/tmsh_change.rb
 
-== Write a driver in Ruby
+== Write an exchange in Ruby
 
 To send iControl REST requests with your own HTTP client, give a block to
-BigIP::CustomRestDriver, or an object with the method +call+. It gets a
+BigIP::Exchange, or an object with the method +call+. It gets a
 BigIP::RestRequest and returns an array with the status, the headers and the body.
 
 The example uses Net::HTTP. It reads a pool and writes a password to a monitor. Set
@@ -365,7 +368,7 @@ BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and SHOP_CHECKOUT_PROBE. Run
   :include: transport/driver.rb
 
 Send each request one time, with a time limit. Do not log its body, which can contain a
-secret. The driver needs the native module of this gem, which is for one platform and
+secret. The exchange needs the native module of this gem, which is for one platform and
 one version of Ruby.
 
 == Read a pool's configured members
