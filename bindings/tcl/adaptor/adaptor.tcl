@@ -410,3 +410,105 @@ namespace eval ::bigip {
     }
     unset constructor kind
 }
+
+# An open adaptor.
+oo::class create ::bigip::adaptor::Adaptor {
+    superclass ::bigip::adaptor::Handle
+    variable devices
+
+    # Opens an adaptor. `profiles` is a dictionary from an authority to its profile:
+    #
+    #   fixture device                    iControl REST of a ::bigip::FixtureDevice, for tests.
+    #   tmsh device                       tmsh of a ::bigip::FixtureDevice, for tests.
+    #   rest command ?-verify_tls bool?   iControl REST through a driver that you write, as for
+    #                                     ::bigip::RestDriver.
+    #   ordered profile ?profile ...?     One device through more than one driver, in this order.
+    #                                     Each part is a fixture, tmsh or rest profile. A read uses
+    #                                     the next driver only when the one before it did not
+    #                                     send. A write goes through the first driver that carries
+    #                                     the whole change. When no driver does, it runs as
+    #                                     ordered groups, which need accept_ordered.
+    #   archive name bytes                A UCS or an SCF, which is read-only.
+    #
+    # -providers is a dictionary: `journal` is a folder for a durable journal, which is in memory
+    # without it; `secrets` is a resolver, as for -secrets of a driver.
+    self method open {profiles args} {
+        package require bigip::native 1.0
+        set options [::bigip::_options $args {-providers {}}]
+        set providers [dict get $options -providers]
+        foreach key [dict keys $providers] {
+            if {$key ni {journal secrets}} {::bigip::_invalid "unknown provider $key: use journal or secrets"}
+        }
+        set native {}
+        dict for {authority profile} $profiles {
+            if {[lindex $profile 0] eq "archive"} {
+                if {[llength $profile] != 3} {::bigip::_invalid "an archive profile is {archive name bytes}"}
+            } else {
+                set profile [my Profile $profile 0]
+            }
+            dict set native $authority $profile
+        }
+        return [my new [::bigip::_adaptor open $native $providers]]
+    }
+
+    # The native form of a profile that is not an archive.
+    self method Profile {profile depth} {
+        set rest [lassign $profile kind]
+        switch -- $kind {
+            fixture - tmsh {
+                if {[llength $rest] != 1 || ![info object isa typeof [lindex $rest 0] ::bigip::FixtureDevice]} {
+                    ::bigip::_invalid "a $kind profile is {$kind device}"
+                }
+                return [list $kind [[info object namespace [lindex $rest 0]]::my Handle]]
+            }
+            rest {
+                set rest [lassign $rest command]
+                set verifies [dict get [::bigip::_options $rest {-verify_tls 0}] -verify_tls]
+                if {![string is boolean -strict $verifies]} {::bigip::_invalid "-verify_tls takes a Boolean"}
+                return [list rest $command [expr {$verifies ? 1 : 0}]]
+            }
+            ordered {
+                if {[llength $rest] == 0} {::bigip::_invalid "an ordered profile is {ordered profile ?profile ...?}"}
+                if {$depth > 8} {::bigip::_invalid "an ordered profile is too deep"}
+                set parts [list ordered]
+                foreach part $rest {
+                    if {[lindex $part 0] eq "archive"} {
+                        ::bigip::_invalid "an ordered profile holds only rest, fixture and tmsh profiles" \
+                            bigip.profile.drivers
+                    }
+                    lappend parts [my Profile $part [expr {$depth + 1}]]
+                }
+                return $parts
+            }
+            default {::bigip::_invalid "unknown profile $kind: use fixture, tmsh, rest, ordered or archive"}
+        }
+    }
+
+    constructor {name} {
+        set devices {}
+        next $name
+    }
+
+    # The device of an authority. No I/O.
+    method device {authority} {
+        if {![dict exists $devices $authority] || ![info object isa object [dict get $devices $authority]]} {
+            dict set devices $authority [my own ::bigip::adaptor::Device [my Native device $authority]]
+        }
+        return [dict get $devices $authority]
+    }
+
+    # Finds a run by its ID, from this or another process.
+    method run {id} {
+        return [my own ::bigip::adaptor::Run [my Native adaptor_run $id]]
+    }
+
+    # Continues each run of the journal that has no final outcome. Returns a list of statuses.
+    method recover {} {
+        return [my Native recover]
+    }
+}
+
+# Opens the adaptor of the front door. The constructor of ::bigip::Adaptor is deprecated.
+oo::objdefine ::bigip::Adaptor method open {profiles args} {
+    tailcall ::bigip::adaptor::Adaptor open $profiles {*}$args
+}

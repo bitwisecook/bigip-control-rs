@@ -2,7 +2,7 @@
 
 [Tcl API reference](../index.md)
 
-- [Front door: adaptor, device, view and transaction](front.md)
+- [Front door: adaptor, device, view and transaction](adaptor.md)
 - [`$adaptor observe`](observe.md)
 - [`$adaptor rest_inspect`](rest-inspect.md)
 - [`$adaptor write_secret`](../../index.md#use-secrets), deprecated: use `$tx secret`

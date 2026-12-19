@@ -1,0 +1,258 @@
+/* Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+ * SPDX-License-Identifier: MIT
+ */
+
+/* The adaptor layer for Tcl: one internal command, ::bigip::_adaptor, over the C ABI in control.h.
+ * The TclOO classes of the adaptor folder that inherit ::bigip::adaptor::Handle are its only callers.
+ *
+ * Each handle of the C ABI is in a table of the interpreter, by name. A TclOO object holds the
+ * name and frees it in its destructor. A handle that another handle needs, such as the device of a
+ * transaction, has a count of references, so the order of the destructors has no effect. When the
+ * interpreter is deleted, the table frees each handle that is left.
+ *
+ * A driver and a resolver of secrets are Tcl command prefixes, which run only on the thread of
+ * their interpreter. Each wait uses a bigip_call: its limit is the -timeout of the wait. A thread of
+ * this module makes the call of the library, and the library does the work on its own thread. The
+ * thread of the interpreter waits: it runs each callback that the library gives to its queue, and
+ * it cancels the call if the interpreter is cancelled (interp cancel). A callback that comes after
+ * its wait runs at the next wait of the thread, or in the event loop. */
+
+/* This file has the subcommands of an adaptor, the table of subcommands, the command and its
+ * init. The other files have the other subcommands, and internal.h declares them. */
+
+#include "internal.h"
+
+/* open profiles providers: profiles is a dictionary from an authority to a profile; providers is a
+ * dictionary with the optional keys journal and secrets. */
+static int
+cmd_open(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Tcl_Obj *journal = NULL, *secrets = NULL;
+    if (Tcl_DictObjGet(interp, objv[1], Tcl_NewStringObj("journal", -1), &journal) != TCL_OK ||
+        Tcl_DictObjGet(interp, objv[1], Tcl_NewStringObj("secrets", -1), &secrets) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    Tcl_DictSearch search;
+    Tcl_Obj *authority, *profile;
+    int done;
+    if (Tcl_DictObjFirst(interp, objv[0], &search, &authority, &profile, &done) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    bigip_profiles *profiles = bigip_profiles_new();
+    int status = TCL_OK;
+    Arena arena = {0};
+    for (; !done && status == TCL_OK; Tcl_DictObjNext(&search, &authority, &profile, &done)) {
+        status = add_profile(interp, state, profiles, arena_text(&arena, state, authority), profile);
+    }
+    Tcl_DictObjDone(&search);
+    bigip_providers *providers = NULL;
+    bigip_error *error = NULL;
+    if (status == TCL_OK) {
+        if (journal != NULL) {
+            if (bigip_providers_journal(arena_text(&arena, state, journal), &providers, &error) != BIGIP_SUCCEEDED) {
+                status = fail(interp, state, error);
+            }
+        } else {
+            providers = bigip_providers_in_memory();
+        }
+    }
+    if (status == TCL_OK && secrets != NULL) {
+        Callback *callback = new_callback(interp, secrets);
+        char *message = NULL;
+        const bigip_secret_resolver *resolver = bigip_secret_resolver_new(resolve_secret, callback, free_callback, &message);
+        if (resolver == NULL) {
+            free_callback(callback);
+            bigip_parse_error_free(message);
+            status = refuse(interp, "invalid", "bigip.tcl.resolver", "the resolver failed");
+        } else {
+            bigip_providers_set_secrets(providers, resolver);
+            bigip_secret_resolver_free(resolver);
+        }
+    }
+    if (status == TCL_OK) {
+        Wait wait = {.op = OP_OPEN, .subject = profiles, .argument = providers};
+        status = wait_for(interp, state, &wait, 0);
+        if (status == TCL_OK) {
+            Tcl_SetObjResult(interp, add_handle(state, ADAPTOR, wait.out, NULL));
+        }
+    }
+    arena_free(&arena);
+    bigip_providers_free(providers);
+    bigip_profiles_free(profiles);
+    return status;
+}
+
+static int
+cmd_device(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *adaptor = get_handle(interp, state, objv[0], ADAPTOR);
+    if (adaptor == NULL) {
+        return TCL_ERROR;
+    }
+    Arena arena = {0};
+    bigip_device *device = NULL;
+    bigip_error *error = NULL;
+    bigip_result result = bigip_adaptor_device(adaptor->pointer, arena_text(&arena, state, objv[1]), &device, &error);
+    arena_free(&arena);
+    if (result != BIGIP_SUCCEEDED) {
+        return fail(interp, state, error);
+    }
+    Tcl_SetObjResult(interp, add_handle(state, DEVICE, device, NULL));
+    return TCL_OK;
+}
+
+static int
+cmd_adaptor_run(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *adaptor = get_handle(interp, state, objv[0], ADAPTOR);
+    if (adaptor == NULL || busy(interp, state)) {
+        return TCL_ERROR;
+    }
+    Arena arena = {0};
+    Wait wait = {.op = OP_ADAPTOR_RUN, .subject = adaptor->pointer, .argument = arena_text(&arena, state, objv[1])};
+    int status = wait_for(interp, state, &wait, 0);
+    arena_free(&arena);
+    if (status != TCL_OK) {
+        return TCL_ERROR;
+    }
+    Tcl_SetObjResult(interp, add_handle(state, RUN, wait.out, NULL));
+    return TCL_OK;
+}
+
+static int
+cmd_recover(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *adaptor = get_handle(interp, state, objv[0], ADAPTOR);
+    if (adaptor == NULL || busy(interp, state)) {
+        return TCL_ERROR;
+    }
+    Wait wait = {.op = OP_RECOVER, .subject = adaptor->pointer};
+    if (wait_for(interp, state, &wait, 0) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    bigip_run_statuses *statuses = wait.out;
+    Tcl_Obj *list = Tcl_NewListObj(0, NULL);
+    size_t count = bigip_run_statuses_count(statuses);
+    for (size_t i = 0; i < count; ++i) {
+        Tcl_ListObjAppendElement(NULL, list, status_out(state, bigip_run_statuses_at(statuses, i)));
+    }
+    bigip_run_statuses_free(statuses);
+    Tcl_SetObjResult(interp, list);
+    return TCL_OK;
+}
+
+typedef struct {
+    const char *name;
+    Subcommand *function;
+    int argc;
+    const char *usage;
+} Entry;
+
+static const Entry ENTRIES[] = {
+    {"open", cmd_open, 2, "profiles providers"},
+    {"free", cmd_free, 1, "handle"},
+    {"device", cmd_device, 2, "adaptor authority"},
+    {"authority", cmd_authority, 1, "device"},
+    {"key", cmd_key, 3, "device kind path"},
+    {"load", cmd_load, 6, "device kind keys follow whole timeout"},
+    {"transaction", cmd_transaction, 2, "device requestId"},
+    {"restore", cmd_restore, 2, "device stored"},
+    {"adopt", cmd_adopt, 8, "device keys owner managed actor approval expected timeout"},
+    {"claims", cmd_claims, 2, "device keys"},
+    {"relinquish", cmd_relinquish, 6, "device keys owner actor approval timeout"},
+    {"set_owner", cmd_set_owner, 2, "transaction owner"},
+    {"request_id", cmd_request_id, 1, "transaction"},
+    {"set", cmd_set, 4, "transaction key path value"},
+    {"clear", cmd_clear, 3, "transaction key path"},
+    {"pending", cmd_pending, 4, "transaction key path source"},
+    {"add", cmd_add, 3, "transaction key fields"},
+    {"delete", cmd_delete, 2, "transaction key"},
+    {"activation", cmd_activation, 3, "transaction key mode"},
+    {"converge", cmd_converge, 5, "transaction key desired managed hasManaged"},
+    {"secret", cmd_secret, 6, "transaction key path secret source version"},
+    {"stored", cmd_stored, 1, "transaction"},
+    {"tx_load", cmd_tx_load, 2, "transaction timeout"},
+    {"preview", cmd_preview, 1, "transaction"},
+    {"check", cmd_check, 1, "transaction"},
+    {"accept_irreversible", cmd_accept_irreversible, 1, "transaction"},
+    {"forbid_irreversible", cmd_forbid_irreversible, 1, "transaction"},
+    {"accept_ordered", cmd_accept_ordered, 1, "transaction"},
+    {"hold_limit", cmd_hold_limit, 2, "transaction seconds"},
+    {"qualify", cmd_qualify, 2, "transaction timeout"},
+    {"submit", cmd_submit, 2, "transaction timeout"},
+    {"commit", cmd_commit, 2, "transaction timeout"},
+    {"prepare", cmd_prepare, 2, "transaction timeout"},
+    {"tx_run", cmd_tx_run, 1, "transaction"},
+    {"prepared_run", cmd_prepared_run, 1, "prepared"},
+    {"prepared_preview", cmd_prepared_preview, 1, "prepared"},
+    {"prepared_commit", cmd_prepared_commit, 2, "prepared timeout"},
+    {"prepared_stop", cmd_prepared_stop, 1, "prepared"},
+    {"run_id", cmd_run_id, 1, "run"},
+    {"run_status", cmd_run_status, 1, "run"},
+    {"run_stop", cmd_run_stop, 1, "run"},
+    {"run_outcome", cmd_run_outcome, 2, "run timeout"},
+    {"committed", cmd_committed, 1, "outcome"},
+    {"attempt", cmd_attempt, 1, "outcome"},
+    {"outcome_run", cmd_outcome_run, 1, "outcome"},
+    {"outcome_accept_irreversible", cmd_outcome_accept_irreversible, 1, "outcome"},
+    {"outcome_forbid_irreversible", cmd_outcome_forbid_irreversible, 1, "outcome"},
+    {"outcome_accept_ordered", cmd_outcome_accept_ordered, 1, "outcome"},
+    {"revert", cmd_revert, 2, "outcome timeout"},
+    {"adaptor_run", cmd_adaptor_run, 2, "adaptor id"},
+    {"recover", cmd_recover, 1, "adaptor"},
+    {"fixture", cmd_fixture, 2, "pool members"},
+    {"fixture_verified", cmd_fixture_verified, 1, "fixture"},
+    {"fixture_monitor", cmd_fixture_monitor, 3, "fixture name interval"},
+    {"fixture_portal", cmd_fixture_portal, 2, "fixture profile"},
+    {"fixture_serve", cmd_fixture_serve, 3, "fixture virtual profile"},
+    {"fixture_virtual_profiles", cmd_fixture_virtual_profiles, 2, "fixture virtual"},
+    {"fixture_ratio", cmd_fixture_ratio, 3, "fixture pool member"},
+    {"fixture_password", cmd_fixture_password, 2, "fixture monitor"},
+    {"fixture_counts", cmd_fixture_counts, 1, "fixture"},
+    {"fixture_answer", cmd_fixture_answer, 2, "fixture request"},
+    {"raise", cmd_raise, 1, "record"},
+    {NULL, NULL, 0, NULL},
+};
+
+static int
+adaptor_command(ClientData data, Tcl_Interp *interp, Tcl_Size objc, Tcl_Obj *const objv[])
+{
+    (void) data;
+    if (objc < 2) {
+        Tcl_WrongNumArgs(interp, 1, objv, "operation ?arg ...?");
+        return TCL_ERROR;
+    }
+    State *state = Tcl_GetAssocData(interp, STATE_KEY, NULL);
+    int index;
+    if (state == NULL ||
+        Tcl_GetIndexFromObjStruct(interp, objv[1], ENTRIES, sizeof(Entry), "operation", 0, &index) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    const Entry *entry = &ENTRIES[index];
+    if (objc - 2 != entry->argc) {
+        Tcl_WrongNumArgs(interp, 2, objv, entry->usage);
+        return TCL_ERROR;
+    }
+    return entry->function(interp, state, objv + 2);
+}
+
+int
+Bigipadaptor_Init(Tcl_Interp *interp)
+{
+    State *state = (State *) Tcl_Alloc(sizeof(State));
+    memset(state, 0, sizeof *state);
+    Tcl_InitHashTable(&state->handles, TCL_STRING_KEYS);
+    state->utf8 = Tcl_GetEncoding(interp, "utf-8");
+    if (state->utf8 == NULL) {
+        Tcl_DeleteHashTable(&state->handles);
+        Tcl_Free((char *) state);
+        return TCL_ERROR;
+    }
+    Tcl_SetAssocData(interp, STATE_KEY, delete_state, state);
+#if TCL_MAJOR_VERSION >= 9
+    Tcl_CreateObjCommand2(interp, "::bigip::_adaptor", adaptor_command, NULL, NULL);
+#else
+    Tcl_CreateObjCommand(interp, "::bigip::_adaptor", adaptor_command, NULL, NULL);
+#endif
+    return TCL_OK;
+}

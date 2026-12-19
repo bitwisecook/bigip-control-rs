@@ -16,7 +16,7 @@ crate-type = ["staticlib"]
 serde_json.workspace = true
 bigip-control.workspace = true
 bigip-control-protocol = { workspace = true, features = ["ssh"] }
-# The C ABI of control.h, which front.c calls, in this archive.
+# The C ABI of control.h, which the C files of the adaptor command call, in this archive.
 bigip-control-c = { path = "../../c/native" }
 
 # The workspace forbids unsafe code, and a C interface needs it.

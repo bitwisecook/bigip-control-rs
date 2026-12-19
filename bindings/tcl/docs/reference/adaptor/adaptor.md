@@ -167,8 +167,8 @@ Tcl can call `$lab answer $request` to give each request to the fixture.
 `$lab add_portal /P/portal` adds an access profile with a policy,
 so a change of its item `/P/portal_ent` with another change makes a switch. `$lab locks`
 gives the number of lock and token data groups.
-[bindings/tcl/tests/adaptor/test-front.tcl](../../../tests/adaptor/test-front.tcl) shows
-each call.
+[bindings/tcl/tests/adaptor/test-adaptor.tcl](../../../tests/adaptor/test-adaptor.tcl)
+runs the tests that show each call.
 
 ## Older names
 

@@ -13,7 +13,7 @@ use serde_json::{Map, Number, Value};
 
 mod driver;
 
-// front.c calls the C ABI of control.h, so its symbols are in this archive.
+// The C files of the adaptor command call the C ABI of control.h, so its symbols are in this archive.
 use bigip_control_c as _;
 
 use driver::{Command, SendFunction};

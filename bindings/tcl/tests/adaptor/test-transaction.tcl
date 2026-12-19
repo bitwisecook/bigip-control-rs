@@ -1,0 +1,248 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+# The tests of a transaction, a prepared transaction, a run and an outcome. test-adaptor.tcl runs
+# them.
+
+proc ::adaptor_test::a_transaction_commits_and_reverts {} {
+    variable pool
+    variable web1
+    variable web2
+    set lab [fixture]
+    set adaptor [open_fixture $lab]
+    try {
+        set device [$adaptor device east-a]
+        set key [$device key ltm/pool $pool]
+        set tx [$device transaction -request-id change-1]
+        same [$tx request_id] change-1 "request ID"
+        $tx set $key [list members $web1 ratio] 5
+        refused {BIGIP INVALID bigip.tcl.argument} {$tx set $key [list members $web1 ratio] [::bigip::value null]}
+
+        $tx load
+        set preview [$tx preview]
+        same [dict get $preview ready] 1 ready
+        same [llength [dict get $preview changes]] 1 changes
+        set change [lindex [dict get $preview changes] 0]
+        same [dict get $change classification] managed_change classification
+        same [dict get $change key] $key "change key"
+        same [lindex [dict get $change path] 1] $web1 "change path"
+        same [dict get $change before] 2 before
+        same [list [dict get $change operation] [dict get $change value]] {set 5} edit
+        same [string length [dict get $preview digest]] 64 digest
+        same [$tx check] {} check
+
+        same [$tx run] {} "run before the admission"
+        set outcome [$tx commit]
+        same [$outcome committed] 1 committed
+        if {[$outcome attempt] eq {}} {error "the outcome has no attempt"}
+        same [$lab ratio $pool $web1] 5 "web1 after the commit"
+        same [$lab ratio $pool $web2] 1 "web2 after the commit"
+
+        set run [$tx run]
+        same [$tx run] $run "cached run"
+        set found [$adaptor run [$run id]]
+        set status [$found status]
+        same [dict get $status state] committed state
+        same [dict get $status id] [$run id] "status ID"
+        same [[$outcome run] id] [$run id] "outcome run"
+
+        set reverted [$outcome revert -timeout 10000]
+        same [$reverted committed] 1 "revert committed"
+        same [$lab ratio $pool $web1] 2 "web1 after the revert"
+
+        $tx destroy
+        if {[info object isa object $outcome] || [info object isa object $run]} {
+            error "destroying the transaction left its outcome or its run"
+        }
+    } finally {
+        $adaptor destroy
+        $lab destroy
+    }
+}
+
+proc ::adaptor_test::edits_converge_pending_and_a_stored_preview {} {
+    variable pool
+    variable web1
+    set lab [fixture]
+    set adaptor [open_fixture $lab]
+    set other {}
+    try {
+        set device [$adaptor device east-a]
+        set key [$device key ltm/pool $pool]
+
+        set later [$device transaction]
+        $later converge $key [dict create description [::bigip::pending "the cloud address"]]
+        $later load
+        set options [refused {BIGIP} {$later qualify}]
+        same [lindex [dict get $options -errorcode] 2] bigip.preview.pending code
+        same [dict get [lindex [dict get $options -errorcode] 3] code] bigip.preview.pending "code field"
+
+        set planned [$device transaction -request-id plan-1]
+        $planned set $key [list members $web1 ratio] 7
+        $planned load
+        set stored [$planned stored]
+        if {[string first {"digest"} $stored] < 0} {error "the stored preview has no digest"}
+
+        set other [open_fixture $lab]
+        set again [$other device east-a]
+        set restored [$again restore $stored]
+        set outcome [$restored commit]
+        same [$outcome committed] 1 "restored commit"
+        same [$lab ratio $pool $web1] 7 "web1 after the restored commit"
+        refused {BIGIP} {$again restore {{"version":0}}}
+    } finally {
+        $adaptor destroy
+        if {$other ne {}} {$other destroy}
+        $lab destroy
+    }
+}
+
+proc ::adaptor_test::each_edit_and_each_wait {} {
+    variable pool
+    variable web1
+    variable web2
+    set lab [fixture]
+    set adaptor [open_fixture $lab]
+    try {
+        set device [$adaptor device east-a]
+        set key [$device key ltm/pool $pool]
+
+        # Submit gives the run without a wait, and the run gives the outcome.
+        set tx [$device transaction -request-id submit-1]
+        $tx set $key [list members $web2 ratio] [::bigip::value number 4]
+        set run [$tx submit]
+        same [$tx run] $run "run of a submit"
+        set outcome [$run outcome -timeout 10000]
+        same [$outcome committed] 1 "outcome of a submit"
+        same [$lab ratio $pool $web2] 4 "web2 after the submit"
+        same [dict get [$run status] state] committed "state of a submit"
+        same [dict get [$run stop] id] [$run id] "status of a stop"
+        same [$adaptor recover] {} "recovery with no open run"
+
+        # A transaction with the same values commits nothing.
+        set again [$device transaction]
+        $again set $key [list members $web2 ratio] 4
+        same [[$again commit] committed] 0 "commit of the same values"
+
+        # The other edits, in a preview.
+        set edits [$device transaction]
+        $edits clear $key [list members $web1 ratio]
+        $edits pending $key description "the cloud address"
+        set monitor [$device key ltm/monitor/http /P/new-probe]
+        $edits add $monitor [dict create interval 7 description [::bigip::value text 42]]
+        $edits delete [$device key ltm/monitor/http /P/old-probe]
+        $edits converge $key [dict create description [::bigip::value null]] -managed {description}
+        $edits load
+        set preview [$edits preview]
+        set operations [lmap change [dict get $preview changes] {dict get $change operation}]
+        set classes [lmap change [dict get $preview changes] {dict get $change classification}]
+        foreach operation {clear add delete} {
+            if {$operation ni $operations} {error "the preview has no $operation: $operations"}
+        }
+        if {"pending" ni $classes} {error "the preview has no pending value: $classes"}
+        same [dict get $preview ready] 0 "ready with a blocker"
+        same [lmap problem [$edits check] {dict get $problem code}] bigip.units.field "problems of a check"
+        same [lmap blocker [dict get $preview blockers] {dict get $blocker class}] unsupported "class of a blocker"
+        refused {BIGIP INVALID bigip.tcl.argument} {$edits set $key {description} [::bigip::value number 1.5]}
+        refused {BIGIP INVALID bigip.tcl.argument} {$edits converge $key {} -manage {description}}
+        refused {BIGIP INVALID bigip.tcl.argument} {$edits load -timeout soon}
+    } finally {
+        $adaptor destroy
+        $lab destroy
+    }
+}
+
+# A transaction of an access policy item and a pool member. The item is an apply cycle, so the
+# change has a switch.
+proc ::adaptor_test::switch_transaction {device caption ratio} {
+    variable pool
+    variable web1
+    set tx [$device transaction]
+    $tx set [$device key apm/policy/policy-item /P/portal_ent] {caption} [::bigip::value text $caption]
+    $tx set [$device key ltm/pool $pool] [list members $web1 ratio] $ratio
+    return $tx
+}
+
+proc ::adaptor_test::a_prepared_transaction_switches_on_commit_or_stops {} {
+    variable pool
+    variable web1
+    set lab [fixture]
+    set adaptor [open_fixture $lab]
+    try {
+        $lab add_portal /P/portal
+        set device [$adaptor device east-a]
+
+        set tx [switch_transaction $device Begin 7]
+        $tx set_hold_limit 120
+        refused {BIGIP INVALID bigip.tcl.argument} {$tx set_hold_limit -1}
+        set prepared [$tx prepare]
+        same [$lab ratio $pool $web1] 2 "web1 after the prepare"
+        same [$lab locks] 6 "locks after the prepare"
+        same [dict get [$prepared preview] ready] 1 "ready of the prepared preview"
+        set run [$prepared run]
+        same [$prepared run] $run "cached prepared run"
+        same [dict get [$run status] state] prepared "state of a prepared run"
+        same [[$tx run] id] [$run id] "run of the transaction"
+        set outcome [$prepared commit -timeout 10000]
+        same [$outcome committed] 1 "prepared commit"
+        same [$lab ratio $pool $web1] 7 "web1 after the commit"
+        same [$lab locks] 0 "locks after the commit"
+        # A commit uses the handle up.
+        set options [refused {BIGIP CONFLICT bigip.prepare.done} {$prepared stop}]
+        same [dict get [lindex [dict get $options -errorcode] 3] class] conflict "class of a second use"
+        $tx destroy
+        if {[info object isa object $prepared]} {error "destroying the transaction left its prepared transaction"}
+
+        # A stop gives up the locks and leaves traffic alone.
+        set second [switch_transaction $device Again 3]
+        set prepared [$second prepare]
+        same [dict get [$prepared stop] state] stopped "state after the stop"
+        same [$lab ratio $pool $web1] 7 "web1 after the stop"
+        same [$lab locks] 0 "locks after the stop"
+        refused {BIGIP CONFLICT bigip.prepare.done} {$prepared commit}
+    } finally {
+        $adaptor destroy
+        $lab destroy
+    }
+}
+
+# An owner that traffic uses changes by a copy, or in place on request.
+proc ::adaptor_test::an_owner_that_traffic_uses_changes_by_copy_or_in_place {} {
+    variable pool
+    set lab [fixture]
+    set adaptor [open_fixture $lab]
+    try {
+        $lab add_portal /P/portal
+        $lab serve /P/vs /P/portal
+        set device [$adaptor device east-a]
+        set item [$device key apm/policy/policy-item /P/portal_ent]
+        set profile [$device key apm/profile/access /P/portal]
+
+        set tx [$device transaction]
+        $tx set $item caption Begin
+        refused {BIGIP INVALID} {$tx activation $profile maybe}
+        $tx activation $profile in-place
+        $tx load
+        set preview [$tx preview]
+        same [dict get $preview ready] 1 "ready of the in-place preview"
+        set owners [dict get $preview in_place]
+        same [llength $owners] 1 "owners in place"
+        if {[string first "before the switch" [dict get [lindex $owners 0] reason]] < 0} {
+            error "the reason does not give the effect: [dict get [lindex $owners 0] reason]"
+        }
+        same [[$tx commit -timeout 10000] committed] 1 "in-place commit"
+        # In place: the virtual server keeps the profile, with no copy.
+        same [$lab virtual_profiles /P/vs] 2 "profiles of the virtual server"
+
+        # A kind without a choice of activation is a blocker.
+        set other [$device transaction]
+        $other activation [$device key ltm/pool $pool] copy
+        $other load
+        set blockers [dict get [$other preview] blockers]
+        same [llength $blockers] 1 "blockers of a pool activation"
+        same [dict get [lindex $blockers 0] code] bigip.activation.kind "code of the blocker"
+    } finally {
+        $adaptor destroy
+        $lab destroy
+    }
+}

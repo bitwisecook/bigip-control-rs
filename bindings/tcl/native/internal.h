@@ -1,0 +1,249 @@
+/* Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+ * SPDX-License-Identifier: MIT
+ */
+
+/* The private declarations that the files of ::bigip::_adaptor share. adaptor.c has the command. */
+
+#ifndef BIGIP_TCL_ADAPTOR_INTERNAL_H
+#define BIGIP_TCL_ADAPTOR_INTERNAL_H
+
+#define USE_TCL_STUBS
+/* The mutexes and the conditions of Tcl 8.6 are empty macros without this. A Tcl without threads
+ * cannot start a thread, and then a wait runs on the thread of the interpreter (see wait_for). */
+#ifndef TCL_THREADS
+#define TCL_THREADS 1
+#endif
+#include <tcl.h>
+#include <limits.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "../../c/bigip/control.h"
+
+#if TCL_MAJOR_VERSION < 9
+typedef int Tcl_Size;
+#endif
+
+#define STATE_KEY "bigip::adaptor"
+
+typedef enum { ADAPTOR, DEVICE, TRANSACTION, RUN, PREPARED, OUTCOME, FIXTURE } Type;
+
+typedef struct Handle {
+    Type type;
+    void *pointer;
+    unsigned refs;
+    /* The device of a transaction, which makes its keys. */
+    struct Handle *parent;
+} Handle;
+
+/* The answer of the driver call in progress, for `fixture_answer`. */
+typedef struct {
+    bigip_rest_answer *answer;
+    bool used;
+    bool ok;
+} Pending;
+
+typedef struct {
+    Tcl_HashTable handles;
+    unsigned long next;
+    Tcl_Encoding utf8;
+    Pending pending;
+    int depth;
+} State;
+
+/* A driver or a resolver of the program: a command prefix of one interpreter. */
+typedef struct {
+    Tcl_Interp *interp;
+    Tcl_ThreadId thread;
+    Tcl_Obj *command;
+} Callback;
+
+/* Texts and arrays that live until the end of one command. */
+typedef struct {
+    void **items;
+    size_t count;
+    size_t capacity;
+} Arena;
+
+typedef enum { JOB_DRIVER, JOB_RESOLVER, JOB_RELEASE } JobKind;
+
+/* One callback for the thread of its interpreter. The thread of the library that posts a driver or
+ * a resolver waits on `ready` until `done`. The thread frees a release. */
+typedef struct Job {
+    JobKind kind;
+    Callback *callback;
+    const bigip_rest_message *request;
+    bigip_rest_answer *answer;
+    const bigip_secret_lookup *lookup;
+    bigip_secret_answer *secret;
+    bool result;
+    bool done;
+    Tcl_Condition ready;
+    struct Job *next;
+} Job;
+
+/* The jobs of one thread with an interpreter, in wait.c. */
+typedef struct Queue Queue;
+
+/* The view of the library behind the `native` value of a view, for `adopt -expected`. Its text is
+ * only a name: a value that lost this type, such as one read back from a file, has no view. A copy
+ * of the value shares the view, and the last one frees it. */
+typedef struct {
+    size_t refs;
+    bigip_view *view;
+} Retained;
+
+/* Subcommands. Each gets the arguments after its name. */
+
+typedef int Subcommand(Tcl_Interp *, State *, Tcl_Obj *const[]);
+
+typedef enum {
+    OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_PREPARED_COMMIT,
+    OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_STOP, OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
+    OP_ADOPT, OP_RELINQUISH
+} Operation;
+
+/* The keys and the record of an adoption or a relinquishment. */
+typedef struct {
+    const bigip_key *const *keys;
+    size_t count;
+    bigip_adoption adoption;
+} Ownership;
+
+typedef struct {
+    Operation op;
+    void *subject;        /* the handle of the call: the profiles of an open */
+    const void *argument; /* the providers of an open, the options of a load, or an ID */
+    const bigip_call *call;
+    Queue *queue;
+    bool done;            /* with jobLock */
+    bigip_result result;
+    void *out;
+    bigip_error *error;
+} Wait;
+
+/* The parts that the files share stay inside the library. */
+#pragma GCC visibility push(hidden)
+
+/* Errors, in error.c. */
+Tcl_Obj *error_value(State *state, const bigip_error *error);
+int fail(Tcl_Interp *interp, State *state, bigip_error *error);
+int refuse(Tcl_Interp *interp, const char *class, const char *code, const char *message);
+int invalid(Tcl_Interp *interp, const char *message);
+int cmd_raise(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+
+/* Handles, in handle.c. */
+Tcl_Obj *add_handle(State *state, Type type, void *pointer, Handle *parent);
+Handle *get_handle(Tcl_Interp *interp, State *state, Tcl_Obj *name, Type type);
+void delete_state(ClientData data, Tcl_Interp *interp);
+int cmd_free(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+
+/* Texts, values and keys, in value.c. */
+void *arena_alloc(Arena *arena, size_t size);
+void arena_free(Arena *arena);
+const char *arena_text(Arena *arena, State *state, Tcl_Obj *value);
+Tcl_Obj *new_text(State *state, const char *text);
+Tcl_Obj *new_bytes(bigip_bytes bytes);
+void put(Tcl_Obj *dict, const char *key, Tcl_Obj *value);
+int value_in(Tcl_Interp *interp, State *state, Arena *arena, Tcl_Obj *value, bigip_data *out, const char **pending);
+int texts_in(Tcl_Interp *interp, State *state, Arena *arena, Tcl_Obj *list, const char *const **texts, size_t *count);
+Tcl_Obj *data_out(State *state, const bigip_data *data);
+const char *data_type(const bigip_data *data);
+Tcl_Obj *key_out(State *state, const bigip_key *key);
+int key_in(Tcl_Interp *interp, State *state, const bigip_device *device, Tcl_Obj *value, bigip_key **key);
+
+/* Waits and the queues of callbacks, in wait.c. */
+bool run_job(Job *job);
+Callback *new_callback(Tcl_Interp *interp, Tcl_Obj *command);
+void free_callback(void *context);
+int limit_in(Tcl_Interp *interp, Tcl_Obj *value, uint32_t *limit);
+int wait_for(Tcl_Interp *interp, State *state, Wait *wait, uint32_t limit);
+int busy(Tcl_Interp *interp, State *state);
+int handle_wait(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[], Type from, Operation op, Type to);
+
+/* Drivers and resolvers of the program, in callback.c. */
+const unsigned char *bytes_of(Tcl_Obj *value, Tcl_Size *length);
+bool job_here(Job *job);
+bool send_request(void *context, const bigip_rest_message *request, bigip_rest_answer *answer);
+bool resolve_secret(void *context, const bigip_secret_lookup *lookup, bigip_secret_answer *answer);
+
+/* Views, in view.c. */
+Tcl_Obj *view_out(State *state, const bigip_view *view);
+void retained_release(Retained *retained);
+Tcl_Obj *retained_out(bigip_view *view);
+int retained_in(Tcl_Interp *interp, Tcl_Obj *value, Retained **retained);
+
+/* Profiles, in profile.c. */
+int add_profile(Tcl_Interp *interp, State *state, bigip_profiles *profiles, const char *authority, Tcl_Obj *value);
+
+/* Devices, in device.c. */
+int cmd_authority(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_key(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_load(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_transaction(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_restore(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_adopt(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_relinquish(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_claims(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+
+/* Transactions and prepared transactions, in transaction.c. */
+int cmd_set_owner(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_request_id(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_set(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_clear(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_pending(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_add(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_delete(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_activation(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_converge(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_secret(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_stored(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_tx_load(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_preview(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_check(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_qualify(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_accept_irreversible(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_forbid_irreversible(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_accept_ordered(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_hold_limit(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_submit(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_prepare(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_commit(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_tx_run(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_prepared_run(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_prepared_preview(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_prepared_commit(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_prepared_stop(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+
+/* Runs and outcomes, in run.c. */
+Tcl_Obj *status_out(State *state, const bigip_run_status *status);
+int cmd_run_id(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int run_status(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[], Type from, Operation op);
+int cmd_run_status(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_run_stop(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_run_outcome(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_committed(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_attempt(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_outcome_run(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_outcome_accept_irreversible(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_outcome_accept_ordered(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_outcome_forbid_irreversible(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_revert(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+
+/* The fixture device, in fixture.c. */
+int cmd_fixture(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_fixture_verified(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_fixture_monitor(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_fixture_portal(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_fixture_serve(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_fixture_virtual_profiles(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_fixture_ratio(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_fixture_password(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_fixture_counts(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_fixture_answer(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+
+#pragma GCC visibility pop
+
+#endif

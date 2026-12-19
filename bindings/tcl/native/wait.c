@@ -1,0 +1,486 @@
+/* Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+ * SPDX-License-Identifier: MIT
+ */
+
+/* The queue of callbacks of each thread, and the waits that run them. */
+
+#include "internal.h"
+
+/* Callbacks of the program. A callback runs only on the thread of its interpreter. A thread of the
+ * library gives it to the queue of that thread, and waits: the thread runs it in a wait of this
+ * module, or in its event loop. */
+
+/* The jobs of one thread with an interpreter. jobLock guards each queue and the list. */
+typedef struct Queue {
+    Tcl_ThreadId thread;
+    Job *head;
+    Job *tail;
+    /* A new job, or the end of a wait of this thread. */
+    Tcl_Condition ready;
+    /* The event that wakes the event loop, or NULL while it is in the queue of events. */
+    Tcl_Event *kick;
+    struct Queue *next;
+} Queue;
+
+TCL_DECLARE_MUTEX(jobLock)
+static Queue *queues;
+static Tcl_ThreadDataKey queueKey;
+
+static int serve_event(Tcl_Event *event, int flags);
+
+static void
+release_callback(Callback *callback)
+{
+    Tcl_DecrRefCount(callback->command);
+    Tcl_Release(callback->interp);
+    Tcl_Free((char *) callback);
+}
+
+static Tcl_Event *
+new_kick(void)
+{
+    Tcl_Event *event = (Tcl_Event *) Tcl_Alloc(sizeof(Tcl_Event));
+    event->proc = serve_event;
+    event->nextPtr = NULL;
+    return event;
+}
+
+/* With jobLock. */
+static Job *
+take_job(Queue *queue)
+{
+    Job *job = queue->head;
+    if (job != NULL) {
+        queue->head = job->next;
+        if (queue->head == NULL) {
+            queue->tail = NULL;
+        }
+    }
+    return job;
+}
+
+/* On the thread of the queue, with jobLock, which it releases while the job runs. */
+static void
+serve_job(Job *job)
+{
+    Tcl_MutexUnlock(&jobLock);
+    if (job->kind == JOB_RELEASE) {
+        release_callback(job->callback);
+        free(job);
+        Tcl_MutexLock(&jobLock);
+        return;
+    }
+    bool result = job_here(job);
+    Tcl_MutexLock(&jobLock);
+    job->result = result;
+    job->done = true;
+    Tcl_ConditionNotify(&job->ready);
+}
+
+/* With jobLock: the queue of a thread, or NULL after the thread ends. */
+static Queue *
+find_queue(Tcl_ThreadId thread)
+{
+    Queue *queue = queues;
+    while (queue != NULL && queue->thread != thread) {
+        queue = queue->next;
+    }
+    return queue;
+}
+
+/* At the end of the thread: each job that waits gets no answer. */
+static void
+close_queue(ClientData data)
+{
+    Queue *queue = data;
+    Tcl_MutexLock(&jobLock);
+    for (Queue **place = &queues; *place != NULL; place = &(*place)->next) {
+        if (*place == queue) {
+            *place = queue->next;
+            break;
+        }
+    }
+    for (Job *job = take_job(queue); job != NULL; job = take_job(queue)) {
+        if (job->kind == JOB_RELEASE) {
+            serve_job(job);
+        } else {
+            job->result = false;
+            job->done = true;
+            Tcl_ConditionNotify(&job->ready);
+        }
+    }
+    Tcl_MutexUnlock(&jobLock);
+    *(Queue **) Tcl_GetThreadData(&queueKey, sizeof(Queue *)) = NULL;
+    Tcl_ConditionFinalize(&queue->ready);
+    if (queue->kick != NULL) {
+        Tcl_Free((char *) queue->kick);
+    }
+    Tcl_Free((char *) queue);
+}
+
+/* The queue of this thread. */
+static Queue *
+thread_queue(void)
+{
+    Queue **slot = Tcl_GetThreadData(&queueKey, sizeof(Queue *));
+    if (*slot == NULL) {
+        Queue *queue = (Queue *) Tcl_Alloc(sizeof(Queue));
+        memset(queue, 0, sizeof *queue);
+        queue->thread = Tcl_GetCurrentThread();
+        queue->kick = new_kick();
+        Tcl_MutexLock(&jobLock);
+        queue->next = queues;
+        queues = queue;
+        Tcl_MutexUnlock(&jobLock);
+        Tcl_CreateThreadExitHandler(close_queue, queue);
+        *slot = queue;
+    }
+    return *slot;
+}
+
+/* With jobLock, on any thread: puts a job in the queue of the thread of its callback, and wakes
+ * a wait of that thread and its event loop. False if that thread has ended. */
+static bool
+post_job(Job *job)
+{
+    Queue *queue = find_queue(job->callback->thread);
+    if (queue == NULL) {
+        return false;
+    }
+    job->next = NULL;
+    if (queue->tail == NULL) {
+        queue->head = job;
+    } else {
+        queue->tail->next = job;
+    }
+    queue->tail = job;
+    Tcl_ConditionNotify(&queue->ready);
+    if (queue->kick != NULL) {
+        Tcl_ThreadQueueEvent(queue->thread, queue->kick, TCL_QUEUE_TAIL);
+        queue->kick = NULL;
+        Tcl_ThreadAlert(queue->thread);
+    }
+    return true;
+}
+
+/* The event loop of the thread runs the jobs that no wait ran. */
+static int
+serve_event(Tcl_Event *event, int flags)
+{
+    (void) event;
+    if (!(flags & TCL_FILE_EVENTS)) {
+        return 0;
+    }
+    Queue *queue = *(Queue **) Tcl_GetThreadData(&queueKey, sizeof(Queue *));
+    if (queue == NULL) {
+        return 1;
+    }
+    /* Tcl frees this event. The next job queues the spare. */
+    Tcl_Event *spare = new_kick();
+    Tcl_MutexLock(&jobLock);
+    if (queue->kick == NULL) {
+        queue->kick = spare;
+        spare = NULL;
+    }
+    for (Job *job = take_job(queue); job != NULL; job = take_job(queue)) {
+        serve_job(job);
+    }
+    Tcl_MutexUnlock(&jobLock);
+    if (spare != NULL) {
+        Tcl_Free((char *) spare);
+    }
+    return 1;
+}
+
+/* A callback from the library, on any thread. */
+bool
+run_job(Job *job)
+{
+    if (Tcl_GetCurrentThread() == job->callback->thread) {
+        return job_here(job);
+    }
+    job->result = false;
+    job->done = false;
+    job->ready = NULL;
+    Tcl_MutexLock(&jobLock);
+    if (post_job(job)) {
+        while (!job->done) {
+            Tcl_ConditionWait(&job->ready, &jobLock, NULL);
+        }
+    }
+    Tcl_MutexUnlock(&jobLock);
+    Tcl_ConditionFinalize(&job->ready);
+    return job->result;
+}
+
+Callback *
+new_callback(Tcl_Interp *interp, Tcl_Obj *command)
+{
+    thread_queue();
+    Callback *callback = (Callback *) Tcl_Alloc(sizeof(Callback));
+    callback->interp = interp;
+    callback->thread = Tcl_GetCurrentThread();
+    callback->command = command;
+    Tcl_IncrRefCount(command);
+    Tcl_Preserve(interp);
+    return callback;
+}
+
+/* The library calls this on any thread, after the last use. The thread of the interpreter frees
+ * the Tcl values. If that thread has ended, they are gone with it. */
+void
+free_callback(void *context)
+{
+    Callback *callback = context;
+    if (Tcl_GetCurrentThread() == callback->thread) {
+        release_callback(callback);
+        return;
+    }
+    Job *job = calloc(1, sizeof *job);
+    if (job == NULL) {
+        return;
+    }
+    job->kind = JOB_RELEASE;
+    job->callback = callback;
+    Tcl_MutexLock(&jobLock);
+    bool posted = post_job(job);
+    Tcl_MutexUnlock(&jobLock);
+    if (!posted) {
+        free(job);
+    }
+}
+
+/* The limit of a wait, in ms, or 0 for none. */
+int
+limit_in(Tcl_Interp *interp, Tcl_Obj *value, uint32_t *limit)
+{
+    Tcl_WideInt ms;
+    if (Tcl_GetWideIntFromObj(NULL, value, &ms) != TCL_OK || ms < 0 || ms > UINT32_MAX) {
+        return invalid(interp, "-timeout takes a number of milliseconds from 0");
+    }
+    *limit = (uint32_t) ms;
+    return TCL_OK;
+}
+
+/* Waits. A thread of this module makes the call of the library. The thread of the interpreter runs
+ * the callbacks of its queue until the call returns. */
+
+
+static void
+wait_thread_body(Wait *wait)
+{
+    const bigip_call *call = wait->call;
+    void **out = &wait->out;
+    bigip_error **error = &wait->error;
+    switch (wait->op) {
+    case OP_OPEN:
+        wait->result = bigip_adaptor_open(wait->subject, wait->argument, call, (bigip_adaptor **) out, error);
+        break;
+    case OP_LOAD:
+        ((bigip_load_options *) wait->argument)->call = call;
+        wait->result = bigip_device_load(wait->subject, wait->argument, (bigip_view **) out, error);
+        break;
+    case OP_TX_LOAD:
+        wait->result = bigip_transaction_load(wait->subject, call, error);
+        break;
+    case OP_QUALIFY:
+        wait->result = bigip_transaction_qualify(wait->subject, call, (bigip_preview **) out, error);
+        break;
+    case OP_SUBMIT:
+        wait->result = bigip_transaction_submit(wait->subject, call, (bigip_run **) out, error);
+        break;
+    case OP_PREPARE:
+        wait->result = bigip_transaction_prepare(wait->subject, call, (bigip_prepared **) out, error);
+        break;
+    case OP_COMMIT:
+        wait->result = bigip_transaction_commit(wait->subject, call, (bigip_outcome **) out, error);
+        break;
+    case OP_PREPARED_COMMIT:
+        wait->result = bigip_prepared_commit(wait->subject, call, (bigip_outcome **) out, error);
+        break;
+    case OP_PREPARED_STOP:
+        wait->result = bigip_prepared_stop(wait->subject, call, (bigip_run_status **) out, error);
+        break;
+    case OP_RUN_STATUS:
+        wait->result = bigip_run_status_of(wait->subject, call, (bigip_run_status **) out, error);
+        break;
+    case OP_RUN_STOP:
+        wait->result = bigip_run_stop(wait->subject, call, (bigip_run_status **) out, error);
+        break;
+    case OP_RUN_OUTCOME:
+        wait->result = bigip_run_outcome(wait->subject, call, (bigip_outcome **) out, error);
+        break;
+    case OP_REVERT:
+        wait->result = bigip_outcome_revert(wait->subject, call, (bigip_outcome **) out, error);
+        break;
+    case OP_ADAPTOR_RUN:
+        wait->result = bigip_adaptor_run(wait->subject, wait->argument, call, (bigip_run **) out, error);
+        break;
+    case OP_RECOVER:
+        wait->result = bigip_adaptor_recover(wait->subject, call, (bigip_run_statuses **) out, error);
+        break;
+    case OP_ADOPT:
+    case OP_RELINQUISH: {
+        Ownership *ownership = (Ownership *) wait->argument;
+        ownership->adoption.call = call;
+        wait->result = (wait->op == OP_ADOPT ? bigip_device_adopt : bigip_device_relinquish)(
+            wait->subject, ownership->keys, ownership->count, &ownership->adoption, (bigip_claims **) out, error);
+        break;
+    }
+    }
+}
+
+static Tcl_ThreadCreateType
+wait_thread(ClientData data)
+{
+    Wait *wait = data;
+    wait_thread_body(wait);
+    Tcl_MutexLock(&jobLock);
+    wait->done = true;
+    Tcl_ConditionNotify(&wait->queue->ready);
+    Tcl_MutexUnlock(&jobLock);
+    Tcl_ExitThread(TCL_OK);
+    TCL_THREAD_CREATE_RETURN;
+}
+
+static void
+free_output(Operation op, void *out)
+{
+    if (out == NULL) {
+        return;
+    }
+    switch (op) {
+    case OP_OPEN: bigip_adaptor_free(out); break;
+    case OP_LOAD: bigip_view_free(out); break;
+    case OP_QUALIFY: bigip_preview_free(out); break;
+    case OP_SUBMIT: case OP_ADAPTOR_RUN: bigip_run_free(out); break;
+    case OP_PREPARE: bigip_prepared_free(out); break;
+    case OP_COMMIT: case OP_PREPARED_COMMIT: case OP_RUN_OUTCOME: case OP_REVERT: bigip_outcome_free(out); break;
+    case OP_PREPARED_STOP: case OP_RUN_STATUS: case OP_RUN_STOP: bigip_run_status_free(out); break;
+    case OP_RECOVER: bigip_run_statuses_free(out); break;
+    case OP_ADOPT: case OP_RELINQUISH: bigip_claims_free(out); break;
+    case OP_TX_LOAD: break;
+    }
+}
+
+/* Not TCL_OK if the interpreter was cancelled (interp cancel), or if an async handler, such as one
+ * for a signal, failed. Then the interpreter has the error. As `after ms` does. */
+static int
+interrupted(Tcl_Interp *interp)
+{
+    if (Tcl_AsyncReady()) {
+        int code = Tcl_AsyncInvoke(interp, TCL_OK);
+        if (code != TCL_OK) {
+            return code;
+        }
+    }
+    return Tcl_Canceled(interp, TCL_LEAVE_ERR_MSG) == TCL_ERROR ? TCL_ERROR : TCL_OK;
+}
+
+static int wait_result(Tcl_Interp *interp, State *state, Wait *wait, Tcl_InterpState interruption);
+
+/* Runs a wait with a limit in ms, or 0. On TCL_OK, wait->out is the output, which belongs to the
+ * caller. Otherwise the interpreter has the error of the call, or of the cancel of the interpreter,
+ * which ends the wait but not a run that was admitted. */
+int
+wait_for(Tcl_Interp *interp, State *state, Wait *wait, uint32_t limit)
+{
+    wait->queue = thread_queue();
+    wait->done = false;
+    wait->result = BIGIP_FAILED;
+    wait->out = NULL;
+    wait->error = NULL;
+    bigip_call *call = bigip_call_new(limit);
+    wait->call = call;
+    Tcl_ThreadId helper;
+    if (Tcl_CreateThread(&helper, wait_thread, wait, TCL_THREAD_STACK_DEFAULT, TCL_THREAD_JOINABLE) != TCL_OK) {
+        bigip_call_free(call);
+        if (limit != 0) {
+            return refuse(interp, "unsupported", "bigip.tcl.thread",
+                          "-timeout needs a Tcl with threads: the binding cannot start a thread for the wait");
+        }
+        /* With no thread, the work runs here, with no limit and no cancel. */
+        wait->call = NULL;
+        wait->done = true;
+        wait_thread_body(wait);
+        return wait_result(interp, state, wait, NULL);
+    }
+    /* A callback or an async handler cannot start another wait of this interpreter. */
+    ++state->depth;
+    int code = TCL_OK;
+    Tcl_InterpState interruption = NULL;
+    Tcl_MutexLock(&jobLock);
+    while (!wait->done) {
+        /* After a cancel, a callback waits for the event loop or the next wait: here, the cancel
+         * of the interpreter would end it with no answer. */
+        Job *job = code == TCL_OK ? take_job(wait->queue) : NULL;
+        if (job != NULL) {
+            serve_job(job);
+        } else {
+            /* Tcl has no wake for a cancel from another thread, so the wait looks each 10 ms. */
+            Tcl_Time slice = {0, 10000};
+            Tcl_ConditionWait(&wait->queue->ready, &jobLock, &slice);
+        }
+        if (code == TCL_OK) {
+            Tcl_MutexUnlock(&jobLock);
+            code = interrupted(interp);
+            if (code != TCL_OK) {
+                interruption = Tcl_SaveInterpState(interp, code);
+                bigip_call_cancel(call);
+            }
+            Tcl_MutexLock(&jobLock);
+        }
+    }
+    Tcl_MutexUnlock(&jobLock);
+    int ended;
+    Tcl_JoinThread(helper, &ended);
+    bigip_call_free(call);
+    --state->depth;
+    return wait_result(interp, state, wait, interruption);
+}
+
+/* The result of a wait: the interruption of the interpreter, the error of the call, or TCL_OK. */
+static int
+wait_result(Tcl_Interp *interp, State *state, Wait *wait, Tcl_InterpState interruption)
+{
+    if (interruption != NULL) {
+        free_output(wait->op, wait->out);
+        wait->out = NULL;
+        bigip_error_free(wait->error);
+        return Tcl_RestoreInterpState(interp, interruption);
+    }
+    if (wait->result != BIGIP_SUCCEEDED) {
+        free_output(wait->op, wait->out);
+        wait->out = NULL;
+        return fail(interp, state, wait->error);
+    }
+    return TCL_OK;
+}
+
+int
+busy(Tcl_Interp *interp, State *state)
+{
+    if (state->depth > 0) {
+        refuse(interp, "invalid", "bigip.tcl.reentry",
+               "a driver or a resolver cannot call the library while the library waits for it");
+        return 1;
+    }
+    return 0;
+}
+
+/* A wait of a transaction, a prepared transaction, a run or an outcome that gives a handle. */
+int
+handle_wait(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[], Type from, Operation op, Type to)
+{
+    Handle *handle = get_handle(interp, state, objv[0], from);
+    uint32_t limit;
+    if (handle == NULL || busy(interp, state) || limit_in(interp, objv[1], &limit) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    Wait wait = {.op = op, .subject = handle->pointer};
+    if (wait_for(interp, state, &wait, limit) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    Tcl_SetObjResult(interp, add_handle(state, to, wait.out, NULL));
+    return TCL_OK;
+}

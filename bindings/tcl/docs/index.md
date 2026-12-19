@@ -34,7 +34,7 @@ try {
 }
 ```
 
-[Front door reference](reference/adaptor/front.md)
+[Front door reference](reference/adaptor/adaptor.md)
 
 ## Read and change typed objects
 
@@ -201,7 +201,7 @@ Give the driver a resolver. The adaptor and everything above it have only a
 The example writes a password to a monitor, and makes sure that the device encrypted it.
 `write_secret` is deprecated and goes in the next minor version: in a transaction, use
 `$tx secret key path token`, with the resolver in the providers of
-[`Adaptor open`](reference/adaptor/front.md).
+[`Adaptor open`](reference/adaptor/adaptor.md).
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SECRETS_DIRECTORY`. Add the
 native package to `auto_path`. Then run

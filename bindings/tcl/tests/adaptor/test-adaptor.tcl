@@ -1,0 +1,106 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+# The adaptor layer in Tcl: an adaptor, a device, a load, and a transaction with its run and
+# outcome, over the fixture device. It mirrors the C test in bindings/c/tests/adaptor/adaptor_test.c.
+#
+# This file has the helpers and the tests of the adaptor and its handles. test-device.tcl,
+# test-transaction.tcl, test-profile.tcl and test-driver.tcl have the tests of each type. This
+# file runs all of them.
+
+if {[info exists ::env(BIGIP_TCL_PACKAGE_DIR)] && $::env(BIGIP_TCL_PACKAGE_DIR) ni $auto_path} {
+    lappend auto_path $::env(BIGIP_TCL_PACKAGE_DIR)
+}
+package require bigip::binding 2.0
+
+namespace eval ::adaptor_test {
+    variable pool /P/checkout
+    variable web1 /P/web1:8443
+    variable web2 /P/web2:8443
+    variable calls 0
+}
+
+proc ::adaptor_test::same {found expected {what value}} {
+    if {$found ne $expected} {error "$what: expected $expected, not $found"}
+}
+
+# Runs a script that must fail with an -errorcode that starts with `prefix`. Returns the options.
+proc ::adaptor_test::refused {prefix script} {
+    if {![catch {uplevel 1 $script} message options]} {
+        error "expected $prefix, but the script succeeded"
+    }
+    set code [dict get $options -errorcode]
+    if {[lrange $code 0 [llength $prefix]-1] ne $prefix} {
+        error "expected $prefix, not $code: $message"
+    }
+    return $options
+}
+
+proc ::adaptor_test::fixture {} {
+    variable pool
+    variable web1
+    variable web2
+    return [::bigip::FixtureDevice new $pool [dict create $web1 2 $web2 1]]
+}
+
+proc ::adaptor_test::open_fixture {lab} {
+    return [::bigip::Adaptor open [dict create east-a [list fixture $lab]]]
+}
+
+# An interpreter that is deleted frees its handles, also with a driver in Tcl.
+proc ::adaptor_test::a_deleted_interpreter_frees_its_handles {} {
+    set child [interp create]
+    try {
+        $child eval [list set auto_path $::auto_path]
+        $child eval {
+            package require bigip::binding 2.0
+            set lab [::bigip::FixtureDevice new /P/checkout {/P/web1:8443 2}]
+            proc send {request} {$::lab answer $request}
+            set adaptor [::bigip::Adaptor open [dict create east-a [list rest send]]]
+            set device [$adaptor device east-a]
+            set tx [$device transaction]
+            $tx set [$device key ltm/pool /P/checkout] {members /P/web1:8443 ratio} 3
+            $tx commit
+        }
+    } finally {
+        interp delete $child
+    }
+}
+
+proc ::adaptor_test::older_names_warn {root} {
+    set source [::bigip::SCF new [file join $root fixtures estate checkout.scf]]
+    try {
+        set older [::bigip::Adaptor new $source]
+        catch {$older write_secret "ltm monitor http" /P/probe password [::bigip::SecretToken new probe-v1]}
+        $older destroy
+        if {![info exists ::bigip::deprecated(write_secret)]} {
+            error "write_secret does not warn"
+        }
+    } finally {
+        $source destroy
+    }
+}
+
+foreach part {device transaction profile driver} {
+    source [file join [file dirname [info script]] test-$part.tcl]
+}
+unset part
+
+set ::adaptor_test::root [file normalize [file join [file dirname [info script]] .. .. .. ..]]
+::adaptor_test::a_load_gives_a_typed_view
+::adaptor_test::a_transaction_commits_and_reverts
+::adaptor_test::edits_converge_pending_and_a_stored_preview
+::adaptor_test::each_edit_and_each_wait
+::adaptor_test::a_prepared_transaction_switches_on_commit_or_stops
+::adaptor_test::an_owner_that_traffic_uses_changes_by_copy_or_in_place
+::adaptor_test::an_ordered_profile_reads_and_writes_through_its_first_driver
+::adaptor_test::a_deleted_interpreter_frees_its_handles
+::adaptor_test::a_driver_in_tcl_carries_a_secret
+::adaptor_test::a_limit_ends_a_held_wait_and_not_the_run
+::adaptor_test::an_interp_cancel_ends_a_wait
+::adaptor_test::an_adoption_is_a_claim_in_the_journal_and_writes_nothing
+::adaptor_test::a_claim_blocks_another_owner_until_it_is_relinquished
+::adaptor_test::an_adoption_needs_the_object_as_reviewed
+::adaptor_test::an_archive_is_a_profile $::adaptor_test::root
+::adaptor_test::older_names_warn $::adaptor_test::root
+puts "Tcl [info patchlevel]: adaptor layer verified"
