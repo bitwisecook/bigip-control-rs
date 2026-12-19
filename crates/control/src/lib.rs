@@ -51,7 +51,7 @@ pub use front::{Adaptor, Device, Prepared, Run, Transaction};
 /// The key of a pool, such as `/Payments/checkout`.
 #[must_use]
 pub fn pool(path: &str) -> ObjectRef {
-    bigip_adaptor::rest::pool(path)
+    bigip_adaptor::codec::rest::pool(path)
 }
 
 /// The transports: the interface of each one, and a module for each

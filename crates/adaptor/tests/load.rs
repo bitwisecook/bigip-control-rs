@@ -6,9 +6,9 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
-use bigip_adaptor::archive::ArchiveCodec;
-use bigip_adaptor::rest::RestCodec;
-use bigip_adaptor::tmsh::TmshCodec;
+use bigip_adaptor::codec::archive::ArchiveCodec;
+use bigip_adaptor::codec::rest::RestCodec;
+use bigip_adaptor::codec::tmsh::TmshCodec;
 use bigip_adaptor::{Bound, Read, Source, View, kinds};
 use bigip_call::{Call, Class, Problem};
 use bigip_object::{Endpoint, Kind, Object, ObjectRef, Reason, Value, Via, name};

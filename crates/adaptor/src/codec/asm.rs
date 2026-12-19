@@ -320,7 +320,7 @@ impl<X: HttpExchange> AsmCodec<X> {
                 source: "waf".into(),
             },
         );
-        let input = crate::rest::read_object(&key.kind, &reply, crate::schema())
+        let input = crate::codec::rest::read_object(&key.kind, &reply, crate::schema())
             .map_err(|error| unreadable(error.to_string()))?;
         batch.inputs.push(Native {
             input,
@@ -383,7 +383,7 @@ fn steps(owner: &ObjectRef, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
                 }
                 for (name, value) in fields {
                     let rest = rest_name(&target.kind, name);
-                    body[rest] = crate::rest::rest_change(
+                    body[rest] = crate::codec::rest::rest_change(
                         &target.kind,
                         target,
                         name,
@@ -399,7 +399,7 @@ fn steps(owner: &ObjectRef, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
                 steps.push(rest_step("DELETE", path, Json::Null));
             }
             (change, Some(field)) => {
-                let value = crate::rest::rest_change(&target.kind, target, field, change)?;
+                let value = crate::codec::rest::rest_change(&target.kind, target, field, change)?;
                 add_patch(&mut patches, path, &rest_name(&target.kind, field), value);
             }
             _ => {
@@ -1074,7 +1074,7 @@ pub fn document_view(authority: &str, text: &str, minimal: bool) -> Result<crate
             reply[format!("{}Reference", part.rest)] = json!({"items": named});
         }
     }
-    let mut input = crate::rest::read_object(&kind, &reply, crate::schema())
+    let mut input = crate::codec::rest::read_object(&kind, &reply, crate::schema())
         .map_err(|error| unreadable(error.to_string()))?;
     // A field that the document does not give is not known to be unset. A
     // minimal document gives only the parts that differ from the template,

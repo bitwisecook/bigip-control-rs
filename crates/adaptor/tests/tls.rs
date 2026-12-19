@@ -8,12 +8,12 @@ use std::{collections::BTreeMap, sync::Arc, time::UNIX_EPOCH};
 
 use bigip_adaptor::{
     Bound, Read, Source, View,
-    archive::ArchiveCodec,
+    codec::archive::ArchiveCodec,
     load,
-    rest::RestCodec,
+    codec::rest::RestCodec,
     tls,
     tls::{Certificate, Certificates, Side, SslProfile},
-    tmsh::TmshCodec,
+    codec::tmsh::TmshCodec,
 };
 use bigip_call::{Call, Problem};
 use bigip_object::{Kind, ObjectRef};

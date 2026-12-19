@@ -23,7 +23,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use bigip_adaptor::port::{Outcome, Receipt, Recorder, Step, Transactions};
-use bigip_adaptor::rest::RestCodec;
+use bigip_adaptor::codec::rest::RestCodec;
 use bigip_control::blocking::{Adaptor, Device, Profile, Providers, Transaction};
 use bigip_control::transport::asm_shell::AsmShell;
 use bigip_control::{Call, FieldState, Observation, Problem, Value};
@@ -255,7 +255,7 @@ fn loads(call: &Call, adaptor: &Adaptor, shell: &Shell) {
                 "rm -f {file}; tmsh -q save asm policy {POLICY} {form} {file} >/dev/null 2>&1; cat {file} 2>/dev/null; rm -f {file}\n"
             ))
             .expect("shell");
-        let document = bigip_adaptor::asm::document_view("lab", &out, form == "min-json-file")
+        let document = bigip_adaptor::codec::asm::document_view("lab", &out, form == "min-json-file")
             .map(|view| view.observation(&key).cloned());
         result[form] = match (&document, &rest_view) {
             (Ok(Some(doc)), Some(read)) => json!({

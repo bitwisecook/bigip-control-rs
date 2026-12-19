@@ -15,7 +15,7 @@ use std::time::{Duration, SystemTime};
 use bigip_adaptor::stats::{
     self, Driver, Epoch, Joined, NativeRows, Reading, Sample, SourceId, StatId, statistics,
 };
-use bigip_adaptor::{Bound, Read, View, archive::ArchiveCodec, load};
+use bigip_adaptor::{Bound, Read, View, codec::archive::ArchiveCodec, load};
 use bigip_call::Call;
 use bigip_driver_tmstat::writer::{Put, SegmentSpec, TableSpec};
 use bigip_driver_tmstat::{ColumnType, Rule, Segment};

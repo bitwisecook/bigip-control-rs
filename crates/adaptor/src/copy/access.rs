@@ -97,7 +97,7 @@ pub fn retarget_steps(virtual_server: &ObjectRef, from: &str, to: &str, tmsh: bo
             ),
         }];
     }
-    let path = crate::rest::object_path(virtual_server);
+    let path = crate::codec::rest::object_path(virtual_server);
     vec![
         Step::Rest {
             method: "DELETE".into(),

@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use bigip_adaptor::{Bound, Read, archive::ArchiveCodec, catalogue, load, rest::RestCodec, schema};
+use bigip_adaptor::{Bound, Read, codec::archive::ArchiveCodec, catalogue, load, codec::rest::RestCodec, schema};
 use bigip_call::{Call, Problem};
 use bigip_object::catalogue::{Catalogue, Part};
 use bigip_object::{FieldState, Form, Kind, ObjectRef, Origin, Value};
@@ -93,14 +93,14 @@ fn the_approved_writes_are_capability_records() {
             .any(|c| c.kind == "ltm/pool" && c.operation == operation && c.route == route)
     };
     for operation in ["set-member-field", "clear-member-field"] {
-        assert!(has(operation, bigip_adaptor::rest::ROUTE));
-        assert!(has(operation, bigip_adaptor::tmsh::ROUTE));
+        assert!(has(operation, bigip_adaptor::codec::rest::ROUTE));
+        assert!(has(operation, bigip_adaptor::codec::tmsh::ROUTE));
         // The member write of a role that cannot write the whole pool.
-        assert!(has(operation, bigip_adaptor::rest::MEMBER_ROUTE));
+        assert!(has(operation, bigip_adaptor::codec::rest::MEMBER_ROUTE));
     }
     for operation in ["create", "delete", "set-field", "clear-field"] {
-        assert!(has(operation, bigip_adaptor::rest::OBJECT_ROUTE));
-        assert!(has(operation, bigip_adaptor::tmsh::ROUTE));
+        assert!(has(operation, bigip_adaptor::codec::rest::OBJECT_ROUTE));
+        assert!(has(operation, bigip_adaptor::codec::tmsh::ROUTE));
     }
     // The apply cycles: the draft and the publish of an LTM policy, through
     // each driver, and the apply of an access profile through tmsh.
@@ -113,14 +113,14 @@ fn the_approved_writes_are_capability_records() {
         assert!(cycle(
             "ltm/policy",
             operation,
-            bigip_adaptor::rest::OBJECT_ROUTE
+            bigip_adaptor::codec::rest::OBJECT_ROUTE
         ));
-        assert!(cycle("ltm/policy", operation, bigip_adaptor::tmsh::ROUTE));
+        assert!(cycle("ltm/policy", operation, bigip_adaptor::codec::tmsh::ROUTE));
     }
     assert!(cycle(
         "apm/profile/access",
         "apply",
-        bigip_adaptor::tmsh::ROUTE
+        bigip_adaptor::codec::tmsh::ROUTE
     ));
     // Every change to a WAF policy, and its apply, in one bulk task.
     for operation in [
@@ -130,7 +130,7 @@ fn the_approved_writes_are_capability_records() {
         "set-member-field",
         "apply",
     ] {
-        assert!(cycle("asm/policy", operation, bigip_adaptor::asm::ROUTE));
+        assert!(cycle("asm/policy", operation, bigip_adaptor::codec::asm::ROUTE));
     }
     // A staged copy of a WAF policy.
     assert!(cycle(
@@ -148,7 +148,7 @@ fn the_approved_writes_are_capability_records() {
     assert!(cycle(
         "gtm/pool/a",
         "set-field",
-        bigip_adaptor::rest::OBJECT_ROUTE
+        bigip_adaptor::codec::rest::OBJECT_ROUTE
     ));
     assert_eq!(routes.len(), 68);
     // The attach of a WAF policy changes the profiles of a virtual server.
@@ -173,7 +173,7 @@ fn zonerunner_writes_have_their_own_routes() {
         assert!(cycle(
             "zonerunner/record",
             operation,
-            bigip_adaptor::zonerunner::UPDATE_ROUTE
+            bigip_adaptor::codec::zonerunner::UPDATE_ROUTE
         ));
     }
     for kind in ["zonerunner/view", "zonerunner/zone"] {
@@ -181,14 +181,14 @@ fn zonerunner_writes_have_their_own_routes() {
             assert!(cycle(
                 kind,
                 operation,
-                bigip_adaptor::zonerunner::CONFIG_ROUTE
+                bigip_adaptor::codec::zonerunner::CONFIG_ROUTE
             ));
         }
     }
     assert!(cycle(
         "zonerunner/options",
         "set-field",
-        bigip_adaptor::zonerunner::CONFIG_ROUTE
+        bigip_adaptor::codec::zonerunner::CONFIG_ROUTE
     ));
     assert!(
         routes
@@ -204,7 +204,7 @@ fn every_item_that_the_gui_writes_has_a_carrier() {
     let routes = bigip_adaptor::appliance::capabilities();
     // The GUI part: each item is a kind of the model, with a form for each
     // operation through the route of the GUI, for one build.
-    let items = bigip_adaptor::tmui::items();
+    let items = bigip_adaptor::codec::tmui::items();
     assert_ne!(items.len(), 0, "the GUI part has items");
     for item in items {
         let kind = item.kind.path();
@@ -218,7 +218,7 @@ fn every_item_that_the_gui_writes_has_a_carrier() {
             assert!(
                 routes.iter().any(|c| c.kind == kind
                     && c.operation == operation
-                    && c.route == bigip_adaptor::tmui::ROUTE
+                    && c.route == bigip_adaptor::codec::tmui::ROUTE
                     && c.version == "21.1.0.4"),
                 "{kind}#{operation}"
             );
@@ -233,10 +233,10 @@ fn every_item_that_the_gui_writes_has_a_carrier() {
     // Nothing else goes through the route of the GUI.
     for capability in routes
         .iter()
-        .filter(|c| c.route == bigip_adaptor::tmui::ROUTE)
+        .filter(|c| c.route == bigip_adaptor::codec::tmui::ROUTE)
     {
         assert!(
-            bigip_adaptor::tmui::is_tmui(&Kind::new(&capability.kind)),
+            bigip_adaptor::codec::tmui::is_tmui(&Kind::new(&capability.kind)),
             "{}",
             capability.kind
         );
@@ -254,7 +254,7 @@ fn every_item_that_the_gui_writes_has_a_carrier() {
             Some("tmui") => {
                 let kind = record.get("kind").unwrap_or_default();
                 assert!(
-                    bigip_adaptor::tmui::is_tmui(&Kind::new(kind)),
+                    bigip_adaptor::codec::tmui::is_tmui(&Kind::new(kind)),
                     "{}: {kind} is not in the GUI part",
                     record.id
                 );

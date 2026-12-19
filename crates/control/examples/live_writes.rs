@@ -25,8 +25,8 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
 use bigip_adaptor::port::{Outcome, Receipt, Recorder, Transactions};
-use bigip_adaptor::rest::RestCodec;
-use bigip_adaptor::tmsh::TmshCodec;
+use bigip_adaptor::codec::rest::RestCodec;
+use bigip_adaptor::codec::tmsh::TmshCodec;
 use bigip_control::blocking::{Adaptor, Device, Profile, Providers, Transaction};
 use bigip_control::{Call, ObjectRef, Value, pool};
 use serde_json::json;

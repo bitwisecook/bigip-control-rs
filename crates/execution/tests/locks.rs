@@ -6,8 +6,8 @@
 
 use bigip_adaptor::lock::{held_group, lock_group};
 use bigip_adaptor::port::Transactions;
-use bigip_adaptor::rest::RestCodec;
-use bigip_adaptor::tmsh::TmshCodec;
+use bigip_adaptor::codec::rest::RestCodec;
+use bigip_adaptor::codec::tmsh::TmshCodec;
 use bigip_call::{Call, Class};
 use bigip_object::ObjectRef;
 use bigip_transport_fixture::Device;

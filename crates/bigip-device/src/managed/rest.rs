@@ -120,7 +120,7 @@ impl<T: Transport> Appliance<T> {
                 device,
                 value: ReadValue::Document(response),
             }) => {
-                let native = bigip_adaptor::rest::native(&key.kind, response.body());
+                let native = bigip_adaptor::codec::rest::native(&key.kind, response.body());
                 batch.inputs.push(native?);
                 device
             }

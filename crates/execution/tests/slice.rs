@@ -8,9 +8,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use bigip_adaptor::port::{Outcome, Receipt, Recorder, Transactions};
-use bigip_adaptor::rest::{RestCodec, pool};
-use bigip_adaptor::tmsh::TmshCodec;
-use bigip_adaptor::{Appliance, Bound, ObservationSource, Writes, archive::ArchiveCodec};
+use bigip_adaptor::codec::rest::{RestCodec, pool};
+use bigip_adaptor::codec::tmsh::TmshCodec;
+use bigip_adaptor::{Appliance, Bound, ObservationSource, Writes, codec::archive::ArchiveCodec};
 use bigip_call::{Call, Class, Problem};
 use bigip_execution::{Executor, MemoryStore, RunState};
 use bigip_object::{FieldState, ObjectRef, Observation, Provenance, Value};

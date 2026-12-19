@@ -6,7 +6,7 @@ use serde_json::{Value as Json, json};
 use super::*;
 use std::sync::Arc;
 
-use bigip_adaptor::{Bound, Read, archive::ArchiveCodec};
+use bigip_adaptor::{Bound, Read, codec::archive::ArchiveCodec};
 use bigip_control::{Call, transport::file::Bytes};
 
 const TEXT: &str = include_str!("../../../../fixtures/objects/checkout.conf");

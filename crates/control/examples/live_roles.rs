@@ -20,7 +20,7 @@ use std::fmt::Write as _;
 use std::sync::Arc;
 
 use bigip_adaptor::port::{FENCE_GROUP, Outcome, Receipt, Recorder, Transactions, Unit};
-use bigip_adaptor::rest::RestCodec;
+use bigip_adaptor::codec::rest::RestCodec;
 use bigip_control::blocking::{Adaptor, Device, Profile, Providers};
 use bigip_control::{Call, Problem, Value, pool};
 use serde_json::json;

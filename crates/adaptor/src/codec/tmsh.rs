@@ -117,9 +117,9 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
 #[derive(Debug)]
 pub struct TmshCodec<C> {
     driver: TmshDriver<C>,
-    asm: Option<crate::asm::AsmCodec<std::sync::Arc<dyn bigip_transport::HttpExchange>>>,
-    shell: Option<crate::zonerunner::Carried>,
-    tmui: Option<crate::tmui::TmuiCodec>,
+    asm: Option<crate::codec::asm::AsmCodec<std::sync::Arc<dyn bigip_transport::HttpExchange>>>,
+    shell: Option<crate::codec::zonerunner::Carried>,
+    tmui: Option<crate::codec::tmui::TmuiCodec>,
 }
 
 /// The shell through tmsh: `run util bash -c`, which gives exit status 0
@@ -129,7 +129,7 @@ pub struct TmshCodec<C> {
 /// as a refusal of tmsh, and a tool of the name server writes warnings there.
 struct ViaTmsh<'d, C>(&'d TmshDriver<C>);
 
-impl<C: TmshCarrier> crate::zonerunner::Shell for ViaTmsh<'_, C> {
+impl<C: TmshCarrier> crate::codec::zonerunner::Shell for ViaTmsh<'_, C> {
     fn sh(
         &self,
         call: &Call,
@@ -141,7 +141,7 @@ impl<C: TmshCarrier> crate::zonerunner::Shell for ViaTmsh<'_, C> {
         const TRAILER: &str = "__bigip_shell_status=";
         let script = format!(
             "exec 2>&1; ( {} ); printf '\\n{TRAILER}%s\\n' \"$?\"\n",
-            crate::zonerunner::inline(command, input)
+            crate::codec::zonerunner::inline(command, input)
         );
         // tmsh breaks some quoted forms of the shell, such as a command
         // substitution in double quotes, so the script goes as base64.
@@ -253,7 +253,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
     /// only the Configuration utility writes. Without one, a change to such
     /// an item is refused.
     #[must_use]
-    pub fn with_tmui(mut self, tmui: crate::tmui::TmuiCodec) -> Self {
+    pub fn with_tmui(mut self, tmui: crate::codec::tmui::TmuiCodec) -> Self {
         self.tmui = Some(tmui);
         self
     }
@@ -286,17 +286,17 @@ impl<C: TmshCarrier> TmshCodec<C> {
         mut self,
         carrier: std::sync::Arc<dyn bigip_transport::ShellCarrier>,
     ) -> Self {
-        self.shell = Some(crate::zonerunner::Carried(carrier));
+        self.shell = Some(crate::codec::zonerunner::Carried(carrier));
         self
     }
 
     /// Runs `f` with the `ZoneRunner` codec over the shell of this profile.
-    fn zonerunner<R>(&self, f: impl FnOnce(&crate::zonerunner::ZoneRunner<'_>) -> R) -> R {
+    fn zonerunner<R>(&self, f: impl FnOnce(&crate::codec::zonerunner::ZoneRunner<'_>) -> R) -> R {
         if let Some(shell) = &self.shell {
-            f(&crate::zonerunner::ZoneRunner::new(shell))
+            f(&crate::codec::zonerunner::ZoneRunner::new(shell))
         } else {
             let shell = ViaTmsh(&self.driver);
-            f(&crate::zonerunner::ZoneRunner::new(&shell))
+            f(&crate::codec::zonerunner::ZoneRunner::new(&shell))
         }
     }
 
@@ -305,13 +305,13 @@ impl<C: TmshCarrier> TmshCodec<C> {
     /// fields and has no bulk task.
     #[must_use]
     pub fn with_asm(mut self, carrier: std::sync::Arc<dyn bigip_transport::HttpExchange>) -> Self {
-        self.asm = Some(crate::asm::AsmCodec::new(carrier));
+        self.asm = Some(crate::codec::asm::AsmCodec::new(carrier));
         self
     }
 
     fn asm_or_refuse(
         &self,
-    ) -> Result<&crate::asm::AsmCodec<std::sync::Arc<dyn bigip_transport::HttpExchange>>, Problem>
+    ) -> Result<&crate::codec::asm::AsmCodec<std::sync::Arc<dyn bigip_transport::HttpExchange>>, Problem>
     {
         self.asm.as_ref().ok_or_else(|| {
             Problem::new(
@@ -378,9 +378,9 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             .names
             .iter()
             .filter(|key| {
-                !crate::zonerunner::is_zonerunner(&key.kind) && !crate::tmui::is_tmui(&key.kind)
+                !crate::codec::zonerunner::is_zonerunner(&key.kind) && !crate::codec::tmui::is_tmui(&key.kind)
             })
-            .partition(|key| self.asm.is_some() && crate::asm::is_waf(&key.kind));
+            .partition(|key| self.asm.is_some() && crate::codec::asm::is_waf(&key.kind));
         if let Some(waf) = &self.asm {
             for key in waf_names {
                 waf.read_into(call, key, &mut batch)
@@ -425,7 +425,7 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
         for kind in plan
             .kinds
             .iter()
-            .filter(|k| !k.as_str().starts_with("zonerunner ") && !crate::tmui::is_tmui(k))
+            .filter(|k| !k.as_str().starts_with("zonerunner ") && !crate::codec::tmui::is_tmui(k))
         {
             // tmsh lists a family, such as `ltm monitor`, as nothing: each
             // kind in it is listed alone.
@@ -1188,30 +1188,30 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
 
     fn owns(&self, unit: &Unit) -> bool {
         let tmsh = [ROUTE, MERGE_ROUTE, crate::copy::GENERATION_ROUTE];
-        let waf = [crate::asm::ROUTE, crate::copy::WAF_COPY_ROUTE];
+        let waf = [crate::codec::asm::ROUTE, crate::copy::WAF_COPY_ROUTE];
         let route = unit.route.as_str();
         (tmsh.contains(&route) && !unit.steps.iter().any(|s| matches!(s, Step::Rest { .. })))
             || (waf.contains(&route) && self.asm.is_some())
-            || crate::zonerunner::owns(unit)
-            || (crate::tmui::owns(unit) && self.tmui.is_some())
+            || crate::codec::zonerunner::owns(unit)
+            || (crate::codec::tmui::owns(unit) && self.tmui.is_some())
     }
 
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
-        let (tmui, rest) = crate::rest::split_by(change, |key| crate::tmui::is_tmui(&key.kind));
+        let (tmui, rest) = crate::codec::rest::split_by(change, |key| crate::codec::tmui::is_tmui(&key.kind));
         if self.tmui.is_none() {
-            crate::tmui::refuse(&tmui)?;
+            crate::codec::tmui::refuse(&tmui)?;
         }
         let (zonerunner, rest) =
-            crate::rest::split_by(&rest, |key| crate::zonerunner::is_zonerunner(&key.kind));
-        let (waf, rest) = crate::rest::split_by(&rest, |key| crate::asm::is_waf(&key.kind));
+            crate::codec::rest::split_by(&rest, |key| crate::codec::zonerunner::is_zonerunner(&key.kind));
+        let (waf, rest) = crate::codec::rest::split_by(&rest, |key| crate::codec::asm::is_waf(&key.kind));
         let mut out = units(&rest)?;
         if !zonerunner.operations.is_empty() {
-            out.extend(crate::zonerunner::units(&zonerunner)?);
+            out.extend(crate::codec::zonerunner::units(&zonerunner)?);
         }
-        out.extend(crate::tmui::units(&tmui)?);
+        out.extend(crate::codec::tmui::units(&tmui)?);
         if !waf.operations.is_empty() {
             self.asm_or_refuse()?;
-            out.extend(crate::asm::units(&waf)?);
+            out.extend(crate::codec::asm::units(&waf)?);
         }
         Ok(out)
     }
@@ -1224,22 +1224,22 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         attempt: &str,
         recorder: &dyn Recorder,
     ) -> Outcome {
-        if crate::zonerunner::owns(unit) {
+        if crate::codec::zonerunner::owns(unit) {
             return self.zonerunner(|zr| zr.submit(call, unit, attempt, recorder, self));
         }
-        if let (true, Some(tmui)) = (crate::tmui::owns(unit), &self.tmui) {
+        if let (true, Some(tmui)) = (crate::codec::tmui::owns(unit), &self.tmui) {
             return tmui.submit(call, unit, attempt, recorder, self);
         }
         let merge = matches!(unit.steps.as_slice(), [Step::TmshMerge { .. }]);
         if let Some(refused) =
-            crate::port::unguarded(unit).filter(|_| merge || unit.route == crate::asm::ROUTE)
+            crate::port::unguarded(unit).filter(|_| merge || unit.route == crate::codec::asm::ROUTE)
         {
             return refused;
         }
         if let Some(staged) = self.stage(call, unit, attempt) {
             return staged;
         }
-        if unit.route == crate::asm::ROUTE {
+        if unit.route == crate::codec::asm::ROUTE {
             return match self.asm_or_refuse() {
                 Ok(waf) => waf.submit(call, unit, attempt, recorder),
                 Err(cause) => Outcome::NotCommitted {
@@ -1337,15 +1337,15 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         attempt: &str,
         receipt: Option<&Receipt>,
     ) -> Outcome {
-        if crate::zonerunner::owns(unit) {
+        if crate::codec::zonerunner::owns(unit) {
             return self.zonerunner(|zr| zr.resolve(call, unit, attempt, self));
         }
-        if let (true, Some(tmui)) = (crate::tmui::owns(unit), &self.tmui) {
+        if let (true, Some(tmui)) = (crate::codec::tmui::owns(unit), &self.tmui) {
             return tmui.resolve(call, unit, attempt, receipt, self, &|call| {
                 self.request_limit(call)
             });
         }
-        if unit.route == crate::asm::ROUTE
+        if unit.route == crate::codec::asm::ROUTE
             && let Some(waf) = &self.asm
         {
             return waf.resolve(call, unit, attempt, receipt);
@@ -1390,7 +1390,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
     }
 
     fn revoke(&self, call: &Call, unit: &Unit, _receipt: Option<&Receipt>) -> Result<(), Problem> {
-        if crate::zonerunner::owns(unit) {
+        if crate::codec::zonerunner::owns(unit) {
             return self.zonerunner(|zr| zr.revoke(call, unit));
         }
         // A `cli transaction` whose session closed before `submit` is gone.
@@ -1430,7 +1430,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
     fn release(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
         // ZoneRunner has no fence to remove: its fence is a prerequisite or
         // a digest.
-        if crate::zonerunner::owns(unit) || crate::tmui::owns(unit) {
+        if crate::codec::zonerunner::owns(unit) || crate::codec::tmui::owns(unit) {
             return Ok(());
         }
         // The old copies go after the window. A copy that stays is one that
@@ -1438,7 +1438,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         if unit.route == crate::copy::WAF_COPY_ROUTE {
             let _ = self.remove_old_copies(call, unit);
         }
-        if unit.route == crate::asm::ROUTE {
+        if unit.route == crate::codec::asm::ROUTE {
             return self.asm_or_refuse()?.release(call, unit);
         }
         if unit.fence.is_empty() {

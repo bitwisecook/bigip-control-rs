@@ -24,7 +24,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::Arc;
 
-use bigip_adaptor::{Bound, Read, View, load, rest::RestCodec, tmsh::TmshCodec};
+use bigip_adaptor::{Bound, Read, View, load, codec::rest::RestCodec, codec::tmsh::TmshCodec};
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_driver_rest::RestDriver;
 use bigip_object::ObjectRef;

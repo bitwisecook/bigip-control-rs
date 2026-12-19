@@ -9,7 +9,7 @@ mod support;
 use std::sync::Arc;
 
 use bigip_adaptor::{
-    Bound, Read, View, archive::ArchiveCodec, load, rest::RestCodec, tmsh::TmshCodec,
+    Bound, Read, View, codec::archive::ArchiveCodec, load, codec::rest::RestCodec, codec::tmsh::TmshCodec,
 };
 use bigip_call::Call;
 use bigip_driver_rest::RestDriver;

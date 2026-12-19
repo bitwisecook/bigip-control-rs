@@ -250,7 +250,7 @@ impl Appliance {
         }
         // A merge stages only new names.
         for unit in preview.units_for_execution() {
-            crate::tmsh::check_merge(unit)
+            crate::codec::tmsh::check_merge(unit)
                 .map_err(|problem| problem.operation("adaptor.qualify"))?;
         }
         // The roles of the account, before any read of the device.
@@ -470,7 +470,7 @@ pub fn preview(
     } else {
         let mut plan = plan(baselines, edits);
         let activations = activations(edits, &mut plan);
-        let units = crate::rest::units(&change(baselines, &plan)).unwrap_or_default();
+        let units = crate::codec::rest::units(&change(baselines, &plan)).unwrap_or_default();
         let units = crate::cycle::arrange_with(baselines, units, false, &activations)
             .unwrap_or_else(|problem| {
                 plan.blockers.push(problem);

@@ -21,7 +21,7 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
 use bigip_adaptor::port::{Outcome, Receipt, Recorder};
-use bigip_adaptor::rest::{ROUTE, RestCodec};
+use bigip_adaptor::codec::rest::{ROUTE, RestCodec};
 use bigip_control::blocking::{Adaptor, Profile, Providers};
 use bigip_control::{Call, Error, Problem, pool};
 use serde_json::json;

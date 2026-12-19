@@ -380,7 +380,7 @@ pub fn arrange_with(
             Apply::Publish => out.extend(drafted(baselines, cycle, unit)?),
             // The WAF service takes the apply as the last request of the
             // bulk task of the stores, so both commit together.
-            Apply::Task if unit.route == crate::asm::ROUTE && !unit.operations.is_empty() => {
+            Apply::Task if unit.route == crate::codec::asm::ROUTE && !unit.operations.is_empty() => {
                 pending(baselines, cycle, &unit.key)?;
                 let attached = baselines.get(&unit.key).is_some_and(crate::copy::attached);
                 if attached && by_copy(&unit.key, cycle) {
@@ -449,7 +449,7 @@ pub fn arrange_with(
             .or_else(|| active_field(baselines, cycle, &owner))
             .or(staged.then_some(0));
         let apply = match driver {
-            Driver::Rest => crate::rest::access_apply_unit(owner.clone(), active),
+            Driver::Rest => crate::codec::rest::access_apply_unit(owner.clone(), active),
             Driver::Tmsh => tmsh_increment(owner.clone(), active),
         };
         out.insert(at, apply);
@@ -654,9 +654,9 @@ impl AccessCopy {
         let source = self.source.name.as_deref().unwrap_or_default();
         let copy = self.copy.name.as_deref().unwrap_or_default();
         let route = if tmsh {
-            crate::tmsh::ROUTE
+            crate::codec::tmsh::ROUTE
         } else {
-            crate::rest::OBJECT_ROUTE
+            crate::codec::rest::OBJECT_ROUTE
         };
         let mut out: Vec<Unit> = crate::copy::access::access_users(baselines, source)
             .into_iter()
@@ -746,9 +746,9 @@ fn waf_copied(
         let digest = format!("{copy_name} {}", baseline.map_or(0, |o| o.parts.len()));
         // The steps change the draft, which the switch publishes.
         let route = if tmsh {
-            crate::tmsh::ROUTE
+            crate::codec::tmsh::ROUTE
         } else {
-            crate::rest::OBJECT_ROUTE
+            crate::codec::rest::OBJECT_ROUTE
         };
         let retarget = Unit {
             key: policy.clone(),
@@ -810,7 +810,7 @@ fn rekeyed(mut unit: Unit, source: &ObjectRef, copy: &ObjectRef) -> Unit {
 /// nothing stored.
 /// A WAF bulk unit with the apply of its policy as its last request.
 fn applied_in_task(mut unit: Unit) -> Unit {
-    unit.steps.push(crate::asm::apply_step());
+    unit.steps.push(crate::codec::asm::apply_step());
     unit.needs.push(Need {
         operation: "apply".into(),
         kind: unit.key.kind.path(),
@@ -981,7 +981,7 @@ fn create_draft(unit: &Unit, driver: Driver, owner_name: &str) -> Unit {
             method: "PATCH".into(),
             path: format!(
                 "{}?options=create-draft",
-                crate::rest::RestCodec::<crate::preview::NoExchange>::object_path(owner)
+                crate::codec::rest::RestCodec::<crate::preview::NoExchange>::object_path(owner)
             ),
             body: json!({}),
         },
@@ -1017,12 +1017,12 @@ fn to_draft(step: &mut Step, owner: &ObjectRef, owner_name: &str, draft_name: &s
     match step {
         Step::Rest { method, path, body } => {
             let owner_path =
-                crate::rest::RestCodec::<crate::preview::NoExchange>::object_path(owner);
+                crate::codec::rest::RestCodec::<crate::preview::NoExchange>::object_path(owner);
             if let Some(rest) = path.strip_prefix(&owner_path) {
                 let draft = ObjectRef::new(owner.kind.clone(), draft_name);
                 *path = format!(
                     "{}{rest}",
-                    crate::rest::RestCodec::<crate::preview::NoExchange>::object_path(&draft)
+                    crate::codec::rest::RestCodec::<crate::preview::NoExchange>::object_path(&draft)
                 );
             } else if method == "POST"
                 && let Some(object) = body.as_object_mut()
@@ -1061,7 +1061,7 @@ fn tmsh_increment(owner: ObjectRef, active: Option<u64>) -> Unit {
                 owner.kind.as_str()
             ),
         }],
-        route: crate::tmsh::ROUTE.into(),
+        route: crate::codec::tmsh::ROUTE.into(),
         guarantee: Guarantee::AtomicFenced,
         baseline: active,
         baseline_digest: digest,
@@ -1069,7 +1069,7 @@ fn tmsh_increment(owner: ObjectRef, active: Option<u64>) -> Unit {
         needs: vec![Need {
             kind: owner.kind.path(),
             operation: "apply".into(),
-            route: crate::tmsh::ROUTE.into(),
+            route: crate::codec::tmsh::ROUTE.into(),
         }],
         operations: vec![],
         key: owner,

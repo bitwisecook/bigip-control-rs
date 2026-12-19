@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use bigip_adaptor::{Bound, Read, Source as Codec, archive::ArchiveCodec, rest::RestCodec};
+use bigip_adaptor::{Bound, Read, Source as Codec, codec::archive::ArchiveCodec, codec::rest::RestCodec};
 use bigip_control::{
     Call, Class, Credentials, Delivery, Problem,
     api::Api,

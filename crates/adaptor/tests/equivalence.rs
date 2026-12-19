@@ -9,7 +9,7 @@ mod support;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use bigip_adaptor::{Bound, Read, View, archive::ArchiveCodec, load, rest::RestCodec};
+use bigip_adaptor::{Bound, Read, View, codec::archive::ArchiveCodec, load, codec::rest::RestCodec};
 use bigip_call::{Call, Class, Problem};
 use bigip_object::{FieldState, ObjectRef, Value};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};

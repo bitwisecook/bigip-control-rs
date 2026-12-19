@@ -15,8 +15,8 @@ use std::sync::Arc;
 
 use bigip_adaptor::ordered::{Driver, Ordered};
 use bigip_adaptor::port::{ChangeSet, Outcome, Receipt, Recorder, Step, Transactions, Unit};
-use bigip_adaptor::rest::{RestCodec, pool};
-use bigip_adaptor::tmsh::TmshCodec;
+use bigip_adaptor::codec::rest::{RestCodec, pool};
+use bigip_adaptor::codec::tmsh::TmshCodec;
 use bigip_adaptor::{Appliance, Batch, Bound, DeviceIdentity, ReadPlan, Source, Writes};
 use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Problem};

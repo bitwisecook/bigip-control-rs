@@ -115,14 +115,14 @@ fn read_set(set: &ConfigSet, plan: &ReadPlan) -> Batch {
         .config()
         .zip(&folders)
         .filter_map(|(file, folder)| {
-            Some(crate::tmsh::TextFile {
+            Some(crate::codec::tmsh::TextFile {
                 text: file.text()?,
                 folder,
                 path: (set.format != Format::Scf).then_some(file.path.as_str()),
             })
         })
         .collect();
-    let mut batch = crate::tmsh::read_files(&files, &plan, "archive");
+    let mut batch = crate::codec::tmsh::read_files(&files, &plan, "archive");
     // A saved configuration does not have the fields that the device sets.
     // The archive gives the facts of a certificate from its file.
     #[cfg(feature = "certificates")]

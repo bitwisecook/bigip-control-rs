@@ -8,7 +8,7 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use bigip_adaptor::rest::RestCodec;
+use bigip_adaptor::codec::rest::RestCodec;
 use bigip_adaptor::{Appliance, Bound, Writes};
 use bigip_call::Call;
 use bigip_execution::{Executor, MemoryStore, RunState};

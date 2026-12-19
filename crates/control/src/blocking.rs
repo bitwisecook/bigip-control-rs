@@ -30,10 +30,10 @@ use bigip_adaptor::access::{self, AccountRef};
 use bigip_adaptor::appliance::AccessReader;
 use bigip_adaptor::ordered::{Driver, Ordered};
 use bigip_adaptor::port::Unit;
-use bigip_adaptor::rest::RestCodec;
-use bigip_adaptor::tmsh::TmshCodec;
+use bigip_adaptor::codec::rest::RestCodec;
+use bigip_adaptor::codec::tmsh::TmshCodec;
 use bigip_adaptor::{
-    Appliance, Bound, ObservationSource, Preview, Read, Source, View, Writes, archive::ArchiveCodec,
+    Appliance, Bound, ObservationSource, Preview, Read, Source, View, Writes, codec::archive::ArchiveCodec,
 };
 use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Conflict, Error, Problem, RunRef};
@@ -75,7 +75,7 @@ pub struct Profile {
     account: Option<Box<str>>,
     asm: Option<Arc<dyn bigip_transport::HttpExchange>>,
     shell: Option<Arc<dyn bigip_transport::ShellCarrier>>,
-    tmui: Option<bigip_adaptor::tmui::TmuiCodec>,
+    tmui: Option<bigip_adaptor::codec::tmui::TmuiCodec>,
 }
 
 #[derive(Clone)]
@@ -117,7 +117,7 @@ impl Profile {
         origin: &str,
     ) -> Self {
         let exchange: Arc<dyn HttpExchange> = Arc::new(exchange);
-        self.tmui = Some(bigip_adaptor::tmui::TmuiCodec::new(
+        self.tmui = Some(bigip_adaptor::codec::tmui::TmuiCodec::new(
             bigip_driver_tmui::TmuiDriver::new(exchange, credentials).with_origin(origin),
         ));
         self

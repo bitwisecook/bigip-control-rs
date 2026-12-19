@@ -885,7 +885,7 @@ fn the_rest_codec_refuses_zonerunner() {
             Change::Set(text_value("x")),
         )],
     };
-    let codec = crate::rest::RestCodec::new(crate::preview::NoExchange);
+    let codec = crate::codec::rest::RestCodec::new(crate::preview::NoExchange);
     let error = crate::port::Transactions::units(&codec, &set).expect_err("refused");
     assert_eq!(error.code, "bigip.zonerunner.driver");
 }

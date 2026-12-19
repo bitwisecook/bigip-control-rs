@@ -12,7 +12,7 @@ use bigip_adaptor::access::{Access, AccountRef, LoginShell, Partition};
 use bigip_adaptor::port::{
     FENCE_GROUP, Fence, Guarantee, Outcome, Receipt, Recorder, Transactions,
 };
-use bigip_adaptor::rest::{RestCodec, pool};
+use bigip_adaptor::codec::rest::{RestCodec, pool};
 use bigip_adaptor::{Appliance, Bound, Preview, Writes};
 use bigip_call::{Call, Class, Problem};
 use bigip_execution::{Executor, MemoryStore, RunState};
@@ -89,7 +89,7 @@ fn a_manager_makes_a_data_group_for_each_fence() {
         "{}",
         unit.fence
     );
-    assert_eq!(unit.route, bigip_adaptor::rest::ROUTE, "the whole pool");
+    assert_eq!(unit.route, bigip_adaptor::codec::rest::ROUTE, "the whole pool");
 }
 
 #[test]
@@ -162,7 +162,7 @@ fn an_operator_has_no_fence_and_promises_only_each_step() {
     assert_eq!(unit.fence_form(), Fence::None);
     // An operator cannot write the ratio, so the unit writes only the
     // session of the one member.
-    assert_eq!(unit.route, bigip_adaptor::rest::MEMBER_ROUTE);
+    assert_eq!(unit.route, bigip_adaptor::codec::rest::MEMBER_ROUTE);
     assert_eq!(unit.footprint, [format!("{POOL}.members.{WEB1}")]);
     let Some(bigip_adaptor::port::Step::Rest { path, body, .. }) = unit.steps.first() else {
         panic!("{:?}", unit.steps)

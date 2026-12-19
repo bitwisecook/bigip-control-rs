@@ -51,7 +51,7 @@ fn tmsh_units(
         baselines: baselines.values().cloned().collect(),
         operations: plan.operations,
     };
-    arrange(baselines, crate::tmsh::units(&change)?, true)
+    arrange(baselines, crate::codec::tmsh::units(&change)?, true)
 }
 
 fn natives(units: &[Unit]) -> Vec<Vec<String>> {
@@ -229,7 +229,7 @@ fn an_item_change_finds_its_profile_and_adds_one_apply() {
     // Two stores, then one apply of the profile from its active generation.
     assert_eq!(units.len(), 3);
     assert_eq!(units[2].key, profile);
-    assert_eq!(units[2].route, crate::rest::ACCESS_APPLY_ROUTE);
+    assert_eq!(units[2].route, crate::codec::rest::ACCESS_APPLY_ROUTE);
     assert_eq!(units[2].baseline, Some(3));
     assert_eq!(
         units[2].steps[0].native(),
@@ -246,7 +246,7 @@ fn a_profile_setting_is_inside_the_cycle_without_evidence() {
         &[set(&profile, "inactivity-timeout", Value::Integer(600))],
     );
     assert_eq!(units.len(), 2);
-    assert_eq!(units[1].route, crate::rest::ACCESS_APPLY_ROUTE);
+    assert_eq!(units[1].route, crate::codec::rest::ACCESS_APPLY_ROUTE);
 }
 
 #[test]

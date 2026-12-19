@@ -65,24 +65,19 @@ pub mod steps {
 
 pub mod access;
 pub mod appliance;
-pub mod archive;
+pub mod codec;
 pub mod audit;
 pub mod content;
 pub mod copy;
 pub mod cycle;
 pub mod declared;
 pub mod files;
-pub mod tmui;
 pub mod lock;
 pub mod ordered;
 pub mod port;
 pub mod preview;
-pub mod rest;
 pub mod stats;
 pub mod tls;
-pub mod tmsh;
-pub mod asm;
-pub mod zonerunner;
 
 /// The native message ID of a refusal because an object exists.
 pub(crate) const EXISTS_ID: &str = "01020066";

@@ -23,7 +23,7 @@ use serde_json::{Value as Json, json};
 
 use crate::lock::GroupChange;
 use crate::port::{Evidence, Guarantee, Need, Outcome, Proof, Step, Unit, next_check};
-use crate::asm::AsmCodec;
+use crate::codec::asm::AsmCodec;
 
 pub mod access;
 
@@ -209,7 +209,7 @@ fn resolve(
 /// virtual servers of an access profile.
 #[must_use]
 pub fn user_kinds(kind: &bigip_object::Kind) -> Vec<bigip_object::Kind> {
-    if crate::asm::is_waf(kind) {
+    if crate::codec::asm::is_waf(kind) {
         return vec![bigip_object::Kind::new("ltm/policy")];
     }
     match crate::cycle::cycle_of(kind) {
@@ -348,7 +348,7 @@ pub fn retarget_step(policy: &ObjectRef, rule: &str, action: &str, waf: &str, tm
             method: "PATCH".into(),
             path: format!(
                 "{}/rules/{rule}/actions/{action}",
-                crate::rest::RestCodec::<crate::preview::NoExchange>::object_path(policy)
+                crate::codec::rest::RestCodec::<crate::preview::NoExchange>::object_path(policy)
             ),
             body: json!({"policy": waf}),
         }
@@ -414,7 +414,7 @@ impl<X: HttpExchange> AsmCodec<X> {
             "format": "json",
             "inline": true,
             "minimal": true,
-            "policyReference": {"link": format!("https://localhost{}/{id}", crate::asm::POLICIES)},
+            "policyReference": {"link": format!("https://localhost{}/{id}", crate::codec::asm::POLICIES)},
         });
         let document = match self.task(call, EXPORT_PATH, &export) {
             Ok(task) => task["result"]["file"]
@@ -459,7 +459,7 @@ impl<X: HttpExchange> AsmCodec<X> {
         let running =
             match &imports {
                 Ok(tasks) => tasks["items"].as_array().into_iter().flatten().any(|t| {
-                    t["fullPath"].as_str() == Some(copy) && !crate::asm::is_final(t)
+                    t["fullPath"].as_str() == Some(copy) && !crate::codec::asm::is_final(t)
                 }),
                 Err(cause) if cause.class == Class::NotFound => false,
                 Err(cause) => return in_doubt(cause.clone()),
@@ -508,7 +508,7 @@ impl<X: HttpExchange> AsmCodec<X> {
     ) -> Result<(), Problem> {
         let listed = self.driver().get(
             call,
-            &format!("{}?%24select=fullPath", crate::asm::POLICIES),
+            &format!("{}?%24select=fullPath", crate::codec::asm::POLICIES),
         )?;
         for name in old_copies(&listed, logical, keep) {
             self.remove_copy(call, &name)?;
@@ -525,7 +525,7 @@ impl<X: HttpExchange> AsmCodec<X> {
         let Some(id) = self.policy_id(call, copy)? else {
             return Ok(());
         };
-        let path = format!("{}/{id}", crate::asm::POLICIES);
+        let path = format!("{}/{id}", crate::codec::asm::POLICIES);
         let policy = self.driver().get(
             call,
             &format!("{path}?%24select=virtualServers,manualVirtualServers"),
@@ -555,13 +555,13 @@ impl<X: HttpExchange> AsmCodec<X> {
             return Ok(());
         };
         let link = json!({"policyReference": {
-            "link": format!("https://localhost{}/{id}", crate::asm::POLICIES)
+            "link": format!("https://localhost{}/{id}", crate::codec::asm::POLICIES)
         }});
         let modified = || -> Result<bool, Problem> {
-            let path = format!("{}/{id}?%24select=isModified", crate::asm::POLICIES);
+            let path = format!("{}/{id}?%24select=isModified", crate::codec::asm::POLICIES);
             Ok(self.driver().get(call, &path)?["isModified"].as_bool() == Some(true))
         };
-        self.task(call, crate::asm::APPLY_PATH, &link)?;
+        self.task(call, crate::codec::asm::APPLY_PATH, &link)?;
         let start = std::time::Instant::now();
         while !modified()? {
             if start.elapsed() >= SETTLE {
@@ -570,7 +570,7 @@ impl<X: HttpExchange> AsmCodec<X> {
             call.check()?;
             std::thread::sleep(std::time::Duration::from_secs(1));
         }
-        self.task(call, crate::asm::APPLY_PATH, &link)?;
+        self.task(call, crate::codec::asm::APPLY_PATH, &link)?;
         Ok(())
     }
 
@@ -581,15 +581,15 @@ impl<X: HttpExchange> AsmCodec<X> {
             .driver()
             .send(call, &request, crate::steps::WAF_TASK.class)?;
         let id = task["id"].as_str().unwrap_or_default().to_owned();
-        let task = if crate::asm::is_final(&task) {
+        let task = if crate::codec::asm::is_final(&task) {
             task
         } else {
             self.driver()
-                .follow(call, &format!("{path}/{id}"), FOLLOW, crate::asm::is_final)?
+                .follow(call, &format!("{path}/{id}"), FOLLOW, crate::codec::asm::is_final)?
         };
         // The service keeps each task, with the whole policy document,
         // until a client deletes it.
-        if crate::asm::is_final(&task) && !id.is_empty() {
+        if crate::codec::asm::is_final(&task) && !id.is_empty() {
             let request = HttpRequest::new("DELETE", format!("{path}/{id}"));
             let _ = self
                 .driver()

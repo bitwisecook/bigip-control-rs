@@ -12,7 +12,7 @@ use std::{
 };
 
 use bigip_adaptor::Call;
-use bigip_adaptor::{Bound, Read as Load, archive::OpenedArchive};
+use bigip_adaptor::{Bound, Read as Load, codec::archive::OpenedArchive};
 use bigip_archive::{
     open::{ConfigSet, Error as OpenError, Limits, Options, Scope, open},
     ucs::ConfigMember,

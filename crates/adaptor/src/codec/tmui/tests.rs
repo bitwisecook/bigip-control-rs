@@ -643,13 +643,13 @@ fn a_profile_without_a_gui_driver_refuses_an_item_of_the_gui() {
         baselines: vec![],
         operations: vec![create("/Common/f1")],
     };
-    let rest = crate::rest::RestCodec::new(Fake::default());
+    let rest = crate::codec::rest::RestCodec::new(Fake::default());
     let problem = crate::port::Transactions::units(&rest, &set).unwrap_err();
     assert_eq!(
         (problem.class, problem.code.as_str()),
         (Class::Unsupported, "bigip.tmui.driver")
     );
-    let with = crate::rest::RestCodec::new(Fake::default()).with_tmui(codec(&Fake::default()));
+    let with = crate::codec::rest::RestCodec::new(Fake::default()).with_tmui(codec(&Fake::default()));
     let units = crate::port::Transactions::units(&with, &set).expect("the units");
     assert!(crate::port::Transactions::owns(&with, &units[0]));
 }
