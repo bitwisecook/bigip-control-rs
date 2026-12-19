@@ -1682,26 +1682,6 @@ impl HttpExchange for Device {
     }
 }
 
-/// The WAF service of the fixture, as a WAF shell gives it: the same policies
-/// as the REST routes.
-impl bigip_transport::WafExchange for Device {
-    fn exchange(
-        &self,
-        call: &Call,
-        request: &bigip_transport::WafRequest,
-    ) -> Result<bigip_transport::WafReply, Problem> {
-        let mut http = HttpRequest::new(&request.method, request.path.clone());
-        if let Some(body) = &request.body {
-            http.body = body.clone().into_bytes();
-        }
-        let reply = HttpExchange::exchange(self, call, &http)?;
-        Ok(bigip_transport::WafReply {
-            status: reply.status,
-            body: reply.body,
-        })
-    }
-}
-
 /// The records of `records VERB { NAME { data DATA } … }` in tmsh words.
 fn tmsh_records(words: &[&str]) -> BTreeMap<String, String> {
     let mut records = BTreeMap::new();

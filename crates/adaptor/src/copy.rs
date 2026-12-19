@@ -18,12 +18,12 @@ use std::collections::BTreeMap;
 
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_object::{FieldState, ObjectRef, Observation, Presence, Value};
-use bigip_transport::{WafExchange, WafRequest};
+use bigip_transport::{HttpExchange, HttpRequest};
 use serde_json::{Value as Json, json};
 
 use crate::lock::GroupChange;
 use crate::port::{Evidence, Guarantee, Need, Outcome, Proof, Step, Unit, next_check};
-use crate::waf::WafCodec;
+use crate::asm::AsmCodec;
 
 pub mod access;
 
@@ -209,7 +209,7 @@ fn resolve(
 /// virtual servers of an access profile.
 #[must_use]
 pub fn user_kinds(kind: &bigip_object::Kind) -> Vec<bigip_object::Kind> {
-    if crate::waf::is_waf(kind) {
+    if crate::asm::is_waf(kind) {
         return vec![bigip_object::Kind::new("ltm/policy")];
     }
     match crate::cycle::cycle_of(kind) {
@@ -365,7 +365,7 @@ fn bare() -> Evidence {
     }
 }
 
-impl<X: WafExchange> WafCodec<X> {
+impl<X: HttpExchange> AsmCodec<X> {
     /// Stages the copy that a unit of [`WAF_COPY_ROUTE`] names: an export of
     /// the source, then an import under the name of the copy. A copy that
     /// exists is the same content, so the stage is done.
@@ -386,7 +386,7 @@ impl<X: WafExchange> WafCodec<X> {
             body["source"].as_str().unwrap_or_default().to_owned(),
             body["fullPath"].as_str().unwrap_or_default().to_owned(),
         );
-        match self.driver().policy_id(call, &copy) {
+        match self.policy_id(call, &copy) {
             Ok(Some(_)) => {
                 return Outcome::Committed {
                     attempt: attempt.into(),
@@ -396,7 +396,7 @@ impl<X: WafExchange> WafCodec<X> {
             Ok(None) => {}
             Err(cause) => return not_sent(cause.operation("adaptor.stage")),
         }
-        let id = match self.driver().policy_id(call, &source) {
+        let id = match self.policy_id(call, &source) {
             Ok(Some(id)) => id,
             Ok(None) => {
                 return not_sent(Problem::new(
@@ -414,7 +414,7 @@ impl<X: WafExchange> WafCodec<X> {
             "format": "json",
             "inline": true,
             "minimal": true,
-            "policyReference": {"link": format!("https://localhost{}/{id}", bigip_driver_waf::POLICIES)},
+            "policyReference": {"link": format!("https://localhost{}/{id}", crate::asm::POLICIES)},
         });
         let document = match self.task(call, EXPORT_PATH, &export) {
             Ok(task) => task["result"]["file"]
@@ -459,7 +459,7 @@ impl<X: WafExchange> WafCodec<X> {
         let running =
             match &imports {
                 Ok(tasks) => tasks["items"].as_array().into_iter().flatten().any(|t| {
-                    t["fullPath"].as_str() == Some(copy) && !bigip_driver_waf::is_final(t)
+                    t["fullPath"].as_str() == Some(copy) && !crate::asm::is_final(t)
                 }),
                 Err(cause) if cause.class == Class::NotFound => false,
                 Err(cause) => return in_doubt(cause.clone()),
@@ -474,7 +474,7 @@ impl<X: WafExchange> WafCodec<X> {
                 .delivered(Delivery::MaybeDelivered),
             );
         }
-        match self.driver().policy_id(call, copy) {
+        match self.policy_id(call, copy) {
             Ok(Some(_)) => Outcome::Committed {
                 attempt: attempt.into(),
                 readback: bare(),
@@ -508,7 +508,7 @@ impl<X: WafExchange> WafCodec<X> {
     ) -> Result<(), Problem> {
         let listed = self.driver().get(
             call,
-            &format!("{}?%24select=fullPath", bigip_driver_waf::POLICIES),
+            &format!("{}?%24select=fullPath", crate::asm::POLICIES),
         )?;
         for name in old_copies(&listed, logical, keep) {
             self.remove_copy(call, &name)?;
@@ -522,10 +522,10 @@ impl<X: WafExchange> WafCodec<X> {
     /// # Errors
     /// The problem of the WAF service.
     pub fn remove_copy(&self, call: &Call, copy: &str) -> Result<(), Problem> {
-        let Some(id) = self.driver().policy_id(call, copy)? else {
+        let Some(id) = self.policy_id(call, copy)? else {
             return Ok(());
         };
-        let path = format!("{}/{id}", bigip_driver_waf::POLICIES);
+        let path = format!("{}/{id}", crate::asm::POLICIES);
         let policy = self.driver().get(
             call,
             &format!("{path}?%24select=virtualServers,manualVirtualServers"),
@@ -536,7 +536,7 @@ impl<X: WafExchange> WafCodec<X> {
         if used {
             return Ok(());
         }
-        let request = WafRequest::new("DELETE", &path);
+        let request = HttpRequest::new("DELETE", &path);
         match self
             .driver()
             .send(call, &request, crate::steps::WAF_COPY_DELETE.class)
@@ -551,17 +551,17 @@ impl<X: WafExchange> WafCodec<X> {
     /// apply settles it. The copy is not attached yet, so traffic does not
     /// see these applies.
     fn settle(&self, call: &Call, copy: &str) -> Result<(), Problem> {
-        let Some(id) = self.driver().policy_id(call, copy)? else {
+        let Some(id) = self.policy_id(call, copy)? else {
             return Ok(());
         };
         let link = json!({"policyReference": {
-            "link": format!("https://localhost{}/{id}", bigip_driver_waf::POLICIES)
+            "link": format!("https://localhost{}/{id}", crate::asm::POLICIES)
         }});
         let modified = || -> Result<bool, Problem> {
-            let path = format!("{}/{id}?%24select=isModified", bigip_driver_waf::POLICIES);
+            let path = format!("{}/{id}?%24select=isModified", crate::asm::POLICIES);
             Ok(self.driver().get(call, &path)?["isModified"].as_bool() == Some(true))
         };
-        self.task(call, crate::waf::APPLY_PATH, &link)?;
+        self.task(call, crate::asm::APPLY_PATH, &link)?;
         let start = std::time::Instant::now();
         while !modified()? {
             if start.elapsed() >= SETTLE {
@@ -570,27 +570,27 @@ impl<X: WafExchange> WafCodec<X> {
             call.check()?;
             std::thread::sleep(std::time::Duration::from_secs(1));
         }
-        self.task(call, crate::waf::APPLY_PATH, &link)?;
+        self.task(call, crate::asm::APPLY_PATH, &link)?;
         Ok(())
     }
 
     /// Starts a task and follows it until it ends.
     fn task(&self, call: &Call, path: &str, body: &Json) -> Result<Json, Problem> {
-        let request = WafRequest::new("POST", path).body(body.to_string());
+        let request = HttpRequest::new("POST", path).json(&body.to_string());
         let task = self
             .driver()
             .send(call, &request, crate::steps::WAF_TASK.class)?;
         let id = task["id"].as_str().unwrap_or_default().to_owned();
-        let task = if bigip_driver_waf::is_final(&task) {
+        let task = if crate::asm::is_final(&task) {
             task
         } else {
             self.driver()
-                .follow(call, &format!("{path}/{id}"), FOLLOW)?
+                .follow(call, &format!("{path}/{id}"), FOLLOW, crate::asm::is_final)?
         };
         // The service keeps each task, with the whole policy document,
         // until a client deletes it.
-        if bigip_driver_waf::is_final(&task) && !id.is_empty() {
-            let request = WafRequest::new("DELETE", format!("{path}/{id}"));
+        if crate::asm::is_final(&task) && !id.is_empty() {
+            let request = HttpRequest::new("DELETE", format!("{path}/{id}"));
             let _ = self
                 .driver()
                 .send(call, &request, crate::steps::WAF_TASK_DELETE.class);

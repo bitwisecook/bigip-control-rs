@@ -1,8 +1,10 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! The WAF codec: WAF policies and their parts over the WAF driver, through
-//! HTTPS or a device shell.
+//! The `asm` codec: WAF policies and their parts over the iControl REST
+//! driver, through HTTPS or a carrier of the `/mgmt/tm/asm` routes such as
+//! asm over shell. The driver pages, batches and follows tasks; this codec
+//! holds what knows the WAF service.
 //!
 //! - **Read.** A policy is found by its full path, then read with each
 //!   collection of parts in one batch. A part has the name that its key
@@ -20,10 +22,10 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use bigip_call::{Call, Class, Delivery, Problem};
-use bigip_driver_waf::{POLICIES, WafDriver, encode, is_final};
+use bigip_driver_rest::{RestDriver, encode};
 use bigip_object::{Activation, Applier, Form, Kind, ObjectRef, Observation, Unapplied};
 use bigip_planner::{Change, Operation};
-use bigip_transport::{WafExchange, WafRequest};
+use bigip_transport::{HttpExchange, HttpRequest};
 use serde_json::{Value as Json, json};
 
 use crate::port::{
@@ -48,24 +50,33 @@ pub const POLICY: &str = "{policy}";
 /// The size of a page of parts.
 const PAGE: usize = 500;
 
+/// The route of the WAF policies.
+pub const POLICIES: &str = "/mgmt/tm/asm/policies";
+
+/// True for a task of the WAF service that has a final status.
+#[must_use]
+pub fn is_final(task: &Json) -> bool {
+    matches!(task["status"].as_str(), Some("COMPLETED" | "FAILURE"))
+}
+
 /// True for the WAF policy and its parts.
 #[must_use]
 pub fn is_waf(kind: &Kind) -> bool {
     kind.as_str() == "asm policy" || kind.as_str().starts_with("asm policy ")
 }
 
-/// The WAF codec over one exchange.
-pub struct WafCodec<X> {
-    driver: Arc<WafDriver<X>>,
+/// The `asm` codec over the iControl REST driver of one carrier.
+pub struct AsmCodec<X> {
+    driver: Arc<RestDriver<X>>,
 }
 
-impl<X> std::fmt::Debug for WafCodec<X> {
+impl<X> std::fmt::Debug for AsmCodec<X> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("WafCodec").finish_non_exhaustive()
+        f.debug_struct("AsmCodec").finish_non_exhaustive()
     }
 }
 
-impl<X> Clone for WafCodec<X> {
+impl<X> Clone for AsmCodec<X> {
     fn clone(&self) -> Self {
         Self {
             driver: Arc::clone(&self.driver),
@@ -182,18 +193,48 @@ fn unreadable(message: String) -> Problem {
     Problem::new(Class::Invalid, "bigip.waf.reply", message).operation("adaptor.load")
 }
 
-impl<X: WafExchange> WafCodec<X> {
-    /// A codec over the exchange.
-    pub fn new(exchange: X) -> Self {
-        Self {
-            driver: Arc::new(WafDriver::new(exchange).with_classifier(crate::classify)),
-        }
+impl<X: HttpExchange> AsmCodec<X> {
+    /// A codec over a carrier of the `/mgmt/tm/asm` routes, such as asm over
+    /// shell.
+    pub fn new(carrier: X) -> Self {
+        Self::over(Arc::new(
+            RestDriver::new(carrier).with_classifier(crate::classify),
+        ))
+    }
+
+    /// A codec over the REST driver of a session.
+    #[must_use]
+    pub fn over(driver: Arc<RestDriver<X>>) -> Self {
+        Self { driver }
     }
 
     /// The driver.
     #[must_use]
-    pub fn driver(&self) -> &WafDriver<X> {
+    pub fn driver(&self) -> &RestDriver<X> {
         &self.driver
+    }
+
+    /// The identifier that the service gave the policy with the full path,
+    /// or `None` when there is no such policy.
+    ///
+    /// # Errors
+    /// The problem of the driver.
+    pub fn policy_id(&self, call: &Call, full_path: &str) -> Result<Option<String>, Problem> {
+        let filter = format!("fullPath eq '{full_path}'");
+        let reply = self.driver.get(
+            call,
+            &format!(
+                "{POLICIES}?%24filter={}&%24select=id,fullPath",
+                encode(&filter)
+            ),
+        )?;
+        Ok(reply["items"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|item| item["fullPath"] == full_path)
+            .and_then(|item| item["id"].as_str())
+            .map(str::to_owned))
     }
 
     /// Reads one policy with its parts into the batch, or records it absent.
@@ -217,7 +258,7 @@ impl<X: WafExchange> WafCodec<X> {
             return Ok(());
         }
         let name = key.name.as_deref().unwrap_or_default();
-        let Some(id) = self.driver.policy_id(call, name)? else {
+        let Some(id) = self.policy_id(call, name)? else {
             batch.absent.push(key.clone());
             return Ok(());
         };
@@ -543,7 +584,7 @@ fn bare() -> Evidence {
     }
 }
 
-impl<X: WafExchange> WafCodec<X> {
+impl<X: HttpExchange> AsmCodec<X> {
     /// The steps with the identifiers of the policy and its parts in place
     /// of the placeholders.
     fn resolved(&self, call: &Call, unit: &Unit) -> Result<Vec<Step>, Problem> {
@@ -552,7 +593,7 @@ impl<X: WafExchange> WafCodec<X> {
             return Ok(unit.steps.clone());
         }
         let name = unit.key.name.as_deref().unwrap_or_default();
-        let id = self.driver.policy_id(call, name)?.ok_or_else(|| {
+        let id = self.policy_id(call, name)?.ok_or_else(|| {
             Problem::new(
                 Class::NotFound,
                 "bigip.waf.policy",
@@ -696,7 +737,7 @@ impl<X: WafExchange> WafCodec<X> {
         }
         let body =
             json!({"isTransaction": true, "commands": Self::commands(unit, &steps, attempt)});
-        let request = WafRequest::new("POST", BULK_PATH).body(body.to_string());
+        let request = HttpRequest::new("POST", BULK_PATH).json(&body.to_string());
         let task = match self
             .driver
             .send(call, &request, crate::steps::WAF_TASK.class)
@@ -727,7 +768,7 @@ impl<X: WafExchange> WafCodec<X> {
             Ok(task)
         } else {
             self.driver
-                .follow(call, &format!("{BULK_PATH}/{id}"), FOLLOW)
+                .follow(call, &format!("{BULK_PATH}/{id}"), FOLLOW, is_final)
         };
         match task {
             Ok(task) => {
@@ -819,7 +860,7 @@ impl<X: WafExchange> WafCodec<X> {
     }
 
     fn unapplied(&self, call: &Call, key: &ObjectRef) -> Option<Unapplied> {
-        let id = self.driver.policy_id(call, key.name.as_deref()?).ok()??;
+        let id = self.policy_id(call, key.name.as_deref()?).ok()??;
         let reply = self
             .driver
             .get(call, &format!("{POLICIES}/{id}?%24select=isModified"))
@@ -933,7 +974,7 @@ impl<X: WafExchange> WafCodec<X> {
                 continue;
             }
             let id = task["id"].as_str().unwrap_or_default();
-            let request = WafRequest::new("DELETE", format!("{BULK_PATH}/{id}"));
+            let request = HttpRequest::new("DELETE", format!("{BULK_PATH}/{id}"));
             match self
                 .driver
                 .send(call, &request, crate::steps::WAF_TASK_DELETE.class)
@@ -946,7 +987,7 @@ impl<X: WafExchange> WafCodec<X> {
     }
 }
 
-impl<X: WafExchange> crate::Source for WafCodec<X> {
+impl<X: HttpExchange> crate::Source for AsmCodec<X> {
     fn identity(&self, _call: &Call) -> Result<crate::DeviceIdentity, Problem> {
         Err(Problem::new(
             Class::Unsupported,

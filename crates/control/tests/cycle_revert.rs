@@ -145,7 +145,7 @@ fn a_tmsh_profile_writes_a_waf_policy_through_its_waf_carrier() -> Result<(), Er
     let shell = blocking::Adaptor::open(
         [(
             "east-a",
-            Profile::tmsh(device.clone()).with_waf(device.clone()),
+            Profile::tmsh(device.clone()).with_asm(device.clone()),
         )],
         Providers::in_memory(),
     )?;

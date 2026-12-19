@@ -351,6 +351,98 @@ impl<E: HttpExchange> RestDriver<E> {
         self.send(call, &HttpRequest::new("GET", path), steps::READ.class)
     }
 
+    /// Reads paths in one exchange where the carrier can, such as one shell
+    /// command. A failed batch goes again as a whole, because it only reads.
+    ///
+    /// # Errors
+    /// The problem of the first path that failed.
+    pub fn get_all(&self, call: &Call, paths: &[String]) -> Result<Vec<Value>, Problem> {
+        let requests: Vec<HttpRequest> =
+            paths.iter().map(|p| HttpRequest::new("GET", p)).collect();
+        let mut tries = bigip_call::Retrying::new(call, steps::READ.class);
+        loop {
+            call.check()?;
+            self.breaker.check().map_err(|p| p.source(SOURCE))?;
+            match self.exchange.batch(call, &requests) {
+                Ok(replies) => {
+                    self.breaker.record(false);
+                    return replies.iter().map(|reply| self.body(reply)).collect();
+                }
+                Err(problem) => {
+                    self.breaker.record(problem.class == Class::Unavailable);
+                    if !tries.again(&problem, None) {
+                        return Err(tries.fail(problem).source(SOURCE));
+                    }
+                }
+            }
+        }
+    }
+
+    /// The JSON body of one reply of a batch, or its native error.
+    fn body(&self, reply: &HttpReply) -> Result<Value, Problem> {
+        if !(200..300).contains(&reply.status) {
+            let mut problem = native_error(reply.status, &reply.body, steps::READ.class);
+            (self.classify)(&mut problem);
+            return Err(problem);
+        }
+        if reply.body.is_empty() {
+            return Ok(Value::Null);
+        }
+        serde_json::from_slice(&reply.body).map_err(|e| {
+            Problem::new(
+                Class::Integrity,
+                "bigip.rest.reply",
+                format!("the reply is not JSON: {e}"),
+            )
+            .delivered(Delivery::Answered)
+            .source(SOURCE)
+        })
+    }
+
+    /// Every item of a collection, page by page with `$top` and `$skip`.
+    ///
+    /// # Errors
+    /// As [`Self::send`], and `integrity` for pages that do not add up.
+    pub fn collection(&self, call: &Call, path: &str) -> Result<Vec<Value>, Problem> {
+        let join = if path.contains('?') { '&' } else { '?' };
+        let mut items: Vec<Value> = vec![];
+        loop {
+            let page = self.get(
+                call,
+                &format!("{path}{join}%24top={PAGE}&%24skip={}", items.len()),
+            )?;
+            let count = add_page(&mut items, page, path)?;
+            if count < PAGE {
+                return Ok(items);
+            }
+        }
+    }
+
+    /// Follows a task until `done` says that it has a final state, or until
+    /// `follow` ends. Gives the last state that the device showed. Each
+    /// service shows a final state in its own way, so the caller gives the
+    /// test.
+    ///
+    /// # Errors
+    /// As [`Self::send`].
+    pub fn follow(
+        &self,
+        call: &Call,
+        path: &str,
+        follow: std::time::Duration,
+        done: fn(&Value) -> bool,
+    ) -> Result<Value, Problem> {
+        let start = std::time::Instant::now();
+        loop {
+            let task = self.get(call, path)?;
+            if done(&task) || start.elapsed() >= follow {
+                return Ok(task);
+            }
+            call.check()?;
+            std::thread::sleep(std::time::Duration::from_millis(500));
+        }
+    }
+
     /// Starts a transaction.
     ///
     /// # Errors
@@ -530,6 +622,47 @@ fn parse_range(value: &str) -> Option<(u64, u64, u64)> {
 /// The source of a problem of this driver.
 pub const SOURCE: &str = "driver:rest";
 
+/// The size of a page of a collection. The web server has rate limits, so
+/// the driver asks for large pages.
+pub const PAGE: usize = 500;
+
+/// Adds the items of one page, and gives their number.
+fn add_page(items: &mut Vec<Value>, mut page: Value, path: &str) -> Result<usize, Problem> {
+    let found = match page.get_mut("items").map(Value::take) {
+        Some(Value::Array(found)) => found,
+        None => vec![],
+        Some(_) => return Err(unpaged(format!("{path}: a page has no list of items"))),
+    };
+    // Without this test, a service that ignores `$skip` never stops.
+    if found.first().is_some_and(|first| items.contains(first)) {
+        return Err(unpaged(format!("{path}: the same page came again")));
+    }
+    let count = found.len();
+    items.extend(found);
+    Ok(count)
+}
+
+fn unpaged(message: String) -> Problem {
+    Problem::new(Class::Integrity, "bigip.rest.pages", message)
+        .delivered(Delivery::Answered)
+        .source(SOURCE)
+}
+
+/// Percent-encodes a value of a query option.
+#[must_use]
+pub fn encode(value: &str) -> String {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    for byte in value.bytes() {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~') {
+            out.push(char::from(byte));
+        } else {
+            let _ = write!(out, "%{byte:02X}");
+        }
+    }
+    out
+}
+
 /// The delay of a `Retry-After` header in seconds.
 fn retry_after(headers: &[(String, String)]) -> Option<std::time::Duration> {
     headers
@@ -610,6 +743,96 @@ mod tests {
             headers: vec![],
             body: br#"{"state":"COMPLETED"}"#.to_vec(),
         }
+    }
+
+    /// Gives the replies in order, and records each path.
+    struct Script(Mutex<Vec<Result<HttpReply, Problem>>>, Mutex<Vec<String>>);
+
+    impl HttpExchange for Script {
+        fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+            self.1.lock().unwrap().push(request.path.clone());
+            self.0.lock().unwrap().remove(0)
+        }
+    }
+
+    fn script(replies: &[Value]) -> RestDriver<Script> {
+        RestDriver::new(Script(
+            Mutex::new(
+                replies
+                    .iter()
+                    .map(|body| {
+                        Ok(HttpReply {
+                            status: 200,
+                            headers: vec![],
+                            body: serde_json::to_vec(body).unwrap(),
+                        })
+                    })
+                    .collect(),
+            ),
+            Mutex::default(),
+        ))
+    }
+
+    #[test]
+    fn a_collection_is_read_page_by_page() {
+        let first: Vec<Value> = (0..PAGE).map(|n| json!({"id": n})).collect();
+        let driver = script(&[
+            json!({"items": first}),
+            json!({"items": [{"id": "last"}]}),
+        ]);
+        let items = driver
+            .collection(&Call::new(), "/mgmt/tm/asm/policies/a/urls")
+            .unwrap();
+        assert_eq!(items.len(), PAGE + 1);
+        let paths = driver.exchange().1.lock().unwrap().clone();
+        assert!(paths[1].ends_with(&format!("%24skip={PAGE}")));
+    }
+
+    #[test]
+    fn a_page_that_comes_again_stops_the_collection() {
+        let page: Vec<Value> = (0..PAGE).map(|n| json!({"id": n})).collect();
+        let driver = script(&[json!({"items": page}), json!({"items": page})]);
+        let problem = driver.collection(&Call::new(), "/x").unwrap_err();
+        assert_eq!(problem.code, "bigip.rest.pages");
+    }
+
+    #[test]
+    fn a_batch_gives_a_body_for_each_path_and_the_first_native_error() {
+        let driver = script(&[json!({"a": 1}), json!({"b": 2})]);
+        let bodies = driver
+            .get_all(&Call::new(), &["/a".into(), "/b".into()])
+            .unwrap();
+        assert_eq!(bodies, vec![json!({"a": 1}), json!({"b": 2})]);
+        let driver = RestDriver::new(Faults(
+            Mutex::new(vec![Ok(HttpReply {
+                status: 404,
+                headers: vec![],
+                body: br#"{"message":"Could not find the policy"}"#.to_vec(),
+            })]),
+            Mutex::new(0),
+        ));
+        let problem = driver.get_all(&Call::new(), &["/z".into()]).unwrap_err();
+        assert_eq!(problem.class, Class::NotFound);
+        assert_eq!(problem.native.status, Some(404));
+    }
+
+    #[test]
+    fn a_task_is_followed_until_the_test_of_the_caller_holds() {
+        let driver = script(&[
+            json!({"status": "RUNNING"}),
+            json!({"status": "FINISHED"}),
+        ]);
+        let task = driver
+            .follow(&Call::new(), "/t/1", Duration::from_secs(5), |t| {
+                t["status"] == "FINISHED"
+            })
+            .unwrap();
+        assert_eq!(task["status"], "FINISHED");
+    }
+
+    #[test]
+    fn a_query_value_is_percent_encoded() {
+        assert_eq!(encode("fullPath eq '/P/wp'"), "fullPath%20eq%20%27%2FP%2Fwp%27");
     }
 
     #[test]

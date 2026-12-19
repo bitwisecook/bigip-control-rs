@@ -38,11 +38,10 @@ flowchart BT
   ssh["SSH transport"]
   files["File transport"]
   shellrest["Shell over REST transport"]
-  wafshell["WAF over shell transport"]
+  asmshell["asm over shell transport"]
   rest["iControl REST driver"]
   tmsh["tmsh driver"]
   declared["Declarative API driver"]
-  waf["WAF driver"]
   tmctl["tmctl driver"]
   tmstat["tmstat driver"]
   archived["Archive driver"]
@@ -63,11 +62,10 @@ flowchart BT
   tmsh --> shellrest
   tmctl --> ssh
   tmctl --> shellrest
-  waf --> rest
-  waf --> wafshell
+  rest -.-> asmshell
   gui --> https
-  wafshell --> ssh
-  wafshell --> shellrest
+  asmshell --> ssh
+  asmshell --> shellrest
   tmstat --> files
   tmstat -.-> ssh
   tmstat -.-> archive
@@ -78,7 +76,6 @@ flowchart BT
   adaptor --> rest
   adaptor --> tmsh
   adaptor --> declared
-  adaptor --> waf
   adaptor --> tmctl
   adaptor --> tmstat
   adaptor --> archived
@@ -109,7 +106,7 @@ The arrows show dependencies, and the dotted arrows are optional features. Secre
 | Text reader | Changes configuration text into model input, with the position of each field | Decide which fields are links. The catalogue does that. |
 | Render and validate | Changes objects and steps into tmsh text, validates it and removes secrets | Read a device |
 | Transport | Carries the requests of one driver, with trust, limits and deadlines. Each driver sits on a transport. | Know the meaning of the requests that it carries |
-| Driver | Speaks one native protocol: iControl REST, tmsh, the Declarative API, the WAF service, the GUI or an archive. Returns native replies. Gives the native operations of each [apply cycle](#what-each-driver-gives) as plain operations. | Know links, kinds or the model. A driver gives JSON, tmsh text or configuration files. It never decides when to apply, and never applies as a side effect. |
+| Driver | Speaks one native protocol: iControl REST, tmsh, the Declarative API, the GUI or an archive. Returns native replies. Gives the native operations of each [apply cycle](#what-each-driver-gives) as plain operations. | Know links, kinds or the model. A driver gives JSON, tmsh text or configuration files. It never decides when to apply, and never applies as a side effect. |
 | Adaptor | Binds drivers and archives to the model. `load`, `observe`, `scan`, facets, `describe`, `compare`, `preview` and `qualify` for one device. `units`, and the [`Transactions`](#the-parts) of each device: stage, validate, submit, resolve and release, through the codecs. | Own a plan for more than one device. Admit, journal or decide on a lock. |
 | Planner | Pure functions for one authority: differences, the [order of steps](object-model.md#the-order-of-steps), previews and inverses | I/O |
 | Applications | Application documents, packs, expansion, naming and ownership | Placement |
@@ -129,12 +126,11 @@ The interface of each transport is in `bigip-transport`, which holds interfaces,
 
 | Driver | Transport interface | Transports |
 |---|---|---|
-| iControl REST | `HttpExchange`: send one prepared request, get the status, the headers and a bounded body | HTTPS |
+| iControl REST | `HttpExchange`: send one prepared request, get the status, the headers and a bounded body. A carrier that can send several reads in one exchange gives a batch. | HTTPS. For the `/mgmt/tm/asm` routes only, asm over shell: any `ShellCarrier` runs a short script on the device, which sends a batch of requests to the local interface of the WAF service. |
 | tmsh | `TmshCarrier`: run one tmsh request that the driver prepared, get the complete output and the exit evidence | SSH with a tmsh login shell, which runs the request as the exec command. Any `ShellCarrier`, which runs `tmsh -q -c` with the request. See [login shells](#login-shells). |
 | tmctl | `ShellCarrier`: run one command line in the shell of the device, get the output, the error output and the exit status | SSH with a bash login. SSH with a tmsh login, through `run util bash -c`. Shell over REST, which sends the command through the utility endpoint of the iControl REST driver and reads the status trailer. |
 | tmstat | `ByteSource` | A segment file through SFTP. The snapshots that the device keeps. A segment in an archive, through `bigip-archive`. |
 | Declarative API | The authenticated session of the iControl REST driver | iControl REST over HTTPS |
-| WAF | `WafExchange`: send one prepared request of the WAF service (method, path, body and options), get the status and the body | iControl REST over HTTPS, which passes the request to the service. WAF over shell: any `ShellCarrier` runs a short script on the device, which sends a batch of requests to the local interface of the service. |
 | GUI | `HttpExchange` | HTTPS. The GUI has its own login form and session cookie, so the driver does not use the token of the iControl REST driver. |
 | Archive | `ByteSource`: give the bytes of one file, with a limit | A local file or bytes in memory. SFTP through the SSH transport. A file download, which the iControl REST driver supplies. |
 
@@ -143,8 +139,8 @@ The interface of each transport is in `bigip-transport`, which holds interfaces,
 - **The tmstat driver** reads the statistics segments as files, without a process on the device. Thus it can also read a segment that was saved earlier.
 - **The archive driver** is a thin package over `bigip-archive`. It gets bytes from its transport, gives them to `bigip-archive`, and returns the configuration files with their scope and provenance. All format, decryption and limit logic is in `bigip-archive`.
 - **The Declarative API** uses the login, the refresh and the classification of errors of the iControl REST driver. It has its own requests and replies.
-- **The WAF driver** speaks the protocol of the WAF service. That service owns all Advanced WAF configuration, and the `/mgmt/tm/asm` routes of iControl REST only pass requests to it. See [Advanced WAF](#advanced-waf). Through HTTPS it uses the session of the iControl REST driver. WAF over shell does not go through the web server, so the rate limits of the web server do not apply. The script goes with each command, so nothing is installed on the device. Only an administrator has a device shell.
-- The packages make no loop. Drivers and transports depend on `bigip-transport`, not on each other. The exceptions are a package that uses a driver of another protocol: the shell over REST transport, the Declarative API driver and the WAF driver depend on the iControl REST driver. In the figure, an arrow from a driver to a transport shows the transport that the driver uses at run time.
+- **The WAF service** has the protocol of iControl REST, and the `/mgmt/tm/asm` routes pass requests to it. See [Advanced WAF](#advanced-waf). So the iControl REST driver carries it, with its generic parts: paging, batches of reads and tasks. The `asm` codec of the adaptor holds the parts that know the service: a policy by its full path, the bulk task, apply and documents. Asm over shell is a carrier that a profile selects for these routes only. It does not go through the web server, so the rate limits of the web server do not apply. The script goes with each command, so nothing is installed on the device. Only an administrator has a device shell. The carrier refuses every other route without a send.
+- The packages make no loop. Drivers and transports depend on `bigip-transport`, not on each other. The exceptions are a package that uses a driver of another protocol: the shell over REST transport and the Declarative API driver depend on the iControl REST driver. In the figure, an arrow from a driver to a transport shows the transport that the driver uses at run time.
 
 ## Where each part lives
 
@@ -172,16 +168,15 @@ crates/
     https/       bigip-transport-https      HTTPS exchange
     ssh/         bigip-transport-ssh        SSH exec, tmsh login shell, SFTP
     shell-rest/  bigip-transport-shell-rest the device shell through the iControl REST driver
-    waf-shell/   bigip-transport-waf-shell  WAF requests through any device shell
+    asm-shell/   bigip-transport-asm-shell  the /mgmt/tm/asm routes through any device shell
     file/        bigip-transport-file       a local file, or bytes in memory
   drivers/
     rest/        bigip-driver-rest   iControl REST: login, routes, objects, collections,
-                                     statistics, transactions, tasks, files
+                                     pages, batches, statistics, transactions, tasks, files
     tmsh/        bigip-driver-tmsh   tmsh list, show and change
     tmctl/       bigip-driver-tmctl  tmctl tables, columns and rows
     tmstat/      bigip-driver-tmstat statistics segments read as files
     declared/    bigip-driver-declared   the Declarative API
-    waf/         bigip-driver-waf    the WAF service: entities, tasks, policy documents
     gui/         bigip-driver-gui    the forms of the Configuration utility
     archive/     bigip-driver-archive    a thin package over bigip-archive, and the fields
                                          that only the files of an archive hold
@@ -209,7 +204,7 @@ catalogue/       REST, Declarative API, adaptor, capability and binding parts
 
 A package for each layer changes the rule in the [workspace](workspace.md#directories-and-dependency-direction), which permits a package only for a large dependency, a portable part or an interface that other people implement. Each layer here has at least one of these reasons, and the names make the layers visible.
 
-`bigip-control` exports one module for each layer: `transport::{https, ssh, shell_rest, waf_shell, file}`, `driver::{rest, tmsh, tmctl, tmstat, declared, waf, gui, archive}`, `model`, `adaptor`, `planner`, `application`, `estate`, `orchestrator`, `execution`, `secret` and `profile`.
+`bigip-control` exports one module for each layer: `transport::{https, ssh, shell_rest, asm_shell, file}`, `driver::{rest, tmsh, tmctl, tmstat, declared, gui, archive}`, `model`, `adaptor`, `planner`, `application`, `estate`, `orchestrator`, `execution`, `secret` and `profile`.
 
 **A home for each concern.**
 
@@ -373,7 +368,7 @@ The protocol names each request with its layer, as in `adaptor.load` or `driver.
 
 | Builds for WebAssembly | Needs a network or a process |
 |---|---|
-| `bigip-object`, the catalogue, `bigip-archive`, the archive and tmstat drivers with the file transport for bytes in memory, the adaptor with only the archive source, the planner, applications and the estate | The HTTPS, SSH, shell over REST and WAF over shell transports, the REST, tmctl, Declarative API and WAF drivers, the journal |
+| `bigip-object`, the catalogue, `bigip-archive`, the archive and tmstat drivers with the file transport for bytes in memory, the adaptor with only the archive source, the planner, applications and the estate | The HTTPS, SSH, shell over REST and asm over shell transports, the REST, tmctl and Declarative API drivers, the journal |
 
 ## The catalogue
 
@@ -629,7 +624,7 @@ pub struct Batch { pub inputs: Vec<Input>, pub coverage: ReadCoverage, pub prove
 | tmsh | `bigip-driver-tmsh` over the SSH or the shell over REST transport | `list` for configuration and `show` for state. The text reader reads the stanzas. |
 | Archive | `bigip-driver-archive` over a file, SFTP or a REST download, and the text reader | Each file with its scope and positions |
 | Declarative API | `bigip-driver-declared` | Declared resources, as objects of their kinds |
-| WAF | `bigip-driver-waf` over HTTPS or WAF over shell | Each entity of the WAF part, with one pager for each collection. The policy document through the export task. The [activation](#apply-cycles) of each policy. |
+| WAF | The `asm` codec over the iControl REST driver, through HTTPS or asm over shell | Each entity of the WAF part, with one pager for each collection. The policy document through the export task. The [activation](#apply-cycles) of each policy. |
 | tmctl | `bigip-driver-tmctl` over SSH or shell over REST | Statistics only. Rows of the tables that the catalogue joins to the kind. |
 | tmstat | `bigip-driver-tmstat` over a file, SFTP or an archive | Statistics only, from segment files, with the merge rule of each column |
 | A user driver | The driver layer of a binding | It gives `Input` records |
@@ -756,7 +751,7 @@ Each driver gives the operations of a cycle in its own protocol, as plain operat
 | LTM policy | iControl REST and tmsh | The draft | A draft exists | The published policy | `publish` | Read back |
 | AFM | iControl REST and tmsh | Each object | `pending-compilation` or `pending-deployment` in the current state of the firewall | The compile and deploy times, the active compiled set, and the container statistics of each context | None, or `run` of `on-demand-compilation` and then of `on-demand-rule-deploy`: a `run` command through REST | Read the current state until it is `quiescent` or failed |
 
-- The WAF driver gives the native calls of a bulk task: create, read and delete. The adaptor keeps a bulk task until it resolves it, and deletes it through the driver in `release`. The task with its state is the receipt.
+- The iControl REST driver gives the native calls of a bulk task: create, read and delete. The `asm` codec keeps a bulk task until it resolves it, and deletes it through the driver in `release`. The task with its state is the receipt.
 - A carrier that cannot read a marker gives `Unknown`. The adaptor then reads the marker through another driver of the same session, or treats the cycle as pending.
 
 #### What the catalogue declares
@@ -1003,7 +998,7 @@ A change set with more than one unit uses a [virtual transaction](#virtual-trans
 - `ensure` in `appliance.rs` needs an ETag, which 21.1.0.4 does not give, so it refuses each write as unprotected. It changes to a fence, with the generation as the baseline revision.
 - `Writer::transaction` gives no receipt and has no fence. It becomes the tmsh codec of a unit, and returns an outcome.
 - The REST driver already reads the state after a possibly delivered commit, and never sends the commit again. A "not found" goes to the fence, not to "not committed".
-- The WAF driver refuses a request with a transaction ID, because the device ignores the ID and applies the request at once.
+- The `asm` codec refuses a WAF request with a transaction ID, because the device ignores the ID and applies the request at once.
 - `VirtualTransaction` in `bigip-orchestrator` becomes the [estate transaction](#estate-transactions) in `execution`: a prepare on each device, a durable decision, then the switches.
 
 ### Virtual transactions
@@ -1345,7 +1340,7 @@ Each operation of a driver has one place in the adaptor, or stays an operation o
 | REST tasks and transactions | Native operations of the REST driver. The REST codec in the adaptor encodes the units with them, and execution runs the units. A program that calls them on the driver makes a raw write, as the [rule for drivers](#layers) says. |
 | WAF tasks: apply, import, export, difference, merge, bulk requests, signature and threat campaign updates, learning | Apply is the step of the [apply cycle](#apply-cycles). The bulk task is the commit path of a WAF unit. Import and export move [policy documents](#policy-documents). The difference task gives evidence for the preview. Updates and learning are device operations, outside releases. |
 | The generation action of an access profile, and its apply marker | The apply step and the pending marker of the [access cycle](#apply-cycles) |
-| tmsh `asm policy`: create, activate, delete, save and load a whole policy | The lifecycle of a policy and its documents, when the session has no WAF carrier |
+| tmsh `asm policy`: create, activate, delete, save and load a whole policy | The lifecycle of a policy and its documents, when the profile has no carrier for the WAF service |
 | tmsh verbs, such as install, load, save, reset-stats and reboot | Typed commands. The catalogue lists each command and its effect, so `qualify` can control it. |
 | Logs | A read with a time range, outside the graph |
 | Endpoint inspection and raw REST requests | The REST driver only. The REST part of the catalogue describes each route. |
@@ -1693,7 +1688,7 @@ The vendor document of a policy is a second form of the same fields. The export 
 | Carrier | Who | Gives |
 |---|---|---|
 | HTTPS | The roles that the roles part permits | Each entity and task. The web server has rate limits, so the driver uses one pager for each collection. |
-| WAF over shell | Administrators | The same as HTTPS. One command carries a batch of requests. Through SSH with a bash login, `run util bash -c` with a tmsh login, or shell over REST. |
+| asm over shell | Administrators | The same as HTTPS. One command carries a batch of requests. Through SSH with a bash login, `run util bash -c` with a tmsh login, or shell over REST. |
 | tmsh `asm policy` | The roles that can use it | Only the lifecycle of a policy and its document |
 
 - The WAF roles of the device, such as the web application security editor, are not tested yet. The roles part gets them from a lab run, as for the other roles.
@@ -1755,7 +1750,7 @@ The GUI driver speaks the forms of the Configuration utility over HTTPS. It carr
 - **No revoke.** Nothing revokes a save that the device got. A logout does not end the session: on 21.1.0.4, a form with the cookie of the old session still saves. The web server in front of the GUI gives each request a time limit: `request-timeout` of `sys httpd`, which an operator can change. Before it decides, the codec reads this limit from the device through REST or tmsh. A limit that it cannot read leaves the run in doubt. Until the limit has passed since the send, a readback that does not show the change leaves the run in doubt, with `bigip.gui.pending`. After the limit, the same readback proves that the attempt is dead, and the run can send a new attempt.
 - **Limits.** The GUI is the least stable interface. The GUI part is for one build, and `qualify` refuses a build that the part does not name. The driver follows no redirect to another host. The adaptor sends only the forms of the GUI part. A program that posts other forms through the driver makes a raw write, as the [rule for drivers](#layers) says.
 - **Tests.** For each build, the static study runs again, and CI fails if the GUI writes an item that no part of the catalogue carries. A lab save of each item, with a read before and after, proves its entry.
-- The WAF pages are not in the GUI driver. The [WAF driver](#advanced-waf) carries everything that they write.
+- The WAF pages are not in the GUI driver. The [`asm` codec](#advanced-waf) carries everything that they write.
 
 ## Host integrations
 
@@ -1850,7 +1845,7 @@ Each step ends with a test that proves it. Push in the order bigip-archive-rs, b
 | 12b. Content and files | bigip-control-rs | Content forms in the catalogue, with evidence from a lab write of each text field. The tmsh merge from input. `FileTransfer` in the adaptor, over the native file calls of REST, SFTP and the shell, source URLs served by the agent, and the artefact operations. Lab tests for an administrator and a partition role pass. |
 | 12c. Transactions | bigip-control-rs | Units, attempts, receipts and outcomes. Fences and tokens in REST and tmsh transactions, staging by digest, and `resolve`. Lab tests drop the connection at each point, restart the REST service and run two attempts at the same time; each gives one commit and a known outcome. The tests include a WAF bulk task and an access apply, sent as plain REST requests. A bulk task that the device finished after the connection dropped resolves as committed. An access apply resolves by its task or its attempt mark, never by its active generation alone, and is never sent again. |
 | 12d. Apply cycles | bigip-control-rs | The cycle part of the catalogue, with records for the access profile and LTM policy drafts. The drivers give the cycle operations of the table above. The planner adds the apply steps, and the executor resolves each apply by its receipt. A revision proves only progress. The access kinds load with their activation. The tests of apply cycles pass on a lab device. |
-| 12e. Advanced WAF | bigip-control-rs | The WAF driver over HTTPS and over the shell. The WAF part of the catalogue, generated from the entity schema of 21.1.0.4, with reviewed links, keys and rules. `asm/policy`, its parts and the WAF kinds load and compare from each carrier and from the policy document. The bulk task as the unit of a WAF change. The WAF record of the cycle part, and the apply cycle with its readback and inverse. The coverage test of the GUI passes. Lab writes by an administrator pass. |
+| 12e. Advanced WAF | bigip-control-rs | The `asm` codec over the iControl REST driver, through HTTPS and over the shell. The WAF part of the catalogue, generated from the entity schema of 21.1.0.4, with reviewed links, keys and rules. `asm/policy`, its parts and the WAF kinds load and compare from each carrier and from the policy document. The bulk task as the unit of a WAF change. The WAF record of the cycle part, and the apply cycle with its readback and inverse. The coverage test of the GUI passes. Lab writes by an administrator pass. |
 | 12f. Virtual transactions | bigip-control-rs | `device.transaction()`: prepare, switch, finish. Locks, staged copies of WAF policies and access profiles, LTM policies in two steps, and the effects of the switch in the catalogue. A lab test changes a WAF policy, an access profile and a virtual server in one transaction, and drops the connection in each phase. A fenced switch that publishes an existing LTM policy draft, and fails on its fence, leaves the published policy and the draft unchanged. |
 | 12g. Estate transactions | bigip-control-rs | `estate.transaction`: prepare on each device, the decision in the journal, the switches, and the policies `revert`, `hold` and `retry`. A traffic commit point through the DNS module. A lab test with two devices stops the coordinator before and after the decision. |
 | 12h. Retries and errors | bigip-control-rs | The retry classes in the catalogue, a `RetryPolicy` in each `Call`, and second tries in each driver. One public `Error` with the taxonomy, and its native form in each binding from the error part of the catalogue. The current protocol codes, `Class` and the Python exceptions map to it. Fault tests of the transport and one table of error fixtures for every binding. |

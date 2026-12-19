@@ -25,7 +25,6 @@ bigip-driver-rest = { path = "crates/drivers/rest" }
 bigip-driver-tmsh = { path = "crates/drivers/tmsh" }
 bigip-driver-tmctl = { path = "crates/drivers/tmctl" }
 bigip-driver-tmstat = { path = "crates/drivers/tmstat" }
-bigip-driver-waf = { path = "crates/drivers/waf" }
 bigip-driver-gui = { path = "crates/drivers/gui" }
 bigip-execution = { path = "crates/execution" }
 bigip-planner = { path = "crates/planner" }
@@ -35,7 +34,7 @@ bigip-transport-fixture = { path = "crates/transports/fixture" }
 bigip-transport-https = { path = "crates/transports/https" }
 bigip-transport-shell-rest = { path = "crates/transports/shell-rest" }
 bigip-transport-ssh = { path = "crates/transports/ssh" }
-bigip-transport-waf-shell = { path = "crates/transports/waf-shell" }
+bigip-transport-asm-shell = { path = "crates/transports/asm-shell" }
 bigip-conf-tree = { path = "../bigip-conf-tree-rs/crates/bigip-conf-tree" }
 bigip-control = { path = "crates/control" }
 bigip-control-protocol = { path = "bindings/protocol" }

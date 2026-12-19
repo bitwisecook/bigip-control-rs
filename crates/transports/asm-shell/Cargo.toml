@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: MIT
 
 [package]
-name = "bigip-transport-waf-shell"
+name = "bigip-transport-asm-shell"
 publish.workspace = true
-description = "Requests of the WAF service through any device shell"
+description = "The /mgmt/tm/asm routes of the WAF service through any device shell"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

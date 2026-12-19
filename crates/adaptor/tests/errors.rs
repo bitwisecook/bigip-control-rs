@@ -15,7 +15,6 @@ fn steps() -> Vec<Step> {
     [
         bigip_driver_rest::steps::ALL,
         bigip_driver_tmsh::steps::ALL,
-        bigip_driver_waf::steps::ALL,
         bigip_driver_tmctl::steps::ALL,
         bigip_driver_declared::steps::ALL,
         bigip_driver_gui::steps::ALL,
@@ -63,7 +62,6 @@ fn each_status_has_the_class_and_the_delivery_of_the_catalogue() {
         };
         let problem = match driver {
             "rest" => bigip_driver_rest::native_error(status, b"{}", RetryClass::Once),
-            "waf" => bigip_driver_waf::native_error(status, b"{}", RetryClass::Once),
             other => panic!("no driver {other}"),
         };
         assert_eq!(
@@ -80,7 +78,7 @@ fn each_status_has_the_class_and_the_delivery_of_the_catalogue() {
         );
         count += 1;
     }
-    assert_eq!(count, 20);
+    assert_eq!(count, 10);
 }
 
 #[test]

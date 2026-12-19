@@ -380,7 +380,7 @@ pub fn arrange_with(
             Apply::Publish => out.extend(drafted(baselines, cycle, unit)?),
             // The WAF service takes the apply as the last request of the
             // bulk task of the stores, so both commit together.
-            Apply::Task if unit.route == crate::waf::ROUTE && !unit.operations.is_empty() => {
+            Apply::Task if unit.route == crate::asm::ROUTE && !unit.operations.is_empty() => {
                 pending(baselines, cycle, &unit.key)?;
                 let attached = baselines.get(&unit.key).is_some_and(crate::copy::attached);
                 if attached && by_copy(&unit.key, cycle) {
@@ -810,7 +810,7 @@ fn rekeyed(mut unit: Unit, source: &ObjectRef, copy: &ObjectRef) -> Unit {
 /// nothing stored.
 /// A WAF bulk unit with the apply of its policy as its last request.
 fn applied_in_task(mut unit: Unit) -> Unit {
-    unit.steps.push(crate::waf::apply_step());
+    unit.steps.push(crate::asm::apply_step());
     unit.needs.push(Need {
         operation: "apply".into(),
         kind: unit.key.kind.path(),

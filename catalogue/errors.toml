@@ -115,14 +115,6 @@ record = "retry"
 id = "tmsh:merge"
 facts = { class = "once" }
 
-# A read of the WAF service.
-
-[[record]]
-part = "errors"
-record = "retry"
-id = "waf:read"
-facts = { class = "read" }
-
 # A login through the login form of the Configuration utility.
 
 [[record]]
@@ -312,66 +304,6 @@ facts = { class = "unavailable", delivery = "answered" }
 part = "errors"
 record = "status"
 id = "rest:other"
-facts = { class = "refused", delivery = "answered" }
-
-[[record]]
-part = "errors"
-record = "status"
-id = "waf:401"
-facts = { class = "unauthenticated", delivery = "answered" }
-
-[[record]]
-part = "errors"
-record = "status"
-id = "waf:403"
-facts = { class = "denied", delivery = "answered" }
-
-[[record]]
-part = "errors"
-record = "status"
-id = "waf:404"
-facts = { class = "not-found", delivery = "answered" }
-
-[[record]]
-part = "errors"
-record = "status"
-id = "waf:409"
-facts = { class = "conflict", delivery = "answered" }
-
-[[record]]
-part = "errors"
-record = "status"
-id = "waf:429"
-facts = { class = "exhausted", delivery = "answered" }
-
-[[record]]
-part = "errors"
-record = "status"
-id = "waf:502"
-facts = { class = "unavailable", delivery = "maybe-delivered" }
-
-[[record]]
-part = "errors"
-record = "status"
-id = "waf:503"
-facts = { class = "unavailable", delivery = "maybe-delivered" }
-
-[[record]]
-part = "errors"
-record = "status"
-id = "waf:504"
-facts = { class = "unavailable", delivery = "maybe-delivered" }
-
-[[record]]
-part = "errors"
-record = "status"
-id = "waf:5xx"
-facts = { class = "unavailable", delivery = "answered" }
-
-[[record]]
-part = "errors"
-record = "status"
-id = "waf:other"
 facts = { class = "refused", delivery = "answered" }
 
 [[record]]
@@ -1199,6 +1131,12 @@ facts = { class = "any", advice = "never", template = "the transaction has no ID
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.rest.pages"
+facts = { class = "integrity", advice = "never", template = "the pages of a collection do not add up" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.revert.irreversible"
 facts = { class = "invalid", advice = "never", template = "" }
 
@@ -1493,8 +1431,14 @@ facts = { class = "exhausted", advice = "after-delay", template = "the file is l
 [[record]]
 part = "errors"
 record = "code"
-id = "bigip.transport.waf-shell"
+id = "bigip.transport.asm-shell"
 facts = { class = "unavailable", advice = "after-delay", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.transport.asm-shell-route"
+facts = { class = "unsupported", advice = "never", template = "asm over shell carries only the /mgmt/tm/asm routes" }
 
 [[record]]
 part = "errors"
@@ -1597,12 +1541,6 @@ part = "errors"
 record = "code"
 id = "bigip.view.not-recognised"
 facts = { class = "invalid", advice = "never", template = "" }
-
-[[record]]
-part = "errors"
-record = "code"
-id = "bigip.waf.*"
-facts = { class = "any", advice = "never", template = "" }
 
 [[record]]
 part = "errors"

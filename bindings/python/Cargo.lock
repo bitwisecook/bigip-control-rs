@@ -178,7 +178,6 @@ dependencies = [
  "bigip-driver-tmctl",
  "bigip-driver-tmsh",
  "bigip-driver-tmstat",
- "bigip-driver-waf",
  "bigip-object",
  "bigip-planner",
  "bigip-secrets",
@@ -266,11 +265,11 @@ dependencies = [
  "bigip-profiler",
  "bigip-secrets",
  "bigip-transport",
+ "bigip-transport-asm-shell",
  "bigip-transport-file",
  "bigip-transport-https",
  "bigip-transport-shell-rest",
  "bigip-transport-ssh",
- "bigip-transport-waf-shell",
  "serde_json",
 ]
 
@@ -406,15 +405,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bigip-driver-waf"
-version = "0.1.0"
-dependencies = [
- "bigip-call",
- "bigip-transport",
- "serde_json",
-]
-
-[[package]]
 name = "bigip-estate"
 version = "0.1.0"
 dependencies = [
@@ -523,6 +513,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "bigip-transport-asm-shell"
+version = "0.1.0"
+dependencies = [
+ "base64",
+ "bigip-call",
+ "bigip-transport",
+ "serde_json",
+]
+
+[[package]]
 name = "bigip-transport-file"
 version = "0.1.0"
 dependencies = [
@@ -571,16 +571,6 @@ dependencies = [
  "serde",
  "thiserror",
  "tokio",
-]
-
-[[package]]
-name = "bigip-transport-waf-shell"
-version = "0.1.0"
-dependencies = [
- "base64",
- "bigip-call",
- "bigip-transport",
- "serde_json",
 ]
 
 [[package]]

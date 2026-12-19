@@ -25,7 +25,7 @@ use std::time::Duration;
 use bigip_adaptor::port::{Outcome, Receipt, Recorder, Step, Transactions};
 use bigip_adaptor::rest::RestCodec;
 use bigip_control::blocking::{Adaptor, Device, Profile, Providers, Transaction};
-use bigip_control::transport::waf_shell::WafShell;
+use bigip_control::transport::asm_shell::AsmShell;
 use bigip_control::{Call, FieldState, Observation, Problem, Value};
 use bigip_object::ObjectRef;
 use serde_json::{Value as Json, json};
@@ -255,7 +255,7 @@ fn loads(call: &Call, adaptor: &Adaptor, shell: &Shell) {
                 "rm -f {file}; tmsh -q save asm policy {POLICY} {form} {file} >/dev/null 2>&1; cat {file} 2>/dev/null; rm -f {file}\n"
             ))
             .expect("shell");
-        let document = bigip_adaptor::waf::document_view("lab", &out, form == "min-json-file")
+        let document = bigip_adaptor::asm::document_view("lab", &out, form == "min-json-file")
             .map(|view| view.observation(&key).cloned());
         result[form] = match (&document, &rest_view) {
             (Ok(Some(doc)), Some(read)) => json!({
@@ -446,7 +446,7 @@ fn main() {
             ("lab", Profile::rest_shared(exchange.clone())),
             (
                 "lab-shell",
-                Profile::tmsh(carrier).with_waf(WafShell::new(shell.clone(), "admin")),
+                Profile::tmsh(carrier).with_asm(AsmShell::new(shell.clone(), "admin")),
             ),
         ],
         Providers::journal(&journal).expect("journal"),

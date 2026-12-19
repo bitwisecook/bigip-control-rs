@@ -57,7 +57,7 @@ RANKS: dict[str, int] = {
     "bigip-transport-https": 3,
     "bigip-transport-ssh": 3,
     "bigip-transport-file": 3,
-    "bigip-transport-waf-shell": 3,
+    "bigip-transport-asm-shell": 3,
     "bigip-driver-rest": 4,
     "bigip-driver-tmsh": 4,
     "bigip-driver-tmctl": 4,
@@ -67,7 +67,6 @@ RANKS: dict[str, int] = {
     # Packages that use another driver: the iControl REST driver.
     "bigip-transport-shell-rest": 5,
     "bigip-driver-declared": 5,
-    "bigip-driver-waf": 5,
     # Above the drivers.
     "bigip-planner": 6,
     "bigip-application": 6,

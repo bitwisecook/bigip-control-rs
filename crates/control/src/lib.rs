@@ -91,11 +91,12 @@ pub mod transport {
         pub use bigip_transport_shell_rest::*;
     }
 
-    /// WAF requests through any device shell.
+    /// The `/mgmt/tm/asm` routes of the WAF service through any device
+    /// shell: a carrier that a profile selects for these routes only.
     #[cfg(not(target_family = "wasm"))]
-    pub mod waf_shell {
+    pub mod asm_shell {
         #[doc(inline)]
-        pub use bigip_transport_waf_shell::*;
+        pub use bigip_transport_asm_shell::*;
     }
 }
 

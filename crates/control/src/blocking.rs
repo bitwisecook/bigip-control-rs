@@ -73,7 +73,7 @@ fn preview_digest(preview: &Json) -> String {
 pub struct Profile {
     route: Route,
     account: Option<Box<str>>,
-    waf: Option<Arc<dyn bigip_transport::WafExchange>>,
+    asm: Option<Arc<dyn bigip_transport::HttpExchange>>,
     shell: Option<Arc<dyn bigip_transport::ShellCarrier>>,
     gui: Option<bigip_adaptor::gui::GuiCodec>,
 }
@@ -95,7 +95,7 @@ impl Profile {
         Self {
             route,
             account: None,
-            waf: None,
+            asm: None,
             shell: None,
             gui: None,
         }
@@ -133,12 +133,13 @@ impl Profile {
         self
     }
 
-    /// The profile with the WAF service of the same device, such as a WAF
-    /// shell. A tmsh profile reads and writes WAF policies through it. A REST
-    /// profile has the WAF service of its own session.
+    /// The profile with a carrier of the `/mgmt/tm/asm` routes of the same
+    /// device, such as asm over shell. A tmsh profile reads and writes WAF
+    /// policies through it. A REST profile carries these routes in its own
+    /// session.
     #[must_use]
-    pub fn with_waf(mut self, exchange: impl bigip_transport::WafExchange + 'static) -> Self {
-        self.waf = Some(Arc::new(exchange));
+    pub fn with_asm(mut self, carrier: impl bigip_transport::HttpExchange + 'static) -> Self {
+        self.asm = Some(Arc::new(carrier));
         self
     }
 
@@ -175,8 +176,9 @@ impl Profile {
     /// driver does not give comes from the next driver that gives it. A
     /// write goes through the first driver that can carry it; a change that
     /// one driver cannot carry runs as ordered groups, each with its
-    /// readback. Each profile keeps its account and its WAF carrier; the
-    /// first account reads the roles of the session.
+    /// readback. Each profile keeps its account and its carrier of the
+    /// `/mgmt/tm/asm` routes; the first account reads the roles of the
+    /// session.
     #[must_use]
     pub fn ordered(profiles: impl IntoIterator<Item = Profile>) -> Self {
         let mut flat = Vec::new();
@@ -190,7 +192,7 @@ impl Profile {
         Self {
             route: Route::Ordered(flat),
             account,
-            waf: None,
+            asm: None,
             shell: None,
             gui: None,
         }
@@ -285,8 +287,8 @@ fn bind(
                 Some(gui) => codec.with_gui(gui.clone()),
                 None => codec,
             };
-            let codec = Arc::new(match &profile.waf {
-                Some(waf) => codec.with_waf(Arc::clone(waf)),
+            let codec = Arc::new(match &profile.asm {
+                Some(asm) => codec.with_asm(Arc::clone(asm)),
                 None => codec,
             });
             let writes = Writes {
@@ -342,7 +344,7 @@ impl std::fmt::Debug for Profile {
         f.debug_struct("Profile")
             .field("route", &route)
             .field("account", &self.account)
-            .field("waf", &self.waf.is_some())
+            .field("asm", &self.asm.is_some())
             .field("shell", &self.shell.is_some())
             .field("gui", &self.gui.is_some())
             .finish()

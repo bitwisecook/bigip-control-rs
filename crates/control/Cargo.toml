@@ -69,7 +69,7 @@ bigip-profiler.workspace = true
 bigip-transport-https.workspace = true
 bigip-transport-shell-rest.workspace = true
 bigip-transport-ssh = { workspace = true, optional = true }
-bigip-transport-waf-shell.workspace = true
+bigip-transport-asm-shell.workspace = true
 
 [target.'cfg(unix)'.dependencies]
 bigip-journal.workspace = true

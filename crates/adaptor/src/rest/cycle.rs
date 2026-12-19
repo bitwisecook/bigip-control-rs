@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 //! Two commit paths of the REST driver that are not a plain transaction: the
-//! WAF bulk task, which the [WAF codec](crate::waf) sends, and the access
+//! WAF bulk task, which the [`asm` codec](crate::asm) sends, and the access
 //! apply.
 //!
 //! - An access apply is the generation increment of the profile. It goes in
@@ -24,7 +24,7 @@ use crate::port::{
 };
 
 /// The route of a WAF bulk task: every request for one policy in one task.
-pub const WAF_BULK_ROUTE: &str = crate::waf::ROUTE;
+pub const WAF_BULK_ROUTE: &str = crate::asm::ROUTE;
 /// The route of an access apply: the fence and the generation increment of
 /// the profile in one REST transaction.
 pub const ACCESS_APPLY_ROUTE: &str = "route:access-apply:1";
@@ -32,7 +32,7 @@ pub const ACCESS_APPLY_ROUTE: &str = "route:access-apply:1";
 /// with the path of each entity.
 #[must_use]
 pub fn waf_bulk_unit(policy: ObjectRef, steps: Vec<Step>) -> Unit {
-    crate::waf::bulk_unit(policy, steps)
+    crate::asm::bulk_unit(policy, steps)
 }
 
 /// A unit of an access apply: the generation increment of the profile,

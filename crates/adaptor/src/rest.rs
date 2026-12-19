@@ -66,38 +66,11 @@ impl<E> Clone for RestCodec<E> {
     }
 }
 
-/// The WAF service over the iControl REST exchange of a REST session.
-pub struct RestWaf<E>(Arc<RestDriver<E>>);
-
-impl<E> std::fmt::Debug for RestWaf<E> {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("RestWaf").finish_non_exhaustive()
-    }
-}
-
-impl<E: HttpExchange> bigip_transport::WafExchange for RestWaf<E> {
-    fn exchange(
-        &self,
-        call: &Call,
-        request: &bigip_transport::WafRequest,
-    ) -> Result<bigip_transport::WafReply, Problem> {
-        let mut http = bigip_transport::HttpRequest::new(&request.method, request.path.clone());
-        if let Some(body) = &request.body {
-            http = http.json(body);
-        }
-        let reply = self.0.exchange().exchange(call, &http)?;
-        Ok(bigip_transport::WafReply {
-            status: reply.status,
-            body: reply.body,
-        })
-    }
-}
-
 impl<E: HttpExchange> RestCodec<E> {
-    /// The WAF codec over the same session.
+    /// The `asm` codec over the same session.
     #[must_use]
-    pub fn waf(&self) -> crate::waf::WafCodec<RestWaf<E>> {
-        crate::waf::WafCodec::new(RestWaf(Arc::clone(&self.driver)))
+    pub fn asm(&self) -> crate::asm::AsmCodec<E> {
+        crate::asm::AsmCodec::over(Arc::clone(&self.driver))
     }
 }
 
@@ -390,8 +363,8 @@ impl<E: HttpExchange> Source for RestCodec<E> {
             }
             // A WAF policy is read through the WAF service of the same
             // session.
-            if crate::waf::is_waf(&key.kind) {
-                self.waf()
+            if crate::asm::is_waf(&key.kind) {
+                self.asm()
                     .read_into(call, key, &mut batch)
                     .map_err(|problem| problem.operation("adaptor.load"))?;
                 continue;
@@ -409,9 +382,9 @@ impl<E: HttpExchange> Source for RestCodec<E> {
             }
         }
         for kind in plan.kinds.iter().filter(|k| !crate::gui::is_gui(k)) {
-            if crate::waf::is_waf(kind) {
+            if crate::asm::is_waf(kind) {
                 if kind.as_str() == "asm policy" {
-                    self.waf()
+                    self.asm()
                         .read_all(call, kind, &mut batch)
                         .map_err(|problem| problem.operation("adaptor.load"))?;
                 }
@@ -1042,7 +1015,7 @@ impl<E: HttpExchange> RestCodec<E> {
         let logical = crate::copy::logical(&unit.key);
         let logical = logical.name.as_deref().unwrap_or_default();
         if unit.route == crate::copy::WAF_COPY_ROUTE {
-            self.waf().remove_old_copies(call, logical, &keep)
+            self.asm().remove_old_copies(call, logical, &keep)
         } else {
             self.remove_old_access_copies(call, logical, &keep)
         }
@@ -1333,10 +1306,10 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         }
         let (gui, rest) = split(change, |key| crate::gui::is_gui(&key.kind));
         let (declared, rest) = split(&rest, |key| key.kind == Kind::new(crate::declared::KIND));
-        let (waf, rest) = split(&rest, |key| crate::waf::is_waf(&key.kind));
+        let (waf, rest) = split(&rest, |key| crate::asm::is_waf(&key.kind));
         let mut out = units(&rest)?;
         out.extend(crate::declared::units(&declared)?);
-        out.extend(crate::waf::units(&waf)?);
+        out.extend(crate::asm::units(&waf)?);
         if self.gui.is_none() {
             crate::gui::refuse(&gui)?;
         }
@@ -1368,8 +1341,8 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         }
         match unit.route.as_str() {
             crate::declared::ROUTE => self.declared().submit(call, unit, attempt, recorder),
-            WAF_BULK_ROUTE => self.waf().submit(call, unit, attempt, recorder),
-            crate::copy::WAF_COPY_ROUTE => self.waf().stage_copy(call, unit, attempt),
+            WAF_BULK_ROUTE => self.asm().submit(call, unit, attempt, recorder),
+            crate::copy::WAF_COPY_ROUTE => self.asm().stage_copy(call, unit, attempt),
             crate::copy::access::ACCESS_COPY_ROUTE => self.stage_access_copy(call, unit, attempt),
             ACCESS_APPLY_ROUTE => self.apply_submit(call, unit, run, attempt, recorder),
             _ => self.transaction_submit(call, unit, run, attempt, recorder),
@@ -1391,9 +1364,9 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         }
         match unit.route.as_str() {
             crate::declared::ROUTE => self.declared().resolve(call, unit, attempt, receipt),
-            WAF_BULK_ROUTE => self.waf().resolve(call, unit, attempt, receipt),
+            WAF_BULK_ROUTE => self.asm().resolve(call, unit, attempt, receipt),
             crate::copy::WAF_COPY_ROUTE => {
-                self.waf()
+                self.asm()
                     .copy_outcome(call, unit.key.name.as_deref().unwrap_or_default(), attempt)
             }
             crate::copy::access::ACCESS_COPY_ROUTE => self.access_copy_outcome(
@@ -1538,7 +1511,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             {
                 Ok(())
             }
-            crate::copy::WAF_COPY_ROUTE => self.waf().remove_copy(call, name),
+            crate::copy::WAF_COPY_ROUTE => self.asm().remove_copy(call, name),
             crate::copy::access::ACCESS_COPY_ROUTE => self.remove_access_copy(call, name),
             _ => match crate::copy::made_draft(unit) {
                 Some(draft) => {
@@ -1573,7 +1546,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         // A bulk task has no fence: its mark names it, and the service keeps
         // it until a client deletes it.
         if unit.route == WAF_BULK_ROUTE {
-            return self.waf().release(call, unit);
+            return self.asm().release(call, unit);
         }
         let request = match unit.fence_form() {
             Fence::Record { record, .. } => {

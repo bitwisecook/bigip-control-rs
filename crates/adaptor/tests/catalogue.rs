@@ -130,7 +130,7 @@ fn the_approved_writes_are_capability_records() {
         "set-member-field",
         "apply",
     ] {
-        assert!(cycle("asm/policy", operation, bigip_adaptor::waf::ROUTE));
+        assert!(cycle("asm/policy", operation, bigip_adaptor::asm::ROUTE));
     }
     // A staged copy of a WAF policy.
     assert!(cycle(

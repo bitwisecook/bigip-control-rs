@@ -86,6 +86,20 @@ pub trait HttpExchange: Send + Sync {
     fn protects_secrets(&self) -> bool {
         false
     }
+
+    /// Sends the requests in order, one time each. A carrier that can send a
+    /// batch in one exchange does so, such as one shell command for the
+    /// routes of the WAF service. The replies are in the order of the
+    /// requests, and stop at the first problem.
+    ///
+    /// # Errors
+    /// The problem of the first request that failed, with its delivery.
+    fn batch(&self, call: &Call, requests: &[HttpRequest]) -> Result<Vec<HttpReply>, Problem> {
+        requests
+            .iter()
+            .map(|request| self.exchange(call, request))
+            .collect()
+    }
 }
 
 impl<T: HttpExchange + ?Sized> HttpExchange for &T {
@@ -96,6 +110,10 @@ impl<T: HttpExchange + ?Sized> HttpExchange for &T {
     fn protects_secrets(&self) -> bool {
         (**self).protects_secrets()
     }
+
+    fn batch(&self, call: &Call, requests: &[HttpRequest]) -> Result<Vec<HttpReply>, Problem> {
+        (**self).batch(call, requests)
+    }
 }
 
 impl<T: HttpExchange + ?Sized> HttpExchange for std::sync::Arc<T> {
@@ -105,6 +123,10 @@ impl<T: HttpExchange + ?Sized> HttpExchange for std::sync::Arc<T> {
 
     fn protects_secrets(&self) -> bool {
         (**self).protects_secrets()
+    }
+
+    fn batch(&self, call: &Call, requests: &[HttpRequest]) -> Result<Vec<HttpReply>, Problem> {
+        (**self).batch(call, requests)
     }
 }
 
@@ -213,81 +235,6 @@ pub trait ShellCarrier: Send + Sync {
 impl<T: ShellCarrier + ?Sized> ShellCarrier for std::sync::Arc<T> {
     fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
         (**self).run(call, request)
-    }
-}
-
-/// One request of the WAF service, as the WAF driver prepared it.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct WafRequest {
-    /// The method, such as `GET`.
-    pub method: String,
-    /// The path of the service, such as `/mgmt/tm/asm/policies`.
-    pub path: String,
-    /// The JSON body, if any.
-    pub body: Option<String>,
-    /// The options of the service, as pairs.
-    pub options: Vec<(String, String)>,
-}
-
-impl WafRequest {
-    /// A request without a body or options.
-    #[must_use]
-    pub fn new(method: &str, path: impl Into<String>) -> Self {
-        Self {
-            method: method.into(),
-            path: path.into(),
-            body: None,
-            options: vec![],
-        }
-    }
-
-    /// Sets the JSON body.
-    #[must_use]
-    pub fn body(mut self, body: impl Into<String>) -> Self {
-        self.body = Some(body.into());
-        self
-    }
-}
-
-/// The reply of the WAF service to one request.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct WafReply {
-    /// The status.
-    pub status: u16,
-    /// The body.
-    pub body: Vec<u8>,
-}
-
-/// Sends prepared requests to the WAF service: through iControl REST over
-/// HTTPS, or through a device shell.
-pub trait WafExchange: Send + Sync {
-    /// Sends the request one time.
-    ///
-    /// # Errors
-    /// A problem with the delivery of the request.
-    fn exchange(&self, call: &Call, request: &WafRequest) -> Result<WafReply, Problem>;
-
-    /// Sends the requests in order, one time each. A carrier that can send a
-    /// batch in one exchange does so. The replies are in the order of the
-    /// requests, and stop at the first problem.
-    ///
-    /// # Errors
-    /// The problem of the first request that failed, with its delivery.
-    fn batch(&self, call: &Call, requests: &[WafRequest]) -> Result<Vec<WafReply>, Problem> {
-        requests
-            .iter()
-            .map(|request| self.exchange(call, request))
-            .collect()
-    }
-}
-
-impl<T: WafExchange + ?Sized> WafExchange for std::sync::Arc<T> {
-    fn exchange(&self, call: &Call, request: &WafRequest) -> Result<WafReply, Problem> {
-        (**self).exchange(call, request)
-    }
-
-    fn batch(&self, call: &Call, requests: &[WafRequest]) -> Result<Vec<WafReply>, Problem> {
-        (**self).batch(call, requests)
     }
 }
 

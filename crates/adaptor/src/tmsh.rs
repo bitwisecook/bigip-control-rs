@@ -117,7 +117,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
 #[derive(Debug)]
 pub struct TmshCodec<C> {
     driver: TmshDriver<C>,
-    waf: Option<crate::waf::WafCodec<std::sync::Arc<dyn bigip_transport::WafExchange>>>,
+    asm: Option<crate::asm::AsmCodec<std::sync::Arc<dyn bigip_transport::HttpExchange>>>,
     shell: Option<crate::zonerunner::Carried>,
     gui: Option<crate::gui::GuiCodec>,
 }
@@ -213,7 +213,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
         }
         let logical = crate::copy::logical(&unit.key);
         let logical = logical.name.as_deref().unwrap_or_default();
-        self.waf_or_refuse()?
+        self.asm_or_refuse()?
             .remove_old_copies(call, logical, &keep)
     }
 
@@ -231,7 +231,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 "bigip.copy.driver",
                 "a copy of an access profile goes through iControl REST",
             ))),
-            crate::copy::WAF_COPY_ROUTE => Some(match self.waf_or_refuse() {
+            crate::copy::WAF_COPY_ROUTE => Some(match self.asm_or_refuse() {
                 Ok(waf) => waf.stage_copy(call, unit, attempt),
                 Err(cause) => not_sent(cause),
             }),
@@ -243,7 +243,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
     pub fn new(carrier: C) -> Self {
         Self {
             driver: TmshDriver::new(carrier).with_classifier(crate::classify),
-            waf: None,
+            asm: None,
             shell: None,
             gui: None,
         }
@@ -300,24 +300,24 @@ impl<C: TmshCarrier> TmshCodec<C> {
         }
     }
 
-    /// The codec with the WAF service of the same device, such as the WAF
-    /// shell, for WAF policies and their parts. tmsh shows few of their
+    /// The codec with a carrier of the `/mgmt/tm/asm` routes of the same
+    /// device, such as asm over shell, for WAF policies and their parts. tmsh shows few of their
     /// fields and has no bulk task.
     #[must_use]
-    pub fn with_waf(mut self, exchange: std::sync::Arc<dyn bigip_transport::WafExchange>) -> Self {
-        self.waf = Some(crate::waf::WafCodec::new(exchange));
+    pub fn with_asm(mut self, carrier: std::sync::Arc<dyn bigip_transport::HttpExchange>) -> Self {
+        self.asm = Some(crate::asm::AsmCodec::new(carrier));
         self
     }
 
-    fn waf_or_refuse(
+    fn asm_or_refuse(
         &self,
-    ) -> Result<&crate::waf::WafCodec<std::sync::Arc<dyn bigip_transport::WafExchange>>, Problem>
+    ) -> Result<&crate::asm::AsmCodec<std::sync::Arc<dyn bigip_transport::HttpExchange>>, Problem>
     {
-        self.waf.as_ref().ok_or_else(|| {
+        self.asm.as_ref().ok_or_else(|| {
             Problem::new(
                 Class::Unsupported,
                 "bigip.waf.carrier",
-                "this tmsh profile has no WAF carrier, so it cannot write a WAF policy",
+                "this tmsh profile has no carrier for the /mgmt/tm/asm routes, so it cannot write a WAF policy",
             )
         })
     }
@@ -380,8 +380,8 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             .filter(|key| {
                 !crate::zonerunner::is_zonerunner(&key.kind) && !crate::gui::is_gui(&key.kind)
             })
-            .partition(|key| self.waf.is_some() && crate::waf::is_waf(&key.kind));
-        if let Some(waf) = &self.waf {
+            .partition(|key| self.asm.is_some() && crate::asm::is_waf(&key.kind));
+        if let Some(waf) = &self.asm {
             for key in waf_names {
                 waf.read_into(call, key, &mut batch)
                     .map_err(|problem| problem.operation("adaptor.load"))?;
@@ -1188,10 +1188,10 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
 
     fn owns(&self, unit: &Unit) -> bool {
         let tmsh = [ROUTE, MERGE_ROUTE, crate::copy::GENERATION_ROUTE];
-        let waf = [crate::waf::ROUTE, crate::copy::WAF_COPY_ROUTE];
+        let waf = [crate::asm::ROUTE, crate::copy::WAF_COPY_ROUTE];
         let route = unit.route.as_str();
         (tmsh.contains(&route) && !unit.steps.iter().any(|s| matches!(s, Step::Rest { .. })))
-            || (waf.contains(&route) && self.waf.is_some())
+            || (waf.contains(&route) && self.asm.is_some())
             || crate::zonerunner::owns(unit)
             || (crate::gui::owns(unit) && self.gui.is_some())
     }
@@ -1203,15 +1203,15 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         }
         let (zonerunner, rest) =
             crate::rest::split_by(&rest, |key| crate::zonerunner::is_zonerunner(&key.kind));
-        let (waf, rest) = crate::rest::split_by(&rest, |key| crate::waf::is_waf(&key.kind));
+        let (waf, rest) = crate::rest::split_by(&rest, |key| crate::asm::is_waf(&key.kind));
         let mut out = units(&rest)?;
         if !zonerunner.operations.is_empty() {
             out.extend(crate::zonerunner::units(&zonerunner)?);
         }
         out.extend(crate::gui::units(&gui)?);
         if !waf.operations.is_empty() {
-            self.waf_or_refuse()?;
-            out.extend(crate::waf::units(&waf)?);
+            self.asm_or_refuse()?;
+            out.extend(crate::asm::units(&waf)?);
         }
         Ok(out)
     }
@@ -1232,15 +1232,15 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         }
         let merge = matches!(unit.steps.as_slice(), [Step::TmshMerge { .. }]);
         if let Some(refused) =
-            crate::port::unguarded(unit).filter(|_| merge || unit.route == crate::waf::ROUTE)
+            crate::port::unguarded(unit).filter(|_| merge || unit.route == crate::asm::ROUTE)
         {
             return refused;
         }
         if let Some(staged) = self.stage(call, unit, attempt) {
             return staged;
         }
-        if unit.route == crate::waf::ROUTE {
-            return match self.waf_or_refuse() {
+        if unit.route == crate::asm::ROUTE {
+            return match self.asm_or_refuse() {
                 Ok(waf) => waf.submit(call, unit, attempt, recorder),
                 Err(cause) => Outcome::NotCommitted {
                     proof: Proof::NotSent,
@@ -1345,13 +1345,13 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
                 self.request_limit(call)
             });
         }
-        if unit.route == crate::waf::ROUTE
-            && let Some(waf) = &self.waf
+        if unit.route == crate::asm::ROUTE
+            && let Some(waf) = &self.asm
         {
             return waf.resolve(call, unit, attempt, receipt);
         }
         if unit.route == crate::copy::WAF_COPY_ROUTE
-            && let Some(waf) = &self.waf
+            && let Some(waf) = &self.asm
         {
             return waf.copy_outcome(call, unit.key.name.as_deref().unwrap_or_default(), attempt);
         }
@@ -1403,7 +1403,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
             if self.generations(call, &unit.key)?.iter().any(|g| g == name) {
                 return Ok(());
             }
-            return self.waf_or_refuse()?.remove_copy(call, name);
+            return self.asm_or_refuse()?.remove_copy(call, name);
         } else if let Some(draft) = crate::copy::made_draft(unit) {
             format!(
                 "delete {} {}",
@@ -1438,8 +1438,8 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         if unit.route == crate::copy::WAF_COPY_ROUTE {
             let _ = self.remove_old_copies(call, unit);
         }
-        if unit.route == crate::waf::ROUTE {
-            return self.waf_or_refuse()?.release(call, unit);
+        if unit.route == crate::asm::ROUTE {
+            return self.asm_or_refuse()?.release(call, unit);
         }
         if unit.fence.is_empty() {
             return Ok(());

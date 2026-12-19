@@ -81,7 +81,7 @@ pub mod rest;
 pub mod stats;
 pub mod tls;
 pub mod tmsh;
-pub mod waf;
+pub mod asm;
 pub mod zonerunner;
 
 /// The native message ID of a refusal because an object exists.
