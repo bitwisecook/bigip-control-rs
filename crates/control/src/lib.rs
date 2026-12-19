@@ -30,7 +30,7 @@
 //! Unix.
 
 pub mod blocking;
-mod front;
+mod adaptor;
 pub mod model;
 mod pool;
 pub mod record;
@@ -46,7 +46,7 @@ pub use bigip_object::{
 };
 pub use bigip_planner::{Activation, Change, Desired, Edit, FieldPath, Proposed, Requirement};
 pub use blocking::Adoption;
-pub use front::{Adaptor, Device, Prepared, Run, Transaction};
+pub use adaptor::{Adaptor, Device, Prepared, Run, Transaction};
 
 /// The key of a pool, such as `/Payments/checkout`.
 #[must_use]

@@ -1,0 +1,74 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The async form. It has the same names as [`crate::blocking`]; only the
+//! return types differ. Calls with no I/O are sync in both forms.
+
+mod device;
+mod prepared;
+mod run;
+mod transaction;
+
+pub use device::Device;
+pub use prepared::Prepared;
+pub use run::Run;
+pub use transaction::Transaction;
+
+use crate::blocking::{self, Entry, Place, Profile, Providers, RunStatus};
+use crate::pool;
+use bigip_call::{Call, Error};
+
+/// The async front door.
+#[derive(Clone, Debug)]
+pub struct Adaptor(pub(super) blocking::Adaptor);
+
+impl Adaptor {
+    /// Opens an adaptor.
+    ///
+    /// # Errors
+    /// As [`blocking::Adaptor::open`].
+    pub async fn open(
+        profiles: Vec<(String, Profile)>,
+        providers: Providers,
+    ) -> Result<Self, Error> {
+        pool::run(move || {
+            blocking::Adaptor::open(
+                profiles.iter().map(|(a, p)| (a.as_str(), p.clone())),
+                providers,
+            )
+        })
+        .await
+        .map(Self)
+    }
+
+    /// Registers a source of the customer. No I/O.
+    pub fn add_source(&self, authority: &str, entry: Entry, place: Place) {
+        self.0.add_source(authority, entry, place);
+    }
+
+    /// The device of an authority. No I/O.
+    ///
+    /// # Errors
+    /// As [`blocking::Adaptor::device`].
+    pub fn device(&self, authority: &str) -> Result<Device, Error> {
+        self.0.device(authority).map(Device)
+    }
+
+    /// Finds a run by its ID.
+    ///
+    /// # Errors
+    /// As [`blocking::Adaptor::run`].
+    pub async fn run(&self, id: &str) -> Result<Run, Error> {
+        let (adaptor, id) = (self.0.clone(), id.to_owned());
+        pool::run(move || adaptor.run(&id)).await.map(Run)
+    }
+
+    /// Continues each run without a final outcome.
+    ///
+    /// # Errors
+    /// As [`blocking::Adaptor::recover`].
+    pub async fn recover(&self, call: &Call) -> Result<Vec<RunStatus>, Error> {
+        let (adaptor, call) = (self.0.clone(), call.clone());
+        pool::run(move || adaptor.recover(&call)).await
+    }
+}

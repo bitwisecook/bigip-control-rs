@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! The front door of the slice: the sync and async forms, an estate stage and
+//! The vertical slice: the sync and async forms, an estate stage and
 //! a revert, over the fixture device.
 
 use std::future::Future;
