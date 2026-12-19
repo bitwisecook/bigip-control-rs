@@ -7,10 +7,11 @@ import io.github.bitwisecook.bigip.transport.RestRequest
 import io.github.bitwisecook.bigip.transport.RestResponse
 
 /**
- * An iControl REST driver that you write with a suspending HTTP client. Send the request one time,
- * and return the response with any status. Throw if there is no response.
+ * An iControl REST exchange that you write with a suspending HTTP client. Send the request one
+ * time, and return the response with any status. Throw if there is no response. Give it to
+ * [Connection.exchange].
  */
-fun interface Driver {
+fun interface Exchange {
     /** Sends one request. The request is valid until the function returns. */
     suspend fun send(request: RestRequest): RestResponse
 }

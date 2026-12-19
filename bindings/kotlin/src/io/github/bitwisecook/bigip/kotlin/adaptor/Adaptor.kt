@@ -6,6 +6,7 @@ package io.github.bitwisecook.bigip.kotlin.adaptor
 import io.github.bitwisecook.bigip.adaptor.AsyncAdaptor
 import io.github.bitwisecook.bigip.adaptor.RunStatus
 import io.github.bitwisecook.bigip.errors.BigipException
+import io.github.bitwisecook.bigip.kotlin.driver.Driver
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -19,7 +20,9 @@ import kotlinx.coroutines.future.await
  * it. A failure is an unchecked [BigipException].
  *
  * ```kotlin
- * Adaptor.open(mapOf("east-a" to Profile.driver(driver))).use { adaptor ->
+ * val https = Connection.https("bigip.example:443", "admin")
+ * val providers = Providers.inMemory().credentials { _, account -> vault.password(account) }
+ * Adaptor.open(mapOf("east-a" to RestDriver(https)), providers).use { adaptor ->
  *     val device = adaptor.device("east-a")
  *     val pool = device.key("ltm/pool", "/Common/web")
  *     device.transaction {
@@ -42,16 +45,25 @@ class Adaptor private constructor(private val adaptor: AsyncAdaptor) : AutoClose
 
     /**
      * Frees the adaptor. A device, a transaction or a run that it gave stays usable, so the scope of
-     * its drivers and resolvers stays open until nothing uses them.
+     * its resolvers and credentials functions stays open until nothing uses them.
      */
     override fun close() = adaptor.close()
 
     companion object {
-        /** Opens an adaptor. Drivers and resolvers run in the scope of the adaptor. */
-        fun open(profiles: Map<String, Profile>, providers: Providers = Providers.inMemory()): Adaptor {
+        /**
+         * Opens an adaptor for one driver, or a list of drivers in order, for each authority, such as
+         * `listOf(TmshDriver(ssh), RestDriver(https))`. A read uses the next driver only when the one
+         * before it did not send. A write goes through the first driver that carries the whole
+         * change. When no driver carries it, it runs as the ordered groups that `preview().groups()`
+         * lists, which need [Transaction.acceptOrdered]. A list takes only REST and tmsh drivers:
+         * else the open fails with `bigip.adaptor.drivers`. Resolvers and credentials functions run
+         * in the scope of the adaptor.
+         */
+        fun open(drivers: Map<String, Iterable<Driver>>, providers: Providers = Providers.inMemory()): Adaptor {
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
             try {
-                val java = AsyncAdaptor.open(profiles.mapValues { it.value.java(scope) }, providers.java(scope), Direct)
+                val java = AsyncAdaptor.open(drivers.mapValues { entry -> entry.value.map { it.java } },
+                    providers.java(scope), Direct)
                 return Adaptor(java)
             } catch (failure: Throwable) {
                 scope.cancel()
