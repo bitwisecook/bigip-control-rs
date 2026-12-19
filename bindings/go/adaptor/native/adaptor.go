@@ -1,0 +1,161 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//go:build cgo
+
+package native
+
+/*
+#include "callbacks.h"
+*/
+import "C"
+
+import (
+	"context"
+	"runtime"
+	"sort"
+	"unsafe"
+
+	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/secret"
+)
+
+// Providers are the journal and the resolver of secrets of an adaptor.
+type Providers struct {
+	// Journal is the folder of a durable journal. If it is empty, the journal is
+	// in memory and ends with the process.
+	Journal string
+	// Secrets gets the value of a secret. The driver calls it just before the
+	// send. secret.SecretResolverFunc makes one from a function.
+	Secrets secret.SecretResolver
+}
+
+// Adaptor is an open adaptor: the devices of its profiles, and the runs of its
+// journal.
+type Adaptor struct{ h *handle }
+
+// Open opens an adaptor for the profiles.
+func Open(ctx context.Context, profiles Profiles, providers Providers) (*Adaptor, error) {
+	table := C.bigip_profiles_new()
+	defer C.bigip_profiles_free(table)
+	var args memory
+	defer args.release()
+	authorities := make([]string, 0, len(profiles))
+	for authority := range profiles {
+		authorities = append(authorities, authority)
+	}
+	sort.Strings(authorities)
+	for _, authority := range authorities {
+		if err := addProfile(table, &args, authority, profiles[authority]); err != nil {
+			return nil, err
+		}
+	}
+	var held *C.bigip_providers
+	var problem *C.bigip_error
+	if providers.Journal != "" {
+		folder := args.text(providers.Journal, "journal")
+		if args.err != nil {
+			return nil, args.err
+		}
+		if C.bigip_providers_journal(folder, &held, &problem) != C.BIGIP_SUCCEEDED {
+			return nil, failure(problem)
+		}
+	} else {
+		held = C.bigip_providers_in_memory()
+	}
+	defer C.bigip_providers_free(held)
+	if providers.Secrets != nil {
+		resolver, err := newResolver(providers.Secrets)
+		if err != nil {
+			return nil, err
+		}
+		set := C.bigip_providers_set_secrets(held, resolver)
+		C.bigip_secret_resolver_free(resolver)
+		if !set {
+			return nil, &bigip.Error{Code: "bigip.go.fault", Class: bigip.ClassInternal, Message: "the providers refused the resolver"}
+		}
+	}
+	found, err := wait(ctx, nil, &memory{}, func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_adaptor_open(table, held, call, (**C.bigip_adaptor)(unsafe.Pointer(out)), problem)
+	})
+	if err != nil {
+		return nil, err
+	}
+	opened := &Adaptor{newHandle(found, func(p unsafe.Pointer) { C.bigip_adaptor_free((*C.bigip_adaptor)(p)) })}
+	runtime.SetFinalizer(opened, (*Adaptor).Close)
+	return opened, nil
+}
+
+// Close frees the adaptor. A device, a transaction or a run that it gave
+// stays usable.
+func (adaptor *Adaptor) Close() error {
+	adaptor.h.close()
+	return nil
+}
+
+// Device returns the device of an authority. It does no I/O.
+func (adaptor *Adaptor) Device(authority string) (*Device, error) {
+	ptr, ok := adaptor.h.use()
+	if !ok {
+		return nil, closedError("adaptor")
+	}
+	defer adaptor.h.done()
+	var args memory
+	defer args.release()
+	name := args.text(authority, "authority")
+	if args.err != nil {
+		return nil, args.err
+	}
+	var device *C.bigip_device
+	var problem *C.bigip_error
+	if C.bigip_adaptor_device((*C.bigip_adaptor)(ptr), name, &device, &problem) != C.BIGIP_SUCCEEDED {
+		return nil, failure(problem)
+	}
+	opened := &Device{
+		h:         newHandle(unsafe.Pointer(device), func(p unsafe.Pointer) { C.bigip_device_free((*C.bigip_device)(p)) }),
+		authority: goText(C.bigip_device_authority(device)),
+	}
+	runtime.SetFinalizer(opened, (*Device).Close)
+	return opened, nil
+}
+
+// Run finds a run by its ID, from this or another process.
+func (adaptor *Adaptor) Run(ctx context.Context, id string) (*Run, error) {
+	ptr, ok := adaptor.h.use()
+	if !ok {
+		return nil, closedError("adaptor")
+	}
+	args := &memory{}
+	text := args.text(id, "run ID")
+	found, err := wait(ctx, []*handle{adaptor.h}, args,
+		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+			return C.bigip_adaptor_run((*C.bigip_adaptor)(ptr), text, call, (**C.bigip_run)(unsafe.Pointer(out)), problem)
+		})
+	if err != nil {
+		return nil, err
+	}
+	return newRun((*C.bigip_run)(found)), nil
+}
+
+// Recover continues each run of the journal that has no final outcome, and
+// returns their statuses.
+func (adaptor *Adaptor) Recover(ctx context.Context) ([]RunStatus, error) {
+	ptr, ok := adaptor.h.use()
+	if !ok {
+		return nil, closedError("adaptor")
+	}
+	found, err := wait(ctx, []*handle{adaptor.h}, &memory{},
+		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+			return C.bigip_adaptor_recover((*C.bigip_adaptor)(ptr), call, (**C.bigip_run_statuses)(unsafe.Pointer(out)), problem)
+		})
+	if err != nil {
+		return nil, err
+	}
+	list := (*C.bigip_run_statuses)(found)
+	defer C.bigip_run_statuses_free(list)
+	statuses := make([]RunStatus, C.bigip_run_statuses_count(list))
+	for index := range statuses {
+		statuses[index] = runStatus(C.bigip_run_statuses_at(list, C.size_t(index)))
+	}
+	return statuses, nil
+}

@@ -10,7 +10,7 @@ package native
 #cgo LDFLAGS: -L${SRCDIR}/../../transport/native -lbigip-control
 #cgo linux LDFLAGS: -lpthread -ldl -lm
 #include <stdlib.h>
-#include "front.h"
+#include "callbacks.h"
 */
 import "C"
 

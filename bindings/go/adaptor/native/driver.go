@@ -7,7 +7,7 @@ package native
 
 /*
 #include <stdlib.h>
-#include "front.h"
+#include "callbacks.h"
 */
 import "C"
 
@@ -37,7 +37,7 @@ var settlements atomic.Uint64
 
 func newDriver(driver Driver, verifies bool) (*C.bigip_rest_driver, error) {
 	held := cgo.NewHandle(&registration{driver: driver})
-	made := C.bigip_go_front_driver(C.uintptr_t(held))
+	made := C.bigip_go_rest_driver(C.uintptr_t(held))
 	if made == nil {
 		held.Delete()
 		return nil, &bigip.Error{Code: "bigip.go.fault", Class: bigip.ClassInternal, Message: "the library refused the driver"}
@@ -48,7 +48,7 @@ func newDriver(driver Driver, verifies bool) (*C.bigip_rest_driver, error) {
 
 func newResolver(resolver secret.SecretResolver) (*C.bigip_secret_resolver, error) {
 	held := cgo.NewHandle(&registration{resolver: resolver})
-	made := C.bigip_go_front_resolver(C.uintptr_t(held))
+	made := C.bigip_go_secret_resolver(C.uintptr_t(held))
 	if made == nil {
 		held.Delete()
 		return nil, &bigip.Error{Code: "bigip.go.fault", Class: bigip.ClassInternal, Message: "the library refused the resolver"}
@@ -90,11 +90,11 @@ func bytesOf(bytes C.bigip_bytes) []byte {
 	return C.GoBytes(unsafe.Pointer(bytes.data), C.int(bytes.length))
 }
 
-//export bigipGoFrontRelease
-func bigipGoFrontRelease(held C.uintptr_t) { cgo.Handle(held).Delete() }
+//export bigipGoHandleRelease
+func bigipGoHandleRelease(held C.uintptr_t) { cgo.Handle(held).Delete() }
 
-//export bigipGoFrontSend
-func bigipGoFrontSend(held C.uintptr_t, message *C.bigip_rest_message, answer *C.bigip_rest_answer) C.bool {
+//export bigipGoDriverSend
+func bigipGoDriverSend(held C.uintptr_t, message *C.bigip_rest_message, answer *C.bigip_rest_answer) C.bool {
 	registered := cgo.Handle(held).Value().(*registration)
 	call := &exchange{live: true, message: unsafe.Pointer(message), answer: unsafe.Pointer(answer)}
 	defer func() {
@@ -150,8 +150,8 @@ func answerWith(answer *C.bigip_rest_answer, response *Response) bool {
 	return true
 }
 
-//export bigipGoFrontResolve
-func bigipGoFrontResolve(held C.uintptr_t, lookup *C.bigip_secret_lookup, answer *C.bigip_secret_answer) C.bool {
+//export bigipGoResolverResolve
+func bigipGoResolverResolve(held C.uintptr_t, lookup *C.bigip_secret_lookup, answer *C.bigip_secret_answer) C.bool {
 	registered := cgo.Handle(held).Value().(*registration)
 	wanted := secret.SecretLookup{
 		Location: goText(lookup.location), Source: goText(lookup.source), Version: goText(lookup.version),

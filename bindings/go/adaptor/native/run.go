@@ -1,0 +1,103 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//go:build cgo
+
+package native
+
+/*
+#include "callbacks.h"
+*/
+import "C"
+
+import (
+	"context"
+	"runtime"
+	"unsafe"
+)
+
+// Run is a durable run. Close frees the handle; the run continues.
+type Run struct {
+	h  *handle
+	id string
+}
+
+func freeRun(p unsafe.Pointer) { C.bigip_run_free((*C.bigip_run)(p)) }
+
+func newRun(run *C.bigip_run) *Run {
+	made := &Run{h: newHandle(unsafe.Pointer(run), freeRun), id: goText(C.bigip_run_id(run))}
+	runtime.SetFinalizer(made, (*Run).Close)
+	return made
+}
+
+// Close frees the handle. The run continues.
+func (run *Run) Close() error {
+	run.h.close()
+	return nil
+}
+
+// ID returns the run ID. [Adaptor.Run] finds the run by it, also from another
+// process.
+func (run *Run) ID() string { return run.id }
+
+func (run *Run) wait(ctx context.Context,
+	work func(ptr *C.bigip_run, call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result,
+) (unsafe.Pointer, error) {
+	ptr, ok := run.h.use()
+	if !ok {
+		return nil, closedError("run")
+	}
+	return wait(ctx, []*handle{run.h}, &memory{},
+		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+			return work((*C.bigip_run)(ptr), call, out, problem)
+		})
+}
+
+func freeStatus(p unsafe.Pointer) { C.bigip_run_status_free((*C.bigip_run_status)(p)) }
+
+func runStatus(status *C.bigip_run_status) RunStatus {
+	return RunStatus{
+		ID:       goText(C.bigip_run_status_id(status)),
+		State:    goText(C.bigip_run_status_state(status)),
+		Attempts: uint32(C.bigip_run_status_attempts(status)),
+	}
+}
+
+func ownedStatus(found unsafe.Pointer) RunStatus {
+	defer freeStatus(found)
+	return runStatus((*C.bigip_run_status)(found))
+}
+
+// Status returns the status. It reads only the journal.
+func (run *Run) Status(ctx context.Context) (RunStatus, error) {
+	found, err := run.wait(ctx, func(ptr *C.bigip_run, call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_run_status_of(ptr, call, (**C.bigip_run_status)(unsafe.Pointer(out)), problem)
+	})
+	if err != nil {
+		return RunStatus{}, err
+	}
+	return ownedStatus(found), nil
+}
+
+// Outcome continues the run until it has an outcome or is in doubt. The end
+// of the context ends the wait only.
+func (run *Run) Outcome(ctx context.Context) (*Outcome, error) {
+	found, err := run.wait(ctx, func(ptr *C.bigip_run, call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_run_outcome(ptr, call, (**C.bigip_outcome)(unsafe.Pointer(out)), problem)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return newOutcome((*C.bigip_outcome)(found)), nil
+}
+
+// Stop asks the core to stop the run at the next safe point.
+func (run *Run) Stop(ctx context.Context) (RunStatus, error) {
+	found, err := run.wait(ctx, func(ptr *C.bigip_run, call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_run_stop(ptr, call, (**C.bigip_run_status)(unsafe.Pointer(out)), problem)
+	})
+	if err != nil {
+		return RunStatus{}, err
+	}
+	return ownedStatus(found), nil
+}
