@@ -6,7 +6,7 @@
 
 use std::sync::OnceLock;
 
-use bigip_control_interface::{Access, Form, Interface, Kind, Language};
+use bigip_control_generator::{Access, Form, Interface, Kind, Language};
 use pyo3::{exceptions::PyRuntimeError, prelude::*, types::PyList};
 
 const PY: Language = Language::Python;
@@ -22,7 +22,7 @@ fn interface() -> PyResult<&'static Interface> {
 fn class_path(kind: &Kind, suffix: &str) -> String {
     format!(
         "bigip_control.model.{}.{}{suffix}",
-        bigip_control_interface::module_name(PY, &kind.module),
+        bigip_control_generator::module_name(PY, &kind.module),
         kind.class(PY)
     )
 }

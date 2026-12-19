@@ -3238,9 +3238,9 @@ pub extern "C" fn bigip_fixture_device_free(_: Option<Box<FixtureDevice>>) {}
 
 /// The interface of each language, built on first use.
 fn interface_of(
-    language: bigip_control_interface::Language,
-) -> Outcome<&'static bigip_control_interface::Interface> {
-    use bigip_control_interface::{Interface, Language};
+    language: bigip_control_generator::Language,
+) -> Outcome<&'static bigip_control_generator::Interface> {
+    use bigip_control_generator::{Interface, Language};
     static BUILT: [std::sync::OnceLock<std::result::Result<Interface, String>>;
         Language::ALL.len()] = [const { std::sync::OnceLock::new() }; Language::ALL.len()];
     let index = Language::ALL
@@ -3262,11 +3262,11 @@ fn interface_of(
 
 /// The JSON of one module of the interface, with the names of a language.
 fn interface_json(
-    language: bigip_control_interface::Language,
-    interface: &bigip_control_interface::Interface,
-    module: &bigip_control_interface::Module,
+    language: bigip_control_generator::Language,
+    interface: &bigip_control_generator::Interface,
+    module: &bigip_control_generator::Module,
 ) -> Json {
-    use bigip_control_interface::{Form, module_name};
+    use bigip_control_generator::{Form, module_name};
     let kinds: Vec<Json> = module
         .kinds
         .iter()
@@ -3332,7 +3332,7 @@ pub unsafe extern "C" fn bigip_interface_module(
         // SAFETY: the caller promises readable strings.
         let (language, module) =
             unsafe { (text_in(language, "language")?, text_in(module, "module")?) };
-        let language = bigip_control_interface::Language::of(language)
+        let language = bigip_control_generator::Language::of(language)
             .ok_or_else(|| invalid(format!("no language {language}")))?;
         let interface = interface_of(language)?;
         let module = interface

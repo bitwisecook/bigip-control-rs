@@ -12,7 +12,7 @@ use std::{
     path::PathBuf,
 };
 
-use bigip_control_interface::{Access, Field, Form, Interface, Kind, Language, Module};
+use bigip_control_generator::{Access, Field, Form, Interface, Kind, Language, Module};
 
 use crate::Files;
 
@@ -231,7 +231,7 @@ fn class_ref(module: &Module, kind: &Kind, suffix: &str) -> String {
     } else {
         format!(
             "{MODEL}.{}.{class}",
-            bigip_control_interface::module_name(JAVA, &kind.module)
+            bigip_control_generator::module_name(JAVA, &kind.module)
         )
     }
 }

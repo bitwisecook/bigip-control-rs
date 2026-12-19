@@ -8,7 +8,7 @@
 
 use std::{collections::BTreeSet, fmt::Write as _, path::PathBuf};
 
-use bigip_control_interface::{Access, Field, Form, Interface, Kind, Language, Module};
+use bigip_control_generator::{Access, Field, Form, Interface, Kind, Language, Module};
 
 use crate::Files;
 
@@ -186,7 +186,7 @@ fn edit_type(form: Form) -> &'static str {
 fn alias(kind: &Kind) -> String {
     format!(
         "${}",
-        bigip_control_interface::module_name(JS, &kind.module)
+        bigip_control_generator::module_name(JS, &kind.module)
     )
 }
 
@@ -223,7 +223,7 @@ fn types_file(interface: &Interface, module: &Module) -> String {
     ));
     out.push_str("\nimport * as $kinds from \"./_kinds.mjs\";\n");
     for import in &imports {
-        let name = bigip_control_interface::module_name(JS, import);
+        let name = bigip_control_generator::module_name(JS, import);
         let _ = writeln!(out, "import * as ${name} from \"./{name}.mjs\";");
     }
     out.push_str(&body);

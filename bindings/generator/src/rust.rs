@@ -9,7 +9,7 @@
 
 use std::{fmt::Write as _, path::PathBuf};
 
-use bigip_control_interface::{Access, Field, Form, Interface, Kind, Language, Module};
+use bigip_control_generator::{Access, Field, Form, Interface, Kind, Language, Module};
 
 use crate::Files;
 
@@ -150,7 +150,7 @@ fn reference(module: &Module, kind: &Kind, suffix: &str) -> (String, Option<Stri
         (
             format!(
                 "super::{}::{class}",
-                bigip_control_interface::module_name(RS, &kind.module)
+                bigip_control_generator::module_name(RS, &kind.module)
             ),
             Some(feature(&kind.module)),
         )

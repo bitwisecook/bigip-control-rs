@@ -8,7 +8,7 @@
 
 use std::{fmt::Write as _, path::PathBuf};
 
-use bigip_control_interface::{Access, Form, Interface, Kind, Language, Module};
+use bigip_control_generator::{Access, Form, Interface, Kind, Language, Module};
 
 use crate::{
     Files,
@@ -118,7 +118,7 @@ fn edit_type(form: Form) -> (&'static str, &'static str) {
 fn full(kind: &Kind, suffix: &str) -> String {
     format!(
         "BigipModel.{}.{}{suffix}",
-        bigip_control_interface::module_name(SWIFT, &kind.module),
+        bigip_control_generator::module_name(SWIFT, &kind.module),
         kind.class(SWIFT)
     )
 }

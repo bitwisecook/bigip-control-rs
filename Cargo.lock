@@ -297,7 +297,7 @@ version = "0.1.0"
 dependencies = [
  "bigip-conf-tree",
  "bigip-control",
- "bigip-control-interface",
+ "bigip-control-generator",
  "bigip-control-protocol",
  "bigip-transport-fixture",
  "libc",
@@ -306,7 +306,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "bigip-control-interface"
+name = "bigip-control-generator"
 version = "0.1.0"
 dependencies = [
  "bigip-adaptor",

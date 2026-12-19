@@ -15,7 +15,7 @@
 
 use std::{collections::BTreeMap, fmt::Write as _};
 
-use bigip_control_interface::{Field, Interface, Kind};
+use bigip_control_generator::{Field, Interface, Kind};
 
 /// The snake case of a catalogue name. A name that starts with a digit gets
 /// the prefix `n`, as in the bindings.

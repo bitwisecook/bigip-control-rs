@@ -8,7 +8,7 @@
 
 use std::{fmt::Write as _, path::PathBuf};
 
-use bigip_control_interface::{Access, Field, Form, Interface, Kind, Language, Module};
+use bigip_control_generator::{Access, Field, Form, Interface, Kind, Language, Module};
 
 use crate::Files;
 
@@ -215,7 +215,7 @@ fn method(name: &str) -> String {
 fn reference(kind: &Kind, suffix: &str) -> String {
     format!(
         "::BigIP::Model::{}::{}{suffix}",
-        bigip_control_interface::module_name(RB, &kind.module),
+        bigip_control_generator::module_name(RB, &kind.module),
         kind.class(RB)
     )
 }

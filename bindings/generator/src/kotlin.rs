@@ -9,7 +9,7 @@
 
 use std::{collections::BTreeSet, fmt::Write as _, path::PathBuf};
 
-use bigip_control_interface::{Access, Form, Interface, Kind, Language, Module};
+use bigip_control_generator::{Access, Form, Interface, Kind, Language, Module};
 
 use crate::{Files, java};
 
@@ -115,7 +115,7 @@ impl Scope<'_> {
     /// the module, or its full name.
     fn class(&mut self, kind: &Kind, suffix: &str) -> String {
         let simple = format!("{}{suffix}", kind.class(JAVA));
-        let module_of = bigip_control_interface::module_name(JAVA, &kind.module);
+        let module_of = bigip_control_generator::module_name(JAVA, &kind.module);
         let full = format!("{}.{module_of}.{simple}", java::MODEL);
         if *kind.module == *self.module.name && !USED.contains(&simple.as_str()) {
             self.imports.insert(full);

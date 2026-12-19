@@ -19,7 +19,7 @@
 //! - A default that the type cannot hold is not in the schema. It is in
 //!   [`Schema::unfit`].
 
-use bigip_control_interface::{Access, Field, Form, Interface, Kind};
+use bigip_control_generator::{Access, Field, Form, Interface, Kind};
 
 use crate::hosts::{self, Scope};
 

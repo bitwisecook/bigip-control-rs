@@ -8,7 +8,7 @@
 
 use std::{collections::BTreeSet, fmt::Write as _, path::PathBuf};
 
-use bigip_control_interface::{Access, Field, Form, Interface, Kind, Language, Module};
+use bigip_control_generator::{Access, Field, Form, Interface, Kind, Language, Module};
 
 use crate::Files;
 
@@ -92,7 +92,7 @@ fn module_file(module: &Module) -> String {
 fn class_path(kind: &Kind, suffix: &str) -> String {
     format!(
         "bigip_control.model.{}.{}{suffix}",
-        bigip_control_interface::module_name(PY, &kind.module),
+        bigip_control_generator::module_name(PY, &kind.module),
         kind.class(PY)
     )
 }

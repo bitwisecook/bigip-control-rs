@@ -18,7 +18,7 @@ use std::{
     process::ExitCode,
 };
 
-use bigip_control_interface::{Interface, Language};
+use bigip_control_generator::{Interface, Language};
 
 mod c;
 mod cpp;

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 
 [package]
-name = "bigip-control-interface"
+name = "bigip-control-generator"
 description = "The interface of the generated classes: kinds, fields and their names in each language, from the compiled catalogue"
 version.workspace = true
 edition.workspace = true
