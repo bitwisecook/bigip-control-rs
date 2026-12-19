@@ -6,6 +6,7 @@
 //! ```text
 //! bigip-control-generate <language> <folder> [--check]
 //! bigip-control-generate ansible <collection> [--check]
+//! bigip-control-generate terraform <provider> [--check]
 //! ```
 //!
 //! With `--check`, it writes nothing, and fails if a file in the folder is not
@@ -35,7 +36,6 @@ mod tcl;
 // The host generators, which write into the repository of each host.
 mod ansible;
 mod hosts;
-#[expect(dead_code, reason = "no renderer and no output folder yet")]
 mod terraform;
 
 /// The files of one language: the path in the folder, and the text.
@@ -68,6 +68,8 @@ fn run(args: &[String]) -> Result<String, String> {
     let interface = Interface::built().map_err(|conflict| conflict.to_string())?;
     let (name, files) = if language == "ansible" {
         ("ansible", ansible::files(&interface)?)
+    } else if language == "terraform" {
+        ("terraform", terraform::files(&interface)?)
     } else {
         let language = Language::of(language).ok_or_else(|| format!("no language {language}"))?;
         (language.as_str(), files(language, &interface))

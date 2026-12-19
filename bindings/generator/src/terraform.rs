@@ -4,8 +4,12 @@
 //! The Terraform schema of each kind that the library can manage, from the
 //! compiled catalogue.
 //!
-//! This is the form that a renderer reads. The design does not name the file
-//! format or the folder of the schema yet, so nothing writes it.
+//! [`files`] renders it into a provider: one Go file of
+//! `terraform-plugin-framework` schemas for each module, in
+//! `internal/schema/`, and `zz_catalogue.go` with the digest of the
+//! catalogue and the field of each attribute. `gofmt` gives the files their
+//! form, so the target needs the Go tools. The runtime of the provider is
+//! written by hand in the provider.
 //!
 //! - A kind that the library manages, and that is not a part of another kind,
 //!   is a resource. Its schema version is the version of the kind.
@@ -18,6 +22,9 @@
 //!   computed nested attribute.
 //! - A default that the type cannot hold is not in the schema. It is in
 //!   [`Schema::unfit`].
+
+use std::collections::BTreeSet;
+use std::fmt::Write as _;
 
 use bigip_control_generator::{Access, Field, Form, Interface, Kind};
 
@@ -288,6 +295,317 @@ fn value(ty: &Type, text: &str) -> Option<Value> {
     }
 }
 
+/// A Go string literal.
+fn quote(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 2);
+    out.push('"');
+    for ch in text.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\t' => out.push_str("\\t"),
+            '\r' => out.push_str("\\r"),
+            c if c.is_control() => {
+                let _ = write!(out, "\\u{:04x}", u32::from(c));
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// A Go identifier from a snake name, such as `ltmPool` from `ltm_pool`.
+fn camel(name: &str) -> String {
+    let mut out = String::new();
+    let mut upper = false;
+    for ch in name.chars() {
+        if ch == '_' || ch == '-' || ch == '/' {
+            upper = true;
+        } else if upper {
+            out.extend(ch.to_uppercase());
+            upper = false;
+        } else {
+            out.push(ch);
+        }
+    }
+    out
+}
+
+/// The imports that one file uses.
+#[derive(Default)]
+struct Imports(BTreeSet<&'static str>);
+
+impl Imports {
+    fn use_(&mut self, path: &'static str) -> &'static str {
+        self.0.insert(path);
+        path.rsplit('/').next().unwrap_or(path)
+    }
+}
+
+const SCHEMA: &str = "github.com/hashicorp/terraform-plugin-framework/resource/schema";
+const PLAN: &str = "github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier";
+const TYPES: &str = "github.com/hashicorp/terraform-plugin-framework/types";
+
+/// The name of the type of an attribute in the schema package, and the
+/// packages of its plan modifier and its default.
+fn kinds(ty: &Type) -> (&'static str, &'static str, &'static str, &'static str) {
+    match ty {
+        Type::String => (
+            "StringAttribute",
+            "String",
+            "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier",
+            "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault",
+        ),
+        Type::Int64 => (
+            "Int64Attribute",
+            "Int64",
+            "github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier",
+            "github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default",
+        ),
+        Type::Bool => (
+            "BoolAttribute",
+            "Bool",
+            "github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier",
+            "github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault",
+        ),
+        Type::StringList => (
+            "ListAttribute",
+            "List",
+            "github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier",
+            "github.com/hashicorp/terraform-plugin-framework/resource/schema/listdefault",
+        ),
+    }
+}
+
+fn render_attribute(out: &mut String, imports: &mut Imports, attribute: &Attribute, indent: &str) {
+    let schema = imports.use_(SCHEMA);
+    let (name, modifier, plan, defaults) = kinds(&attribute.ty);
+    let _ = writeln!(out, "{indent}{}: {schema}.{name}{{", quote(&attribute.name));
+    let inner = format!("{indent}\t");
+    if attribute.ty == Type::StringList {
+        let types = imports.use_(TYPES);
+        let _ = writeln!(out, "{inner}ElementType: {types}.StringType,");
+    }
+    match attribute.presence {
+        Presence::Required => {
+            let _ = writeln!(out, "{inner}Required: true,");
+        }
+        Presence::Optional => {
+            let _ = writeln!(out, "{inner}Optional: true,");
+        }
+        Presence::OptionalComputed => {
+            let _ = writeln!(out, "{inner}Optional: true,\n{inner}Computed: true,");
+        }
+        Presence::Computed => {
+            let _ = writeln!(out, "{inner}Computed: true,");
+        }
+    }
+    let _ = writeln!(
+        out,
+        "{inner}Description: {},",
+        quote(&attribute.description)
+    );
+    if let Some(value) = &attribute.default {
+        let package = imports.use_(defaults);
+        let text = match value {
+            Value::String(text) => format!("{package}.StaticString({})", quote(text)),
+            Value::Int64(number) => format!("{package}.StaticInt64({number})"),
+            Value::Bool(flag) => format!("{package}.StaticBool({flag})"),
+        };
+        let _ = writeln!(out, "{inner}Default: {text},");
+    }
+    if attribute.requires_replace {
+        let planmodifier = imports.use_(PLAN);
+        let package = imports.use_(plan);
+        let _ = writeln!(
+            out,
+            "{inner}PlanModifiers: []{planmodifier}.{modifier}{{{package}.RequiresReplace()}},"
+        );
+    }
+    let _ = writeln!(out, "{indent}}},");
+}
+
+/// The attributes of a block, with each computed nested block as a nested
+/// attribute when `computed` blocks go into the attributes.
+fn render_attributes(
+    out: &mut String,
+    imports: &mut Imports,
+    block: &Block,
+    indent: &str,
+    nested_as_attributes: bool,
+) {
+    let schema = imports.use_(SCHEMA);
+    for attribute in &block.attributes {
+        render_attribute(out, imports, attribute, indent);
+    }
+    for nested in &block.blocks {
+        if !(nested.computed || nested_as_attributes) {
+            continue;
+        }
+        let inner = format!("{indent}\t");
+        let _ = writeln!(
+            out,
+            "{indent}{}: {schema}.SetNestedAttribute{{\n{inner}Computed: true,\n{inner}Description: {},\n{inner}NestedObject: {schema}.NestedAttributeObject{{\n{inner}\tAttributes: map[string]{schema}.Attribute{{",
+            quote(&nested.name),
+            quote(&nested.description)
+        );
+        render_attributes(out, imports, &nested.block, &format!("{inner}\t\t"), true);
+        let _ = writeln!(out, "{inner}\t}},\n{inner}}},\n{indent}}},");
+    }
+}
+
+fn render_blocks(out: &mut String, imports: &mut Imports, block: &Block, indent: &str) {
+    let schema = imports.use_(SCHEMA);
+    for nested in block.blocks.iter().filter(|b| !b.computed) {
+        let inner = format!("{indent}\t");
+        let _ = writeln!(
+            out,
+            "{indent}{}: {schema}.SetNestedBlock{{\n{inner}Description: {},\n{inner}NestedObject: {schema}.NestedBlockObject{{\n{inner}\tAttributes: map[string]{schema}.Attribute{{",
+            quote(&nested.name),
+            quote(&nested.description)
+        );
+        render_attributes(out, imports, &nested.block, &format!("{inner}\t\t"), false);
+        let _ = writeln!(out, "{inner}\t}},");
+        if nested.block.blocks.iter().any(|b| !b.computed) {
+            let _ = writeln!(out, "{inner}\tBlocks: map[string]{schema}.Block{{");
+            render_blocks(out, imports, &nested.block, &format!("{inner}\t\t"));
+            let _ = writeln!(out, "{inner}\t}},");
+        }
+        let _ = writeln!(out, "{inner}}},\n{indent}}},");
+    }
+}
+
+/// The field of each attribute and block of a block, as Go.
+fn render_fields(out: &mut String, block: &Block, indent: &str) {
+    for attribute in &block.attributes {
+        if let Some(field) = &attribute.field {
+            let _ = writeln!(
+                out,
+                "{indent}{}: {{ID: {}}},",
+                quote(&attribute.name),
+                quote(field)
+            );
+        }
+    }
+    for nested in &block.blocks {
+        let _ = writeln!(
+            out,
+            "{indent}{}: {{ID: {}, Kind: {}, Parts: map[string]Field{{",
+            quote(&nested.name),
+            quote(&nested.field),
+            quote(&nested.kind)
+        );
+        render_fields(out, &nested.block, &format!("{indent}\t"));
+        let _ = writeln!(out, "{indent}}}}},");
+    }
+}
+
+/// The text in the form of `gofmt`, which reads it on its standard input.
+fn gofmt(path: &str, text: &str) -> Result<String, String> {
+    use std::io::Write as _;
+    use std::process::{Command, Stdio};
+    let mut child = Command::new("gofmt")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|error| format!("gofmt: {error}; the terraform target needs the Go tools"))?;
+    child
+        .stdin
+        .take()
+        .ok_or("gofmt: no standard input")?
+        .write_all(text.as_bytes())
+        .map_err(|error| format!("gofmt: {error}"))?;
+    let out = child
+        .wait_with_output()
+        .map_err(|error| format!("gofmt: {error}"))?;
+    if !out.status.success() {
+        return Err(format!(
+            "gofmt refused {path}: {}",
+            String::from_utf8_lossy(&out.stderr).trim()
+        ));
+    }
+    String::from_utf8(out.stdout).map_err(|error| format!("gofmt: {error}"))
+}
+
+const HEADER: &str = "// Code generated by bigip-control-generate from the catalogue. DO NOT EDIT.\n// SPDX-License-Identifier: MIT\n\n";
+
+/// The files of the schema, in the folders of a provider.
+pub(crate) fn files(interface: &Interface) -> Result<crate::Files, String> {
+    let schema = schema(interface)?;
+    let mut by_module = std::collections::BTreeMap::<&str, Vec<&Resource>>::new();
+    for resource in &schema.resources {
+        let module = resource.kind.split('/').next().unwrap_or(&resource.kind);
+        by_module.entry(module).or_default().push(resource);
+    }
+    let mut files = crate::Files::new();
+    let mut registry = String::new();
+    for (module, resources) in &by_module {
+        let mut imports = Imports::default();
+        let mut body = String::new();
+        for resource in resources {
+            let schema_package = imports.use_(SCHEMA);
+            let function = camel(&resource.name);
+            let _ = writeln!(
+                body,
+                "// {function} is the schema of `{}`.\nfunc {function}() {schema_package}.Schema {{\n\treturn {schema_package}.Schema{{\n\t\tVersion: {},\n\t\tDescription: {},\n\t\tAttributes: map[string]{schema_package}.Attribute{{",
+                resource.kind,
+                resource.version,
+                quote(&resource.description)
+            );
+            let plan = imports.use_(PLAN);
+            let modifier = imports.use_("github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier");
+            let _ = writeln!(
+                body,
+                "\t\t\t\"id\": {schema_package}.StringAttribute{{\n\t\t\t\tComputed: true,\n\t\t\t\tDescription: \"The key of the object: its authority and full path.\",\n\t\t\t\tPlanModifiers: []{plan}.String{{{modifier}.UseStateForUnknown()}},\n\t\t\t}},\n\t\t\t\"name\": {schema_package}.StringAttribute{{\n\t\t\t\tRequired: true,\n\t\t\t\tDescription: \"The full path of the object, such as /Common/web.\",\n\t\t\t\tPlanModifiers: []{plan}.String{{{modifier}.RequiresReplace()}},\n\t\t\t}},"
+            );
+            render_attributes(&mut body, &mut imports, &resource.block, "\t\t\t", false);
+            let _ = writeln!(body, "\t\t}},");
+            if resource.block.blocks.iter().any(|b| !b.computed) {
+                let _ = writeln!(body, "\t\tBlocks: map[string]{schema_package}.Block{{");
+                render_blocks(&mut body, &mut imports, &resource.block, "\t\t\t");
+                let _ = writeln!(body, "\t\t}},");
+            }
+            let _ = writeln!(body, "\t}}\n}}\n");
+            let _ = writeln!(
+                registry,
+                "\t{{Kind: {}, Name: {}, Schema: {function}, Fields: map[string]Field{{",
+                quote(&resource.kind),
+                quote(&resource.name)
+            );
+            render_fields(&mut registry, &resource.block, "\t\t");
+            let _ = writeln!(registry, "\t}}}},");
+        }
+        let mut text = String::from(HEADER);
+        text.push_str("package schema\n\nimport (\n");
+        for path in &imports.0 {
+            let _ = writeln!(text, "\t{}", quote(path));
+        }
+        text.push_str(")\n\n");
+        text.push_str(&body);
+        let path = format!("internal/schema/zz_{module}.go");
+        let text = gofmt(&path, &text)?;
+        files.insert(path.into(), text);
+    }
+    let mut text = String::from(HEADER);
+    let _ = write!(
+        text,
+        "// Package schema holds the schema of each resource, from the catalogue.\npackage schema\n\nimport {}\n\n\
+         // Catalogue is the digest of the catalogue that the schemas come from.\nconst Catalogue = {}\n\n\
+         // Field is the catalogue field of an attribute or a block. A block also\n// has its part kind and the field of each attribute of a part.\n\
+         type Field struct {{\n\tID    string\n\tKind  string\n\tParts map[string]Field\n}}\n\n\
+         // Resource is one kind that the provider manages.\ntype Resource struct {{\n\tKind   string\n\tName   string\n\tSchema func() schema.Schema\n\tFields map[string]Field\n}}\n\n\
+         // Resources are the resources, in the order of their kinds.\nvar Resources = []Resource{{\n{registry}}}\n",
+        quote(SCHEMA),
+        quote(&schema.digest)
+    );
+    let path = "internal/schema/zz_catalogue.go";
+    files.insert(path.into(), gofmt(path, &text)?);
+    Ok(files)
+}
+
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeSet;
@@ -415,5 +733,20 @@ mod tests {
                 .iter()
                 .all(|(_, _, default)| &**default == "pool-based")
         );
+    }
+
+    #[test]
+    fn the_files_are_one_for_each_module_with_the_catalogue() {
+        let interface = Interface::built().unwrap();
+        let files = files(&interface).unwrap();
+        let catalogue = &files[std::path::Path::new("internal/schema/zz_catalogue.go")];
+        assert!(catalogue.contains(&format!("const Catalogue = {}", quote(&interface.digest))));
+        let ltm = &files[std::path::Path::new("internal/schema/zz_ltm.go")];
+        assert!(ltm.starts_with("// Code generated by bigip-control-generate"));
+        assert!(ltm.contains("func ltmPool() schema.Schema {"));
+        assert!(catalogue.contains(
+            "{Kind: \"ltm/pool\", Name: \"ltm_pool\", Schema: ltmPool, Fields: map[string]Field{"
+        ));
+        assert!(files.keys().all(|path| path.starts_with("internal/schema")));
     }
 }
