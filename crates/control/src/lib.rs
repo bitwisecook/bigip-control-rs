@@ -101,6 +101,13 @@ pub mod transport {
 pub mod driver {
     /// iControl REST: requests, sessions, and sessions that processes share
     /// through a broker.
+    /// The Configuration utility: its login form, pages and forms, for the
+    /// items that only the GUI writes.
+    pub mod gui {
+        #[doc(inline)]
+        pub use bigip_driver_gui::*;
+    }
+
     pub mod rest {
         #[doc(inline)]
         pub use bigip_driver_rest::*;

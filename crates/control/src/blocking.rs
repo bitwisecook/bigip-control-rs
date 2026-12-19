@@ -74,6 +74,7 @@ pub struct Profile {
     account: Option<Box<str>>,
     waf: Option<Arc<dyn bigip_transport::WafExchange>>,
     shell: Option<Arc<dyn bigip_transport::ShellCarrier>>,
+    gui: Option<bigip_adaptor::gui::GuiCodec>,
 }
 
 #[derive(Clone)]
@@ -95,7 +96,30 @@ impl Profile {
             account: None,
             waf: None,
             shell: None,
+            gui: None,
         }
+    }
+
+    /// The profile with the Configuration utility of the same device, for
+    /// the items that only the GUI writes, such as the metadata formats of
+    /// PEM service chains. The driver logs in through the login form with
+    /// these credentials, and names `origin`, such as
+    /// `https://bigip.example`, as the referrer of each request, as a
+    /// browser does. An account whose password expired is refused: it must
+    /// change its password first. Without a GUI driver, a change to such an
+    /// item is refused.
+    #[must_use]
+    pub fn with_gui(
+        mut self,
+        exchange: impl HttpExchange + 'static,
+        credentials: bigip_driver_gui::Credentials,
+        origin: &str,
+    ) -> Self {
+        let exchange: Arc<dyn HttpExchange> = Arc::new(exchange);
+        self.gui = Some(bigip_adaptor::gui::GuiCodec::new(
+            bigip_driver_gui::GuiDriver::new(exchange, credentials).with_origin(origin),
+        ));
+        self
     }
 
     /// The profile with a shell of the same device, such as SSH with a bash
@@ -167,6 +191,7 @@ impl Profile {
             account,
             waf: None,
             shell: None,
+            gui: None,
         }
     }
 
@@ -239,6 +264,10 @@ fn bind(
                 Some(resolver) => RestCodec::with_secrets(exchange, Arc::clone(resolver)),
                 None => RestCodec::new(exchange),
             };
+            let codec = match &profile.gui {
+                Some(gui) => codec.with_gui(gui.clone()),
+                None => codec,
+            };
             let writes = Writes {
                 transactions: Arc::new(codec.clone()),
                 source: Arc::new(codec.clone()),
@@ -249,6 +278,10 @@ fn bind(
             let codec = TmshCodec::new(carrier);
             let codec = match &profile.shell {
                 Some(shell) => codec.with_shell(Arc::clone(shell)),
+                None => codec,
+            };
+            let codec = match &profile.gui {
+                Some(gui) => codec.with_gui(gui.clone()),
                 None => codec,
             };
             let codec = Arc::new(match &profile.waf {
@@ -310,6 +343,7 @@ impl std::fmt::Debug for Profile {
             .field("account", &self.account)
             .field("waf", &self.waf.is_some())
             .field("shell", &self.shell.is_some())
+            .field("gui", &self.gui.is_some())
             .finish()
     }
 }
