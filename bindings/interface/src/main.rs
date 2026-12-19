@@ -5,6 +5,7 @@
 //!
 //! ```text
 //! bigip-control-generate <language> <folder> [--check]
+//! bigip-control-generate ansible <collection> [--check]
 //! ```
 //!
 //! With `--check`, it writes nothing, and fails if a file in the folder is not
@@ -31,11 +32,8 @@ mod rust;
 mod swift;
 mod tcl;
 
-// The host generators. The design does not name the format or the folder of
-// their output yet, so no renderer reads their forms, and only tests run them.
-#[expect(dead_code, reason = "no renderer and no output folder yet")]
+// The host generators, which write into the repository of each host.
 mod ansible;
-#[cfg_attr(not(test), expect(dead_code, reason = "no output folder yet"))]
 mod hosts;
 #[expect(dead_code, reason = "no renderer and no output folder yet")]
 mod terraform;
@@ -67,9 +65,13 @@ fn run(args: &[String]) -> Result<String, String> {
             return Err("usage: bigip-control-generate <language> <folder> [--check]".into());
         }
     };
-    let language = Language::of(language).ok_or_else(|| format!("no language {language}"))?;
     let interface = Interface::built().map_err(|conflict| conflict.to_string())?;
-    let files = files(language, &interface);
+    let (name, files) = if language == "ansible" {
+        ("ansible", ansible::files(&interface)?)
+    } else {
+        let language = Language::of(language).ok_or_else(|| format!("no language {language}"))?;
+        (language.as_str(), files(language, &interface))
+    };
     let folder = Path::new(folder);
     let mut stale = Vec::new();
     for (path, text) in &files {
@@ -89,14 +91,14 @@ fn run(args: &[String]) -> Result<String, String> {
     if !stale.is_empty() {
         return Err(format!(
             "these files are not the generated files; run bigip-control-generate {} {}:\n{}",
-            language.as_str(),
+            name,
             folder.display(),
             stale.join("\n")
         ));
     }
     Ok(format!(
         "{}: {} files for {} kinds",
-        language.as_str(),
+        name,
         files.len(),
         interface.len()
     ))

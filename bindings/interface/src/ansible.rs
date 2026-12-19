@@ -5,8 +5,11 @@
 //! compiled catalogue: the `argument_spec` and the options of
 //! `DOCUMENTATION`.
 //!
-//! This is the form that a renderer reads. The design does not name the file
-//! format or the folder of the options yet, so nothing writes it.
+//! [`files`] renders them into the folders of an Ansible collection: a module
+//! file for each kind, with its `DOCUMENTATION` and its options, an action
+//! that gives the module the key of its task, and the digest of the catalogue
+//! in `plugins/module_utils/_catalogue.py`. The runtime of the
+//! modules is written by hand in the collection.
 //!
 //! - A kind that the library manages, and that is not a part of another kind,
 //!   is a module.
@@ -17,6 +20,8 @@
 //!   tells the value that the device uses.
 //! - A parts field is a list of dicts, with the key `name` and a suboption for
 //!   each field of the part kind.
+
+use std::fmt::Write as _;
 
 use bigip_control_interface::{Access, Field, Form, Interface, Kind};
 
@@ -48,7 +53,9 @@ pub(crate) struct Module {
     pub(crate) name: String,
     /// The schema version of the kind.
     pub(crate) version: u32,
-    /// The short description.
+    /// The short description: the display name of the kind, or its ID.
+    pub(crate) short: String,
+    /// The description.
     pub(crate) description: String,
     /// The options, in the order of the fields.
     pub(crate) options: Vec<Opt>,
@@ -104,6 +111,8 @@ pub(crate) struct Opt {
     pub(crate) description: Vec<String>,
     /// The suboptions of a list of dicts.
     pub(crate) options: Vec<Opt>,
+    /// The part kind of a list of dicts, such as `ltm/pool/members`.
+    pub(crate) part: Option<Box<str>>,
 }
 
 /// The options of every kind that the library can manage.
@@ -119,6 +128,7 @@ pub(crate) fn options(interface: &Interface) -> Result<Options, String> {
                 kind: kind.id.clone(),
                 name: names.add(&kind.id, hosts::snake(&kind.id))?,
                 version: kind.version,
+                short: kind.display.as_deref().unwrap_or(&kind.id).to_owned(),
                 description: hosts::kind_text(kind),
                 options: options_of(interface, kind, false)?,
             });
@@ -145,11 +155,12 @@ fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>
             replace_only: false,
             description: vec!["The name of the part.".into()],
             options: Vec::new(),
+            part: None,
         });
     }
     for field in kind.fields.iter().filter(|f| f.editable()) {
         let name = names.add(&field.id, hosts::field(&field.id, reserved))?;
-        let (ty, elements, options) = match field.form {
+        let (ty, elements, options, part_kind) = match field.form {
             Form::Parts => {
                 let part = hosts::part(interface, field)?;
                 if part.access != Access::Manage {
@@ -159,11 +170,12 @@ fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>
                     Type::List,
                     Some(Type::Dict),
                     options_of(interface, part, true)?,
+                    Some(part.id.clone()),
                 )
             }
-            Form::Links => (Type::List, Some(Type::Str), Vec::new()),
-            Form::Integer => (Type::Int, None, Vec::new()),
-            Form::Flag => (Type::Bool, None, Vec::new()),
+            Form::Links => (Type::List, Some(Type::Str), Vec::new(), None),
+            Form::Integer => (Type::Int, None, Vec::new(), None),
+            Form::Flag => (Type::Bool, None, Vec::new(), None),
             Form::Text
             | Form::Address
             | Form::Endpoint
@@ -171,7 +183,7 @@ fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>
             | Form::Link
             | Form::Monitors
             | Form::Code
-            | Form::Structure => (Type::Str, None, Vec::new()),
+            | Form::Structure => (Type::Str, None, Vec::new(), None),
         };
         out.push(Opt {
             name,
@@ -183,6 +195,7 @@ fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>
             replace_only: field.replace_only,
             description: description(field),
             options,
+            part: part_kind,
         });
     }
     Ok(out)
@@ -201,6 +214,220 @@ fn description(field: &Field) -> Vec<String> {
         text.push("Only a replacement of the object changes it.".into());
     }
     text
+}
+
+/// The collection that the modules are in.
+const COLLECTION: &str = "bitwisecook.bigip_control";
+
+/// A text as a double-quoted string, which YAML and Python read the same way.
+fn quote(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 2);
+    out.push('"');
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\t' => out.push_str("\\t"),
+            c if c.is_control() => {
+                let _ = write!(out, "\\x{:02x}", u32::from(c) & 0xff);
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// The files of the collection: a module for each kind, and the digest.
+pub(crate) fn files(interface: &Interface) -> Result<crate::Files, String> {
+    let options = options(interface)?;
+    let mut files = crate::Files::new();
+    let mut index = String::new();
+    for module in &options.modules {
+        let _ = writeln!(
+            index,
+            "    {}: {},",
+            quote(&module.name),
+            quote(&module.kind)
+        );
+        files.insert(
+            format!("plugins/modules/{}.py", module.name).into(),
+            render(module),
+        );
+        files.insert(
+            format!("plugins/action/{}.py", module.name).into(),
+            "# Generated by bigip-control-generate from the catalogue. Do not edit.\n\
+             # SPDX-License-Identifier: MIT\n\
+             \"\"\"The action of the module: it gives the module the key of its task.\"\"\"\n\
+             \n\
+             from ansible_collections.bitwisecook.bigip_control.plugins.plugin_utils.task import ActionModule  # noqa: F401\n"
+                .to_owned(),
+        );
+    }
+    files.insert(
+        "plugins/module_utils/_catalogue.py".into(),
+        format!(
+            "# Generated by bigip-control-generate from the catalogue. Do not edit.\n\
+             # SPDX-License-Identifier: MIT\n\
+             \n\
+             \"\"\"The catalogue of the generated modules.\"\"\"\n\
+             \n\
+             #: The digest of the catalogue that the modules come from.\n\
+             CATALOGUE = {}\n\
+             \n\
+             #: The kind of each module.\n\
+             MODULES = {{\n{index}}}\n",
+            quote(&options.digest)
+        ),
+    );
+    Ok(files)
+}
+
+/// The text of one module.
+fn render(module: &Module) -> String {
+    let mut doc = String::new();
+    let _ = writeln!(doc, "module: {}", module.name);
+    let _ = writeln!(doc, "short_description: {}", quote(&module.short));
+    doc.push_str("description:\n");
+    for text in [
+        module.description.as_str(),
+        &format!("Manages one object of the kind C({}).", module.kind),
+        "The module manages only the options that the task gives. \
+         An option that the task does not give keeps its value on the device.",
+        "In check mode, the module gives the preview of the change and sends nothing.",
+    ] {
+        let _ = writeln!(doc, "  - {}", quote(text));
+    }
+    doc.push_str("version_added: \"0.1.0\"\n");
+    doc.push_str("author:\n  - \"bigip-control\"\n");
+    let _ = writeln!(
+        doc,
+        "extends_documentation_fragment:\n  - {COLLECTION}.connection"
+    );
+    doc.push_str(
+        "attributes:\n  check_mode:\n    support: full\n  diff_mode:\n    support: full\n",
+    );
+    doc.push_str("options:\n");
+    doc.push_str(
+        "  name:\n    description:\n      - \"The path of the object, such as V(/Common/web).\"\n    \
+         type: str\n    required: true\n",
+    );
+    doc.push_str(
+        "  state:\n    description:\n      - \"V(present) makes the object have the options that the task gives. \
+         V(absent) deletes it.\"\n    type: str\n    choices: [present, absent]\n    default: present\n",
+    );
+    for opt in &module.options {
+        doc_option(&mut doc, opt, 1);
+    }
+    let mut spec = String::new();
+    for opt in &module.options {
+        spec_option(&mut spec, opt, 1);
+    }
+    format!(
+        "#!/usr/bin/python\n\
+         # Generated by bigip-control-generate from the catalogue. Do not edit.\n\
+         # SPDX-License-Identifier: MIT\n\
+         \n\
+         from __future__ import annotations\n\
+         \n\
+         DOCUMENTATION = r\"\"\"\n{doc}\"\"\"\n\
+         \n\
+         EXAMPLES = r\"\"\"\n\
+         - name: Manage {kind} /Common/example\n  \
+         {COLLECTION}.{name}:\n    \
+         name: /Common/example\n    \
+         provider: \"{{{{ bigip }}}}\"\n\
+         \"\"\"\n\
+         \n\
+         RETURN = r\"\"\"\n\
+         run:\n  description: The ID of the run of the change.\n  returned: when the module sends a change\n  type: str\n\
+         preview:\n  description: The preview of the change, with the redacted value of each field.\n  returned: always\n  type: dict\n\
+         object:\n  description: The fields of the object on the device after the task, as the catalogue names them.\n  returned: when the object is present\n  type: dict\n\
+         \"\"\"\n\
+         \n\
+         from ansible_collections.bitwisecook.bigip_control.plugins.module_utils.host import KindModule\n\
+         \n\
+         KIND = {kind_q}\n\
+         VERSION = {version}\n\
+         \n\
+         #: Each option, with its catalogue field, its type and its suboptions.\n\
+         OPTIONS = {{\n{spec}}}\n\
+         \n\
+         \n\
+         def main() -> None:\n    \
+         KindModule(KIND, VERSION, OPTIONS).run()\n\
+         \n\
+         \n\
+         if __name__ == \"__main__\":\n    \
+         main()\n",
+        kind = module.kind,
+        name = module.name,
+        kind_q = quote(&module.kind),
+        version = module.version,
+    )
+}
+
+/// One option in `DOCUMENTATION`, at a depth of indent.
+fn doc_option(out: &mut String, opt: &Opt, depth: usize) {
+    let pad = "  ".repeat(depth);
+    let _ = writeln!(out, "{pad}{}:", opt.name);
+    let _ = writeln!(out, "{pad}  description:");
+    for text in &opt.description {
+        let _ = writeln!(out, "{pad}    - {}", quote(text));
+    }
+    let _ = writeln!(out, "{pad}  type: {}", opt.ty.as_str());
+    if let Some(elements) = opt.elements {
+        let _ = writeln!(out, "{pad}  elements: {}", elements.as_str());
+    }
+    if opt.required {
+        let _ = writeln!(out, "{pad}  required: true");
+    }
+    if !opt.options.is_empty() {
+        let _ = writeln!(out, "{pad}  suboptions:");
+        for sub in &opt.options {
+            doc_option(out, sub, depth + 2);
+        }
+    }
+}
+
+/// One option in `OPTIONS`, at a depth of indent.
+fn spec_option(out: &mut String, opt: &Opt, depth: usize) {
+    let pad = "    ".repeat(depth);
+    let field = opt
+        .field
+        .as_deref()
+        .map_or_else(|| "None".to_owned(), quote);
+    let _ = write!(
+        out,
+        "{pad}{}: {{\"field\": {field}, \"type\": {}",
+        quote(&opt.name),
+        quote(opt.ty.as_str())
+    );
+    if let Some(elements) = opt.elements {
+        let _ = write!(out, ", \"elements\": {}", quote(elements.as_str()));
+    }
+    if opt.required {
+        out.push_str(", \"required\": True");
+    }
+    if let Some(default) = &opt.device_default {
+        let _ = write!(out, ", \"device_default\": {}", quote(default));
+    }
+    if opt.replace_only {
+        out.push_str(", \"replace_only\": True");
+    }
+    if let Some(part) = &opt.part {
+        let _ = write!(out, ", \"part\": {}", quote(part));
+    }
+    if opt.options.is_empty() {
+        out.push_str("},\n");
+    } else {
+        out.push_str(", \"options\": {\n");
+        for sub in &opt.options {
+            spec_option(out, sub, depth + 1);
+        }
+        let _ = writeln!(out, "{pad}}}}},");
+    }
 }
 
 #[cfg(test)]
@@ -260,6 +487,27 @@ mod tests {
         );
         // A part keeps only `name`, so its field `state` is an option.
         assert!(option(&members.options, "state").is_some());
+    }
+
+    #[test]
+    fn the_collection_has_a_module_and_an_action_for_each_kind() {
+        let interface = Interface::built().unwrap();
+        let files = files(&interface).unwrap();
+        let pool = &files[std::path::Path::new("plugins/modules/ltm_pool.py")];
+        assert!(pool.contains("module: ltm_pool\n"));
+        assert!(pool.contains("KIND = \"ltm/pool\"\n"));
+        assert!(pool.contains("\"part\": \"ltm/pool/members\""));
+        assert!(pool.contains("\"load_balancing_mode\": {\"field\": \"load-balancing-mode\""));
+        assert!(files.contains_key(std::path::Path::new("plugins/action/ltm_pool.py")));
+        let catalogue = &files[std::path::Path::new("plugins/module_utils/_catalogue.py")];
+        assert!(catalogue.contains(&format!("CATALOGUE = \"{}\"", interface.digest)));
+        assert!(catalogue.contains("    \"ltm_pool\": \"ltm/pool\",\n"));
+    }
+
+    #[test]
+    fn a_quoted_text_is_one_string_in_yaml_and_python() {
+        assert_eq!(quote("a \"b\" c\\d\ne"), "\"a \\\"b\\\" c\\\\d\\ne\"");
+        assert_eq!(quote("\u{1}"), "\"\\x01\"");
     }
 
     #[test]
