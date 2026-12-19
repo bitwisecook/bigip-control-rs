@@ -9,10 +9,12 @@
 //! [`Transactions`](bigip_adaptor::port::Transactions) of the adaptor, so it
 //! never names a driver.
 
+mod claim;
 pub mod estate;
 mod gate;
 mod prepare;
 
+pub use claim::{Claim, claim_changed, claim_id, claimed_by_other, no_claims, owned_object};
 pub use gate::{Gate, PARALLEL, Pass};
 pub use prepare::{LOCK_SECONDS, LockRecord, LockState, arrange};
 
@@ -197,6 +199,29 @@ pub trait Store: Send + Sync {
     fn estates(&self) -> Result<Vec<estate::EstateRecord>, Problem> {
         Ok(vec![])
     }
+    /// Writes an ownership claim, only if the claim of its object is now
+    /// `replaces`: none for a new claim. Otherwise `conflict`, with the code
+    /// `bigip.ownership.changed`. A store without claims refuses.
+    ///
+    /// # Errors
+    /// The problem of the store, or the conflict.
+    fn put_claim(&self, _claim: &Claim, _replaces: Option<&Claim>) -> Result<(), Problem> {
+        Err(no_claims())
+    }
+    /// Removes an ownership claim, only if it is the claim of its object now.
+    ///
+    /// # Errors
+    /// The problem of the store, or the conflict.
+    fn remove_claim(&self, _claim: &Claim) -> Result<(), Problem> {
+        Err(no_claims())
+    }
+    /// The claim with an ID, as [`claim_id`] makes it.
+    ///
+    /// # Errors
+    /// The problem of the store.
+    fn get_claim(&self, _id: &str) -> Result<Option<Claim>, Problem> {
+        Ok(None)
+    }
 }
 
 fn store_problem(error: impl std::fmt::Display) -> Problem {
@@ -279,6 +304,29 @@ impl FileStore {
     fn estate_directory(&self) -> PathBuf {
         self.directory.join("estates")
     }
+
+    /// The folder of the ownership claims.
+    fn claim_directory(&self) -> PathBuf {
+        self.directory.join("claims")
+    }
+}
+
+/// Writes a new record only if there is none with its ID: a link of a
+/// complete file to its name fails if the name exists.
+fn create_record(directory: &Path, id: &str, record: &impl Serialize) -> Result<bool, Problem> {
+    let path = directory.join(format!("{id}.json"));
+    let temporary = directory.join(format!(".{id}.json.{}", std::process::id()));
+    let text = serde_json::to_vec_pretty(record).map_err(store_problem)?;
+    let file = fs::File::create(&temporary).map_err(store_problem)?;
+    std::io::Write::write_all(&mut &file, &text).map_err(store_problem)?;
+    file.sync_all().map_err(store_problem)?;
+    let linked = fs::hard_link(&temporary, &path);
+    fs::remove_file(&temporary).map_err(store_problem)?;
+    match linked {
+        Ok(()) => Ok(true),
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Ok(false),
+        Err(e) => Err(store_problem(e)),
+    }
 }
 
 impl Store for FileStore {
@@ -307,6 +355,42 @@ impl Store for FileStore {
     fn estates(&self) -> Result<Vec<estate::EstateRecord>, Problem> {
         read_records(&self.estate_directory())
     }
+
+    // A new claim is created atomically, so two owners cannot both adopt one
+    // object. A change or a removal checks the claim, then writes: the owner
+    // of the claim is the only one that changes it.
+    fn put_claim(&self, claim: &Claim, replaces: Option<&Claim>) -> Result<(), Problem> {
+        let directory = self.claim_directory();
+        fs::create_dir_all(&directory).map_err(store_problem)?;
+        let id = claim.id();
+        match replaces {
+            None => {
+                if create_record(&directory, &id, claim)? {
+                    Ok(())
+                } else {
+                    Err(claim_changed(&id))
+                }
+            }
+            Some(old) => {
+                if self.get_claim(&id)?.as_ref() != Some(old) {
+                    return Err(claim_changed(&id));
+                }
+                write_record(&directory, &id, claim)
+            }
+        }
+    }
+
+    fn remove_claim(&self, claim: &Claim) -> Result<(), Problem> {
+        let id = claim.id();
+        if self.get_claim(&id)?.as_ref() != Some(claim) {
+            return Err(claim_changed(&id));
+        }
+        fs::remove_file(self.claim_directory().join(format!("{id}.json"))).map_err(store_problem)
+    }
+
+    fn get_claim(&self, id: &str) -> Result<Option<Claim>, Problem> {
+        read_record(&self.claim_directory(), id)
+    }
 }
 
 /// A store in memory, for tests and previews.
@@ -314,6 +398,7 @@ impl Store for FileStore {
 pub struct MemoryStore(
     Mutex<BTreeMap<String, RunRecord>>,
     Mutex<BTreeMap<String, estate::EstateRecord>>,
+    Mutex<BTreeMap<String, Claim>>,
 );
 
 impl Store for MemoryStore {
@@ -359,6 +444,30 @@ impl Store for MemoryStore {
             .values()
             .cloned()
             .collect())
+    }
+
+    fn put_claim(&self, claim: &Claim, replaces: Option<&Claim>) -> Result<(), Problem> {
+        let mut claims = self.2.lock().map_err(store_problem)?;
+        let id = claim.id();
+        if claims.get(&id) != replaces {
+            return Err(claim_changed(&id));
+        }
+        claims.insert(id, claim.clone());
+        Ok(())
+    }
+
+    fn remove_claim(&self, claim: &Claim) -> Result<(), Problem> {
+        let mut claims = self.2.lock().map_err(store_problem)?;
+        let id = claim.id();
+        if claims.get(&id) != Some(claim) {
+            return Err(claim_changed(&id));
+        }
+        claims.remove(&id);
+        Ok(())
+    }
+
+    fn get_claim(&self, id: &str) -> Result<Option<Claim>, Problem> {
+        Ok(self.2.lock().map_err(store_problem)?.get(id).cloned())
     }
 }
 

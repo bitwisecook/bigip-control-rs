@@ -44,6 +44,7 @@ pub use bigip_object::{
     UnreadReason, Value,
 };
 pub use bigip_planner::{Activation, Change, Desired, Edit, FieldPath, Proposed, Requirement};
+pub use blocking::Adoption;
 pub use front::{Adaptor, Device, Prepared, Run, Transaction};
 
 /// The key of a pool, such as `/Payments/checkout`.
@@ -138,7 +139,7 @@ pub mod journal {
     /// [`Providers::store`](crate::blocking::Providers::store).
     #[doc(inline)]
     pub use bigip_execution::{
-        AttemptRecord, FileStore, Gate, MemoryStore, PARALLEL, RunRecord, RunState, Store,
+        AttemptRecord, Claim, FileStore, Gate, MemoryStore, PARALLEL, RunRecord, RunState, Store,
     };
     #[doc(inline)]
     pub use bigip_journal::*;

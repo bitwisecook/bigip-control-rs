@@ -38,7 +38,7 @@ use bigip_adaptor::{
 use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Conflict, Error, Problem, RunRef};
 use bigip_execution::{
-    Executor, FileStore, Gate, MemoryStore, RunRecord, RunState, Store, problem_of,
+    Claim, Executor, FileStore, Gate, MemoryStore, RunRecord, RunState, Store, problem_of,
 };
 use bigip_object::{ObjectRef, Value};
 use bigip_planner::{Change, Desired, Edit, FieldPath};
@@ -760,6 +760,8 @@ impl Device {
             irreversible: Irreversible::Refuse,
             ordered: false,
             hold_limit: HOLD_LIMIT,
+            owner: stored["owner"].as_str().map(str::to_owned),
+            claimed: vec![],
         })
     }
 
@@ -786,7 +788,231 @@ impl Device {
             irreversible: Irreversible::Refuse,
             ordered: false,
             hold_limit: HOLD_LIMIT,
+            owner: None,
+            claimed: vec![],
         }
+    }
+
+    /// Records ownership claims of existing objects: a name binding of each
+    /// object to the owner, with its live revision, the actor and the
+    /// approval. It changes no field, and it leaves nothing on the device.
+    /// The owner can claim again, for example with other managed fields. A
+    /// claim must have a live observation, and with `expected` the object
+    /// must be as the review read it. All claims are written, or none.
+    ///
+    /// # Errors
+    /// `invalid` for a part or an unknown field, `not-found` for an object
+    /// that is not there, `stale` with `bigip.adopt.changed` for an object
+    /// that changed since the review, `conflict` with
+    /// `bigip.ownership.other` for an object of another owner, or the
+    /// problem of the store.
+    pub fn adopt(
+        &self,
+        call: &Call,
+        keys: &[ObjectRef],
+        adoption: &Adoption,
+        expected: Option<&View>,
+    ) -> Result<Vec<Claim>, Error> {
+        adoption.check()?;
+        for key in keys {
+            if key.parent.is_some() {
+                return Err(Problem::new(
+                    Class::Invalid,
+                    "bigip.adopt.invalid",
+                    format!("{key} is a part; adopt the object that it is in"),
+                )
+                .target(key.to_string())
+                .into());
+            }
+            let schema = bigip_adaptor::schema().get(&key.kind);
+            if let Some(field) = adoption
+                .managed
+                .iter()
+                .find(|f| schema.is_none_or(|s| s.get(f).is_none()))
+            {
+                return Err(Problem::new(
+                    Class::Invalid,
+                    "bigip.adopt.invalid",
+                    format!("{} has no field {field}", key.kind.path()),
+                )
+                .target(key.to_string())
+                .into());
+            }
+        }
+        let live = self.load(call, keys)?;
+        let store = &self.adaptor.0.store;
+        let at = now_seconds();
+        let mut writes = Vec::new();
+        for key in keys {
+            let observation = live
+                .observation(key)
+                .filter(|o| o.presence == bigip_object::Presence::Present)
+                .ok_or_else(|| {
+                    Problem::new(
+                        Class::NotFound,
+                        "bigip.adopt.absent",
+                        format!("{key} is not present, so it cannot be adopted"),
+                    )
+                    .target(key.to_string())
+                })?;
+            let digest = bigip_adaptor::port::baseline_digest(observation);
+            if let Some(view) = expected {
+                let reviewed = view
+                    .observation(key)
+                    .map(bigip_adaptor::port::baseline_digest);
+                if reviewed.as_deref() != Some(digest.as_str()) {
+                    return Err(Problem::new(
+                        Class::Stale,
+                        "bigip.adopt.changed",
+                        format!("{key} changed since the review read it"),
+                    )
+                    .target(key.to_string())
+                    .into());
+                }
+            }
+            let old = store.get_claim(&bigip_execution::claim_id(&self.authority, key))?;
+            if let Some(old) = &old
+                && old.owner != adoption.owner
+            {
+                return Err(
+                    bigip_execution::claimed_by_other(key, old, Some(&adoption.owner)).into(),
+                );
+            }
+            let claim = Claim {
+                authority: self.authority.clone(),
+                key: bigip_adaptor::port::key_json(key),
+                owner: adoption.owner.clone(),
+                managed: adoption.managed.clone(),
+                revision: observation.provenance.revision,
+                digest,
+                actor: adoption.actor.clone(),
+                approval: adoption.approval.clone(),
+                at,
+            };
+            writes.push((claim, old));
+        }
+        let mut done: Vec<&(Claim, Option<Claim>)> = Vec::new();
+        for write in &writes {
+            if let Err(problem) = store.put_claim(&write.0, write.1.as_ref()) {
+                // Put back the claims that this call wrote.
+                for (claim, old) in done.into_iter().rev() {
+                    let _ = match old {
+                        Some(old) => store.put_claim(old, Some(claim)),
+                        None => store.remove_claim(claim),
+                    };
+                }
+                return Err(problem.into());
+            }
+            done.push(write);
+        }
+        Ok(writes.into_iter().map(|(claim, _)| claim).collect())
+    }
+
+    /// The ownership claim of each key, or none. Reads the store only.
+    ///
+    /// # Errors
+    /// The problem of the store.
+    pub fn claims(&self, keys: &[ObjectRef]) -> Result<Vec<Option<Claim>>, Error> {
+        let store = &self.adaptor.0.store;
+        Ok(keys
+            .iter()
+            .map(|key| {
+                store.get_claim(&bigip_execution::claim_id(
+                    &self.authority,
+                    bigip_execution::owned_object(key),
+                ))
+            })
+            .collect::<Result<_, _>>()?)
+    }
+
+    /// Ends the management of objects by their owner, and leaves each object
+    /// and its configuration in place. Refused while a run that is not final
+    /// changes the object.
+    ///
+    /// # Errors
+    /// `invalid` without an actor or an approval, `not-found` with
+    /// `bigip.ownership.none` for an object without a claim, `conflict`
+    /// with `bigip.ownership.other` for a claim of another owner or
+    /// `bigip.ownership.active` while a run changes it, or the problem of
+    /// the store.
+    pub fn relinquish(&self, keys: &[ObjectRef], adoption: &Adoption) -> Result<Vec<Claim>, Error> {
+        adoption.check()?;
+        let store = &self.adaptor.0.store;
+        let active: Vec<RunRecord> = store
+            .all()?
+            .into_iter()
+            .filter(|run| run.authority == self.authority && !run.state.is_final())
+            .collect();
+        let mut claims = Vec::new();
+        for key in keys {
+            let claim = store
+                .get_claim(&bigip_execution::claim_id(&self.authority, key))?
+                .ok_or_else(|| {
+                    Problem::new(
+                        Class::NotFound,
+                        "bigip.ownership.none",
+                        format!("{key} has no ownership claim"),
+                    )
+                    .target(key.to_string())
+                })?;
+            if claim.owner != adoption.owner {
+                return Err(
+                    bigip_execution::claimed_by_other(key, &claim, Some(&adoption.owner)).into(),
+                );
+            }
+            if let Some(run) = active.iter().find(|run| {
+                run.edits.iter().any(|edit| {
+                    bigip_adaptor::port::json_key(&edit["key"])
+                        .is_some_and(|k| bigip_execution::owned_object(&k) == key)
+                })
+            }) {
+                return Err(Problem::new(
+                    Class::Conflict,
+                    "bigip.ownership.active",
+                    format!("the run {} changes {key}, so its claim stays", run.id),
+                )
+                .target(key.to_string())
+                .into());
+            }
+            claims.push(claim);
+        }
+        for claim in &claims {
+            store.remove_claim(claim)?;
+        }
+        Ok(claims)
+    }
+}
+
+/// What an adoption or a relinquishment records: the owner, the managed
+/// fields, the actor and the approval.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Adoption {
+    /// The owner: a deployment, a Terraform resource or an Ansible task.
+    pub owner: String,
+    /// The fields that the owner manages. Empty for the full object.
+    pub managed: Vec<String>,
+    /// Who adopts.
+    pub actor: String,
+    /// The approval of the adoption.
+    pub approval: String,
+}
+
+impl Adoption {
+    fn check(&self) -> Result<(), Problem> {
+        for (name, value) in [
+            ("owner", &self.owner),
+            ("actor", &self.actor),
+            ("approval", &self.approval),
+        ] {
+            if value.trim().is_empty() {
+                return Err(Problem::new(
+                    Class::Invalid,
+                    "bigip.adopt.invalid",
+                    format!("an adoption needs its {name}"),
+                ));
+            }
+        }
+        Ok(())
     }
 }
 
@@ -943,6 +1169,10 @@ pub struct Transaction {
     ordered: bool,
     /// How long a prepared run waits for the program before it aborts.
     hold_limit: std::time::Duration,
+    /// The owner that the transaction changes objects for.
+    owner: Option<String>,
+    /// The objects that another owner claims, as the last load read them.
+    claimed: Vec<Problem>,
 }
 
 /// The hold limit of a prepared transaction when the program sets none.
@@ -969,6 +1199,47 @@ impl Irreversible {
 }
 
 impl Transaction {
+    /// Changes objects for an owner. An object that another owner claims is
+    /// a blocker of the preview, with the code `bigip.ownership.other`. A
+    /// transaction without an owner can change only objects without a claim.
+    pub fn set_owner(&mut self, owner: &str) {
+        self.owner = Some(owner.to_owned());
+    }
+
+    /// The owner, if the program set one.
+    #[must_use]
+    pub fn owner(&self) -> Option<&str> {
+        self.owner.as_deref()
+    }
+
+    /// Reads the claim of each object that the edits change, and keeps a
+    /// blocker for each one of another owner.
+    fn read_claims(&mut self) -> Result<(), Error> {
+        let store = &self.device.adaptor.0.store;
+        let mut objects: Vec<&ObjectRef> = self
+            .edits
+            .iter()
+            .map(|e| bigip_execution::owned_object(e.key()))
+            .collect();
+        objects.sort();
+        objects.dedup();
+        let mut claimed = Vec::new();
+        for key in objects {
+            if let Some(claim) =
+                store.get_claim(&bigip_execution::claim_id(&self.device.authority, key))?
+                && Some(claim.owner.as_str()) != self.owner.as_deref()
+            {
+                claimed.push(bigip_execution::claimed_by_other(
+                    key,
+                    &claim,
+                    self.owner.as_deref(),
+                ));
+            }
+        }
+        self.claimed = claimed;
+        Ok(())
+    }
+
     /// The request ID. Store it before the submit.
     #[must_use]
     pub fn request_id(&self) -> &str {
@@ -1129,7 +1400,7 @@ impl Transaction {
                 .map(|record| record.token);
             }
         }
-        Ok(())
+        self.read_claims()
     }
 
     /// Every reason why the end result of the edits is not valid. Pure.
@@ -1145,7 +1416,11 @@ impl Transaction {
         let empty = || bigip_adaptor::observed(&self.device.authority, vec![]);
         match self.device.adaptor.appliance(&self.device.authority) {
             Ok(appliance) => match self.baseline.clone().map_or_else(empty, Ok) {
-                Ok(baseline) => appliance.preview(&baseline, &self.edits),
+                Ok(baseline) => {
+                    let mut preview = appliance.preview(&baseline, &self.edits);
+                    preview.blockers.extend(self.claimed.iter().cloned());
+                    preview
+                }
                 Err(problem) => {
                     let mut preview = Preview::default();
                     preview.blockers.push(problem);
@@ -1168,6 +1443,12 @@ impl Transaction {
     /// `unsupported` without a capability record.
     pub fn qualify(&mut self, call: &Call) -> Result<Preview, Error> {
         let appliance = self.device.adaptor.appliance(&self.device.authority)?;
+        // Ownership is read again at each qualify, so a claim that another
+        // owner made after the preview stops the write.
+        self.read_claims()?;
+        if let Some(problem) = self.claimed.first() {
+            return Err(problem.clone().into());
+        }
         let Some(approved) = &self.approved else {
             if self.baseline.is_none() {
                 self.load(call)?;
@@ -1204,6 +1485,7 @@ impl Transaction {
             "version": STORED_VERSION,
             "authority": self.device.authority,
             "request_id": self.request_id,
+            "owner": self.owner,
             "edits": self.edits.iter().map(bigip_execution::edit_json).collect::<Vec<_>>(),
             "digest": preview_digest(&preview),
             "preview": preview,

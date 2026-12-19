@@ -108,6 +108,42 @@ impl Device {
     pub fn transaction(&self, request_id: Option<&str>) -> Transaction {
         Transaction(Arc::new(Mutex::new(self.0.transaction(request_id))))
     }
+
+    /// Records ownership claims of existing objects, with no change to their
+    /// fields.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::adopt`].
+    pub async fn adopt(
+        &self,
+        call: &Call,
+        keys: Vec<ObjectRef>,
+        adoption: blocking::Adoption,
+        expected: Option<View>,
+    ) -> Result<Vec<bigip_execution::Claim>, Error> {
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.adopt(&call, &keys, &adoption, expected.as_ref())).await
+    }
+
+    /// The ownership claim of each key. Reads the store only.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::claims`].
+    pub fn claims(&self, keys: &[ObjectRef]) -> Result<Vec<Option<bigip_execution::Claim>>, Error> {
+        self.0.claims(keys)
+    }
+
+    /// Ends the management of objects by their owner.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::relinquish`].
+    pub fn relinquish(
+        &self,
+        keys: &[ObjectRef],
+        adoption: &blocking::Adoption,
+    ) -> Result<Vec<bigip_execution::Claim>, Error> {
+        self.0.relinquish(keys, adoption)
+    }
 }
 
 /// A transaction, in the async form. Edits and the preview are sync.
@@ -133,6 +169,13 @@ impl Transaction {
     pub fn edit(&self, key: &ObjectRef, change: impl FnOnce(&mut PoolEdit)) {
         if let Ok(mut tx) = self.0.lock() {
             tx.edit(key, change);
+        }
+    }
+
+    /// Changes objects for an owner, as [`blocking::Transaction::set_owner`].
+    pub fn set_owner(&self, owner: &str) {
+        if let Ok(mut tx) = self.0.lock() {
+            tx.set_owner(owner);
         }
     }
 

@@ -1911,3 +1911,51 @@ part = "errors"
 record = "code"
 id = "bigip.gui.status"
 facts = { class = "any", advice = "inspect-attempt", template = "the Configuration utility replied {status}" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.adopt.absent"
+facts = { class = "not-found", advice = "never", template = "{key} is not present, so it cannot be adopted" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.adopt.changed"
+facts = { class = "stale", advice = "refresh", template = "{key} changed since the review read it" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.adopt.invalid"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.journal.claims"
+facts = { class = "unsupported", advice = "never", template = "this journal keeps no ownership claims" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.ownership.active"
+facts = { class = "conflict", advice = "after-delay", template = "the run {run} changes {key}, so its claim stays" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.ownership.changed"
+facts = { class = "conflict", advice = "refresh", template = "the claim {id} changed since it was read" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.ownership.none"
+facts = { class = "not-found", advice = "never", template = "{key} has no ownership claim" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.ownership.other"
+facts = { class = "conflict", advice = "operator-action", template = "{key} is owned by {owner}, so {by} cannot change it" }

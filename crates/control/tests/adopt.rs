@@ -1,0 +1,190 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! Adoption, as naming.md "Adoption" says: a claim in the ledger of the
+//! store, with the live revision, the actor and the approval, and no write
+//! to the device. A claim blocks a change by another owner.
+
+use bigip_control::blocking::{self, Profile, Providers};
+use bigip_control::{Adoption, Call, Class, Error, pool};
+use bigip_transport_fixture::Device;
+
+const POOL: &str = "/P/checkout";
+const WEB1: &str = "/P/web1:8443";
+
+fn fixture() -> Device {
+    Device::with_pool(POOL, &[(WEB1, 2), ("/P/web2:8443", 1)])
+}
+
+fn open(device: &Device, providers: Providers) -> Result<blocking::Adaptor, Error> {
+    blocking::Adaptor::open([("east-a", Profile::rest(device.clone()))], providers)
+}
+
+fn adoption(owner: &str) -> Adoption {
+    Adoption {
+        owner: owner.into(),
+        managed: vec!["load-balancing-mode".into(), "members".into()],
+        actor: "ops@example.net".into(),
+        approval: "CHG-1".into(),
+    }
+}
+
+fn writes(device: &Device) -> usize {
+    device
+        .state()
+        .log
+        .iter()
+        .filter(|(method, _)| method != "GET")
+        .count()
+}
+
+fn ratio(
+    device: &blocking::Device,
+    owner: Option<&str>,
+    ratio: i64,
+) -> Result<blocking::Transaction, Error> {
+    let mut tx = device.transaction(None);
+    if let Some(owner) = owner {
+        tx.set_owner(owner);
+    }
+    tx.edit(&pool(POOL), |p| {
+        p.member(WEB1).set_ratio(ratio);
+    });
+    tx.load(&Call::new())?;
+    Ok(tx)
+}
+
+#[test]
+fn an_adoption_records_a_claim_and_writes_nothing() -> Result<(), Error> {
+    let device = fixture();
+    let journal = std::env::temp_dir().join(format!("bigip-adopt-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&journal);
+    let adaptor = open(&device, Providers::journal(&journal)?)?;
+    let east = adaptor.device("east-a")?;
+    let call = Call::new();
+    let review = east.load(&call, vec![pool(POOL)])?;
+    let claims = east.adopt(&call, &[pool(POOL)], &adoption("shop"), Some(&review))?;
+    assert_eq!(writes(&device), 0);
+    assert_eq!(claims.len(), 1);
+    assert_eq!(claims[0].owner, "shop");
+    assert_eq!(claims[0].actor, "ops@example.net");
+    assert_eq!(claims[0].approval, "CHG-1");
+    assert!(claims[0].revision.is_some());
+    // A new adaptor on the same journal reads the claim.
+    let again = open(&device, Providers::journal(&journal)?)?;
+    let east = again.device("east-a")?;
+    assert_eq!(east.claims(&[pool(POOL)])?, vec![Some(claims[0].clone())]);
+    // The owner adopts again with other fields; nothing is written.
+    let mut fewer = adoption("shop");
+    fewer.managed = vec!["members".into()];
+    let claims = east.adopt(&call, &[pool(POOL)], &fewer, None)?;
+    assert_eq!(claims[0].managed, vec!["members".to_owned()]);
+    assert_eq!(writes(&device), 0);
+    let _ = std::fs::remove_dir_all(&journal);
+    Ok(())
+}
+
+#[test]
+fn a_claim_blocks_another_owner_and_a_transaction_without_one() -> Result<(), Error> {
+    let device = fixture();
+    let adaptor = open(&device, Providers::in_memory())?;
+    let east = adaptor.device("east-a")?;
+    let call = Call::new();
+    east.adopt(&call, &[pool(POOL)], &adoption("shop"), None)?;
+
+    for owner in [None, Some("billing")] {
+        let mut tx = ratio(&east, owner, 5)?;
+        let blockers = tx.preview().blockers;
+        assert!(
+            blockers.iter().any(|b| b.code == "bigip.ownership.other"),
+            "{blockers:?}"
+        );
+        let error = tx.commit(&call).expect_err("another owner");
+        assert_eq!(error.problem().code, "bigip.ownership.other");
+        assert_eq!(error.problem().class, Class::Conflict);
+    }
+    assert_eq!(writes(&device), 0);
+
+    // The owner changes it.
+    let mut tx = ratio(&east, Some("shop"), 5)?;
+    assert_eq!(tx.preview().blockers, vec![]);
+    assert!(tx.commit(&call)?.is_committed());
+    assert_eq!(device.ratio(POOL, WEB1), Some(5));
+    Ok(())
+}
+
+#[test]
+fn a_claim_after_the_preview_stops_the_commit() -> Result<(), Error> {
+    let device = fixture();
+    let adaptor = open(&device, Providers::in_memory())?;
+    let east = adaptor.device("east-a")?;
+    let call = Call::new();
+    let mut tx = ratio(&east, None, 5)?;
+    assert_eq!(tx.preview().blockers, vec![]);
+    east.adopt(&call, &[pool(POOL)], &adoption("shop"), None)?;
+    let error = tx.commit(&call).expect_err("claimed after the preview");
+    assert_eq!(error.problem().code, "bigip.ownership.other");
+    assert_eq!(writes(&device), 0);
+    Ok(())
+}
+
+#[test]
+fn another_owner_cannot_adopt_or_relinquish() -> Result<(), Error> {
+    let device = fixture();
+    let adaptor = open(&device, Providers::in_memory())?;
+    let east = adaptor.device("east-a")?;
+    let call = Call::new();
+    east.adopt(&call, &[pool(POOL)], &adoption("shop"), None)?;
+    let taken = east
+        .adopt(&call, &[pool(POOL)], &adoption("billing"), None)
+        .expect_err("owned by shop");
+    assert_eq!(taken.problem().code, "bigip.ownership.other");
+    let taken = east
+        .relinquish(&[pool(POOL)], &adoption("billing"))
+        .expect_err("owned by shop");
+    assert_eq!(taken.problem().code, "bigip.ownership.other");
+    // The owner relinquishes; the object stays, and anyone can change it.
+    let gone = east.relinquish(&[pool(POOL)], &adoption("shop"))?;
+    assert_eq!(gone.len(), 1);
+    assert_eq!(east.claims(&[pool(POOL)])?, vec![None]);
+    let none = east
+        .relinquish(&[pool(POOL)], &adoption("shop"))
+        .expect_err("no claim");
+    assert_eq!(none.problem().code, "bigip.ownership.none");
+    assert_eq!(ratio(&east, None, 5)?.preview().blockers, vec![]);
+    assert_eq!(writes(&device), 0);
+    Ok(())
+}
+
+#[test]
+fn an_adoption_needs_a_live_object_as_reviewed() -> Result<(), Error> {
+    let device = fixture();
+    let adaptor = open(&device, Providers::in_memory())?;
+    let east = adaptor.device("east-a")?;
+    let call = Call::new();
+    let absent = east
+        .adopt(&call, &[pool("/P/none")], &adoption("shop"), None)
+        .expect_err("absent");
+    assert_eq!(absent.problem().code, "bigip.adopt.absent");
+    let review = east.load(&call, vec![pool(POOL)])?;
+    // Another program changes the pool after the review.
+    ratio(&east, None, 7)?.commit(&call)?;
+    let changed = east
+        .adopt(&call, &[pool(POOL)], &adoption("shop"), Some(&review))
+        .expect_err("changed");
+    assert_eq!(changed.problem().code, "bigip.adopt.changed");
+    let mut unknown = adoption("shop");
+    unknown.managed = vec!["no-such-field".into()];
+    let invalid = east
+        .adopt(&call, &[pool(POOL)], &unknown, None)
+        .expect_err("unknown field");
+    assert_eq!(invalid.problem().code, "bigip.adopt.invalid");
+    let mut anonymous = adoption("shop");
+    anonymous.approval.clear();
+    let invalid = east
+        .adopt(&call, &[pool(POOL)], &anonymous, None)
+        .expect_err("no approval");
+    assert_eq!(invalid.problem().code, "bigip.adopt.invalid");
+    assert_eq!(east.claims(&[pool(POOL)])?, vec![None]);
+    Ok(())
+}
