@@ -7,7 +7,7 @@
 import argparse
 from collections import Counter
 from functools import cache
-from html import escape, unescape
+from html import escape
 import json
 import os
 from pathlib import Path
@@ -21,6 +21,7 @@ import zipfile
 from urllib.parse import quote, unquote, urlsplit
 
 from manual_examples import example_styles, highlighted_code
+import html_rewrite
 import native_binding_docs
 import render_rest_usage
 import binding_coverage
@@ -203,7 +204,16 @@ SOURCE_LANGUAGES = {
     ".c": "c", ".cpp": "cpp", ".go": "go", ".java": "java", ".mjs": "javascript",
     ".html": "html", ".mts": "typescript", ".py": "python", ".rb": "ruby", ".rs": "rust", ".tcl": "tcl",
 }
-LINK = re.compile(r'\b(href|src)="([^"]+)"')
+
+
+def method_id(tags):
+    """The method of a definition term of the Tcl manual: the text of its `b.method`."""
+    if not tags or tags[0][0] != "a" or not tags[0][1].get("name", "").isdigit():
+        return None
+    for tag, attrs, text in tags:
+        if tag == "b" and "method" in (attrs.get("class") or "").split():
+            return text if re.fullmatch(r"\w+", text) else None
+    return None
 
 
 def relative(path, start):
@@ -288,11 +298,10 @@ def build_extra_native_manuals(out, resources, ref):
     for language in guides:
         directory, _ = native_binding_docs.NATIVE[language]
         for document in (out / directory).rglob("*.html"):
-            def local_link(match):
-                attr, raw = match.groups()
+            def local_link(attr, raw):
                 if not raw.startswith(SITE):
-                    return match[0]
-                url = urlsplit(unescape(raw.removeprefix(SITE)))
+                    return None
+                url = urlsplit(raw.removeprefix(SITE))
                 location = out / unquote(url.path)
                 if url.path.startswith("typescript-api/") and not location.is_file():
                     raise ValueError(f"{document}: missing shared TypeScript reference {url.path}")
@@ -301,10 +310,10 @@ def build_extra_native_manuals(out, resources, ref):
                     target += "?" + url.query
                 if url.fragment:
                     target += "#" + url.fragment
-                return f'{attr}="{escape(target, quote=True)}"'
+                return target
 
             source = document.read_text(encoding="utf-8")
-            document.write_text(LINK.sub(local_link, source), encoding="utf-8")
+            document.write_text(html_rewrite.links(source, local_link), encoding="utf-8")
     return reference_targets
 
 
@@ -315,11 +324,10 @@ def convert(path, destination, resources, ref, out):
         check=True, stdout=subprocess.PIPE,
     ).stdout
 
-    def link(match):
-        attr, raw = match.groups()
-        url = urlsplit(unescape(raw))
+    def link(attr, raw):
+        url = urlsplit(raw)
         if url.scheme or url.netloc or not url.path:
-            return match.group()
+            return None
         resource = (path.parent / unquote(url.path)).resolve()
         if resource in resources:
             target = relative(resources[resource], destination.parent)
@@ -329,15 +337,15 @@ def convert(path, destination, resources, ref, out):
         elif resource.is_relative_to(ROOT) and resource.relative_to(ROOT).parts[0] in SITE_FOLDERS:
             target = relative(out / resource.relative_to(ROOT), destination.parent)
         else:
-            return match.group()
+            return None
         if url.query:
             target += "?" + url.query
         if url.fragment:
             target += "#" + url.fragment
-        return f'{attr}="{escape(target, quote=True)}"'
+        return target
 
     title = next((line[2:].strip() for line in source.splitlines() if line.startswith("# ")), path.stem)
-    return escape(title), LINK.sub(link, html)
+    return escape(title), html_rewrite.links(html, link)
 
 
 def check_coverage():
@@ -414,8 +422,7 @@ def build_tcl_manual(out):
         check=True,
     )
     html = target.read_text(encoding="utf-8")
-    html = re.sub(r'<pre class="doctools_example">(.*?)</pre>',
-                  lambda match: highlighted_code("Tcl", unescape(match[1])), html, flags=re.DOTALL)
+    html = html_rewrite.replace(html, "pre", "doctools_example", lambda code: highlighted_code("Tcl", code))
     html = html.replace("</head>", "<style>" + example_styles() + "</style></head>", 1)
     html = html.replace('<body><div class="doctools">', '<body><div class="doctools">'
                         '<p><a href="../index.html">All manuals</a> · '
@@ -425,8 +432,7 @@ def build_tcl_manual(out):
         if page == target:
             continue
         text = page.read_text(encoding="utf-8")
-        text = re.sub(r'<dt>(<a name="\d+">(?:<b class="cmd">[^<]+</b> )?<b class="method">(\w+)</b>)',
-                      r'<dt id="\2">\1', text)
+        text = html_rewrite.add_id(text, "dt", method_id)
         page.write_text(text, encoding="utf-8")
 
 
@@ -707,22 +713,21 @@ def pack_manuals(site, out, python_docs, tcl_docs, go_docs, extra_docs=False):
                     archive.write(path, name)
                     continue
 
-                def cross_manual_link(match):
-                    attr, raw = match.groups()
-                    url = urlsplit(unescape(raw))
+                def cross_manual_link(attr, raw):
+                    url = urlsplit(raw)
                     if url.scheme or url.netloc or not url.path:
-                        return match.group()
+                        return None
                     target = (path.parent / unquote(url.path)).resolve()
                     if not target.is_relative_to(site) or target in paths or target == site / "index.html":
-                        return match.group()
+                        return None
                     absolute = SITE + quote(target.relative_to(site).as_posix())
                     if url.query:
                         absolute += "?" + url.query
                     if url.fragment:
                         absolute += "#" + url.fragment
-                    return f'{attr}="{escape(absolute, quote=True)}"'
+                    return absolute
 
-                archive.writestr(name, LINK.sub(cross_manual_link, path.read_text()))
+                archive.writestr(name, html_rewrite.links(path.read_text(), cross_manual_link))
         shutil.copyfile(out / filename, downloads / filename)
         links.append(f'<li><a href="downloads/{filename}">{language}</a></li>')
     index = site / "index.html"

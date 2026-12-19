@@ -6,7 +6,7 @@
 from functools import lru_cache
 from html import escape
 import json
-import re
+import html_rewrite
 from shlex import join
 
 from manual_examples import REST_ENV, example_block, go_client, python_driver, tcl_read
@@ -141,7 +141,7 @@ def inspection_source(root, language):
     source, _ = INSPECTION_PROGRAMS[language]
     rendered = example_block(language, (root / source).read_text(encoding="utf-8"), anchor=reference_slug(language))
     # Each method page contains this block. Whitespace has no colour, thus its spans only make the pages larger.
-    return re.sub(r'<span class="w">([ \t\n]+)</span>', r"\1", rendered)
+    return html_rewrite.unwrap(rendered, "span", "w")
 
 
 def inspect_arguments(path, method):
