@@ -97,7 +97,7 @@ def edit(device: Device, request_id: str | None = None, ratio: int = 5, member: 
     return tx
 
 
-class FrontTest(unittest.TestCase):
+class AdaptorTest(unittest.TestCase):
     def test_a_load_names_a_kind_or_keys(self) -> None:
         device = Adaptor.open({"east-a": Profile.rest(fixture())}).device("east-a")
         with self.assertRaises(ValueError):

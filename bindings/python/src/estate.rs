@@ -12,7 +12,12 @@ use bigip_control::blocking::{
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
-use crate::front::{PyAdaptor, PyCommitOutcome, PyPreview, PyTransaction, core, shared, wait};
+use crate::adaptor::PyAdaptor;
+use crate::call::wait;
+use crate::error::core;
+use crate::preview::PyPreview;
+use crate::run::PyCommitOutcome;
+use crate::transaction::{PyTransaction, shared};
 
 /// The devices of one stage of a release, in the order of their commits.
 #[pyclass(frozen, module = "bigip_control._native", name = "Stage")]

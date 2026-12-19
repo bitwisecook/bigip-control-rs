@@ -5,13 +5,28 @@ use pyo3::prelude::*;
 
 mod adaptor;
 mod aio;
+mod call;
+mod device;
 mod driver;
+mod edit;
+mod error;
 mod estate;
-mod front;
+mod exchange;
+mod fixture;
 mod graph;
 mod interface;
+mod key;
 mod objects;
+mod observation;
+mod preview;
+mod profile;
 mod rollout;
+mod run;
+mod secret;
+mod source;
+mod transaction;
+mod value;
+mod view;
 
 #[pymodule(name = "_native")]
 fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -46,7 +61,29 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<rollout::RolloutOutcome>()?;
     module.add_class::<rollout::WriteReceipt>()?;
     module.add_class::<rollout::ManagedObjectId>()?;
-    front::register(module)?;
+    module.add_function(wrap_pyfunction!(key::pool, module)?)?;
+    module.add_class::<key::PyKey>()?;
+    module.add_class::<observation::PyFieldState>()?;
+    module.add_class::<observation::PyObservation>()?;
+    module.add_class::<fixture::PyFixture>()?;
+    module.add_class::<profile::PyProfile>()?;
+    module.add_class::<profile::PyProviders>()?;
+    module.add_class::<value::PyPending>()?;
+    module.add_class::<source::PyPlace>()?;
+    module.add_class::<adaptor::PyAdaptor>()?;
+    module.add_class::<device::PyDevice>()?;
+    module.add_class::<view::PyView>()?;
+    module.add_class::<device::PyClaim>()?;
+    module.add_class::<view::PySourceDifference>()?;
+    module.add_class::<preview::PyPreview>()?;
+    module.add_class::<transaction::PyTransaction>()?;
+    module.add_class::<edit::PyPoolEdit>()?;
+    module.add_class::<edit::PyMembers>()?;
+    module.add_class::<edit::PyMemberEdit>()?;
+    module.add_class::<run::PyRunStatus>()?;
+    module.add_class::<run::PyRun>()?;
+    module.add_class::<transaction::PyPrepared>()?;
+    module.add_class::<run::PyCommitOutcome>()?;
     aio::register(module)?;
     estate::register(module)?;
     Ok(())

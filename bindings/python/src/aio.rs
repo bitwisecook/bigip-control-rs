@@ -20,12 +20,15 @@ use bigip_control::Error as CoreError;
 use bigip_control::blocking;
 use pyo3::prelude::*;
 
-use crate::front::{
-    PyClaim, PyKey, PyPlace, PyPrepared, PyPreview, PyProfile, PyProviders, PyRunStatus, PyView,
-    Shared,
-    add_source,
-    core, draft_methods, raise, read_of, run_of, shared, submit, with_draft,
-};
+use crate::device::{PyClaim, read_of};
+use crate::error::{core, raise};
+use crate::key::PyKey;
+use crate::preview::PyPreview;
+use crate::profile::{PyProfile, PyProviders};
+use crate::run::PyRunStatus;
+use crate::source::{PyPlace, add_source};
+use crate::transaction::{PyPrepared, Shared, draft_methods, run_of, shared, submit, with_draft};
+use crate::view::PyView;
 
 /// Cancels the call of a future that the program cancels. Work before an
 /// admission stops at its next check; a run continues on its own call.
@@ -249,7 +252,7 @@ impl AsyncDevice {
         if let Some(owner) = owner {
             tx.set_owner(owner);
         }
-        tx.set_audit(crate::front::audit_policy(audit)?);
+        tx.set_audit(crate::transaction::audit_policy(audit)?);
         Ok(AsyncTransaction(shared(tx)))
     }
 
@@ -525,7 +528,7 @@ impl AsyncOutcome {
     fn audit<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyAny>>> {
         self.get()
             .audit()
-            .map(|a| crate::front::py_json(py, a))
+            .map(|a| crate::value::py_json(py, a))
             .transpose()
     }
 

@@ -65,8 +65,8 @@ class GeneratedClassesTest(unittest.TestCase):
             ltm.Virtual(view.get(pool(POOL)))
 
     def test_an_edit_class_sets_and_clears_through_the_transaction(self) -> None:
-        device, front = opened()
-        tx = front.transaction()
+        fixture, device = opened()
+        tx = device.transaction()
         edit = ltm.PoolEdit(tx, pool(POOL))
         edit.members[WEB1].ratio = 7
         edit.members[WEB2].clear_ratio()
@@ -75,13 +75,13 @@ class GeneratedClassesTest(unittest.TestCase):
         with self.assertRaises(AttributeError):
             edit.descripton = "typo"  # type: ignore[attr-defined]
         self.assertTrue(tx.commit().committed)
-        self.assertEqual(device.ratio(POOL, WEB1), 7)
-        self.assertEqual(device.ratio(POOL, WEB2), 1)
+        self.assertEqual(fixture.ratio(POOL, WEB1), 7)
+        self.assertEqual(fixture.ratio(POOL, WEB2), 1)
 
     def test_an_edit_of_a_pool_field_is_in_the_preview(self) -> None:
         # The fixture device writes only members, so this checks the preview.
-        _, front = opened()
-        tx = front.transaction()
+        _, device = opened()
+        tx = device.transaction()
         ltm.PoolEdit(tx, pool(POOL)).description = "checkout"
         tx.load()
         self.assertEqual([c["path"] for c in tx.preview().changes], [["description"]])

@@ -1,10 +1,16 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+//! The adaptor in Python: the read session of the `adaptor` package, and the
+//! one front door with its devices, transactions and runs. A driver and a
+//! source of the customer run in Python through this native module.
+
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 use bigip_control::{
     Report,
+    blocking::{self, Providers as CoreProviders},
     declared::ApplicationPath,
     lifecycle::ObjectId,
     managed::{
@@ -18,7 +24,13 @@ use bigip_control_protocol::{Code, driver::declared};
 use pyo3::{create_exception, exceptions::PyValueError, prelude::*, types::PyBytes};
 use serde_json::{Map, Value};
 
+use crate::call::{async_in_sync, is_async, wait};
+use crate::device::PyDevice;
 use crate::driver::{self, PyTransport};
+use crate::error::core;
+use crate::profile::{PyProfile, PyProviders};
+use crate::run::{PyRun, PyRunStatus};
+use crate::source::{PyPlace, add_source};
 
 create_exception!(
     bigip_control,
@@ -216,5 +228,92 @@ impl ManagedSession {
         py.detach(|| ReadSession::open(connection))
             .map(Self)
             .map_err(|error| read_error(py, &error))
+    }
+}
+
+/// The one front door: devices, providers and the journal.
+#[pyclass(frozen, module = "bigip_control._native", name = "Adaptor")]
+pub(crate) struct PyAdaptor(pub(crate) blocking::Adaptor);
+
+#[pymethods]
+impl PyAdaptor {
+    /// Opens an adaptor for profiles keyed by authority.
+    #[staticmethod]
+    #[pyo3(signature = (profiles, providers = None))]
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "a Python dict arrives by value"
+    )]
+    fn open(
+        py: Python<'_>,
+        profiles: BTreeMap<String, PyProfile>,
+        providers: Option<PyProviders>,
+    ) -> PyResult<Self> {
+        if profiles.values().any(|p| p.1) || providers.as_ref().is_some_and(|p| p.1) {
+            return Err(async_in_sync(py));
+        }
+        let providers = providers.map_or_else(CoreProviders::in_memory, |p| p.0);
+        core(
+            py,
+            blocking::Adaptor::open(
+                profiles.iter().map(|(a, p)| (a.as_str(), p.0.clone())),
+                providers,
+            ),
+        )
+        .map(Self)
+    }
+
+    /// Registers a source of the customer for the reads of an authority: an
+    /// object with `name` and `observe(keys)`.
+    #[pyo3(signature = (authority, source, place = PyPlace::Any))]
+    fn add_source(
+        &self,
+        authority: &str,
+        source: &Bound<'_, PyAny>,
+        place: PyPlace,
+    ) -> PyResult<()> {
+        if is_async(source, "observe")? {
+            return Err(async_in_sync(source.py()));
+        }
+        add_source(&self.0, authority, source, place)
+    }
+
+    /// The device of an authority. No I/O.
+    fn device(&self, py: Python<'_>, authority: &str) -> PyResult<PyDevice> {
+        core(py, self.0.device(authority)).map(PyDevice)
+    }
+
+    /// Finds a run by its ID, from this or another process.
+    fn run(&self, py: Python<'_>, id: &str) -> PyResult<PyRun> {
+        core(py, self.0.run(id)).map(PyRun)
+    }
+
+    /// Continues each run without a final outcome, and releases what
+    /// committed runs left once no late commit can use it.
+    #[pyo3(signature = (*, timeout = None))]
+    fn recover(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<Vec<PyRunStatus>> {
+        let adaptor = self.0.clone();
+        wait(
+            py,
+            timeout,
+            false,
+            || None,
+            move |call| adaptor.recover(call),
+        )
+        .map(|v| v.into_iter().map(PyRunStatus).collect())
+    }
+
+    fn __enter__(slf: Py<Self>) -> Py<Self> {
+        slf
+    }
+
+    #[expect(clippy::unused_self, reason = "the protocol of a context manager")]
+    fn __exit__(
+        &self,
+        _kind: Option<&Bound<'_, PyAny>>,
+        _value: Option<&Bound<'_, PyAny>>,
+        _trace: Option<&Bound<'_, PyAny>>,
+    ) -> bool {
+        false
     }
 }
