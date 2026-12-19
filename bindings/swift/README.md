@@ -79,12 +79,12 @@ swift run
 | Type | Contents |
 | --- | --- |
 | `Adaptor` | `open(profiles:providers:) async throws`, `device(_:)`, `run(_:) async throws`, `recover() async throws` |
-| `Device` | `authority`, `key(kind:path:)`, `load(kind:keys:follow:whole:) async throws`, `transaction(requestID:)`, `restore(_:)` |
+| `Device` | `authority`, `key(kind:path:)`, `load(kind:keys:follow:whole:) async throws`, `transaction(requestID:owner:)`, `restore(_:)`. Ownership: `adopt(_:owner:managed:actor:approval:expected:)`, `claims(_:)`, `relinquish(_:owner:actor:approval:)`, all `async throws`. |
 | `Transaction` | Edits: `set`, `clear`, `pending`, `add`, `delete`, `converge`, `secret`, `edit { }`. Pure: `stored()`, `preview()`, `check()`, `acceptIrreversible()`, `forbidIrreversible()`, `acceptOrdered()`, `activation(_:_:)`. I/O: `load`, `qualify`, `submit`, `commit`, `prepare`. `setHoldLimit(_:)`. The property `run`. |
 | `Prepared` | `run`, `preview`, `commit()`, `stop()`, both `async throws`. Commit or stop uses it up. |
 | `Run` | `id`, `status()`, `outcome()`, `stop()`, all `async throws` |
 | `Outcome` | `committed`, `attempt`, `run`, `acceptIrreversible()`, `forbidIrreversible()`, `acceptOrdered()`, `revert() async throws` |
-| `View`, `Observation`, `Field`, `Key`, `Preview`, `Change`, `SourceDifference` | Value types. Access does no I/O. |
+| `View`, `Observation`, `Field`, `Key`, `Preview`, `Change`, `SourceDifference`, `Claim` | Value types. Access does no I/O. |
 | `Value`, `Field.State`, `Desired` | Enums with associated values. `Value` and `Desired` accept literals. |
 | `Profile` | `.fixture(_:)`, `.tmsh(_:)`, `.rest(_:)`, `.rest(verifiesTLS:_:)`, `.archive(name:content:)`, `.ordered(_:)` |
 | `Providers` | `.inMemory`, `.journal(_:)`, `secrets(_:)` |
@@ -97,6 +97,26 @@ swift run
   `.pending(source)`.
 - `edit { }` is a result builder of `Edit` values. It applies the edits in
   order, and stops at the first edit that fails.
+
+## Adopt objects for an owner
+
+```swift
+let review = try await device.load(keys: [key])
+let claims = try await device.adopt([key], owner: "shop", managed: ["members"],
+                                    actor: "ops", approval: "CHG-1", expected: review)
+let tx = try device.transaction(owner: "shop")
+```
+
+- `adopt` records a `Claim` of each object in the journal. It does not write
+  to the device. All claims are written, or none.
+- With `expected`, each object must be as that view read it. Otherwise the code
+  is `bigip.adopt.changed`, `BigipError.stale`.
+- A claim of another owner is a preview blocker, and `commit()` throws
+  `BigipError.conflict` with `bigip.ownership.other`. A transaction without an
+  owner changes only objects that have no claim.
+- `claims(_:)` gives the claim of each key, or `nil`, from the journal.
+  `relinquish` ends the claims and leaves the objects in place. An object
+  without a claim gives `bigip.ownership.none`.
 
 ## Typed objects
 

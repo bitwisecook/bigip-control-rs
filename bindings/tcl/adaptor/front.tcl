@@ -236,6 +236,7 @@ oo::class create ::bigip::adaptor::Device {
     #   differences  Each field that two drivers give with different values: a dictionary with
     #                the key, the field, the source of the kept value, the kept value if there
     #                is one, and others, a dictionary from each other driver to its value.
+    #   native       The view of the library, for adopt -expected. Its text is only a name.
     #
     # An observation is a dictionary with the key, the source, the presence (present, absent or
     # unknown), the revision if the source gives one, the fields, the sources, the differences
@@ -252,15 +253,52 @@ oo::class create ::bigip::adaptor::Device {
             [dict get $options -follow] [dict get $options -whole] [dict get $options -timeout]]
     }
 
-    # A transaction on the device. No I/O.
+    # A transaction on the device. No I/O. With -owner, it changes objects for that owner, and a
+    # claim of another owner is a blocker. Without it, it changes only objects that have no claim.
     method transaction {args} {
-        set options [::bigip::_options $args {-request-id {}}]
-        return [my own ::bigip::adaptor::Transaction [my Native transaction [dict get $options -request-id]]]
+        set options [::bigip::_options $args {-request-id {} -owner {}}]
+        set handle [my Native transaction [dict get $options -request-id]]
+        set owner [dict get $options -owner]
+        if {$owner ne {} && [catch {::bigip::_front set_owner $handle $owner} message failure]} {
+            ::bigip::_front free $handle
+            return -options $failure $message
+        }
+        return [my own ::bigip::adaptor::Transaction $handle]
     }
 
     # A transaction from the stored form of a preview. Qualify reads again.
     method restore {stored} {
         return [my own ::bigip::adaptor::Transaction [my Native restore $stored]]
+    }
+
+    # Records an ownership claim of each object in the journal, with no change to its fields, and
+    # returns the list of claims. All claims are written, or none. With -expected, each object
+    # must be as that view read it. -managed lists the managed fields: none is the full object.
+    #
+    # A claim is a dictionary with the authority, the key, the owner, the managed fields, the
+    # revision if the source gave one, the digest, the actor, the approval, and at, the seconds
+    # since 1970 of the adoption.
+    method adopt {keys args} {
+        set options [::bigip::_options $args \
+            {-owner {} -managed {} -actor {} -approval {} -expected {} -timeout 0}]
+        set expected {}
+        set view [dict get $options -expected]
+        if {[dict size $view]} {
+            if {![dict exists $view native]} {::bigip::_invalid "-expected takes a view of a load"}
+            set expected [dict get $view native]
+        }
+        return [my Native adopt $keys [dict get $options -owner] [dict get $options -managed] \
+            [dict get $options -actor] [dict get $options -approval] $expected [dict get $options -timeout]]
+    }
+
+    # The claim of each key, or an empty value for a key without one. Reads the journal only.
+    method claims {keys} {return [my Native claims $keys]}
+
+    # Ends the claims of an owner, and leaves the objects in place. Returns the claims that ended.
+    method relinquish {keys args} {
+        set options [::bigip::_options $args {-owner {} -actor {} -approval {} -timeout 0}]
+        return [my Native relinquish $keys [dict get $options -owner] [dict get $options -actor] \
+            [dict get $options -approval] [dict get $options -timeout]]
     }
 }
 

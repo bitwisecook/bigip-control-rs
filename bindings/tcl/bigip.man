@@ -77,11 +77,27 @@ value of the first driver in the order of the profile. [const parts], such as th
 of a pool, maps each name to an observation. Each item of the [const differences] of the
 view has [const key], [const field], [const source], the driver of the kept value,
 [const kept] if there is a kept value, and [const others], a dictionary from each other
-driver to its value.
-[call [arg device] [method transaction] [opt {-request-id id}]]
-Returns a transaction. No I/O.
+driver to its value. [const native] is the view of the library, for
+[method adopt] [const -expected]. Its text is only a name.
+[call [arg device] [method transaction] [opt {-request-id id}] [opt {-owner owner}]]
+Returns a transaction. No I/O. With [const -owner], it changes objects for that owner.
+A claim of another owner is a blocker. Without an owner, it changes only objects that
+have no claim.
 [call [arg device] [method restore] [arg stored]]
 Returns a transaction from the stored form of a preview. Qualify reads again.
+[call [arg device] [method adopt] [arg keys] [opt {-owner owner}] [opt {-managed fields}] [opt {-actor actor}] [opt {-approval approval}] [opt {-expected view}] [opt {-timeout ms}]]
+Records an ownership claim of each object in the journal, and returns the list of claims.
+It does not write to the device. All claims are written, or none. With
+[const -expected], each object must be as that view read it: otherwise
+[const bigip.adopt.changed]. A claim is a dictionary with [const authority],
+[const key], [const owner], [const managed], [const revision] if the source gave one,
+[const digest], [const actor], [const approval] and [const at], in seconds since 1970.
+[call [arg device] [method claims] [arg keys]]
+Returns the claim of each key, or an empty value for a key without a claim. Reads the
+journal only.
+[call [arg device] [method relinquish] [arg keys] [opt {-owner owner}] [opt {-actor actor}] [opt {-approval approval}] [opt {-timeout ms}]]
+Ends the claims of the owner, and leaves the objects in place. Returns the claims that
+ended. A key without a claim gives [const bigip.ownership.none].
 [call [arg tx] [method set] [arg key] [arg path] [arg value]]
 [call [arg tx] [method clear] [arg key] [arg path]]
 [call [arg tx] [method pending] [arg key] [arg path] [arg source]]

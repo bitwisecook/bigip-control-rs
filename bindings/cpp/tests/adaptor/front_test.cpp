@@ -478,6 +478,70 @@ static void an_ordered_profile_reads_and_writes_through_its_first_driver() {
     expect<bigip::invalid_error>([&] { bigip::Adaptor::open(refused); }, "bigip.profile.drivers");
 }
 
+static std::vector<bigip::Claim> adopt(const bigip::Device &device, const bigip::Key &pool, std::string_view owner,
+                                       const bigip::View *expected = nullptr) {
+    bigip::Adoption adoption;
+    adoption.owner = owner;
+    adoption.managed = {"members"};
+    adoption.actor = "ops";
+    adoption.approval = "CHG-1";
+    adoption.expected = expected;
+    return device.adopt({pool}, adoption);
+}
+
+static void an_adoption_is_a_claim_that_blocks_another_owner() {
+    const auto lab = fixture();
+    const auto adaptor = open_fixture(lab);
+    const auto device = device_of(adaptor);
+    const auto pool = device.key("ltm/pool", POOL);
+
+    const auto review = device.load(pool);
+    const auto claims = adopt(device, pool, "shop", &review);
+    assert(claims.size() == 1);
+    const auto &claim = claims[0];
+    assert(claim.authority() == "east-a" && claim.key() == pool && claim.owner() == "shop");
+    assert(claim.managed() == std::vector<std::string_view>{"members"});
+    assert(claim.actor() == "ops" && claim.approval() == "CHG-1");
+    assert(claim.revision() && !claim.digest().empty() && claim.at() > 0);
+    const auto found = device.claims({pool});
+    assert(found.size() == 1 && found[0] && *found[0] == claim);
+    assert(lab.writes() == 0);
+
+    // A claim of another owner blocks a transaction without an owner, and one of another owner.
+    const std::vector<std::optional<std::string_view>> others = {std::nullopt, "billing"};
+    for (const auto &owner : others) {
+        auto tx = device.transaction(std::nullopt, owner);
+        set_ratio(tx, pool, WEB1, 5);
+        tx.load();
+        const auto blockers = tx.preview().blockers();
+        assert(blockers.size() == 1 && blockers[0].code_text() == "bigip.ownership.other");
+        expect<bigip::conflict_error>([&] { tx.commit(); }, "bigip.ownership.other");
+    }
+    expect<bigip::conflict_error>([&] { adopt(device, pool, "billing"); }, "bigip.ownership.other");
+    assert(lab.writes() == 0);
+
+    auto tx = device.transaction();
+    tx.set_owner("shop");
+    set_ratio(tx, pool, WEB1, 5);
+    assert(tx.commit().committed() && ratio(lab, WEB1) == 5);
+
+    const auto gone = device.relinquish({pool}, "shop", "ops", "CHG-2");
+    assert(gone.size() == 1 && gone[0].owner() == "shop");
+    const auto none = device.claims({pool});
+    assert(none.size() == 1 && !none[0]);
+    expect<bigip::not_found_error>([&] { device.relinquish({pool}, "shop", "ops", "CHG-2"); },
+                                   "bigip.ownership.none");
+
+    // An adoption needs the object as the review read it.
+    expect<bigip::stale_error>([&] { adopt(device, pool, "shop", &review); }, "bigip.adopt.changed");
+    bigip::Adoption empty;
+    empty.owner = "shop";
+    empty.actor = "ops";
+    expect<bigip::invalid_error>([&] { device.adopt({pool}, empty); }, "bigip.adopt.invalid");
+    const auto absent = device.key("ltm/pool", "/P/none");
+    expect<bigip::not_found_error>([&] { adopt(device, absent, "shop"); }, "bigip.adopt.absent");
+}
+
 int main() {
     a_load_gives_a_typed_view();
     a_transaction_commits_and_reverts();
@@ -489,6 +553,7 @@ int main() {
     a_prepared_transaction_switches_on_commit_or_stops();
     an_owner_that_traffic_uses_changes_by_copy_or_in_place();
     an_ordered_profile_reads_and_writes_through_its_first_driver();
+    an_adoption_is_a_claim_that_blocks_another_owner();
     std::cout << "front: ok\n";
     return 0;
 }

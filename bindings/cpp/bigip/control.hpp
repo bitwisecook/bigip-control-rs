@@ -723,6 +723,7 @@ private:
     friend class Observation;
     friend class Transaction;
     friend class Preview;
+    friend class Claim;
     explicit KeyView(const bigip_key *key) noexcept : key_(key) {}
     const bigip_key *key_;
 };
@@ -1207,6 +1208,79 @@ private:
 };
 
 // ---------------------------------------------------------------------------------------------
+// Claims
+
+/**
+ * An ownership claim of one object, in the journal of the adaptor. It shares the claims of its call,
+ * so the views that it gives stay valid while a copy lives.
+ */
+class Claim {
+public:
+    std::string_view authority() const noexcept { return bigip_claim_authority(claim_); }
+    /** The key of the object. */
+    KeyView key() const noexcept { return KeyView(bigip_claim_key(claim_)); }
+    /** The owner, such as an application. */
+    std::string_view owner() const noexcept { return bigip_claim_owner(claim_); }
+    /** The managed fields. Empty is the full object. */
+    std::vector<std::string_view> managed() const {
+        std::vector<std::string_view> managed;
+        const auto count = bigip_claim_managed_count(claim_);
+        for (std::size_t i = 0; i < count; ++i) managed.emplace_back(bigip_claim_managed_at(claim_, i));
+        return managed;
+    }
+    /** The revision at the adoption, or std::nullopt when the source gave none. */
+    std::optional<std::uint64_t> revision() const noexcept {
+        std::uint64_t revision = 0;
+        if (!bigip_claim_revision(claim_, &revision)) return std::nullopt;
+        return revision;
+    }
+    /** The digest of the object at the adoption. */
+    std::string_view digest() const noexcept { return bigip_claim_digest(claim_); }
+    /** Who adopted. */
+    std::string_view actor() const noexcept { return bigip_claim_actor(claim_); }
+    /** The approval, such as a change ticket. */
+    std::string_view approval() const noexcept { return bigip_claim_approval(claim_); }
+    /** Seconds since 1970 of the adoption. */
+    std::uint64_t at() const noexcept { return bigip_claim_at(claim_); }
+    friend bool operator==(const Claim &a, const Claim &b) {
+        return a.authority() == b.authority() && a.key() == b.key() && a.owner() == b.owner() &&
+               a.managed() == b.managed() && a.revision() == b.revision() && a.digest() == b.digest() &&
+               a.actor() == b.actor() && a.approval() == b.approval() && a.at() == b.at();
+    }
+    friend bool operator!=(const Claim &a, const Claim &b) { return !(a == b); }
+
+private:
+    friend class Device;
+    Claim(std::shared_ptr<const bigip_claims> claims, const bigip_claim *claim) noexcept
+        : claims_(std::move(claims)), claim_(claim) {}
+    /** The claim of each entry, or std::nullopt for an object without a claim. Takes the claims. */
+    static std::vector<std::optional<Claim>> entries(bigip_claims *native) {
+        const std::shared_ptr<const bigip_claims> claims(native, bigip_claims_free);
+        std::vector<std::optional<Claim>> entries;
+        const auto count = bigip_claims_count(native);
+        for (std::size_t i = 0; i < count; ++i) {
+            const auto *claim = bigip_claims_at(native, i);
+            if (claim) {
+                entries.emplace_back(Claim(claims, claim));
+            } else {
+                entries.emplace_back(std::nullopt);
+            }
+        }
+        return entries;
+    }
+    /** Each claim of a call that gives one for each key. Takes the claims. */
+    static std::vector<Claim> each(bigip_claims *native) {
+        std::vector<Claim> claims;
+        for (auto &entry : entries(native)) {
+            if (entry) claims.push_back(std::move(*entry));
+        }
+        return claims;
+    }
+    std::shared_ptr<const bigip_claims> claims_;
+    const bigip_claim *claim_;
+};
+
+// ---------------------------------------------------------------------------------------------
 // Transaction
 
 /**
@@ -1217,6 +1291,13 @@ private:
 class Transaction {
 public:
     std::string_view request_id() const noexcept { return bigip_transaction_request_id(tx_.get()); }
+    /** Changes objects for an owner. A claim of another owner is a blocker. No I/O. */
+    void set_owner(std::string_view owner) {
+        const auto text = detail::c_text(owner);
+        detail::control_call([&](bigip_error **error) {
+            return bigip_transaction_set_owner(tx_.get(), text.c_str(), error);
+        });
+    }
 
     /** Sets a field. A null is not a value: use clear() to give the field back its default. */
     void set(KeyView key, const Path &path, const Value &value) {
@@ -1434,6 +1515,16 @@ struct LoadOptions {
     const Call *call = nullptr; /**< The call of the wait, or nullptr for none. */
 };
 
+/** What an adoption records. */
+struct Adoption {
+    std::string_view owner = {}; /**< The owner, such as an application. */
+    std::vector<std::string_view> managed = {}; /**< The managed fields. Empty is the full object. */
+    std::string_view actor = {}; /**< Who adopts. */
+    std::string_view approval = {}; /**< The approval, such as a change ticket. */
+    const View *expected = nullptr; /**< The view of the review, or nullptr. Each object must be as it read it. */
+    const Call *call = nullptr; /**< The call of the wait, or nullptr for none. */
+};
+
 /** A device of an adaptor. It stays usable after the Adaptor is destroyed. */
 class Device {
 public:
@@ -1471,14 +1562,20 @@ public:
         options.call = &call;
         return load(options);
     }
-    /** A transaction on the device. No I/O. */
-    Transaction transaction(std::optional<std::string_view> request_id = std::nullopt) const {
+    /**
+     * A transaction on the device. No I/O. With an owner, it changes objects for that owner; without
+     * one, it changes only objects that have no claim.
+     */
+    Transaction transaction(std::optional<std::string_view> request_id = std::nullopt,
+                            std::optional<std::string_view> owner = std::nullopt) const {
         const auto id = detail::c_text(request_id.value_or(""));
         bigip_transaction *tx = nullptr;
         detail::control_call([&](bigip_error **error) {
             return bigip_device_transaction(device_.get(), request_id ? id.c_str() : nullptr, &tx, error);
         });
-        return Transaction(tx);
+        Transaction transaction(tx);
+        if (owner) transaction.set_owner(*owner);
+        return transaction;
     }
     /** A transaction from the stored form of a preview. Qualify reads again. */
     Transaction restore(std::string_view stored) const {
@@ -1489,10 +1586,73 @@ public:
         });
         return Transaction(tx);
     }
+    /**
+     * Records an ownership claim of each object in the journal, with no change to its fields. All
+     * claims are written, or none.
+     * @throws not_found_error `bigip.adopt.absent` for an object that does not exist.
+     * @throws stale_error `bigip.adopt.changed` for an object that is not as `expected` read it.
+     * @throws conflict_error `bigip.ownership.other` for an object that another owner claims.
+     */
+    std::vector<Claim> adopt(const std::vector<KeyView> &keys, const Adoption &adoption) const {
+        bigip_claims *claims = nullptr;
+        with_adoption(adoption, [&](const bigip_adoption &native) {
+            const auto handles = key_handles(keys);
+            detail::control_call([&](bigip_error **error) {
+                return bigip_device_adopt(device_.get(), handles.data(), handles.size(), &native, &claims, error);
+            });
+        });
+        return Claim::each(claims);
+    }
+    /** The ownership claim of each key, or std::nullopt. Reads the journal only. */
+    std::vector<std::optional<Claim>> claims(const std::vector<KeyView> &keys) const {
+        const auto handles = key_handles(keys);
+        bigip_claims *claims = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_claims(device_.get(), handles.data(), handles.size(), &claims, error);
+        });
+        return Claim::entries(claims);
+    }
+    /**
+     * Ends the claims of an owner, and leaves the objects in place. Gives the claims that ended.
+     * @throws not_found_error `bigip.ownership.none` for an object that the owner does not claim.
+     */
+    std::vector<Claim> relinquish(const std::vector<KeyView> &keys, std::string_view owner, std::string_view actor,
+                                  std::string_view approval, const Call &call = Call::none()) const {
+        Adoption adoption;
+        adoption.owner = owner;
+        adoption.actor = actor;
+        adoption.approval = approval;
+        adoption.call = &call;
+        bigip_claims *claims = nullptr;
+        with_adoption(adoption, [&](const bigip_adoption &native) {
+            const auto handles = key_handles(keys);
+            detail::control_call([&](bigip_error **error) {
+                return bigip_device_relinquish(device_.get(), handles.data(), handles.size(), &native, &claims, error);
+            });
+        });
+        return Claim::each(claims);
+    }
 
 private:
     friend class Adaptor;
     explicit Device(bigip_device *device) noexcept : device_(device) {}
+    static std::vector<const bigip_key *> key_handles(const std::vector<KeyView> &keys) {
+        std::vector<const bigip_key *> handles;
+        for (const auto &key : keys) handles.push_back(key.key_);
+        return handles;
+    }
+    template <typename Use>
+    static void with_adoption(const Adoption &adoption, Use use) {
+        detail::NativeValues values;
+        const bigip_adoption native{values.text(adoption.owner),
+                                    values.texts(adoption.managed),
+                                    adoption.managed.size(),
+                                    values.text(adoption.actor),
+                                    values.text(adoption.approval),
+                                    adoption.expected ? adoption.expected->view_.get() : nullptr,
+                                    adoption.call ? adoption.call->native() : nullptr};
+        use(native);
+    }
     detail::Owned<bigip_device, bigip_device_free> device_;
 };
 

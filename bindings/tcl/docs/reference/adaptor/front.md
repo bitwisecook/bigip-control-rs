@@ -38,7 +38,7 @@ try {
 | Object | Methods |
 |---|---|
 | `::bigip::Adaptor open profiles ?-providers p?` | `device authority`, `run id`, `recover` |
-| Device | `authority`, `key kind path`, `load`, `transaction ?-request-id id?`, `restore stored` |
+| Device | `authority`, `key kind path`, `load`, `transaction ?-request-id id? ?-owner owner?`, `restore stored`, `adopt keys`, `claims keys`, `relinquish keys` |
 | Transaction | `set`, `clear`, `pending`, `add`, `delete`, `activation`, `converge`, `secret`, `stored`, `load`, `preview`, `check`, `accept_irreversible`, `forbid_irreversible`, `accept_ordered`, `qualify`, `submit`, `commit`, `prepare`, `set_hold_limit seconds`, `run`, `request_id` |
 | Prepared | `run`, `preview`, `commit ?-timeout ms?`, `stop` |
 | Run | `id`, `status`, `outcome ?-timeout ms?`, `stop` |
@@ -61,10 +61,23 @@ try {
   the journal is in memory. `secrets` is a resolver, as in
   [Use secrets](../../index.md#use-secrets).
 - **Key.** The list `{kind name}`, such as `{ltm/pool /Common/checkout}`.
-- **View.** A dictionary with `authority`, `objects` and `differences`. `objects` maps
-  each key to an observation: `key`, `source`, `presence`, `revision`, `fields`, `sources`,
-  `differences` and `parts`. A field has its `state`, and a known field also has its
-  `type` and its `value`.
+- **View.** A dictionary with `authority`, `objects`, `differences` and `native`. `objects`
+  maps each key to an observation: `key`, `source`, `presence`, `revision`, `fields`,
+  `sources`, `differences` and `parts`. A field has its `state`, and a known field also has
+  its `type` and its `value`. `native` is the view of the library, for `adopt -expected`.
+  Its text is only a name: a view that you read back from text cannot be an expected view.
+- **Adoption.** `$device adopt keys -owner o -managed fields -actor a -approval x
+  ?-expected view?` records an ownership claim of each object in the journal. It does not
+  write to the device. All claims are written, or none. An object that changed after the
+  expected view gives `bigip.adopt.changed`, of the type `STALE`.
+- **Claim.** A dictionary with `authority`, `key`, `owner`, `managed`, `revision` if the
+  source gave one, `digest`, `actor`, `approval` and `at`, in seconds since 1970.
+  `$device claims keys` gives the claim of each key, or an empty value.
+- **Owner.** `$device transaction -owner o` changes objects for that owner. A claim of
+  another owner is a preview blocker and a commit error: `bigip.ownership.other`, of the
+  type `CONFLICT`. A transaction without an owner changes only objects that have no claim.
+  `$device relinquish keys -owner o -actor a -approval x` ends the claims and leaves the
+  objects in place. A key without a claim gives `bigip.ownership.none`.
 - **Sources.** `sources` maps each field that another driver gave to that driver.
   `::bigip::source_of $observation name` gives the driver of a field.
 - **Differences.** When two drivers give a field differently, the first driver in the
@@ -102,8 +115,8 @@ try {
 
 ## Waits and callbacks
 
-`load`, `qualify`, `submit`, `commit`, `prepare`, the `commit` of a prepared transaction,
-`outcome` and `revert` take
+`load`, `adopt`, `relinquish`, `qualify`, `submit`, `commit`, `prepare`, the `commit` of a
+prepared transaction, `outcome` and `revert` take
 `-timeout ms`. 0 has no limit. The limit ends the wait, never the run. The error code is
 then `bigip.wait.timeout`, the type is `CANCELLED`, and the fields have the run if it was
 admitted. `$tx run` also gives it.

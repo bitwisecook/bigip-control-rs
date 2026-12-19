@@ -653,6 +653,122 @@ static void an_ordered_profile_reads_and_writes_through_its_first_driver(void) {
     bigip_fixture_device_free(lab);
 }
 
+static bigip_claims *adopt_pool(const bigip_device *device, const bigip_key *pool, const char *owner,
+                                const bigip_view *expected, bigip_error **error) {
+    const bigip_key *keys[] = {pool};
+    const char *managed[] = {"members"};
+    bigip_adoption adoption = {.owner = owner, .managed = managed, .managed_count = 1,
+                               .actor = "ops", .approval = "CHG-1", .expected = expected};
+    bigip_claims *claims = NULL;
+    if (bigip_device_adopt(device, keys, 1, &adoption, &claims, error) != BIGIP_SUCCEEDED) {
+        assert(claims == NULL);
+        return NULL;
+    }
+    return claims;
+}
+
+static bigip_transaction *owned_change(const bigip_device *device, const bigip_key *pool, const char *owner) {
+    bigip_transaction *tx = NULL;
+    assert(bigip_device_transaction(device, NULL, &tx, NULL) == BIGIP_SUCCEEDED);
+    if (owner != NULL) assert(bigip_transaction_set_owner(tx, owner, NULL) == BIGIP_SUCCEEDED);
+    set_ratio(tx, pool, WEB1, 5);
+    return tx;
+}
+
+static void an_adoption_is_a_claim_that_blocks_another_owner(void) {
+    bigip_fixture_device *lab = fixture();
+    bigip_adaptor *adaptor = open_fixture(lab);
+    bigip_device *device = device_of(adaptor);
+    bigip_key *pool = key_of(device, "ltm/pool", POOL);
+    const bigip_key *keys[] = {pool};
+
+    bigip_load_options options = {.keys = keys, .key_count = 1};
+    bigip_view *review = NULL;
+    assert(bigip_device_load(device, &options, &review, NULL) == BIGIP_SUCCEEDED);
+    bigip_claims *claims = adopt_pool(device, pool, "shop", review, NULL);
+    assert(claims != NULL && bigip_claims_count(claims) == 1);
+    const bigip_claim *claim = bigip_claims_at(claims, 0);
+    assert(strcmp(bigip_claim_authority(claim), "east-a") == 0);
+    assert(strcmp(bigip_key_kind(bigip_claim_key(claim)), "ltm/pool") == 0);
+    assert(strcmp(bigip_key_name(bigip_claim_key(claim)), POOL) == 0);
+    assert(strcmp(bigip_claim_owner(claim), "shop") == 0);
+    assert(bigip_claim_managed_count(claim) == 1 && strcmp(bigip_claim_managed_at(claim, 0), "members") == 0);
+    assert(bigip_claim_managed_at(claim, 1) == NULL);
+    uint64_t revision = 0;
+    assert(bigip_claim_revision(claim, &revision));
+    assert(strcmp(bigip_claim_actor(claim), "ops") == 0 && strcmp(bigip_claim_approval(claim), "CHG-1") == 0);
+    assert(strlen(bigip_claim_digest(claim)) > 0 && bigip_claim_at(claim) > 0);
+    assert(bigip_claims_at(claims, 1) == NULL);
+    bigip_claims *found = NULL;
+    assert(bigip_device_claims(device, keys, 1, &found, NULL) == BIGIP_SUCCEEDED);
+    assert(strcmp(bigip_claim_owner(bigip_claims_at(found, 0)), "shop") == 0);
+    bigip_claims_free(found);
+    bigip_claims_free(claims);
+    assert(bigip_fixture_device_writes(lab) == 0);
+
+    // A claim of another owner blocks a transaction without an owner, and one of another owner.
+    const char *others[] = {NULL, "billing"};
+    for (size_t i = 0; i < 2; ++i) {
+        bigip_transaction *tx = owned_change(device, pool, others[i]);
+        assert(bigip_transaction_load(tx, NULL, NULL) == BIGIP_SUCCEEDED);
+        bigip_preview *preview = NULL;
+        assert(bigip_transaction_preview(tx, &preview, NULL) == BIGIP_SUCCEEDED);
+        assert(!bigip_preview_ready(preview) && bigip_preview_blocker_count(preview) == 1);
+        assert(strcmp(bigip_error_code(bigip_preview_blocker_at(preview, 0)), "bigip.ownership.other") == 0);
+        bigip_preview_free(preview);
+        bigip_outcome *outcome = NULL;
+        bigip_error *error = NULL;
+        assert(bigip_transaction_commit(tx, NULL, &outcome, &error) == BIGIP_FAILED && outcome == NULL);
+        assert(strcmp(bigip_error_class(error), "conflict") == 0);
+        expect_code(error, "bigip.ownership.other");
+        bigip_transaction_free(tx);
+    }
+    bigip_error *error = NULL;
+    assert(adopt_pool(device, pool, "billing", NULL, &error) == NULL);
+    expect_code(error, "bigip.ownership.other");
+    assert(bigip_fixture_device_writes(lab) == 0);
+
+    bigip_transaction *tx = owned_change(device, pool, "shop");
+    bigip_outcome *outcome = NULL;
+    assert(bigip_transaction_commit(tx, NULL, &outcome, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_outcome_committed(outcome) && ratio(lab, WEB1) == 5);
+    bigip_outcome_free(outcome);
+    bigip_transaction_free(tx);
+
+    bigip_adoption ending = {.owner = "shop", .actor = "ops", .approval = "CHG-2"};
+    bigip_claims *gone = NULL;
+    assert(bigip_device_relinquish(device, keys, 1, &ending, &gone, NULL) == BIGIP_SUCCEEDED);
+    assert(strcmp(bigip_claim_owner(bigip_claims_at(gone, 0)), "shop") == 0);
+    bigip_claims_free(gone);
+    assert(bigip_device_claims(device, keys, 1, &found, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_claims_count(found) == 1 && bigip_claims_at(found, 0) == NULL);
+    bigip_claims_free(found);
+    gone = NULL;
+    assert(bigip_device_relinquish(device, keys, 1, &ending, &gone, &error) == BIGIP_FAILED && gone == NULL);
+    assert(strcmp(bigip_error_class(error), "not-found") == 0);
+    expect_code(error, "bigip.ownership.none");
+
+    // An adoption needs the object as the review read it.
+    assert(adopt_pool(device, pool, "shop", review, &error) == NULL);
+    assert(strcmp(bigip_error_class(error), "stale") == 0);
+    expect_code(error, "bigip.adopt.changed");
+    bigip_adoption empty = {.owner = "shop", .actor = "ops", .approval = ""};
+    assert(bigip_device_adopt(device, keys, 1, &empty, &gone, &error) == BIGIP_FAILED);
+    expect_code(error, "bigip.adopt.invalid");
+    bigip_key *none = key_of(device, "ltm/pool", "/P/none");
+    const bigip_key *absent[] = {none};
+    bigip_adoption plain = {.owner = "shop", .actor = "ops", .approval = "CHG-1"};
+    assert(bigip_device_adopt(device, absent, 1, &plain, &gone, &error) == BIGIP_FAILED);
+    expect_code(error, "bigip.adopt.absent");
+
+    bigip_key_free(none);
+    bigip_view_free(review);
+    bigip_key_free(pool);
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+    bigip_fixture_device_free(lab);
+}
+
 int main(void) {
     a_load_gives_a_typed_view();
     a_transaction_commits_and_reverts();
@@ -663,6 +779,7 @@ int main(void) {
     a_prepared_transaction_switches_on_commit_or_stops();
     an_owner_that_traffic_uses_changes_by_copy_or_in_place();
     an_ordered_profile_reads_and_writes_through_its_first_driver();
+    an_adoption_is_a_claim_that_blocks_another_owner();
     puts("front: ok");
     return 0;
 }

@@ -114,6 +114,18 @@ try {
   the profile wins. `Observation::source_of(name)` and `sources()` give the
   driver of a field. `Observation::differences()` and `View::differences()`
   give the values of the other drivers.
+- `Device::adopt(keys, adoption)` records an ownership claim of each object in
+  the journal, with no write to the device. `Adoption` has the owner, the
+  managed fields, the actor, the approval and an optional expected view. An
+  object that changed after that view throws `stale_error`
+  (`bigip.adopt.changed`).
+- `device.transaction(id, "shop")` or `Transaction::set_owner("shop")` changes
+  objects for an owner. A claim of another owner is a preview blocker, and
+  `commit()` throws `conflict_error` (`bigip.ownership.other`). A transaction
+  without an owner changes only objects that have no claim.
+- `Device::claims(keys)` gives a `std::optional<Claim>` for each key, from the
+  journal. `Device::relinquish(keys, owner, actor, approval)` ends the claims
+  and leaves the objects in place.
 
 `ReadSession::pool_members`, `pool_configuration`, `virtual_configuration`,
 `monitor_timing` and `Writer::write_secret` are deprecated. Use

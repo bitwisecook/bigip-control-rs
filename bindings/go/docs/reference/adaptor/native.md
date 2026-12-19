@@ -106,6 +106,7 @@ reverted, err := outcome.Revert(ctx)
 | `Commit` | Yes | Submits, then waits for the `Outcome` |
 | `Prepare` | Yes | Locks, runs each step before the switch, and returns a `Prepared` |
 | `SetHoldLimit` | No | Sets how long a prepared transaction waits for the program |
+| `SetOwner` | No | Changes objects for an owner. A claim of another owner is a blocker. |
 | `Run` | No | The run, from admission |
 | `AcceptIrreversible`, `ForbidIrreversible` | No | Accepts or refuses the steps that have no inverse |
 | `AcceptOrdered` | No | Accepts a plan that runs as ordered groups |
@@ -137,8 +138,33 @@ reverted, err := outcome.Revert(ctx)
   the blocker `bigip.activation.kind`.
 - `Device.Restore(stored)` makes a transaction from the stored form, also in
   another process. `Qualify` reads the device again.
-- A transaction has one owner. A second call at the same time gets the code
-  `bigip.transaction.busy`.
+- A transaction has one user at a time. A second call at the same time gets
+  the code `bigip.transaction.busy`.
+
+## Adopt objects for an owner
+
+```go
+review, err := device.Load(ctx, native.LoadOptions{Keys: []native.Key{pool}})
+claims, err := device.Adopt(ctx, []native.Key{pool}, native.Adoption{
+	Owner: "shop", Managed: []string{"members"}, Actor: "ops", Approval: "CHG-1", Expected: review,
+})
+err = tx.SetOwner("shop")
+found, err := device.Claims([]native.Key{pool}) // nil for a key without a claim
+gone, err := device.Relinquish(ctx, []native.Key{pool}, "shop", "ops", "CHG-2")
+```
+
+- `Adopt` records a `Claim` of each object in the journal. It does not write
+  to the device. All claims are written, or none.
+- With `Expected`, each object must be as that view read it. Otherwise the code
+  is `bigip.adopt.changed`, of the class stale. The view keeps the view of the
+  library for this: `View.Close` frees it early.
+- A claim of another owner is a preview blocker and a commit error:
+  `bigip.ownership.other`, of the class conflict. A transaction without an
+  owner changes only objects that have no claim.
+- `Relinquish` ends the claims and leaves the objects in place. An object
+  without a claim gives `bigip.ownership.none`.
+- A `Claim` has `Authority`, `Key`, `Owner`, `Managed`, `Revision` (or nil),
+  `Digest`, `Actor`, `Approval` and `At`.
 
 ## Prepare, then switch
 

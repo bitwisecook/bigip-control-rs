@@ -1200,6 +1200,135 @@ view_out(State *state, const bigip_view *view)
     return value;
 }
 
+/* The view of the library behind the `native` value of a view, for `adopt -expected`. Its text is
+ * only a name: a value that lost this type, such as one read back from a file, has no view. A copy
+ * of the value shares the view, and the last one frees it. */
+typedef struct {
+    size_t refs;
+    bigip_view *view;
+} Retained;
+
+static void
+retained_release(Retained *retained)
+{
+    if (retained != NULL && --retained->refs == 0) {
+        bigip_view_free(retained->view);
+        Tcl_Free((char *) retained);
+    }
+}
+
+static void
+retained_free(Tcl_Obj *value)
+{
+    retained_release(value->internalRep.twoPtrValue.ptr1);
+}
+
+static void retained_dup(Tcl_Obj *source, Tcl_Obj *copy);
+
+static void
+retained_string(Tcl_Obj *value)
+{
+    static const char prefix[] = "bigip view of ";
+    const Retained *retained = value->internalRep.twoPtrValue.ptr1;
+    const char *authority = bigip_view_authority(retained->view);
+    size_t length = sizeof prefix - 1 + strlen(authority);
+    value->bytes = Tcl_Alloc(length + 1);
+    memcpy(value->bytes, prefix, sizeof prefix - 1);
+    memcpy(value->bytes + sizeof prefix - 1, authority, strlen(authority) + 1);
+    value->length = (Tcl_Size) length;
+}
+
+static const Tcl_ObjType RETAINED_VIEW = {
+    .name = "bigip-view",
+    .freeIntRepProc = retained_free,
+    .dupIntRepProc = retained_dup,
+    .updateStringProc = retained_string,
+    .setFromAnyProc = NULL,
+};
+
+static void
+retained_dup(Tcl_Obj *source, Tcl_Obj *copy)
+{
+    Retained *retained = source->internalRep.twoPtrValue.ptr1;
+    ++retained->refs;
+    copy->internalRep.twoPtrValue.ptr1 = retained;
+    copy->internalRep.twoPtrValue.ptr2 = NULL;
+    copy->typePtr = &RETAINED_VIEW;
+}
+
+/* Takes the view. */
+static Tcl_Obj *
+retained_out(bigip_view *view)
+{
+    Retained *retained = (Retained *) Tcl_Alloc(sizeof(Retained));
+    retained->refs = 1;
+    retained->view = view;
+    Tcl_Obj *value = Tcl_NewObj();
+    Tcl_InvalidateStringRep(value);
+    value->internalRep.twoPtrValue.ptr1 = retained;
+    value->internalRep.twoPtrValue.ptr2 = NULL;
+    value->typePtr = &RETAINED_VIEW;
+    return value;
+}
+
+/* The view of the `native` value of a view, or NULL for an empty value. The caller holds it, and
+ * gives it back with retained_release(). */
+static int
+retained_in(Tcl_Interp *interp, Tcl_Obj *value, Retained **retained)
+{
+    *retained = NULL;
+    if (value->typePtr == &RETAINED_VIEW) {
+        *retained = value->internalRep.twoPtrValue.ptr1;
+        ++(*retained)->refs;
+        return TCL_OK;
+    }
+    if (Tcl_GetCharLength(value) == 0) {
+        return TCL_OK;
+    }
+    return invalid(interp, "-expected takes a view of a load: its native value has no view");
+}
+
+static Tcl_Obj *
+claim_out(State *state, const bigip_claim *claim)
+{
+    Tcl_Obj *value = Tcl_NewDictObj();
+    put(value, "authority", new_text(state, bigip_claim_authority(claim)));
+    put(value, "key", key_out(state, bigip_claim_key(claim)));
+    put(value, "owner", new_text(state, bigip_claim_owner(claim)));
+    Tcl_Obj *managed = Tcl_NewListObj(0, NULL);
+    size_t count = bigip_claim_managed_count(claim);
+    for (size_t i = 0; i < count; ++i) {
+        Tcl_ListObjAppendElement(NULL, managed, new_text(state, bigip_claim_managed_at(claim, i)));
+    }
+    put(value, "managed", managed);
+    uint64_t revision;
+    if (bigip_claim_revision(claim, &revision)) {
+        put(value, "revision", Tcl_NewWideIntObj((Tcl_WideInt) revision));
+    }
+    put(value, "digest", new_text(state, bigip_claim_digest(claim)));
+    put(value, "actor", new_text(state, bigip_claim_actor(claim)));
+    put(value, "approval", new_text(state, bigip_claim_approval(claim)));
+    put(value, "at", Tcl_NewWideIntObj((Tcl_WideInt) bigip_claim_at(claim)));
+    return value;
+}
+
+/* A list of the claims. With `each_key`, an empty value stands for a key without a claim. */
+static Tcl_Obj *
+claims_out(State *state, const bigip_claims *claims, bool each_key)
+{
+    Tcl_Obj *list = Tcl_NewListObj(0, NULL);
+    size_t count = bigip_claims_count(claims);
+    for (size_t i = 0; i < count; ++i) {
+        const bigip_claim *claim = bigip_claims_at(claims, i);
+        if (claim != NULL) {
+            Tcl_ListObjAppendElement(NULL, list, claim_out(state, claim));
+        } else if (each_key) {
+            Tcl_ListObjAppendElement(NULL, list, Tcl_NewObj());
+        }
+    }
+    return list;
+}
+
 static Tcl_Obj *
 preview_out(State *state, const bigip_preview *preview)
 {
@@ -1313,8 +1442,16 @@ limit_in(Tcl_Interp *interp, Tcl_Obj *value, uint32_t *limit)
 
 typedef enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_PREPARED_COMMIT,
-    OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_STOP, OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER
+    OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_STOP, OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
+    OP_ADOPT, OP_RELINQUISH
 } Operation;
+
+/* The keys and the record of an adoption or a relinquishment. */
+typedef struct {
+    const bigip_key *const *keys;
+    size_t count;
+    bigip_adoption adoption;
+} Ownership;
 
 typedef struct {
     Operation op;
@@ -1381,6 +1518,14 @@ wait_thread_body(Wait *wait)
     case OP_RECOVER:
         wait->result = bigip_adaptor_recover(wait->subject, call, (bigip_run_statuses **) out, error);
         break;
+    case OP_ADOPT:
+    case OP_RELINQUISH: {
+        Ownership *ownership = (Ownership *) wait->argument;
+        ownership->adoption.call = call;
+        wait->result = (wait->op == OP_ADOPT ? bigip_device_adopt : bigip_device_relinquish)(
+            wait->subject, ownership->keys, ownership->count, &ownership->adoption, (bigip_claims **) out, error);
+        break;
+    }
     }
 }
 
@@ -1412,6 +1557,7 @@ free_output(Operation op, void *out)
     case OP_COMMIT: case OP_PREPARED_COMMIT: case OP_RUN_OUTCOME: case OP_REVERT: bigip_outcome_free(out); break;
     case OP_PREPARED_STOP: case OP_RUN_STATUS: case OP_RUN_STOP: bigip_run_status_free(out); break;
     case OP_RECOVER: bigip_run_statuses_free(out); break;
+    case OP_ADOPT: case OP_RELINQUISH: bigip_claims_free(out); break;
     case OP_TX_LOAD: break;
     }
 }
@@ -1772,8 +1918,10 @@ cmd_load(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
         Wait wait = {.op = OP_LOAD, .subject = device->pointer, .argument = &options};
         status = wait_for(interp, state, &wait, limit);
         if (status == TCL_OK) {
-            Tcl_SetObjResult(interp, view_out(state, wait.out));
-            bigip_view_free(wait.out);
+            /* The view keeps the view of the library for `adopt -expected`. */
+            Tcl_Obj *view = view_out(state, wait.out);
+            put(view, "native", retained_out(wait.out));
+            Tcl_SetObjResult(interp, view);
         }
     }
     for (Tcl_Size i = 0; i < count; ++i) {
@@ -1820,6 +1968,143 @@ cmd_restore(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     }
     Tcl_SetObjResult(interp, add_handle(state, TRANSACTION, tx, device));
     return TCL_OK;
+}
+
+/* The keys of a list, made by the device. The caller frees each one. */
+static int
+keys_in(Tcl_Interp *interp, State *state, Arena *arena, const bigip_device *device, Tcl_Obj *list,
+        bigip_key ***keys, Tcl_Size *count)
+{
+    Tcl_Obj **items;
+    *count = 0;
+    if (Tcl_ListObjGetElements(interp, list, count, &items) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    *keys = arena_alloc(arena, (size_t) *count * sizeof(bigip_key *));
+    for (Tcl_Size i = 0; i < *count; ++i) {
+        if (key_in(interp, state, device, items[i], &(*keys)[i]) != TCL_OK) {
+            return TCL_ERROR;
+        }
+    }
+    return TCL_OK;
+}
+
+static void
+keys_free(bigip_key **keys, Tcl_Size count)
+{
+    for (Tcl_Size i = 0; keys != NULL && i < count; ++i) {
+        bigip_key_free(keys[i]);
+    }
+}
+
+/* adopt device keys owner managed actor approval expected timeout, and
+ * relinquish device keys owner actor approval timeout */
+static int
+ownership(Tcl_Interp *interp, State *state, Handle *device, Operation op, Tcl_Obj *const objv[])
+{
+    uint32_t limit;
+    Tcl_Obj *timeout = op == OP_ADOPT ? objv[7] : objv[5];
+    if (limit_in(interp, timeout, &limit) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    Arena arena = {0};
+    Ownership ownership = {0};
+    Retained *expected = NULL;
+    bigip_key **keys = NULL;
+    Tcl_Size count = 0;
+    int status = keys_in(interp, state, &arena, device->pointer, objv[1], &keys, &count);
+    ownership.keys = (const bigip_key *const *) keys;
+    ownership.count = (size_t) count;
+    ownership.adoption.owner = arena_text(&arena, state, objv[2]);
+    if (op == OP_ADOPT) {
+        ownership.adoption.actor = arena_text(&arena, state, objv[4]);
+        ownership.adoption.approval = arena_text(&arena, state, objv[5]);
+        if (status == TCL_OK) {
+            status = texts_in(interp, state, &arena, objv[3], &ownership.adoption.managed,
+                              &ownership.adoption.managed_count);
+        }
+        if (status == TCL_OK) {
+            status = retained_in(interp, objv[6], &expected);
+            ownership.adoption.expected = expected != NULL ? expected->view : NULL;
+        }
+    } else {
+        ownership.adoption.actor = arena_text(&arena, state, objv[3]);
+        ownership.adoption.approval = arena_text(&arena, state, objv[4]);
+    }
+    if (status == TCL_OK) {
+        Wait wait = {.op = op, .subject = device->pointer, .argument = &ownership};
+        status = wait_for(interp, state, &wait, limit);
+        if (status == TCL_OK) {
+            Tcl_SetObjResult(interp, claims_out(state, wait.out, false));
+            bigip_claims_free(wait.out);
+        }
+    }
+    retained_release(expected);
+    keys_free(keys, count);
+    arena_free(&arena);
+    return status;
+}
+
+static int
+cmd_adopt(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *device = get_handle(interp, state, objv[0], DEVICE);
+    if (device == NULL || busy(interp, state)) {
+        return TCL_ERROR;
+    }
+    return ownership(interp, state, device, OP_ADOPT, objv);
+}
+
+static int
+cmd_relinquish(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *device = get_handle(interp, state, objv[0], DEVICE);
+    if (device == NULL || busy(interp, state)) {
+        return TCL_ERROR;
+    }
+    return ownership(interp, state, device, OP_RELINQUISH, objv);
+}
+
+/* The claim of each key, or an empty value. It reads the journal only. */
+static int
+cmd_claims(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *device = get_handle(interp, state, objv[0], DEVICE);
+    if (device == NULL) {
+        return TCL_ERROR;
+    }
+    Arena arena = {0};
+    bigip_key **keys = NULL;
+    Tcl_Size count = 0;
+    int status = keys_in(interp, state, &arena, device->pointer, objv[1], &keys, &count);
+    if (status == TCL_OK) {
+        bigip_claims *claims = NULL;
+        bigip_error *error = NULL;
+        if (bigip_device_claims(device->pointer, (const bigip_key *const *) keys, (size_t) count, &claims, &error)
+            != BIGIP_SUCCEEDED) {
+            status = fail(interp, state, error);
+        } else {
+            Tcl_SetObjResult(interp, claims_out(state, claims, true));
+            bigip_claims_free(claims);
+        }
+    }
+    keys_free(keys, count);
+    arena_free(&arena);
+    return status;
+}
+
+static int
+cmd_set_owner(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *tx = get_handle(interp, state, objv[0], TRANSACTION);
+    if (tx == NULL) {
+        return TCL_ERROR;
+    }
+    Arena arena = {0};
+    bigip_error *error = NULL;
+    bigip_result result = bigip_transaction_set_owner(tx->pointer, arena_text(&arena, state, objv[1]), &error);
+    arena_free(&arena);
+    return result == BIGIP_SUCCEEDED ? TCL_OK : fail(interp, state, error);
 }
 
 static int
@@ -2668,6 +2953,10 @@ static const Entry ENTRIES[] = {
     {"load", cmd_load, 6, "device kind keys follow whole timeout"},
     {"transaction", cmd_transaction, 2, "device requestId"},
     {"restore", cmd_restore, 2, "device stored"},
+    {"adopt", cmd_adopt, 8, "device keys owner managed actor approval expected timeout"},
+    {"claims", cmd_claims, 2, "device keys"},
+    {"relinquish", cmd_relinquish, 6, "device keys owner actor approval timeout"},
+    {"set_owner", cmd_set_owner, 2, "transaction owner"},
     {"request_id", cmd_request_id, 1, "transaction"},
     {"set", cmd_set, 4, "transaction key path value"},
     {"clear", cmd_clear, 3, "transaction key path"},

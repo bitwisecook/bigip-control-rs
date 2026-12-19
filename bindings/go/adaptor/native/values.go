@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 	"unsafe"
 )
 
@@ -320,6 +321,20 @@ type View struct {
 	authority    string
 	observations []*Observation
 	differences  []SourceDifference
+	native       retainedView
+}
+
+// retainedView is the view of the library that a load keeps, for an adoption
+// that names the view.
+type retainedView interface{ release() }
+
+// Close frees the view of the library that the view keeps for
+// [Device.Adopt]. The view stays readable. A finaliser also frees it.
+func (view *View) Close() error {
+	if view.native != nil {
+		view.native.release()
+	}
+	return nil
 }
 
 // SourceDifference is one field that two drivers of a device give with
@@ -387,6 +402,44 @@ type LoadOptions struct {
 	// Whole says that the account sees every partition, so a missing object is
 	// absent and not unknown.
 	Whole bool
+}
+
+// Adoption is what [Device.Adopt] records.
+type Adoption struct {
+	// Owner is the owner, such as an application.
+	Owner string
+	// Managed names the managed fields. None is the full object.
+	Managed []string
+	// Actor is who adopts.
+	Actor string
+	// Approval is the approval, such as a change ticket.
+	Approval string
+	// Expected is the view of the review, or nil. With it, each object must be
+	// as that view read it.
+	Expected *View
+}
+
+// Claim is an ownership claim of one object, in the journal of the adaptor.
+type Claim struct {
+	// Authority is the authority of the device.
+	Authority string
+	// Key is the object.
+	Key Key
+	// Owner is the owner, such as an application.
+	Owner string
+	// Managed names the managed fields. None is the full object.
+	Managed []string
+	// Revision is the revision at the adoption, or nil when the source gave
+	// none.
+	Revision *uint64
+	// Digest is the digest of the object at the adoption.
+	Digest string
+	// Actor is who adopted.
+	Actor string
+	// Approval is the approval, such as a change ticket.
+	Approval string
+	// At is the time of the adoption, in whole seconds.
+	At time.Time
 }
 
 // Change is one change of a preview.

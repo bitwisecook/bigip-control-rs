@@ -97,6 +97,30 @@ bigip_call_free(call);
 The [test](../tests/adaptor/front_test.c) uses each function with the fixture
 device.
 
+## Adopt objects for an owner
+
+`bigip_device_adopt` records an ownership claim of each object in the journal.
+It does not write to the device. Give `expected` to adopt only objects that are
+as that view read them.
+
+```c
+const char *managed[] = {"members"};
+bigip_adoption adoption = {.owner = "shop", .managed = managed, .managed_count = 1,
+                           .actor = "ops", .approval = "CHG-1", .expected = review};
+bigip_device_adopt(device, keys, 1, &adoption, &claims, &error);
+bigip_transaction_set_owner(tx, "shop", &error);
+```
+
+- A claim of another owner is a preview blocker and a commit error: class
+  `conflict`, code `bigip.ownership.other`. A transaction without an owner
+  changes only objects that have no claim.
+- `bigip_device_claims` reads the claim of each key from the journal.
+  `bigip_claims_at` gives NULL for a key without a claim.
+- `bigip_device_relinquish` ends the claims and leaves the objects in place.
+  Without a claim, the code is `bigip.ownership.none`.
+- An object that changed after `expected` gives `bigip.adopt.changed`, class
+  `stale`.
+
 ## Read and change typed objects
 
 The folder [bigip/model](../bigip/model) has one generated header for each
