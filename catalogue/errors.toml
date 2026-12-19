@@ -123,6 +123,30 @@ record = "retry"
 id = "waf:read"
 facts = { class = "read" }
 
+# A login through the login form of the Configuration utility.
+
+[[record]]
+part = "errors"
+record = "retry"
+id = "gui:login"
+facts = { class = "once" }
+
+# A read of one page of the Configuration utility.
+
+[[record]]
+part = "errors"
+record = "retry"
+id = "gui:page"
+facts = { class = "read" }
+
+# A post of one form of the Configuration utility.
+
+[[record]]
+part = "errors"
+record = "retry"
+id = "gui:post"
+facts = { class = "once" }
+
 # A read of a table.
 
 [[record]]
@@ -1809,3 +1833,75 @@ part = "errors"
 record = "code"
 id = "bigip.zonerunner.view"
 facts = { class = "not-found", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.gui.change"
+facts = { class = "invalid", advice = "never", template = "the GUI part has no form for this change of {kind}" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.gui.driver"
+facts = { class = "unsupported", advice = "never", template = "{kind} goes only through the GUI driver, and the profile has none" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.gui.form"
+facts = { class = "unsupported", advice = "never", template = "the page {page} has no form or no field {field} of the GUI part" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.gui.login"
+facts = { class = "unauthenticated", advice = "never", template = "the Configuration utility refused the login" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.gui.lost"
+facts = { class = "unavailable", advice = "refresh", template = "the save of the attempt did not take effect" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.gui.name"
+facts = { class = "invalid", advice = "never", template = "{name} is not /Common/<name>" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.gui.password-expired"
+facts = { class = "unauthenticated", advice = "operator-action", template = "the account must change its password before it can use the Configuration utility" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.gui.pending"
+facts = { class = "unavailable", advice = "after-delay", template = "the save of the attempt has not taken effect, but the device can still run it for {seconds} s" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.gui.refused"
+facts = { class = "refused", advice = "never", template = "the Configuration utility refused the form: {message}" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.gui.session"
+facts = { class = "unauthenticated", advice = "after-delay", template = "the Configuration utility ended the session again after a new login" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.gui.stale"
+facts = { class = "stale", advice = "refresh", template = "{key} changed after the preview, so the form was not sent" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.gui.status"
+facts = { class = "any", advice = "inspect-attempt", template = "the Configuration utility replied {status}" }
