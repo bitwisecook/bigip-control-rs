@@ -78,7 +78,7 @@ public final class FixtureDevice: @unchecked Sendable {
     /// Number of requests that were not a GET.
     public var writes: Int { bigip_fixture_device_writes(handle) }
 
-    /// Sends one request to the fixture and gives its answer, so a driver of a test can
+    /// Sends one request to the fixture and gives its answer, so an exchange of a test can
     /// return it from `send`.
     public func answer(_ request: Request) throws(BigipError) -> Response {
         let arena = Arena()

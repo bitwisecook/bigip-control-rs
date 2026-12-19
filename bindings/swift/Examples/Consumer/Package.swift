@@ -17,6 +17,7 @@ let package = Package(
             name: "Consumer",
             dependencies: [
                 .product(name: "BigipAdaptor", package: "BigipControl"),
+                .product(name: "BigipDriver", package: "BigipControl"),
                 .product(name: "BigipErrors", package: "BigipControl"),
                 .product(name: "BigipTransport", package: "BigipControl"),
             ]

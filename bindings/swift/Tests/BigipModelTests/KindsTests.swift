@@ -5,6 +5,7 @@
 // bindings/python/tests/model/test_kinds.py.
 
 import BigipAdaptor
+import BigipDriver
 import BigipErrors
 import BigipTransport
 import BigipModel
@@ -16,7 +17,7 @@ let web2 = "/P/web2:8443"
 
 func opened() async throws -> (FixtureDevice, Device) {
     let fixture = try FixtureDevice.pool(pool, members: [(web1, 2), (web2, 3)])
-    let adaptor = try await Adaptor.open(profiles: ["east-a": .fixture(fixture)])
+    let adaptor = try await Adaptor.open(["east-a": try RestDriver(.fixture(fixture))])
     return (fixture, try adaptor.device("east-a"))
 }
 

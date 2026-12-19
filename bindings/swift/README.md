@@ -10,8 +10,9 @@ The package has one target and one library for each layer:
 | Target | Layer | Contents |
 | --- | --- | --- |
 | `BigipErrors` | errors | `BigipError` and `ErrorDetail` |
-| `BigipTransport` | transport | `RestDriver`, `Request`, `Response`, `Header` and `FixtureDevice` |
+| `BigipTransport` | transport | `Connection`, `Exchange`, `Request`, `Response`, `Header` and `FixtureDevice` |
 | `BigipSecret` | secret | `SecretToken`, `SecretLookup` and `SecretResolver` |
+| `BigipDriver` | driver | `Driver`, `RestDriver`, `TmshDriver`, `ArchiveDriver`, `TmuiDriver` and `DriverOrder` |
 | `BigipAdaptor` | adaptor | `Adaptor`, `Device`, `Transaction`, `Run`, the views and the values |
 | `BigipModel` | model | The generated structs of each kind |
 
@@ -58,9 +59,13 @@ depend on the binding by path.
 
 ```swift
 import BigipAdaptor
+import BigipDriver
 import BigipErrors
+import BigipTransport
 
-let adaptor = try await Adaptor.open(profiles: ["east-a": .rest(myDriver)])
+let https = try Connection.https("bigip.example:443", account: "admin")   // no I/O, no password
+let providers = Providers.inMemory.credentials { authority, account in try await vault.password(authority, account) }
+let adaptor = try await Adaptor.open(["east-a": try RestDriver(https)], providers: providers)
 let device = try adaptor.device("east-a")                 // no I/O
 let pool = try device.key(kind: "ltm/pool", path: "/P/checkout")
 let view = try await device.load(keys: [pool])
@@ -91,7 +96,7 @@ swift run
 
 | Type | Contents |
 | --- | --- |
-| `Adaptor` | `open(profiles:providers:) async throws`, `device(_:)`, `run(_:) async throws`, `recover() async throws` |
+| `Adaptor` | `open(_:providers:) async throws`, with one driver or a list of drivers for each authority, `device(_:)`, `run(_:) async throws`, `recover() async throws` |
 | `Device` | `authority`, `key(kind:path:)`, `load(kind:keys:follow:whole:) async throws`, `transaction(requestID:owner:)`, `restore(_:)`. Ownership: `adopt(_:owner:managed:actor:approval:expected:)`, `claims(_:)`, `relinquish(_:owner:actor:approval:)`, all `async throws`. |
 | `Transaction` | Edits: `set`, `clear`, `pending`, `add`, `delete`, `converge`, `secret`, `edit { }`. Pure: `stored()`, `preview()`, `check()`, `acceptIrreversible()`, `forbidIrreversible()`, `acceptOrdered()`, `activation(_:_:)`. I/O: `load`, `qualify`, `submit`, `commit`, `prepare`. `setHoldLimit(_:)`. The property `run`. |
 | `Prepared` | `run`, `preview`, `commit()`, `stop()`, both `async throws`. Commit or stop uses it up. |
@@ -99,9 +104,11 @@ swift run
 | `Outcome` | `committed`, `attempt`, `run`, `acceptIrreversible()`, `forbidIrreversible()`, `acceptOrdered()`, `revert() async throws` |
 | `View`, `Observation`, `Field`, `Key`, `Preview`, `Change`, `SourceDifference`, `Claim` | Value types. Access does no I/O. |
 | `Value`, `Field.State`, `Desired` | Enums with associated values. `Value` and `Desired` accept literals. |
-| `Profile` | `.fixture(_:)`, `.tmsh(_:)`, `.rest(_:)`, `.rest(verifiesTLS:_:)`, `.archive(name:content:)`, `.ordered(_:)` |
-| `Providers` | `.inMemory`, `.journal(_:)`, `secrets(_:)` |
-| `RestDriver`, `SecretResolver` | `Sendable` protocols. A function also makes one. |
+| `Connection` | The transport to one authority. It holds no password. `.https(_:account:verifyTLS:)`, `.ssh(_:account:knownHosts:)`, `.shellOverRest(_:)`, `.asmShell(_:)`, `.file(_:)`, `.bytes(name:content:)`, `.fixture(_:)`, `.exchange(_:)`, `.exchange(verifiesTLS:_:)`, `withAccount(_:)`. All throw. |
+| `RestDriver`, `TmshDriver`, `ArchiveDriver` | Drivers of the adaptor over a connection: `RestDriver(_:tmui:)`, `TmshDriver(_:tmui:asm:shell:)`, `ArchiveDriver(_:)`. The base class is `Driver`. |
+| `TmuiDriver` | `TmuiDriver(_:)` over HTTPS. It is only the `tmui` option of a REST or tmsh driver. |
+| `Providers` | `.inMemory`, `.journal(_:)`, `secrets(_:)`, `credentials(_:)` |
+| `Exchange`, `SecretResolver` | `Sendable` protocols. A function also makes one. |
 | `BigipError` | One case for each type of the taxonomy, with an `ErrorDetail` |
 | `FixtureDevice` | A device in memory, for tests. `addPortal(_:)` and `locks` test a prepared transaction. |
 
@@ -192,21 +199,25 @@ sources again.
 
 ## Callbacks
 
-- A driver and a resolver are `Sendable`. A sync or an async function
-  satisfies each protocol.
+- An exchange, a resolver and a credentials function are `Sendable`. A sync
+  or an async function satisfies each protocol.
+- The credentials function gives the password of an account on an authority
+  at each login, or `nil`. A `nil` or a thrown error fails the login with
+  `bigip.credentials.failed`. With no function, a login fails with
+  `bigip.credentials.none`.
 - The library calls a callback on the thread of a wait or on a thread of the
   library. That thread waits while the function runs as a task on the global
   concurrent executor. The function does not run on an actor of the program.
   If it needs an actor, it goes to that actor itself.
-- An error that the function throws is no answer. For a driver, the library
+- An error that the function throws is no answer. For an exchange, the library
   reports that the result is not known. For a resolver, the library reports
   that the resolver failed.
 - A resolver gives `nil` when the store does not have the secret.
 - The library keeps the context of each function with a retain, and releases
   it after its last use.
-- A driver that verifies the certificate of the device sets `verifiesTLS`. The
-  library sends a secret only through such a driver.
-- In a test driver, `FixtureDevice.answer(_:)` sends the request to the
+- An exchange that verifies the certificate of the device sets `verifiesTLS`.
+  The library sends a secret only through such an exchange.
+- In a test exchange, `FixtureDevice.answer(_:)` sends the request to the
   fixture, and gives its answer as a `Response`. Return it from `send`.
 
 ## Errors
@@ -218,8 +229,8 @@ sources again.
   `record` of a partial error has each outcome, as JSON.
 - `preview().blockers` and `check()` give a list of `BigipError`.
 - `preview().irreversible` gives each step that has no inverse as a `BigipError`. Commit refuses them with `bigip.qualify.irreversible` until `acceptIrreversible()`.
-- `Profile.ordered([.rest(driver), .tmsh(fixture)])` reaches one device through more than one driver, in this order. A read uses the next driver only when the one before it did not send. A write goes through the first driver that carries the whole change. When no driver carries it, it runs as ordered groups, each in its own native transaction, and `preview().groups` lists them. Commit refuses them with `bigip.plan.ordered` until `acceptOrdered()`.
-- When two drivers give a field differently, the first driver in the order of the profile wins. `Observation.sources` gives the driver of each field that another driver gave, and `sourceOf(_:)` the driver of one field. `Observation.differences` and `View.differences` give the values of the other drivers.
+- A list of drivers, such as `["east-a": [try TmshDriver(ssh), try RestDriver(https)]]`, reaches one device through more than one driver, in this order. A list holds only REST and tmsh drivers: `Adaptor.open` refuses another with `bigip.adaptor.drivers`. A read uses the next driver only when the one before it did not send. A write goes through the first driver that carries the whole change. When no driver carries it, it runs as ordered groups, each in its own native transaction, and `preview().groups` lists them. Commit refuses them with `bigip.plan.ordered` until `acceptOrdered()`.
+- When two drivers give a field differently, the first driver in the list wins. `Observation.sources` gives the driver of each field that another driver gave, and `sourceOf(_:)` the driver of one field. `Observation.differences` and `View.differences` give the values of the other drivers.
 - `activation(key, "in-place")` changes a WAF policy or an access profile that traffic uses before the switch, with no copy, and `preview().inPlace` lists it as a `BigipError`. `"copy"` stages a copy and switches to it.
 
 ## Limits

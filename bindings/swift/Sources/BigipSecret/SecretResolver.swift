@@ -6,7 +6,7 @@ import BigipTransport
 import CBigip
 
 /// Gets secrets from your store. A sync or an async `resolve` satisfies it. It runs as
-/// `RestDriver.send` does.
+/// `Exchange.send` does.
 public protocol SecretResolver: Sendable {
     /// The value, or nil if the store does not have the secret. A thrown error is no answer.
     func resolve(_ lookup: SecretLookup) async throws -> String?

@@ -5,6 +5,7 @@
 // outcome, over the fixture device. It mirrors bindings/c/tests/adaptor/adaptor_test.c.
 
 import BigipAdaptor
+import BigipDriver
 import BigipErrors
 import BigipSecret
 import BigipTransport
@@ -20,7 +21,7 @@ func fixture() throws -> FixtureDevice {
 }
 
 func openFixture(_ device: FixtureDevice) async throws -> Adaptor {
-    try await Adaptor.open(profiles: ["east-a": .fixture(device)])
+    try await Adaptor.open(["east-a": try RestDriver(.fixture(device))])
 }
 
 func code(of body: () async throws -> Void) async -> String? {
@@ -34,9 +35,9 @@ func code(of body: () async throws -> Void) async -> String? {
     }
 }
 
-/// A driver written in Swift: it gives each request to the fixture, and can wait before a write
-/// or a read.
-struct ForwardingDriver: RestDriver {
+/// An exchange written in Swift: it gives each request to the fixture, and can wait before a
+/// write or a read.
+struct ForwardingExchange: Exchange {
     let device: FixtureDevice
     var pause: Duration = .zero
     var pauseReads: Duration = .zero
@@ -183,17 +184,17 @@ final class Counter: Sendable {
         #expect(throws: BigipError.self) { _ = try again.restore("{\"version\":0}") }
     }
 
-    @Test func aDriverInSwiftCarriesASecret() async throws {
+    @Test func anExchangeInSwiftCarriesASecret() async throws {
         let lab = try fixture().verified()
         #expect(lab.addMonitor("/P/probe", interval: 5))
-        let driver = ForwardingDriver(device: lab, verifiesTLS: true)
+        let driver = ForwardingExchange(device: lab, verifiesTLS: true)
         let lookups = Counter()
         let providers = Providers.inMemory.secrets { lookup in
             lookups.value.add(1, ordering: .relaxed)
             try await Task.sleep(for: .milliseconds(1))
             return lookup.location == "probe-v1" ? "dummy-one" : nil
         }
-        let adaptor = try await Adaptor.open(profiles: ["east-a": .rest(driver)], providers: providers)
+        let adaptor = try await Adaptor.open(["east-a": try RestDriver(.exchange(driver))], providers: providers)
         let device = try adaptor.device("east-a")
         let probe = try device.key(kind: "ltm/monitor/http", path: "/P/probe")
 
@@ -234,9 +235,9 @@ final class Counter: Sendable {
         }
     }
 
-    @Test func aDriverErrorIsNoAnswer() async throws {
+    @Test func anExchangeErrorIsNoAnswer() async throws {
         struct Broken: Error {}
-        let adaptor = try await Adaptor.open(profiles: ["east-a": .rest { _ in throw Broken() }])
+        let adaptor = try await Adaptor.open(["east-a": try RestDriver(.exchange { _ in throw Broken() })])
         let device = try adaptor.device("east-a")
         let key = try device.key(kind: "ltm/pool", path: pool)
         do {
@@ -249,8 +250,8 @@ final class Counter: Sendable {
 
     @Test func aCancelledTaskEndsTheWaitAndNotTheRun() async throws {
         let lab = try fixture()
-        let driver = ForwardingDriver(device: lab, pause: .milliseconds(300))
-        let adaptor = try await Adaptor.open(profiles: ["east-a": .rest(driver)])
+        let driver = ForwardingExchange(device: lab, pause: .milliseconds(300))
+        let adaptor = try await Adaptor.open(["east-a": try RestDriver(.exchange(driver))])
         let device = try adaptor.device("east-a")
         let key = try device.key(kind: "ltm/pool", path: pool)
         let tx = try device.transaction(requestID: "late")
@@ -275,8 +276,8 @@ final class Counter: Sendable {
 
     @Test func aCancelFromAnotherTaskEndsAHeldWaitAndNotTheRun() async throws {
         let lab = try fixture()
-        let driver = ForwardingDriver(device: lab, pause: .milliseconds(200))
-        let adaptor = try await Adaptor.open(profiles: ["east-a": .rest(driver)])
+        let driver = ForwardingExchange(device: lab, pause: .milliseconds(200))
+        let adaptor = try await Adaptor.open(["east-a": try RestDriver(.exchange(driver))])
         let device = try adaptor.device("east-a")
         let key = try device.key(kind: "ltm/pool", path: pool)
         let tx = try device.transaction(requestID: "cancelled")
@@ -299,8 +300,8 @@ final class Counter: Sendable {
 
     @Test func aLimitEndsTheWaitAndNotTheRun() async throws {
         let lab = try fixture()
-        let driver = ForwardingDriver(device: lab, pause: .milliseconds(300))
-        let adaptor = try await Adaptor.open(profiles: ["east-a": .rest(driver)])
+        let driver = ForwardingExchange(device: lab, pause: .milliseconds(300))
+        let adaptor = try await Adaptor.open(["east-a": try RestDriver(.exchange(driver))])
         let device = try adaptor.device("east-a")
         let key = try device.key(kind: "ltm/pool", path: pool)
         let tx = try device.transaction(requestID: "limited")
@@ -320,8 +321,8 @@ final class Counter: Sendable {
 
     @Test func aCancelBeforeTheAdmissionEndsTheRequest() async throws {
         let lab = try fixture()
-        let driver = ForwardingDriver(device: lab, pauseReads: .milliseconds(200))
-        let adaptor = try await Adaptor.open(profiles: ["east-a": .rest(driver)])
+        let driver = ForwardingExchange(device: lab, pauseReads: .milliseconds(200))
+        let adaptor = try await Adaptor.open(["east-a": try RestDriver(.exchange(driver))])
         let device = try adaptor.device("east-a")
         let key = try device.key(kind: "ltm/pool", path: pool)
         let tx = try device.transaction(requestID: "unread")
@@ -433,10 +434,13 @@ final class Counter: Sendable {
         #expect(blocked.blockers.map(\.code) == ["bigip.activation.kind"])
     }
 
-    @Test func anOrderedProfileReadsAndWritesThroughItsFirstDriver() async throws {
+    @Test func aListOfDriversReadsAndWritesThroughItsFirstDriver() async throws {
         let lab = try fixture()
-        let driver = ForwardingDriver(device: lab)
-        let adaptor = try await Adaptor.open(profiles: ["east-a": .ordered([.tmsh(lab), .rest(driver)])])
+        let driver = ForwardingExchange(device: lab)
+        let adaptor = try await Adaptor.open([
+            "east-a": [try TmshDriver(.fixture(lab)), try RestDriver(.exchange(driver))],
+            "east-b": try RestDriver(.fixture(lab)),
+        ])
         let device = try adaptor.device("east-a")
         let key = try device.key(kind: "ltm/pool", path: pool)
 
@@ -465,8 +469,48 @@ final class Counter: Sendable {
         outcome.acceptOrdered()
     }
 
-    @Test func anOrderedProfileTakesOnlyRestAndTmsh() async throws {
-        let profile = Profile.ordered([.fixture(try fixture()), .archive(name: "a.scf", content: [])])
-        #expect(await code { _ = try await Adaptor.open(profiles: ["east-a": profile]) } == "bigip.profile.drivers")
+    @Test func aListOfDriversTakesOnlyRestAndTmsh() async throws {
+        let lab = try fixture()
+        let mixed: [Driver] = [try RestDriver(.fixture(lab)), try ArchiveDriver(.bytes(name: "a.scf", content: []))]
+        #expect(await code { _ = try await Adaptor.open(["east-a": mixed]) } == "bigip.adaptor.drivers")
+        #expect(await code { _ = try await Adaptor.open(["east-a": [Driver]()]) } == "bigip.swift.argument")
+        // A tmui driver is not a driver of the adaptor: it is an option of a REST or tmsh driver.
+        // It logs in as the account of its connection, and the open does no I/O.
+        let tmui = try TmuiDriver(.https("127.0.0.1:1", account: "admin"))
+        let adaptor = try await Adaptor.open(["east-a": try RestDriver(.fixture(lab), tmui: tmui)])
+        let key = try adaptor.device("east-a").key(kind: "ltm/pool", path: pool)
+        #expect(try await adaptor.device("east-a").load(keys: [key])[key] != nil)
+    }
+
+    @Test func aConnectionRefusesWhatItCannotCarry() async throws {
+        #expect(await code { _ = try Connection.https("admin:secret@bigip.example", account: "admin") }
+            == "bigip.connection.authority")
+        #expect(await code { _ = try Connection.ssh("bigip.example/x", account: "admin", knownHosts: "/dev/null") }
+            == "bigip.connection.authority")
+        let file = try Connection.file("/nonexistent/east-a.ucs")
+        #expect(await code { _ = try Connection.shellOverRest(file) } == "bigip.connection.carrier")
+        #expect(await code { _ = try Connection.asmShell(file) } == "bigip.connection.carrier")
+        let https = try Connection.https("bigip.example:443", account: "admin")
+        let tenant = try https.withAccount("tenant-op")
+        #expect(try RestDriver(tenant).connection === tenant)
+        _ = try TmshDriver(.ssh("bigip.example", account: "admin", knownHosts: "/dev/null"),
+                           asm: .asmShell(.shellOverRest(https)), shell: .shellOverRest(https))
+    }
+
+    @Test func eachLoginAsksTheCredentials() async throws {
+        let https = try Connection.https("127.0.0.1:1", account: "admin")
+        let none = try await Adaptor.open(["east-a": try RestDriver(https)])
+        let key = try none.device("east-a").key(kind: "ltm/pool", path: pool)
+        #expect(await code { _ = try await none.device("east-a").load(keys: [key]) } == "bigip.credentials.none")
+
+        let asked = Counter()
+        let providers = Providers.inMemory.credentials { authority, account in
+            asked.value.add(1, ordering: .relaxed)
+            #expect(authority == "127.0.0.1:1" && account == "admin")
+            return nil
+        }
+        let refused = try await Adaptor.open(["east-a": try RestDriver(https)], providers: providers)
+        #expect(await code { _ = try await refused.device("east-a").load(keys: [key]) } == "bigip.credentials.failed")
+        #expect(asked.value.load(ordering: .relaxed) > 0)
     }
 }

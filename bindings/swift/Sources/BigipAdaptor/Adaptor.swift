@@ -1,8 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+import BigipDriver
 import BigipErrors
-import BigipSecret
 import BigipTransport
 import CBigip
 
@@ -14,41 +14,30 @@ public final class Adaptor: Sendable {
         self.handle = handle
     }
 
-    /// Opens an adaptor for the profiles, keyed by authority.
-    public static func open(profiles: [String: Profile], providers: Providers = .inMemory)
+    /// Opens an adaptor for the drivers, keyed by authority: one driver, or a list in order.
+    ///
+    /// ```swift
+    /// let lab = try Connection.fixture(device)
+    /// let adaptor = try await Adaptor.open(["east-a": [try TmshDriver(lab), try RestDriver(lab)]])
+    /// ```
+    public static func open(_ drivers: [String: any DriverOrder], providers: Providers = .inMemory)
         async throws -> Adaptor
     {
         try await offThePool { call in
-            let profileHandle = Handle(bigip_profiles_new(), free: bigip_profiles_free)
-            for authority in profiles.keys.sorted() {
-                let profile = profiles[authority]!
-                if case .archive(let name, let content) = profile.source {
-                    try content.withUnsafeBufferPointer { buffer throws(BigipError) in
-                        let bytes = bigip_bytes(data: buffer.baseAddress, length: buffer.count)
-                        try attempt { bigip_profiles_add_archive(profileHandle.pointer, authority, name, bytes, $0) }
-                    }
-                } else {
-                    let c = try cProfile(profile, authority: authority)
-                    try withExtendedLifetime(c) { () throws(BigipError) in
-                        try attempt { bigip_profiles_add(profileHandle.pointer, authority, c.pointer, $0) }
+            let driverHandle = Handle(bigip_drivers_new(), free: bigip_drivers_free)
+            for authority in drivers.keys.sorted() {
+                let order = drivers[authority]!.drivers
+                guard !order.isEmpty else {
+                    throw BigipError.argument("\(authority) has no driver")
+                }
+                for driver in order {
+                    try withExtendedLifetime(driver) { () throws(BigipError) in
+                        try attempt { bigip_drivers_add(driverHandle.pointer, authority, driver.handle.pointer, $0) }
                     }
                 }
             }
-            let providerHandle: Handle
-            if let directory = providers.directory {
-                providerHandle = Handle(
-                    try make { bigip_providers_journal(directory, $0, $1) }, free: bigip_providers_free)
-            } else {
-                providerHandle = Handle(bigip_providers_in_memory(), free: bigip_providers_free)
-            }
-            if let resolver = providers.resolver {
-                let c = try cResolver(resolver)
-                defer { bigip_secret_resolver_free(c) }
-                guard bigip_providers_set_secrets(providerHandle.pointer, c) else {
-                    throw BigipError.argument("the providers refused the resolver")
-                }
-            }
-            let adaptor = try make { bigip_adaptor_open(profileHandle.pointer, providerHandle.pointer, call, $0, $1) }
+            let providerHandle = try cProviders(providers)
+            let adaptor = try make { bigip_adaptor_open(driverHandle.pointer, providerHandle.pointer, call, $0, $1) }
             return Adaptor(handle: Handle(adaptor, free: bigip_adaptor_free))
         }
     }
@@ -77,40 +66,5 @@ public final class Adaptor: Sendable {
                 bigip_run_statuses_at(statuses, index).map { RunStatus(borrowing: $0) }
             }
         }
-    }
-}
-
-/// The C value of a profile that is not an archive. An ordered profile holds only REST and
-/// tmsh profiles.
-private func cProfile(_ profile: Profile, authority: String) throws(BigipError) -> Handle {
-    switch profile.source {
-    case .fixture(let device):
-        return Handle(try make { bigip_profile_fixture(device.handle, $0, $1) }, free: bigip_profile_free)
-    case .tmsh(let device):
-        return Handle(try make { bigip_profile_fixture_tmsh(device.handle, $0, $1) }, free: bigip_profile_free)
-    case .rest(let driver):
-        let c = try cDriver(driver)
-        defer { bigip_exchange_free(c) }
-        return Handle(try make { bigip_profile_driver(c, $0, $1) }, free: bigip_profile_free)
-    case .ordered(let parts):
-        let handles = try parts.map { (part) throws(BigipError) -> Handle in
-            switch part.source {
-            case .archive, .ordered:
-                throw BigipError.invalid(ErrorDetail(
-                    code: "bigip.profile.drivers", errorClass: "invalid",
-                    message: "an ordered profile of \(authority) holds only REST and tmsh profiles"))
-            default:
-                return try cProfile(part, authority: authority)
-            }
-        }
-        let pointers: [OpaquePointer?] = handles.map(\.pointer)
-        let ordered = try withExtendedLifetime(handles) { () throws(BigipError) in
-            try pointers.withUnsafeBufferPointer { buffer throws(BigipError) in
-                try make { bigip_profile_ordered(buffer.baseAddress, buffer.count, $0, $1) }
-            }
-        }
-        return Handle(ordered, free: bigip_profile_free)
-    case .archive:
-        throw BigipError.argument("an archive profile has no C profile value")
     }
 }

@@ -4,11 +4,12 @@
 // Sets the ratio of a pool member on the fixture device, then reverts it.
 
 import BigipAdaptor
+import BigipDriver
 import BigipErrors
 import BigipTransport
 
 let lab = try FixtureDevice.pool("/P/checkout", members: [("/P/web1:8443", 2), ("/P/web2:8443", 1)])
-let adaptor = try await Adaptor.open(profiles: ["east-a": .fixture(lab)])
+let adaptor = try await Adaptor.open(["east-a": try RestDriver(.fixture(lab))])
 let device = try adaptor.device("east-a")
 let pool = try device.key(kind: "ltm/pool", path: "/P/checkout")
 

@@ -15,7 +15,7 @@ public struct Header: Sendable, Hashable {
     }
 }
 
-/// An iControl REST request that your driver sends. The body can contain the value of a
+/// An iControl REST request that your exchange sends. The body can contain the value of a
 /// secret, so do not write it to a log.
 public struct Request: Sendable {
     /// HTTP method, such as `GET`.

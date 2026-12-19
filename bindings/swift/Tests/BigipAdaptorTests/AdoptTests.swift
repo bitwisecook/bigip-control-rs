@@ -5,6 +5,7 @@
 // bindings/python/tests/adaptor/test_adopt.py.
 
 import BigipAdaptor
+import BigipDriver
 import BigipErrors
 import BigipTransport
 import Foundation
@@ -32,7 +33,7 @@ func errorClass(of body: () async throws -> Void) async -> String? {
         let journal = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: journal) }
         let providers = Providers.journal(journal.path)
-        let device = try await Adaptor.open(profiles: ["east-a": .fixture(lab)], providers: providers)
+        let device = try await Adaptor.open(["east-a": try RestDriver(.fixture(lab))], providers: providers)
             .device("east-a")
         let key = try device.key(kind: "ltm/pool", path: pool)
         let review = try await device.load(keys: [key])
@@ -42,7 +43,7 @@ func errorClass(of body: () async throws -> Void) async -> String? {
         #expect(claim.authority == "east-a" && claim.key == key && claim.owner == "shop")
         #expect(claim.managed == ["members"] && claim.actor == "ops" && claim.approval == "CHG-1")
         #expect(claim.revision != nil && !claim.digest.isEmpty && claim.at > 0)
-        let later = try await Adaptor.open(profiles: ["east-a": .fixture(lab)], providers: providers)
+        let later = try await Adaptor.open(["east-a": try RestDriver(.fixture(lab))], providers: providers)
             .device("east-a")
         #expect(try await later.claims([key]) == [claim])
         #expect(lab.writes == 0)

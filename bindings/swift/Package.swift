@@ -26,6 +26,7 @@ let package = Package(
         .library(name: "BigipErrors", targets: ["BigipErrors"]),
         .library(name: "BigipTransport", targets: ["BigipTransport"]),
         .library(name: "BigipSecret", targets: ["BigipSecret"]),
+        .library(name: "BigipDriver", targets: ["BigipDriver"]),
         .library(name: "BigipAdaptor", targets: ["BigipAdaptor"]),
         // The generated structs of each kind of the catalogue, by module.
         .library(name: "BigipModel", targets: ["BigipModel"]),
@@ -42,24 +43,27 @@ let package = Package(
                 .linkedLibrary("m"),
             ]
         ),
-        // The REST driver of the program, the fixture device, and the waits and callbacks.
+        // The connections, the exchange of the program, the fixture device, and the waits and
+        // callbacks.
         .target(name: "BigipTransport", dependencies: ["CBigip", "BigipErrors"]),
         // The tokens, lookups and resolvers of secrets.
         .target(name: "BigipSecret", dependencies: ["CBigip", "BigipErrors", "BigipTransport"]),
+        // The drivers over a connection.
+        .target(name: "BigipDriver", dependencies: ["CBigip", "BigipErrors", "BigipTransport"]),
         // The adaptor, the device, the transaction, the run and the values.
         .target(
             name: "BigipAdaptor",
-            dependencies: ["CBigip", "BigipErrors", "BigipTransport", "BigipSecret"]
+            dependencies: ["CBigip", "BigipErrors", "BigipTransport", "BigipSecret", "BigipDriver"]
         ),
         .target(name: "BigipModel", dependencies: ["BigipErrors", "BigipAdaptor"]),
         .testTarget(name: "BigipErrorsTests", dependencies: ["BigipErrors"]),
         .testTarget(
             name: "BigipAdaptorTests",
-            dependencies: ["BigipErrors", "BigipTransport", "BigipSecret", "BigipAdaptor"]
+            dependencies: ["BigipErrors", "BigipTransport", "BigipSecret", "BigipDriver", "BigipAdaptor"]
         ),
         .testTarget(
             name: "BigipModelTests",
-            dependencies: ["BigipErrors", "BigipTransport", "BigipAdaptor", "BigipModel"]
+            dependencies: ["BigipErrors", "BigipTransport", "BigipDriver", "BigipAdaptor", "BigipModel"]
         ),
     ],
     swiftLanguageModes: [.v6]

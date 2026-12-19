@@ -6,9 +6,9 @@ import CBigip
 
 // The trampolines: the context is a retained box, and the library releases it.
 
-private final class DriverBox: Sendable {
-    let driver: any RestDriver
-    init(_ driver: any RestDriver) { self.driver = driver }
+private final class ExchangeBox: Sendable {
+    let exchange: any Exchange
+    init(_ exchange: any Exchange) { self.exchange = exchange }
 }
 
 package func release(_ context: UnsafeMutableRawPointer?) {
@@ -21,23 +21,23 @@ private func sendTrampoline(
     _ answer: OpaquePointer?
 ) -> Bool {
     guard let context, let request, let answer else { return false }
-    let box = Unmanaged<DriverBox>.fromOpaque(context).takeUnretainedValue()
+    let box = Unmanaged<ExchangeBox>.fromOpaque(context).takeUnretainedValue()
     let swiftRequest = Request(request)
-    let driver = box.driver
-    let result = callback { try await driver.send(swiftRequest) }
+    let exchange = box.exchange
+    let result = callback { try await exchange.send(swiftRequest) }
     guard case .success(let response) = result else { return false }
     return response.write(to: answer)
 }
 
-/// A C driver for a Swift driver. Free it with bigip_exchange_free().
-package func cDriver(_ driver: any RestDriver) throws(BigipError) -> OpaquePointer {
-    let context = Unmanaged.passRetained(DriverBox(driver) as AnyObject).toOpaque()
+/// A C exchange for a Swift exchange. Free it with bigip_exchange_free().
+package func cExchange(_ exchange: any Exchange) throws(BigipError) -> OpaquePointer {
+    let context = Unmanaged.passRetained(ExchangeBox(exchange) as AnyObject).toOpaque()
     var message: UnsafeMutablePointer<CChar>?
     guard let handle = bigip_exchange_new(sendTrampoline, context, release, &message) else {
         Unmanaged<AnyObject>.fromOpaque(context).release()
-        throw failure("bigip.swift.driver", message)
+        throw failure("bigip.swift.exchange", message)
     }
-    bigip_exchange_set_verifies_tls(handle, driver.verifiesTLS)
+    bigip_exchange_set_verifies_tls(handle, exchange.verifiesTLS)
     return handle
 }
 
