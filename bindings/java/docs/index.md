@@ -38,11 +38,11 @@ folders with the same names.
 | Package | Contents |
 |---|---|
 | `io.github.bitwisecook.bigip` | `Client`, which sends requests to bigip-control-bridge |
-| `io.github.bitwisecook.bigip.transport` | `RestDriver`, `AsyncRestDriver`, `RestRequest` and `RestResponse`, for the HTTP client that you write, and `FixtureDevice` for tests |
-| `io.github.bitwisecook.bigip.driver` | `Tmsh`, `TmshWriter` and `Declared` |
+| `io.github.bitwisecook.bigip.transport` | `Connection`, the transport to one authority. `Exchange`, `AsyncExchange`, `RestRequest` and `RestResponse`, for the HTTP client that you write, and `FixtureDevice` for tests |
+| `io.github.bitwisecook.bigip.driver` | `Driver`, `RestDriver`, `TmshDriver`, `ArchiveDriver` and `TmuiDriver`. Also `Tmsh`, `TmshWriter` and `Declared` |
 | `io.github.bitwisecook.bigip.model` | `Endpoint`, `ObjectIdentity` and `ObjectPath`, and the base of the generated classes: `BigipObject`, `TypedObject`, `Edit`, `PartsEdit`, `Access` and `Catalogue` |
 | `io.github.bitwisecook.bigip.model.ltm` and one package for each other module | The generated classes of the catalogue, such as `Pool` and `PoolEdit` |
-| `io.github.bitwisecook.bigip.adaptor` | The front door: `Adaptor`, `AsyncAdaptor`, `Device`, `Transaction`, `Prepared`, `Run`, `Outcome`, `View`, `Profile` and `Providers`. Also `ReadSession`, `Archive` and `Estate` |
+| `io.github.bitwisecook.bigip.adaptor` | The front door: `Adaptor`, `AsyncAdaptor`, `Device`, `Transaction`, `Prepared`, `Run`, `Outcome`, `View` and `Providers`. Also `ReadSession`, `Archive` and `Estate` |
 | `io.github.bitwisecook.bigip.errors` | `BigipException` and its subtypes, one for each class of the taxonomy |
 | `io.github.bitwisecook.bigip.application` | `Application` |
 | `io.github.bitwisecook.bigip.secret` | `SecretToken`, `SecretMap`, `SecretAgent` and the resolvers |
@@ -54,14 +54,18 @@ one package.
 
 ## Open the front door
 
-`Adaptor.open` takes a `Profile` for each authority and the `Providers`. Then
+`Adaptor.open` takes a driver, or a list of drivers in order, for each authority,
+and the `Providers`. A driver takes a `Connection`. Then
 `adaptor.device(authority)` gives a device, `device.load` gives a view, and
 `device.transaction` gives a transaction. A commit gives a durable run and its
 outcome.
 
 ```java
-try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)),
-                                Providers.inMemory().secrets(resolver));
+var https = Connection.https("bigip.example:443", "admin");
+var providers = Providers.inMemory()
+    .credentials((authority, account) -> Optional.of(SecretValue.of(vault.password(authority, account))))
+    .secrets(resolver);
+try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(https)), providers);
      var tx = adaptor.device("east-a").transaction("change-1")) {
     var device = adaptor.device("east-a");
     var pool = device.key("ltm/pool", "/Common/web");
@@ -74,6 +78,14 @@ try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)),
 }
 ```
 
+- **Connections.** A `Connection` is the transport to one authority:
+  `Connection.https`, `ssh`, `shellOverRest`, `asmShell`, `file`, `bytes`, `fixture`
+  or `exchange`. It holds no password: at each login, a driver asks the
+  `credentials` function of the `Providers`, so a rotation needs no new connection.
+  `withAccount(account)` gives a copy for another account.
+- **Drivers.** `RestDriver` and `TmshDriver` read and write. `ArchiveDriver` reads a
+  UCS, SCF or QKView. `TmuiDriver` is only an option: `withTmui` of a REST or tmsh
+  driver.
 - **Records.** A `View` holds `Observation` records. A `Field` has a `FieldState` and
   an optional `Value`, which is a sealed interface. A view does no I/O, and more
   than one thread can use it.
@@ -94,8 +106,10 @@ try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)),
   Submit and commit refuse them with `bigip.qualify.irreversible` until
   `acceptIrreversible()`. `forbidIrreversible()` refuses them also after an accept,
   with `bigip.call.irreversible`. An outcome has the same two calls for its revert.
-- **More than one driver.** `Profile.ordered(List.of(...))` reaches one device
-  through each driver in order. A read uses the next driver only when the one before
+- **More than one driver.** A list, such as
+  `List.of(new TmshDriver(ssh), new RestDriver(https))`, reaches one device through
+  each driver in order. A list takes only REST and tmsh drivers: else `Adaptor.open`
+  throws `InvalidException` with `bigip.adaptor.drivers`. A read uses the next driver only when the one before
   it did not send. A write goes through the first driver that carries the whole
   change. When no driver carries it, it runs as ordered groups, each in its own
   native transaction: `preview().groups()` lists them, and submit, commit and prepare
@@ -120,7 +134,7 @@ try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)),
 - **Cancel.** A cancel ends the wait. Before the admission, it also ends the request:
   the core sends no change, and there is no run. After the admission, the run
   continues: `tx.run()` gives it, and `run.outcome()` waits for it.
-- **Your code.** A `RestDriver` or a `SecretResolver` runs on the executor of its
+- **Your code.** An `Exchange`, a `SecretResolver` or a `CredentialFunction` runs on the executor of its
   registration, by default a new virtual thread, never on a thread of the core. An
   exception of your code is "no answer" for the library. When one call is in
   progress, the exception is the cause of the error of that call.
@@ -136,9 +150,10 @@ try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)),
   record that you kept, with the same type and fields.
 - **Null.** No method returns null. An absent value is an empty `Optional`. A
   method takes null only where its Javadoc says so.
-- **Tests.** `FixtureDevice` is a device in memory. `Profile.fixture` uses it through
-  iControl REST and `Profile.tmsh` through tmsh, and `FixtureDevice.answer` gives a
-  request of your driver to it and returns its response.
+- **Tests.** `FixtureDevice` is a device in memory. `Connection.fixture(device)`
+  gives it to `RestDriver` through iControl REST and to `TmshDriver` through tmsh,
+  and `FixtureDevice.answer` gives a request of your exchange to it and returns its
+  response.
 
 The test `bindings/java/test/adaptor/AdaptorTest.java` shows each call.
 [Kotlin](../../kotlin/README.md) has `suspend` functions over the async form.
@@ -194,7 +209,7 @@ These names stay for one minor version, and the compiler gives a warning.
 
 | Old name | New name |
 |---|---|
-| `ReadSession.openSsh`, `openRest` and `openTmshOverRest`, with checked exceptions | `Adaptor.open` with a `Profile`, and the unchecked `BigipException` |
+| `ReadSession.openSsh`, `openRest` and `openTmshOverRest`, with checked exceptions | `Adaptor.open` with a driver for each authority, and the unchecked `BigipException` |
 | `ReadSession.writeSecret` | `Transaction.secret`, with the resolver of `Providers.secrets` |
 
 ## API reference
@@ -370,9 +385,9 @@ Put the SDK jar on the class path and its JNI library on `java.library.path`. Th
 
 [Java API reference](../../../java-api/io/github/bitwisecook/bigip/driver/TmshWriter.html) · [Rules and limits](../../protocol/docs/tmsh.md)
 
-## Write a driver in Java
+## Write an exchange in Java
 
-To send iControl REST requests with your own HTTP client, implement `RestDriver`. It has
+To send iControl REST requests with your own HTTP client, implement `Exchange`. It has
 one method, `send`, which gets a `RestRequest` and returns a `RestResponse`. The library
 makes the requests, checks the responses and puts the value of each secret in the
 request.
@@ -383,8 +398,9 @@ Run `BigipDriver /Common/backend /Common/probe checkout-probe`.
 
 <!-- example: source bindings/java/examples/transport/BigipDriver.java -->
 
-`ReadSession.open` accepts the driver, and a resolver if the session writes secrets.
-Such a session does not use `bigip-control-bridge`.
+`ReadSession.open` accepts the exchange, and a resolver if the session writes
+secrets. Such a session does not use `bigip-control-bridge`. For the adaptor, give
+the exchange to `Connection.exchange`, and the connection to a `RestDriver`.
 
 - Send each request one time, with a time limit, and do not follow a redirect.
 - If `send` throws an exception, the session reports that the result is not known. The
@@ -392,9 +408,9 @@ Such a session does not use `bigip-control-bridge`.
 - Do not log the body of a request, because it can contain a secret. The library
   overwrites the array of the body when `send` returns.
 - `Declared.apply` and the operations of an estate that change a device need the
-  connection settings of the library, and do not accept your driver.
+  connection settings of the library, and do not accept your exchange.
 
-[Java API reference](../../../java-api/io/github/bitwisecook/bigip/transport/RestDriver.html)
+[Java API reference](../../../java-api/io/github/bitwisecook/bigip/transport/Exchange.html)
 
 ## Read a pool's configured members
 
