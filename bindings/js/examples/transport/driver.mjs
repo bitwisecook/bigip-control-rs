@@ -2,12 +2,12 @@
 
 // Reads a pool and writes a secret through a driver that uses `fetch`.
 
-import { BindingError, CustomRestDriver, EnvSecretResolver, SecretError, SecretToken, createClient } from "../../index.mjs";
+import { BindingError, EnvSecretResolver, Exchange, SecretError, SecretToken, createClient } from "../../index.mjs";
 
 // A driver for one device. The client does not follow a redirect.
 function fetchDriver({ origin, username, password, secrets }) {
   const authorization = `Basic ${Buffer.from(`${username}:${password}`).toString("base64")}`;
-  return new CustomRestDriver(({ method, target, headers, body }) => fetch(new URL(target, origin), {
+  return new Exchange(({ method, target, headers, body }) => fetch(new URL(target, origin), {
     method,
     body,
     headers: { ...headers, authorization, "user-agent": "shop-release/1" },

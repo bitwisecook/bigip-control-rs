@@ -5,9 +5,9 @@
 
 import { asyncInSync, host, io, isAsyncFunction, native, unwrap } from "./call.mjs";
 import { Device } from "./device.mjs";
+import { nativeDrivers } from "./drivers.mjs";
 import { bindingError } from "./errors.mjs";
 import { keyBrand } from "./key.mjs";
-import { Profile, nativeProfile } from "./profile.mjs";
 import { Providers } from "./providers.mjs";
 import { Run, status } from "./run.mjs";
 
@@ -22,15 +22,9 @@ export class OpenAdaptor {
     this.#sync = sync;
   }
 
-  /** Opens an adaptor. Profiles are keyed by authority, in an object or a Map. */
-  static open(profiles, { providers = null, signal, timeout } = {}, sync = false) {
-    const entries = profiles instanceof Map ? [...profiles] : Object.entries(profiles ?? {});
-    const list = entries.map(([authority, profile]) => {
-      if (!(profile instanceof Profile)) {
-        throw new TypeError("a profile comes from Profile.rest, Profile.tmsh, Profile.ordered or Profile.archive");
-      }
-      return [authority, ...nativeProfile(profile, sync)];
-    });
+  /** Opens an adaptor. Drivers are keyed by authority, in an object or a Map. */
+  static open(drivers, { providers = null, signal, timeout } = {}, sync = false) {
+    const list = nativeDrivers(drivers, sync);
     if (providers !== null && !(providers instanceof Providers)) throw new TypeError("expected Providers");
     let resolver = providers?._secrets ?? null;
     if (resolver !== null) {
@@ -40,9 +34,14 @@ export class OpenAdaptor {
       }
       resolver = host?.resolver(resolve, sync) ?? null;
     }
+    let credentials = providers?._credentials ?? null;
+    if (credentials !== null) {
+      if (sync && isAsyncFunction(credentials)) throw asyncInSync("credentials function");
+      credentials = host?.credentials(credentials, sync) ?? null;
+    }
     const journal = providers?._journal ?? null;
     return io(sync, { signal, timeout }, (form, call) =>
-      native().adaptorOpen(form, call, list, journal, resolver));
+      native().adaptorOpen(form, call, list, journal, resolver, credentials));
   }
 
   /** The device of an authority. No I/O. */

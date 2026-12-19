@@ -1,7 +1,7 @@
 /* Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
  * SPDX-License-Identifier: MIT
  *
- * Each call that does I/O runs on its own thread, not on a thread of libuv: a driver of the
+ * Each call that does I/O runs on its own thread, not on a thread of libuv: an exchange of the
  * program can need those, for example for `fs` or `dns`. It takes a bigip_call, or null:
  *
  * - The async form gives each call a bigip_call. An abort cancels it from the thread of the
@@ -13,7 +13,7 @@
  * - The async form gives a Promise. A thread-safe function takes the result back to the thread
  *   of the environment, so the event loop never blocks.
  * - The sync form waits on the thread of the caller, inside the native call. While it waits, it
- *   runs the sync callbacks of the program (drivers and resolvers of the sync entry), and only
+ *   runs the sync callbacks of the program (exchanges, resolvers and credentials functions of the sync entry), and only
  *   those. Other callbacks go to the event loop.
  *
  * A library error never throws here. A call gives [error, value], and JavaScript makes the error
@@ -35,9 +35,10 @@ typedef struct {
     napi_ref subject_ref;
     arena texts;
     /* OP_OPEN */
-    bigip_profiles *profiles;
+    bigip_drivers *drivers;
     const char *journal;
     const bigip_secret_resolver *resolver;
+    callback *credentials; /* until the providers take it */
     /* OP_LOAD */
     bigip_load_options load;
     bigip_key **keys;
@@ -74,8 +75,12 @@ static void execute(job *self) {
             providers = bigip_providers_in_memory();
         }
         if (self->resolver != NULL) bigip_providers_set_secrets(providers, self->resolver);
+        if (self->credentials != NULL &&
+            bigip_providers_set_credentials(providers, program_credentials, self->credentials, library_release)) {
+            self->credentials = NULL;
+        }
         self->result =
-            bigip_adaptor_open(self->profiles, providers, call_of(self->call), (bigip_adaptor **)&self->out, error);
+            bigip_adaptor_open(self->drivers, providers, call_of(self->call), (bigip_adaptor **)&self->out, error);
         bigip_providers_free(providers);
         break;
     }
@@ -146,7 +151,8 @@ static void job_free(napi_env env, job *self) {
     }
     for (size_t i = 0; i < self->key_count; ++i) bigip_key_free(self->keys[i]);
     wait_call_release(self->call);
-    bigip_profiles_free(self->profiles);
+    bigip_drivers_free(self->drivers);
+    if (self->credentials != NULL) library_release(self->credentials);
     bigip_secret_resolver_free(self->resolver);
     bigip_error_free(self->error);
     arena_free(&self->texts);

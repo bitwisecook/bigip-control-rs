@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 import {
-  ArchiveDriver, ChainSecretResolver, CustomRestDriver, DotEnvSecretResolver, EnvSecretResolver, RestDriver, SecretAgent,
+  ArchiveDriver, ChainSecretResolver, DotEnvSecretResolver, EnvSecretResolver, Exchange, RestDriver, SecretAgent,
   SecretError, SecretToken, createClient,
   type Adaptor, type DesiredManifest, type Endpoint, type NativeMonitorPolicy, type ObjectLink, type Pool,
   type PoolMember, type ReleasePlan, type SecretLookup, type SecretResolver, type SecretResolverFunction,
@@ -72,16 +72,16 @@ export async function changeThroughTmsh(): Promise<string | undefined> {
 export const reboot: TmshCommand = { verb: "reboot", component: "sys" };
 
 // Each read with a driver of the user gives a Promise, and the types of the other drivers do not change.
-const custom = new CustomRestDriver(({ method, target, headers, body }) =>
+const custom = new Exchange(({ method, target, headers, body }) =>
   fetch(new URL(target, "https://bigip"), { method, headers: { ...headers, authorization: "fixture" }, body }), { secrets });
-void new CustomRestDriver(() => ({ status: 200, headers: { "set-cookie": ["a=1", "b=2"], age: undefined }, body: "{}" }));
-const own: Adaptor<CustomRestDriver> = client.adaptor({ authority: "east", driver: custom });
+void new Exchange(() => ({ status: 200, headers: { "set-cookie": ["a=1", "b=2"], age: undefined }, body: "{}" }));
+const own: Adaptor<Exchange> = client.adaptor({ authority: "east", driver: custom });
 export async function readThroughOwnDriver(): Promise<string[]> {
-  const pool: Pool<CustomRestDriver> | null = await own.virtualServer("/Common/checkout").pool;
+  const pool: Pool<Exchange> | null = await own.virtualServer("/Common/checkout").pool;
   const monitors = await pool?.monitors ?? [];
   const { timing } = await own.rule("/Common/redirect").sampleTiming();
   const { status } = await own.route("/mgmt/tm/sys/version").get();
-  const members: PoolMember<CustomRestDriver>[] = await own.pool("/Common/web").members;
+  const members: PoolMember<Exchange>[] = await own.pool("/Common/web").members;
   const interval: number = await monitors[0].interval;
   return [`${timing.path} ${status} ${interval}`, ...members.map(({ name }) => name)];
 }
@@ -94,9 +94,9 @@ void (() => client.estate({} as DesiredManifest, { drivers: { east: custom } }))
 // @ts-expect-error: a driver of the user is not a driver of the library.
 export const wrongDriver: RestDriver = custom;
 // @ts-expect-error: a driver of the library is not a driver of the user.
-export const wrongCustom: CustomRestDriver = new RestDriver(connection);
+export const wrongCustom: Exchange = new RestDriver(connection);
 // @ts-expect-error: an answer has a status.
-void new CustomRestDriver(() => ({ body: "{}" }));
+void new Exchange(() => ({ body: "{}" }));
 
 if (address) {
   const numericPort: number | null = address.port;

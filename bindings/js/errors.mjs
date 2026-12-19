@@ -32,7 +32,7 @@ export class BindingError extends Error {
   }
 }
 
-/** The cause is the error of a `CustomRestDriver`. */
+/** The cause is the error of an `Exchange`. */
 export function openEnvelope(reply, cause) {
   const envelope = JSON.parse(reply);
   if (envelope?.version !== 1 || ("result" in envelope) === ("error" in envelope)) {

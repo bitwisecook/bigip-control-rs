@@ -6,9 +6,10 @@ import { createRequire } from "node:module";
 import { openEnvelope } from "../errors.mjs";
 import { senders } from "../internal.mjs";
 
-export { ArchiveDriver, RestDriver, TmshDriver } from "./transport.mjs";
+export { Connection } from "./connection.mjs";
+export { ArchiveDriver, RestDriver, TmshDriver, TmuiDriver } from "./transport.mjs";
 
-/** One iControl REST request for a `CustomRestDriver`. `console.log` does not show its body. */
+/** One iControl REST request for an `Exchange`. `console.log` does not show its body. */
 export class RestRequest {
   #body;
 
@@ -91,31 +92,32 @@ function loadNative() {
   try {
     return createRequire(import.meta.url)(`../native/${platform}/bigip.node`);
   } catch (cause) {
-    throw new Error(`a CustomRestDriver needs the native module of bigip-control for ${platform}. `
+    throw new Error(`an Exchange needs the native module of bigip-control for ${platform}. `
       + "See docs/build-bindings.md", { cause });
   }
 }
 
 /**
- * A driver that you write, with your own HTTP client. The library makes each `RestRequest`, and decodes and checks
- * each answer. The library operates in this process, and not in a bridge process.
+ * An exchange that you write, with your own HTTP client: it sends one request and gives the answer. The library makes
+ * each `RestRequest`, and decodes and checks each answer. The library operates in this process, and not in a bridge
+ * process.
  *
- * Each read of an `Adaptor` with this driver gives a Promise, because your function can be `async`. If your function
- * fails, the result is not known. Its error is `cause` of the `BindingError` or the `SecretError`, and its text is not
- * in their message.
+ * `Connection.exchange(exchange)` takes it, for `Adaptor.open`. The older `createClient().adaptor({ driver })` also
+ * takes it: each read of that adaptor gives a Promise, because your function can be `async`. If your function fails,
+ * the result is not known. Its error is `cause` of the `BindingError` or the `SecretError`, and its text is not in
+ * their message.
  *
  * Give `verifiesTls: true` if your function verifies the certificate of the appliance. The library sends a secret only
- * through a driver that does, because another host could read it.
+ * through an exchange that does, because another host could read it.
  *
  * An `Estate` and `Adaptor.applyDeclared` need a driver of the library.
  * @example
- * const driver = new CustomRestDriver(({ method, target, headers, body }) => fetch(new URL(target, origin), {
+ * const exchange = new Exchange(({ method, target, headers, body }) => fetch(new URL(target, origin), {
  *   method, body, headers: { ...headers, authorization }, redirect: "manual", signal: AbortSignal.timeout(30_000),
- * }), { secrets: new EnvSecretResolver(), verifiesTls: true });
- * const adaptor = createClient().adaptor({ authority: "east", driver });
- * const members = await adaptor.pool("/Common/web").members;
+ * }), { verifiesTls: true });
+ * const adaptor = await Adaptor.open({ east: new RestDriver(Connection.exchange(exchange)) });
  */
-export class CustomRestDriver {
+export class Exchange {
   #native = loadNative();
   #secrets;
   #send;
@@ -151,7 +153,7 @@ export class CustomRestDriver {
   async _invoke(operation, input) {
     let cause;
     const request = JSON.stringify({ version: 1, operation, input });
-    // The driver sees the AsyncLocalStorage of the read.
+    // The exchange sees the AsyncLocalStorage of the read.
     const reply = await this.#native.invoke(request, AsyncResource.bind((method, target, headers, body, end) => {
       exchange(this.#send, method, target, headers, body).then(answer => end(...answer)).catch(error => {
         cause = error;

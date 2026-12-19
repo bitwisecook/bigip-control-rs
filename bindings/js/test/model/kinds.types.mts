@@ -3,7 +3,7 @@
 
 // The types of the generated classes. `tsc` checks this file, and `node` runs it.
 
-import { Adaptor, FixtureDevice, Profile } from "bigip-control";
+import { Adaptor, Connection, FixtureDevice, RestDriver } from "bigip-control";
 import * as sync from "bigip-control/sync";
 import { Pool, PoolEdit, PoolMembers, PoolMembersEdit, Virtual } from "bigip-control/model/ltm";
 
@@ -16,7 +16,7 @@ const WEB1 = "/P/web1:8443";
 
 const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
 {
-  await using adaptor = await Adaptor.open({ "east-a": Profile.rest(lab) });
+  await using adaptor = await Adaptor.open({ "east-a": new RestDriver(Connection.fixture(lab)) });
   const device = adaptor.device("east-a");
   const key = Pool.keyOf(device, POOL);
   const view = await device.load({ keys: [key] });
@@ -55,7 +55,7 @@ const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
 
 {
   const syncLab = sync.FixtureDevice.withPool(POOL, [[WEB1, 2]]);
-  using adaptor = sync.Adaptor.open({ "east-a": sync.Profile.rest(syncLab) });
+  using adaptor = sync.Adaptor.open({ "east-a": new sync.RestDriver(sync.Connection.fixture(syncLab)) });
   const device = adaptor.device("east-a");
   const key = Pool.keyOf(device, POOL);
   const observed = device.load({ keys: [key] }).get(key);

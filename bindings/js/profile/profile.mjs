@@ -84,7 +84,7 @@ export function ruleTiming(timing) {
 
 /**
  * One connection with its client leg and origin leg.
- * @typedef {object} Connection
+ * @typedef {object} ConnectionRow
  * @property {ConnectionEndpoint} client Client address.
  * @property {ConnectionEndpoint} listener Listener address on the client leg.
  * @property {ConnectionEndpoint|null} appliance Source address of the device on the origin leg.
@@ -101,7 +101,7 @@ export function ruleTiming(timing) {
  * Connections to a listener port.
  * @typedef {object} ConnectionTable
  * @property {number} listenerPort Requested listener port.
- * @property {ReadonlyArray<Connection>} connections One row for each connection.
+ * @property {ReadonlyArray<ConnectionRow>} connections One row for each connection.
  * @property {string|null} warning Warning from the device.
  */
 

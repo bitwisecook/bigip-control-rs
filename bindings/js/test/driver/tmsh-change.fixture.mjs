@@ -5,7 +5,7 @@
 
 import assert from "node:assert/strict";
 import {
-  ArchiveDriver, BindingError, CustomRestDriver, RestDriver, SecretError, SecretToken, TmshError, createClient,
+  ArchiveDriver, BindingError, Exchange, RestDriver, SecretError, SecretToken, TmshError, createClient,
 } from "../../index.mjs";
 
 async function fails(call, type, text) {
@@ -93,7 +93,7 @@ if (process.env.BIGIP_NATIVE_TEST !== "0") {
     "/mgmt/tm/util/bash": { kind: "tm:util:bash:runstate", command: "run",
       commandResult: "done\n__tcl_lsp_tmsh_status=ok\n" },
   };
-  const own = adaptorOf(new CustomRestDriver(({ target, method }) => {
+  const own = adaptorOf(new Exchange(({ target, method }) => {
     if (isOffline && method === "POST") throw new Error("sentinel-hunter2");
     return { status: 200, headers: { "Content-Type": "application/json" }, body: JSON.stringify(answers[target]) };
   }));

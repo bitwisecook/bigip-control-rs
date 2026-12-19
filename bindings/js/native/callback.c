@@ -1,7 +1,8 @@
 /* Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
  * SPDX-License-Identifier: MIT
  *
- * The functions of the program: the drivers and the resolvers. The library thread waits for each answer.
+ * The functions of the program: the exchanges, the resolvers and the credentials functions. The library thread
+ * waits for each answer.
  */
 
 /*
@@ -38,8 +39,8 @@ static hub *hub_of(napi_env env) {
     return data;
 }
 
-/* A function of the program: a driver or a resolver. */
-enum { DRIVER = 1, RESOLVER };
+/* A function of the program: an exchange (DRIVER), a resolver or a credentials function. */
+enum { DRIVER = 1, RESOLVER, CREDENTIALS };
 
 typedef struct {
     hub *hub;
@@ -93,6 +94,7 @@ struct slot {
     const bigip_rest_message *message;
     bigip_rest_answer *answer;
     const bigip_secret_lookup *lookup;
+    const char *authority, *account; /* CREDENTIALS */
     bigip_secret_answer *secret;
     pthread_mutex_t lock;
     pthread_cond_t changed;
@@ -182,6 +184,13 @@ static void deliver(napi_env env, napi_value function, slot *self) {
     if (self->callback->kind == DRIVER) {
         count = 5;
         if (!request_values(env, self->message, &args[1])) {
+            slot_end(self, false);
+            return;
+        }
+    } else if (self->callback->kind == CREDENTIALS) {
+        count = 3;
+        if (napi_create_string_utf8(env, self->authority, NAPI_AUTO_LENGTH, &args[1]) != napi_ok ||
+            napi_create_string_utf8(env, self->account, NAPI_AUTO_LENGTH, &args[2]) != napi_ok) {
             slot_end(self, false);
             return;
         }
@@ -321,6 +330,16 @@ static bool program_resolve(void *context, const bigip_secret_lookup *lookup, bi
     return call_program(self);
 }
 
+static bool program_credentials(void *context, const char *authority, const char *account,
+                                bigip_secret_answer *answer) {
+    slot *self = new_slot(context);
+    if (self == NULL) return false;
+    self->authority = authority != NULL ? authority : "";
+    self->account = account != NULL ? account : "";
+    self->secret = answer;
+    return call_program(self);
+}
+
 /* A callback for a dispatch function of JavaScript. */
 static callback *new_callback(napi_env env, napi_value function, int kind, bool sync_only) {
     napi_value name;
@@ -334,8 +353,8 @@ static callback *new_callback(napi_env env, napi_value function, int kind, bool 
     self->kind = kind;
     self->sync_only = sync_only;
     self->refs = 2;
-    if (napi_create_string_utf8(env, kind == DRIVER ? "bigip-control driver" : "bigip-control resolver",
-                                NAPI_AUTO_LENGTH, &name) != napi_ok ||
+    const char *const names[] = {"", "bigip-control exchange", "bigip-control resolver", "bigip-control credentials"};
+    if (napi_create_string_utf8(env, names[kind], NAPI_AUTO_LENGTH, &name) != napi_ok ||
         napi_create_reference(env, function, 1, &self->function) != napi_ok ||
         napi_create_threadsafe_function(env, function, NULL, name, 0, 1, self, queue_closed, NULL, queue_call,
                                         &self->queue) != napi_ok) {

@@ -23,13 +23,12 @@ export class ManagementClient {
 
   /**
    * Bind a driver to one configuration authority.
-   * @deprecated Use `Adaptor.open(profiles)`, then `adaptor.device(authority)` and `device.load`. This goes in the
-   * next minor version. A `RestDriver` or a `TmshDriver` of the library gives no warning yet, because the front door
-   * has no profile for them.
+   * @deprecated Use `Adaptor.open(drivers)`, then `adaptor.device(authority)` and `device.load`. This goes in the
+   * next minor version. A `RestDriver` or a `TmshDriver` with settings gives no warning yet.
    */
   adaptor(options) {
     if (!(options?.driver instanceof RestDriver || options?.driver instanceof TmshDriver)) {
-      deprecated("createClient().adaptor({…})", "Adaptor.open(profiles), adaptor.device(authority) and device.load");
+      deprecated("createClient().adaptor({…})", "Adaptor.open(drivers), adaptor.device(authority) and device.load");
     }
     return new Adaptor(this, options);
   }

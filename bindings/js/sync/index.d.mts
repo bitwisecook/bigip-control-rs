@@ -7,12 +7,14 @@
  * and the error is a `WaitTimeoutError` with the name `TimeoutError`. Before the admission, the request ends. After
  * it, only the wait ends: the run continues, and `tx.run` gives it.
  *
- * It accepts only sync drivers and resolvers, and runs them on the thread that waits. An async function needs the
- * event loop, which a sync call holds, so the types refuse it and `Adaptor.open` throws `UnsupportedError`.
+ * It accepts only sync exchanges, resolvers and credentials functions, and runs them on the thread that waits. An async
+ * function needs the event loop, which a sync call holds, so the types refuse it and `Adaptor.open` throws
+ * `UnsupportedError`.
  *
  * @example
  * ```ts
- * using adaptor = Adaptor.open({ "east-a": Profile.rest(driver) });
+ * using adaptor = Adaptor.open({ "east-a": new RestDriver(Connection.https("bigip.example:443", "admin")) },
+ *   { providers: Providers.inMemory().credentials((authority, account) => vault.password(authority, account)) });
  * const device = adaptor.device("east-a");
  * using tx = device.transaction({ requestId: "change-1" });
  * tx.set(device.key("ltm/pool", "/Common/web"), ["members", "/Common/web1:80", "ratio"], 5);
@@ -21,8 +23,8 @@
  * @module
  */
 
-import type { RestAnswer, RestRequest } from "../transport/index.mjs";
-import type { FoundSecret, SecretLookup, SecretToken } from "../secret/index.mjs";
+import type { ConnectionKind, Exchange, RestAnswer, RestRequest } from "../transport/index.mjs";
+import type { FoundSecret, SecretLookup, SecretToken, SecretValue } from "../secret/index.mjs";
 import type { AdoptOptions, Claim, RelinquishOptions } from "../adaptor/claim.mjs";
 import type { LoadOptions } from "../adaptor/device.mjs";
 import type { BigipError } from "../adaptor/errors.mjs";
@@ -49,12 +51,12 @@ export { FieldInput, FieldPath, Pending, Scalar, TransactionOptions } from "../a
 export { Field, ObservedObject, SourceDifference, SourceValue, Value, View } from "../adaptor/view.mjs";
 export { SecretToken } from "../secret/index.mjs";
 
-/** What a driver of the sync entry gives: never a Promise. A `Response` of `fetch` needs the main entry. */
-export type SyncDriverAnswer = RestAnswer | FixtureAnswer;
+/** What an exchange of the sync entry gives: never a Promise. A `Response` of `fetch` needs the main entry. */
+export type SyncExchangeAnswer = RestAnswer | FixtureAnswer;
 
-/** A driver of the sync entry. `send` returns its answer, and is not `async`. */
-export interface SyncRestDriver {
-  send(request: RestRequest): SyncDriverAnswer;
+/** An exchange of the sync entry. `send` returns its answer, and is not `async`. */
+export interface SyncExchangeLike {
+  send(request: RestRequest): SyncExchangeAnswer;
   /** True if `send` verifies the certificate of the appliance. Only then does the library send a secret through it. */
   readonly verifiesTls?: boolean;
 }
@@ -64,23 +66,75 @@ export type SyncResolver =
   | { resolve(lookup: SecretLookup): FoundSecret }
   | ((lookup: SecretLookup) => FoundSecret);
 
-/** How the adaptor reaches one device. */
-export class Profile {
+/** A credentials function of the sync entry. It returns the password, or null, and is not `async`. */
+export type SyncCredentialsFunction = (authority: string, account: string) => string | Uint8Array | SecretValue | null;
+
+/** The transport to one authority. It holds no password: at each login the driver asks `Providers.credentials`. */
+export class Connection {
   private constructor();
-  /** iControl REST through a sync driver: a `FixtureDevice`, an object with `send(request)`, or a function. */
-  static rest(driver: FixtureDevice | SyncRestDriver | ((request: RestRequest) => SyncDriverAnswer)): Profile;
-  /** tmsh of a `FixtureDevice`, for tests. */
-  static tmsh(fixture: FixtureDevice): Profile;
-  /**
-   * One device through more than one driver, in this order. A write goes through the first driver that carries the
-   * whole change; when none does, it runs as ordered groups, which need `tx.acceptOrdered()`. REST or tmsh only.
-   */
-  static ordered(parts: Iterable<Profile>): Profile;
-  /** An archive (UCS or SCF) from bytes. It is read-only. */
-  static archive(name: string, content: Uint8Array): Profile;
+  /** HTTPS to a management authority, such as `bigip.example:443`, for one account. */
+  static https(authority: string, account: string, options?: { verifyTls?: boolean }): Connection;
+  /** SSH to an authority for one account, with an OpenSSH known-hosts file. */
+  static ssh(authority: string, account: string, knownHosts: string): Connection;
+  /** The device shell and tmsh through the iControl REST driver of an HTTPS connection. */
+  static shellOverRest(https: Connection): Connection;
+  /** The `/mgmt/tm/asm` routes through the device shell of a connection, for the `asm` option of a `TmshDriver`. */
+  static asmShell(shell: Connection): Connection;
+  /** A local file, such as a UCS or an SCF. It is read when a driver asks. */
+  static file(path: string): Connection;
+  /** Bytes in memory, such as an archive, with a name for provenance. The connection keeps a copy. */
+  static bytes(name: string, content: Uint8Array): Connection;
+  /** The fixture device, for tests: iControl REST and tmsh. */
+  static fixture(device: FixtureDevice): Connection;
+  /** iControl REST through your sync exchange: an `Exchange`, an object with `send(request)`, or a function. */
+  static exchange(exchange: Exchange | SyncExchangeLike | ((request: RestRequest) => SyncExchangeAnswer)): Connection;
+  /** A copy of the connection for another account. */
+  withAccount(account: string): Connection;
+  readonly kind: ConnectionKind;
+  readonly authority: string | null;
+  readonly account: string | null;
 }
 
-/** The providers of an adaptor: the journal and the resolver of secrets. */
+/** The tmui driver over an HTTPS connection, for the `tmui` option of a `RestDriver` or a `TmshDriver`. */
+export class TmuiDriver {
+  #private;
+  constructor(connection: Connection);
+  readonly connection: Connection;
+}
+
+/** The iControl REST driver over a connection. */
+export class RestDriver {
+  #private;
+  constructor(connection: Connection, options?: { tmui?: TmuiDriver | null });
+  readonly connection: Connection;
+}
+
+/** The tmsh driver over a connection. */
+export class TmshDriver {
+  #private;
+  constructor(
+    connection: Connection,
+    options?: { tmui?: TmuiDriver | null; asm?: Connection | null; shell?: Connection | null },
+  );
+  readonly connection: Connection;
+}
+
+/** The archive driver over a connection: read-only. */
+export class ArchiveDriver {
+  #private;
+  constructor(connection: Connection);
+  readonly connection: Connection;
+}
+
+/** A driver over a `Connection`, for `Adaptor.open`. */
+export type AdaptorDriver = RestDriver | TmshDriver | ArchiveDriver;
+
+/** Drivers keyed by authority: one driver, or a list in order. A list holds REST and tmsh drivers only. */
+export type Drivers =
+  | Readonly<Record<string, AdaptorDriver | readonly AdaptorDriver[]>>
+  | ReadonlyMap<string, AdaptorDriver | readonly AdaptorDriver[]>;
+
+/** The providers of an adaptor: the journal, the resolver of secrets and the credentials function. */
 export class Providers {
   private constructor();
   /** A journal in memory, which ends with the process. */
@@ -89,6 +143,8 @@ export class Providers {
   static journal(directory: string): Providers;
   /** The same providers with a sync resolver of secrets. */
   secrets(resolver: SyncResolver): Providers;
+  /** The same providers with a sync credentials function, which the driver calls at each login. */
+  credentials(function_: SyncCredentialsFunction): Providers;
 }
 
 /** The limit of a sync wait in milliseconds. 0 or no value has no limit. */
@@ -234,13 +290,11 @@ export class Device {
 export class Adaptor implements Disposable {
   private constructor();
   /**
-   * Opens an adaptor for profiles keyed by authority.
-   * @throws `UnsupportedError` with the code `bigip.call.async-in-sync` for an async driver or resolver.
+   * Opens an adaptor for drivers keyed by authority. A list is the order of the drivers of that authority.
+   * @throws `UnsupportedError` with the code `bigip.call.async-in-sync` for an async exchange, resolver or credentials
+   * function.
    */
-  static open(
-    profiles: Readonly<Record<string, Profile>> | ReadonlyMap<string, Profile>,
-    options?: { providers?: Providers | null } & SyncOptions,
-  ): Adaptor;
+  static open(drivers: Drivers, options?: { providers?: Providers | null } & SyncOptions): Adaptor;
   /** The device of an authority. No I/O. */
   device(authority: string): Device;
   /** Finds a run by its ID, from this or another process. */

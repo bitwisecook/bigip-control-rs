@@ -8,7 +8,7 @@ import { lookup } from "node:dns/promises";
 import { readFile } from "node:fs/promises";
 import { inspect } from "node:util";
 import { Worker } from "node:worker_threads";
-import { BindingError, CustomRestDriver, SecretError, SecretToken, createClient } from "../../index.mjs";
+import { BindingError, Exchange, SecretError, SecretToken, createClient } from "../../index.mjs";
 
 const SECRET = "sentinel-hunter2";
 const entry = new URL("../../index.mjs", import.meta.url).href;
@@ -46,7 +46,7 @@ class Device {
 
   // The device is in this process.
   adaptor(secrets, verifiesTls = true) {
-    return createClient().adaptor({ authority: "site", driver: new CustomRestDriver(this.send, { secrets, verifiesTls }) });
+    return createClient().adaptor({ authority: "site", driver: new Exchange(this.send, { secrets, verifiesTls }) });
   }
 
   write(secrets, object = "/Common/probe", field = "password", verifiesTls = true) {
@@ -90,7 +90,7 @@ test("a read gives a Promise, and the error of the driver is the cause", async (
 test("an answer must be a correct HTTP response", async () => {
   const send = give => readVersion(createClient().adaptor({
     authority: "site",
-    driver: new CustomRestDriver(({ target }) => target.endsWith("/device") ? { status: 200, body: machine } : give()),
+    driver: new Exchange(({ target }) => target.endsWith("/device") ? { status: 200, body: machine } : give()),
   }));
   for (const answer of [
     undefined, {}, ...[-1, 0, 99, 1000, 65736, "200", NaN].map(status => ({ status })), { status: 200, body: 5 },
@@ -163,17 +163,17 @@ test("a write gives the secret only to the driver", async () => {
 });
 
 test("the driver shows nothing, and a change needs a driver of the library", () => {
-  const driver = new CustomRestDriver(function sentinel() {}, { secrets: () => SECRET });
+  const driver = new Exchange(function sentinel() {}, { secrets: () => SECRET });
   assert.ok(!/sentinel|secrets/.test(inspect(driver, { depth: 9 }) + JSON.stringify(driver)));
-  assert.throws(() => new CustomRestDriver(), TypeError);
+  assert.throws(() => new Exchange(), TypeError);
   const client = createClient();
   assert.throws(() => client.adaptor({ authority: "site", driver }).applyDeclared({}), /needs a RestDriver of the library/);
   const estate = client.estate({ sites: [] }, { drivers: { east: driver } });
   assert.throws(() => estate.preview(), /needs drivers of the library/);
 });
 
-const never = `import { CustomRestDriver, createClient } from ${JSON.stringify(entry)};
-const driver = new CustomRestDriver(() => { globalThis.started?.(); return new Promise(() => {}); });
+const never = `import { Exchange, createClient } from ${JSON.stringify(entry)};
+const driver = new Exchange(() => { globalThis.started?.(); return new Promise(() => {}); });
 const read = () => createClient().adaptor({ authority: "site", driver }).route("/mgmt/tm/sys/version").get();`;
 
 test("a driver that gives no answer does not keep the program in operation", () => {

@@ -1,12 +1,11 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-// The Node.js host of the front door: the native module, and the functions that give each call of the library to a
-// driver or a resolver of the program. The package does not export this module.
+// The Node.js host of the front door: the native module, and the functions that give each call of the library to an
+// exchange, a resolver or a credentials function of the program. The package does not export this module.
 
 import { AsyncResource } from "node:async_hooks";
 import { createRequire } from "node:module";
-import { senders } from "../internal.mjs";
 import { RestRequest } from "../transport/index.mjs";
 import { SecretValue } from "../secret/secret.mjs";
 import { bindHost } from "./call.mjs";
@@ -52,7 +51,7 @@ function give(slot, answer, sync) {
   const adaptor = load();
   if (answer === answered) return adaptor.slotAnswer(slot);
   if (answer === null || typeof answer !== "object" || typeof answer.status !== "number") {
-    throw new TypeError("the driver gave no answer with a status");
+    throw new TypeError("the exchange gave no answer with a status");
   }
   const headers = headerList(answer.headers ?? {});
   if (typeof answer.arrayBuffer === "function" && !(answer.body instanceof Uint8Array)) {
@@ -63,10 +62,10 @@ function give(slot, answer, sync) {
 }
 
 /**
- * The function that the native module calls for each request to a driver of the program. The driver sees the
+ * The function that the native module calls for each request to an exchange of the program. The exchange sees the
  * AsyncLocalStorage of `Adaptor.open`.
  */
-function driver(send, sync) {
+function exchange(send, sync) {
   return AsyncResource.bind((slot, method, target, headers, body) => {
     const adaptor = load();
     const request = new RestRequest(method, target, Object.freeze(Object.fromEntries(headers)), body);
@@ -135,6 +134,44 @@ function resolver(resolve, sync) {
   });
 }
 
+/**
+ * The function that the native module calls at each login for the password of an account. Null, a failure or an
+ * async answer in the sync entry fails the login.
+ */
+function credentials(password, sync) {
+  return AsyncResource.bind((slot, authority, account) => {
+    const adaptor = load();
+    const answer = found => {
+      if (found === null || found === undefined) {
+        adaptor.slotFail(slot);
+        return;
+      }
+      const bytes = secretBytes(found);
+      try {
+        adaptor.slotSecret(slot, bytes);
+      } finally {
+        if (found instanceof SecretValue) found.clear();
+        else bytes.fill(0);
+      }
+    };
+    try {
+      const found = password(authority, account);
+      if (isThenable(found)) {
+        if (sync) {
+          Promise.resolve(found).catch(() => {});
+          adaptor.slotFail(slot);
+          return;
+        }
+        Promise.resolve(found).then(answer).catch(() => adaptor.slotFail(slot));
+        return;
+      }
+      answer(found);
+    } catch {
+      adaptor.slotFail(slot);
+    }
+  });
+}
+
 function fixtureSend(fixture, request) {
   const slot = slots.get(request);
   if (slot === undefined) throw new TypeError("the fixture answers only a request that the library gave");
@@ -142,7 +179,7 @@ function fixtureSend(fixture, request) {
   return answered;
 }
 
-bindHost({ native: load, driver, resolver, fixtureSend, senderOf: value => senders.get(value) });
+bindHost({ native: load, exchange, resolver, credentials, fixtureSend });
 
 /** The functions of the native module. model/_kinds.mjs reads the interface of the generated classes with it. */
 export { load as nativeAdaptor };

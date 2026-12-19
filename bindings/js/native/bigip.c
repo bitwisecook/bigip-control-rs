@@ -262,7 +262,7 @@ static napi_value invoke(napi_env env, napi_callback_info info) {
 #include "value.c"
 #include "callback.c"
 #include "job.c"
-#include "profile.c"
+#include "drivers.c"
 #include "adaptor.c"
 #include "device.c"
 #include "claim.c"

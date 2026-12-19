@@ -133,7 +133,7 @@ export interface LegCounters {
 }
 
 /** One connection with its client leg and origin leg. `appliance` is the source address of the device. */
-export interface Connection {
+export interface ConnectionRow {
   readonly client: ConnectionEndpoint;
   readonly listener: ConnectionEndpoint;
   readonly appliance: ConnectionEndpoint | null;
@@ -149,7 +149,7 @@ export interface Connection {
 /** Connections to a listener port. */
 export interface ConnectionTable {
   readonly listenerPort: number;
-  readonly connections: readonly Connection[];
+  readonly connections: readonly ConnectionRow[];
   readonly warning: string | null;
 }
 

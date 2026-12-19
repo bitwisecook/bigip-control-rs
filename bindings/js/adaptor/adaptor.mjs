@@ -23,7 +23,7 @@ export class ProjectionError extends Error {
   }
 }
 
-/** Direct iControl REST, through the library or through a driver of the user. */
+/** Direct iControl REST, through the library or through an exchange of the user. */
 function isDirectREST(driver) {
   return driver instanceof RestDriver || typeof driver._invoke === "function";
 }
@@ -41,7 +41,7 @@ export class ObjectLink {
 /**
  * Object identity bound to one adaptor. Each access to a configured field, such as `Pool.members`, is a new read.
  *
- * With a `CustomRestDriver`, each read gives a Promise of its result. Thus use `await pool.members`.
+ * With an `Exchange`, each read gives a Promise of its result. Thus use `await pool.members`.
  */
 export class ManagedObject {
   constructor(adaptor, path, kind) {
@@ -337,13 +337,13 @@ const opened = new WeakMap();
 function openOf(adaptor) {
   const state = opened.get(adaptor);
   if (state === undefined) {
-    throw new TypeError("this adaptor comes from createClient().adaptor: use Adaptor.open(profiles) for the device");
+    throw new TypeError("this adaptor comes from createClient().adaptor: use Adaptor.open(drivers) for the device");
   }
   return state;
 }
 
 /**
- * The adaptor. `Adaptor.open(profiles)` opens it, and `adaptor.device(authority)` gives a device, which loads views
+ * The adaptor. `Adaptor.open(drivers)` opens it, and `adaptor.device(authority)` gives a device, which loads views
  * and makes transactions. Each call that does I/O gives a Promise and takes `{ signal }`.
  *
  * The older form, from `createClient().adaptor({ authority, driver })`, has managed reads of one authority through
@@ -357,15 +357,18 @@ export class Adaptor {
   }
 
   /**
-   * Opens an adaptor for profiles keyed by authority.
-   * @param {Record<string, Profile>|Map<string, Profile>} profiles How to reach each device.
+   * Opens an adaptor for drivers keyed by authority. A list is the order of the drivers of that authority: a read uses
+   * the next driver only when the one before it did not send.
+   * @param {Record<string, Driver|Driver[]>|Map<string, Driver|Driver[]>} drivers A `RestDriver`, a `TmshDriver` or an
+   * `ArchiveDriver` over a `Connection`, or a list of REST and tmsh drivers, for each authority.
    * @param {object} [options] Settings.
-   * @param {Providers} [options.providers] The journal and the resolver of secrets. By default a journal in memory.
+   * @param {Providers} [options.providers] The journal, the resolver of secrets and the credentials function. By
+   * default a journal in memory.
    * @param {AbortSignal} [options.signal] Stops the wait.
    * @returns {Promise<Adaptor>}
    */
-  static async open(profiles, { providers = null, signal } = {}) {
-    const handle = await OpenAdaptor.open(profiles, { providers, signal }, false);
+  static async open(drivers, { providers = null, signal } = {}) {
+    const handle = await OpenAdaptor.open(drivers, { providers, signal }, false);
     const adaptor = Object.create(Adaptor.prototype);
     opened.set(adaptor, new OpenAdaptor(handle, false));
     return adaptor;
@@ -428,7 +431,7 @@ export class Adaptor {
 
   /**
    * Read any component of tmsh: its configuration, its state or its manual page. The driver can use SSH, iControl REST
-   * or a function of the user. With a `CustomRestDriver`, this gives a Promise.
+   * or an exchange of the user. With an `Exchange`, this gives a Promise.
    * @param {TmshQuery} query What to read.
    * @returns {TmshOutput}
    * @throws {TypeError} If the driver reads an archive, or a field of the query is not correct.
@@ -545,7 +548,7 @@ export class Adaptor {
    * @param {boolean} [options.onlyWriter] Set it to true only if nothing else changes the
    * application or its objects until this method returns.
    * @returns {AppliedDeclaration}
-   * @throws {TypeError} If the driver is not a RestDriver. This method does not accept a CustomRestDriver.
+   * @throws {TypeError} If the driver is not a RestDriver. This method does not accept an Exchange.
    * @throws {BindingError} If the plan is blocked or refused, or its result is not known.
    */
   applyDeclared({ previous, desired }, { onlyWriter = false } = {}) {

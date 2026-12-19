@@ -10,7 +10,7 @@ import type { AnyDriver, Driver, Read } from "../transport/index.mjs";
 import type { SecretState, SecretToken } from "../secret/index.mjs";
 import type { ConnectionSample, TimingSample } from "../profile/index.mjs";
 import type { Device } from "./device.mjs";
-import type { Profiles } from "./profile.mjs";
+import type { Drivers } from "./drivers.mjs";
 import type { Providers } from "./providers.mjs";
 import type { Run, RunStatus, WaitOptions } from "./run.mjs";
 
@@ -23,7 +23,7 @@ export * from "./run.mjs";
 export * from "./transaction.mjs";
 export * from "./device.mjs";
 export * from "./fixture.mjs";
-export * from "./profile.mjs";
+export * from "./drivers.mjs";
 export * from "./providers.mjs";
 
 /**
@@ -79,7 +79,7 @@ export class ObjectLink<T extends ManagedObject<any>> {
 /**
  * Object identity bound to one adaptor. Each access to a configured field, such as `Pool.members`, is a new read.
  *
- * `D` is the type of the driver. With a `CustomRestDriver`, each read gives a Promise. Thus use `await pool.members`.
+ * `D` is the type of the driver. With an `Exchange`, each read gives a Promise. Thus use `await pool.members`.
  */
 export class ManagedObject<D extends AnyDriver = Driver> {
   readonly id: ObjectId;
@@ -205,12 +205,14 @@ export class WideIp<D extends AnyDriver = Driver> extends ManagedObject<D> {
 }
 
 /**
- * The adaptor. `Adaptor.open(profiles)` opens it, and `adaptor.device(authority)` gives a device, which loads views and
+ * The adaptor. `Adaptor.open(drivers)` opens it, and `adaptor.device(authority)` gives a device, which loads views and
  * makes transactions. Each call that does I/O gives a Promise and takes `{ signal }`.
  *
  * @example
  * ```ts
- * await using adaptor = await Adaptor.open({ "east-a": Profile.rest(driver) });
+ * const https = Connection.https("bigip.example:443", "admin");
+ * const providers = Providers.inMemory().credentials((authority, account) => vault.password(authority, account));
+ * await using adaptor = await Adaptor.open({ "east-a": new RestDriver(https) }, { providers });
  * const device = adaptor.device("east-a");
  * const pool = device.key("ltm/pool", "/Common/web");
  * await using tx = device.transaction({ requestId: "change-1" });
@@ -223,10 +225,10 @@ export class WideIp<D extends AnyDriver = Driver> extends ManagedObject<D> {
  */
 export class Adaptor<D extends AnyDriver = Driver> implements AsyncDisposable {
   /**
-   * Opens an adaptor for profiles keyed by authority. `providers` has the journal and the resolver of secrets; by
-   * default the journal is in memory.
+   * Opens an adaptor for drivers keyed by authority. A list is the order of the drivers of that authority. `providers`
+   * has the journal, the resolver of secrets and the credentials function; by default the journal is in memory.
    */
-  static open(profiles: Profiles, options?: { providers?: Providers | null } & WaitOptions): Promise<Adaptor>;
+  static open(drivers: Drivers, options?: { providers?: Providers | null } & WaitOptions): Promise<Adaptor>;
   /** The device of an authority. No I/O. */
   device(authority: string): Device;
   /** Finds a run by its ID, from this or another process. */
@@ -238,7 +240,7 @@ export class Adaptor<D extends AnyDriver = Driver> implements AsyncDisposable {
   [Symbol.asyncDispose](): Promise<void>;
   /** @deprecated Only the older form from `createClient().adaptor` has it. Use `device.authority`. */
   readonly authority: string;
-  /** @deprecated Only the older form from `createClient().adaptor` has it. Use `Profile.rest(driver)`. */
+  /** @deprecated Only the older form from `createClient().adaptor` has it. Use `Adaptor.open(drivers)`. */
   readonly driver: D;
   /** Object from its kind in catalogue form, such as `"ltm/pool"`, and its full path. */
   reference(kind: string, path: string | ObjectPath): ManagedObject<D>;
@@ -289,7 +291,7 @@ export class Adaptor<D extends AnyDriver = Driver> implements AsyncDisposable {
   checkDeclared(plan: DeclaredPlan): Read<D, DeclaredCheck>;
   /**
    * Check a plan, send its request, and compare the result with the declaration. This needs a `RestDriver`, and
-   * does not accept a `CustomRestDriver`.
+   * does not accept an `Exchange`.
    *
    * Set `onlyWriter` to true only if nothing else changes the application or its objects until this
    * method returns. No device is qualified for a write yet. Thus a plan that needs a request always

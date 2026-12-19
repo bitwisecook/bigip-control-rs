@@ -8,7 +8,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Worker } from "node:worker_threads";
-import { Adaptor, Profile } from "../../index.mjs";
+import { Adaptor, Connection, RestDriver } from "../../index.mjs";
 import { skip, POOL, WEB1, fixture, setRatio } from "./lab.mjs";
 
 test("an abort ends the wait and not the run", { skip }, async () => {
@@ -19,7 +19,7 @@ test("an abort ends the wait and not the run", { skip }, async () => {
       return lab.send(request);
     },
   };
-  const adaptor = await Adaptor.open({ "east-a": Profile.rest(driver) });
+  const adaptor = await Adaptor.open({ "east-a": new RestDriver(Connection.exchange(driver)) });
   const device = adaptor.device("east-a");
   const pool = device.key("ltm/pool", POOL);
   const tx = device.transaction({ requestId: "late" });
@@ -76,7 +76,7 @@ async function quiet(driver) {
 test("an abort before the admission ends the request", { skip }, async () => {
   const lab = fixture();
   const driver = heldDriver(lab, request => request.method === "GET");
-  const adaptor = await Adaptor.open({ "east-a": Profile.rest(driver.send) });
+  const adaptor = await Adaptor.open({ "east-a": new RestDriver(Connection.exchange(driver.send)) });
   const device = adaptor.device("east-a");
   const pool = device.key("ltm/pool", POOL);
   const tx = device.transaction({ requestId: "early" });
@@ -107,7 +107,7 @@ test("an abort before the admission ends the request", { skip }, async () => {
 test("an abort during a held wait ends the wait, and the run commits once", { skip }, async () => {
   const lab = fixture();
   const driver = heldDriver(lab, request => request.method !== "GET");
-  const adaptor = await Adaptor.open({ "east-a": Profile.rest(driver.send) });
+  const adaptor = await Adaptor.open({ "east-a": new RestDriver(Connection.exchange(driver.send)) });
   const device = adaptor.device("east-a");
   const pool = device.key("ltm/pool", POOL);
   const tx = device.transaction({ requestId: "held" });
@@ -141,7 +141,7 @@ test("the event loop stays free during a wait", { skip }, async () => {
   try {
     // Each answer needs a timer, so the wait can end only if the event loop runs.
     const driver = { send: async request => (await sleep(20), lab.send(request)) };
-    const adaptor = await Adaptor.open({ "east-a": Profile.rest(driver) });
+    const adaptor = await Adaptor.open({ "east-a": new RestDriver(Connection.exchange(driver)) });
     const device = adaptor.device("east-a");
     const pool = device.key("ltm/pool", POOL);
     const before = ticks;

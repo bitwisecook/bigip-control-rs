@@ -5,7 +5,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BigipError, InvalidError, Profile, isBigipError, isRetryable } from "../../index.mjs";
+import { BigipError, Connection, InvalidError, isBigipError, isRetryable } from "../../index.mjs";
 import { skip, POOL, WEB1, WEB2, fixture, open } from "./lab.mjs";
 
 test("a load gives a typed view", { skip }, async () => {
@@ -51,5 +51,5 @@ test("a closed adaptor refuses a device", { skip }, async () => {
   const adaptor = await open(fixture());
   await adaptor.close();
   assert.throws(() => adaptor.device("east-a"), { code: "bigip.adaptor.closed" });
-  assert.throws(() => Profile.rest({}), TypeError);
+  assert.throws(() => Connection.exchange({}), TypeError);
 });

@@ -62,7 +62,7 @@ export interface SourceDifference {
   readonly field: string;
   /** The value that the view keeps, or null. */
   readonly kept: Field | null;
-  /** The driver of the kept value: the first driver in the order of the profile. */
+  /** The driver of the kept value: the first driver in the order of the drivers of the authority. */
   readonly source: string;
   /** The value of each other driver. */
   readonly others: readonly SourceValue[];

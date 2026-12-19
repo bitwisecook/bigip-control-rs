@@ -1,16 +1,16 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-// The sync entry: the same names with sync results. It accepts only sync drivers and resolvers, and runs them on
-// the thread that waits.
+// The sync entry: the same names with sync results. It accepts only sync exchanges, resolvers and credentials
+// functions, and runs them on the thread that waits.
 
 import test from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import * as main from "../../index.mjs";
 import {
-  Adaptor, BigipError, ConflictError, FixtureDevice, InvalidError, Prepared, Profile, Providers, SecretToken,
-  StaleError, UnsupportedError, WaitTimeoutError,
+  Adaptor, BigipError, Connection, ConflictError, FixtureDevice, InvalidError, Prepared, Providers, RestDriver,
+  SecretToken, StaleError, TmshDriver, UnsupportedError, WaitTimeoutError,
 } from "../../sync/index.mjs";
 
 // The adaptor needs the native module, which tools/node_binding.py builds.
@@ -32,7 +32,7 @@ const pause = milliseconds => Atomics.wait(new Int32Array(new SharedArrayBuffer(
 
 test("the sync entry gives the same preview and outcome as the main entry", { skip }, async () => {
   const asyncLab = main.FixtureDevice.withPool(POOL, [[WEB1, 2], [WEB2, 1]]);
-  const asyncAdaptor = await main.Adaptor.open({ "east-a": main.Profile.rest(asyncLab) });
+  const asyncAdaptor = await main.Adaptor.open({ "east-a": new main.RestDriver(main.Connection.fixture(asyncLab)) });
   const asyncDevice = asyncAdaptor.device("east-a");
   const asyncTx = asyncDevice.transaction({ requestId: "r-1" });
   asyncTx.set(asyncDevice.key("ltm/pool", POOL), ["members", WEB1, "ratio"], 5);
@@ -41,7 +41,7 @@ test("the sync entry gives the same preview and outcome as the main entry", { sk
   const asyncOutcome = await asyncTx.commit();
 
   const lab = fixture();
-  const adaptor = Adaptor.open({ "east-a": Profile.rest(lab) });
+  const adaptor = Adaptor.open({ "east-a": new RestDriver(Connection.fixture(lab)) });
   const device = adaptor.device("east-a");
   const pool = device.key("ltm/pool", POOL);
   const view = device.load({ keys: [pool] });
@@ -64,16 +64,19 @@ test("the sync entry gives the same preview and outcome as the main entry", { sk
   await asyncAdaptor.close();
 });
 
-test("the sync entry refuses an async driver and an async resolver", { skip }, () => {
+test("the sync entry refuses an async exchange, resolver and credentials function", { skip }, () => {
   const driver = { async send() { return { status: 200 }; } };
-  assert.throws(() => Adaptor.open({ "east-a": Profile.rest(driver) }), error => {
+  assert.throws(() => Adaptor.open({ "east-a": new RestDriver(Connection.exchange(driver)) }), error => {
     assert.ok(error instanceof UnsupportedError && error instanceof BigipError);
     assert.equal(error.code, "bigip.call.async-in-sync");
     return true;
   });
   const resolver = async () => "dummy";
-  assert.throws(() => Adaptor.open({ "east-a": Profile.rest(fixture()) },
+  assert.throws(() => Adaptor.open({ "east-a": new RestDriver(Connection.fixture(fixture())) },
     { providers: Providers.inMemory().secrets(resolver) }), { code: "bigip.call.async-in-sync" });
+  const password = async () => "unused";
+  assert.throws(() => Adaptor.open({ "east-a": new RestDriver(Connection.fixture(fixture())) },
+    { providers: Providers.inMemory().credentials(password) }), { code: "bigip.call.async-in-sync" });
 });
 
 test("a sync driver and resolver run on the thread that waits", { skip }, () => {
@@ -82,7 +85,7 @@ test("a sync driver and resolver run on the thread that waits", { skip }, () => 
   let calls = 0;
   const driver = { verifiesTls: true, send(request) { calls += 1; return lab.send(request); } };
   const resolver = { resolve: ({ location }) => (location === "probe-v1" ? "dummy-one" : null) };
-  const adaptor = Adaptor.open({ "east-a": Profile.rest(driver) },
+  const adaptor = Adaptor.open({ "east-a": new RestDriver(Connection.exchange(driver)) },
     { providers: Providers.inMemory().secrets(resolver) });
   const device = adaptor.device("east-a");
   const probe = device.key("ltm/monitor/http", "/P/probe");
@@ -110,7 +113,7 @@ test("a sync driver and resolver run on the thread that waits", { skip }, () => 
 test("a sync prepared transaction switches on commit, or stops", { skip }, () => {
   const lab = fixture();
   assert.equal(lab.addPortal("/P/portal"), true);
-  const adaptor = Adaptor.open({ "east-a": Profile.rest(lab) });
+  const adaptor = Adaptor.open({ "east-a": new RestDriver(Connection.fixture(lab)) });
   const device = adaptor.device("east-a");
   const pool = device.key("ltm/pool", POOL);
   const item = device.key("apm/policy/policy-item", "/P/portal_ent");
@@ -152,7 +155,7 @@ test("a sync transaction changes an owner that traffic uses in place", { skip },
   const lab = fixture();
   assert.equal(lab.addPortal("/P/portal"), true);
   assert.equal(lab.serve("/P/vs", "/P/portal"), true);
-  const adaptor = Adaptor.open({ "east-a": Profile.rest(lab) });
+  const adaptor = Adaptor.open({ "east-a": new RestDriver(Connection.fixture(lab)) });
   const device = adaptor.device("east-a");
   const profile = device.key("apm/profile/access", "/P/portal");
 
@@ -172,9 +175,10 @@ test("a sync transaction changes an owner that traffic uses in place", { skip },
   adaptor.close();
 });
 
-test("a sync ordered profile reads and writes through its first driver", { skip }, () => {
+test("a sync list of drivers reads and writes through its first driver", { skip }, () => {
   const lab = fixture();
-  const adaptor = Adaptor.open({ "east-a": Profile.ordered([Profile.tmsh(lab), Profile.rest(lab)]) });
+  const drivers = [new TmshDriver(Connection.fixture(lab)), new RestDriver(Connection.fixture(lab))];
+  const adaptor = Adaptor.open({ "east-a": drivers });
   const device = adaptor.device("east-a");
   const pool = device.key("ltm/pool", POOL);
   const view = device.load({ keys: [pool] });
@@ -204,7 +208,7 @@ test("a sync limit ends the wait and not the run", { skip }, () => {
       return lab.send(request);
     },
   };
-  const adaptor = Adaptor.open({ "east-a": Profile.rest(driver) });
+  const adaptor = Adaptor.open({ "east-a": new RestDriver(Connection.exchange(driver)) });
   const device = adaptor.device("east-a");
   const tx = device.transaction({ requestId: "late" });
   tx.set(device.key("ltm/pool", POOL), ["members", WEB1, "ratio"], 6);
@@ -242,7 +246,7 @@ test("a sync limit before the admission ends the request", { skip }, async () =>
       return lab.send(request);
     },
   };
-  const adaptor = Adaptor.open({ "east-a": Profile.rest(driver) });
+  const adaptor = Adaptor.open({ "east-a": new RestDriver(Connection.exchange(driver)) });
   const device = adaptor.device("east-a");
   const tx = device.transaction({ requestId: "early" });
   tx.set(device.key("ltm/pool", POOL), ["members", WEB1, "ratio"], 7);
@@ -267,7 +271,7 @@ test("a sync limit before the admission ends the request", { skip }, async () =>
 
 test("a sync adoption claims, blocks another owner and relinquishes", { skip }, () => {
   const lab = fixture();
-  const device = Adaptor.open({ "east-a": Profile.rest(lab) }).device("east-a");
+  const device = Adaptor.open({ "east-a": new RestDriver(Connection.fixture(lab)) }).device("east-a");
   const pool = device.key("ltm/pool", POOL);
   const review = device.load({ keys: [pool] });
   const adoption = { owner: "shop", managed: ["members"], actor: "ops", approval: "CHG-1" };

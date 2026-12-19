@@ -16,7 +16,7 @@ export class ManagementClient {
   constructor(request: (operation: string, input: unknown) => unknown);
   /**
    * Bind a driver to one configuration authority.
-   * @deprecated Use `Adaptor.open(profiles)`, then `adaptor.device(authority)` and `device.load`. This goes in the next
+   * @deprecated Use `Adaptor.open(drivers)`, then `adaptor.device(authority)` and `device.load`. This goes in the next
    * minor version.
    */
   adaptor<D extends AnyDriver>(options: { authority: string; driver: D }): Adaptor<D>;

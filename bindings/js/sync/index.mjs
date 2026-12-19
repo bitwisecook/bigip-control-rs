@@ -3,7 +3,7 @@
 
 // The sync entry, for Node.js scripts: the names of the main entry, with sync results. Each call that does I/O
 // waits on the thread of the caller, and takes `{ timeout }` in milliseconds: the limit of its call of the library.
-// It accepts only sync drivers and resolvers, and runs them on that thread while it waits.
+// It accepts only sync exchanges, resolvers and credentials functions, and runs them on that thread while it waits.
 
 import "../adaptor/native.mjs";
 import { dispose } from "../adaptor/call.mjs";
@@ -14,7 +14,6 @@ export { Device } from "../adaptor/device.mjs";
 export { FixtureDevice } from "../adaptor/fixture.mjs";
 export { Key } from "../adaptor/key.mjs";
 export { Preview } from "../adaptor/preview.mjs";
-export { Profile } from "../adaptor/profile.mjs";
 export { Providers } from "../adaptor/providers.mjs";
 export { Outcome, Run } from "../adaptor/run.mjs";
 export { Pending, Prepared, Transaction } from "../adaptor/transaction.mjs";
@@ -26,31 +25,35 @@ export {
   isBigipError, isRetryable,
 } from "../adaptor/errors.mjs";
 export { SecretToken } from "../secret/secret.mjs";
+export { Connection } from "../transport/connection.mjs";
+export { ArchiveDriver, RestDriver, TmshDriver, TmuiDriver } from "../transport/transport.mjs";
 
 /**
- * The adaptor of the sync entry. `Adaptor.open(profiles)` opens it, and `adaptor.device(authority)` gives a device.
+ * The adaptor of the sync entry. `Adaptor.open(drivers)` opens it, and `adaptor.device(authority)` gives a device.
  * Each call that does I/O waits, and a limit of `timeout` milliseconds ends only the wait.
  */
 export class Adaptor {
   #open;
 
   constructor(token) {
-    if (!(token instanceof OpenAdaptor)) throw new TypeError("use Adaptor.open(profiles)");
+    if (!(token instanceof OpenAdaptor)) throw new TypeError("use Adaptor.open(drivers)");
     this.#open = token;
     Object.freeze(this);
   }
 
   /**
-   * Opens an adaptor for profiles keyed by authority.
-   * @param {Record<string, Profile>|Map<string, Profile>} profiles How to reach each device.
+   * Opens an adaptor for drivers keyed by authority. A list is the order of the drivers of that authority.
+   * @param {Record<string, Driver|Driver[]>|Map<string, Driver|Driver[]>} drivers A `RestDriver`, a `TmshDriver` or an
+   * `ArchiveDriver` over a `Connection`, or a list of REST and tmsh drivers, for each authority.
    * @param {object} [options] Settings.
-   * @param {Providers} [options.providers] The journal and the resolver of secrets.
+   * @param {Providers} [options.providers] The journal, the resolver of secrets and the credentials function.
    * @param {number} [options.timeout] Limit of the wait in milliseconds.
    * @returns {Adaptor}
-   * @throws {UnsupportedError} With the code `bigip.call.async-in-sync` for an async driver or resolver.
+   * @throws {UnsupportedError} With the code `bigip.call.async-in-sync` for an async exchange, resolver or credentials
+   * function.
    */
-  static open(profiles, { providers = null, timeout } = {}) {
-    return new Adaptor(new OpenAdaptor(OpenAdaptor.open(profiles, { providers, timeout }, true), true));
+  static open(drivers, { providers = null, timeout } = {}) {
+    return new Adaptor(new OpenAdaptor(OpenAdaptor.open(drivers, { providers, timeout }, true), true));
   }
 
   /** The device of an authority. No I/O. */

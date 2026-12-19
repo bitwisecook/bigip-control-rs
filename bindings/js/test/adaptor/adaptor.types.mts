@@ -4,8 +4,8 @@
 // The types of the adaptor in both entries. `tsc` checks this file, and `node` runs it.
 
 import {
-  Adaptor, BigipError, FixtureDevice, InDoubtError, InvalidError, Pending, Profile, Providers, RefusedError, SecretToken,
-  isRetryable, type AttemptRecord, type Claim, type DeviceRef, type OperationRef, type Field, type InPlaceOwner, type IrreversibleStep, type ObservedObject, type Outcome, type Prepared, type Preview,
+  Adaptor, BigipError, Connection, FixtureDevice, InDoubtError, InvalidError, Pending, Providers, RefusedError,
+  RestDriver, SecretToken, TmshDriver, isRetryable, type AttemptRecord, type Claim, type DeviceRef, type OperationRef, type Field, type InPlaceOwner, type IrreversibleStep, type ObservedObject, type Outcome, type Prepared, type Preview,
   type OrderedGroup, type Run, type RunStatus, type SourceDifference, type SourceValue, type Value, type View,
 } from "../../index.mjs";
 import * as sync from "../../sync/index.mjs";
@@ -36,7 +36,8 @@ function ratioOf(observed: ObservedObject | undefined): bigint | null {
 
 const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
 {
-  await using adaptor = await Adaptor.open({ "east-a": Profile.rest(lab) }, { providers: Providers.inMemory() });
+  const drivers = { "east-a": new RestDriver(Connection.fixture(lab)) };
+  await using adaptor = await Adaptor.open(drivers, { providers: Providers.inMemory() });
   const device = adaptor.device("east-a");
   const pool = device.key("ltm/pool", POOL);
   const view: View = await device.load({ keys: [pool], signal: AbortSignal.timeout(10_000) });
@@ -82,7 +83,7 @@ const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
   const portal = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
   const added: boolean = portal.addPortal("/P/portal");
   check(added, "the fixture adds a portal");
-  await using adaptor = await Adaptor.open({ "east-a": Profile.rest(portal) });
+  await using adaptor = await Adaptor.open({ "east-a": new RestDriver(Connection.fixture(portal)) });
   const device = adaptor.device("east-a");
   const tx = device.transaction();
   tx.set(device.key("apm/policy/policy-item", "/P/portal_ent"), ["caption"], "Begin");
@@ -101,7 +102,7 @@ const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
 {
   const portal = sync.FixtureDevice.withPool(POOL, [[WEB1, 2]]);
   portal.addPortal("/P/portal");
-  using adaptor = sync.Adaptor.open({ "east-a": sync.Profile.rest(portal) });
+  using adaptor = sync.Adaptor.open({ "east-a": new sync.RestDriver(sync.Connection.fixture(portal)) });
   const device = adaptor.device("east-a");
   const tx = device.transaction();
   tx.set(device.key("apm/policy/policy-item", "/P/portal_ent"), ["caption"], "Begin");
@@ -114,7 +115,8 @@ const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
 }
 
 {
-  using adaptor = sync.Adaptor.open({ "east-a": sync.Profile.rest(sync.FixtureDevice.withPool(POOL, [[WEB1, 2]])) });
+  const fixture = sync.Connection.fixture(sync.FixtureDevice.withPool(POOL, [[WEB1, 2]]));
+  using adaptor = sync.Adaptor.open({ "east-a": new sync.RestDriver(fixture) });
   const device = adaptor.device("east-a");
   using tx = device.transaction();
   tx.set(device.key("ltm/pool", POOL), ["members", WEB1, "ratio"], 3);
@@ -126,15 +128,15 @@ const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
   check(step === undefined, "a ratio has an inverse");
   const owner: sync.InPlaceOwner | undefined = tx.preview().inPlace[0];
   check(owner === undefined, "a pool has no activation");
-  // @ts-expect-error The sync entry refuses an async driver.
-  const refused = sync.Profile.rest({ send: async () => ({ status: 200 }) });
+  // @ts-expect-error The sync entry refuses an async exchange.
+  const refused = new sync.RestDriver(sync.Connection.exchange({ send: async () => ({ status: 200 }) }));
   refuses(() => sync.Adaptor.open({ "east-a": refused }), "bigip.call.async-in-sync");
   void new SecretToken("probe");
 }
 {
   const ordered = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
-  const profile = Profile.ordered([Profile.tmsh(ordered), Profile.rest(ordered)]);
-  await using adaptor = await Adaptor.open({ "east-a": profile });
+  const drivers = [new TmshDriver(Connection.fixture(ordered)), new RestDriver(Connection.fixture(ordered))];
+  await using adaptor = await Adaptor.open({ "east-a": drivers });
   const device = adaptor.device("east-a");
   const pool = device.key("ltm/pool", POOL);
   const view: View = await device.load({ keys: [pool] });
@@ -153,8 +155,8 @@ const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
   tx.acceptOrdered();
   const outcome: Outcome = await tx.commit();
   outcome.acceptOrdered();
-  check(outcome.committed && ordered.ratio(POOL, WEB1) === 6n, "the ordered profile commits");
-  using syncAdaptor = sync.Adaptor.open({ "east-a": sync.Profile.ordered([sync.Profile.tmsh(ordered)]) });
+  check(outcome.committed && ordered.ratio(POOL, WEB1) === 6n, "the list of drivers commits");
+  using syncAdaptor = sync.Adaptor.open({ "east-a": [new sync.TmshDriver(sync.Connection.fixture(ordered))] });
   using syncTx = syncAdaptor.device("east-a").transaction();
   syncTx.acceptOrdered();
   const syncGroups: readonly sync.OrderedGroup[] = syncTx.preview().groups;
@@ -162,7 +164,7 @@ const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
 }
 {
   const owned = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
-  await using adaptor = await Adaptor.open({ "east-a": Profile.rest(owned) });
+  await using adaptor = await Adaptor.open({ "east-a": new RestDriver(Connection.fixture(owned)) });
   const device = adaptor.device("east-a");
   const pool = device.key("ltm/pool", POOL);
   const review: View = await device.load({ keys: [pool] });
@@ -181,7 +183,7 @@ const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
   check(blockers.join() === "bigip.ownership.other", "a claim of another owner is a blocker");
   const gone: readonly Claim[] = device.relinquish([pool], { owner: "shop", actor: "ops", approval: "CHG-2" });
   check(gone[0].owner === "shop", "the claim ends");
-  using syncAdaptor = sync.Adaptor.open({ "east-a": sync.Profile.rest(owned) });
+  using syncAdaptor = sync.Adaptor.open({ "east-a": new sync.RestDriver(sync.Connection.fixture(owned)) });
   const syncDevice = syncAdaptor.device("east-a");
   const syncClaims: readonly sync.Claim[] = syncDevice.adopt([syncDevice.key("ltm/pool", POOL)], {
     owner: "shop", actor: "ops", approval: "CHG-3", timeout: 10_000,

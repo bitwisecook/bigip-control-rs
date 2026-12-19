@@ -11,7 +11,6 @@ export { Device } from "./device.mjs";
 export { FixtureDevice } from "./fixture.mjs";
 export { Key } from "./key.mjs";
 export { Preview } from "./preview.mjs";
-export { Profile } from "./profile.mjs";
 export { Providers } from "./providers.mjs";
 export { Outcome, Run } from "./run.mjs";
 export { Pending, Prepared, Transaction } from "./transaction.mjs";

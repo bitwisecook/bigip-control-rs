@@ -15,7 +15,7 @@ export function frozen(value) {
   return value;
 }
 
-/** The function of each CustomRestDriver, for the front door. */
+/** The function of each Exchange, for Connection.exchange. */
 export const senders = new WeakMap();
 
 const warned = new Set();
