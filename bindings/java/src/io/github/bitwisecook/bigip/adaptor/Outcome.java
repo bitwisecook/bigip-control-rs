@@ -36,7 +36,7 @@ public final class Outcome {
      * @throws io.github.bitwisecook.bigip.errors.BigipException with {@code bigip.revert.irreversible}
      *     if the run wrote a secret
      */
-    public Outcome revert() { return new Outcome(Front.await(outcome.revert())); }
+    public Outcome revert() { return new Outcome(NativeCall.await(outcome.revert())); }
 
     @Override
     public String toString() { return "Outcome[committed=" + committed() + ']'; }

@@ -6,7 +6,7 @@
 // `retryable()` stays a function: it is the one retry question. `cause` gives the error of the
 // layer below.
 
-package io.github.bitwisecook.bigip.kotlin
+package io.github.bitwisecook.bigip.kotlin.errors
 
 import io.github.bitwisecook.bigip.errors.BigipException
 import io.github.bitwisecook.bigip.errors.InDoubtException

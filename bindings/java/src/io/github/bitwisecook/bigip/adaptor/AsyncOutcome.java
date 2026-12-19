@@ -9,18 +9,18 @@ import java.util.concurrent.Executor;
 
 /** The async form of {@link Outcome}: the outcome of a run. */
 public final class AsyncOutcome {
-    private final Front.Handle handle;
+    private final NativeMemory handle;
     private final Cleaner.Cleanable cleanable;
     private final Executor executor;
     private final boolean committed;
     private final Optional<String> attempt;
 
     AsyncOutcome(long pointer, Executor executor) {
-        handle = new Front.Handle("outcome", pointer, Front.Native::outcomeFree);
-        cleanable = Front.own(this, handle);
+        handle = new NativeMemory("outcome", pointer, Native::outcomeFree);
+        cleanable = NativeMemory.own(this, handle);
         this.executor = executor;
-        committed = handle.use(Front.Native::outcomeCommitted);
-        attempt = Optional.ofNullable(Front.text(handle.use(Front.Native::outcomeAttempt)));
+        committed = handle.use(Native::outcomeCommitted);
+        attempt = Optional.ofNullable(FromNative.text(handle.use(Native::outcomeAttempt)));
     }
 
     /** {@return true when the run committed, false when the device already had the values} */
@@ -30,12 +30,12 @@ public final class AsyncOutcome {
     public Optional<String> attempt() { return attempt; }
 
     /** {@return the run of the outcome} */
-    public AsyncRun run() { return new AsyncRun(handle.use(Front.Native::outcomeRun), executor); }
+    public AsyncRun run() { return new AsyncRun(handle.use(Native::outcomeRun), executor); }
 
     /** Accepts the steps of the revert that have no inverse. No I/O. */
     public void acceptIrreversible() {
         handle.use(outcome -> {
-            Front.Native.outcomeAcceptIrreversible(outcome);
+            Native.outcomeAcceptIrreversible(outcome);
             return null;
         });
     }
@@ -43,7 +43,7 @@ public final class AsyncOutcome {
     /** Accepts a revert that runs as ordered groups. No I/O. */
     public void acceptOrdered() {
         handle.use(outcome -> {
-            Front.Native.outcomeAcceptOrdered(outcome);
+            Native.outcomeAcceptOrdered(outcome);
             return null;
         });
     }
@@ -51,7 +51,7 @@ public final class AsyncOutcome {
     /** Refuses each step of the revert that has no inverse, also after an accept. No I/O. */
     public void forbidIrreversible() {
         handle.use(outcome -> {
-            Front.Native.outcomeForbidIrreversible(outcome);
+            Native.outcomeForbidIrreversible(outcome);
             return null;
         });
     }
@@ -63,8 +63,8 @@ public final class AsyncOutcome {
      *     wrote a secret
      */
     public BigipFuture<AsyncOutcome> revert() {
-        return Front.start(executor, call -> new AsyncOutcome(
-            handle.use(outcome -> Front.Native.outcomeRevert(outcome, call)), executor));
+        return NativeCall.start(executor, call -> new AsyncOutcome(
+            handle.use(outcome -> Native.outcomeRevert(outcome, call)), executor));
     }
 
     @Override

@@ -22,16 +22,16 @@ import io.github.bitwisecook.bigip.secret.SecretToken;
  * is not a value: {@link #clear} gives the field back its default.
  */
 public abstract sealed class Draft implements AutoCloseable permits Transaction, AsyncTransaction {
-    final Front.Handle handle;
+    final NativeMemory handle;
     private final Cleaner.Cleanable cleanable;
     final AsyncDevice device;
     private final String requestId;
 
     Draft(AsyncDevice device, long pointer) {
-        handle = new Front.Handle("transaction", pointer, Front.Native::transactionFree);
-        cleanable = Front.own(this, handle);
+        handle = new NativeMemory("transaction", pointer, Native::transactionFree);
+        cleanable = NativeMemory.own(this, handle);
         this.device = device;
-        requestId = Front.text(handle.use(Front.Native::transactionRequestId));
+        requestId = FromNative.text(handle.use(Native::transactionRequestId));
     }
 
     /** {@return the request ID. A second submit with the same ID finds the same run} */
@@ -52,7 +52,7 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
         }));
     }
 
-    private static byte[][] path(List<String> path) { return Front.texts(path, "path"); }
+    private static byte[][] path(List<String> path) { return ToNative.texts(path, "path"); }
 
     /**
      * Sets a field.
@@ -63,8 +63,8 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
      */
     public void set(Key key, List<String> path, Value value) {
         var names = path(path);
-        var encoded = Front.encode(value);
-        edit(key, (tx, dev, kind, name) -> Front.Native.transactionSet(tx, dev, kind, name, names, encoded));
+        var encoded = ToNative.encode(value);
+        edit(key, (tx, dev, kind, name) -> Native.transactionSet(tx, dev, kind, name, names, encoded));
     }
 
     /**
@@ -102,7 +102,7 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
      */
     public void clear(Key key, List<String> path) {
         var names = path(path);
-        edit(key, (tx, dev, kind, name) -> Front.Native.transactionClear(tx, dev, kind, name, names));
+        edit(key, (tx, dev, kind, name) -> Native.transactionClear(tx, dev, kind, name, names));
     }
 
     /**
@@ -115,7 +115,7 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
     public void pending(Key key, List<String> path, String source) {
         var names = path(path);
         var from = NativeText.encode(source, "source");
-        edit(key, (tx, dev, kind, name) -> Front.Native.transactionPending(tx, dev, kind, name, names, from));
+        edit(key, (tx, dev, kind, name) -> Native.transactionPending(tx, dev, kind, name, names, from));
     }
 
     /**
@@ -125,9 +125,9 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
      * @param fields value of each field, in order
      */
     public void add(Key key, Map<String, ? extends Desired> fields) {
-        var parts = Front.Fields.of(fields);
+        var parts = ToNative.Fields.of(fields);
         edit(key, (tx, dev, kind, name) ->
-            Front.Native.transactionAdd(tx, dev, kind, name, parts.names(), parts.values(), parts.pending()));
+            Native.transactionAdd(tx, dev, kind, name, parts.names(), parts.values(), parts.pending()));
     }
 
     /**
@@ -136,7 +136,7 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
      * @param key object
      */
     public void delete(Key key) {
-        edit(key, (tx, dev, kind, name) -> Front.Native.transactionDelete(tx, dev, kind, name));
+        edit(key, (tx, dev, kind, name) -> Native.transactionDelete(tx, dev, kind, name));
     }
 
     /**
@@ -150,7 +150,7 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
      */
     public void activation(Key key, String mode) {
         var text = NativeText.encode(mode, "mode");
-        edit(key, (tx, dev, kind, name) -> Front.Native.transactionActivation(tx, dev, kind, name, text));
+        edit(key, (tx, dev, kind, name) -> Native.transactionActivation(tx, dev, kind, name, text));
     }
 
     /**
@@ -171,9 +171,9 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
      * @param managed the managed fields, or null for exactly the fields of {@code desired}
      */
     public void converge(Key key, Map<String, ? extends Desired> desired, Collection<String> managed) {
-        var parts = Front.Fields.of(desired);
-        var names = managed == null ? null : Front.texts(List.copyOf(managed), "field");
-        edit(key, (tx, dev, kind, name) -> Front.Native.transactionConverge(tx, dev, kind, name, parts.names(),
+        var parts = ToNative.Fields.of(desired);
+        var names = managed == null ? null : ToNative.texts(List.copyOf(managed), "field");
+        edit(key, (tx, dev, kind, name) -> Native.transactionConverge(tx, dev, kind, name, parts.names(),
             parts.values(), parts.pending(), names));
     }
 
@@ -192,7 +192,7 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
         var source = token.source().map(text -> NativeText.encode(text, "source")).orElse(null);
         var version = token.version().map(text -> NativeText.encode(text, "version")).orElse(null);
         edit(key, (tx, dev, kind, name) ->
-            Front.Native.transactionSecret(tx, dev, kind, name, names, secret, source, version));
+            Native.transactionSecret(tx, dev, kind, name, names, secret, source, version));
     }
 
     /**
@@ -201,20 +201,20 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
      *
      * @return the stored form
      */
-    public String stored() { return Front.text(handle.use(Front.Native::transactionStored)); }
+    public String stored() { return FromNative.text(handle.use(Native::transactionStored)); }
 
     /** {@return every reason why the end result of the edits is not valid. No I/O} */
     public List<BigipException> check() {
-        return List.copyOf(Front.problems(handle.use(Front.Native::transactionCheck)));
+        return List.copyOf(FromNative.problems(handle.use(Native::transactionCheck)));
     }
 
     /** {@return the preview of the edits on the baseline that the transaction read. No I/O} */
-    public Preview preview() { return Front.preview(handle.use(Front.Native::transactionPreview)); }
+    public Preview preview() { return FromNative.preview(handle.use(Native::transactionPreview)); }
 
     /** Accepts the steps that {@link Preview#irreversible} lists. Else a commit refuses them. No I/O. */
     public void acceptIrreversible() {
         handle.use(tx -> {
-            Front.Native.transactionAcceptIrreversible(tx);
+            Native.transactionAcceptIrreversible(tx);
             return null;
         });
     }
@@ -226,7 +226,7 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
      */
     public void acceptOrdered() {
         handle.use(tx -> {
-            Front.Native.transactionAcceptOrdered(tx);
+            Native.transactionAcceptOrdered(tx);
             return null;
         });
     }
@@ -234,7 +234,7 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
     /** Refuses each step that has no inverse, also after an accept. No I/O. */
     public void forbidIrreversible() {
         handle.use(tx -> {
-            Front.Native.transactionForbidIrreversible(tx);
+            Native.transactionForbidIrreversible(tx);
             return null;
         });
     }
@@ -249,7 +249,7 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
     public void setOwner(String owner) {
         var text = NativeText.encode(owner, "owner");
         handle.use(tx -> {
-            Front.Native.transactionSetOwner(tx, text);
+            Native.transactionSetOwner(tx, text);
             return null;
         });
     }
@@ -263,40 +263,40 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
     public void setHoldLimit(long seconds) {
         if (seconds < 0) throw new IllegalArgumentException("A hold limit must not be negative");
         handle.use(tx -> {
-            Front.Native.transactionSetHoldLimit(tx, seconds);
+            Native.transactionSetHoldLimit(tx, seconds);
             return null;
         });
     }
 
     BigipFuture<Void> loadOn(Executor executor) {
-        return Front.start(executor, call -> handle.use(tx -> {
-            Front.Native.transactionLoad(tx, call);
+        return NativeCall.start(executor, call -> handle.use(tx -> {
+            Native.transactionLoad(tx, call);
             return null;
         }));
     }
 
     BigipFuture<Preview> qualifyOn(Executor executor) {
-        return Front.start(executor, call -> Front.preview(
-            handle.use(tx -> Front.Native.transactionQualify(tx, call))));
+        return NativeCall.start(executor, call -> FromNative.preview(
+            handle.use(tx -> Native.transactionQualify(tx, call))));
     }
 
     BigipFuture<AsyncRun> submitOn(Executor executor) {
-        return Front.start(executor, call -> new AsyncRun(
-            handle.use(tx -> Front.Native.transactionSubmit(tx, call)), executor));
+        return NativeCall.start(executor, call -> new AsyncRun(
+            handle.use(tx -> Native.transactionSubmit(tx, call)), executor));
     }
 
     BigipFuture<AsyncOutcome> commitOn(Executor executor) {
-        return Front.start(executor, call -> new AsyncOutcome(
-            handle.use(tx -> Front.Native.transactionCommit(tx, call)), executor));
+        return NativeCall.start(executor, call -> new AsyncOutcome(
+            handle.use(tx -> Native.transactionCommit(tx, call)), executor));
     }
 
     BigipFuture<AsyncPrepared> prepareOn(Executor executor) {
-        return Front.start(executor, call -> new AsyncPrepared(
-            handle.use(tx -> Front.Native.transactionPrepare(tx, call)), executor));
+        return NativeCall.start(executor, call -> new AsyncPrepared(
+            handle.use(tx -> Native.transactionPrepare(tx, call)), executor));
     }
 
     Optional<AsyncRun> runOn(Executor executor) {
-        long run = handle.use(Front.Native::transactionRun);
+        long run = handle.use(Native::transactionRun);
         return run == 0 ? Optional.empty() : Optional.of(new AsyncRun(run, executor));
     }
 

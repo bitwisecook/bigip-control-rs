@@ -10,7 +10,7 @@
 
 package io.github.bitwisecook.bigip.kotlin.model.zonerunner
 
-import io.github.bitwisecook.bigip.kotlin.Transaction
+import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.kotlin.model.writeOnly
 import io.github.bitwisecook.bigip.model.Endpoint

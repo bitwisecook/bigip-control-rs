@@ -13,13 +13,13 @@ public final class Run {
     public String id() { return run.id(); }
 
     /** {@return the status, which it reads from the journal only} */
-    public RunStatus status() { return Front.await(run.status()); }
+    public RunStatus status() { return NativeCall.await(run.status()); }
 
     /** {@return the outcome, after the run continues until it has one or is in doubt} */
-    public Outcome outcome() { return new Outcome(Front.await(run.outcome())); }
+    public Outcome outcome() { return new Outcome(NativeCall.await(run.outcome())); }
 
     /** {@return the status after the core stops the run at the next safe point} */
-    public RunStatus stop() { return Front.await(run.stop()); }
+    public RunStatus stop() { return NativeCall.await(run.stop()); }
 
     @Override
     public String toString() { return "Run[" + id() + ']'; }

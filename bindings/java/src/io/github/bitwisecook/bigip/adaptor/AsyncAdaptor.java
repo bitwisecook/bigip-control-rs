@@ -26,13 +26,13 @@ import io.github.bitwisecook.bigip.transport.Callbacks;
  * }</pre>
  */
 public final class AsyncAdaptor implements AutoCloseable {
-    private final Front.Handle handle;
+    private final NativeMemory handle;
     private final Cleaner.Cleanable cleanable;
     private final Executor executor;
 
     AsyncAdaptor(long pointer, Executor executor) {
-        handle = new Front.Handle("adaptor", pointer, Front.Native::adaptorFree);
-        cleanable = Front.own(this, handle);
+        handle = new NativeMemory("adaptor", pointer, Native::adaptorFree);
+        cleanable = NativeMemory.own(this, handle);
         this.executor = Objects.requireNonNull(executor, "executor");
     }
 
@@ -73,7 +73,7 @@ public final class AsyncAdaptor implements AutoCloseable {
     /** Opens the native adaptor. */
     static long openNative(Map<String, Profile> profiles, Providers providers) {
         Objects.requireNonNull(providers, "providers");
-        long natives = Front.Native.profilesNew();
+        long natives = Native.profilesNew();
         try {
             for (var entry : profiles.entrySet()) {
                 Objects.requireNonNull(entry.getValue(), "profile")
@@ -81,12 +81,12 @@ public final class AsyncAdaptor implements AutoCloseable {
             }
             long provided = providers.open();
             try {
-                return Front.Native.adaptorOpen(natives, provided);
+                return Native.adaptorOpen(natives, provided);
             } finally {
-                Front.Native.providersFree(provided);
+                Native.providersFree(provided);
             }
         } finally {
-            Front.Native.profilesFree(natives);
+            Native.profilesFree(natives);
         }
     }
 
@@ -101,7 +101,7 @@ public final class AsyncAdaptor implements AutoCloseable {
      */
     public AsyncDevice device(String authority) {
         var name = NativeText.encode(authority, "authority");
-        return new AsyncDevice(handle.use(pointer -> Front.Native.adaptorDevice(pointer, name)), authority, executor);
+        return new AsyncDevice(handle.use(pointer -> Native.adaptorDevice(pointer, name)), authority, executor);
     }
 
     /**
@@ -112,8 +112,8 @@ public final class AsyncAdaptor implements AutoCloseable {
      */
     public BigipFuture<AsyncRun> run(String id) {
         var name = NativeText.encode(id, "run ID");
-        return Front.start(executor, call -> new AsyncRun(
-            handle.use(pointer -> Front.Native.adaptorRun(pointer, name, call)), executor));
+        return NativeCall.start(executor, call -> new AsyncRun(
+            handle.use(pointer -> Native.adaptorRun(pointer, name, call)), executor));
     }
 
     /**
@@ -122,10 +122,10 @@ public final class AsyncAdaptor implements AutoCloseable {
      * @return the status of each run that it continued
      */
     public BigipFuture<List<RunStatus>> recover() {
-        return Front.start(executor, call -> {
+        return NativeCall.start(executor, call -> {
             var statuses = new ArrayList<RunStatus>();
-            for (var tree : handle.use(pointer -> Front.Native.adaptorRecover(pointer, call))) {
-                statuses.add(Front.status(tree));
+            for (var tree : handle.use(pointer -> Native.adaptorRecover(pointer, call))) {
+                statuses.add(FromNative.status(tree));
             }
             return List.copyOf(statuses);
         });

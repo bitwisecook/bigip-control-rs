@@ -140,7 +140,7 @@ try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)),
   iControl REST and `Profile.tmsh` through tmsh, and `FixtureDevice.answer` gives a
   request of your driver to it and returns its response.
 
-The test `bindings/java/test/adaptor/FrontTest.java` shows each call.
+The test `bindings/java/test/adaptor/AdaptorTest.java` shows each call.
 [Kotlin](../../kotlin/README.md) has `suspend` functions over the async form.
 
 ## Generated classes

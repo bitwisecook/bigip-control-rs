@@ -31,7 +31,7 @@ public final class Device {
      * @param options what to read
      * @return the view
      */
-    public View load(LoadOptions options) { return Front.await(device.load(options)); }
+    public View load(LoadOptions options) { return NativeCall.await(device.load(options)); }
 
     /**
      * Loads every object of a kind.
@@ -78,7 +78,7 @@ public final class Device {
      * @throws io.github.bitwisecook.bigip.errors.ConflictException {@code bigip.ownership.other} if
      *     another owner claims an object
      */
-    public List<Claim> adopt(List<Key> keys, Adoption adoption) { return Front.await(device.adopt(keys, adoption)); }
+    public List<Claim> adopt(List<Key> keys, Adoption adoption) { return NativeCall.await(device.adopt(keys, adoption)); }
 
     /**
      * Returns the ownership claim of each key. Reads the journal only.

@@ -1,43 +1,19 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-package io.github.bitwisecook.bigip.kotlin
+package io.github.bitwisecook.bigip.kotlin.adaptor
 
 import io.github.bitwisecook.bigip.adaptor.Profile as JavaProfile
-import io.github.bitwisecook.bigip.adaptor.Providers as JavaProviders
-import io.github.bitwisecook.bigip.secret.AsyncSecretResolver
-import io.github.bitwisecook.bigip.secret.SecretLookup
-import io.github.bitwisecook.bigip.secret.SecretValue
 import io.github.bitwisecook.bigip.transport.AsyncRestDriver
 import io.github.bitwisecook.bigip.transport.FixtureDevice
 import io.github.bitwisecook.bigip.transport.RestRequest
 import io.github.bitwisecook.bigip.transport.RestResponse
-import java.nio.file.Path
-import java.util.Optional
+import io.github.bitwisecook.bigip.kotlin.transport.Driver
 import java.util.concurrent.CompletionStage
-import java.util.concurrent.Executor
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.future.future
-
-/** Runs a task on the thread that gives it: the start of a coroutine, which does no work of the program. */
-internal val Direct = Executor { it.run() }
-
-/**
- * An iControl REST driver that you write with a suspending HTTP client. Send the request one time,
- * and return the response with any status. Throw if there is no response.
- */
-fun interface Driver {
-    /** Sends one request. The request is valid until the function returns. */
-    suspend fun send(request: RestRequest): RestResponse
-}
-
-/** Gets secrets from one place. Return null if this place does not have the secret, and throw if it cannot answer. */
-fun interface SecretResolver {
-    /** Gets one secret, just before the send. */
-    suspend fun resolve(lookup: SecretLookup): SecretValue?
-}
 
 /** How an adaptor reaches one device. The adaptor runs a driver in its own scope. */
 sealed class Profile {
@@ -99,32 +75,5 @@ sealed class Profile {
          */
         fun driver(driver: Driver, verifiesTls: Boolean = false, dispatcher: CoroutineDispatcher = Dispatchers.IO): Profile =
             Suspending(driver, verifiesTls, dispatcher)
-    }
-}
-
-/** The providers of an adaptor: the journal of the runs, and the resolver of secrets. */
-class Providers private constructor(
-    private val journal: Path?,
-    private val secrets: SecretResolver?,
-    private val dispatcher: CoroutineDispatcher,
-) {
-    /** Gives the providers a resolver, which runs on a dispatcher. The resolver comes last, so it can be a trailing lambda. */
-    fun secrets(dispatcher: CoroutineDispatcher = Dispatchers.IO, resolver: SecretResolver): Providers =
-        Providers(journal, resolver, dispatcher)
-
-    internal fun java(scope: CoroutineScope): JavaProviders {
-        val base = journal?.let { JavaProviders.journal(it) } ?: JavaProviders.inMemory()
-        val resolver = secrets ?: return base
-        return base.asyncSecrets(AsyncSecretResolver { lookup ->
-            scope.future(dispatcher) { Optional.ofNullable(resolver.resolve(lookup)) }
-        }, Direct)
-    }
-
-    companion object {
-        /** A journal in memory, which ends with the process. */
-        fun inMemory(): Providers = Providers(null, null, Dispatchers.IO)
-
-        /** A durable journal in a directory. */
-        fun journal(directory: Path): Providers = Providers(directory, null, Dispatchers.IO)
     }
 }

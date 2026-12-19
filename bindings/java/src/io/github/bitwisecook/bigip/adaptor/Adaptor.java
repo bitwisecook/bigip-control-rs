@@ -51,7 +51,7 @@ public final class Adaptor implements AutoCloseable {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if a profile is not valid
      */
     public static Adaptor open(Map<String, Profile> profiles, Providers providers) {
-        return new Adaptor(new AsyncAdaptor(AsyncAdaptor.openNative(profiles, providers), Front.DIRECT));
+        return new Adaptor(new AsyncAdaptor(AsyncAdaptor.openNative(profiles, providers), NativeCall.DIRECT));
     }
 
     /**
@@ -69,10 +69,10 @@ public final class Adaptor implements AutoCloseable {
      * @param id run ID
      * @return the run
      */
-    public Run run(String id) { return new Run(Front.await(adaptor.run(id))); }
+    public Run run(String id) { return new Run(NativeCall.await(adaptor.run(id))); }
 
     /** {@return the status of each run of the journal that had no final outcome, after it continues it} */
-    public List<RunStatus> recover() { return Front.await(adaptor.recover()); }
+    public List<RunStatus> recover() { return NativeCall.await(adaptor.recover()); }
 
     /** Frees the adaptor. A device, a transaction or a run that it gave stays usable. */
     @Override

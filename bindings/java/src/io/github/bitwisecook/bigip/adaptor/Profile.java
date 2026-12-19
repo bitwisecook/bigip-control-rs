@@ -128,9 +128,9 @@ public abstract sealed class Profile
     final void addValue(long profiles, byte[] authority) {
         long profile = value();
         try {
-            Front.Native.profilesAdd(profiles, authority, profile);
+            Native.profilesAdd(profiles, authority, profile);
         } finally {
-            Front.Native.profileFree(profile);
+            Native.profileFree(profile);
         }
     }
 
@@ -143,7 +143,7 @@ public abstract sealed class Profile
         void addTo(long profiles, byte[] authority) {
             long pointer = device.borrow();
             try {
-                Front.Native.profilesAddFixture(profiles, authority, pointer);
+                Native.profilesAddFixture(profiles, authority, pointer);
             } finally {
                 device.giveBack();
             }
@@ -153,7 +153,7 @@ public abstract sealed class Profile
         long value() {
             long pointer = device.borrow();
             try {
-                return Front.Native.profileFixture(pointer);
+                return Native.profileFixture(pointer);
             } finally {
                 device.giveBack();
             }
@@ -172,7 +172,7 @@ public abstract sealed class Profile
         long value() {
             long pointer = device.borrow();
             try {
-                return Front.Native.profileFixtureTmsh(pointer);
+                return Native.profileFixtureTmsh(pointer);
             } finally {
                 device.giveBack();
             }
@@ -186,11 +186,11 @@ public abstract sealed class Profile
 
         @Override
         void addTo(long profiles, byte[] authority) {
-            Front.Native.profilesAddDriver(profiles, authority, registration, registration.driver().verifiesTls());
+            Native.profilesAddDriver(profiles, authority, registration, registration.driver().verifiesTls());
         }
 
         @Override
-        long value() { return Front.Native.profileDriver(registration, registration.driver().verifiesTls()); }
+        long value() { return Native.profileDriver(registration, registration.driver().verifiesTls()); }
     }
 
     static final class ArchiveFile extends Profile {
@@ -204,7 +204,7 @@ public abstract sealed class Profile
 
         @Override
         void addTo(long profiles, byte[] authority) {
-            Front.Native.profilesAddArchive(profiles, authority, name, content);
+            Native.profilesAddArchive(profiles, authority, name, content);
         }
 
         @Override
@@ -224,9 +224,9 @@ public abstract sealed class Profile
             var values = new long[parts.size()];
             try {
                 for (int i = 0; i < values.length; i++) values[i] = parts.get(i).value();
-                return Front.Native.profileOrdered(values);
+                return Native.profileOrdered(values);
             } finally {
-                for (long value : values) if (value != 0) Front.Native.profileFree(value);
+                for (long value : values) if (value != 0) Native.profileFree(value);
             }
         }
     }

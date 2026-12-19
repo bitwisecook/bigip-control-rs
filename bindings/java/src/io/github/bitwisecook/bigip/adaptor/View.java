@@ -21,7 +21,7 @@ public final class View {
     private final Map<Key, Observation> objects;
     private final List<SourceDifference> differences;
     /** The native view of a load, or null. */
-    final Front.Handle handle;
+    final NativeMemory handle;
 
     /**
      * Makes a view with no native view. An adoption cannot compare with it.
@@ -39,8 +39,8 @@ public final class View {
         this.authority = Objects.requireNonNull(authority, "authority");
         this.objects = Collections.unmodifiableMap(new LinkedHashMap<>(objects));
         this.differences = List.copyOf(differences);
-        handle = pointer == 0 ? null : new Front.Handle("view", pointer, Front.Native::viewFree);
-        if (handle != null) Front.own(this, handle);
+        handle = pointer == 0 ? null : new NativeMemory("view", pointer, Native::viewFree);
+        if (handle != null) NativeMemory.own(this, handle);
     }
 
     /** {@return the authority of the device} */

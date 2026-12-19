@@ -85,13 +85,13 @@ public final class Providers {
     /** Makes the native providers, which the caller frees. */
     long open() {
         long pointer = journal.isPresent()
-            ? Front.Native.providersJournal(NativeText.encode(journal.get().toString(), "directory"))
-            : Front.Native.providersInMemory();
+            ? Native.providersJournal(NativeText.encode(journal.get().toString(), "directory"))
+            : Native.providersInMemory();
         try {
-            secrets.ifPresent(resolver -> Front.Native.providersSetSecrets(pointer, resolver));
+            secrets.ifPresent(resolver -> Native.providersSetSecrets(pointer, resolver));
             return pointer;
         } catch (RuntimeException | Error failure) {
-            Front.Native.providersFree(pointer);
+            Native.providersFree(pointer);
             throw failure;
         }
     }

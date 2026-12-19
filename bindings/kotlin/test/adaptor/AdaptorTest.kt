@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-// The front door in Kotlin: suspend calls over the fixture device, a suspend driver and resolver,
+// The adaptor in Kotlin: suspend calls over the fixture device, a suspend driver and resolver,
 // and a cancellation of a coroutine, which ends the request before the admission and stops only the
 // wait after it, and a prepared transaction. Run it with -ea and -Xcheck:jni.
 
@@ -13,12 +13,12 @@ import io.github.bitwisecook.bigip.errors.ConflictException
 import io.github.bitwisecook.bigip.errors.NotFoundException
 import io.github.bitwisecook.bigip.errors.StaleException
 import io.github.bitwisecook.bigip.errors.InvalidException
-import io.github.bitwisecook.bigip.kotlin.Adaptor
-import io.github.bitwisecook.bigip.kotlin.Driver
-import io.github.bitwisecook.bigip.kotlin.Profile
-import io.github.bitwisecook.bigip.kotlin.Providers
-import io.github.bitwisecook.bigip.kotlin.Run
-import io.github.bitwisecook.bigip.kotlin.Transaction
+import io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor
+import io.github.bitwisecook.bigip.kotlin.adaptor.Profile
+import io.github.bitwisecook.bigip.kotlin.adaptor.Providers
+import io.github.bitwisecook.bigip.kotlin.adaptor.Run
+import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
+import io.github.bitwisecook.bigip.kotlin.transport.Driver
 import io.github.bitwisecook.bigip.secret.SecretToken
 import io.github.bitwisecook.bigip.secret.SecretValue
 import io.github.bitwisecook.bigip.transport.FixtureDevice
@@ -408,5 +408,5 @@ fun main() = runBlocking {
             }
         }
     }
-    println("kotlin front: ok")
+    println("kotlin adaptor: ok")
 }

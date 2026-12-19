@@ -184,7 +184,7 @@ impl Scope<'_> {
         let read = self.class(kind, "");
         let edit = self.class(kind, "Edit");
         if kind.part_of.is_none() {
-            let transaction = self.own("io.github.bitwisecook.bigip.kotlin.Transaction");
+            let transaction = self.own("io.github.bitwisecook.bigip.kotlin.adaptor.Transaction");
             self.body.push('\n');
             comment(
                 &format!(

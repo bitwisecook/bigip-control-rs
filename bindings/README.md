@@ -36,7 +36,7 @@ each language.
 | TypeScript | [TypeScript guide](js/typescript.md) | [TSDoc declarations](js/index.d.mts) | [Example](examples.md#typescript) |
 | WebAssembly | [Browser manual](wasm/README.md) | | [Example](examples.md#webassembly) |
 | Swift | [Swift binding](swift/README.md) | | [Consumer](swift/Examples/Consumer/Sources/Consumer/main.swift) |
-| Kotlin | [Kotlin binding](kotlin/README.md) | | [Test](kotlin/test/FrontTest.kt) |
+| Kotlin | [Kotlin binding](kotlin/README.md) | | [Test](kotlin/test/adaptor/AdaptorTest.kt) |
 
 ## Management stack
 

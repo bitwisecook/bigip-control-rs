@@ -1,0 +1,112 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+package io.github.bitwisecook.bigip.adaptor;
+
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.function.LongFunction;
+import io.github.bitwisecook.bigip.transport.Callbacks;
+
+/**
+ * The native call of one wait. A cancel ends the wait: work before the admission stops, and a
+ * run that was admitted continues. The worker frees it when the native call returns.
+ */
+final class NativeCall {
+    /** Completes a future on the thread that does the native call, for the blocking API. */
+    static final Executor DIRECT = Runnable::run;
+
+    /**
+     * Platform threads for the native calls. A virtual thread in a native call stays on its carrier,
+     * so each wait is in Java and each native call is on one of these threads.
+     */
+    private static final ExecutorService WORKERS = Executors.newCachedThreadPool(
+        Thread.ofPlatform().daemon(true).name("bigip-native-", 0).factory());
+
+    private long pointer;
+
+    private NativeCall() {
+        pointer = Native.callNew();
+        if (pointer == 0) throw new IllegalStateException("The native library gave no call");
+    }
+
+    synchronized long pointer() {
+        if (pointer == 0) throw new IllegalStateException("The call is freed");
+        return pointer;
+    }
+
+    /** Ends the wait. It does nothing after the native call returns. */
+    synchronized void cancel() {
+        if (pointer != 0) Native.callCancel(pointer);
+    }
+
+    synchronized void free() {
+        if (pointer != 0) Native.callFree(pointer);
+        pointer = 0;
+    }
+
+    /**
+     * Runs a native call on a worker thread, and completes the future on the executor. The work
+     * gets the pointer of its call. When the future completes first, by a cancel, a timeout or a
+     * value of the program, the call is cancelled.
+     */
+    static <T> BigipFuture<T> start(Executor completion, LongFunction<T> work) {
+        var future = new BigipFuture<T>(completion);
+        var call = new NativeCall();
+        future.whenComplete((value, failure) -> call.cancel());
+        WORKERS.execute(() -> {
+            T value = null;
+            Throwable failure = null;
+            var cause = Callbacks.enter();
+            try {
+                value = work.apply(call.pointer());
+            } catch (Throwable thrown) {
+                failure = thrown;
+            } finally {
+                call.free();
+                failure = Callbacks.leave(cause, failure);
+            }
+            final T result = value;
+            final Throwable error = failure;
+            Runnable settle = () -> {
+                if (error != null) future.completeExceptionally(error);
+                else future.complete(result);
+            };
+            try {
+                completion.execute(settle);
+            } catch (RejectedExecutionException closed) {
+                settle.run();
+            }
+        });
+        return future;
+    }
+
+    /**
+     * Waits with {@code get}, so a virtual thread parks. It removes the {@link ExecutionException}.
+     * An interrupt cancels the call, keeps the interrupt flag and throws {@link CancellationException}.
+     */
+    static <T> T await(Future<T> future) {
+        try {
+            return future.get();
+        } catch (InterruptedException interrupted) {
+            future.cancel(false);
+            Thread.currentThread().interrupt();
+            var stopped = new CancellationException(
+                "The wait stopped. A run that was admitted continues: Transaction.run() gives it."
+                    + " A request without a run stopped before the admission");
+            stopped.initCause(interrupted);
+            throw stopped;
+        } catch (ExecutionException failed) {
+            var cause = failed.getCause();
+            if (cause instanceof RuntimeException unchecked) throw unchecked;
+            if (cause instanceof Error error) throw error;
+            throw new CompletionException(cause);
+        }
+    }
+}

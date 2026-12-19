@@ -7,9 +7,9 @@
 
 import io.github.bitwisecook.bigip.adaptor.FieldState
 import io.github.bitwisecook.bigip.errors.NotLoadedException
-import io.github.bitwisecook.bigip.kotlin.Adaptor
-import io.github.bitwisecook.bigip.kotlin.Device
-import io.github.bitwisecook.bigip.kotlin.Profile
+import io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor
+import io.github.bitwisecook.bigip.kotlin.adaptor.Device
+import io.github.bitwisecook.bigip.kotlin.adaptor.Profile
 import io.github.bitwisecook.bigip.kotlin.model.kind
 import io.github.bitwisecook.bigip.kotlin.model.ltm.edit
 import io.github.bitwisecook.bigip.kotlin.model.ltm.loadBalancingMode

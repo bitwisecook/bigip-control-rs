@@ -13,18 +13,18 @@ import java.util.concurrent.Executor;
  * limit aborts the run.
  */
 public final class AsyncPrepared implements AutoCloseable {
-    private final Front.Handle handle;
+    private final NativeMemory handle;
     private final Cleaner.Cleanable cleanable;
     private final Executor executor;
     private final AsyncRun run;
     private final Preview preview;
 
     AsyncPrepared(long pointer, Executor executor) {
-        handle = new Front.Handle("prepared transaction", pointer, Front.Native::preparedFree);
-        cleanable = Front.own(this, handle);
+        handle = new NativeMemory("prepared transaction", pointer, Native::preparedFree);
+        cleanable = NativeMemory.own(this, handle);
         this.executor = executor;
-        run = new AsyncRun(handle.use(Front.Native::preparedRun), executor);
-        preview = Front.preview(handle.use(Front.Native::preparedPreview));
+        run = new AsyncRun(handle.use(Native::preparedRun), executor);
+        preview = FromNative.preview(handle.use(Native::preparedPreview));
     }
 
     /** {@return the run. Its status is {@code prepared} until the commit or the stop} */
@@ -35,14 +35,14 @@ public final class AsyncPrepared implements AutoCloseable {
 
     /** {@return the outcome after the switch and a wait} */
     public BigipFuture<AsyncOutcome> commit() {
-        return Front.start(executor, call -> new AsyncOutcome(
-            handle.use(prepared -> Front.Native.preparedCommit(prepared, call)), executor));
+        return NativeCall.start(executor, call -> new AsyncOutcome(
+            handle.use(prepared -> Native.preparedCommit(prepared, call)), executor));
     }
 
     /** {@return the status after the run aborts before the switch and gives up the locks} */
     public BigipFuture<RunStatus> stop() {
-        return Front.start(executor, call -> Front.status(
-            handle.use(prepared -> Front.Native.preparedStop(prepared, call))));
+        return NativeCall.start(executor, call -> FromNative.status(
+            handle.use(prepared -> Native.preparedStop(prepared, call))));
     }
 
     /** Frees the native memory. It does not stop the run. A wait that is in progress ends first. */

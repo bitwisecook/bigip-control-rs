@@ -15,14 +15,14 @@ import io.github.bitwisecook.bigip.NativeText;
  * sync. More than one thread can use a device.
  */
 public final class AsyncDevice {
-    final Front.Handle handle;
+    final NativeMemory handle;
     private final Cleaner.Cleanable cleanable;
     private final String authority;
     final Executor executor;
 
     AsyncDevice(long pointer, String authority, Executor executor) {
-        handle = new Front.Handle("device", pointer, Front.Native::deviceFree);
-        cleanable = Front.own(this, handle);
+        handle = new NativeMemory("device", pointer, Native::deviceFree);
+        cleanable = NativeMemory.own(this, handle);
         this.authority = authority;
         this.executor = executor;
     }
@@ -41,8 +41,8 @@ public final class AsyncDevice {
     public Key key(String kind, String path) {
         var kindText = NativeText.encode(kind, "kind");
         var pathText = NativeText.encode(path, "path");
-        var parts = handle.use(pointer -> Front.Native.deviceKey(pointer, kindText, pathText));
-        return new Key(Front.text(parts[0]), Front.text(parts[1]));
+        var parts = handle.use(pointer -> Native.deviceKey(pointer, kindText, pathText));
+        return new Key(FromNative.text(parts[0]), FromNative.text(parts[1]));
     }
 
     /**
@@ -54,12 +54,12 @@ public final class AsyncDevice {
     public BigipFuture<View> load(LoadOptions options) {
         Objects.requireNonNull(options, "options");
         var kind = options.kind().map(text -> NativeText.encode(text, "kind")).orElse(null);
-        var kinds = Front.texts(options.keys().stream().map(Key::kind).toList(), "kind");
-        var names = Front.texts(options.keys().stream().map(Key::name).toList(), "name");
-        var follow = Front.texts(options.follow(), "link path");
+        var kinds = ToNative.texts(options.keys().stream().map(Key::kind).toList(), "kind");
+        var names = ToNative.texts(options.keys().stream().map(Key::name).toList(), "name");
+        var follow = ToNative.texts(options.follow(), "link path");
         boolean whole = options.whole();
-        return Front.start(executor, call -> Front.ownedView(
-            handle.use(pointer -> Front.Native.deviceLoad(pointer, kind, kinds, names, follow, whole, call))));
+        return NativeCall.start(executor, call -> FromNative.ownedView(
+            handle.use(pointer -> Native.deviceLoad(pointer, kind, kinds, names, follow, whole, call))));
     }
 
     /**
@@ -117,20 +117,20 @@ public final class AsyncDevice {
      */
     public BigipFuture<List<Claim>> adopt(List<Key> keys, Adoption adoption) {
         Objects.requireNonNull(adoption, "adoption");
-        var kinds = Front.texts(keys.stream().map(Key::kind).toList(), "kind");
-        var names = Front.texts(keys.stream().map(Key::name).toList(), "name");
+        var kinds = ToNative.texts(keys.stream().map(Key::kind).toList(), "kind");
+        var names = ToNative.texts(keys.stream().map(Key::name).toList(), "name");
         var owner = NativeText.encode(adoption.owner(), "owner");
-        var managed = Front.texts(adoption.managed(), "field");
+        var managed = ToNative.texts(adoption.managed(), "field");
         var actor = NativeText.encode(adoption.actor(), "actor");
         var approval = NativeText.encode(adoption.approval(), "approval");
         var expected = adoption.expected().map(view -> {
             if (view.handle == null) throw new IllegalArgumentException("The expected view is not from a load");
             return view.handle;
         });
-        return Front.start(executor, call -> Front.claims(handle.use(pointer -> expected
-            .map(view -> view.use(v -> Front.Native.deviceAdopt(pointer, kinds, names, owner, managed, actor,
+        return NativeCall.start(executor, call -> FromNative.claims(handle.use(pointer -> expected
+            .map(view -> view.use(v -> Native.deviceAdopt(pointer, kinds, names, owner, managed, actor,
                 approval, v, call)))
-            .orElseGet(() -> Front.Native.deviceAdopt(pointer, kinds, names, owner, managed, actor, approval, 0,
+            .orElseGet(() -> Native.deviceAdopt(pointer, kinds, names, owner, managed, actor, approval, 0,
                 call)))));
     }
 
@@ -141,9 +141,9 @@ public final class AsyncDevice {
      * @return the claim of each key, or empty if its object has none
      */
     public List<Optional<Claim>> claims(List<Key> keys) {
-        var kinds = Front.texts(keys.stream().map(Key::kind).toList(), "kind");
-        var names = Front.texts(keys.stream().map(Key::name).toList(), "name");
-        return Front.someClaims(handle.use(pointer -> Front.Native.deviceClaims(pointer, kinds, names)));
+        var kinds = ToNative.texts(keys.stream().map(Key::kind).toList(), "kind");
+        var names = ToNative.texts(keys.stream().map(Key::name).toList(), "name");
+        return FromNative.someClaims(handle.use(pointer -> Native.deviceClaims(pointer, kinds, names)));
     }
 
     /**
@@ -162,19 +162,19 @@ public final class AsyncDevice {
      *     final changes one
      */
     public List<Claim> relinquish(List<Key> keys, String owner, String actor, String approval) {
-        var kinds = Front.texts(keys.stream().map(Key::kind).toList(), "kind");
-        var names = Front.texts(keys.stream().map(Key::name).toList(), "name");
+        var kinds = ToNative.texts(keys.stream().map(Key::kind).toList(), "kind");
+        var names = ToNative.texts(keys.stream().map(Key::name).toList(), "name");
         var ownerText = NativeText.encode(owner, "owner");
         var actorText = NativeText.encode(actor, "actor");
         var approvalText = NativeText.encode(approval, "approval");
-        return Front.claims(handle.use(pointer -> Front.Native.deviceRelinquish(pointer, kinds, names, ownerText,
+        return FromNative.claims(handle.use(pointer -> Native.deviceRelinquish(pointer, kinds, names, ownerText,
             actorText, approvalText)));
     }
 
-    long open(byte[] requestId) { return handle.use(pointer -> Front.Native.deviceTransaction(pointer, requestId)); }
+    long open(byte[] requestId) { return handle.use(pointer -> Native.deviceTransaction(pointer, requestId)); }
 
     long restoreNative(String stored) {
         var text = NativeText.encode(stored, "stored preview");
-        return handle.use(pointer -> Front.Native.deviceRestore(pointer, text));
+        return handle.use(pointer -> Native.deviceRestore(pointer, text));
     }
 }

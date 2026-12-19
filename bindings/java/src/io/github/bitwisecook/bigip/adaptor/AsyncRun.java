@@ -8,16 +8,16 @@ import java.util.concurrent.Executor;
 
 /** The async form of {@link Run}: a durable run. A free of this object does not stop the run. */
 public final class AsyncRun {
-    private final Front.Handle handle;
+    private final NativeMemory handle;
     private final Cleaner.Cleanable cleanable;
     private final Executor executor;
     private final String id;
 
     AsyncRun(long pointer, Executor executor) {
-        handle = new Front.Handle("run", pointer, Front.Native::runFree);
-        cleanable = Front.own(this, handle);
+        handle = new NativeMemory("run", pointer, Native::runFree);
+        cleanable = NativeMemory.own(this, handle);
         this.executor = executor;
-        id = Front.text(handle.use(Front.Native::runId));
+        id = FromNative.text(handle.use(Native::runId));
     }
 
     /** {@return the run ID, which {@code adaptor.run} finds from another process} */
@@ -25,7 +25,7 @@ public final class AsyncRun {
 
     /** {@return the status, which it reads from the journal only} */
     public BigipFuture<RunStatus> status() {
-        return Front.start(executor, call -> Front.status(handle.use(run -> Front.Native.runStatus(run, call))));
+        return NativeCall.start(executor, call -> FromNative.status(handle.use(run -> Native.runStatus(run, call))));
     }
 
     /**
@@ -35,13 +35,13 @@ public final class AsyncRun {
      * @return the outcome
      */
     public BigipFuture<AsyncOutcome> outcome() {
-        return Front.start(executor, call -> new AsyncOutcome(handle.use(run -> Front.Native.runOutcome(run, call)),
+        return NativeCall.start(executor, call -> new AsyncOutcome(handle.use(run -> Native.runOutcome(run, call)),
             executor));
     }
 
     /** {@return the status after the core stops the run at the next safe point} */
     public BigipFuture<RunStatus> stop() {
-        return Front.start(executor, call -> Front.status(handle.use(run -> Front.Native.runStop(run, call))));
+        return NativeCall.start(executor, call -> FromNative.status(handle.use(run -> Native.runStop(run, call))));
     }
 
     @Override

@@ -23,6 +23,18 @@ Adaptor.open(mapOf("east-a" to Profile.driver(driver, verifiesTls = true)),
 }
 ```
 
+## Packages
+
+The packages have the layer names of the Java binding:
+
+| Package | Contents |
+|---|---|
+| `io.github.bitwisecook.bigip.kotlin.adaptor` | `Adaptor`, `Device`, `Transaction`, `Prepared`, `Run`, `Outcome`, `Profile` and `Providers` |
+| `io.github.bitwisecook.bigip.kotlin.transport` | `Driver` |
+| `io.github.bitwisecook.bigip.kotlin.secret` | `SecretResolver` |
+| `io.github.bitwisecook.bigip.kotlin.errors` | The fields of an error, and `errorOf` |
+| `io.github.bitwisecook.bigip.kotlin.model` | The generated properties of each kind |
+
 ## Generated classes
 
 Kotlin uses the generated Java classes, such as
@@ -54,7 +66,7 @@ device.transaction {
 - A `var` of an edit takes a value that is not null: call its `clear` method to
   clear it. Its getter throws `UnsupportedOperationException`, because an edit holds
   only changes.
-- `edit(key, ::PoolEdit)` edits by key. The test `test/KindsTest.kt` shows each call.
+- `edit(key, ::PoolEdit)` edits by key. The test `test/model/KindsTest.kt` shows each call.
 
 ## Rules
 
@@ -96,7 +108,7 @@ device.transaction {
   fails with `bigip.prepare.done`. `setHoldLimit(seconds)` sets how long the handle
   waits for the program before the run aborts.
 - **Errors.** A failure is an unchecked `BigipException` of the Java binding. It is
-  sealed, so a `when` can be complete. `Errors.kt` gives each field of the record as a
+  sealed, so a `when` can be complete. `errors/Errors.kt` gives each field of the record as a
   property, such as `code`, `retryAfter` (a `kotlin.time.Duration`), `operation`,
   `target`, `device`, `source` and `attempts`, with null for an absent value.
   `RefusedException.step`, `InDoubtException.lastAttempt` and
@@ -119,14 +131,14 @@ python3 tools/java_binding.py "$scratch/java" "$scratch/jni" target/debug/libbig
 coroutines=/path/to/kotlinx-coroutines-core-jvm.jar
 kotlinc -jvm-target 21 -cp "$scratch/java:$coroutines" -d "$scratch/kotlin" bindings/kotlin/src
 kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-test" \
-    bindings/kotlin/test/FrontTest.kt
+    bindings/kotlin/test/adaptor/AdaptorTest.kt
 kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-kinds" \
-    bindings/kotlin/test/KindsTest.kt
+    bindings/kotlin/test/model/KindsTest.kt
 java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
-    -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-test:/path/to/kotlin-stdlib.jar:$coroutines" FrontTestKt
+    -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-test:/path/to/kotlin-stdlib.jar:$coroutines" AdaptorTestKt
 ```
 
-The tests `test/FrontTest.kt` and `test/KindsTest.kt` show each call. Run
+The tests `test/adaptor/AdaptorTest.kt` and `test/model/KindsTest.kt` show each call. Run
 `KindsTestKt` with the classpath of `kotlin-kinds` in place of `kotlin-test`.
-`test/ErrorsTest.kt` reads the shared table of error fixtures through
+`test/errors/ErrorsTest.kt` reads the shared table of error fixtures through
 `bindings/tests/test_errors.py kotlin`.

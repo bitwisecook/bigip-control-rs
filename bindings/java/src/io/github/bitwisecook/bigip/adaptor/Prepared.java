@@ -20,10 +20,10 @@ public final class Prepared implements AutoCloseable {
     public Preview preview() { return prepared.preview(); }
 
     /** {@return the outcome after the switch and a wait} */
-    public Outcome commit() { return new Outcome(Front.await(prepared.commit())); }
+    public Outcome commit() { return new Outcome(NativeCall.await(prepared.commit())); }
 
     /** {@return the status after the run aborts before the switch and gives up the locks} */
-    public RunStatus stop() { return Front.await(prepared.stop()); }
+    public RunStatus stop() { return NativeCall.await(prepared.stop()); }
 
     /** Frees the native memory. It does not stop the run. */
     @Override

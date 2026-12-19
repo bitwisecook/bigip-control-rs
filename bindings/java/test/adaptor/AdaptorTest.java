@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-// The front door in Java: an adaptor, a device, a load, and a transaction with its run and
+// The adaptor in Java: an adaptor, a device, a load, and a transaction with its run and
 // outcome, and a prepared transaction, over the fixture device. Run it with -ea and -Xcheck:jni.
 
 import java.nio.file.Files;
@@ -46,7 +46,7 @@ import io.github.bitwisecook.bigip.transport.RestDriver;
 import io.github.bitwisecook.bigip.transport.RestRequest;
 import io.github.bitwisecook.bigip.transport.RestResponse;
 
-public class FrontTest {
+public class AdaptorTest {
     static final String POOL = "/P/checkout";
     static final String WEB1 = "/P/web1:8443";
     static final String WEB2 = "/P/web2:8443";
@@ -69,7 +69,7 @@ public class FrontTest {
         anAdoptionIsAClaimInTheJournalAndWritesNothing();
         aClaimBlocksAnotherOwnerUntilItIsRelinquished();
         anAdoptionNeedsTheObjectAsReviewed();
-        System.out.println("front: ok");
+        System.out.println("adaptor: ok");
     }
 
     static void assertionsOn() {

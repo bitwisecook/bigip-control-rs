@@ -1,115 +1,194 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-#include "io_github_bitwisecook_bigip_profile_RuleTiming_Native.h"
-#include "statistics.h"
+#include "io_github_bitwisecook_bigip_adaptor_Native.h"
+#include "arena.h"
+#include "callback.h"
 
-static jobject timing_result(JNIEnv *env, const bigip_rule_timing *timing) {
-    size_t count = bigip_rule_timing_event_count(timing);
-    if (count > INT_MAX) {
-        jni_throw(env, "java/lang/IllegalArgumentException", "Too many BIG-IP timing rows");
-        return NULL;
-    }
-    jclass result = (*env)->FindClass(env, "io/github/bitwisecook/bigip/profile/RuleTiming$NativeTiming");
-    if (result == NULL) return NULL;
-    jmethodID constructor = (*env)->GetMethodID(env, result, "<init>", "([J[[B[[J[B)V");
-    if (constructor == NULL) return NULL;
-    jclass byte_array = (*env)->FindClass(env, "[B");
-    if (byte_array == NULL) return NULL;
-    jclass long_array = (*env)->FindClass(env, "[J");
-    if (long_array == NULL) return NULL;
-    jobjectArray names = (*env)->NewObjectArray(env, (jsize)count, byte_array, NULL);
-    if (names == NULL) return NULL;
-    jobjectArray counters = (*env)->NewObjectArray(env, (jsize)count, long_array, NULL);
-    if (counters == NULL) return NULL;
-    bigip_optional_counter generation = bigip_rule_timing_generation(timing);
-    jlongArray revision = counter_array(env, &generation, 1);
-    if (revision == NULL) return NULL;
-    bigip_bytes warning;
-    jbyteArray message = bigip_rule_timing_warning(timing, &warning) ? optional_text(env, warning) : NULL;
-    if ((*env)->ExceptionCheck(env)) return NULL;
-    for (size_t i = 0; i < count; ++i) {
-        bigip_timing_event row;
-        if (!bigip_rule_timing_event(timing, i, &row)) {
-            jni_throw(env, "java/lang/IllegalStateException", "Invalid BIG-IP timing row index");
-            return NULL;
+// Profiles.
+
+/* Gives a request to the driver of the program. Every failure is "no answer". */
+static bool send_request(void *context, const bigip_rest_message *request, bigip_rest_answer *answer) {
+    const java_callback *callback = context;
+    bool attached = false;
+    JNIEnv *env = attach(callback, &attached);
+    if (env == NULL) return false;
+    bool sent = false;
+    if ((*env)->PushLocalFrame(env, 8) == JNI_OK) {
+        jobjectArray parts = jni_text_array(env, 3 + 2 * request->header_count);
+        jni_set_text(env, parts, 0, request->method);
+        jni_set_text(env, parts, 1, request->target);
+        set_bytes(env, parts, 2, request->body);
+        for (size_t i = 0; i < request->header_count; ++i) {
+            set_bytes(env, parts, 3 + 2 * i, request->headers[i].name);
+            set_bytes(env, parts, 4 + 2 * i, request->headers[i].value);
         }
-        const bigip_optional_counter fields[] = {row.priority, row.executions, row.failures, row.aborts,
-            row.min_cycles, row.avg_cycles, row.max_cycles};
-        jbyteArray name = jni_bytes(env, row.event.data, row.event.length);
-        if (name == NULL) return NULL;
-        jlongArray values = counter_array(env, fields, sizeof(fields) / sizeof(*fields));
-        if (values == NULL) return NULL;
-        (*env)->SetObjectArrayElement(env, names, (jsize)i, name);
-        if (!(*env)->ExceptionCheck(env)) (*env)->SetObjectArrayElement(env, counters, (jsize)i, values);
-        (*env)->DeleteLocalRef(env, name);
-        (*env)->DeleteLocalRef(env, values);
-        if ((*env)->ExceptionCheck(env)) return NULL;
+        if (parts != NULL && !(*env)->ExceptionCheck(env)) {
+            sent = (*env)->CallStaticBooleanMethod(env, callback->type, callback->method, callback->registration,
+                                                   HANDLE(answer), parts) == JNI_TRUE;
+        }
+        (*env)->PopLocalFrame(env, NULL);
     }
-    return (*env)->NewObject(env, result, constructor, revision, names, counters, message);
+    if ((*env)->ExceptionCheck(env)) {
+        (*env)->ExceptionClear(env); // only the JVM can throw here, for example because it has no memory
+        sent = false;
+    }
+    detach(callback, attached);
+    return sent;
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_profile_RuleTiming_00024Native_parse(
-    JNIEnv *env, jclass type, jbyteArray rule, jbyteArray document
-) {
-    char *path = jni_copy_text(env, rule);
-    if (path == NULL) return NULL;
-    jsize length = (*env)->GetArrayLength(env, document);
-    jbyte *data = length == 0 ? NULL : (*env)->GetByteArrayElements(env, document, NULL);
-    if (length != 0 && data == NULL) {
-        free(path);
-        return NULL;
-    }
-    char *error = NULL;
-    const bigip_rule_timing *timing = bigip_parse_rule_timing(path,
-        (bigip_bytes){(const uint8_t *)data, (size_t)length}, &error);
-    if (data != NULL) (*env)->ReleaseByteArrayElements(env, document, data, JNI_ABORT);
-    free(path);
-    if (timing == NULL) {
-        jni_fail(env, type, error);
-        return NULL;
-    }
-    jobject result = timing_result(env, timing);
-    bigip_rule_timing_free(timing);
-    return result;
+JNIEXPORT jlong NATIVE(profilesNew)(JNIEnv *env, jclass type) {
+    (void)type;
+    bigip_profiles *profiles = bigip_profiles_new();
+    if (profiles == NULL) jni_throw(env, "java/lang/OutOfMemoryError", "BIG-IP profiles");
+    return HANDLE(profiles);
 }
 
-static jobject sample_result(JNIEnv *env, const bigip_timing_sample *sample) {
-    bigip_timing_device identity;
-    if (!bigip_timing_sample_device(sample, &identity)) {
-        jni_throw(env, "java/lang/IllegalStateException", "Missing timing device identity");
-        return NULL;
-    }
-    jclass result = (*env)->FindClass(env, "io/github/bitwisecook/bigip/profile/RuleTiming$NativeSample");
-    if (result == NULL) return NULL;
-    jmethodID constructor = (*env)->GetMethodID(env, result, "<init>",
-        "([B[B[BLio/github/bitwisecook/bigip/profile/RuleTiming$NativeTiming;)V");
-    if (constructor == NULL) return NULL;
-    jbyteArray member = jni_bytes(env, identity.member.data, identity.member.length);
-    if (member == NULL) return NULL;
-    jbyteArray version = jni_bytes(env, identity.version.data, identity.version.length);
-    if (version == NULL) return NULL;
-    jbyteArray build = jni_bytes(env, identity.build.data, identity.build.length);
-    if (build == NULL) return NULL;
-    jobject timing = timing_result(env, bigip_timing_sample_rule(sample));
-    if (timing == NULL) return NULL;
-    return (*env)->NewObject(env, result, constructor, member, version, build, timing);
+JNIEXPORT void NATIVE(profilesFree)(JNIEnv *env, jclass type, jlong profiles) {
+    (void)env;
+    (void)type;
+    bigip_profiles_free(POINTER(bigip_profiles, profiles));
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_profile_RuleTiming_00024Native_sample(
-    JNIEnv *env, jclass type, jlong session, jbyteArray rule
-) {
-    char *path = jni_copy_text(env, rule);
-    if (path == NULL) return NULL;
-    bigip_timing_status status;
-    char *error = NULL;
-    const bigip_timing_sample *sample = bigip_session_sample_rule_timing(
-        (const bigip_session *)(intptr_t)session, path, &status, &error);
-    free(path);
-    if (sample == NULL) {
-        fail_sample(env, type, status, error);
-        return NULL;
+JNIEXPORT void NATIVE(profilesAddFixture)(JNIEnv *env, jclass type, jlong profiles, jbyteArray authority,
+                                         jlong fixture) {
+    (void)type;
+    char *name = jni_copy_text(env, authority);
+    bigip_error *error = NULL;
+    if (name != NULL && bigip_profiles_add_fixture(POINTER(bigip_profiles, profiles), name,
+                                                   POINTER(bigip_fixture_device, fixture), &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
     }
-    jobject result = sample_result(env, sample);
-    bigip_timing_sample_free(sample);
-    return result;
+    free(name);
+}
+
+JNIEXPORT void NATIVE(profilesAddDriver)(JNIEnv *env, jclass type, jlong profiles, jbyteArray authority,
+                                        jobject registration, jboolean verifies) {
+    (void)type;
+    char *name = jni_copy_text(env, authority);
+    java_callback *callback = name == NULL ? NULL
+        : make_callback(env, "send", "(Ljava/lang/Object;J[[B)Z", registration);
+    if (callback == NULL) {
+        free(name);
+        return;
+    }
+    char *message = NULL;
+    const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, callback, release_callback, &message);
+    if (driver == NULL) {
+        release_callback(callback);
+        fail_with(env, message);
+        free(name);
+        return;
+    }
+    bigip_rest_driver_set_verifies_tls(driver, verifies == JNI_TRUE);
+    bigip_error *error = NULL;
+    if (bigip_profiles_add_driver(POINTER(bigip_profiles, profiles), name, driver, &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+    }
+    bigip_rest_driver_free(driver); // the profiles keep their own copy
+    free(name);
+}
+
+JNIEXPORT void NATIVE(profilesAddArchive)(JNIEnv *env, jclass type, jlong profiles, jbyteArray authority,
+                                         jbyteArray name, jbyteArray content) {
+    (void)type;
+    char *place = jni_copy_text(env, authority);
+    char *file = place == NULL ? NULL : jni_copy_text(env, name);
+    jbyte *bytes = file == NULL ? NULL : (*env)->GetByteArrayElements(env, content, NULL);
+    if (bytes != NULL) {
+        const bigip_bytes data = {(const uint8_t *)bytes, (size_t)(*env)->GetArrayLength(env, content)};
+        bigip_error *error = NULL;
+        const bigip_result result = bigip_profiles_add_archive(POINTER(bigip_profiles, profiles), place, file,
+                                                               data, &error);
+        (*env)->ReleaseByteArrayElements(env, content, bytes, JNI_ABORT);
+        if (result != BIGIP_SUCCEEDED) throw_error(env, error);
+    }
+    free(place);
+    free(file);
+}
+
+JNIEXPORT jlong NATIVE(profileFixture)(JNIEnv *env, jclass type, jlong fixture) {
+    (void)type;
+    bigip_profile *profile = NULL;
+    bigip_error *error = NULL;
+    if (bigip_profile_fixture(POINTER(bigip_fixture_device, fixture), &profile, &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+        return 0;
+    }
+    return HANDLE(profile);
+}
+
+JNIEXPORT jlong NATIVE(profileFixtureTmsh)(JNIEnv *env, jclass type, jlong fixture) {
+    (void)type;
+    bigip_profile *profile = NULL;
+    bigip_error *error = NULL;
+    if (bigip_profile_fixture_tmsh(POINTER(bigip_fixture_device, fixture), &profile, &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+        return 0;
+    }
+    return HANDLE(profile);
+}
+
+JNIEXPORT jlong NATIVE(profileDriver)(JNIEnv *env, jclass type, jobject registration, jboolean verifies) {
+    (void)type;
+    java_callback *callback = make_callback(env, "send", "(Ljava/lang/Object;J[[B)Z", registration);
+    if (callback == NULL) return 0;
+    char *message = NULL;
+    const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, callback, release_callback, &message);
+    if (driver == NULL) {
+        release_callback(callback);
+        fail_with(env, message);
+        return 0;
+    }
+    bigip_rest_driver_set_verifies_tls(driver, verifies == JNI_TRUE);
+    bigip_profile *profile = NULL;
+    bigip_error *error = NULL;
+    if (bigip_profile_driver(driver, &profile, &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+        profile = NULL;
+    }
+    bigip_rest_driver_free(driver); // the profile keeps its own copy
+    return HANDLE(profile);
+}
+
+JNIEXPORT jlong NATIVE(profileOrdered)(JNIEnv *env, jclass type, jlongArray parts) {
+    (void)type;
+    const jsize count = (*env)->GetArrayLength(env, parts);
+    jlong *values = count == 0 ? NULL : (*env)->GetLongArrayElements(env, parts, NULL);
+    if (count != 0 && values == NULL) return 0;
+    const bigip_profile **pointers = count == 0 ? NULL : calloc((size_t)count, sizeof(*pointers));
+    if (count != 0 && pointers == NULL) {
+        (*env)->ReleaseLongArrayElements(env, parts, values, JNI_ABORT);
+        jni_throw(env, "java/lang/OutOfMemoryError", "BIG-IP profiles");
+        return 0;
+    }
+    for (jsize i = 0; i < count; ++i) pointers[i] = POINTER(const bigip_profile, values[i]);
+    if (values != NULL) (*env)->ReleaseLongArrayElements(env, parts, values, JNI_ABORT);
+    static const bigip_profile *const none[1] = {NULL};
+    bigip_profile *profile = NULL;
+    bigip_error *error = NULL;
+    // An empty list gives a valid array: the open refuses it with bigip.profile.drivers.
+    if (bigip_profile_ordered(count == 0 ? none : pointers, (size_t)count, &profile, &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+        profile = NULL;
+    }
+    free(pointers);
+    return HANDLE(profile);
+}
+
+JNIEXPORT void NATIVE(profileFree)(JNIEnv *env, jclass type, jlong profile) {
+    (void)env;
+    (void)type;
+    bigip_profile_free(POINTER(bigip_profile, profile));
+}
+
+JNIEXPORT void NATIVE(profilesAdd)(JNIEnv *env, jclass type, jlong profiles, jbyteArray authority, jlong profile) {
+    (void)type;
+    char *name = jni_copy_text(env, authority);
+    bigip_error *error = NULL;
+    if (name != NULL && bigip_profiles_add(POINTER(bigip_profiles, profiles), name,
+                                           POINTER(const bigip_profile, profile), &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+    }
+    free(name);
 }
