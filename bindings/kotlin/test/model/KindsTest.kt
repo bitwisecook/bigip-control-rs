@@ -9,7 +9,8 @@ import io.github.bitwisecook.bigip.adaptor.FieldState
 import io.github.bitwisecook.bigip.errors.NotLoadedException
 import io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor
 import io.github.bitwisecook.bigip.kotlin.adaptor.Device
-import io.github.bitwisecook.bigip.kotlin.adaptor.Profile
+import io.github.bitwisecook.bigip.kotlin.driver.RestDriver
+import io.github.bitwisecook.bigip.kotlin.transport.Connection
 import io.github.bitwisecook.bigip.kotlin.model.kind
 import io.github.bitwisecook.bigip.kotlin.model.ltm.edit
 import io.github.bitwisecook.bigip.kotlin.model.ltm.loadBalancingMode
@@ -48,7 +49,7 @@ fun fixture(): FixtureDevice = FixtureDevice.pool(POOL, linkedMapOf(WEB1 to 2L, 
 
 suspend fun <T> withDevice(block: suspend (FixtureDevice, Device) -> T): T =
     fixture().use { lab ->
-        Adaptor.open(mapOf("east-a" to Profile.fixture(lab))).use { adaptor -> block(lab, adaptor.device("east-a")) }
+        Adaptor.open(mapOf("east-a" to RestDriver(Connection.fixture(lab)))).use { adaptor -> block(lab, adaptor.device("east-a")) }
     }
 
 suspend fun checkout(device: Device): Pool {

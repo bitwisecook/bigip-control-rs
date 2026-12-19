@@ -14,11 +14,15 @@ import io.github.bitwisecook.bigip.errors.NotFoundException
 import io.github.bitwisecook.bigip.errors.StaleException
 import io.github.bitwisecook.bigip.errors.InvalidException
 import io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor
-import io.github.bitwisecook.bigip.kotlin.adaptor.Profile
 import io.github.bitwisecook.bigip.kotlin.adaptor.Providers
 import io.github.bitwisecook.bigip.kotlin.adaptor.Run
 import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
-import io.github.bitwisecook.bigip.kotlin.transport.Driver
+import io.github.bitwisecook.bigip.kotlin.driver.ArchiveDriver
+import io.github.bitwisecook.bigip.kotlin.driver.Driver
+import io.github.bitwisecook.bigip.kotlin.driver.RestDriver
+import io.github.bitwisecook.bigip.kotlin.driver.TmshDriver
+import io.github.bitwisecook.bigip.kotlin.transport.Connection
+import io.github.bitwisecook.bigip.kotlin.transport.Exchange
 import io.github.bitwisecook.bigip.secret.SecretToken
 import io.github.bitwisecook.bigip.secret.SecretValue
 import io.github.bitwisecook.bigip.transport.FixtureDevice
@@ -57,10 +61,10 @@ inline fun <reified T : Throwable> expect(block: () -> Unit): T {
 }
 
 /**
- * A suspend driver: it gives each request to the fixture. After [arm], it holds the next read or
+ * A suspend exchange: it gives each request to the fixture. After [arm], it holds the next read or
  * write until [release]. A held read comes before the admission, and a held write after it.
  */
-class Forward(private val device: FixtureDevice) : Driver {
+class Forward(private val device: FixtureDevice) : Exchange {
     val calls = AtomicInteger()
     val writes = AtomicInteger()
     private val armed = AtomicBoolean()
@@ -104,7 +108,7 @@ suspend fun waitForRun(tx: Transaction): Run {
 
 suspend fun aLoadAndATransactionBlock() {
     fixture().use { lab ->
-        Adaptor.open(mapOf("east-a" to Profile.fixture(lab))).use { adaptor ->
+        Adaptor.open(mapOf("east-a" to RestDriver(Connection.fixture(lab)))).use { adaptor ->
             val device = adaptor.device("east-a")
             check(device.authority == "east-a")
             val pool = device.key("ltm/pool", POOL)
@@ -143,7 +147,7 @@ suspend fun aSuspendDriverCarriesASecret() {
             val providers = Providers.inMemory().secrets { lookup ->
                 if (lookup.location() == "probe-v1") SecretValue.of("dummy-one") else null
             }
-            Adaptor.open(mapOf("east-a" to Profile.driver(driver, verifiesTls = true)), providers).use { adaptor ->
+            Adaptor.open(mapOf("east-a" to RestDriver(Connection.exchange(driver, verifiesTls = true))), providers).use { adaptor ->
                 val device = adaptor.device("east-a")
                 val probe = device.key("ltm/monitor/http", "/P/probe")
                 val outcome = device.transaction {
@@ -168,7 +172,7 @@ suspend fun aSuspendDriverCarriesASecret() {
 suspend fun aCancellationStopsOnlyTheWait() {
     fixture().use { lab ->
         val driver = Forward(lab)
-        Adaptor.open(mapOf("east-a" to Profile.driver(driver))).use { adaptor ->
+        Adaptor.open(mapOf("east-a" to RestDriver(Connection.exchange(driver)))).use { adaptor ->
             val device = adaptor.device("east-a")
             val pool = device.key("ltm/pool", POOL)
             device.transaction("late") {
@@ -194,7 +198,7 @@ suspend fun expectNoRun(lab: FixtureDevice, driver: Forward, tx: Transaction) {
 suspend fun aCancellationBeforeTheAdmissionEndsTheRequest() {
     fixture().use { lab ->
         val driver = Forward(lab)
-        Adaptor.open(mapOf("east-a" to Profile.driver(driver))).use { adaptor ->
+        Adaptor.open(mapOf("east-a" to RestDriver(Connection.exchange(driver)))).use { adaptor ->
             val device = adaptor.device("east-a")
             val pool = device.key("ltm/pool", POOL)
             device.transaction("early-timeout") {
@@ -225,7 +229,7 @@ suspend fun aCancellationBeforeTheAdmissionEndsTheRequest() {
 
 suspend fun aPreparedTransactionSwitchesOnCommitOrStops() {
     fixture().use { lab ->
-        Adaptor.open(mapOf("east-a" to Profile.fixture(lab))).use { adaptor ->
+        Adaptor.open(mapOf("east-a" to RestDriver(Connection.fixture(lab)))).use { adaptor ->
             lab.addPortal("/P/portal")
             val device = adaptor.device("east-a")
             val pool = device.key("ltm/pool", POOL)
@@ -264,7 +268,7 @@ suspend fun aPreparedTransactionSwitchesOnCommitOrStops() {
 
 suspend fun anOwnerThatTrafficUsesChangesByCopyOrInPlace() {
     fixture().use { lab ->
-        Adaptor.open(mapOf("east-a" to Profile.fixture(lab))).use { adaptor ->
+        Adaptor.open(mapOf("east-a" to RestDriver(Connection.fixture(lab)))).use { adaptor ->
             lab.addPortal("/P/portal")
             lab.serve("/P/vs", "/P/portal")
             val device = adaptor.device("east-a")
@@ -296,10 +300,10 @@ suspend fun anOwnerThatTrafficUsesChangesByCopyOrInPlace() {
     }
 }
 
-suspend fun anOrderedProfileReadsAndWritesThroughItsFirstDriver() {
+suspend fun aListOfDriversReadsAndWritesThroughItsFirstDriver() {
     fixture().use { lab ->
         val driver = Forward(lab)
-        Adaptor.open(mapOf("east-a" to Profile.ordered(listOf(Profile.tmsh(lab), Profile.driver(driver))))).use { adaptor ->
+        Adaptor.open(mapOf("east-a" to listOf(TmshDriver(Connection.fixture(lab)), RestDriver(Connection.exchange(driver))))).use { adaptor ->
             val device = adaptor.device("east-a")
             val pool = device.key("ltm/pool", POOL)
 
@@ -328,10 +332,10 @@ suspend fun anOrderedProfileReadsAndWritesThroughItsFirstDriver() {
             outcome.acceptOrdered()
         }
         check(expect<BigipException> {
-            Adaptor.open(mapOf("east-a" to Profile.ordered(listOf(Profile.fixture(lab), Profile.archive("a.scf", ByteArray(0))))))
-        }.code() == "bigip.profile.drivers")
-        check(expect<BigipException> { Adaptor.open(mapOf("east-a" to Profile.ordered(emptyList()))) }.code() ==
-            "bigip.profile.drivers")
+            Adaptor.open(mapOf("east-a" to listOf(RestDriver(Connection.fixture(lab)), ArchiveDriver(Connection.bytes("a.scf", ByteArray(0))))))
+        }.code() == "bigip.adaptor.drivers")
+        check(expect<BigipException> { Adaptor.open(mapOf("east-a" to emptyList<Driver>())) }.code() ==
+            "bigip.adaptor.drivers")
     }
 }
 
@@ -339,14 +343,14 @@ suspend fun anAdoptionClaimsAndBlocksAnotherOwner() {
     val journal = java.nio.file.Files.createTempDirectory("bigip-kotlin-adopt")
     fixture().use { lab ->
         val before = lab.writes()
-        Adaptor.open(mapOf("east-a" to Profile.fixture(lab)), Providers.journal(journal)).use { adaptor ->
+        Adaptor.open(mapOf("east-a" to RestDriver(Connection.fixture(lab))), Providers.journal(journal)).use { adaptor ->
             val device = adaptor.device("east-a")
             val pool = device.key("ltm/pool", POOL)
             val review = device.load(pool)
             val (claim) = device.adopt(listOf(pool), "shop", "ops", "CHG-1", listOf("members"), review)
             check(claim.owner() == "shop" && claim.managed() == listOf("members") && claim.key() == pool)
             check(claim.actor() == "ops" && claim.approval() == "CHG-1" && claim.revision().isPresent)
-            Adaptor.open(mapOf("east-a" to Profile.fixture(lab)), Providers.journal(journal)).use { later ->
+            Adaptor.open(mapOf("east-a" to RestDriver(Connection.fixture(lab))), Providers.journal(journal)).use { later ->
                 check(later.device("east-a").claims(listOf(pool)) == listOf(claim))
             }
             check(lab.writes() == before) { "an adoption writes nothing" }
@@ -384,7 +388,7 @@ suspend fun anAdoptionClaimsAndBlocksAnotherOwner() {
 fun main() = runBlocking {
     aLoadAndATransactionBlock()
     anAdoptionClaimsAndBlocksAnotherOwner()
-    anOrderedProfileReadsAndWritesThroughItsFirstDriver()
+    aListOfDriversReadsAndWritesThroughItsFirstDriver()
     aPreparedTransactionSwitchesOnCommitOrStops()
     anOwnerThatTrafficUsesChangesByCopyOrInPlace()
     aSuspendDriverCarriesASecret()
@@ -392,7 +396,7 @@ fun main() = runBlocking {
     aCancellationBeforeTheAdmissionEndsTheRequest()
     fixture().use { lab ->
         val driver = Forward(lab)
-        Adaptor.open(mapOf("east-a" to Profile.driver(driver))).use { adaptor ->
+        Adaptor.open(mapOf("east-a" to RestDriver(Connection.exchange(driver)))).use { adaptor ->
             val device = adaptor.device("east-a")
             val pool = device.key("ltm/pool", POOL)
             device.transaction("job") {
