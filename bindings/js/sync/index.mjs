@@ -6,12 +6,19 @@
 // It accepts only sync drivers and resolvers, and runs them on that thread while it waits.
 
 import "../adaptor/native.mjs";
-import { OpenAdaptor, dispose } from "../adaptor/front.mjs";
+import { dispose } from "../adaptor/call.mjs";
+import { OpenAdaptor } from "../adaptor/open-adaptor.mjs";
 
-export {
-  Claim, Device, FixtureDevice, Key, ObservedObject, Outcome, Pending, Prepared, Preview, Profile, Providers, Run,
-  Transaction, View,
-} from "../adaptor/front.mjs";
+export { Claim } from "../adaptor/claim.mjs";
+export { Device } from "../adaptor/device.mjs";
+export { FixtureDevice } from "../adaptor/fixture.mjs";
+export { Key } from "../adaptor/key.mjs";
+export { Preview } from "../adaptor/preview.mjs";
+export { Profile } from "../adaptor/profile.mjs";
+export { Providers } from "../adaptor/providers.mjs";
+export { Outcome, Run } from "../adaptor/run.mjs";
+export { Pending, Prepared, Transaction } from "../adaptor/transaction.mjs";
+export { ObservedObject, View } from "../adaptor/view.mjs";
 export {
   BigipError, CancelledError, ConflictError, DeadlineError, DeniedError, ExhaustedError, InDoubtError,
   IntegrityError, InternalError, InvalidError, InvalidRangeError, LostRaceError, MissingInputError, NotFoundError, NotLoadedError,

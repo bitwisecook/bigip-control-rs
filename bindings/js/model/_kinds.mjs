@@ -21,9 +21,10 @@
 // absent value never looks empty. Each field is a getter on the prototype, and each object is frozen: there are no
 // proxies and no dynamic properties.
 
-import { nativeFront } from "../adaptor/native.mjs";
+import { nativeAdaptor } from "../adaptor/native.mjs";
 import { makeError } from "../adaptor/errors.mjs";
-import { Key, ObservedObject } from "../adaptor/front.mjs";
+import { Key } from "../adaptor/key.mjs";
+import { ObservedObject } from "../adaptor/view.mjs";
 
 function notLoaded(kind, field, why) {
   return makeError({
@@ -220,7 +221,7 @@ function classOf(part, suffix = "") {
 }
 
 function interfaceOf(module) {
-  const [error, json] = nativeFront().interfaceModule(module);
+  const [error, json] = nativeAdaptor().interfaceModule(module);
   if (error !== null) throw makeError(error);
   return JSON.parse(json);
 }

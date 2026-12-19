@@ -6,6 +6,7 @@
 #include <node_api.h>
 #include <pthread.h>
 #include <stdlib.h>
+#include <string.h>
 #include "bigip.h"
 
 /*
@@ -251,12 +252,31 @@ static napi_value invoke(napi_env env, napi_callback_info info) {
     return promise;
 }
 
-#include "front.c"
+/*
+ * The adaptor over bigip/control.h: an adaptor, its devices, views, transactions, prepared
+ * transactions, runs and outcomes. This file includes each part in the order of use, so that the
+ * module stays one translation unit.
+ */
+#include "argument.c"
+#include "handle.c"
+#include "value.c"
+#include "callback.c"
+#include "job.c"
+#include "profile.c"
+#include "adaptor.c"
+#include "device.c"
+#include "claim.c"
+#include "transaction.c"
+#include "run.c"
+#include "fixture.c"
+#include "model.c"
+#include "error.c"
+#include "exports.c"
 
 NAPI_MODULE_INIT() {
     napi_value function;
     if (napi_create_function(env, "invoke", NAPI_AUTO_LENGTH, invoke, NULL, &function) != napi_ok ||
-        napi_set_named_property(env, exports, "invoke", function) != napi_ok || !front_init(env, exports)) {
+        napi_set_named_property(env, exports, "invoke", function) != napi_ok || !adaptor_init(env, exports)) {
         return NULL;
     }
     return exports;

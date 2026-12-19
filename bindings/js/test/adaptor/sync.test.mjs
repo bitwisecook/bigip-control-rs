@@ -13,7 +13,7 @@ import {
   StaleError, UnsupportedError, WaitTimeoutError,
 } from "../../sync/index.mjs";
 
-// The front door needs the native module, which tools/node_binding.py builds.
+// The adaptor needs the native module, which tools/node_binding.py builds.
 let skip = false;
 try {
   FixtureDevice.withPool("/P/x", [["/P/y:80", 1]]);

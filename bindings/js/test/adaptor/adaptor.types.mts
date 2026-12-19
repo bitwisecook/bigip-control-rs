@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-// The types of the front door in both entries. `tsc` checks this file, and `node` runs it.
+// The types of the adaptor in both entries. `tsc` checks this file, and `node` runs it.
 
 import {
   Adaptor, BigipError, FixtureDevice, InDoubtError, InvalidError, Pending, Profile, Providers, RefusedError, SecretToken,
@@ -188,4 +188,4 @@ const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
   });
   check(syncClaims[0].managed.length === 0, "the sync entry adopts the full object");
 }
-console.log("front types: ok");
+console.log("adaptor types: ok");

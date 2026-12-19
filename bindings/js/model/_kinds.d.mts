@@ -4,7 +4,8 @@
 // The base of the generated classes of the model. Each generated module, such as `bigip-control/model/ltm`, has
 // classes that extend these.
 
-import type { Field, Key, ObservedObject, View } from "../adaptor/front.mjs";
+import type { Key } from "../adaptor/key.mjs";
+import type { Field, ObservedObject, View } from "../adaptor/view.mjs";
 
 /** What a program can do with the objects of a kind. */
 export type Access = "manage" | "read" | "refer";

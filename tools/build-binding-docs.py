@@ -42,14 +42,18 @@ MANUAL_FOLDERS = ("bindings", "crates/control/docs", "docs/guides")
 SITE_FOLDERS = {"coverage", "reference", "rustdoc", PYTHON_MANUAL, TCL_MANUAL, GO_MANUAL,
                 *(folder for folder, _ in native_binding_docs.NATIVE.values())}
 REFERENCE_LANGUAGES = render_tcl_reference.MANAGED_REFERENCE_LANGUAGES
-# The modules of the JavaScript binding: the front door, then the folder of each layer.
+# The modules of the JavaScript binding: the main entry, then the folder of each layer. The adaptor has one module
+# for each type.
+JS_ADAPTOR_TYPES = ("errors", "key", "view", "claim", "preview", "run", "transaction", "device", "fixture", "profile",
+                    "providers")
 JS_MODULES = ("index", "client", "errors", "internal", "transport/index", "transport/transport", "driver/index",
               "driver/rest", "driver/tmsh", "driver/declared", "model/index", "adaptor/index", "adaptor/adaptor",
+              *(f"adaptor/{name}" for name in (*JS_ADAPTOR_TYPES, "call", "open-adaptor")),
               "application/index", "application/application", "estate/index", "estate/estate", "secret/index",
               "secret/secret", "profile/index", "profile/profile")
 JS_DECLARATIONS = ("index", "client", "transport/index", "driver/index", "driver/rest", "driver/tmsh",
-                   "driver/declared", "model/index", "adaptor/index", "application/index", "estate/index",
-                   "secret/index", "profile/index")
+                   "driver/declared", "model/index", "adaptor/index", *(f"adaptor/{name}" for name in JS_ADAPTOR_TYPES),
+                   "application/index", "estate/index", "secret/index", "profile/index")
 MANUALS = {
     "rust": ("crates/control/docs/index.html", "crates/control/docs", "reference/rust", "rustdoc"),
     "python": ("bindings/python/docs/index.html", "bindings/python/docs", "reference/python", PYTHON_MANUAL),

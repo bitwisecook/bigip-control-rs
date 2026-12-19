@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.docs.json",
-  "files": ["test/index.types.mts", "browser.d.mts", "test/driver/rest.fixture.mts", "examples/adaptor/archive.mts", "examples/driver/rest.mts", "examples/driver/tmsh.mts", "examples/driver/tmsh_change.mts", "examples/driver/rest_target.mts", "test/adaptor/front.types.mts", "sync/index.d.mts", "test/model/kinds.types.mts"],
+  "files": ["test/index.types.mts", "browser.d.mts", "test/driver/rest.fixture.mts", "examples/adaptor/archive.mts", "examples/driver/rest.mts", "examples/driver/tmsh.mts", "examples/driver/tmsh_change.mts", "examples/driver/rest_target.mts", "test/adaptor/adaptor.types.mts", "sync/index.d.mts", "test/model/kinds.types.mts"],
   "include": ["model/*.d.mts"]
 }

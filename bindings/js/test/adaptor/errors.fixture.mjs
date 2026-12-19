@@ -8,7 +8,7 @@
 
 import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
-import { nativeFront } from "../../adaptor/native.mjs";
+import { nativeAdaptor } from "../../adaptor/native.mjs";
 import { makeError } from "../../adaptor/errors.mjs";
 import { BigipError, InDoubtError, isBigipError, isRetryable } from "../../adaptor/index.mjs";
 
@@ -25,7 +25,7 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
   if (line.trim() === "") continue;
   const tab = line.indexOf("\t");
   const name = line.slice(0, tab);
-  const fields = nativeFront().errorFromRecord(line.slice(tab + 1));
+  const fields = nativeAdaptor().errorFromRecord(line.slice(tab + 1));
   if (fields === null) throw new Error(`${name}: the library did not read the record`);
   const error = makeError(fields);
   if (!(error instanceof BigipError) || !isBigipError(error) || !(error instanceof Error)) {

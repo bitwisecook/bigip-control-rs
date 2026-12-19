@@ -1,0 +1,66 @@
+/* Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+ * SPDX-License-Identifier: MIT
+ *
+ * The functions of the native module, on its object `adaptor`, and the hub of the environment.
+ */
+
+static bool adaptor_init(napi_env env, napi_value exports) {
+    hub *self = calloc(1, sizeof *self);
+    if (self == NULL) return false;
+    pthread_mutex_init(&self->lock, NULL);
+    pthread_cond_init(&self->changed, NULL);
+    self->refs = 2; /* the environment and the wake */
+    napi_value name;
+    if (napi_create_string_utf8(env, "bigip-control queue", NAPI_AUTO_LENGTH, &name) != napi_ok ||
+        napi_create_threadsafe_function(env, NULL, NULL, name, 0, 1, self, wake_closed, self, drain, &self->wake) !=
+            napi_ok) {
+        free(self);
+        return false;
+    }
+    napi_unref_threadsafe_function(env, self->wake);
+    if (napi_set_instance_data(env, self, hub_closed, NULL) != napi_ok) {
+        hub_release(self);
+        return false;
+    }
+    static const struct {
+        const char *name;
+        napi_callback function;
+    } functions[] = {
+        {"adaptorOpen", adaptor_open}, {"adaptorDevice", adaptor_device}, {"adaptorRun", adaptor_run},
+        {"adaptorRecover", adaptor_recover}, {"deviceKey", device_key}, {"deviceLoad", device_load},
+        {"deviceTransaction", device_transaction}, {"deviceRestore", device_restore}, {"deviceAdopt", device_adopt},
+        {"deviceClaims", device_claims}, {"deviceRelinquish", device_relinquish}, {"txSetOwner", tx_set_owner},
+        {"txSet", tx_set},
+        {"txClear", tx_clear}, {"txPending", tx_pending}, {"txAdd", tx_add}, {"txDelete", tx_delete},
+        {"txActivation", tx_activation},
+        {"txConverge", tx_converge}, {"txSecret", tx_secret}, {"txStored", tx_stored}, {"txPreview", tx_preview},
+        {"txCheck", tx_check}, {"txRun", tx_run}, {"txLoad", tx_load}, {"txQualify", tx_qualify},
+        {"txSubmit", tx_submit}, {"txCommit", tx_commit}, {"txPrepare", tx_prepare},
+        {"txSetHoldLimit", tx_set_hold_limit}, {"preparedCommit", prepared_commit}, {"preparedStop", prepared_stop},
+        {"runStatus", run_status},
+        {"runOutcome", run_outcome}, {"runStop", run_stop}, {"outcomeRevert", outcome_revert},
+        {"outcomeRun", outcome_run}, {"txAcceptIrreversible", tx_accept_irreversible},
+        {"txForbidIrreversible", tx_forbid_irreversible}, {"outcomeAcceptIrreversible", outcome_accept_irreversible},
+        {"outcomeForbidIrreversible", outcome_forbid_irreversible}, {"txAcceptOrdered", tx_accept_ordered},
+        {"outcomeAcceptOrdered", outcome_accept_ordered}, {"close", close_handle},
+        {"slotAnswer", slot_answer}, {"slotSecret", slot_secret}, {"slotFail", slot_fail},
+        {"slotPending", slot_pending}, {"fixturePool", fixture_pool}, {"fixtureVerified", fixture_verified},
+        {"fixtureAddMonitor", fixture_add_monitor}, {"fixtureRatio", fixture_ratio},
+        {"fixtureHasPassword", fixture_has_password}, {"fixtureCounts", fixture_counts},
+        {"fixtureAddPortal", fixture_add_portal}, {"fixtureServe", fixture_serve},
+        {"fixtureVirtualProfiles", fixture_virtual_profiles}, {"fixtureLocks", fixture_locks},
+        {"fixtureAnswer", fixture_answer}, {"callNew", call_new}, {"callCancel", call_cancel},
+        {"interfaceModule", interface_module}, {"errorFromRecord", error_from_record},
+    };
+    napi_value adaptor;
+    if (napi_create_object(env, &adaptor) != napi_ok) return false;
+    for (size_t i = 0; i < sizeof functions / sizeof functions[0]; ++i) {
+        napi_value function;
+        if (napi_create_function(env, functions[i].name, NAPI_AUTO_LENGTH, functions[i].function, NULL, &function) !=
+                napi_ok ||
+            napi_set_named_property(env, adaptor, functions[i].name, function) != napi_ok) {
+            return false;
+        }
+    }
+    return napi_set_named_property(env, exports, "adaptor", adaptor) == napi_ok;
+}

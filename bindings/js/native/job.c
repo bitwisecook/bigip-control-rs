@@ -1,0 +1,420 @@
+/* Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+ * SPDX-License-Identifier: MIT
+ *
+ * Each call that does I/O runs on its own thread, not on a thread of libuv: a driver of the
+ * program can need those, for example for `fs` or `dns`. It takes a bigip_call, or null:
+ *
+ * - The async form gives each call a bigip_call. An abort cancels it from the thread of the
+ *   environment: before the admission the request ends, and after it only the wait ends.
+ * - The sync form gives a bigip_call with the limit of `{ timeout }`, or null for no limit.
+ * - JavaScript and each job hold a reference to the call. A job releases its reference on its
+ *   own thread, after the function of the library returns.
+ *
+ * - The async form gives a Promise. A thread-safe function takes the result back to the thread
+ *   of the environment, so the event loop never blocks.
+ * - The sync form waits on the thread of the caller, inside the native call. While it waits, it
+ *   runs the sync callbacks of the program (drivers and resolvers of the sync entry), and only
+ *   those. Other callbacks go to the event loop.
+ *
+ * A library error never throws here. A call gives [error, value], and JavaScript makes the error
+ * of its class. A wrong argument throws a TypeError.
+ */
+
+/* Jobs: one call that can do I/O. */
+
+enum {
+    OP_OPEN = 1, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE,
+    OP_STATUS, OP_OUTCOME, OP_STOP, OP_REVERT, OP_RUN, OP_RECOVER, OP_PREPARED_COMMIT, OP_PREPARED_STOP,
+    OP_ADOPT
+};
+
+typedef struct {
+    int op;
+    wait_call *call; /* or NULL: the work runs on the thread of the job, with no limit */
+    handle *subject;
+    napi_ref subject_ref;
+    arena texts;
+    /* OP_OPEN */
+    bigip_profiles *profiles;
+    const char *journal;
+    const bigip_secret_resolver *resolver;
+    /* OP_LOAD */
+    bigip_load_options load;
+    bigip_key **keys;
+    size_t key_count;
+    /* OP_RUN */
+    const char *id;
+    /* OP_ADOPT: the keys of OP_LOAD, and the view of the review, which the job holds until it ends */
+    bigip_adoption adoption;
+    handle *view;
+    napi_ref view_ref;
+    /* the result */
+    bigip_result result;
+    bigip_error *error;
+    void *out;
+    /* the async form */
+    napi_threadsafe_function queue;
+    napi_deferred deferred;
+    /* the sync form */
+    hub *hub;
+    bool done;
+} job;
+
+static void execute(job *self) {
+    void *subject = self->subject != NULL ? self->subject->ptr : NULL;
+    const bigip_call *call = call_of(self->call);
+    bigip_error **error = &self->error;
+    switch (self->op) {
+    case OP_OPEN: {
+        bigip_providers *providers = NULL;
+        if (self->journal != NULL) {
+            self->result = bigip_providers_journal(self->journal, &providers, error);
+            if (self->result != BIGIP_SUCCEEDED) return;
+        } else {
+            providers = bigip_providers_in_memory();
+        }
+        if (self->resolver != NULL) bigip_providers_set_secrets(providers, self->resolver);
+        self->result =
+            bigip_adaptor_open(self->profiles, providers, call_of(self->call), (bigip_adaptor **)&self->out, error);
+        bigip_providers_free(providers);
+        break;
+    }
+    case OP_LOAD:
+        self->result = bigip_device_load(subject, &self->load, (bigip_view **)&self->out, error);
+        break;
+    case OP_TX_LOAD:
+        self->result = bigip_transaction_load(subject, call, error);
+        break;
+    case OP_QUALIFY:
+        self->result = bigip_transaction_qualify(subject, call, (bigip_preview **)&self->out, error);
+        break;
+    case OP_SUBMIT:
+        self->result = bigip_transaction_submit(subject, call, (bigip_run **)&self->out, error);
+        break;
+    case OP_COMMIT:
+        self->result = bigip_transaction_commit(subject, call, (bigip_outcome **)&self->out, error);
+        break;
+    case OP_PREPARE:
+        self->result = bigip_transaction_prepare(subject, call, (bigip_prepared **)&self->out, error);
+        break;
+    case OP_PREPARED_COMMIT:
+        self->result = bigip_prepared_commit(subject, call, (bigip_outcome **)&self->out, error);
+        break;
+    case OP_PREPARED_STOP:
+        self->result = bigip_prepared_stop(subject, call, (bigip_run_status **)&self->out, error);
+        break;
+    case OP_STATUS:
+        self->result = bigip_run_status_of(subject, call, (bigip_run_status **)&self->out, error);
+        break;
+    case OP_OUTCOME:
+        self->result = bigip_run_outcome(subject, call, (bigip_outcome **)&self->out, error);
+        break;
+    case OP_STOP:
+        self->result = bigip_run_stop(subject, call, (bigip_run_status **)&self->out, error);
+        break;
+    case OP_REVERT:
+        self->result = bigip_outcome_revert(subject, call, (bigip_outcome **)&self->out, error);
+        break;
+    case OP_RUN:
+        self->result = bigip_adaptor_run(subject, self->id, call, (bigip_run **)&self->out, error);
+        break;
+    case OP_RECOVER:
+        self->result = bigip_adaptor_recover(subject, call, (bigip_run_statuses **)&self->out, error);
+        break;
+    case OP_ADOPT:
+        self->adoption.call = call;
+        self->adoption.expected = self->view != NULL ? self->view->ptr : NULL;
+        self->result = bigip_device_adopt(subject, (const bigip_key *const *)self->keys, self->key_count,
+                                          &self->adoption, (bigip_claims **)&self->out, error);
+        break;
+    default:
+        break;
+    }
+}
+
+/* Frees what the job holds. Without an environment, the references stay. */
+static void job_free(napi_env env, job *self) {
+    if (self->subject != NULL) {
+        if (env != NULL) {
+            release_use(self->subject);
+            napi_delete_reference(env, self->subject_ref);
+        }
+    }
+    if (self->view != NULL && env != NULL) {
+        release_use(self->view);
+        napi_delete_reference(env, self->view_ref);
+    }
+    for (size_t i = 0; i < self->key_count; ++i) bigip_key_free(self->keys[i]);
+    wait_call_release(self->call);
+    bigip_profiles_free(self->profiles);
+    bigip_secret_resolver_free(self->resolver);
+    bigip_error_free(self->error);
+    arena_free(&self->texts);
+    free(self);
+}
+
+/* The value of a finished job, on the thread of the environment. It takes the output. */
+static napi_value job_value(napi_env env, job *self) {
+    if (self->result != BIGIP_SUCCEEDED) {
+        bigip_error *error = self->error;
+        self->error = NULL;
+        if (error == NULL) {
+            napi_value nothing;
+            napi_get_null(env, &nothing);
+            return pair(env, nothing, NULL);
+        }
+        return failed(env, error);
+    }
+    void *out = self->out;
+    self->out = NULL;
+    napi_value value = NULL;
+    switch (self->op) {
+    case OP_OPEN: value = wrap(env, H_ADAPTOR, out); break;
+    case OP_LOAD: {
+        /* The view keeps the native view, for an adoption that compares with it. */
+        value = view_value(env, out);
+        napi_value kept = wrap(env, H_VIEW, out);
+        if (kept != NULL) napi_set_named_property(env, value, "handle", kept);
+        break;
+    }
+    case OP_ADOPT:
+        value = claims_value(env, out);
+        bigip_claims_free(out);
+        break;
+    case OP_QUALIFY:
+        value = preview_value(env, out);
+        bigip_preview_free(out);
+        break;
+    case OP_SUBMIT:
+    case OP_RUN: value = run_value(env, out); break;
+    case OP_PREPARE: value = prepared_value(env, out); break;
+    case OP_COMMIT:
+    case OP_OUTCOME:
+    case OP_REVERT:
+    case OP_PREPARED_COMMIT: value = outcome_value(env, out); break;
+    case OP_STATUS:
+    case OP_STOP:
+    case OP_PREPARED_STOP:
+        value = status_value(env, out);
+        bigip_run_status_free(out);
+        break;
+    case OP_RECOVER: {
+        const size_t count = bigip_run_statuses_count(out);
+        napi_create_array_with_length(env, count, &value);
+        for (size_t i = 0; i < count; ++i) {
+            napi_set_element(env, value, (uint32_t)i, status_value(env, bigip_run_statuses_at(out, i)));
+        }
+        bigip_run_statuses_free(out);
+        break;
+    }
+    default: break;
+    }
+    return pair(env, NULL, value);
+}
+
+/* The function of the library returned, so the job releases the call on its own thread. */
+static void execute_and_release(job *self) {
+    execute(self);
+    wait_call_release(self->call);
+    self->call = NULL;
+}
+
+static void *async_job(void *data) {
+    job *self = data;
+    execute_and_release(self);
+    napi_call_threadsafe_function(self->queue, self, napi_tsfn_blocking);
+    napi_release_threadsafe_function(self->queue, napi_tsfn_release);
+    return NULL;
+}
+
+/* Runs on the thread of the environment when the job ends. */
+static void job_done(napi_env env, napi_value function, void *context, void *data) {
+    (void)function;
+    (void)context;
+    job *self = data;
+    if (env == NULL) {
+        job_free(NULL, self);
+        return;
+    }
+    napi_resolve_deferred(env, self->deferred, job_value(env, self));
+    job_free(env, self);
+}
+
+static void *sync_job(void *data) {
+    job *self = data;
+    execute_and_release(self);
+    hub *owner = self->hub;
+    pthread_mutex_lock(&owner->lock);
+    self->done = true;
+    pthread_cond_broadcast(&owner->changed);
+    pthread_mutex_unlock(&owner->lock);
+    return NULL;
+}
+
+static bool start_thread(void *(*body)(void *), void *data) {
+    pthread_attr_t attributes;
+    pthread_t thread;
+    if (pthread_attr_init(&attributes) != 0) return false;
+    const bool started = pthread_attr_setdetachstate(&attributes, PTHREAD_CREATE_DETACHED) == 0 &&
+                         pthread_attr_setstacksize(&attributes, STACK_SIZE) == 0 &&
+                         pthread_create(&thread, &attributes, body, data) == 0;
+    pthread_attr_destroy(&attributes);
+    return started;
+}
+
+/* After a sync wait: the event loop runs the calls that are still in the queue. */
+static void end_pump(hub *owner) {
+    pthread_mutex_lock(&owner->lock);
+    if (--owner->pumping == 0 && owner->head != NULL && !owner->wake_closed) {
+        napi_call_threadsafe_function(owner->wake, NULL, napi_tsfn_nonblocking);
+    }
+    pthread_mutex_unlock(&owner->lock);
+}
+
+/*
+ * The sync form: the job runs on its own thread, and this thread waits. While it waits, it runs
+ * each call of a sync function of the program, inside this native call.
+ */
+static napi_value run_sync(napi_env env, job *self) {
+    hub *owner = hub_of(env);
+    self->hub = owner;
+    pthread_mutex_lock(&owner->lock);
+    ++owner->pumping;
+    pthread_mutex_unlock(&owner->lock);
+    if (!start_thread(sync_job, self)) {
+        end_pump(owner);
+        job_free(env, self);
+        napi_throw_error(env, NULL, "the system refused a new thread");
+        return NULL;
+    }
+    for (;;) {
+        pthread_mutex_lock(&owner->lock);
+        while (!self->done && owner->head == NULL) pthread_cond_wait(&owner->changed, &owner->lock);
+        const bool done = self->done && owner->head == NULL;
+        pthread_mutex_unlock(&owner->lock);
+        if (done) break;
+        slot *next = dequeue(owner);
+        if (next != NULL) run_queued(env, next);
+    }
+    end_pump(owner);
+    napi_value value = job_value(env, self);
+    job_free(env, self);
+    return value;
+}
+
+static napi_value run_async(napi_env env, job *self) {
+    napi_value name, promise;
+    if (napi_create_string_utf8(env, "bigip-control call", NAPI_AUTO_LENGTH, &name) != napi_ok ||
+        napi_create_threadsafe_function(env, NULL, NULL, name, 0, 1, NULL, NULL, NULL, job_done, &self->queue) !=
+            napi_ok) {
+        job_free(env, self);
+        napi_throw_error(env, NULL, "Node.js refused a thread-safe function");
+        return NULL;
+    }
+    if (napi_create_promise(env, &self->deferred, &promise) != napi_ok) {
+        napi_release_threadsafe_function(self->queue, napi_tsfn_abort);
+        job_free(env, self);
+        return NULL;
+    }
+    if (!start_thread(async_job, self)) {
+        napi_value error, message;
+        napi_create_string_utf8(env, "the system refused a new thread", NAPI_AUTO_LENGTH, &message);
+        napi_create_error(env, NULL, message, &error);
+        napi_reject_deferred(env, self->deferred, error);
+        napi_release_threadsafe_function(self->queue, napi_tsfn_abort);
+        job_free(env, self);
+    }
+    return promise;
+}
+
+/* A new job, with a subject that it holds until it ends. */
+static job *new_job(napi_env env, int op, napi_value subject, uint32_t type) {
+    job *self = calloc(1, sizeof *self);
+    if (self == NULL) {
+        napi_throw_error(env, NULL, "there is not sufficient memory");
+        return NULL;
+    }
+    self->op = op;
+    if (subject != NULL) {
+        handle *held = handle_of(env, subject, type);
+        if (held == NULL || napi_create_reference(env, subject, 1, &self->subject_ref) != napi_ok) {
+            free(self);
+            return NULL;
+        }
+        ++held->busy;
+        self->subject = held;
+    }
+    return self;
+}
+
+/*
+ * The form and the call: (sync, call) are the first two arguments of each call with I/O. The call
+ * is a value of callNew(), or null. The job takes its own reference with wait_call_retain().
+ */
+static bool form_of(napi_env env, napi_value *args, bool *sync, wait_call **call) {
+    *call = NULL;
+    if (napi_get_value_bool(env, args[0], sync) != napi_ok) {
+        napi_throw_type_error(env, NULL, "expected the form and a call");
+        return false;
+    }
+    if (is_nullish(env, args[1])) return true;
+    handle *held = handle_of(env, args[1], H_CALL);
+    if (held == NULL) return false;
+    *call = held->ptr;
+    return true;
+}
+
+/* callNew(timeout): a call with a limit in milliseconds from now; 0 has no limit. */
+static napi_value call_new(napi_env env, napi_callback_info info) {
+    size_t count = 1;
+    napi_value args[1];
+    double limit = 0;
+    if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok ||
+        (count >= 1 && !is_nullish(env, args[0]) && napi_get_value_double(env, args[0], &limit) != napi_ok) ||
+        !(limit >= 0) || limit > 4294967295.0) {
+        napi_throw_type_error(env, NULL, "expected a limit in milliseconds");
+        return NULL;
+    }
+    wait_call *self = calloc(1, sizeof *self);
+    if (self == NULL || (self->call = bigip_call_new(limit > 0 && limit < 1 ? 1 : (uint32_t)limit)) == NULL) {
+        free(self);
+        napi_throw_error(env, NULL, "there is not sufficient memory");
+        return NULL;
+    }
+    pthread_mutex_init(&self->lock, NULL);
+    self->refs = 1;
+    return wrap(env, H_CALL, self);
+}
+
+/* callCancel(call): ends each wait that uses the call, now and later. */
+static napi_value call_cancel(napi_env env, napi_callback_info info) {
+    size_t count = 1;
+    napi_value args[1];
+    if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count < 1) return NULL;
+    handle *held = handle_of(env, args[0], H_CALL);
+    if (held != NULL) bigip_call_cancel(call_of(held->ptr));
+    return NULL;
+}
+
+static napi_value run_job(napi_env env, job *self, bool sync) {
+    return sync ? run_sync(env, self) : run_async(env, self);
+}
+
+/* A job on one subject, with no other argument: load, qualify, submit and others. */
+static napi_value subject_call(napi_env env, napi_callback_info info, int op, uint32_t type) {
+    size_t count = 3;
+    napi_value args[3];
+    bool sync;
+    wait_call *call;
+    if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count < 3 ||
+        !form_of(env, args, &sync, &call)) {
+        return NULL;
+    }
+    job *self = new_job(env, op, args[2], type);
+    if (self == NULL) return NULL;
+    self->call = wait_call_retain(call);
+    return run_job(env, self, sync);
+}
+
+#define SUBJECT_CALL(name, op, type) \
+    static napi_value name(napi_env env, napi_callback_info info) { return subject_call(env, info, op, type); }

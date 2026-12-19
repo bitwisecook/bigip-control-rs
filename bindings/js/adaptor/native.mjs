@@ -9,7 +9,7 @@ import { createRequire } from "node:module";
 import { senders } from "../internal.mjs";
 import { RestRequest } from "../transport/index.mjs";
 import { SecretValue } from "../secret/secret.mjs";
-import { bindHost } from "./front.mjs";
+import { bindHost } from "./call.mjs";
 
 let module = null;
 
@@ -17,7 +17,7 @@ function load() {
   if (module === null) {
     const platform = `${process.platform}-${process.arch}`;
     try {
-      module = createRequire(import.meta.url)(`../native/${platform}/bigip.node`).front;
+      module = createRequire(import.meta.url)(`../native/${platform}/bigip.node`).adaptor;
     } catch (cause) {
       throw new Error(`the front door needs the native module of bigip-control for ${platform}. `
         + "See docs/build-bindings.md", { cause });
@@ -49,17 +49,17 @@ function bodyOf(body) {
 
 /** Gives one answer to the library. A `Response` of `fetch` needs the async form. */
 function give(slot, answer, sync) {
-  const front = load();
-  if (answer === answered) return front.slotAnswer(slot);
+  const adaptor = load();
+  if (answer === answered) return adaptor.slotAnswer(slot);
   if (answer === null || typeof answer !== "object" || typeof answer.status !== "number") {
     throw new TypeError("the driver gave no answer with a status");
   }
   const headers = headerList(answer.headers ?? {});
   if (typeof answer.arrayBuffer === "function" && !(answer.body instanceof Uint8Array)) {
     if (sync) throw new TypeError("the sync entry needs a body that is text or bytes");
-    return answer.arrayBuffer().then(bytes => front.slotAnswer(slot, answer.status, headers, new Uint8Array(bytes)));
+    return answer.arrayBuffer().then(bytes => adaptor.slotAnswer(slot, answer.status, headers, new Uint8Array(bytes)));
   }
-  return front.slotAnswer(slot, answer.status, headers, bodyOf(answer.body));
+  return adaptor.slotAnswer(slot, answer.status, headers, bodyOf(answer.body));
 }
 
 /**
@@ -68,13 +68,13 @@ function give(slot, answer, sync) {
  */
 function driver(send, sync) {
   return AsyncResource.bind((slot, method, target, headers, body) => {
-    const front = load();
+    const adaptor = load();
     const request = new RestRequest(method, target, Object.freeze(Object.fromEntries(headers)), body);
     slots.set(request, slot);
     const done = () => body?.fill(0);
     const fail = () => {
       done();
-      front.slotFail(slot);
+      adaptor.slotFail(slot);
     };
     try {
       const answer = send(request);
@@ -107,11 +107,11 @@ function secretBytes(found) {
 /** The function that the native module calls for each secret that a driver needs. */
 function resolver(resolve, sync) {
   return AsyncResource.bind((slot, lookup) => {
-    const front = load();
+    const adaptor = load();
     const answer = found => {
       const bytes = secretBytes(found);
       try {
-        front.slotSecret(slot, bytes);
+        adaptor.slotSecret(slot, bytes);
       } finally {
         if (found instanceof SecretValue) found.clear();
         else bytes?.fill(0);
@@ -122,15 +122,15 @@ function resolver(resolve, sync) {
       if (isThenable(found)) {
         if (sync) {
           Promise.resolve(found).catch(() => {});
-          front.slotFail(slot);
+          adaptor.slotFail(slot);
           return;
         }
-        Promise.resolve(found).then(answer).catch(() => front.slotFail(slot));
+        Promise.resolve(found).then(answer).catch(() => adaptor.slotFail(slot));
         return;
       }
       answer(found);
     } catch {
-      front.slotFail(slot);
+      adaptor.slotFail(slot);
     }
   });
 }
@@ -145,4 +145,4 @@ function fixtureSend(fixture, request) {
 bindHost({ native: load, driver, resolver, fixtureSend, senderOf: value => senders.get(value) });
 
 /** The functions of the native module. model/_kinds.mjs reads the interface of the generated classes with it. */
-export { load as nativeFront };
+export { load as nativeAdaptor };

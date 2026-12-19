@@ -3,7 +3,8 @@
 // The adaptor. The package exports it through adaptor/index.mjs.
 
 import { deprecated, frozen, then } from "../internal.mjs";
-import { OpenAdaptor, asyncDispose } from "./front.mjs";
+import { asyncDispose } from "./call.mjs";
+import { OpenAdaptor } from "./open-adaptor.mjs";
 import { ObjectPath } from "../model/index.mjs";
 import { RestDriver, TmshDriver, driverSettings } from "../transport/transport.mjs";
 import { Route } from "../driver/rest.mjs";

@@ -23,20 +23,30 @@
 
 import type { RestAnswer, RestRequest } from "../transport/index.mjs";
 import type { FoundSecret, SecretLookup, SecretToken } from "../secret/index.mjs";
-import type {
-  AdoptOptions, BigipError, Claim, FieldInput, FieldPath, FixtureAnswer, FixtureDevice, Key, LoadOptions, Pending,
-  Preview, RelinquishOptions, RunStatus, StoredPreview, TransactionOptions, View,
-} from "../adaptor/front.mjs";
+import type { AdoptOptions, Claim, RelinquishOptions } from "../adaptor/claim.mjs";
+import type { LoadOptions } from "../adaptor/device.mjs";
+import type { BigipError } from "../adaptor/errors.mjs";
+import type { FixtureAnswer, FixtureDevice } from "../adaptor/fixture.mjs";
+import type { Key } from "../adaptor/key.mjs";
+import type { Preview, StoredPreview } from "../adaptor/preview.mjs";
+import type { RunStatus } from "../adaptor/run.mjs";
+import type { FieldInput, FieldPath, Pending, TransactionOptions } from "../adaptor/transaction.mjs";
+import type { View } from "../adaptor/view.mjs";
 
+export { AdoptOptions, Claim, RelinquishOptions } from "../adaptor/claim.mjs";
+export { LoadOptions } from "../adaptor/device.mjs";
 export {
-  AdoptOptions, AttemptRecord, BigipError, CancelledError, Change, Claim, ConflictError, DeadlineError, DeniedError,
-  DeviceRef, ErrorClass, ExhaustedError, Field, FieldInput, FieldPath, FixtureAnswer, FixtureDevice, InDoubtError,
-  InPlaceOwner, IntegrityError, InternalError, InvalidError, InvalidRangeError, IrreversibleStep, Key, LoadOptions,
-  LostRaceError, MissingInputError, NativeDetail, NotFoundError, NotLoadedError, ObservedObject, OperationRef,
-  OrderedGroup, PartialError, Pending, Preview, RefusedError, RelinquishOptions, RunRef, RunStatus, Scalar,
-  SourceDifference, SourceValue, StaleError, StoredPreview, TransactionOptions, UnauthenticatedError,
-  UnavailableError, UnsupportedError, Value, View, WaitTimeoutError, isBigipError, isRetryable,
-} from "../adaptor/front.mjs";
+  AttemptRecord, BigipError, CancelledError, ConflictError, DeadlineError, DeniedError, DeviceRef, ErrorClass,
+  ExhaustedError, InDoubtError, IntegrityError, InternalError, InvalidError, InvalidRangeError, LostRaceError,
+  MissingInputError, NativeDetail, NotFoundError, NotLoadedError, OperationRef, PartialError, RefusedError, RunRef,
+  StaleError, UnauthenticatedError, UnavailableError, UnsupportedError, WaitTimeoutError, isBigipError, isRetryable,
+} from "../adaptor/errors.mjs";
+export { FixtureAnswer, FixtureDevice } from "../adaptor/fixture.mjs";
+export { Key } from "../adaptor/key.mjs";
+export { Change, InPlaceOwner, IrreversibleStep, OrderedGroup, Preview, StoredPreview } from "../adaptor/preview.mjs";
+export { RunStatus } from "../adaptor/run.mjs";
+export { FieldInput, FieldPath, Pending, Scalar, TransactionOptions } from "../adaptor/transaction.mjs";
+export { Field, ObservedObject, SourceDifference, SourceValue, Value, View } from "../adaptor/view.mjs";
 export { SecretToken } from "../secret/index.mjs";
 
 /** What a driver of the sync entry gives: never a Promise. A `Response` of `fetch` needs the main entry. */

@@ -1,0 +1,453 @@
+/* Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+ * SPDX-License-Identifier: MIT
+ *
+ * The functions of the program: the drivers and the resolvers. The library thread waits for each answer.
+ */
+
+/*
+ * The hub of an environment. A sync call on the thread of the environment pumps the queue of
+ * the hub while it waits. The hub has a count of references, because a callback of the library
+ * can come after the environment closes.
+ */
+typedef struct slot slot;
+
+typedef struct {
+    pthread_mutex_t lock;
+    pthread_cond_t changed;
+    unsigned pumping; /* sync waits on the thread of the environment */
+    slot *head, *tail; /* calls of sync functions; the queue holds a reference to each */
+    napi_threadsafe_function wake; /* drains the queue on the event loop when no sync wait pumps */
+    unsigned refs;
+    bool closing, wake_closed;
+} hub;
+
+static void hub_release(hub *self) {
+    pthread_mutex_lock(&self->lock);
+    const bool last = --self->refs == 0;
+    pthread_mutex_unlock(&self->lock);
+    if (last) {
+        pthread_mutex_destroy(&self->lock);
+        pthread_cond_destroy(&self->changed);
+        free(self);
+    }
+}
+
+static hub *hub_of(napi_env env) {
+    void *data = NULL;
+    napi_get_instance_data(env, &data);
+    return data;
+}
+
+/* A function of the program: a driver or a resolver. */
+enum { DRIVER = 1, RESOLVER };
+
+typedef struct {
+    hub *hub;
+    int kind;
+    napi_threadsafe_function queue; /* to the event loop */
+    napi_ref function;              /* for the pump of a sync wait */
+    pthread_mutex_t lock;
+    bool sync_only; /* registered by the sync entry */
+    bool closed;    /* the thread-safe function is released */
+    unsigned refs;  /* the library and the thread-safe function */
+} callback;
+
+static void callback_release(callback *self) {
+    pthread_mutex_lock(&self->lock);
+    const bool last = --self->refs == 0;
+    pthread_mutex_unlock(&self->lock);
+    if (last) {
+        hub_release(self->hub);
+        pthread_mutex_destroy(&self->lock);
+        free(self);
+    }
+}
+
+/* The library calls this after its last use of the function. */
+static void library_release(void *context) {
+    callback *self = context;
+    pthread_mutex_lock(&self->lock);
+    if (!self->closed) {
+        self->closed = true;
+        napi_release_threadsafe_function(self->queue, napi_tsfn_release);
+    }
+    pthread_mutex_unlock(&self->lock);
+    callback_release(self);
+}
+
+/* Node.js calls this when the thread-safe function ends, also when its environment closes. */
+static void queue_closed(napi_env env, void *data, void *hint) {
+    (void)hint;
+    callback *self = data;
+    pthread_mutex_lock(&self->lock);
+    self->closed = true;
+    pthread_mutex_unlock(&self->lock);
+    if (env != NULL && self->function != NULL) napi_delete_reference(env, self->function);
+    self->function = NULL;
+    callback_release(self);
+}
+
+/* One call of a function of the program. The library thread waits for its answer. */
+struct slot {
+    callback *callback;
+    const bigip_rest_message *message;
+    bigip_rest_answer *answer;
+    const bigip_secret_lookup *lookup;
+    bigip_secret_answer *secret;
+    pthread_mutex_t lock;
+    pthread_cond_t changed;
+    enum { S_WAITS, S_ANSWERED, S_FAILED } state;
+    unsigned refs; /* the waiting thread, and the value that JavaScript holds */
+    slot *next;
+};
+
+static void slot_release(slot *self) {
+    pthread_mutex_lock(&self->lock);
+    const bool last = --self->refs == 0;
+    pthread_mutex_unlock(&self->lock);
+    if (last) {
+        pthread_mutex_destroy(&self->lock);
+        pthread_cond_destroy(&self->changed);
+        free(self);
+    }
+}
+
+static void slot_end(slot *self, bool answered) {
+    pthread_mutex_lock(&self->lock);
+    if (self->state == S_WAITS) {
+        self->state = answered ? S_ANSWERED : S_FAILED;
+        pthread_cond_signal(&self->changed);
+    }
+    pthread_mutex_unlock(&self->lock);
+}
+
+static void finalize_slot(napi_env env, void *data, void *hint) {
+    (void)env;
+    (void)hint;
+    slot_release(data);
+}
+
+static napi_value lookup_value(napi_env env, const bigip_secret_lookup *lookup) {
+    napi_value object, settings;
+    napi_create_object(env, &object);
+    set_text(env, object, "source", lookup->source != NULL ? lookup->source : "");
+    set_text(env, object, "kind", lookup->kind != NULL ? lookup->kind : "");
+    set_text(env, object, "location", lookup->location != NULL ? lookup->location : "");
+    set_text(env, object, "version", lookup->version);
+    set_text(env, object, "application", lookup->application != NULL ? lookup->application : "");
+    napi_create_object(env, &settings);
+    for (size_t i = 0; i < lookup->setting_count; ++i) {
+        set_text(env, settings, lookup->settings[i].name, lookup->settings[i].value);
+    }
+    napi_set_named_property(env, object, "settings", settings);
+    return object;
+}
+
+static bool request_values(napi_env env, const bigip_rest_message *message, napi_value *args) {
+    if (napi_create_string_utf8(env, message->method, NAPI_AUTO_LENGTH, &args[0]) != napi_ok ||
+        napi_create_string_utf8(env, message->target, NAPI_AUTO_LENGTH, &args[1]) != napi_ok ||
+        napi_create_array(env, &args[2]) != napi_ok || napi_get_null(env, &args[3]) != napi_ok) {
+        return false;
+    }
+    for (uint32_t i = 0; i < message->header_count; ++i) {
+        const bigip_bytes parts[] = {message->headers[i].name, message->headers[i].value};
+        napi_value header;
+        if (napi_create_array(env, &header) != napi_ok) return false;
+        for (uint32_t part = 0; part < 2; ++part) {
+            napi_value text;
+            if (napi_create_string_latin1(env, (const char *)parts[part].data, parts[part].length, &text) != napi_ok ||
+                napi_set_element(env, header, part, text) != napi_ok) {
+                return false;
+            }
+        }
+        if (napi_set_element(env, args[2], i, header) != napi_ok) return false;
+    }
+    return message->body.length == 0 ||
+           napi_create_buffer_copy(env, message->body.length, message->body.data, NULL, &args[3]) == napi_ok;
+}
+
+/* Gives the call to its function, on the thread of the environment. */
+static void deliver(napi_env env, napi_value function, slot *self) {
+    napi_value args[5], receiver, external;
+    size_t count;
+    pthread_mutex_lock(&self->lock);
+    ++self->refs;
+    pthread_mutex_unlock(&self->lock);
+    if (napi_create_external(env, self, finalize_slot, NULL, &external) != napi_ok) {
+        slot_release(self);
+        slot_end(self, false);
+        return;
+    }
+    args[0] = external;
+    if (self->callback->kind == DRIVER) {
+        count = 5;
+        if (!request_values(env, self->message, &args[1])) {
+            slot_end(self, false);
+            return;
+        }
+    } else {
+        count = 2;
+        args[1] = lookup_value(env, self->lookup);
+    }
+    napi_get_undefined(env, &receiver);
+    if (napi_call_function(env, receiver, function, count, args, NULL) != napi_ok) {
+        napi_value ignored;
+        napi_get_and_clear_last_exception(env, &ignored);
+        slot_end(self, false);
+    }
+}
+
+static void queue_call(napi_env env, napi_value function, void *context, void *data) {
+    (void)context;
+    if (env == NULL || function == NULL) {
+        slot_end(data, false); /* the environment closes */
+        return;
+    }
+    deliver(env, function, data);
+}
+
+/* Sends a call to the queue of the event loop. The caller holds no lock. */
+static bool post(slot *self) {
+    callback *target = self->callback;
+    pthread_mutex_lock(&target->lock);
+    const bool posted = !target->closed &&
+                        napi_call_threadsafe_function(target->queue, self, napi_tsfn_nonblocking) == napi_ok;
+    pthread_mutex_unlock(&target->lock);
+    return posted;
+}
+
+/*
+ * A call of a sync function goes to the queue of the hub. A sync wait on the thread of the
+ * environment runs it; else the event loop does. A sync wait that starts later also takes it,
+ * so a run that continues after a limit never waits for an event loop that a sync wait holds.
+ */
+static bool enqueue(slot *self) {
+    hub *owner = self->callback->hub;
+    pthread_mutex_lock(&owner->lock);
+    const bool open = !owner->closing;
+    if (open) {
+        pthread_mutex_lock(&self->lock);
+        ++self->refs;
+        pthread_mutex_unlock(&self->lock);
+        if (owner->tail != NULL) owner->tail->next = self;
+        else owner->head = self;
+        owner->tail = self;
+        pthread_cond_broadcast(&owner->changed);
+        if (owner->pumping == 0 && !owner->wake_closed) {
+            napi_call_threadsafe_function(owner->wake, NULL, napi_tsfn_nonblocking);
+        }
+    }
+    pthread_mutex_unlock(&owner->lock);
+    return open;
+}
+
+/* Takes the next call of the queue, with the reference of the queue, or NULL. */
+static slot *dequeue(hub *owner) {
+    pthread_mutex_lock(&owner->lock);
+    slot *next = owner->head;
+    if (next != NULL) {
+        owner->head = next->next;
+        if (owner->head == NULL) owner->tail = NULL;
+        next->next = NULL;
+    }
+    pthread_mutex_unlock(&owner->lock);
+    return next;
+}
+
+/* Runs one call of a sync function on this thread. It answers before it returns. */
+static void run_queued(napi_env env, slot *next) {
+    napi_value function = NULL;
+    if (next->callback->function != NULL &&
+        napi_get_reference_value(env, next->callback->function, &function) == napi_ok && function != NULL) {
+        deliver(env, function, next);
+    }
+    slot_end(next, false);
+    slot_release(next);
+}
+
+static void drain(napi_env env, napi_value function, void *context, void *data) {
+    (void)function;
+    (void)data;
+    if (env == NULL) return; /* hub_closed() ends each call */
+    for (slot *next; (next = dequeue(context)) != NULL;) run_queued(env, next);
+}
+
+static void wake_closed(napi_env env, void *data, void *hint) {
+    (void)env;
+    (void)hint;
+    hub *owner = data;
+    pthread_mutex_lock(&owner->lock);
+    owner->wake_closed = true;
+    pthread_mutex_unlock(&owner->lock);
+    hub_release(owner);
+}
+
+/* Runs on a thread of the library, which waits for the answer. */
+static bool call_program(slot *self) {
+    const bool sent = self->callback->sync_only ? enqueue(self) : post(self);
+    if (!sent) slot_end(self, false);
+    pthread_mutex_lock(&self->lock);
+    while (self->state == S_WAITS) pthread_cond_wait(&self->changed, &self->lock);
+    const bool answered = self->state == S_ANSWERED;
+    pthread_mutex_unlock(&self->lock);
+    slot_release(self);
+    return answered;
+}
+
+static slot *new_slot(callback *target) {
+    slot *self = calloc(1, sizeof *self);
+    if (self == NULL) return NULL;
+    pthread_mutex_init(&self->lock, NULL);
+    pthread_cond_init(&self->changed, NULL);
+    self->callback = target;
+    self->refs = 1;
+    self->state = S_WAITS;
+    return self;
+}
+
+static bool program_send(void *context, const bigip_rest_message *message, bigip_rest_answer *answer) {
+    slot *self = new_slot(context);
+    if (self == NULL) return false;
+    self->message = message;
+    self->answer = answer;
+    return call_program(self);
+}
+
+static bool program_resolve(void *context, const bigip_secret_lookup *lookup, bigip_secret_answer *answer) {
+    slot *self = new_slot(context);
+    if (self == NULL) return false;
+    self->lookup = lookup;
+    self->secret = answer;
+    return call_program(self);
+}
+
+/* A callback for a dispatch function of JavaScript. */
+static callback *new_callback(napi_env env, napi_value function, int kind, bool sync_only) {
+    napi_value name;
+    callback *self = calloc(1, sizeof *self);
+    if (self == NULL) {
+        napi_throw_error(env, NULL, "there is not sufficient memory");
+        return NULL;
+    }
+    pthread_mutex_init(&self->lock, NULL);
+    self->hub = hub_of(env);
+    self->kind = kind;
+    self->sync_only = sync_only;
+    self->refs = 2;
+    if (napi_create_string_utf8(env, kind == DRIVER ? "bigip-control driver" : "bigip-control resolver",
+                                NAPI_AUTO_LENGTH, &name) != napi_ok ||
+        napi_create_reference(env, function, 1, &self->function) != napi_ok ||
+        napi_create_threadsafe_function(env, function, NULL, name, 0, 1, self, queue_closed, NULL, queue_call,
+                                        &self->queue) != napi_ok) {
+        if (self->function != NULL) napi_delete_reference(env, self->function);
+        pthread_mutex_destroy(&self->lock);
+        free(self);
+        napi_throw_type_error(env, NULL, "expected a function");
+        return NULL;
+    }
+    pthread_mutex_lock(&self->hub->lock);
+    ++self->hub->refs;
+    pthread_mutex_unlock(&self->hub->lock);
+    /* The callback does not keep the program in operation; a job does that. */
+    napi_unref_threadsafe_function(env, self->queue);
+    return self;
+}
+
+/* The answers of JavaScript. Each is valid only while the library thread waits. */
+
+static slot *slot_of(napi_env env, napi_value value) {
+    napi_valuetype kind;
+    void *data = NULL;
+    if (napi_typeof(env, value, &kind) != napi_ok || kind != napi_external ||
+        napi_get_value_external(env, value, &data) != napi_ok || data == NULL) {
+        napi_throw_type_error(env, NULL, "expected a call of the library");
+        return NULL;
+    }
+    return data;
+}
+
+/* slotAnswer(slot, status, headers, body): headers are [name, value, ...]. Without a status, the
+ * fixture already gave the answer. */
+static napi_value slot_answer(napi_env env, napi_callback_info info) {
+    size_t count = 4;
+    napi_value args[4], result;
+    if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count < 1) return NULL;
+    slot *self = slot_of(env, args[0]);
+    if (self == NULL) return NULL;
+    bool done = false;
+    pthread_mutex_lock(&self->lock);
+    if (self->state == S_WAITS && self->answer != NULL) {
+        done = count == 1 || (count >= 4 && read_answer(env, self->answer, &args[1]));
+        self->state = done ? S_ANSWERED : S_FAILED;
+        pthread_cond_signal(&self->changed);
+    }
+    pthread_mutex_unlock(&self->lock);
+    napi_get_boolean(env, done, &result);
+    return result;
+}
+
+/* slotSecret(slot, bytes): a Uint8Array, or null if the store does not have the secret. */
+static napi_value slot_secret(napi_env env, napi_callback_info info) {
+    size_t count = 2;
+    napi_value args[2], result;
+    if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count < 2) return NULL;
+    slot *self = slot_of(env, args[0]);
+    if (self == NULL) return NULL;
+    bool done = false;
+    pthread_mutex_lock(&self->lock);
+    if (self->state == S_WAITS && self->secret != NULL) {
+        void *data = NULL;
+        size_t length = 0;
+        done = is_nullish(env, args[1]) ||
+               (napi_get_typedarray_info(env, args[1], NULL, &length, &data, NULL, NULL) == napi_ok &&
+                bigip_secret_answer_set(self->secret, data, length));
+        self->state = done ? S_ANSWERED : S_FAILED;
+        pthread_cond_signal(&self->changed);
+    }
+    pthread_mutex_unlock(&self->lock);
+    napi_get_boolean(env, done, &result);
+    return result;
+}
+
+/* slotFail(slot): the function failed, or has no answer. */
+static napi_value slot_fail(napi_env env, napi_callback_info info) {
+    size_t count = 1;
+    napi_value args[1];
+    if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count < 1) return NULL;
+    slot *self = slot_of(env, args[0]);
+    if (self != NULL) slot_end(self, false);
+    return NULL;
+}
+
+/* slotPending(slot): true while the library thread waits. */
+static napi_value slot_pending(napi_env env, napi_callback_info info) {
+    size_t count = 1;
+    napi_value args[1], result;
+    if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count < 1) return NULL;
+    slot *self = slot_of(env, args[0]);
+    if (self == NULL) return NULL;
+    pthread_mutex_lock(&self->lock);
+    const bool waits = self->state == S_WAITS;
+    pthread_mutex_unlock(&self->lock);
+    napi_get_boolean(env, waits, &result);
+    return result;
+}
+
+/* The environment closes: no sync wait remains, and each queued call fails. */
+static void hub_closed(napi_env env, void *data, void *hint) {
+    (void)env;
+    (void)hint;
+    hub *self = data;
+    pthread_mutex_lock(&self->lock);
+    self->closing = true;
+    slot *rest = self->head;
+    self->head = self->tail = NULL;
+    pthread_mutex_unlock(&self->lock);
+    while (rest != NULL) {
+        slot *next = rest->next;
+        slot_end(rest, false);
+        slot_release(rest);
+        rest = next;
+    }
+    hub_release(self);
+}
