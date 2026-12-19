@@ -18,7 +18,7 @@ These items have independent versions:
 
 | I want to | Entry point | What I supply |
 |---|---|---|
-| Inspect one object or compare two configurations | [Appliance](adapter.md) | Open reader or connection profile, authority, pack |
+| Inspect one object or compare two configurations | [Appliance](adapter.md) | Open reader or drivers over connections, authority, pack |
 | Implement another device dialect | [Driver and codec](adapter.md#how-to-bind-a-driver) | Typed driver, mapping and equivalence cases |
 | Add resource semantics | [Resource semantics](adapter.md#one-meaning-for-each-field) | Pack and pure rules |
 | Render my own intent | [Intent sources and renderers](intent.md) | Customer records, components or a service graph |
@@ -112,7 +112,7 @@ These words have a fixed meaning in these pages:
 | Unit, placement target, run, attempt | One native commit group of a transaction (the [estate definition](../estate-definition.md) calls a group or a device that the planner selects a unit too, and says so); a candidate serving assignment; a durable execution; one submission identity. |
 | Store, apply, publish, exposure | Write pending content; put a version into use; promote a draft; select a serving population. Save, sync and staged enforcement have their own meanings. |
 | Preview, qualify, admit, compensate | A pure description; a check of capability and proof now; durable authority to start; a new checked change that restores a verified objective. |
-| Profiler, connection profile | Timing and samples; the settings of a connection. |
+| Profiler, connection | Timing and samples; the carrier to one authority. |
 
 Each binding uses the same canonical IDs, with the case, abbreviations and reserved words of its language. The examples use the installed package names, such as `bigip_control` in Python and `BigIP` in Ruby. The verbs for the pure preview, the live submission and the recovery are the same in every binding.
 
