@@ -12,7 +12,9 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
 use std::time::Duration;
 
-use bigip_control::blocking::{self, Profile, Providers};
+use bigip_control::blocking::{self, Driver, Providers};
+use bigip_control::driver::{archive::ArchiveDriver, rest::RestDriver};
+use bigip_control::transport::Connection;
 use bigip_control::{
     Call, Class, Desired, Error, FieldState, Kind, ObjectRef, Observation, Presence, Problem, Read,
     Value,
@@ -214,7 +216,7 @@ impl NativeFixture {
 /// The profiles of an adaptor, keyed by authority.
 #[wasm_bindgen]
 #[derive(Debug, Default)]
-pub struct NativeProfiles(Vec<(String, Profile)>);
+pub struct NativeProfiles(Vec<(String, Driver)>);
 
 #[wasm_bindgen]
 impl NativeProfiles {
@@ -229,18 +231,17 @@ impl NativeProfiles {
     pub fn add_archive(&mut self, authority: &str, name: &str, bytes: &[u8]) {
         self.0.push((
             authority.into(),
-            Profile::archive(bigip_control::transport::file::Bytes::new(
-                name,
-                bytes.to_vec(),
-            )),
+            ArchiveDriver::new(Connection::bytes(name, bytes.to_vec())).into(),
         ));
     }
 
     /// Adds a fixture device. It shares the state of the fixture.
     #[wasm_bindgen(js_name = addFixture)]
     pub fn add_fixture(&mut self, authority: &str, fixture: &NativeFixture) {
-        self.0
-            .push((authority.into(), Profile::rest(fixture.0.clone())));
+        self.0.push((
+            authority.into(),
+            RestDriver::new(Connection::fixture(fixture.0.clone())).into(),
+        ));
     }
 }
 
