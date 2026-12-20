@@ -1084,7 +1084,7 @@ impl Transaction {
 
     /// Sets how the change of an owner that traffic uses, a WAF policy or
     /// an access profile, goes into effect, in place of the setting of the
-    /// catalogue. With [`Activation::InPlace`] the store and the apply run
+    /// catalogue. With [`Activation::InPlace`](crate::Activation::InPlace) the store and the apply run
     /// before the switch: the preview lists the owner in `in_place`, and a
     /// stop after the store cannot remove the change. No I/O.
     pub fn activation(&mut self, key: &ObjectRef, mode: crate::Activation) {
