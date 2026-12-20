@@ -126,6 +126,7 @@ impl<'a> Record<'a> {
         let tmm = fields.next()?;
         let flow = fields.next()?;
         let tuple = fields.next()?;
+        // number-drift-ok: flow IDs are hexadecimal fields in profiler records.
         let flow_id = flow.strip_prefix("0x");
         if !virtual_path.starts_with('/')
             || subject.is_empty()
