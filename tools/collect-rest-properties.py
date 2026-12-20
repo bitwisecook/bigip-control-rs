@@ -70,7 +70,7 @@ def fetch(url):
             if parser.properties:
                 return url, parser.properties
     except (OSError, UnicodeError):
-        pass
+        return url, None
     return url, None
 
 

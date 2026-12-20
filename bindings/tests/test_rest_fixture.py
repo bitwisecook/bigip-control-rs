@@ -117,6 +117,7 @@ def serve_https(handler):
                         "-subj", "/CN=localhost", "-keyout", key, "-out", cert],
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
         context.load_cert_chain(cert, key)
         with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
             server.socket = context.wrap_socket(server.socket, server_side=True)

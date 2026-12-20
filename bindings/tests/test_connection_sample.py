@@ -61,7 +61,8 @@ class ConnectionHandler(fixture.TimingHandler):
     def do_GET(self):
         target = urlsplit(self.path)
         if target.path != STATS:
-            return super().do_GET()
+            super().do_GET()
+            return
         self.requests.append(self.path)
         if self.headers.get("Authorization") != fixture.AUTHORIZATION:
             self.send(HTTPStatus.UNAUTHORIZED)

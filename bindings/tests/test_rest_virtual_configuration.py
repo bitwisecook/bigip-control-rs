@@ -43,19 +43,21 @@ class VirtualHandler(Handler):
             self.send(HTTPStatus.BAD_REQUEST, {"message": "unexpected virtual request"})
 
 
+def canonical_address(output):
+    address, space, fields = output.partition(" ")
+    try:
+        return f"{ip_address(address)}{space}{fields}"
+    except ValueError:
+        return output
+
+
 def verify(command, response, expected):
     requests = []
     with serve_https(partial(VirtualHandler, response, requests)) as port:
         env = dict(os.environ, BIGIP_HOST="127.0.0.1", BIGIP_USERNAME="reader", BIGIP_PASSWORD="fixture",
                    BIGIP_REST_PORT=str(port), BIGIP_REST_TEST_INSECURE="1")
         result = subprocess.run([*command, VIRTUAL], env=env, encoding="utf-8", capture_output=True, timeout=60, check=False)
-    output = result.stdout
-    if output and expected is not None:
-        address, space, fields = output.partition(" ")
-        try:
-            output = f"{ip_address(address)}{space}{fields}"
-        except ValueError:
-            pass
+    output = canonical_address(result.stdout) if expected is not None else result.stdout
     success = (result.returncode != 0 and not result.stdout) if expected is None else (
         result.returncode == 0 and output == expected
     )

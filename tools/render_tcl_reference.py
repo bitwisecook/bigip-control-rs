@@ -8,7 +8,6 @@ import gzip
 from hashlib import sha256
 from html import escape
 import json
-from pathlib import Path
 import re
 from shlex import join
 from textwrap import indent
