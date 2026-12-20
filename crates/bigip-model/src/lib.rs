@@ -7,7 +7,6 @@
 //! rules for BIG-IP that are the same for every driver:
 //!
 //! - [`ltm`] gives the fields that are links, and the kinds that they link to.
-//! - [`rest`] reads REST replies into the records that make a view.
 //! - [`order`] makes a list of steps from a draft. Each step is valid when it
 //!   runs.
 //! - [`lifecycle`] compares one change with the observation before it.

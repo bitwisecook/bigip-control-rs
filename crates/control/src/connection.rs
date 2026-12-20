@@ -124,6 +124,7 @@ impl Inner {
     }
 }
 
+#[cfg(not(target_family = "wasm"))]
 fn invalid_authority(authority: &str, reason: &str) -> Error {
     Problem::new(
         Class::Invalid,
