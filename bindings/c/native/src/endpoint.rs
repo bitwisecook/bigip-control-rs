@@ -118,6 +118,7 @@ pub unsafe extern "C" fn bigip_pool_member_endpoint(
     let address = if address.is_null() {
         None
     } else {
+        // SAFETY: the caller passes a readable string for a non-null address.
         Some(unsafe { string(address) }.ok()?)
     };
     let endpoint = bigip_control::projection::resolve_pool_member_endpoint(name, address)?;
