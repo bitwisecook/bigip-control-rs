@@ -9,7 +9,7 @@ use std::sync::Mutex;
 use bigip_adaptor::audit::Verdict;
 use bigip_adaptor::codec::rest::{RestCodec, access_apply_unit, waf_bulk_unit};
 use bigip_adaptor::port::{Outcome, Proof, Receipt, Recorder, Step, Transactions};
-use bigip_call::{Call, Problem};
+use bigip_call::{Call, Delivery, Problem};
 use bigip_object::ObjectRef;
 use bigip_transport_fixture::Device;
 use serde_json::json;
@@ -93,7 +93,7 @@ fn a_bulk_task_with_one_bad_request_is_refused_whole() {
 }
 
 #[test]
-fn a_bulk_task_that_finished_after_a_lost_reply_resolves_as_committed() {
+fn a_bulk_task_with_a_lost_reply_needs_one_matching_attempt_and_unit_mark() {
     let device = Device::default();
     device.add_waf_policy(POLICY);
     let codec = RestCodec::new(device.clone());
@@ -113,20 +113,51 @@ fn a_bulk_task_that_finished_after_a_lost_reply_resolves_as_committed() {
             sent: true
         })
     );
+    let stored = journal.last();
+    assert_eq!(stored, receipt);
+    let mut duplicate = {
+        let state = device.state();
+        assert_eq!(state.bulk_tasks.len(), 1);
+        state.bulk_tasks.values().next().unwrap().clone()
+    };
+    let command = duplicate["commands"][0]["uri"].as_str().unwrap();
+    assert!(command.contains("bigip_attempt=run.1"));
+    assert!(command.contains(&format!("bigip_unit={}", unit.fence)));
+    duplicate["id"] = json!("duplicate");
+    device
+        .state()
+        .bulk_tasks
+        .insert("duplicate".into(), duplicate);
+
     let sent = posts(&device, "/mgmt/tm/asm/tasks/bulk");
-    let resolved = codec.resolve(&call, &unit, "run", "run.1", receipt.as_ref());
+    let reopened = RestCodec::new(device.clone());
+    let ambiguous = reopened.resolve(&call, &unit, "run", "run.1", stored.as_ref());
+    let Outcome::InDoubt { cause, receipt, .. } = ambiguous else {
+        panic!("expected ambiguity to leave the run in doubt: {ambiguous:?}");
+    };
+    assert_eq!(cause.code, "bigip.waf.bulk-unknown");
+    assert_eq!(cause.delivery, Delivery::MaybeDelivered);
+    assert!(cause.message.contains("multiple bulk tasks"));
+    assert_eq!(receipt, stored);
+    assert_eq!(posts(&device, "/mgmt/tm/asm/tasks/bulk"), sent);
+
+    device.state().bulk_tasks.remove("duplicate").unwrap();
+    let resolved = reopened.resolve(&call, &unit, "run", "run.1", stored.as_ref());
     assert!(
         matches!(&resolved, Outcome::Committed { attempt, .. } if attempt == "run.1"),
         "{resolved:?}"
     );
+    let other_unit = waf_bulk_unit(policy(), vec![url("/other")]);
+    let other = reopened.resolve(&call, &other_unit, "run", "run.1", stored.as_ref());
+    assert!(matches!(other, Outcome::InDoubt { .. }), "{other:?}");
+    // Another attempt has no task with its mark: it also stays in doubt.
+    let other = reopened.resolve(&call, &unit, "run", "run.2", stored.as_ref());
+    assert!(matches!(other, Outcome::InDoubt { .. }), "{other:?}");
     assert_eq!(
         posts(&device, "/mgmt/tm/asm/tasks/bulk"),
         sent,
         "resolve sends nothing"
     );
-    // Another attempt has no task with its mark: it stays in doubt.
-    let other = codec.resolve(&call, &unit, "run", "run.2", receipt.as_ref());
-    assert!(matches!(other, Outcome::InDoubt { .. }), "{other:?}");
     let unsent = codec.resolve(
         &call,
         &unit,

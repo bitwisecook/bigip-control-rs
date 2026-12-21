@@ -896,8 +896,8 @@ impl<X: HttpExchange> AsmCodec<X> {
             .collect())
     }
 
-    /// Resolves a bulk task by its ID, or by its mark when the reply that
-    /// gave the ID was lost. It never sends the task again.
+    /// Resolves a bulk task by its ID, or by a unique match for its mark when
+    /// the reply that gave the ID was lost. It never sends the task again.
     #[must_use]
     pub fn resolve(
         &self,
@@ -934,7 +934,17 @@ impl<X: HttpExchange> AsmCodec<X> {
             Ok(task) => Some(task),
             Err(problem) if problem.class == Class::NotFound => {
                 match self.marked(call, unit, Some(attempt)) {
-                    Ok(mut tasks) => tasks.pop(),
+                    Ok(mut tasks) if tasks.len() <= 1 => tasks.pop(),
+                    Ok(_) => {
+                        return in_doubt(
+                            Problem::new(
+                                Class::Unavailable,
+                                "bigip.waf.bulk-unknown",
+                                "multiple bulk tasks carry the mark of the attempt",
+                            )
+                            .delivered(Delivery::MaybeDelivered),
+                        );
+                    }
                     Err(cause) => return in_doubt(cause),
                 }
             }
