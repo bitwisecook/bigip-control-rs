@@ -3837,7 +3837,7 @@ test = "crates/control/tests/slice.rs"
 language = "python"
 items = ["rust:secret::SecretResolver::resolve"]
 symbol = "Providers.secrets"
-manual = "reference/python/index.html#use-secrets"
+manual = "bindings/python/docs/index.html#use-secrets"
 example = "bindings/python/examples/secret/write_secret.py"
 test = "bindings/python/tests/adaptor/test_edits.py"
 
@@ -3845,7 +3845,7 @@ test = "bindings/python/tests/adaptor/test_edits.py"
 language = "go"
 items = ["rust:secret::SecretResolver::resolve"]
 symbol = "native.Providers.Secrets"
-manual = "reference/go/index.html#use-secrets"
+manual = "bindings/go/docs/index.html#use-secrets"
 example = "bindings/go/examples/secret/write-secret/main.go"
 test = "bindings/go/adaptor/native/driver_test.go"
 
@@ -3853,7 +3853,7 @@ test = "bindings/go/adaptor/native/driver_test.go"
 language = "tcl"
 items = ["rust:secret::SecretResolver::resolve"]
 symbol = "Providers secrets"
-manual = "reference/tcl/index.html#use-secrets"
+manual = "bindings/tcl/docs/index.html#use-secrets"
 example = "bindings/tcl/examples/secret/write_secret.tcl"
 test = "bindings/tcl/tests/adaptor/test-adaptor.tcl"
 
@@ -3924,8 +3924,8 @@ test = "bindings/tests/test_driver.py"
 [[proof]]
 language = "java"
 items = ["rust:transport::HttpExchange::exchange"]
-symbol = "RestDriver.send"
-manual = "java-api/io/github/bitwisecook/bigip/transport/RestDriver.html#send(io.github.bitwisecook.bigip.transport.RestRequest)"
+symbol = "Exchange.send"
+manual = "java-api/io/github/bitwisecook/bigip/transport/Exchange.html#send(io.github.bitwisecook.bigip.transport.RestRequest)"
 example = "bindings/java/examples/transport/BigipDriver.java"
 test = "bindings/tests/test_driver.py"
 
@@ -3948,24 +3948,24 @@ test = "bindings/tests/test_driver.py"
 [[proof]]
 language = "ruby"
 items = ["rust:transport::HttpExchange::exchange"]
-symbol = "BigIP::CustomRestDriver.new"
-manual = "ruby-api/BigIP/CustomRestDriver.html#method-c-new"
+symbol = "BigIP::Connection.exchange"
+manual = "ruby-api/BigIP/Connection.html#method-c-exchange"
 example = "bindings/ruby/examples/transport/driver.rb"
 test = "bindings/tests/test_driver.py"
 
 [[proof]]
 language = "javascript"
 items = ["rust:transport::HttpExchange::exchange"]
-symbol = "CustomRestDriver"
-manual = "javascript-api/CustomRestDriver.html"
+symbol = "new Exchange"
+manual = "javascript-api/Exchange.html#Exchange"
 example = "bindings/js/examples/transport/driver.mjs"
 test = "bindings/tests/test_driver.py"
 
 [[proof]]
 language = "typescript"
 items = ["rust:transport::HttpExchange::exchange"]
-symbol = "CustomRestDriver"
-manual = "typescript-api/classes/CustomRestDriver.html"
+symbol = "new Exchange"
+manual = "typescript-api/classes/Exchange.html#constructorexchange"
 example = "bindings/js/examples/transport/driver.mts"
 test = "bindings/tests/test_driver.py"
 
@@ -4685,7 +4685,7 @@ test = "bindings/tests/test_rest_manual.py"
 language = "cpp"
 items = ["rust:driver::rest::routes::InspectMethod::Head"]
 symbol = "bigip::ReadSession::inspect (HEAD)"
-manual = "c-family-api/classbigip_1_1ReadSession.html#inspect_rest_cpp"
+manual = "c-family-api/cpp_inspect_rest_example.html"
 example = "bindings/cpp/examples/driver/inspect_rest.cpp"
 test = "bindings/tests/test_rest_manual.py"
 
@@ -4886,8 +4886,8 @@ test = "bindings/python/tests/driver/tmsh_change.py"
 language = "go"
 group = "tmsh_read_call"
 items = ["operation:tmsh_read"]
-symbol = "adaptor.Adaptor.Tmsh"
-manual = "go-api/adaptor/Adaptor.html#Tmsh"
+symbol = "tmsh.Read"
+manual = "go-api/driver/tmsh/TmshOutput.html#Read"
 example = "bindings/go/examples/driver/tmsh-change/main.go"
 test = "bindings/go/driver/tmsh/tmsh_test.go"
 
