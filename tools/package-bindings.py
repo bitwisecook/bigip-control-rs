@@ -161,6 +161,12 @@ def c_package(package, scratch, env):
         BINDING / "c/tests/model/pool_member_endpoint_test.c", library, "-lpthread", "-ldl", "-lm",
         "-o", binary)
     run(binary, env=env)
+    archive_fixtures = ROOT.parent / "bigip-archive-rs" / "fixtures"
+    run("cc", "-std=c11", "-I", native / "include",
+        BINDING / "c/tests/model/archive_options_test.c", library, "-lpthread", "-ldl", "-lm",
+        "-o", binary)
+    run(binary, archive_fixtures / "sample.ucs", archive_fixtures / "sample-encrypted.ucs",
+        archive_fixtures / "sample.passphrase", env=env)
     for compiler, source in (("cc", "adaptor/archive.c"), ("c++", "adaptor/archive.cpp")):
         example = BINDING / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
@@ -253,7 +259,8 @@ def go_package(package, scratch, env):
     shutil.copytree(BINDING / "go/examples/transport/driver", consumer / "driver")
     (consumer / "go.mod").write_text(f"module smoke\ngo 1.22\nrequire {GO_MODULE} {version}\n")
     go_env = dict(env, GOPROXY=proxy.as_uri(), GOSUMDB="off", GOWORK="off",
-                  GOMODCACHE=str(scratch / "go-cache"), GOCACHE=str(scratch / "go-build-cache"))
+                  GOMODCACHE=str(scratch / "go-cache"), GOCACHE=str(scratch / "go-build-cache"),
+                  BIGIP_ARCHIVE_FIXTURES=str(ROOT.parent / "bigip-archive-rs" / "fixtures"))
     libraries = scratch / "go-library"
     libraries.mkdir()
     (libraries / "libbigip-control.a").symlink_to(C_LIBRARY)
