@@ -65,6 +65,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Verify populated serving-listener statistics on active lab2 after estate failover and ConfigSync. Match the exact virtual and pool-member rows from tmctl and the offline driver against the same frozen segments.
   - [x] Verify five settled listener counters through live REST, tmsh and tmctl and the subsequent frozen TMM sample. Exercise tmsh and tmctl over pinned REST-shell.
   - [x] Verify tmsh and tmctl through the SDK SSH carrier against the same serving listener, pinned REST-shell results and four frozen TMM segments on lab2.
+  - [x] On lab2, distinguish tmctl's aggregate label, which advanced with the device read clock, from the stable native TMM segment label. The SDK kept sample time and counter epoch absent on these routes.
   - [ ] Extend the carrier and role matrix beyond the serving-listener check and qualify device-clock and counter-epoch evidence.
 - [ ] **12a. Access.** Keep the verified session, role, grant and SSH carrier paths. Finish role-by-role qualification, scoped saves and checked named-field secret writes over SSH.
 - [ ] **12b. Content and files.** Keep the layered transfer, digest, snapshot and artefact paths. Fixtures verify bounded shell ranges even when a file grows after sizing. Finish field-by-field live evidence and administrator/partition-role coverage.
