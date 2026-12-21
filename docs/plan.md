@@ -163,7 +163,7 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
 
 ### Final cleanup and documentation review
 
-- [ ] **Chunk 10.** After the implementation and migration chunks land, audit the integrated revisions before final sign-off. Keep the existing acceptance gates that enable the f5q-rs migration and TypeScript work.
+- [ ] **Chunk 10.** Start only after every other chunk, including f5q-rs and TypeScript, is entirely complete, with its acceptance checks passed and all changes committed. The steward must verify all required pushes on each repository’s remote `main`, resolve the publication status of any local-only prerequisite with the owner, and explicitly release Chunk 10 on the shared whiteboard. Once released, audit every public `bigip-*` repository and `f5q-rs` before final sign-off. In `tcl-lsp`, review only the parts that interact with those repositories. Check shared contracts and documentation across repository boundaries against the verified revisions.
   - [ ] Find duplicate implementations of the same contract across the rearchitecture. Consolidate them in the layer that owns the behavior when callers can share it safely. Document justified differences and verify affected callers, bindings, and older stored data.
   - [ ] Review changed comments for accuracy. Explain invariants, reasons, and constraints the code cannot express, and remove comments that only restate the code.
   - [ ] Reconcile the design documents, manuals, and reference with the running implementation and verified evidence. Update stale terms, APIs, defaults, examples, limitations, and qualification claims. Edit for clarity and update generator inputs for generated material.
