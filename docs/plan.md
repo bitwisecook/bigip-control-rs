@@ -130,7 +130,9 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 - [ ] **Milestone 7.** Prove both boundaries at estate scale, including independent peers, sync, delegated traffic and coordinator recovery.
 - [ ] Publish the matching shared-model revision, update dependency pins and verify a fresh cross-repository build.
 - [ ] **10. f5q-rs.** Move queries onto adaptor views and shared archives in a separate migration. Verify archive, REST and tmsh behavior.
-- [ ] **TypeScript binding, after the rearchitecture.** After the milestones, release gates and f5q-rs migration pass, build out the consumer-facing TypeScript binding. Start from the [existing typed Node.js entry points](../bindings/js/typescript.md) and verify installation, type checking and runtime behavior for both onboarding and workload management from a clean TypeScript project.
+- [ ] **TypeScript binding, after the rearchitecture.** Start after the milestones, release gates and f5q-rs migration pass. Use the [existing typed Node.js entry points](../bindings/js/typescript.md) as the baseline.
+  - [ ] Write and review a TypeScript API design before implementation. Use end-to-end onboarding and workload examples to justify names, module boundaries, type inference and narrowing, option objects, and runtime validation. Review promises, cancellation with `AbortSignal`, resource lifetime, structured errors, and precise representations for values such as counters.
+  - [ ] Verify the installed package in clean TypeScript consumer projects. Check strict compilation, useful errors for invalid calls, module imports, and runtime behavior for both boundaries, including cancellation and durable recovery.
 
 ## Relayering
 
