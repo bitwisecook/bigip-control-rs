@@ -464,7 +464,7 @@ impl EstateTransaction {
         {
             participant.traffic = Some(path.clone());
         }
-        let grouped_revert = self.qualify_grouped_revert(call, &record, &previews)?;
+        let grouped_revert = self.qualify_grouped_revert(call, &record, &previews, &traffic)?;
         record_retry_intents(
             &mut record,
             self.transactions
@@ -555,17 +555,30 @@ impl EstateTransaction {
         call: &Call,
         record: &EstateRecord,
         previews: &[(String, bigip_adaptor::Preview)],
+        traffic: &[(String, super::Transaction)],
     ) -> Result<bool, Error> {
         if record.policy != ReleasePolicy::Revert || self.sync_groups.is_empty() {
             return Ok(false);
         }
-        let ([writer, later], Some((authority, preview))) =
+        let ([writer, later @ ..], Some((authority, preview))) =
             (record.participants.as_slice(), previews.first())
         else {
             return Err(revert_topology());
         };
-        if writer.sync.is_none() || later.sync.is_some() || authority != &writer.authority {
+        if writer.sync.is_none()
+            || later.is_empty()
+            || later.iter().any(|participant| participant.sync.is_some())
+            || authority != &writer.authority
+        {
             return Err(revert_topology());
+        }
+        if later.len() > 1 {
+            for (_, preview) in &previews[1..] {
+                check_compensation_tail(preview)?;
+            }
+            for (_, tx) in traffic {
+                check_compensation_tail(&tx.preview())?;
+            }
         }
         self.estate.adaptor.with_executor(authority, |executor| {
             executor.qualify_deferred_group_revert(call, preview)?;
@@ -1072,9 +1085,26 @@ fn revert_topology() -> Error {
     Problem::new(
         Class::Unsupported,
         "bigip.estate.violations",
-        "group Revert requires one group writer followed by one independent participant",
+        "group Revert requires one group writer first and at least one independent participant",
     )
     .into()
+}
+
+fn check_compensation_tail(preview: &bigip_adaptor::Preview) -> Result<(), Error> {
+    let (units, switch) = bigip_execution::arrange(preview.units_for_execution())?;
+    if units.is_empty()
+        || matches!(units.as_slice(), [unit]
+            if switch.is_none() && unit.guarantee != bigip_adaptor::port::Guarantee::PerStep
+                && bigip_adaptor::cycle::cycle_of(&unit.key.kind).is_none())
+    {
+        return Ok(());
+    }
+    Err(Problem::new(
+        Class::Unsupported,
+        "bigip.estate.violations",
+        "later participants in a group Revert may not apply changes before their switch",
+    )
+    .into())
 }
 
 fn sync_save_refused() -> Error {
@@ -1199,16 +1229,33 @@ fn begin_group_restore(
     store.put_estate(record)?;
     recover_group_restore(adaptor, record, call)?;
     if record.state == EstateState::Partial {
+        let outcomes = record
+            .participants
+            .iter()
+            .enumerate()
+            .map(|(position, participant)| {
+                let error = match position.cmp(&index) {
+                    std::cmp::Ordering::Equal => Some(failure.clone()),
+                    std::cmp::Ordering::Greater => Some(
+                        Problem::new(
+                            Class::Cancelled,
+                            "bigip.estate.not-switched",
+                            "an earlier participant refused, so this one did not switch",
+                        )
+                        .into(),
+                    ),
+                    std::cmp::Ordering::Less => None,
+                };
+                (participant.label(), error)
+            })
+            .collect();
         return Err(Error::Partial(Box::new(bigip_call::Partial {
             problem: Problem::new(
                 problem.class,
                 "bigip.estate.partial",
                 "the independent participant refused and the group reverted",
             ),
-            outcomes: vec![
-                (record.participants[0].label(), None),
-                (label, Some(failure.clone())),
-            ],
+            outcomes,
         })));
     }
 
@@ -1248,19 +1295,13 @@ fn recover_group_restore(
     else {
         return Ok(());
     };
-    let Some((refused, later)) = record
-        .participants
-        .get(refused_index..)
-        .and_then(<[_]>::split_first)
-    else {
-        return Ok(());
-    };
     if record.policy != ReleasePolicy::Revert
         || record.decision.is_none()
-        || refused.phase != Phase::Refused
-        || later
-            .iter()
-            .any(|participant| participant.phase != Phase::Aborted)
+        || record
+            .participants
+            .get(refused_index)
+            .is_none_or(|participant| participant.phase != Phase::Refused)
+        || !stop_compensation_tail(adaptor, record, refused_index + 1, call)?
     {
         return Ok(());
     }
@@ -1321,6 +1362,52 @@ fn recover_group_restore(
         Err(error) => return Err(error),
     }
     Ok(())
+}
+
+/// Stops the unstarted tail without driving any participant toward its switch.
+fn stop_compensation_tail(
+    adaptor: &Adaptor,
+    record: &mut EstateRecord,
+    start: usize,
+    call: &Call,
+) -> Result<bool, Error> {
+    let store = adaptor.0.store.as_ref();
+    for index in start..record.participants.len() {
+        let participant = &record.participants[index];
+        if participant.phase == Phase::Aborted {
+            continue;
+        }
+        let Some(id) = &participant.run else {
+            return Ok(false);
+        };
+        let Some(run) = store.get(id)? else {
+            return Ok(false);
+        };
+        if run.authority != participant.authority
+            || id != &bigip_execution::run_id(&participant.request_id)
+            || run.request_id != participant.request_id
+            || run.done != 0
+            || !run.attempts.is_empty()
+        {
+            return Ok(false);
+        }
+        let stopped = adaptor
+            .with_executor(&participant.authority, |executor| {
+                let executor = executor.for_estate(Some(&record.id));
+                let run_ref = RunRef(id.clone());
+                if matches!(run.state, RunState::Admitted | RunState::Prepared) {
+                    executor.stop(&run_ref)?;
+                }
+                Ok(executor.settle_stopped_preparation(call, &run_ref)?)
+            })
+            .unwrap_or(false);
+        if !stopped {
+            return Ok(false);
+        }
+        record.participants[index].phase = Phase::Aborted;
+        store.put_estate(record)?;
+    }
+    Ok(true)
 }
 
 fn reverse_group(

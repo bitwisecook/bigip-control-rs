@@ -303,6 +303,49 @@ impl Executor<'_> {
         Ok(())
     }
 
+    /// Rechecks cleanup for a stopped preparation that never applied a unit.
+    ///
+    /// An unlock may have failed while stopping. Compensation can retry just
+    /// that cleanup without restarting the run or dispatching a switch.
+    ///
+    /// # Errors
+    /// The problem of the journal, gate, or cleanup.
+    pub fn settle_stopped_preparation(
+        &self,
+        call: &Call,
+        run: &bigip_call::RunRef,
+    ) -> Result<bool, Problem> {
+        fn safe_to_clean(record: &RunRecord) -> bool {
+            record.state == crate::RunState::Stopped
+                && record.done == 0
+                && record.attempts.is_empty()
+        }
+        fn settled(record: &RunRecord) -> bool {
+            record
+                .locks
+                .iter()
+                .all(|lock| matches!(lock.state, LockState::Released | LockState::Lost))
+        }
+
+        let record = self.status(run)?;
+        if !safe_to_clean(&record) || settled(&record) {
+            return Ok(safe_to_clean(&record));
+        }
+        let guard = self.execution_guard(call, &record)?;
+        let record = self.status(run)?;
+        if !safe_to_clean(&record) {
+            return Ok(false);
+        }
+        self.check_unsettled(call, &record, &guard)?;
+        let Some(writes) = self.appliance.writes() else {
+            return Ok(false);
+        };
+        let shared = Mutex::new(record);
+        self.release_locks(call, &shared, writes.transactions.as_ref())?;
+        let record = shared.into_inner().map_err(store_problem)?;
+        Ok(settled(&record))
+    }
+
     /// The switch unit, with the steps that give up each held lock as its
     /// guard, before the fence.
     pub(crate) fn switch_unit(
@@ -357,7 +400,7 @@ impl Executor<'_> {
         if record.state != crate::RunState::Prepared {
             return Ok(record);
         }
-        self.check_unsettled(&record, &guard)?;
+        self.check_unsettled(call, &record, &guard)?;
         let Some(writes) = self.appliance.writes() else {
             return Ok(record);
         };

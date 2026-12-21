@@ -301,6 +301,9 @@ mod sync_group {
 
     struct Ha {
         writer: Device,
+        refusal: Device,
+        later: Device,
+        block_dns_cleanup: AtomicBool,
         converged: AtomicBool,
         restoring: AtomicBool,
         forward_ack: AtomicBool,
@@ -336,6 +339,22 @@ mod sync_group {
                 return Err(lost_reply("the inverse applied and its reply was lost"));
             }
             Ok(reply)
+        }
+    }
+
+    struct DnsExchange {
+        ha: Arc<Ha>,
+        device: Device,
+    }
+
+    impl HttpExchange for DnsExchange {
+        fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+            if self.ha.block_dns_cleanup.load(SeqCst) {
+                return Err(bigip_transport::not_sent(
+                    "the DNS participant is temporarily unreachable",
+                ));
+            }
+            self.device.exchange(call, request)
         }
     }
 
@@ -457,6 +476,9 @@ mod sync_group {
         dns.add_wide_ip(WIDE_IP, &[(BLUE, true), (GREEN, false)]);
         let ha = Arc::new(Ha {
             writer: writer.clone(),
+            refusal: Device::with_pool(POOL, &[(WEB1, 2)]),
+            later: Device::with_pool(POOL, &[(WEB1, 2)]),
+            block_dns_cleanup: AtomicBool::new(false),
             converged: AtomicBool::new(false),
             restoring: AtomicBool::new(false),
             forward_ack: AtomicBool::new(false),
@@ -499,8 +521,19 @@ mod sync_group {
                 ),
                 ("east-b", drivers(Connection::exchange(peer.clone()), B)),
                 (
+                    "refusal",
+                    Drivers::from(RestDriver::new(Connection::exchange(ha.refusal.clone()))),
+                ),
+                (
+                    "later",
+                    Drivers::from(RestDriver::new(Connection::exchange(ha.later.clone()))),
+                ),
+                (
                     "dns",
-                    Drivers::from(RestDriver::new(Connection::exchange(dns.clone()))),
+                    Drivers::from(RestDriver::new(Connection::exchange(DnsExchange {
+                        ha: Arc::clone(ha),
+                        device: dns.clone(),
+                    }))),
                 ),
             ],
             Providers::journal(journal)?,
@@ -1093,6 +1126,141 @@ mod sync_group {
     }
 
     #[test]
+    fn grouped_revert_reopens_after_stopping_one_later_participant() -> Result<(), Error> {
+        use bigip_execution::{FileStore, RunState, Store};
+
+        if std::env::var_os("BIGIP_DEFERRED_INVERSE_FIXTURE_CAPABILITY").is_none() {
+            return Ok(());
+        }
+        let directory = Directory(std::env::temp_dir().join(format!(
+            "bigip-grouped-revert-stop-tail-{}",
+            std::process::id()
+        )));
+        let (estate, ha, peer, dns) = lab(&directory.0)?;
+        ha.forward_ack.store(true, SeqCst);
+        let call = Call::new();
+        let mut stage = stage();
+        stage.devices.extend(["refusal".into(), "later".into()]);
+        let mut tx = estate.transaction("revert-tail", &stage);
+        tx.policy(ReleasePolicy::Revert).sync_group(
+            "east-a",
+            audit(),
+            Some(FLOATING.into()),
+            true,
+        )?;
+        set_ratio(&mut tx, 6)?;
+        let prepared = tx.prepare(&call)?;
+        let id = prepared.id().to_owned();
+        ha.refusal.fault("PATCH", "/mgmt/tm/transaction/", false);
+        ha.block_dns_cleanup.store(true, SeqCst);
+        assert!(matches!(prepared.commit(&call), Err(Error::InDoubt(_))));
+
+        let store = FileStore::open(&directory.0)?;
+        let pending = store.get_estate(&id)?.unwrap();
+        assert_eq!(pending.compensation.unwrap().refused_participant, 1);
+        assert_eq!(pending.participants[2].phase, Phase::Aborted);
+        let tail = pending.participants[2].run.as_deref().unwrap();
+        assert_eq!(store.get(tail)?.unwrap().state, RunState::Stopped);
+        assert_eq!(pending.participants[3].phase, Phase::Prepared);
+        let dns_preparation = store
+            .get(pending.participants[3].run.as_deref().unwrap())?
+            .unwrap();
+        assert_eq!(dns_preparation.state, RunState::Stopped);
+        assert!(
+            dns_preparation
+                .locks
+                .iter()
+                .any(|lock| lock.state == bigip_execution::LockState::Held)
+        );
+        assert!(pending.participants[0].revert.is_none());
+        assert_eq!(ratio(&ha.writer), 6);
+        assert_eq!(ratio(&ha.later), 2);
+        assert_eq!(ha.pushes.load(SeqCst), 1);
+
+        drop(tx);
+        drop(estate);
+        let reopened = connect(&directory.0, &ha, &peer, &dns)?;
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
+        let pending = store.get_estate(&id)?.unwrap();
+        assert_eq!(pending.participants[2].phase, Phase::Aborted);
+        assert_eq!(pending.participants[3].phase, Phase::Prepared);
+        assert!(pending.participants[0].revert.is_none());
+
+        drop(reopened);
+        ha.block_dns_cleanup.store(false, SeqCst);
+        let reopened = connect(&directory.0, &ha, &peer, &dns)?;
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
+        let restoring = store.get_estate(&id)?.unwrap();
+        for participant in &restoring.participants[2..] {
+            assert_eq!(participant.phase, Phase::Aborted);
+            assert_eq!(
+                store
+                    .get(participant.run.as_deref().unwrap())?
+                    .unwrap()
+                    .state,
+                RunState::Stopped
+            );
+        }
+        assert_eq!(ratio(&ha.writer), 2);
+        assert_eq!(ha.pushes.load(SeqCst), 2);
+        ha.reverse_converged.store(true, SeqCst);
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Partial);
+        let settled = store.get_estate(&id)?.unwrap();
+        assert_eq!(settled.participants[0].phase, Phase::Reverted);
+        let reverse = settled.participants[0].revert_sync.as_ref().unwrap();
+        assert_eq!(reverse.evidence.as_ref().unwrap().expected, revision(12));
+        assert_eq!(ha.pushes.load(SeqCst), 2);
+        assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
+        Ok(())
+    }
+
+    #[test]
+    fn group_inverse_waits_if_an_independent_participant_already_switched() -> Result<(), Error> {
+        use bigip_execution::{FileStore, Store};
+
+        if std::env::var_os("BIGIP_DEFERRED_INVERSE_FIXTURE_CAPABILITY").is_none() {
+            return Ok(());
+        }
+        let directory = Directory(std::env::temp_dir().join(format!(
+            "bigip-grouped-revert-held-consumer-{}",
+            std::process::id()
+        )));
+        let (estate, ha, peer, dns) = lab(&directory.0)?;
+        ha.forward_ack.store(true, SeqCst);
+        let call = Call::new();
+        let mut stage = stage();
+        stage.devices.extend(["later".into(), "refusal".into()]);
+        let mut tx = estate.transaction("revert-held-consumer", &stage);
+        tx.policy(ReleasePolicy::Revert).sync_group(
+            "east-a",
+            audit(),
+            Some(FLOATING.into()),
+            true,
+        )?;
+        set_ratio(&mut tx, 6)?;
+        let prepared = tx.prepare(&call)?;
+        let id = prepared.id().to_owned();
+        ha.refusal.fault("PATCH", "/mgmt/tm/transaction/", false);
+        assert!(matches!(prepared.commit(&call), Err(Error::InDoubt(_))));
+        drop(tx);
+        drop(estate);
+        let reopened = connect(&directory.0, &ha, &peer, &dns)?;
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
+        let store = FileStore::open(&directory.0)?;
+        let record = store.get_estate(&id)?.unwrap();
+        assert_eq!(record.compensation.unwrap().refused_participant, 2);
+        assert_eq!(record.participants[1].phase, Phase::Switched);
+        assert_eq!(record.participants[2].phase, Phase::Refused);
+        assert_eq!(record.participants[3].phase, Phase::Aborted);
+        assert!(record.participants[0].revert.is_none());
+        assert_eq!(ratio(&ha.writer), 6);
+        assert_eq!(ratio(&ha.later), 6);
+        assert_eq!(ha.pushes.load(SeqCst), 1);
+        assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
+        Ok(())
+    }
+
+    #[test]
     fn lost_group_push_and_disagreeing_failover_views_keep_dns_on_the_old_cohort()
     -> Result<(), Error> {
         recover_group_switch(ReleasePolicy::Hold, false)
@@ -1127,6 +1295,7 @@ mod sync_group {
         );
         let (estate, ha, peer, dns) = lab(&directory.0)?;
         let independent = connect(&directory.0, &ha, &peer, &dns)?;
+        let alias = open_writer_alias(&directory.0, &ha)?;
         let call = Call::new();
         let mut tx = estate.transaction("deferred-release", &stage());
         tx.policy(ReleasePolicy::Retry).sync_group(
@@ -1164,13 +1333,125 @@ mod sync_group {
                 .all(|(method, _)| method == "GET")
         );
         assert_independent_writers_blocked(&independent, &ha, &peer, "before-decision", &call)?;
+        assert_alias_blocked(&alias, &ha, "before-decision", &call)?;
 
         let unknown = prepared.commit(&call).unwrap_err();
         assert!(matches!(unknown, Error::InDoubt(_)));
         assert_eq!(ha.pushes.load(SeqCst), 1);
         assert_independent_writers_blocked(&independent, &ha, &peer, "pending-push", &call)?;
+        assert_alias_blocked(&alias, &ha, "pending-push", &call)?;
+        assert_unrelated_group_writes(&directory.0, &call)?;
         assert_eq!((ratio(&ha.writer), ratio(&peer)), (6, 2));
         assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
+        Ok(())
+    }
+
+    struct OtherGroup(Arc<AtomicU32>);
+
+    impl TmshCarrier for OtherGroup {
+        fn protects_replies(&self) -> bool {
+            true
+        }
+
+        fn run(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+            match request.command.as_deref() {
+                Some("show sys version") => {
+                    return Ok(TmshReply {
+                        stdout:
+                            "Sys::Version\nMain Package\n  Version  21.1.0.4\n  Build    0.0.3\n"
+                                .into(),
+                        exit: Some(0),
+                        ..TmshReply::default()
+                    });
+                }
+                Some(command) if command.starts_with("run util bash") => {}
+                _ => {
+                    return Err(Problem::new(
+                        Class::Unsupported,
+                        "bigip.connection.carrier",
+                        "the fixture only carries group evidence",
+                    ));
+                }
+            }
+            self.0.fetch_add(1, SeqCst);
+            let one = "/Common/other-one";
+            let two = "/Common/other-two";
+            let mut other_revision = revision(10);
+            other_revision.originator = one.into();
+            let report = json!({
+                "devices": format!("cm device {one} {{\n self-device true\n}}\n"),
+                "groups": format!("cm device-group {GROUP} {{\n auto-sync disabled\n full-load-on-sync false\n type sync-failover\n devices {{\n {one} {{ }}\n {two} {{ }}\n}}\n}}"),
+                "rows": [
+                    {"group": GROUP, "device": one, "revision": other_revision},
+                    {"group": GROUP, "device": two, "revision": other_revision},
+                ],
+            });
+            Ok(TmshReply {
+                stdout: format!("{report}\n\n__bigip_shell_status=0\n"),
+                exit: Some(0),
+                ..TmshReply::default()
+            })
+        }
+    }
+
+    fn assert_unrelated_group_writes(journal: &std::path::Path, call: &Call) -> Result<(), Error> {
+        let other = Device::with_pool(POOL, &[(WEB1, 2)]);
+        let observations = Arc::new(AtomicU32::new(0));
+        let drivers = Drivers::from([
+            RestDriver::new(Connection::exchange(other.clone())).into(),
+            TmshDriver::new(Connection::tmsh(OtherGroup(Arc::clone(&observations)))).into(),
+        ]);
+        let adaptor =
+            blocking::Adaptor::open([("different-peer", drivers)], Providers::journal(journal)?)?;
+        let mut tx = adaptor
+            .device("different-peer")?
+            .transaction(Some("unrelated-write"));
+        tx.edit(&pool(POOL), |pool| {
+            pool.member(WEB1).set_ratio(22);
+        });
+        assert!(tx.commit(call)?.is_committed());
+        assert!(observations.load(SeqCst) > 0);
+        assert_eq!(ratio(&other), 22);
+        Ok(())
+    }
+
+    fn open_writer_alias(
+        journal: &std::path::Path,
+        ha: &Arc<Ha>,
+    ) -> Result<blocking::Adaptor, Error> {
+        let drivers = Drivers::from([
+            RestDriver::new(Connection::exchange(ha.writer.clone())).into(),
+            TmshDriver::new(Connection::tmsh(Peer {
+                ha: Arc::clone(ha),
+                local: A,
+            }))
+            .into(),
+        ]);
+        blocking::Adaptor::open([("writer-alias", drivers)], Providers::journal(journal)?)
+    }
+
+    fn assert_alias_blocked(
+        alias: &blocking::Adaptor,
+        ha: &Ha,
+        stage: &str,
+        call: &Call,
+    ) -> Result<(), Error> {
+        let before = ha.writer.state().log.len();
+        let mut competing = alias.device("writer-alias")?.transaction(Some(stage));
+        competing.edit(&pool(POOL), |pool| {
+            pool.member(WEB1).set_ratio(22);
+        });
+        let error = competing.commit(call).unwrap_err();
+        assert_eq!(error.problem().code, "bigip.lock.held");
+        assert_eq!(
+            error.problem().native.device.as_deref(),
+            Some("writer-alias")
+        );
+        assert!(
+            ha.writer.state().log[before..]
+                .iter()
+                .all(|(method, _)| method == "GET")
+        );
         Ok(())
     }
 

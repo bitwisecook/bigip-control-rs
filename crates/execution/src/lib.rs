@@ -16,6 +16,7 @@ mod deferred_switch;
 pub use deferred_switch::has_deferred_group_route;
 pub mod estate;
 mod gate;
+mod identity_gate;
 mod journal_gate;
 mod prepare;
 
@@ -1051,6 +1052,7 @@ impl<'a> Executor<'a> {
 
     fn check_unsettled(
         &self,
+        call: &Call,
         record: &RunRecord,
         guard: &ExecutionGuard<'_>,
     ) -> Result<(), Problem> {
@@ -1063,6 +1065,7 @@ impl<'a> Executor<'a> {
             &record.authority,
             self.estate.map(|estate| (estate, record.id.as_str())),
         )?;
+        self.check_reserved_native_alias(call)?;
         for other in self.store.all()? {
             if other.id != record.id
                 && other.authority == record.authority
@@ -1288,7 +1291,7 @@ impl<'a> Executor<'a> {
         // drafts that its prepare staged. A store in place stays: only its
         // inverse undoes it.
         if record.state == RunState::Prepared {
-            self.check_unsettled(&record, &guard)?;
+            self.check_unsettled(&Call::new(), &record, &guard)?;
             let shared = Mutex::new(record);
             if let Some(writes) = self.appliance.writes() {
                 self.release_locks(&Call::new(), &shared, writes.transactions.as_ref())?;
@@ -1557,7 +1560,7 @@ impl<'a> Executor<'a> {
         if record.state.is_final() {
             return Ok(record);
         }
-        self.check_unsettled(&record, &guard)?;
+        self.check_unsettled(call, &record, &guard)?;
         if proceed {
             self.store.put(&record)?;
         }
@@ -1868,7 +1871,7 @@ impl<'a> Executor<'a> {
         if !due(&record) {
             return Ok(None);
         }
-        self.check_unsettled(&record, &guard)?;
+        self.check_unsettled(call, &record, &guard)?;
         let transactions = &self
             .appliance
             .writes()
