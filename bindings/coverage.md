@@ -120,42 +120,46 @@ have an address that is not resolved.
 
 | Versioned operation | Tcl | Go | Python |
 | --- | --- | --- | --- |
-| `endpoint_parse` | `Endpoint` | `ParseEndpoint` | `Endpoint.parse` |
-| `application_plan` | `Application plan` | `Client.PlanApplication` | `application.plan` |
-| `estate_preview` | `Estate preview` | `Client.PreviewEstate` | `estate.preview` |
-| `estate_preview_drivers` | `Estate preview_with_drivers` | `Client.PreviewEstateWithDrivers` | `estate.preview_with_drivers` |
-| `estate_check_deployment` | `Estate check_deployment` | `Client.CheckDeployment` | `estate.check_deployment` |
-| `estate_deploy` | `Estate deploy` | `Client.Deploy` | `estate.deploy` |
-| `estate_check_fixture` | `Estate check_deployment` with a `FixtureBackend` | `Client.CheckDeployment` with a `FixtureBackend` | `estate.check_deployment` with a `FixtureBackend` |
-| `estate_deploy_fixture` | `Estate deploy` with a `FixtureBackend` | `Client.Deploy` with a `FixtureBackend` | `estate.deploy` with a `FixtureBackend` |
-| `estate_rehearse` | `Estate rehearse` | `Client.RehearseEstate` | `estate.rehearse` |
-| `managed_observe` | `Adaptor observe` | `Client.Observe` | `Adaptor.observe` and managed object properties |
+| `endpoint_parse` | `Endpoint` | `model.ParseEndpoint` | `Endpoint.parse` |
+| `application_plan` | `Application plan` | `application.PlanApplication` | `application.plan` |
+| `estate_preview` | `Estate preview` | `estate.PreviewEstate` | `estate.preview` |
+| `estate_preview_drivers` | `Estate preview_with_drivers` | `estate.PreviewEstateWithDrivers` | `estate.preview_with_drivers` |
+| `estate_check_deployment` | `Estate check_deployment` | `estate.CheckDeployment` | `estate.check_deployment` |
+| `estate_deploy` | `Estate deploy` | `estate.Deploy` | `estate.deploy` |
+| `estate_check_fixture` | `Estate check_deployment` with a `FixtureBackend` | `estate.CheckDeployment` with a `FixtureBackend` | `estate.check_deployment` with a `FixtureBackend` |
+| `estate_deploy_fixture` | `Estate deploy` with a `FixtureBackend` | `estate.Deploy` with a `FixtureBackend` | `estate.deploy` with a `FixtureBackend` |
+| `estate_rehearse` | `Estate rehearse` | `estate.RehearseEstate` | `estate.rehearse` |
+| `managed_observe` | `Adaptor observe` | `adaptor.Observe` | `Adaptor.observe` and managed object properties |
 | `object_view` | Not available | `Adaptor.Load` | `Adaptor.load` |
 | `object_draft` | Not available | `View.Draft` and the changes on `Draft` | `View.draft` and the changes on `Draft` |
-| `monitor_policy` | `Adaptor parse_monitor_policy` | `Client.ParseMonitorPolicy` | `adaptor.parse_monitor_policy` |
-| `profile_replay` | `Profiler replay` | `Client.ReplayProfile` | `profile.replay` |
-| `profile_disassemble` | `Profiler disassemble` | `Client.DisassembleProfile` | `profile.disassemble` |
-| `profile_timing_decode` | `Profiler parse_timing` | `Client.ParseRuleTiming` | `profile.parse_timing` |
+| `monitor_policy` | `Adaptor parse_monitor_policy` | `model.ParseMonitorPolicy` | `adaptor.parse_monitor_policy` |
+| `profile_replay` | `Profiler replay` | `profile.ReplayProfile` | `profile.replay` |
+| `profile_disassemble` | `Profiler disassemble` | `profile.DisassembleProfile` | `profile.disassemble` |
+| `profile_timing_decode` | `Profiler parse_timing` | `profile.ParseRuleTiming` | `profile.parse_timing` |
 | `profile_timing_sample` | `Rule sample_timing` | `Rule.SampleTiming` | `ManagedRule.sample_timing` through the native session |
 | `connection_sample` | `Adaptor sample_connections` | `Adaptor.SampleConnections` | `Adaptor.sample_connections` through the native session |
-| `declared_plan` | `Application plan_declared` | `Client.PlanDeclared` | `declared.plan` |
+| `declared_plan` | `Application plan_declared` | `declared.PlanDeclared` | `declared.plan` |
 | `declared_applications` | `Adaptor declared_applications` | `Adaptor.DeclaredApplications` | `Adaptor.declared_applications` through the native session |
 | `declared_application` | `Adaptor declared_application` | `Adaptor.DeclaredApplication` | `Adaptor.declared_application` through the native session |
 | `declared_check` | `Adaptor check_declared` | `Adaptor.CheckDeclared` | `Adaptor.check_declared` through the native session |
-| `declared_compare` | `Application compare_declared` | `Client.CompareDeclared` | `declared.compare` |
-| `declared_rehearse` | `Application rehearse_declared` | `Client.RehearseDeclared` | `declared.rehearse` |
-| `secret_map` | `SecretMap` | `Client.ParseSecretMap` | `SecretMap.loads` |
+| `declared_compare` | `Application compare_declared` | `declared.CompareDeclared` | `declared.compare` |
+| `declared_rehearse` | `Application rehearse_declared` | `declared.RehearseDeclared` | `declared.rehearse` |
+| `secret_map` | `SecretMap` | `secret.ParseSecretMap` | `SecretMap.loads` |
 | `secret_lookup` | `SecretMap lookup` | `SecretMap.Lookup` | `SecretMap.lookup` |
-| `tmsh_read` | `Adaptor tmsh` | `Adaptor.Tmsh` | `Adaptor.tmsh` |
-| `tmsh_change` | `Adaptor tmsh_run`, `tmsh_transaction`, `tmsh_merge` and `tmsh_edit` | `Adaptor.TmshWriter` | `tmsh.Writer` |
-| `estate_secrets` | `Estate secrets` | `Client.EstateSecrets` | `estate.secrets` |
-| `rest_bind` | `RestCatalogue request_target` | `Client.RESTRequestTarget` | `rest.request_target` |
-| `rest_inspect` | `Adaptor route` with `get/head/options` | `Client.InspectREST` | `Adaptor.rest[route].get/head/options` and `estate.inspect_rest` |
+| `tmsh_read` | `Adaptor tmsh` | `tmsh.Read` | `Adaptor.tmsh` |
+| `tmsh_change` | `Adaptor tmsh_run`, `tmsh_transaction`, `tmsh_merge` and `tmsh_edit` | `tmsh.NewTmshWriter` | `tmsh.Writer` |
+| `estate_secrets` | `Estate secrets` | `estate.EstateSecrets` | `estate.secrets` |
+| `rest_bind` | `RestCatalogue request_target` | `rest.RESTRequestTarget` | `rest.request_target` |
+| `rest_inspect` | `Adaptor route` with `get/head/options` | `rest.InspectREST` | `Adaptor.rest[route].get/head/options` and `estate.inspect_rest` |
 
-The table gives the shared binding protocol. Some functions are available only
-in the Rust API:
+The table gives the shared binding protocol. For the layered Go SDK, use
+`native.Open`, `Adaptor.Device` and `Device.Load`. A loaded view owns its
+observations and their field evidence. The checked write path uses
+`Device.Transaction` and the run APIs, including lookup by request ID in a
+durable journal. See the [Go adaptor reference](go/docs/reference/adaptor/native.md).
 
-- recovery from the durable journal
+Some core functions are available only in the Rust API:
+
 - custom workers
 - lifecycle and retirement functions
 - artefact operations
