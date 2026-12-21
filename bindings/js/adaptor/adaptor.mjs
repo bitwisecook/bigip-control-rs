@@ -331,6 +331,16 @@ function classOf(kind) {
   return found?.[1] ?? ManagedObject;
 }
 
+/**
+ * A driver over a connection accepted by the adaptor.
+ * @typedef {ArchiveDriver|RestDriver|TmctlDriver|TmshDriver} AdaptorDriver
+ */
+
+/**
+ * Drivers keyed by authority in an object or a map.
+ * @typedef {Object.<string, (AdaptorDriver|AdaptorDriver[])>|Map.<string, (AdaptorDriver|AdaptorDriver[])>} Drivers
+ */
+
 const opened = new WeakMap();
 
 function openOf(adaptor) {
@@ -358,7 +368,7 @@ export class Adaptor {
   /**
    * Opens an adaptor for drivers keyed by authority. A list is the order of the drivers of that authority: a read uses
    * the next driver only when the one before it did not send.
-   * @param {import("./drivers.mjs").Drivers} drivers One driver or a live list for each authority. A live list
+   * @param {Drivers} drivers One driver or a live list for each authority. A live list
    * can include tmctl for statistics alongside its REST and tmsh configuration drivers.
    * @param {object} [options] Settings.
    * @param {Providers} [options.providers] The journal, the resolver of secrets and the credentials function. By
