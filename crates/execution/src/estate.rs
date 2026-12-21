@@ -13,7 +13,7 @@ use bigip_adaptor::baseline::ha::{Convergence, GroupAudit, Revision};
 use bigip_call::{Call, Class, Problem};
 use serde::{Deserialize, Serialize};
 
-use crate::{Store, config_sync, run_id, unsettled_effect};
+use crate::{RunState, Store, config_sync, run_id, unsettled_effect};
 
 /// What the coordinator does when a participant refuses after the
 /// decision.
@@ -142,6 +142,9 @@ pub struct Participant {
     /// The run of its switch back, for the policy `revert`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub revert: Option<String>,
+    /// The reverse `ConfigSync` revision and its verified peer evidence.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub revert_sync: Option<SyncParticipant>,
     /// The serving path whose traffic this participant moves, for the
     /// switch on the DNS device that is the traffic commit point.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -281,6 +284,7 @@ impl EstateRecord {
                     retry_intent: None,
                     retries: vec![],
                     revert: None,
+                    revert_sync: None,
                     traffic: None,
                     sync: None,
                 })
@@ -300,6 +304,103 @@ impl EstateRecord {
     }
 }
 
+/// Binds the next group inverse to the reservation before its executor can drive it.
+///
+/// Call under the estate coordinator lock, after preparing the reviewed run in the
+/// journal and before driving it. Recovery uses the recorded ID even if the run has
+/// already begun. Only a new, unattempted run can be bound for the first time.
+///
+/// # Errors
+/// A stale estate, an out-of-order inverse, or a run that does not match the estate.
+pub fn record_group_inverse(
+    store: &dyn Store,
+    record: &mut EstateRecord,
+    index: usize,
+    inverse: &str,
+) -> Result<(), Problem> {
+    let invalid = || {
+        Problem::new(
+            Class::Conflict,
+            "bigip.lock.held",
+            "the inverse run does not match the next reserved group compensation",
+        )
+    };
+    if !store.durable() || store.get_estate(&record.id)?.as_ref() != Some(record) {
+        return Err(invalid());
+    }
+    let participant = group_compensation_at(record, index).ok_or_else(invalid)?;
+    let source = participant.run.as_deref().ok_or_else(invalid)?;
+    let request = format!("revert-{source}");
+    if inverse != run_id(&request) {
+        return Err(invalid());
+    }
+    if let Some(admitted) = &participant.revert {
+        return if admitted == inverse {
+            Ok(())
+        } else {
+            Err(invalid())
+        };
+    }
+    let original = store.get(source)?.ok_or_else(invalid)?;
+    let child = store.get(inverse)?.ok_or_else(invalid)?;
+    if original.state != RunState::Committed
+        || original.id != source
+        || original.authority != participant.authority
+        || original.request_id != participant.request_id
+        || source != run_id(&participant.request_id)
+        || child.state != RunState::Admitted
+        || child.id != inverse
+        || child.authority != participant.authority
+        || child.owner != original.owner
+        || child.request_id != request
+        || !child.attempts.is_empty()
+    {
+        return Err(invalid());
+    }
+
+    let mut updated = record.clone();
+    updated.participants[index].revert = Some(inverse.into());
+    store.put_estate(&updated)?;
+    *record = updated;
+    Ok(())
+}
+
+fn group_compensation_at(record: &EstateRecord, index: usize) -> Option<&Participant> {
+    let compensation = record.compensation.as_ref()?;
+    let (refused, later) = record
+        .participants
+        .get(compensation.refused_participant..)?
+        .split_first()?;
+    let before = record
+        .participants
+        .get(..compensation.refused_participant)?;
+    let next = before
+        .iter()
+        .rposition(|participant| participant.phase == Phase::Switched)?;
+    let participant = before.get(index)?;
+    (record.state == EstateState::Decided
+        && record.decision.is_some()
+        && record.policy == ReleasePolicy::Revert
+        && refused.phase == Phase::Refused
+        && later.iter().all(|other| other.phase == Phase::Aborted)
+        && next == index
+        && before
+            .iter()
+            .all(|other| matches!(other.phase, Phase::Switched | Phase::Reverted))
+        && participant.sync.as_ref().is_some_and(|group| {
+            group.evidence.as_ref().is_some_and(|evidence| {
+                evidence.converged
+                    && group.expected.as_ref() == Some(&evidence.expected)
+                    && evidence.peers.keys().eq(group.before.peers.keys())
+            }) && (group.traffic_group.is_none()
+                || group
+                    .serving
+                    .as_ref()
+                    .is_some_and(|authority| group.before.peers.contains_key(authority)))
+        }))
+    .then_some(participant)
+}
+
 /// Refuses a device operation overlapping another estate's group reservation.
 ///
 /// # Errors
@@ -309,12 +410,13 @@ pub fn check_reserved(
     authority: &str,
     caller: Option<(&str, &str)>,
 ) -> Result<(), Problem> {
-    check_reservations(store, authority, |record, participant| {
+    check_reservations(store, authority, |record, index, participant| {
         caller.is_some_and(|(estate, run)| {
             estate == record.id
                 && participant.authority == authority
                 && (run == run_id(&participant.request_id)
-                    || approved_retry(record, participant) == Some(run))
+                    || approved_retry(record, participant) == Some(run)
+                    || approved_inverse(record, index) == Some(run))
         })
     })
 }
@@ -329,12 +431,19 @@ fn approved_retry<'a>(record: &EstateRecord, participant: &'a Participant) -> Op
     .then_some(retry.as_str())
 }
 
+fn approved_inverse(record: &EstateRecord, index: usize) -> Option<&str> {
+    let group = group_compensation_at(record, index)?;
+    let source = group.run.as_deref()?;
+    let inverse = group.revert.as_deref()?;
+    (inverse == run_id(&format!("revert-{source}"))).then_some(inverse)
+}
+
 pub(crate) fn check_sync_reserved(
     store: &dyn Store,
     authority: &str,
     estate: Option<&str>,
 ) -> Result<(), Problem> {
-    check_reservations(store, authority, |record, _| {
+    check_reservations(store, authority, |record, _, _| {
         estate == Some(record.id.as_str())
     })
 }
@@ -342,19 +451,19 @@ pub(crate) fn check_sync_reserved(
 fn check_reservations(
     store: &dyn Store,
     authority: &str,
-    allowed: impl Fn(&EstateRecord, &Participant) -> bool,
+    allowed: impl Fn(&EstateRecord, usize, &Participant) -> bool,
 ) -> Result<(), Problem> {
     for record in store
         .estates()?
         .into_iter()
         .filter(|record| !record.state.is_final())
     {
-        for participant in &record.participants {
+        for (index, participant) in record.participants.iter().enumerate() {
             if participant
                 .sync
                 .as_ref()
                 .is_some_and(|sync| sync.before.peers.contains_key(authority))
-                && !allowed(&record, participant)
+                && !allowed(&record, index, participant)
             {
                 return Err(held(&record.id));
             }
@@ -430,14 +539,26 @@ pub fn check_handoff(
         .get_estate(estate_id)?
         .filter(|record| record.state == EstateState::Decided && record.decision.is_some());
     if let Some(record) = record {
-        for participant in &record.participants {
-            if let Some(sync) = &participant.sync
-                && participant.authority == intent.writer
-                && sync.before.group == intent.target.group
-                && sync.before.peers == intent.target.peers
-                && sync.before.expected == intent.previous
-                && sync.expected.as_ref() == Some(&intent.target.expected)
-                && request_id == sync_request(&participant.request_id)
+        for (index, participant) in record.participants.iter().enumerate() {
+            if participant.authority != intent.writer {
+                continue;
+            }
+            if record.compensation.is_some() {
+                if let Some(inverse) = approved_inverse(&record, index)
+                    && let Some(source) = participant.run.as_deref()
+                    && request_id == sync_request(&format!("revert-{source}"))
+                    && participant
+                        .revert_sync
+                        .as_ref()
+                        .is_some_and(|group| matches_handoff(group, intent))
+                {
+                    return Ok(inverse.to_owned());
+                }
+            } else if request_id == sync_request(&participant.request_id)
+                && participant
+                    .sync
+                    .as_ref()
+                    .is_some_and(|group| matches_handoff(group, intent))
             {
                 let run = if participant.retries.is_empty() {
                     participant
@@ -458,6 +579,16 @@ pub fn check_handoff(
         "bigip.estate.run",
         "the ConfigSync request does not match the estate's recorded writer revision",
     ))
+}
+
+fn matches_handoff(
+    group: &SyncParticipant,
+    intent: &bigip_adaptor::baseline::ha::GroupSync,
+) -> bool {
+    group.before.group == intent.target.group
+        && group.before.peers == intent.target.peers
+        && group.before.expected == intent.previous
+        && group.expected.as_ref() == Some(&intent.target.expected)
 }
 
 /// Stable `ConfigSync` request identity for a writer participant.

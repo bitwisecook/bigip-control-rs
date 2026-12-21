@@ -12,6 +12,8 @@
 mod claim;
 pub mod config_sync;
 mod created_claims;
+mod deferred_switch;
+pub use deferred_switch::has_deferred_group_route;
 pub mod estate;
 mod gate;
 mod journal_gate;
@@ -100,6 +102,9 @@ pub struct RunRecord {
     pub id: String,
     /// The request ID of the program.
     pub request_id: String,
+    /// The estate whose durable decision authorizes this deferred direct switch.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub deferred_estate: Option<String>,
     /// The authority.
     pub authority: String,
     /// The owner that this transaction represents, when set.
@@ -1116,7 +1121,7 @@ impl<'a> Executor<'a> {
         preview: &Preview,
         edits: &[Edit],
     ) -> Result<RunRef, Problem> {
-        self.admit_with(request_id, preview, edits, None)
+        self.admit_with(request_id, preview, edits, None, None)
     }
 
     /// Admits a qualified preview, as [`Self::admit`] does, for a run that
@@ -1133,7 +1138,7 @@ impl<'a> Executor<'a> {
         edits: &[Edit],
         limit: Duration,
     ) -> Result<RunRef, Problem> {
-        self.admit_with(request_id, preview, edits, Some(limit.as_secs()))
+        self.admit_with(request_id, preview, edits, Some(limit.as_secs()), None)
     }
 
     fn admit_with(
@@ -1142,6 +1147,7 @@ impl<'a> Executor<'a> {
         preview: &Preview,
         edits: &[Edit],
         hold: Option<u64>,
+        deferred_estate: Option<&str>,
     ) -> Result<RunRef, Problem> {
         check_typed_intent(
             preview.typed_intent.as_deref(),
@@ -1192,6 +1198,7 @@ impl<'a> Executor<'a> {
         let record = RunRecord {
             id: id.clone(),
             request_id: request_id.into(),
+            deferred_estate: deferred_estate.map(str::to_owned),
             authority: self.appliance.authority().into(),
             owner: self.owner.map(str::to_owned),
             typed_intent: preview.typed_intent.clone(),
@@ -1229,6 +1236,7 @@ impl<'a> Executor<'a> {
                 .collect::<Vec<_>>()
         };
         if existing.authority != record.authority
+            || existing.deferred_estate != record.deferred_estate
             || existing.digest != record.digest
             || existing.owner != record.owner
             || requirements(&existing.edits) != requirements(&record.edits)
@@ -1545,6 +1553,7 @@ impl<'a> Executor<'a> {
                 record.state = RunState::Admitted;
             }
         }
+        self.check_deferred_dispatch(call, &record)?;
         if record.state.is_final() {
             return Ok(record);
         }

@@ -221,3 +221,103 @@ fn the_restored_configuration_uses_a_new_revision_and_separate_push_receipt() {
     assert_eq!(record.evidence.unwrap().expected, revision(3));
     assert_eq!(lab.sends, 2);
 }
+
+#[test]
+fn the_group_reservation_admits_only_the_durably_recorded_next_inverse() {
+    use bigip_execution::estate::{
+        Compensation, EstateRecord, EstateState, Phase, ReleasePolicy, SyncParticipant,
+        check_reserved, record_group_inverse,
+    };
+    use bigip_execution::{RunRecord, RunState, run_id};
+
+    fn recorded_run(request: &str, state: RunState) -> RunRecord {
+        serde_json::from_value(serde_json::json!({
+            "id": run_id(request),
+            "request_id": request,
+            "authority": "a",
+            "digest": "fixture",
+            "edits": [],
+            "units": [],
+            "attempts": [],
+            "state": state,
+            "released": false
+        }))
+        .unwrap()
+    }
+
+    let directory = Directory::new("inverse-admission");
+    let store = directory.open();
+    let mut estate = EstateRecord::new(
+        "release",
+        "stage",
+        ReleasePolicy::Revert,
+        &[
+            ("a".into(), "original".into()),
+            ("dns".into(), "traffic".into()),
+            ("next".into(), "after-traffic".into()),
+        ],
+    );
+    let original = recorded_run("original", RunState::Committed);
+    let inverse = recorded_run(&format!("revert-{}", original.id), RunState::Admitted);
+    estate.participants[0].run = Some(original.id.clone());
+    estate.participants[0].phase = Phase::Switched;
+    let mut group = intent().target;
+    group.expected = revision(3);
+    let mut lab = Lab {
+        directory: &directory,
+        request: "unused",
+        writer_revision: 3,
+        peer_revision: 3,
+        sends: 0,
+        qualified: false,
+        drift_on_qualification: false,
+    };
+    let evidence = group
+        .inspect(|authority, name| lab.observe(&Call::new(), authority, name))
+        .unwrap();
+    estate.participants[0].sync = Some(SyncParticipant {
+        before: intent().target,
+        traffic_group: None,
+        expected: Some(revision(3)),
+        evidence: Some(evidence),
+        serving: None,
+    });
+    estate.participants[1].phase = Phase::Refused;
+    estate.participants[2].phase = Phase::Prepared;
+    estate.state = EstateState::Decided;
+    estate.decision = Some(1);
+    estate.compensation = Some(Compensation {
+        refused_participant: 1,
+    });
+    store.put(&original).unwrap();
+    store.put(&inverse).unwrap();
+    store.put_estate(&estate).unwrap();
+
+    let blocked = record_group_inverse(&store, &mut estate, 0, &inverse.id).unwrap_err();
+    assert_eq!(blocked.code, "bigip.lock.held");
+    estate.participants[2].phase = Phase::Aborted;
+    store.put_estate(&estate).unwrap();
+    assert!(check_reserved(&store, "a", Some((&estate.id, &inverse.id))).is_err());
+    assert!(record_group_inverse(&store, &mut estate, 0, &run_id("unrelated")).is_err());
+    record_group_inverse(&store, &mut estate, 0, &inverse.id).unwrap();
+
+    let reopened = directory.open();
+    let mut recovered = reopened.get_estate(&estate.id).unwrap().unwrap();
+    assert_eq!(
+        recovered.participants[0].revert.as_deref(),
+        Some(inverse.id.as_str())
+    );
+    assert!(check_reserved(&reopened, "a", Some((&estate.id, &inverse.id))).is_ok());
+    assert!(check_reserved(&reopened, "b", Some((&estate.id, &inverse.id))).is_err());
+    assert!(check_reserved(&reopened, "a", Some(("other-estate", &inverse.id))).is_err());
+    assert!(check_reserved(&reopened, "a", Some((&estate.id, &run_id("unrelated")))).is_err());
+
+    let mut uncertain = inverse;
+    uncertain.state = RunState::InDoubt;
+    reopened.put(&uncertain).unwrap();
+    record_group_inverse(&reopened, &mut recovered, 0, &uncertain.id).unwrap();
+    assert_eq!(
+        reopened.get(&uncertain.id).unwrap().unwrap().state,
+        RunState::InDoubt
+    );
+}

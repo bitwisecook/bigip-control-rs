@@ -300,6 +300,7 @@ mod sync_group {
     struct Ha {
         writer: Device,
         converged: AtomicBool,
+        restoring: AtomicBool,
         pushes: AtomicU32,
         active_b: AtomicBool,
         split: AtomicBool,
@@ -345,7 +346,8 @@ mod sync_group {
                 output
             } else if command.starts_with("run /cm config-sync to-group ") {
                 assert_eq!(self.local, A);
-                assert_eq!(ratio(&self.ha.writer), 6);
+                let expected_ratio = if self.ha.restoring.load(SeqCst) { 2 } else { 6 };
+                assert_eq!(ratio(&self.ha.writer), expected_ratio);
                 assert_eq!(self.ha.pushes.fetch_add(1, SeqCst), 0);
                 return Err(Problem::new(
                     Class::Unavailable,
@@ -358,7 +360,10 @@ mod sync_group {
                 if self.ha.markers_advance_revision.load(SeqCst) && locks(&self.ha.writer) > 0 {
                     self.ha.markers_changed_revision.store(true, SeqCst);
                 }
-                let writer = if ratio(&self.ha.writer) == 6
+                let restoring = self.ha.restoring.load(SeqCst);
+                let writer = if restoring {
+                    12
+                } else if ratio(&self.ha.writer) == 6
                     || self.ha.markers_changed_revision.load(SeqCst)
                 {
                     11
@@ -367,6 +372,8 @@ mod sync_group {
                 };
                 let peer = if self.ha.converged.load(SeqCst) {
                     writer
+                } else if restoring {
+                    11
                 } else {
                     10
                 };
@@ -404,6 +411,7 @@ mod sync_group {
         let ha = Arc::new(Ha {
             writer: writer.clone(),
             converged: AtomicBool::new(false),
+            restoring: AtomicBool::new(false),
             pushes: AtomicU32::new(0),
             active_b: AtomicBool::new(false),
             split: AtomicBool::new(false),
@@ -593,7 +601,9 @@ mod sync_group {
     #[test]
     fn a_prepare_that_advances_the_writer_revision_blocks_the_retry_decision() -> Result<(), Error>
     {
-        if std::env::var_os("BIGIP_CONFIG_SYNC_FIXTURE_CAPABILITY").is_none() {
+        if std::env::var_os("BIGIP_CONFIG_SYNC_FIXTURE_CAPABILITY").is_none()
+            || std::env::var_os("BIGIP_DEFERRED_SWITCH_FIXTURE_CAPABILITY").is_some()
+        {
             return Ok(());
         }
         let directory = Directory(
@@ -639,12 +649,15 @@ mod sync_group {
         let (estate, ha, peer, dns) = lab(&directory.0)?;
         let call = Call::new();
         let mut tx = estate.transaction("release", &stage());
-        tx.policy(ReleasePolicy::Hold).sync_group(
-            "east-a",
-            audit(),
-            Some(FLOATING.into()),
-            true,
-        )?;
+        let deferred = std::env::var_os("BIGIP_DEFERRED_SWITCH_FIXTURE_CAPABILITY").is_some();
+        let policy = if deferred {
+            ReleasePolicy::Retry
+        } else {
+            ReleasePolicy::Hold
+        };
+        let before = ha.writer.state().log.len();
+        tx.policy(policy)
+            .sync_group("east-a", audit(), Some(FLOATING.into()), true)?;
         set_ratio(&mut tx, 6)?;
         let prepared = tx.prepare(&call)?;
         let id = prepared.id().to_owned();
@@ -657,6 +670,13 @@ mod sync_group {
         assert_eq!(recovered[0].id, id);
         assert_eq!(recovered[0].state, EstateState::Aborted);
         assert_eq!(ha.pushes.load(SeqCst), 0);
+        if deferred {
+            assert!(
+                ha.writer.state().log[before..]
+                    .iter()
+                    .all(|(method, _)| method == "GET")
+            );
+        }
         assert_eq!(ratio(&ha.writer), 2);
         assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
 
@@ -711,37 +731,123 @@ mod sync_group {
     }
 
     #[test]
+    fn recovers_one_reverse_config_sync_push_after_the_owned_inverse_commits() -> Result<(), Error>
+    {
+        use bigip_execution::estate::{Compensation, EstateRecord, SyncParticipant, sync_request};
+        use bigip_execution::{FileStore, Store, config_sync};
+
+        if std::env::var_os("BIGIP_CONFIG_SYNC_FIXTURE_CAPABILITY").is_none() {
+            return Ok(());
+        }
+        let directory = Directory(
+            std::env::temp_dir().join(format!("bigip-restore-push-{}", std::process::id())),
+        );
+        let (estate, ha, peer, dns) = lab(&directory.0)?;
+        let call = Call::new();
+        let writer = estate.adaptor().device("east-a")?;
+        let mut forward = writer.transaction(Some("forward-writer"));
+        forward.edit(&pool(POOL), |edit| {
+            edit.member(WEB1).set_ratio(6);
+        });
+        let committed = forward.commit(&call)?;
+        let mut target = audit();
+        target.expected = revision(11);
+        ha.converged.store(true, SeqCst);
+        let evidence = estate.audit_config_sync(&call, &target)?;
+        assert!(evidence.converged);
+        let inverse = committed.revert(&call)?;
+        assert!(inverse.is_committed());
+        assert_eq!(ratio(&ha.writer), 2);
+
+        // Start after the inverse's write has committed, with its run already bound.
+        let mut record = EstateRecord::new(
+            "release",
+            "restore",
+            ReleasePolicy::Revert,
+            &[
+                ("east-a".into(), "forward-writer".into()),
+                ("dns".into(), "cutover".into()),
+            ],
+        );
+        record.state = EstateState::Decided;
+        record.decision = Some(1);
+        record.compensation = Some(Compensation {
+            refused_participant: 1,
+        });
+        record.participants[0].phase = Phase::Switched;
+        record.participants[0].run = Some(committed.run().id().into());
+        record.participants[0].revert = Some(inverse.run().id().into());
+        record.participants[0].sync = Some(SyncParticipant {
+            before: audit(),
+            traffic_group: Some(FLOATING.into()),
+            expected: Some(revision(11)),
+            evidence: Some(evidence),
+            serving: Some("east-a".into()),
+        });
+        record.participants[1].phase = Phase::Refused;
+        let store = FileStore::open(&directory.0)?;
+        store.put_estate(&record)?;
+        ha.restoring.store(true, SeqCst);
+        ha.converged.store(false, SeqCst);
+        assert_eq!(estate.recover(&call)?[0].state, EstateState::Decided);
+        let pending = store.get_estate(&record.id)?.unwrap();
+        let reverse = pending.participants[0].revert_sync.as_ref().unwrap();
+        assert_eq!(reverse.before.expected, revision(11));
+        assert_eq!(reverse.expected, Some(revision(12)));
+        let inverse_request = format!("revert-{}", committed.run().id());
+        let push = config_sync::id_for(&sync_request(&inverse_request));
+        assert_eq!(
+            store.get_config_sync(&push)?.unwrap().state,
+            config_sync::State::Attempted
+        );
+        assert_eq!(ha.pushes.load(SeqCst), 1);
+
+        drop(estate);
+        let reopened = connect(&directory.0, &ha, &peer, &dns)?;
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
+        ha.active_b.store(true, SeqCst);
+        ha.split.store(true, SeqCst);
+        ha.converged.store(true, SeqCst);
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
+        assert_eq!(
+            store.get_estate(&record.id)?.unwrap().participants[0].phase,
+            Phase::Switched
+        );
+        ha.split.store(false, SeqCst);
+        reopened.recover(&call)?;
+        let settled = store.get_estate(&record.id)?.unwrap();
+        let reverse = settled.participants[0].revert_sync.as_ref().unwrap();
+        assert_eq!(settled.participants[0].phase, Phase::Reverted);
+        assert_eq!(reverse.evidence.as_ref().unwrap().expected, revision(12));
+        assert_eq!(reverse.serving.as_deref(), Some("east-b"));
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Partial);
+        assert_eq!(ha.pushes.load(SeqCst), 1);
+        assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
+        Ok(())
+    }
+
+    #[test]
     fn lost_group_push_and_disagreeing_failover_views_keep_dns_on_the_old_cohort()
     -> Result<(), Error> {
-        recover_group_switch(ReleasePolicy::Hold)
+        recover_group_switch(ReleasePolicy::Hold, false)
     }
 
     #[test]
     fn a_retried_group_switch_still_requires_exact_peer_evidence_after_restart() -> Result<(), Error>
     {
-        recover_group_switch(ReleasePolicy::Retry)
+        recover_group_switch(ReleasePolicy::Retry, false)
     }
 
-    fn recover_group_switch(policy: ReleasePolicy) -> Result<(), Error> {
-        use bigip_execution::{FileStore, Store};
-
-        if std::env::var_os("BIGIP_CONFIG_SYNC_FIXTURE_CAPABILITY").is_none() {
+    #[test]
+    fn deferred_group_retry_never_writes_prepare_markers_and_recovers_the_push() -> Result<(), Error>
+    {
+        if std::env::var_os("BIGIP_DEFERRED_SWITCH_FIXTURE_CAPABILITY").is_none() {
             return Ok(());
         }
-        let directory = Directory(std::env::temp_dir().join(format!(
-            "bigip-group-gate-{}-{}",
-            policy.as_str(),
-            std::process::id()
-        )));
-        let (estate, ha, peer, dns) = lab(&directory.0)?;
-        let call = Call::new();
-        let mut tx = estate.transaction("release", &stage());
-        tx.policy(policy)
-            .sync_group("east-a", audit(), Some(FLOATING.into()), true)?;
-        set_ratio(&mut tx, 6)?;
-        let prepared = tx.prepare(&call)?;
-        let id = prepared.id().to_owned();
+        recover_group_switch(ReleasePolicy::Retry, true)
+    }
 
+    fn assert_group_reservation(estate: &Estate, peer: &Device, call: &Call) -> Result<(), Error> {
         let mut target = audit();
         target.expected = revision(11);
         let manual = bigip_control::baseline::ha::GroupSync {
@@ -750,7 +856,7 @@ mod sync_group {
             target,
         };
         let blocked_push = estate
-            .apply_config_sync(&call, "competing-push", &manual, true)
+            .apply_config_sync(call, "competing-push", &manual, true)
             .unwrap_err();
         assert_eq!(blocked_push.problem().code, "bigip.lock.held");
 
@@ -762,7 +868,7 @@ mod sync_group {
             p.member(WEB1).set_ratio(22);
         });
         let before = peer.state().log.len();
-        let blocked = competing.commit(&call).unwrap_err();
+        let blocked = competing.commit(call).unwrap_err();
         assert_eq!(blocked.problem().code, "bigip.lock.held");
         assert!(
             peer.state().log[before..]
@@ -770,6 +876,40 @@ mod sync_group {
                 .all(|(method, _)| method == "GET")
         );
 
+        Ok(())
+    }
+
+    fn recover_group_switch(policy: ReleasePolicy, deferred: bool) -> Result<(), Error> {
+        use bigip_execution::{FileStore, Store};
+
+        if std::env::var_os("BIGIP_CONFIG_SYNC_FIXTURE_CAPABILITY").is_none() {
+            return Ok(());
+        }
+        let directory = Directory(std::env::temp_dir().join(format!(
+            "bigip-group-gate-{}-{deferred}-{}",
+            policy.as_str(),
+            std::process::id()
+        )));
+        let (estate, ha, peer, dns) = lab(&directory.0)?;
+        ha.markers_advance_revision.store(deferred, SeqCst);
+        let before_prepare = ha.writer.state().log.len();
+        let call = Call::new();
+        let mut tx = estate.transaction("release", &stage());
+        tx.policy(policy)
+            .sync_group("east-a", audit(), Some(FLOATING.into()), true)?;
+        set_ratio(&mut tx, 6)?;
+        let prepared = tx.prepare(&call)?;
+        let id = prepared.id().to_owned();
+        if deferred {
+            assert_eq!(locks(&ha.writer), 0);
+            assert!(
+                ha.writer.state().log[before_prepare..]
+                    .iter()
+                    .all(|(method, _)| method == "GET")
+            );
+        }
+
+        assert_group_reservation(&estate, &peer, &call)?;
         if policy == ReleasePolicy::Retry {
             // The first switch is refused before reaching the fixture writer.
             ha.writer.fault("PATCH", "/mgmt/tm/transaction/", false);
@@ -785,6 +925,12 @@ mod sync_group {
             assert_ne!(initial.state, bigip_execution::RunState::Committed);
             assert_eq!(replacement.state, bigip_execution::RunState::Committed);
             assert_eq!(ratio(&ha.writer), 6);
+            if deferred {
+                assert_eq!(initial.deferred_estate.as_deref(), Some(id.as_str()));
+                assert_eq!(replacement.deferred_estate.as_deref(), Some(id.as_str()));
+                assert_eq!(replacement.locks.len(), 0);
+                assert!(!ha.markers_changed_revision.load(SeqCst));
+            }
         } else {
             assert_eq!(writer.retries.len(), 0);
         }

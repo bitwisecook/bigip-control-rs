@@ -85,12 +85,24 @@ impl From<&EstateRecord> for EstateStatus {
 /// Prepares participants in parallel when the stage permits worker threads.
 fn prepare_each(
     transactions: &mut [super::Transaction],
+    deferred: &[bool],
     call: &Call,
     estate: &str,
     admitted: impl Fn(usize, &RunRef) -> Result<(), Error> + Sync,
-) -> Vec<Result<Prepared, Error>> {
+) -> Vec<Result<Option<Prepared>, Error>> {
     let prepare = |(index, tx): (usize, &mut super::Transaction)| {
+        if deferred[index] {
+            match admit_deferred(tx, call, estate) {
+                Ok(run) => {
+                    admitted(index, &run)?;
+                    return Ok(None);
+                }
+                Err(error) if error.problem().code == "bigip.qualify.capability" => {}
+                Err(error) => return Err(error),
+            }
+        }
         tx.prepare_with_admission(call, Some(estate), |run| admitted(index, run))
+            .map(Some)
     };
     if transactions
         .iter()
@@ -117,6 +129,39 @@ fn prepare_each(
                 })
             })
             .collect()
+    })
+}
+
+fn record_retry_intents<'a>(
+    record: &mut EstateRecord,
+    transactions: impl Iterator<Item = &'a super::Transaction>,
+    call: &Call,
+) {
+    if record.policy != ReleasePolicy::Retry {
+        return;
+    }
+    for (participant, tx) in record.participants.iter_mut().zip(transactions) {
+        let mut draft = tx.stored();
+        draft["request_id"] = serde_json::json!(format!("{}/retry", tx.request_id));
+        participant.retry_intent = Some(RetryIntent {
+            draft,
+            ordered: tx.ordered,
+            accept_irreversible: tx.irreversible == Irreversible::Accept,
+            forbid_irreversible: tx.call_for(call).forbids_irreversible(),
+            hold_limit: tx.hold_limit,
+        });
+    }
+}
+
+fn admit_deferred(tx: &mut super::Transaction, call: &Call, estate: &str) -> Result<RunRef, Error> {
+    let preview = tx.qualify(call)?;
+    preview.admit_ordered(tx.ordered)?;
+    preview.admit_irreversible(tx.irreversible == Irreversible::Accept, &tx.call_for(call))?;
+    tx.device.adaptor.with_executor(&tx.device.authority, |e| {
+        Ok(e.audit(tx.audit)
+            .for_owner(tx.owner.as_deref())
+            .for_estate(Some(estate))
+            .admit_deferred_group_switch(call, &tx.request_id, &preview, &tx.edits)?)
     })
 }
 
@@ -425,37 +470,43 @@ impl EstateTransaction {
         {
             participant.traffic = Some(path.clone());
         }
-        if self.policy == ReleasePolicy::Retry {
-            for (participant, tx) in record.participants.iter_mut().zip(
-                self.transactions
-                    .iter()
-                    .chain(traffic.iter().map(|(_, tx)| tx)),
-            ) {
-                let mut draft = tx.stored();
-                draft["request_id"] = serde_json::json!(format!("{}/retry", tx.request_id));
-                participant.retry_intent = Some(RetryIntent {
-                    draft,
-                    ordered: tx.ordered,
-                    accept_irreversible: tx.irreversible == Irreversible::Accept,
-                    forbid_irreversible: tx.call_for(call).forbids_irreversible(),
-                    hold_limit: tx.hold_limit,
-                });
-            }
-        }
+        record_retry_intents(
+            &mut record,
+            self.transactions
+                .iter()
+                .chain(traffic.iter().map(|(_, tx)| tx)),
+            call,
+        );
         let _coordinator = self.admit_stage(call, &record)?;
         self.transactions
             .extend(traffic.into_iter().map(|(_, tx)| tx));
+        let deferred: Vec<_> = record
+            .participants
+            .iter()
+            .zip(&self.transactions)
+            .map(|(participant, tx)| {
+                self.policy == ReleasePolicy::Retry
+                    && participant.sync.is_some()
+                    && bigip_execution::has_deferred_group_route(&tx.preview())
+            })
+            .collect();
         let results = {
             // Recovery needs the run IDs even if the process stops while
             // a participant has outstanding staging or lock operations.
             let estate_id = record.id.clone();
             let preparing = Mutex::new(&mut record);
-            prepare_each(&mut self.transactions, call, &estate_id, |index, run| {
-                let mut record = preparing.lock().unwrap_or_else(PoisonError::into_inner);
-                record.participants[index].run = Some(run.0.clone());
-                store.put_estate(&record)?;
-                Ok(())
-            })
+            prepare_each(
+                &mut self.transactions,
+                &deferred,
+                call,
+                &estate_id,
+                |index, run| {
+                    let mut record = preparing.lock().unwrap_or_else(PoisonError::into_inner);
+                    record.participants[index].run = Some(run.0.clone());
+                    store.put_estate(&record)?;
+                    Ok(())
+                },
+            )
         };
         let mut prepared = Vec::new();
         let mut failure: Option<Error> = None;
@@ -463,7 +514,7 @@ impl EstateTransaction {
             match result {
                 Ok(handle) => {
                     participant.phase = Phase::Prepared;
-                    prepared.push(handle);
+                    prepared.extend(handle);
                 }
                 Err(error) => {
                     if failure.is_none() {
@@ -769,8 +820,7 @@ impl Estate {
         record.epoch += 1;
         self.adaptor.0.store.put_estate(record)?;
         if record.compensation.is_some() {
-            // A compensated stage needs its own recovery path. Preserve the
-            // reservation and the journal until that path can settle it.
+            recover_group_restore(&self.adaptor, record, call)?;
             return Ok(());
         }
         if record.decision.is_none() {
@@ -816,7 +866,11 @@ fn abort(
             let status = adaptor.with_executor(&participant.authority, |e| {
                 let e = e.for_estate(Some(&record.id));
                 let mut status = e.status(&run)?;
-                if resolve && !status.state.is_final() && status.state != RunState::Prepared {
+                if resolve
+                    && status.deferred_estate.is_none()
+                    && !status.state.is_final()
+                    && status.state != RunState::Prepared
+                {
                     status = e.drive(call, &run)?;
                 }
                 if !status.state.is_final() {
@@ -946,23 +1000,29 @@ fn switch_participant(
     call: &Call,
 ) -> Result<bigip_execution::RunRecord, Error> {
     let authority = &participant.authority;
-    let retry_group = participant
-        .sync
-        .as_ref()
-        .filter(|_| !participant.retries.is_empty());
     adaptor.with_executor(authority, |e| {
         let e = e.for_estate(Some(estate_id));
         let run = RunRef(id.to_owned());
         let mut status = e.status(&run)?;
+        let deferred = status.deferred_estate.is_some();
+        let retry_group = participant
+            .sync
+            .as_ref()
+            .filter(|_| deferred || !participant.retries.is_empty());
         let check_retry = || check_retry_group(adaptor, call, authority, &run, retry_group);
         if !status.state.is_final() && status.state != RunState::Prepared {
-            if status.hold.is_none()
-                && status.switch.is_some_and(|switch| {
-                    !status
-                        .attempts
-                        .iter()
-                        .any(|attempt| attempt.index == switch)
-                })
+            if (deferred
+                && status
+                    .attempts
+                    .iter()
+                    .all(|attempt| attempt.receipt.is_none()))
+                || (status.hold.is_none()
+                    && status.switch.is_some_and(|switch| {
+                        !status
+                            .attempts
+                            .iter()
+                            .any(|attempt| attempt.index == switch)
+                    }))
             {
                 check_retry()?;
             }
@@ -1066,6 +1126,165 @@ fn finish_group(
     }
     verify_group(adaptor, record, index, call)?;
     Ok(())
+}
+
+/// Settles the `ConfigSync` leg of a durably bound, committed group inverse.
+fn recover_group_restore(
+    adaptor: &Adaptor,
+    record: &mut EstateRecord,
+    call: &Call,
+) -> Result<(), Error> {
+    let Some(choice) = &record.compensation else {
+        return Ok(());
+    };
+    let Some((refused, later)) = record
+        .participants
+        .get(choice.refused_participant..)
+        .and_then(<[_]>::split_first)
+    else {
+        return Ok(());
+    };
+    if record.policy != ReleasePolicy::Revert
+        || record.decision.is_none()
+        || refused.phase != Phase::Refused
+        || later
+            .iter()
+            .any(|participant| participant.phase != Phase::Aborted)
+    {
+        return Ok(());
+    }
+    let before = &record.participants[..choice.refused_participant];
+    let Some(index) = before
+        .iter()
+        .rposition(|participant| participant.phase == Phase::Switched)
+    else {
+        if before
+            .iter()
+            .all(|participant| participant.phase == Phase::Reverted)
+        {
+            record.state = EstateState::Partial;
+            adaptor.0.store.put_estate(record)?;
+        }
+        return Ok(());
+    };
+    let participant = &record.participants[index];
+    let (Some(inverse), Some(forward)) = (&participant.revert, &participant.sync) else {
+        return Ok(());
+    };
+    let store = adaptor.0.store.as_ref();
+    let authority = participant.authority.clone();
+    if let Err(problem) =
+        bigip_execution::estate::check_reserved(store, &authority, Some((&record.id, inverse)))
+    {
+        return if problem.class == Class::Conflict {
+            Ok(())
+        } else {
+            Err(problem.into())
+        };
+    }
+    if !store
+        .get(inverse)?
+        .is_some_and(|run| run.authority == authority && run.state == RunState::Committed)
+    {
+        return Ok(());
+    }
+    let inverse_request = format!("revert-{}", participant.run.as_deref().unwrap_or_default());
+    let Some(previous) = forward.expected.clone() else {
+        return Ok(());
+    };
+    let mut group = participant.revert_sync.clone().unwrap_or_else(|| {
+        let mut before = forward.before.clone();
+        before.expected = previous.clone();
+        SyncParticipant {
+            before,
+            traffic_group: forward.traffic_group.clone(),
+            expected: None,
+            evidence: None,
+            serving: None,
+        }
+    });
+    if group.before.expected != previous
+        || group.before.group != forward.before.group
+        || group.before.peers != forward.before.peers
+        || group.traffic_group != forward.traffic_group
+    {
+        return Err(Problem::new(
+            Class::Integrity,
+            "bigip.estate.run",
+            "the saved reverse ConfigSync intent does not match the forward group",
+        )
+        .into());
+    }
+    let outcome = restore_group_push(adaptor, record, index, call, &inverse_request, &mut group);
+    match outcome {
+        Ok(()) => {
+            record.participants[index].revert_sync = Some(group);
+            record.participants[index].phase = Phase::Reverted;
+            store.put_estate(record)?;
+        }
+        Err(Error::InDoubt(_)) => {}
+        Err(error) => return Err(error),
+    }
+    Ok(())
+}
+
+fn restore_group_push(
+    adaptor: &Adaptor,
+    record: &mut EstateRecord,
+    index: usize,
+    call: &Call,
+    request: &str,
+    group: &mut SyncParticipant,
+) -> Result<(), Error> {
+    let authority = record.participants[index].authority.clone();
+    let hold = |cause| Error::in_doubt(RunRef(config_sync_id(request)), "", cause);
+    let stale = || {
+        Problem::new(
+            Class::Stale,
+            "bigip.preview.changed",
+            "the group writer did not report a new revision for the committed inverse",
+        )
+        .device(&authority)
+    };
+    if group.expected.is_none() {
+        let read = adaptor
+            .device(&authority)?
+            .config_sync_group(call, &group.before.group)
+            .map_err(|error| hold(error.problem().clone()))?;
+        let expected = group
+            .before
+            .peers
+            .get(&authority)
+            .filter(|name| **name == read.local)
+            .and_then(|name| read.members.get(name))
+            .and_then(Option::as_ref)
+            .filter(|revision| {
+                **revision != group.before.expected && revision.originator == read.local
+            })
+            .ok_or_else(|| hold(stale()))?;
+        group.expected = Some(expected.clone());
+        record.participants[index].revert_sync = Some(group.clone());
+        adaptor.0.store.put_estate(record)?;
+    }
+    let mut target = group.before.clone();
+    target.expected = group.expected.clone().ok_or_else(|| hold(stale()))?;
+    let estate = Estate::new(adaptor.clone(), vec![]);
+    let intent = GroupSync {
+        writer: authority,
+        previous: group.before.expected.clone(),
+        target,
+    };
+    estate
+        .apply_config_sync_reserved(
+            call,
+            &sync_request(request),
+            &intent,
+            true,
+            Some(&record.id),
+        )
+        .map_err(|error| hold(error.problem().clone()))?;
+    observe_group_verification(adaptor, call, group, &intent.target)
+        .map_err(|error| hold(error.problem().clone()))
 }
 
 fn check_retry_group(
@@ -1201,27 +1420,35 @@ fn verify_group(
             cause,
         )
     };
+    observe_group_verification(adaptor, call, group, &target)
+        .map_err(|error| hold(error.problem().clone()))
+}
+
+fn observe_group_verification(
+    adaptor: &Adaptor,
+    call: &Call,
+    group: &mut SyncParticipant,
+    target: &GroupAudit,
+) -> Result<(), Error> {
     let estate = Estate::new(adaptor.clone(), vec![]);
-    let active =
-        check_serving(adaptor, call, group).map_err(|error| hold(error.problem().clone()))?;
-    let evidence = estate
-        .audit_config_sync(call, &target)
-        .map_err(|error| hold(error.problem().clone()))?;
+    let active = check_serving(adaptor, call, group)?;
+    let evidence = estate.audit_config_sync(call, target)?;
     if !evidence.converged {
-        return Err(hold(Problem::new(
+        return Err(Problem::new(
             Class::Stale,
             "bigip.preview.changed",
             "the reviewed ConfigSync revision is no longer present on every peer",
-        )));
+        )
+        .into());
     }
     // A failover during the evidence reads invalidates that observation.
-    if check_serving(adaptor, call, group).map_err(|error| hold(error.problem().clone()))? != active
-    {
-        return Err(hold(Problem::new(
+    if check_serving(adaptor, call, group)? != active {
+        return Err(Problem::new(
             Class::Stale,
             "bigip.preview.changed",
             "the active ConfigSync peer changed during the release check",
-        )));
+        )
+        .into());
     }
     group.evidence = Some(evidence);
     group.serving = active;
@@ -1298,8 +1525,29 @@ fn retry(
     };
     tx.hold_limit = intent.hold_limit;
     let estate_id = record.id.clone();
-    let result = tx
-        .prepare_with_admission(call, Some(&estate_id), |run| {
+    let deferred = if let Some(run) = &participant.run {
+        adaptor
+            .0
+            .store
+            .get(run)?
+            .is_some_and(|run| run.deferred_estate.is_some())
+    } else {
+        false
+    };
+    let result = if deferred {
+        let run = admit_deferred(&mut tx, call, &estate_id)?;
+        record.participants[index].retries.push(run.0.clone());
+        adaptor.0.store.put_estate(record)?;
+        switch_participant(
+            adaptor,
+            &estate_id,
+            &record.participants[index],
+            &run.0,
+            call,
+        )
+        .and_then(|status| outcome_of(adaptor, &authority, &status))
+    } else {
+        tx.prepare_with_admission(call, Some(&estate_id), |run| {
             record.participants[index].retries.push(run.0.clone());
             adaptor.0.store.put_estate(record)?;
             Ok(())
@@ -1307,7 +1555,8 @@ fn retry(
         .and_then(|prepared| {
             check_group()?;
             prepared.commit(call)
-        });
+        })
+    };
 
     if let Err(error) = &result
         && !matches!(error, Error::InDoubt(_))

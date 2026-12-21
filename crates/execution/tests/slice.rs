@@ -693,3 +693,120 @@ fn concurrent_admissions_do_not_replace_a_run_with_another_preview() {
     });
     std::fs::remove_dir_all(&directory).unwrap();
 }
+
+#[test]
+fn a_deferred_fenced_switch_writes_nothing_until_its_estate_decides() {
+    use bigip_execution::estate::{EstateRecord, EstateState, ReleasePolicy};
+    use bigip_execution::{FileStore, Store};
+
+    let directory =
+        std::env::temp_dir().join(format!("bigip-deferred-switch-{}", std::process::id()));
+    let device = device();
+    let appliance = appliance(&device);
+    let call = Call::new();
+    let store = FileStore::open(&directory).unwrap();
+    let edits = [ratio(5)];
+    let view = appliance.load(&call, &[pool(POOL)]).unwrap();
+    let preview = appliance
+        .qualify(&call, &appliance.preview(&view, &edits), &edits)
+        .unwrap();
+    if std::env::var_os("BIGIP_DEFERRED_SWITCH_FIXTURE_CAPABILITY").is_none() {
+        let executor = Executor::new(&store, &appliance).for_estate(Some("unqualified"));
+        let error = executor
+            .admit_deferred_group_switch(&call, "unqualified/writer", &preview, &edits)
+            .unwrap_err();
+        assert_eq!(error.code, "bigip.qualify.capability");
+        assert_eq!(store.all().unwrap().len(), 0);
+        std::fs::remove_dir_all(directory).unwrap();
+        return;
+    }
+
+    for release in ["abort", "commit"] {
+        let request = format!("{release}/writer");
+        let mut record = EstateRecord::new(
+            release,
+            "edge",
+            ReleasePolicy::Retry,
+            &[("east-a".into(), request.clone())],
+        );
+        record.participants[0].sync = Some(deferred_switch_group());
+        store.put_estate(&record).unwrap();
+        let scoped = Executor::new(&store, &appliance).for_estate(Some(&record.id));
+        let before = device.state().log.len();
+        let run = scoped
+            .admit_deferred_group_switch(&call, &request, &preview, &edits)
+            .unwrap();
+        record.participants[0].run = Some(run.0.clone());
+        record.state = EstateState::Prepared;
+        store.put_estate(&record).unwrap();
+        let state = scoped.status(&run).unwrap();
+        assert_eq!(state.state, RunState::Admitted);
+        assert_eq!(state.locks.len(), 0);
+        assert_eq!(
+            scoped.drive(&call, &run).unwrap_err().code,
+            "bigip.run.prepared"
+        );
+        assert!(
+            device.state().log[before..]
+                .iter()
+                .all(|(method, _)| method == "GET")
+        );
+
+        if release == "abort" {
+            assert_eq!(scoped.stop(&run).unwrap().state, RunState::Stopped);
+            assert!(
+                device.state().log[before..]
+                    .iter()
+                    .all(|(method, _)| method == "GET")
+            );
+            record.state = EstateState::Aborted;
+            store.put_estate(&record).unwrap();
+            continue;
+        }
+
+        record.state = EstateState::Decided;
+        record.decision = Some(1);
+        store.put_estate(&record).unwrap();
+        let reopened = FileStore::open(&directory).unwrap();
+        let executor = Executor::new(&reopened, &appliance);
+        assert_eq!(
+            executor.drive(&call, &run).unwrap_err().code,
+            "bigip.run.prepared"
+        );
+        let committed = executor
+            .for_estate(Some(&record.id))
+            .drive(&call, &run)
+            .unwrap();
+        assert_eq!(committed.state, RunState::Committed);
+        assert_eq!(committed.locks.len(), 0);
+        assert_eq!(device.ratio(POOL, WEB1), Some(5));
+        assert_eq!(device.state().commits, 1);
+    }
+    std::fs::remove_dir_all(directory).unwrap();
+}
+
+fn deferred_switch_group() -> bigip_execution::estate::SyncParticipant {
+    use bigip_adaptor::baseline::ha::{GroupAudit, Revision};
+    use bigip_execution::estate::SyncParticipant;
+
+    SyncParticipant {
+        before: GroupAudit {
+            group: "/Common/pair".into(),
+            peers: [
+                ("east-a".into(), "/Common/a".into()),
+                ("east-b".into(), "/Common/b".into()),
+            ]
+            .into(),
+            expected: Revision {
+                originator: "/Common/a".into(),
+                id: 1,
+                device_data_id: 1,
+                timestamp: 1,
+            },
+        },
+        traffic_group: None,
+        expected: None,
+        evidence: None,
+        serving: None,
+    }
+}
