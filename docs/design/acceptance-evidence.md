@@ -83,6 +83,10 @@ templates in 127.46 seconds on macOS ARM64 at `3b93a691` with Node 26.15.1
 and the release bridge. The steward reproduced the serial timeout on
 `c7645990` with its locked debug bridge. Preserve the full catalogue and
 both JavaScript and TypeScript paths on Node 18 and 26 in the CI replay.
+The four-client replay verified all 5157 exact targets for each runtime and
+source-form combination in 121.75 to 138.12 seconds on macOS ARM64 with the
+locked debug bridge. A deliberate mismatch still failed. Hosted management
+binding acceptance remains open.
 
 ## Workspace replay
 
