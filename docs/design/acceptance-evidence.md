@@ -66,6 +66,9 @@ Tcl class pages: `Profile.html`, `DnsServerVirtual.html`, `FirewallPolicy.html`
 and `WafPolicy.html`. The accessor descriptions exist in `Adaptor.html`.
 Correct those four links and rerun the full manuals job.
 
+
+The locked, offline all-feature workspace replay on published `a0fb7929` passed 833 cases in the sandbox. Four targets had 18 failures from denied localhost socket binds. Every affected case passed a loopback-enabled replay from the same compiled test targets.
+
 ## Targeted package and fixture checks
 
 | Scope | Revision and result |

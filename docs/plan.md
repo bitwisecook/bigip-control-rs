@@ -38,6 +38,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Record an attributed live DO task and reopen its durable journal after a dropped task read. Verify terminal-task classification and recovery without a second deployment.
   - [x] In an exact-build fixture, submit a DO deployment through the public transaction API, reopen by request ID, and settle the named task without resolving the protected document or sending another POST.
   - [x] Reopen the exact-build DO fixture by request ID and verify journal redaction and ownership preview from the stored NTP entry. Omission exposes possible restores, and recovery sends only the original POST.
+  - [x] Verify in a public Rust fixture that positive configuration, licence and provisioning readiness cannot supply DO service evidence. The extension query requires its own version and complete schema range.
   - [ ] Prove successful live deployment and settlement. Qualify effects, ownership and exclusion across independent writers.
 - [ ] **Extension packages**
   - [x] Put RPM install, upgrade and removal in onboarding. Verify staged digests, same-appliance task attribution and the iApps LX dependency gate in fixtures.
