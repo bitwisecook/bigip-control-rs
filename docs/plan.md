@@ -65,6 +65,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] In the public Python fixture, reopen the original Declarative API run for an identical request. Refuse changed declarations and retirement under the same request ID before sending another write.
   - [x] Reopen the Declarative API replacement fixture after a lost PUT reply. Keep the receipt in doubt while a declared property differs, then settle as satisfied once readback shows it. The fixture verifies a single PUT.
   - [x] Reopen a lost-PUT Declarative run with readback faults and verify that native and nested diagnostic text stays out of surfaced errors and durable records. Keep structured cause metadata and settle the same attempt after exact readback, with one PUT.
+  - [x] Bind a Declarative replacement receipt to its original appliance member, release and build. The [public workload fixture](../crates/control/tests/declared_workload.rs) holds mismatched or unbound unresolved receipts in doubt, confirms an original-member readback on both sides of the read and sends one PUT. Completed historical runs remain readable.
   - [ ] Finish protected-input support and qualify further builds, roles, workload effects and restore coverage.
 
 ### Drivers and checked execution
