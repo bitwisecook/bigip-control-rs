@@ -9,13 +9,17 @@
 //! browser client makes promises and typed objects of them. An error is the
 //! JSON record of the taxonomy, thrown as a string.
 
+use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
 use std::time::Duration;
 
-use bigip_control::blocking::{self, Profile, Providers};
+use bigip_control::blocking::{self, Driver, Providers};
+use bigip_control::driver::{archive::ArchiveDriver, rest::RestDriver, tmstat};
+use bigip_control::stats::{Facet, Reading, SourceId};
+use bigip_control::transport::{Connection, file::Bytes};
 use bigip_control::{
     Call, Class, Desired, Error, FieldState, Kind, ObjectRef, Observation, Presence, Problem, Read,
-    Value,
+    Value, View,
 };
 use serde_json::{Map, Value as Json, json};
 use wasm_bindgen::prelude::*;
@@ -166,7 +170,7 @@ fn path_in(path: &str) -> Outcome<Vec<String>> {
     Ok(path)
 }
 
-// Fixture and profiles.
+// Fixtures and drivers.
 
 /// A device in memory, for tests and rehearsals.
 #[wasm_bindgen]
@@ -203,6 +207,33 @@ impl NativeFixture {
         self.0.ratio(pool, member)
     }
 
+    /// Adds an access profile, applied, with a policy of two items:
+    /// `<profile>_ent` with the caption `Start`, and `<profile>_end` with
+    /// `Allow`. A change of an item is an apply cycle.
+    #[wasm_bindgen(js_name = addPortal)]
+    pub fn add_portal(&self, profile: &str) {
+        let (entry, end) = (format!("{profile}_ent"), format!("{profile}_end"));
+        self.0.add_access_profile(profile, 1);
+        self.0.add_access_policy(
+            profile,
+            &format!("{profile}_ap"),
+            &[(&entry, "Start"), (&end, "Allow")],
+        );
+    }
+
+    /// Adds a virtual server that uses the profile, so traffic uses it.
+    pub fn serve(&self, virtual_server: &str, profile: &str) {
+        self.0
+            .add_virtual(virtual_server, &["/Common/http", profile]);
+    }
+
+    /// The profiles of a virtual server.
+    #[wasm_bindgen(js_name = virtualProfiles)]
+    #[must_use]
+    pub fn virtual_profiles(&self, virtual_server: &str) -> Vec<String> {
+        self.0.virtual_profiles(virtual_server)
+    }
+
     /// The number of commits that the device applied.
     #[wasm_bindgen(getter)]
     #[must_use]
@@ -211,36 +242,37 @@ impl NativeFixture {
     }
 }
 
-/// The profiles of an adaptor, keyed by authority.
+/// The drivers of an adaptor, keyed by authority in driver order.
 #[wasm_bindgen]
 #[derive(Debug, Default)]
-pub struct NativeProfiles(Vec<(String, Profile)>);
+pub struct NativeDrivers(BTreeMap<String, Vec<Driver>>);
 
 #[wasm_bindgen]
-impl NativeProfiles {
+impl NativeDrivers {
     #[wasm_bindgen(constructor)]
     #[must_use]
-    pub fn new() -> NativeProfiles {
+    pub fn new() -> NativeDrivers {
         Self::default()
     }
 
     /// Adds an archive, read-only, from its bytes.
     #[wasm_bindgen(js_name = addArchive)]
     pub fn add_archive(&mut self, authority: &str, name: &str, bytes: &[u8]) {
-        self.0.push((
-            authority.into(),
-            Profile::archive(bigip_control::transport::file::Bytes::new(
-                name,
-                bytes.to_vec(),
-            )),
-        ));
+        let driver = ArchiveDriver::new(Connection::bytes(name, bytes.to_vec()));
+        self.0
+            .entry(authority.into())
+            .or_default()
+            .push(driver.into());
     }
 
     /// Adds a fixture device. It shares the state of the fixture.
     #[wasm_bindgen(js_name = addFixture)]
     pub fn add_fixture(&mut self, authority: &str, fixture: &NativeFixture) {
+        let driver = RestDriver::new(Connection::fixture(fixture.0.clone()));
         self.0
-            .push((authority.into(), Profile::rest(fixture.0.clone())));
+            .entry(authority.into())
+            .or_default()
+            .push(driver.into());
     }
 }
 
@@ -253,13 +285,16 @@ pub struct NativeAdaptor(blocking::Adaptor);
 
 #[wasm_bindgen]
 impl NativeAdaptor {
-    /// Opens an adaptor for the profiles.
+    /// Opens an adaptor for the drivers.
     ///
     /// # Errors
     /// The record of the error.
-    pub fn open(profiles: &NativeProfiles) -> Result<NativeAdaptor, JsValue> {
+    pub fn open(drivers: &NativeDrivers) -> Result<NativeAdaptor, JsValue> {
         js(blocking::Adaptor::open(
-            profiles.0.iter().map(|(a, p)| (a.as_str(), p.clone())),
+            drivers
+                .0
+                .iter()
+                .map(|(authority, list)| (authority.as_str(), list.clone())),
             Providers::in_memory(),
         )
         .map(Self))
@@ -295,6 +330,69 @@ impl NativeAdaptor {
 #[wasm_bindgen]
 #[derive(Debug)]
 pub struct NativeDevice(blocking::Device);
+
+/// Saved statistics segments, in the order used by the tmstat merge.
+#[wasm_bindgen]
+#[derive(Debug, Default)]
+pub struct SavedTmstat(Vec<tmstat::Segment>);
+
+#[wasm_bindgen]
+impl SavedTmstat {
+    #[wasm_bindgen(constructor)]
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Reads one complete saved segment in memory.
+    ///
+    /// # Errors
+    /// The record of an invalid, oversized, unsupported or incomplete segment.
+    #[wasm_bindgen(js_name = addSegment)]
+    pub fn add_segment(&mut self, name: &str, bytes: &[u8]) -> Result<(), JsValue> {
+        let source = Bytes::new(name, bytes.to_vec());
+        let segment =
+            js(tmstat::read(&Call::new(), &source, tmstat::Freshness::Saved).map_err(Error::from))?;
+        self.0.push(segment);
+        Ok(())
+    }
+}
+
+/// A configuration view retained in the browser for offline analysis.
+#[wasm_bindgen]
+#[derive(Debug)]
+pub struct NativeView(View);
+
+#[wasm_bindgen]
+impl NativeView {
+    /// The configuration, with its authority and observed objects, as JSON.
+    #[must_use]
+    pub fn document(&self) -> String {
+        json!({
+            "authority": self.0.authority(),
+            "objects": self.0.observations().values().map(observation_out).collect::<Vec<_>>(),
+        })
+        .to_string()
+    }
+
+    /// Joins the saved segments' statistics for one catalogue kind to this view.
+    /// The JSON preserves exact integers and records unjoined rows and refused values.
+    ///
+    /// # Errors
+    /// The record of a table, kind or merge rule that the adaptor cannot use.
+    pub fn statistics(&self, kind: &str, segments: &SavedTmstat) -> Result<String, JsValue> {
+        let reading = Reading {
+            source: SourceId("tmstat".into()),
+            time: None,
+            epoch: None,
+        };
+        let facet = js(
+            Facet::from_tmstat(&segments.0, &self.0, &Kind::new(kind), &reading)
+                .map_err(Error::from),
+        )?;
+        Ok(bigip_control_protocol::statistics::snapshot_tagged(&facet).to_string())
+    }
+}
 
 /// The key of an object.
 #[wasm_bindgen]
@@ -344,6 +442,21 @@ impl NativeDevice {
         follow: &str,
         whole: bool,
     ) -> Result<String, JsValue> {
+        Ok(self.load_view(kind, keys, follow, whole)?.document())
+    }
+
+    /// Loads and retains the view for offline analysis. `document()` gives the configuration JSON.
+    ///
+    /// # Errors
+    /// The record of the error.
+    #[wasm_bindgen(js_name = loadView)]
+    pub fn load_view(
+        &self,
+        kind: Option<String>,
+        keys: Vec<NativeKey>,
+        follow: &str,
+        whole: bool,
+    ) -> Result<NativeView, JsValue> {
         let follow = js(parse(follow, "follow").and_then(|f| texts(&f, "follow")))?;
         let mut read = Read {
             names: keys.into_iter().map(|k| k.0).collect(),
@@ -356,12 +469,7 @@ impl NativeDevice {
         } else if read.names.is_empty() {
             return Err(thrown(&invalid("give a kind or keys")));
         }
-        let view = js(self.0.load(&Call::new(), read))?;
-        Ok(json!({
-            "authority": view.authority(),
-            "objects": view.observations().values().map(observation_out).collect::<Vec<_>>(),
-        })
-        .to_string())
+        js(self.0.load(&Call::new(), read).map(NativeView))
     }
 
     /// A transaction. No I/O.
@@ -543,6 +651,22 @@ impl NativeTransaction {
         })
     }
 
+    /// Sets how the change of an owner that traffic uses, a WAF policy or
+    /// an access profile, goes into effect: `copy` or `in-place`. With
+    /// `in-place` the store and the apply run before the switch, and the
+    /// `in_place` of the preview lists the owner.
+    ///
+    /// # Errors
+    /// `bigip.wasm.argument` for another mode.
+    pub fn activation(&self, key: &NativeKey, mode: &str) -> Result<(), JsValue> {
+        self.edit(|tx| {
+            let mode = bigip_control::Activation::parse(mode)
+                .ok_or_else(|| invalid(format!("no activation {mode}: copy or in-place")))?;
+            tx.activation(&key.0, mode);
+            Ok(())
+        })
+    }
+
     /// Makes each managed field have its desired value. `desired` is a JSON
     /// object: a value, null, or `{"pending": source}`. `managed` is a JSON
     /// list, or null for the fields of `desired`.
@@ -613,8 +737,8 @@ impl NativeTransaction {
         js(self.draft().and_then(|mut tx| tx.load(&Call::new())))
     }
 
-    /// The pure preview, as JSON, with its digest, `ready` and the
-    /// `irreversible` steps.
+    /// The pure preview, as JSON, with its digest, `ready`, the
+    /// `irreversible` steps and the `in_place` owners.
     ///
     /// # Errors
     /// The record of the error.

@@ -25,7 +25,7 @@
 enum {
     OP_OPEN = 1, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE,
     OP_STATUS, OP_OUTCOME, OP_STOP, OP_REVERT, OP_RUN, OP_RECOVER, OP_PREPARED_COMMIT, OP_PREPARED_STOP,
-    OP_ADOPT
+    OP_ADOPT, OP_STATISTICS
 };
 
 typedef struct {
@@ -45,8 +45,9 @@ typedef struct {
     size_t key_count;
     /* OP_RUN */
     const char *id;
-    /* OP_ADOPT: the keys of OP_LOAD, and the view of the review, which the job holds until it ends */
+    /* OP_ADOPT and OP_STATISTICS share the retained view. */
     bigip_adoption adoption;
+    const char *statistics_kind;
     handle *view;
     napi_ref view_ref;
     /* the result */
@@ -86,6 +87,10 @@ static void execute(job *self) {
     }
     case OP_LOAD:
         self->result = bigip_device_load(subject, &self->load, (bigip_view **)&self->out, error);
+        break;
+    case OP_STATISTICS:
+        self->result = bigip_device_statistics_tagged(subject, self->view->ptr, self->statistics_kind, call,
+                                                     (char **)&self->out, error);
         break;
     case OP_TX_LOAD:
         self->result = bigip_transaction_load(subject, call, error);
@@ -155,6 +160,7 @@ static void job_free(napi_env env, job *self) {
     if (self->credentials != NULL) library_release(self->credentials);
     bigip_secret_resolver_free(self->resolver);
     bigip_error_free(self->error);
+    if (self->op == OP_STATISTICS) bigip_text_free(self->out);
     arena_free(&self->texts);
     free(self);
 }
@@ -177,12 +183,16 @@ static napi_value job_value(napi_env env, job *self) {
     switch (self->op) {
     case OP_OPEN: value = wrap(env, H_ADAPTOR, out); break;
     case OP_LOAD: {
-        /* The view keeps the native view, for an adoption that compares with it. */
+        /* The view keeps the native view for later operations against it. */
         value = view_value(env, out);
         napi_value kept = wrap(env, H_VIEW, out);
         if (kept != NULL) napi_set_named_property(env, value, "handle", kept);
         break;
     }
+    case OP_STATISTICS:
+        value = string_or_null(env, out);
+        bigip_text_free(out);
+        break;
     case OP_ADOPT:
         value = claims_value(env, out);
         bigip_claims_free(out);
@@ -351,6 +361,14 @@ static job *new_job(napi_env env, int op, napi_value subject, uint32_t type) {
         self->subject = held;
     }
     return self;
+}
+
+static bool job_view(napi_env env, job *self, napi_value value) {
+    handle *view = handle_of(env, value, H_VIEW);
+    if (view == NULL || napi_create_reference(env, value, 1, &self->view_ref) != napi_ok) return false;
+    ++view->busy;
+    self->view = view;
+    return true;
 }
 
 /*

@@ -2,10 +2,9 @@
 
 use std::{env, error::Error, process::ExitCode};
 
-use bigip_control::{
-    managed::{ReadSession, RestConnection},
-    profile::Counter,
-};
+use bigip_control::{Call, profile::Counter, stats::rest::RestSamples};
+
+mod support;
 
 fn display(counter: Option<Counter>) -> String {
     counter.map_or_else(|| "-".into(), |value| value.0.to_string())
@@ -13,20 +12,9 @@ fn display(counter: Option<Counter>) -> String {
 
 fn run() -> Result<(), Box<dyn Error>> {
     let rule = env::args().nth(1).ok_or("supply the rule path")?;
-    let host = env::var("BIGIP_HOST")?;
-    let verify_tls =
-        host != "127.0.0.1" || env::var("BIGIP_REST_TEST_INSECURE").as_deref() != Ok("1");
-    let port = env::var("BIGIP_REST_PORT").map_or(Ok(443), |value| value.parse())?;
-    let session = ReadSession::open(RestConnection {
-        port,
-        verify_tls,
-        ..RestConnection::new(
-            host,
-            env::var("BIGIP_USERNAME")?,
-            env::var("BIGIP_PASSWORD")?,
-        )
-    })?;
-    let sample = session.profile_timing(&rule)?;
+    let call = Call::new();
+    let session = RestSamples::connect(&call, support::rest_from_env()?)?;
+    let sample = session.rule_timing(&call, &rule.parse()?)?;
     println!(
         "{} {} {}",
         sample.device.member, sample.device.version, sample.device.build
@@ -46,7 +34,7 @@ fn run() -> Result<(), Box<dyn Error>> {
 
 fn main() -> ExitCode {
     if let Err(error) = run() {
-        eprintln!("{error}");
+        support::report_sample_error(error.as_ref());
         ExitCode::FAILURE
     } else {
         ExitCode::SUCCESS

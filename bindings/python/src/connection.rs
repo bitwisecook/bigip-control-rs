@@ -8,18 +8,19 @@ use std::sync::Arc;
 
 use bigip_control::blocking::{Driver, Drivers, Providers as CoreProviders};
 use bigip_control::credential::{CredentialProvider, Password};
-use bigip_control::driver::{archive, rest, tmsh};
+use bigip_control::driver::{archive, rest, tmctl, tmsh};
 use bigip_control::transport::{Connection, https};
 use bigip_control::{Call, Class, Problem};
 use pyo3::exceptions::PyTypeError;
 use pyo3::prelude::*;
 use pyo3::types::{PyList, PyTuple};
 
+use crate::adaptor::value_error;
 use crate::call::{call_program, is_async};
 use crate::error::core;
 use crate::exchange::PyExchange;
 use crate::fixture::PyFixture;
-use crate::secret::PyResolver;
+use crate::secret::{PyResolver, token_of};
 
 /// The transport to one authority. It holds no password: at each login it
 /// asks the credentials function of the providers.
@@ -86,9 +87,9 @@ impl PyConnection {
         Self(Connection::fixture(device.0.clone()), false)
     }
 
-    /// iControl REST through a driver of the program, an object with
-    /// `send(request)` that adds the credentials itself, sync or async. A
-    /// `FixtureDevice` gives its iControl REST.
+    /// iControl REST through an object with `send(request)`, sync or async.
+    /// Preserve any supplied Authorization header and keep it out of logs.
+    /// A `FixtureDevice` gives its iControl REST.
     #[staticmethod]
     fn exchange(driver: &Bound<'_, PyAny>) -> PyResult<Self> {
         if let Ok(fixture) = driver.cast::<PyFixture>() {
@@ -105,6 +106,11 @@ impl PyConnection {
     /// SSH log in as it.
     fn with_account(&self, account: &str) -> Self {
         Self(self.0.clone().with_account(account), self.1)
+    }
+
+    /// A copy with the management authority of a caller-supplied exchange.
+    fn with_authority(&self, py: Python<'_>, authority: &str) -> PyResult<Self> {
+        core(py, self.0.clone().with_authority(authority)).map(|c| Self(c, self.1))
     }
 
     /// The kind, such as `https`, `ssh`, `file` or `exchange`.
@@ -147,6 +153,12 @@ fn with_tmui(driver: Driver, tmui: Option<PyTmuiDriver>) -> (Driver, bool) {
 #[derive(Clone)]
 pub(crate) struct PyRestDriver(Entry, PyConnection);
 
+impl PyRestDriver {
+    pub(crate) fn primary_connection(&self) -> &PyConnection {
+        &self.1
+    }
+}
+
 #[pymethods]
 impl PyRestDriver {
     /// Reads and writes through iControl REST. `tmui` writes the items that
@@ -175,6 +187,12 @@ impl PyRestDriver {
 )]
 #[derive(Clone)]
 pub(crate) struct PyTmshDriver(Entry, PyConnection);
+
+impl PyTmshDriver {
+    pub(crate) fn primary_connection(&self) -> &PyConnection {
+        &self.1
+    }
+}
 
 #[pymethods]
 impl PyTmshDriver {
@@ -209,6 +227,30 @@ impl PyTmshDriver {
     }
 }
 
+/// The statistics-only tmctl driver over a shell connection.
+#[pyclass(
+    frozen,
+    from_py_object,
+    module = "bigip_control._native",
+    name = "TmctlDriver"
+)]
+#[derive(Clone)]
+pub(crate) struct PyTmctlDriver(Entry, PyConnection);
+
+#[pymethods]
+impl PyTmctlDriver {
+    #[new]
+    fn new(connection: PyConnection) -> Self {
+        let driver = Driver::from(tmctl::TmctlDriver::new(connection.0.clone()));
+        Self(Entry(driver, connection.1), connection)
+    }
+
+    #[getter]
+    fn connection(&self) -> PyConnection {
+        self.1.clone()
+    }
+}
+
 /// The archive driver over a connection: read-only.
 #[pyclass(
     frozen,
@@ -219,13 +261,38 @@ impl PyTmshDriver {
 #[derive(Clone)]
 pub(crate) struct PyArchiveDriver(Entry, PyConnection);
 
+impl PyArchiveDriver {
+    pub(crate) fn driver(&self) -> &Driver {
+        &self.0.0
+    }
+
+    pub(crate) fn is_async(&self) -> bool {
+        self.0.1
+    }
+}
+
 #[pymethods]
 impl PyArchiveDriver {
-    /// Reads an archive (UCS, SCF or `QKView`), such as `Connection.file(path)`.
+    /// Reads a UCS, SCF or `QKView`. A passphrase token is resolved by the adaptor's
+    /// providers only when the archive is encrypted.
     #[new]
-    fn new(connection: PyConnection) -> Self {
-        let driver = Driver::from(archive::ArchiveDriver::new(connection.0.clone()));
-        Self(Entry(driver, connection.1), connection)
+    #[pyo3(signature = (connection, *, format = None, passphrase = None))]
+    fn new(
+        connection: PyConnection,
+        format: Option<&str>,
+        passphrase: Option<&Bound<'_, PyAny>>,
+    ) -> PyResult<Self> {
+        let format = format
+            .map(archive::parse_format)
+            .transpose()
+            .map_err(value_error)?;
+        let passphrase = passphrase.map(token_of).transpose()?;
+        let driver = Driver::archive(
+            &archive::ArchiveDriver::new(connection.0.clone()),
+            format,
+            passphrase,
+        );
+        Ok(Self(Entry(driver, connection.1), connection))
     }
 
     /// The connection of the driver.
@@ -269,6 +336,9 @@ fn entry(value: &Bound<'_, PyAny>) -> PyResult<Entry> {
     if let Ok(d) = value.cast::<PyTmshDriver>() {
         return Ok(d.get().0.clone());
     }
+    if let Ok(d) = value.cast::<PyTmctlDriver>() {
+        return Ok(d.get().0.clone());
+    }
     if let Ok(d) = value.cast::<PyArchiveDriver>() {
         return Ok(d.get().0.clone());
     }
@@ -278,7 +348,7 @@ fn entry(value: &Bound<'_, PyAny>) -> PyResult<Entry> {
         ));
     }
     Err(PyTypeError::new_err(format!(
-        "an authority takes a RestDriver, a TmshDriver, an ArchiveDriver or a list of them, not {}",
+        "an authority takes a RestDriver, a TmshDriver, a TmctlDriver, an ArchiveDriver or a list of them, not {}",
         value.get_type().name()?
     )))
 }

@@ -13,6 +13,10 @@ proc ::adaptor_test::a_transaction_commits_and_reverts {} {
     try {
         set device [$adaptor device east-a]
         set key [$device key ltm/pool $pool]
+        set document {{"partition":"P","name":"shop","resources":[{"kind":"tm:ltm:pool","properties":{"name":"web"}}]}}
+        set draft [$device declared_workload $document payments -request-id shop]
+        same [$draft request_id] shop "declared request ID"
+        $draft destroy
         set tx [$device transaction -request-id change-1]
         same [$tx request_id] change-1 "request ID"
         $tx set $key [list members $web1 ratio] 5

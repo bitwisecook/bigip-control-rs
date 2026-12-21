@@ -95,7 +95,7 @@ export let nativeView;
 
 /**
  * A loaded view. It never changes, and access does no I/O. Iteration gives each object in key order. A view from a
- * load also keeps the native view, for the `expected` of `device.adopt`.
+ * load also keeps the native view for `device.statistics` and the `expected` of `device.adopt`.
  */
 export class View {
   #objects;

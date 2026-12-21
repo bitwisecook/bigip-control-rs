@@ -6,8 +6,9 @@
 import json
 import os
 
+from bigip_control import ArchiveDriver, Connection, Providers, TmshDriver
 from bigip_control.adaptor import Adaptor, DriverError
-from bigip_control.transport import SCF, TMSH, IControlRest, Request, Exchange
+from bigip_control.transport import Request, Exchange
 from bigip_control.driver.rest import Response
 from bigip_control.secret import SecretError, SecretReason, SecretToken
 from bigip_control.driver.tmsh import Action, ChangeError, Command, Delivery, Mode, Output, Query, Verb, Writer, read
@@ -36,15 +37,15 @@ def check_pool(output: Output) -> None:
     assert output.warnings == ("ltm/pool is deprecated",) and output.options == ("all-properties",)
 
 
-def check_reads(adaptor: Adaptor, writer: Writer) -> None:
+def check_reads(read, writer: Writer) -> None:
     pool = Query("ltm pool", "/Common/web")
-    check_pool(adaptor.tmsh(pool))
-    adaptor.tmsh(Query("ltm pool", action=Action.SHOW, pattern="/Common/w*", arguments=["members"]))
-    adaptor.tmsh(Query("ltm pool", folder="/Common", without_defaults=True))
-    help_page = adaptor.tmsh(Query("ltm pool", action=Action.HELP))
+    check_pool(read(pool))
+    read(Query("ltm pool", action=Action.SHOW, pattern="/Common/w*", arguments=["members"]))
+    read(Query("ltm pool", folder="/Common", without_defaults=True))
+    help_page = read(Query("ltm pool", action=Action.HELP))
     assert help_page.entries is None and help_page.text == "done"
-    assert "01020036:3" in str(fails(DriverError, adaptor.tmsh, Query("sys nothing", "a")))
-    fails(DriverError, adaptor.tmsh, Query("ltm pool", "all"))
+    assert "01020036:3" in str(fails(DriverError, read, Query("sys nothing", "a")))
+    fails(DriverError, read, Query("ltm pool", "all"))
     check_pool(writer.read(pool))
 
 
@@ -69,7 +70,7 @@ def check_changes(writer: Writer) -> None:
     assert writer.edit("ltm pool", "/Common/web", Mode.APPLY, lambda text: text + "# edited\n")
 
 
-def check_failures(writer: Writer, settings) -> None:
+def check_failures(writer: Writer, driver: TmshDriver, providers: Providers) -> None:
     refused(Delivery.ANSWERED, "01020036:3", writer.run, Command(Verb.SAVE, "sys config"))
     refused(Delivery.MAYBE_DELIVERED, "not known", writer.run, Command(Verb.RUN, "util ping"))
     refused(Delivery.NOT_SENT, "more than one object", writer.run, Command(Verb.DELETE, "ltm pool", "all"))
@@ -77,10 +78,10 @@ def check_failures(writer: Writer, settings) -> None:
     refused(Delivery.NOT_SENT, "only create, modify and delete", writer.transaction, [Command(Verb.REBOOT)], Mode.APPLY)
     password = Command(Verb.MODIFY, "ltm monitor http", "p", arguments=["password", SecretToken("probe")])
     assert fails(SecretError, writer.run, password).reason is SecretReason.NO_RESOLVER
-    with_secrets = Writer(IControlRest(*settings, secrets=lambda lookup: "sentinel-hunter2"))
+    with_secrets = Writer(driver, providers=providers, secrets=lambda lookup: "sentinel-hunter2")
     refused(Delivery.NOT_SENT, "Use SSH", with_secrets.run, password)
-    for call in (lambda: Query("ltm pool", arguments="members"), lambda: Writer(SCF("bigip.conf")),
-                 lambda: read(SCF("bigip.conf"), Query("ltm pool"))):
+    for call in (lambda: Query("ltm pool", arguments="members"), lambda: Writer(ArchiveDriver(Connection.file("bigip.conf"))),
+                 lambda: read(ArchiveDriver(Connection.file("bigip.conf")), Query("ltm pool"))):
         fails(TypeError, call)
 
 
@@ -95,7 +96,7 @@ class Device(Exchange):
                 "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.3"}}}}}},
             "/mgmt/tm/cm/device": {"items": [{"selfDevice": True, "machineId": "lab"}]},
             "/mgmt/tm/util/bash": {"kind": "tm:util:bash:runstate", "command": "run",
-                                   "commandResult": "done\n__tcl_lsp_tmsh_status=ok\n"},
+                                   "commandResult": "done\n__bigip_shell_status=0\n"},
         }
         if request.method == "POST" and self.offline:
             raise OSError("sentinel-hunter2")
@@ -115,11 +116,14 @@ def check_driver() -> None:
 
 def main() -> None:
     check_driver()
-    settings = ("127.0.0.1", "reader", "fixture", int(os.environ["BIGIP_REST_PORT"]), False)
-    writer = Writer(IControlRest(*settings), limit=90)
-    check_reads(Adaptor(driver=TMSH(IControlRest(*settings))), writer)
+    authority = f'127.0.0.1:{os.environ["BIGIP_REST_PORT"]}'
+    https = Connection.https(authority, "reader", verify_tls=False)
+    driver = TmshDriver(Connection.shell_over_rest(https))
+    providers = Providers(credentials=lambda authority, user: "fixture")
+    writer = Writer(driver, providers=providers, limit=90)
+    check_reads(writer.read, writer)
     check_changes(writer)
-    check_failures(writer, settings)
+    check_failures(writer, driver, providers)
 
 
 if __name__ == "__main__":

@@ -64,6 +64,37 @@ device_load(VALUE self, VALUE kind, VALUE keys, VALUE follow, VALUE whole, VALUE
                                 view_differences(view, owner), owner);
 }
 
+static VALUE
+statistics_string(VALUE json)
+{
+    return str((const char *) json);
+}
+
+static VALUE
+free_statistics_string(VALUE json)
+{
+    bigip_text_free((char *) json);
+    return Qnil;
+}
+
+static VALUE
+device_statistics(VALUE self, VALUE view, VALUE kind, VALUE timeout)
+{
+    handle *device = DEVICE(self);
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    const statistics_input input = {
+        .view = unwrap(view, &view_type, "BigIP::View::Handle")->pointer,
+        .kind = arena_text(memory, kind, "the kind"),
+    };
+    wait_call call = {.op = OP_STATISTICS, .a = device->pointer, .b = &input, .limit = limit_ms(timeout)};
+    char *json = wait_for(&call, device->adaptor);
+    RB_GC_GUARD(self);
+    RB_GC_GUARD(view);
+    RB_GC_GUARD(holder);
+    return rb_ensure(statistics_string, (VALUE) json, free_statistics_string, (VALUE) json);
+}
+
 /* ---------------------------------------------------------------- ownership */
 
 /* The keys of a call, which the arena keeps. */
@@ -176,6 +207,24 @@ device_transaction(VALUE self, VALUE request_id)
 }
 
 static VALUE
+device_declared_workload(VALUE self, VALUE document, VALUE owner, VALUE request_id)
+{
+    handle *device = DEVICE(self);
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    const char *text = arena_text(memory, document, "the declaration");
+    const char *name = arena_text(memory, owner, "the workload owner");
+    const char *id = arena_optional_text(memory, request_id, "the request ID");
+    bigip_transaction *transaction = NULL;
+    bigip_error *error = NULL;
+    if (bigip_device_declared_workload(device->pointer, text, name, id, &transaction, &error) != BIGIP_SUCCEEDED) {
+        raise_error(error, device->adaptor, Qnil);
+    }
+    RB_GC_GUARD(holder);
+    return transaction_value(transaction, device->adaptor);
+}
+
+static VALUE
 device_restore(VALUE self, VALUE stored)
 {
     handle *device = DEVICE(self);
@@ -196,7 +245,9 @@ define_device_methods(void)
 {
     rb_define_private_method(cDevice, "native_key", device_key, 2);
     rb_define_private_method(cDevice, "native_load", device_load, 5);
+    rb_define_private_method(cDevice, "native_statistics", device_statistics, 3);
     rb_define_private_method(cDevice, "native_transaction", device_transaction, 1);
+    rb_define_private_method(cDevice, "native_declared_workload", device_declared_workload, 3);
     rb_define_private_method(cDevice, "native_restore", device_restore, 1);
     rb_define_private_method(cDevice, "native_adopt", device_adopt, 7);
     rb_define_private_method(cDevice, "native_claims", device_claims, 1);

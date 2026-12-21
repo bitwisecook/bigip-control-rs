@@ -190,8 +190,9 @@ package to `auto_path`. Then run `tclsh declared.tcl /Common/shop`.
 
 The properties of an object are typed values, as in a desired configuration. The
 `plan_declared` method of an `Application` opens no connection. An empty
-declaration plans a creation or a deletion. A write is possible only on BIG-IP 21.1.0.4, build 0.0.3.
-On each other build, `--apply` causes the error code `BIGIP deployment_blocked` and sends nothing.
+declaration plans a creation or a deletion. Draft changes with the device's
+`declared_workload` method. Use a durable journal, load the baseline and review
+the preview before committing.
 
 `compare_declared` compares a declaration with a saved response. `rehearse_declared`
 runs a plan on a device in memory. The third element of the error code is a
@@ -203,16 +204,14 @@ dictionary with the `reason` or the `outcome`.
 
 ## Use secrets
 
-Give the driver a resolver. The adaptor and everything above it have only a
-`SecretToken`, and the driver gets the value immediately before it sends the change.
-The example writes a password to a monitor, and makes sure that the device encrypted it.
-`write_secret` is deprecated and goes in the next minor version: in a transaction, use
-`$tx secret key path token`, with the resolver in the providers of
-[`Adaptor open`](reference/adaptor/adaptor.md).
+Open the adaptor with a secret resolver in its providers and set the field with
+`$tx secret key path token`. The driver gets the value immediately before it sends the
+change. The example commits a monitor password through a verified connection and accepts
+the irreversible step when the previous value is unavailable. [Tcl adaptor](reference/adaptor/adaptor.md)
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SECRETS_DIRECTORY`. Add the
 native package to `auto_path`. Then run
-`tclsh write_secret.tcl "ltm monitor http" /Common/probe password checkout-probe`.
+`tclsh write_secret.tcl ltm/monitor/http /Common/probe password checkout-probe`.
 
 <!-- example: source bindings/tcl/examples/secret/write_secret.tcl -->
 
@@ -244,7 +243,8 @@ proc vault_secret {address token lookup} {
 }
 
 set secrets [list vault_secret https://vault.shop.example:8200 $token]
-set driver [::bigip::IControlRest new $options -secrets $secrets]
+set adaptor [::bigip::Adaptor open [dict create east $driver] \
+    -providers [dict create secrets $secrets credentials password_of]]
 ```
 
 For HTTPS, also register a TLS socket with `::http::register`.
@@ -269,7 +269,7 @@ resolver can contain a value, so the library does not give it to you. Tcl cannot
 the memory of a value.
 
 TclOO API reference: [resolvers](../../../tcl-api/index.html),
-[write_secret](../../../tcl-api/Adaptor.html#write_secret) and
+[transactions](../../../tcl-api/Transaction.html) and
 [SecretAgent](../../../tcl-api/SecretAgent.html) · [Rules and limits](../../protocol/docs/secrets.md)
 
 ## Use any tmsh component
@@ -320,7 +320,7 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SHOP_CHECKOUT_PROBE`. 
   secret.
 - The exchange needs the native package, and does not work with a bridge program. Its command
   cannot use `yield`.
-- `apply_declared` and the methods of an estate need a driver of the library.
+- The legacy estate needs a driver of the library.
 
 TclOO API reference: [Exchange](../../../tcl-api/Exchange.html) · [Connection](../../../tcl-api/Connection.html) · [RestDriver](../../../tcl-api/RestDriver.html)
 

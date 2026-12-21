@@ -30,12 +30,9 @@ namespace eval ::bigip {
         declared_rehearse {previous json desired json current json fault text}
         estate_secrets {manifest manifest}
         secret_lookup {map secret_map application text tokens {list json}}
-        secret_field {component text object text field text}
-        secret_write {driver driver target secret_field token json value text}
         declared_list {driver driver}
         declared_read {driver driver application text}
         declared_change {driver driver previous json desired json}
-        declared_apply {driver driver previous json desired json only_writer bool}
         replay {virtual_path text rule text event text records text newest_first bool}
         record {code_hex text source_hex text command_count uint literal_hex {list text} command_map_hex text command_map_offsets {list uint}}
     }
@@ -230,11 +227,7 @@ oo::class create ::bigip::Bridge {
         }
         if {[dict exists $response error]} {
             set failure [dict get $response error]
-            if {[dict exists $failure legacy_code]} {
-                set code [list BIGIP [dict get $failure legacy_code]]
-            } else {
-                set code [list BIGIP [dict get $failure code]]
-            }
+            set code [list BIGIP [dict get $failure code]]
             if {[dict exists $failure detail]} {
                 lappend code [dict get $failure detail]
             }

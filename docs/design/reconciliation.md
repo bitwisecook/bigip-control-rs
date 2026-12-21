@@ -208,7 +208,7 @@ If a run is partially applied, obey these rules:
 
 Never put new desired values into a committed step. The same rules apply to deletion and cancellation. The cancellation of a host call stops only the local wait. A durable signal changes the intent of the deployment.
 
-A settled run is immutable. An [independent audit](api/audit.md) can detect drift when no orchestrator runs. A separate consumer can request a new repair plan, subject to ownership and approval. Because of the shared `bigip-model` records, a host can replace either side independently.
+A settled run is immutable. An [independent audit](api/audit.md) can detect drift when no orchestrator runs. A separate consumer can request a new repair plan, subject to ownership and approval. Because of the shared planner lifecycle records, a host can replace either side independently.
 
 Compare managed fields only. Report changes to [operational fields](application-schema.md#field-classes), such as a pool member that an operator disabled, and do not revert them. If ownership conflicts or an after-image is not the expected one, report the conflict for resolution. Two hosts must not continuously overwrite each other on a shared resource.
 

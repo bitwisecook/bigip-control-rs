@@ -669,6 +669,12 @@ facts = { class = "unsupported", advice = "never", template = "a check blocked t
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.declared.declaration"
+facts = { class = "invalid", advice = "never", template = "invalid Declarative API declaration or incomplete plan" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.device.identity-changed"
 facts = { class = "integrity", advice = "never", template = "the identity of the device changed during the read", protocol = "wrong_device" }
 
@@ -1921,3 +1927,9 @@ part = "errors"
 record = "code"
 id = "bigip.ownership.other"
 facts = { class = "conflict", advice = "operator-action", template = "{key} is owned by {owner}, so {by} cannot change it" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.baseline.readiness"
+facts = { class = "unsupported", advice = "never", template = "no driver observes device baseline readiness" }

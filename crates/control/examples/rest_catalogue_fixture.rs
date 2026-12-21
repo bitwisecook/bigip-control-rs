@@ -2,7 +2,7 @@
 
 use std::{error::Error, io};
 
-use bigip_control::routes::RouteCatalogue;
+use bigip_control::driver::rest::routes::RouteCatalogue;
 
 fn main() -> Result<(), Box<dyn Error>> {
     let catalogue = RouteCatalogue::v21();

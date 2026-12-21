@@ -98,16 +98,16 @@ public class TmshChangeTest {
 
     /** A device in memory that answers to each command, or throws an exception. */
     private static void checkDriver() throws IOException {
-        var offline = new boolean[1];
+        var failedMethod = new String[1];
         Exchange driver = request -> {
             var body = switch (request.target()) {
                 case "/mgmt/tm/sys/version" -> "{\"entries\":{\"version\":{\"nestedStats\":{\"entries\":{"
                     + "\"Version\":{\"description\":\"21.1.0.4\"},\"Build\":{\"description\":\"0.0.3\"}}}}}}";
                 case "/mgmt/tm/cm/device" -> "{\"items\":[{\"selfDevice\":true,\"machineId\":\"lab\"}]}";
                 default -> "{\"kind\":\"tm:util:bash:runstate\",\"command\":\"run\",\"commandResult\":\"done"
-                    + "\\n__tcl_lsp_tmsh_status=ok\\n\"}";
+                    + "\\n__bigip_shell_status=0\\n\"}";
             };
-            if (offline[0]) throw new IllegalStateException("offline");
+            if (request.method().equals(failedMethod[0])) throw new IllegalStateException("offline");
             return RestResponse.of(200, java.util.Map.of(), body.getBytes());
         };
         var writer = TmshWriter.open(driver);
@@ -115,9 +115,12 @@ public class TmshChangeTest {
             System.gc(); // the writer keeps the driver
             assert writer.run(Command.of(Verb.SAVE, "sys config")).equals("done");
             assert session.tmsh(Query.help("ltm")).text().equals("done");
-            offline[0] = true;
-            var error = fails(Tmsh.ChangeException.class, () -> writer.run(Command.reboot()));
-            assert error.delivery() == Delivery.MAYBE_DELIVERED && error.getCause() instanceof IllegalStateException : error;
+            failedMethod[0] = "GET";
+            var checked = fails(Tmsh.ChangeException.class, () -> writer.run(Command.reboot()));
+            assert checked.delivery() == Delivery.NOT_SENT && checked.getCause() instanceof IllegalStateException : checked;
+            failedMethod[0] = "POST";
+            var sent = fails(Tmsh.ChangeException.class, () -> writer.run(Command.reboot()));
+            assert sent.delivery() == Delivery.MAYBE_DELIVERED && sent.getCause() instanceof IllegalStateException : sent;
         }
         writer.close();
         fails(IllegalStateException.class, () -> writer.run(Command.reboot()));

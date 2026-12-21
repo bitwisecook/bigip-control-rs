@@ -31,10 +31,10 @@ func shop(application model.ObjectPath, description string) *declared.Declaratio
 
 func main() {
 	log.SetFlags(0)
-	if len(os.Args) < 2 {
-		log.Fatal("usage: declared APPLICATION [--apply]")
+	if len(os.Args) != 2 {
+		log.Fatal("usage: declared APPLICATION")
 	}
-	if err := run(model.ObjectPath(os.Args[1]), len(os.Args) > 2 && os.Args[2] == "--apply"); err != nil {
+	if err := run(model.ObjectPath(os.Args[1])); err != nil {
 		var rejected *bigip.APIError
 		if errors.As(err, &rejected) {
 			log.Fatalf("%s: %s", rejected.Code, rejected.Message)
@@ -43,7 +43,7 @@ func main() {
 	}
 }
 
-func run(application model.ObjectPath, apply bool) error {
+func run(application model.ObjectPath) error {
 	host := os.Getenv("BIGIP_HOST")
 	driver := transport.REST(host, os.Getenv("BIGIP_USERNAME"), os.Getenv("BIGIP_PASSWORD"))
 	if setting := os.Getenv("BIGIP_REST_PORT"); setting != "" {
@@ -61,14 +61,6 @@ func run(application model.ObjectPath, apply bool) error {
 	plan, err := declared.PlanDeclared(ctx, client, shop(application, "before"), shop(application, "after"))
 	if err != nil {
 		return err
-	}
-	if apply {
-		applied, err := device.ApplyDeclared(ctx, plan, declared.DeclaredApplyOptions{OnlyWriter: true})
-		if err != nil {
-			return err
-		}
-		fmt.Println(applied.Application, applied.Action)
-		return nil
 	}
 
 	list, err := device.DeclaredApplications(ctx)

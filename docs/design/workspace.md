@@ -87,12 +87,14 @@ A host can change one column at a time if the coordination guarantees of the sto
 
 ## Directories and dependency direction
 
-**This section gives the code now.** The [layers](layers.md#this-repository) page gives the target, and where the two differ about the target, the layers page is correct. In the target, `bigip-model` and `bigip-device` go away, `bigip-object` loads the compiled catalogue, `bigip-audit` depends on `bigip-object`, and the codecs are in `bigip-adaptor`.
+**This section gives the code now.** The [layers](layers.md#this-repository) page gives the target, and where the two differ about the target, the layers page is correct.
 
 ```text
 crates/
-  bigip-model/          field meanings and the safe order of steps
-  bigip-device/         REST, SSH, tmsh and archive drivers
+  planner/              managed lifecycle and the safe order of steps
+  adaptor/              appliance access, observation and codecs
+  drivers/              native REST, tmsh, archive and statistics drivers
+  transports/           HTTPS, SSH, shell and file carriers
   bigip-profiler/       timing and connection samples
   bigip-estate/         devices, traffic, placement and rules
   bigip-orchestrator/   estate and application planning
@@ -117,25 +119,25 @@ A package exists only for one of these reasons: it isolates a large dependency, 
 
 | Package | Owns | Depends on |
 |---|---|---|
-| `bigip-model` | The [object model](object-model.md) from `bigip-object`, which it exports again. The rules for a change to one authority, logical IDs, native keys, labels, the application document and the interface for module packs. Observations, checked forward and inverse changes, the [order of steps](object-model.md#the-order-of-steps) in one authority, fences, and the records for plans and work. | `bigip-object` |
-| `bigip-adaptor` | The public `Appliance`, the interfaces that bind a driver, the registry and the optional checked worker backend. It does not depend on a specific driver. | model, optional execution |
-| `bigip-packs` | The LTM, GTM, APM, AFM, Advanced WAF and PEM packs, and the generic catalogue pack. Each pack is a feature. The `worker` feature adds the device adaptors. The `irule-analysis` feature adds the analyser for Tcl code. | model, optional adaptor and device |
-| `bigip-audit` | Read-only interfaces to schedule, partition, compare and aggregate, and for drift policy and compliance. It uses the shared records for observations and projections. | model |
+| `bigip-planner` | Managed lifecycle records, checked changes, and the [order of steps](object-model.md#the-order-of-steps) in one authority. | `bigip-object`, `bigip-call` |
+| `bigip-adaptor` | Device operation codecs, driver binding, views and projections. | object, planner, drivers, transports |
+| `bigip-packs` | The LTM, GTM, APM, AFM, Advanced WAF and PEM packs, and the generic catalogue pack. Each pack is a feature. The `worker` feature adds the device adaptors. The `irule-analysis` feature adds the analyser for Tcl code. | object, optional adaptor and device |
+| `bigip-audit` | Read-only interfaces to schedule, partition, compare and aggregate, and for drift policy and compliance. It uses the shared records for observations and projections. | object |
 | `bigip-estate` | The [estate definition](estate-definition.md): its items, the snapshot, placement, publication, trace, rules and the Tcl text. It starts no connection and has no other package of the project below it, so a report can use it alone. | none |
-| `bigip-orchestrator` | Schema expansion, naming, ownership, the planners for estates, releases and remediation, the bounded decision function and the runner | model, estate, execution |
-| `bigip-execution` | The checked executor for one authority. The interfaces for the store, dispatcher, worker and deployer. The wire protocol, the entry point for workers, the in-memory store, the direct dispatcher, the fixture backend and the conformance suite. | model |
-| `bigip-device` | The tmsh and iControl REST drivers, the archive driver on `bigip-archive`, the HTTPS and SSH transports, sessions and the route catalogue. Each is a feature. | model, optional profiler |
+| `bigip-orchestrator` | Schema expansion, naming, ownership, the planners for estates, releases and remediation, the bounded decision function and the runner | adaptor, object, planner, estate |
+| `bigip-execution` | The checked executor for one authority. The interfaces for the store, dispatcher, worker and deployer. The wire protocol, the entry point for workers, the in-memory store, the direct dispatcher, the fixture backend and the conformance suite. | adaptor, call, object, planner |
+| `bigip-driver-*` | Native operations and decoding, including the REST route catalogue and archive opening. | Call, transport, configuration and archive readers as needed |
+| `bigip-transport-*` | Exchange and carrier implementations. | Transport interfaces and call context |
 | `bigip-journal` | The encrypted store and atomic claims, on Unix | execution |
-| `bigip-secrets` | The [value of a secret](secrets.md#types), and the resolvers that get it for a driver. It is separate so that the packages that plan cannot hold a value. | model |
-| `bigip-profiler` | Timing and connection samples, statistics decoders, replay, disassembly and attribution | model |
+| `bigip-secrets` | The [value of a secret](secrets.md#types), and the resolvers that get it for a driver. It is separate so that the packages that plan cannot hold a value. | call |
+| `bigip-profiler` | Timing and connection samples, statistics decoders, replay, disassembly and attribution | call |
 | `bigip-control` | Public exports, sets of features, and examples | The packages above that the user selects |
 | `bindings/protocol` | Requests and replies that do not depend on a language. The bridge and each in-process binding use them. | `bigip-control` |
 
-The repository contains the packages in the directory list. It does not contain `bigip-packs`, `bigip-adaptor`, `bigip-execution` and `bigip-audit`, so these rules apply to it:
-
-- `bigip-orchestrator` holds the transaction, the journal interface and the fixture backend. Thus `bigip-journal` depends on `bigip-orchestrator`.
-- `bigip-device` always includes `bigip-profiler`, and `bigip-control` always includes every package. SSH is the only optional feature.
-- `bigip-orchestrator` uses three value types from `bigip-conf-tree`, which depends on the Tcl compiler.
+`bigip-execution` owns the transaction and store contracts. The journal
+implements the store contract. The orchestrator coordinates checked execution
+across devices. The control facade enables SSH with its `ssh` feature and
+groups the generated Rust model by catalogue feature.
 
 `catalogue/` holds the public data of the packs. The catalogue compiler can also read [private packs](shared-catalogue.md#public-and-private-packs). The compiler and the generators for JSON Schema, Rust, bindings and reference pages are build tools. They are not dependencies at run time.
 
@@ -143,32 +145,21 @@ The diagram does not show the `bigip-` prefix.
 
 ```mermaid
 flowchart BT
-  audit --> model
-  execution --> model
-  orchestrator --> model
-  orchestrator --> estate
-  orchestrator --> execution
-  profiler --> model
-  device --> model
-  adaptor --> model
-  adaptor -.-> execution
-  device -.-> profiler
-  packs --> model
-  packs -. worker .-> device
-  packs -. worker .-> adaptor
+  transports --> call
+  drivers --> transports
+  adaptor --> drivers
+  adaptor --> planner
+  execution --> adaptor
   journal --> execution
-  agent --> model
-  control -.-> orchestrator
-  control -.-> adaptor
-  control -.-> audit
-  control --> packs
-  control -.-> device
-  control -.-> journal
-  control -.-> agent
+  orchestrator --> journal
+  orchestrator --> execution
+  orchestrator --> estate
+  control --> orchestrator
+  control --> adaptor
+  control --> drivers
+  control --> transports
   protocol["bindings/protocol"] --> control
 ```
-
-The dotted arrows are optional features.
 
 - The compiled output of the catalogue is a file that `bigip-object` loads, and `describe` reads it there.
 - The orchestrator gets packs from a registry and does not depend on a pack. Thus the supplied packs and the packs of a customer use one interface.
@@ -201,7 +192,7 @@ The wire version, the checkpoint schema, the binding protocol, the module packs 
 
 ## Driver and transport contracts
 
-The names in this section are of the code now. The [layers](layers.md#transports-under-each-driver) page renames `TmshTransport` and `ChangeTransport` to `TmshCarrier` and `ShellCarrier`.
+The [transport layers](layers.md#transports-under-each-driver) define the HTTP, tmsh and shell carriers.
 
 The signatures below describe behaviour and the ownership of data. Each transport call has a deadline, byte limits and a context for cancellation.
 
@@ -213,7 +204,7 @@ The signatures below describe behaviour and the ownership of data. Each transpor
 |---|---|---|
 | `HttpExchange.send` | One prepared request relative to the origin, headers, byte body and limits | Status, repeated headers and bounded body, or a delivery error. Send once, pin the origin, examine TLS by default and disable redirects. Reject authority or authentication headers that conflict. |
 | `SshSession.exec` / `download` | Bound endpoint, verified trust policy, command or remote artefact path, limits | Separate stdout, stderr, exit status and completion, or a bounded byte stream with a delivery error. The caller decides if the command was successful. Keep failures of the trust store and changes of the host key. |
-| `TmshTransport.list` | Opaque validated `TmshList` for one object with a full name, or one kind in a folder | Complete bounded UTF-8 output or a classified error. The read limit is 8 MiB. A failed command and a missing status are errors. |
+| `TmshReadCarrier::read_tmsh` | Commands prepared by a typed tmsh query | Complete output and exit status or a transport error. The query checks the reply before projecting the fields. |
 | `ReadDriver.discover` | Bound writer, folder or full authority, kinds and cursor | Pages of native keys with references and coverage. A folder or kind that was not read is a gap, and never proof that an object is absent. |
 | `ReadDriver.observe` | Bound writer, native key, typed projection that is not empty | Observation with provenance, or a structured error. Validate the partition, writer, kind, requested identity, completeness and projection aliases. Keep the difference between an omitted field and an explicit empty collection. |
 | Optional read capabilities | Endpoint inspection, rule timing, connection sample, snapshot download | Each capability has a typed request and result. An unsupported operation gives an explicit error. Archive provenance includes the source and the coverage. Live samples include the verified device identity. |
@@ -276,7 +267,7 @@ An operation is possible only if each of these supports it:
 
 A capability record includes the operation, kind, schema, field coverage, direction, evidence source and expiry. Return the selected provider chain, and a diagnostic for each rejected candidate. A plan records the necessary capabilities, and the worker confirms them again on the selected target. A second provider that can read does not inherit claims for write, ownership or restoration.
 
-`bigip-model` holds the neutral resource schema, the interface for module packs and the comparison contract. The packs supply the comparison rules. The [adaptor](api/adapter.md#how-to-bind-a-driver) combines them with a bound reader.
+`bigip-object` holds the catalogue and neutral resource schema. The [adaptor](api/adapter.md#how-to-bind-a-driver) binds a reader and projects observations. The planner uses those observations to check and order changes.
 
 Divide an extension into a portable part for planning and a part for the worker. Both parts use the same schema and comparison version. Thus the planner does not depend on a transport. A new protocol has its own driver package. The native iControl REST carrier is HTTPS.
 

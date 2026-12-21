@@ -9,10 +9,10 @@ import weakref
 from ipaddress import IPv4Address, IPv6Address, ip_address, ip_network
 from pathlib import Path
 
+from bigip_control import ArchiveDriver, Connection
 from bigip_control.model import _objects_ltm as ltm
 from bigip_control.adaptor import Adaptor, DriverError
 from bigip_control.model.addresses import IPv4Destination, Port, destination, scoped_address
-from bigip_control.transport import SCF
 from bigip_control.model.objects import (
     BigipObject,
     EditError,
@@ -30,7 +30,7 @@ CONFIGURATION = ROOT / "fixtures/objects/checkout.conf"
 
 
 def load(*, whole: bool = True) -> View:
-    device = Adaptor(driver=SCF(CONFIGURATION), authority="east")
+    device = Adaptor(driver=ArchiveDriver(Connection.file(CONFIGURATION)), authority="east")
     return device.load("ltm/virtual", follow=["default_pool.members"], whole=whole)
 
 
@@ -178,11 +178,12 @@ class ViewTest(unittest.TestCase):
 
     def test_a_driver_that_cannot_load_says_so(self):
         with self.assertRaises(DriverError) as raised:
-            Adaptor(driver=SCF(CONFIGURATION)).load("ltm/nothing")
-        self.assertEqual(raised.exception.code, "invalid_request")
+            Adaptor(driver=ArchiveDriver(Connection.file(CONFIGURATION))).load("ltm/nothing")
+        self.assertEqual(raised.exception.code, "bigip.load.unknown")
+        self.assertEqual(raised.exception.class_, "invalid")
         self.assertIsNone(raised.exception.classification)
         with self.assertRaises(DriverError):
-            Adaptor(driver=SCF(CONFIGURATION)).load("ltm/virtual", follow=["poool"])
+            Adaptor(driver=ArchiveDriver(Connection.file(CONFIGURATION))).load("ltm/virtual", follow=["poool"])
 
 
 class DraftTest(unittest.TestCase):
@@ -211,7 +212,7 @@ class DraftTest(unittest.TestCase):
         self.assertEqual((edit.description, edit.enabled), ("Checkout", False))
         edit.description = None
         self.assertIsNone(edit.description)
-        [step] = self.draft.plan().steps
+        [step] = self.draft.preview().steps
         self.assertEqual(step.settings["destination"].value, destination("10.2.0.11", 443, 5))
         self.assertEqual(set(step.settings), {"destination", "enabled"})
 
@@ -238,7 +239,7 @@ class DraftTest(unittest.TestCase):
             self.server.default_pool = green
         with self.assertRaisesRegex(AttributeError, "draft.edit"):
             green.members.add(self.view.ltm.nodes["/Common/web1"], 80)
-        self.assertEqual(self.draft.plan().steps, ())
+        self.assertEqual(self.draft.preview().steps, ())
 
     def test_members_can_be_added_and_removed(self):
         green = self.draft.edit(self.pools["/Shop/green"])
@@ -261,9 +262,9 @@ class DraftTest(unittest.TestCase):
     def test_a_refused_field_leaves_no_part_of_the_new_object(self):
         with self.assertRaises(TypeError):
             self.draft.add(ltm.Pool, "/Shop/canary", load_balancing_mode=object())
-        self.assertEqual(self.draft.plan().steps, ())
+        self.assertEqual(self.draft.preview().steps, ())
         self.draft.add(ltm.Pool, "/Shop/canary", load_balancing_mode="round-robin")
-        [step] = self.draft.plan().steps
+        [step] = self.draft.preview().steps
         self.assertEqual(step.object.name, "/Shop/canary")
 
     def test_an_object_in_use_is_not_deleted(self):
@@ -274,7 +275,7 @@ class DraftTest(unittest.TestCase):
         self.assertEqual(refusal.users[0].object, self.server.ref)
         self.assertEqual(refusal.users[0].field, "default_pool")
         with self.assertRaises(PlanBlockedError) as caught:
-            self.draft.plan()
+            self.draft.preview()
         self.assertEqual(caught.exception.reason, "refused")
         with self.assertRaises(EditError):
             self.draft.edit(blue).name
@@ -286,11 +287,11 @@ class DraftTest(unittest.TestCase):
         rule = self.view[ObjectRef("ltm rule", "/Shop/route")]
         for move in ([], ["ltm pool"]):
             with self.assertRaises(PlanBlockedError) as caught:
-                self.draft.plan(move=move)
+                self.draft.preview(move=move)
             self.assertEqual(caught.exception.reason, "still_named")
             self.assertEqual(caught.exception.objects, (rule.ref,))
         self.draft.reviewed(rule)
-        self.assertEqual(len(self.draft.plan().review), 1)
+        self.assertEqual(len(self.draft.preview().review), 1)
 
     def test_an_unread_value_does_not_break_the_rest(self):
         record = self.view._record(self.server._at)

@@ -6,10 +6,11 @@ use std::{
     ptr,
 };
 
+use bigip_conf_tree::value::{Destination, ObjectPath};
 use bigip_control::{
-    lifecycle::Observation,
-    managed::{Destination, MonitorPolicy, ObjectPath, ReadSession, SshConnection},
+    estate::lifecycle::Observation, projection::MonitorPolicy, transport::ssh::SshConnection,
 };
+use bigip_control_protocol::adaptor::session::Session as Reader;
 use serde::Deserialize;
 use serde_json::{Map, Value};
 
@@ -30,7 +31,7 @@ pub struct SshOptions {
 }
 
 pub struct Session {
-    pub reader: ReadSession,
+    pub reader: Reader,
     pub authority: String,
 }
 
@@ -45,7 +46,7 @@ pub unsafe extern "C" fn bigip_session_open_ssh(
         // SAFETY: the caller has the same obligation.
         let connection = unsafe { ssh_connection(options) }?;
         let authority = connection.host.clone();
-        let reader = ReadSession::open(connection)?;
+        let reader = Reader::open_ssh(connection);
         Ok(Session { reader, authority })
     })
 }

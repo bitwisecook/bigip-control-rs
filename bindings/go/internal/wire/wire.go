@@ -26,9 +26,6 @@ var (
 	// false if the value is not a driver. Package transport sets it.
 	Credentials func(value reflect.Value) (password string, passphrase *string, found bool)
 
-	// SecretFailure returns the error for the detail of a failed write of a
-	// secret, or nil for a failure of another type. Package secret sets it.
-	SecretFailure func(failure error, detail json.RawMessage) error
 	// TmshFailure returns the error for the detail of a failed change through
 	// tmsh, or nil for a failure of another type. Package tmsh sets it.
 	TmshFailure func(failure error, detail json.RawMessage) error

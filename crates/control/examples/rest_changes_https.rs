@@ -6,29 +6,32 @@
 use std::{env, error::Error, io};
 
 use bigip_control::{
-    api::{Api, Change},
-    http::HeaderMap,
-    routes::RouteCatalogue,
-    transport::{Access, Authentication, Client, Error as TransportError, Options},
+    Call, RetryClass,
+    driver::rest::{Credentials, RestDriver, Session, routes::RouteCatalogue},
+    transport::{
+        HttpRequest,
+        https::{Https, Options},
+    },
 };
 use serde_json::json;
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let authority = format!("127.0.0.1:{}", env::var("BIGIP_REST_FIXTURE_PORT")?);
-    let client = |access| {
-        let options = Options {
-            access,
+    let port: u16 = env::var("BIGIP_REST_FIXTURE_PORT")?.parse()?;
+    let transport = Https::new(
+        &format!("127.0.0.1:{port}"),
+        &Options {
             verify_tls: false,
             ..Options::default()
-        };
-        let user = Authentication::Basic {
-            user: "reader",
-            password: "fixture",
-        };
-        Client::new(&authority, user, &options)
-    };
-    let writer = Api::new(client(Access::ReadWrite)?);
-    let reader = Api::new(client(Options::default().access)?);
+        },
+    )?;
+    let driver = RestDriver::new(Session::new(
+        transport,
+        Credentials::Basic {
+            user: "reader".into(),
+            password: "fixture".into(),
+        },
+    ));
+    let call = Call::new();
     // Each line of the input is one row of tab-separated values, without quotes.
     let mut rows = csv::ReaderBuilder::new()
         .delimiter(b'\t')
@@ -44,21 +47,17 @@ fn main() -> Result<(), Box<dyn Error>> {
             .endpoint(template)
             .ok_or("unknown route template")?
             .bind(&fields.collect::<Vec<_>>())?;
-        let payload = json!({"description": template});
-        for change in [
-            Change::Create(&payload),
-            Change::Modify(&payload),
-            Change::Replace(&payload),
-            Change::Delete,
-        ] {
-            let answer = writer.change(&endpoint, change, HeaderMap::new())?;
-            let deletes = matches!(change, Change::Delete);
-            if answer.body().is_null() != deletes || (!deletes && *answer.body() != payload) {
-                return Err(format!("{template}: unexpected answer to {change:?}").into());
-            }
-            match reader.change(&endpoint, change, HeaderMap::new()) {
-                Err(bigip_control::api::Error::Transport(TransportError::MutationDisabled)) => {}
-                other => return Err(format!("{template}: the reader sent {other:?}").into()),
+        let payload = json!({"description": template}).to_string();
+        for method in ["POST", "PATCH", "PUT", "DELETE"] {
+            let request = HttpRequest::new(method, endpoint.as_str());
+            let request = if method == "DELETE" {
+                request
+            } else {
+                request.json(&payload)
+            };
+            let answer = driver.send_raw(&call, &request, RetryClass::Once)?;
+            if answer.body != request.body {
+                return Err(format!("{method} {template}: unexpected response body").into());
             }
         }
         println!("{template}");

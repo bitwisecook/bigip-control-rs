@@ -3,12 +3,11 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use bigip_call::secret::is_secret_field;
 use bigip_conf_tree::value::{self, Address, ObjectPath, PoolMember};
 use bigip_estate::{Action, AuthorityKind, Change, Endpoint, Placement, Snapshot};
-use bigip_model::{
-    lifecycle::{Kind, ObjectId, Observation},
-    secret::is_secret_field,
-};
+use bigip_object::{Kind, ObjectId};
+use bigip_planner::lifecycle::Observation;
 use serde_json::Value;
 
 use super::{Manifest, Object, Plan, PlanError};

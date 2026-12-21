@@ -55,6 +55,15 @@ oo::class create ::bigip::TmshDriver {
     }
 }
 
+# The tmctl statistics driver over a shell connection. Use with a REST or tmsh configuration driver.
+oo::class create ::bigip::TmctlDriver {
+    superclass ::bigip::adaptor::DriverHandle
+
+    constructor {connection} {
+        next tmctl $connection
+    }
+}
+
 # The archive driver (UCS, SCF or QKView) over a file or bytes: read-only.
 oo::class create ::bigip::ArchiveDriver {
     superclass ::bigip::adaptor::DriverHandle

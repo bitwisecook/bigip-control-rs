@@ -211,7 +211,7 @@ impl Content {
             _ => false,
         };
         // A declaration is a JSON document, which goes as the body.
-        let document = field == crate::declared::FIELD;
+        let document = field == crate::codec::declared::FIELD;
         if quoted && form != ContentForm::Script && field != crate::CODE && !document {
             let mut problem = Problem::new(
                 Class::Invalid,
@@ -249,6 +249,40 @@ impl Content {
     /// As [`Self::check`].
     pub fn check_operation(&self, op: &Operation) -> Result<(), Problem> {
         let kind = op.target.kind.path();
+        let marker = |field: &str| matches!(field, bigip_planner::iapps::OWNER | "appService");
+        if op.field.as_deref().is_some_and(marker)
+            || matches!(&op.change, Change::Create(fields) if fields.keys().any(|name| marker(name)))
+        {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.preview.path",
+                "an application-service ownership marker cannot be set by a native edit",
+            ));
+        }
+        // Engine review metadata never goes in a native JSON body.
+        let field = op.field.as_deref();
+        if (kind == bigip_planner::baseline::onboarding::KIND
+            && field == Some(bigip_planner::baseline::onboarding::SCOPE))
+            || (kind == bigip_planner::iapps::SERVICE
+                && matches!(
+                    field,
+                    Some(bigip_planner::iapps::REVIEW | bigip_planner::iapps::RECONFIGURE)
+                ))
+            || (field == Some(bigip_planner::iapps_lx::REVIEW)
+                && bigip_planner::iapps_lx::creation_name(&op.target).is_some())
+            || (kind == bigip_planner::baseline::software_boot::KIND
+                && bigip_planner::baseline::software_boot::Switch::from_operations(
+                    std::slice::from_ref(op),
+                )
+                .is_ok())
+            || (kind == bigip_planner::baseline::software::KIND
+                && bigip_planner::baseline::software::Install::from_operations(
+                    std::slice::from_ref(op),
+                )
+                .is_ok())
+        {
+            return Ok(());
+        }
         match (&op.change, op.field.as_deref()) {
             (Change::Set(value), Some(field)) => self.check(&kind, field, value),
             (Change::Create(fields), _) => fields

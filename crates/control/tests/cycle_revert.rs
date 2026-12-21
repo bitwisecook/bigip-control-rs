@@ -43,6 +43,8 @@ fn the_revert_of_an_access_store_and_apply_restores_and_applies_again() -> Resul
 
     let reverted = outcome.revert(&call)?;
     assert!(reverted.is_committed());
+    let request = format!("revert-{}", outcome.run().id());
+    assert_eq!(reverted.run().id(), bigip_execution::run_id(&request));
     let state = device.state();
     assert_eq!(state.access_objects.items[ENTRY], "Start");
     assert_eq!(state.access[PROFILE], 6, "the revert applies too");

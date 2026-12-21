@@ -8,3 +8,13 @@
 pub(crate) mod native;
 #[cfg(not(target_family = "wasm"))]
 pub(crate) mod source;
+
+#[cfg(not(target_family = "wasm"))]
+mod observation;
+#[cfg(not(target_family = "wasm"))]
+#[doc(hidden)]
+pub mod session;
+
+#[cfg(not(target_family = "wasm"))]
+#[doc(hidden)]
+pub mod settings;

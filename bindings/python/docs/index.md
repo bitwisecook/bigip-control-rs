@@ -144,8 +144,8 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 `python declared.py /Common/shop`.
 
 `declared.plan` opens no connection. `Plan.inverse` gives the plan that goes back.
-No driver has a qualified write yet. Thus `--apply` raises a `DriverError` with the
-code `deployment_blocked` and sends nothing.
+Use a checked workload transaction to change an application.
+[Python workload transaction](reference/adaptor/index.md#plan-onboarding-and-workloads)
 
 `declared.compare` compares a declaration with a saved response. `declared.rehearse`
 runs a plan on a device in memory. A `DeclarationError` has the `reason`, and an
@@ -157,11 +157,13 @@ runs a plan on a device in memory. A `DeclarationError` has the `reason`, and an
 
 ## Use secrets
 
-Give the driver a resolver. The adaptor and everything above it have only a
-`SecretToken`, and the driver gets the value immediately before it sends the change.
-The example writes a password to a monitor, and makes sure that the device encrypted it.
+Register a resolver with `Providers.secrets` and stage the field with
+`Transaction.secret`. The preview contains the token. The verified REST driver
+gets the value when the transaction sends the change and verifies protected readback.
 
-Run `python write_secret.py "ltm monitor http" /Common/probe password checkout-probe`.
+Set `BIGIP_JOURNAL` to the journal directory. Run
+`python write_secret.py ltm/monitor/http /Common/probe password checkout-probe`
+to preview the change. Add `--apply` to accept the irreversible step and commit it.
 
 <!-- example: source bindings/python/examples/secret/write_secret.py -->
 
@@ -180,7 +182,7 @@ class VaultSecretResolver:
             path, version=lookup.version, raise_on_deleted_version=True)
         return found["data"]["data"].get(field)
 
-driver = IControlRest(host, user, password, secrets=VaultSecretResolver(client))
+providers = Providers(secrets=VaultSecretResolver(client))
 token = SecretToken("shop/probe#password", source="vault")
 ```
 
@@ -277,9 +279,9 @@ To read through tmsh on the HTTPS connection, run
 ## Follow linked objects and plan changes
 
 Each object has links to the objects that it uses, and `used_by` gives the objects
-that use it. `Adaptor.load` reads linked objects into an immutable view. A draft holds
-changes to a view, and `plan` puts the changes in a safe order. These functions do not
-write to a device.
+that use it. `device.load` reads linked objects into an immutable view.
+`objects.View.from_observations` provides typed objects and drafts for that view.
+`draft.preview()` puts the planned changes in order without writing to the device.
 
 Run `python objects.py` with the path of `checkout.conf` from `fixtures/objects`.
 Without a path, the script reads the device in `BIGIP_HOST` through iControl REST.

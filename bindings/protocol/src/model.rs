@@ -17,13 +17,13 @@ use std::{
 };
 
 use bigip_control::{
-    Report, ltm,
-    object::{
-        Address, BuildError, Coverage, Draft, Endpoint, Form, Handle, Kind, ObjectRef, Reason,
-        Refusal, Schema, Span, User, Value, Via, View,
-        graph::{Graph, Link, Name, Node, NodeId, Target},
-    },
-    order::{Blocked, Plan, Rules, Settings, Step, plan},
+    DraftPreview, Report,
+    order::{Blocked, Plan, Rules, Settings, Step},
+};
+use bigip_object::{
+    Address, BuildError, Coverage, Draft, Endpoint, Form, Handle, Kind, ObjectRef, Reason, Refusal,
+    Schema, Span, User, Value, Via, View,
+    graph::{Graph, Link, Name, Node, NodeId, Target},
 };
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -165,7 +165,8 @@ impl Record {
             values: values.map(|(k, v)| ((**k).into(), v.into())).collect(),
             links: node.links.iter().map(link).collect(),
             repeated: node.repeated,
-            destination: ltm::destination_in(graph, id).map(|end| (&Value::Endpoint(end)).into()),
+            destination: bigip_adaptor::projection::pool_member_destination(graph, id)
+                .map(|end| (&Value::Endpoint(end)).into()),
             users_known: false,
             span: node
                 .span
@@ -241,7 +242,7 @@ impl ViewMessage {
         let schema = view.schema();
         let proved = schema.kinds().map(|known| &known.kind);
         let proved = proved.filter(|kind| view.reason(&[(*kind).clone()]) == Reason::NotFound);
-        let record = |object: bigip_control::object::Object<'_>| {
+        let record = |object: bigip_object::Object<'_>| {
             let node = view.node(object.id()).expect("the object is in this view");
             Record {
                 users_known: object.users_known(),
@@ -453,7 +454,7 @@ impl ObjectDraft {
     /// Returns the steps in a safe order, or the reason that there is no safe
     /// order.
     #[must_use]
-    pub fn plan(&self, allowed: &Allowed) -> serde_json::Value {
+    pub fn preview(&self, allowed: &Allowed) -> serde_json::Value {
         let kinds: Vec<_> = allowed.move_kinds.iter().map(|k| Kind::new(k)).collect();
         let can_move = |kind: &Kind| kinds.iter().any(|family| kind.is(family));
         let name = |object: &ObjectRef| object.name.clone();
@@ -483,7 +484,7 @@ impl ObjectDraft {
                 Some(&temporary)
             },
         };
-        match plan(&self.draft, &rules) {
+        match self.draft.preview_with(&rules) {
             Ok(plan) => steps(&plan),
             Err(why) => json!({"blocked": blocked(&why)}),
         }
@@ -502,7 +503,7 @@ struct DraftInput {
     view: ViewMessage,
     edits: Vec<Edit>,
     /// If this is present, the reply also contains the steps.
-    plan: Option<Allowed>,
+    preview: Option<Allowed>,
 }
 
 /// Loads a view for a binding that keeps it in this process.
@@ -531,8 +532,8 @@ pub(crate) fn draft(input: serde_json::Value) -> Result<serde_json::Value, Failu
         draft.apply(edit)?;
     }
     let mut state = draft.state();
-    if let Some(allowed) = input.plan {
-        state["plan"] = draft.plan(&allowed);
+    if let Some(allowed) = input.preview {
+        state["preview"] = draft.preview(&allowed);
     }
     Ok(state)
 }

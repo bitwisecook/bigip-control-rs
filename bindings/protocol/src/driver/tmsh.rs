@@ -1,31 +1,31 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-#![expect(
-    deprecated,
-    reason = "the deprecated typed writes stay for one minor version, for their callers"
-)]
 //! Messages about tmsh: a read of any component, and a change of the device.
 
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, fmt, sync::Arc};
 
 use bigip_control::{
-    Report,
-    api::Api,
-    appliance::Appliance,
-    managed::{
-        ReadConnection, ReadError, timeout_from_seconds,
-        tmsh::{
-            Argument, ChangeError, ChangeTransport, Command, Mode, Output, Query, Verb, Writer,
-        },
+    Call, Class, Delivery, DeviceIdentity, Problem, Report,
+    driver::rest::RestDriver,
+    driver::tmsh::{
+        change::{Change, ChangeError, ChangeTransport, Command, Mode, Verb, Writer},
+        query::{Argument, Output, Query},
     },
     secret::{ResolverError, SecretLookup, SecretToken, SecretValue},
-    transport::Transport,
+    transport::{HttpExchange, ShellCarrier, ShellRequest, shell_over_rest::ShellOverRest},
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use crate::{Code, Failure, adaptor::source::Source, refused_input};
+use crate::{
+    Code, Failure,
+    adaptor::{
+        settings::{ConnectionSettings, RestSettings, timeout_from_seconds},
+        source::{Source, https, rest_read_failure},
+    },
+    refused_input,
+};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -35,7 +35,20 @@ struct ReadInput {
 
 pub(crate) fn read_message(input: Value, source: impl Source) -> Result<Value, Failure> {
     let ReadInput { query } = serde_json::from_value(input)?;
-    Ok(output(&source.open()?.tmsh(&query)?))
+    Ok(output(&source.read_tmsh(&query)?))
+}
+
+pub(crate) fn describe_read_failure(mut problem: Problem) -> Problem {
+    if problem.code == "bigip.tmsh.error"
+        && let Some(message) = problem.native.text.as_deref()
+    {
+        problem.message = format!("tmsh refused the command: {message}");
+    }
+    problem
+}
+
+pub(crate) fn read_failure(problem: Problem) -> Failure {
+    rest_read_failure(describe_read_failure(problem))
 }
 
 /// Returns the output with the settings of each object, because only Rust can
@@ -247,55 +260,173 @@ impl Request {
         }
     }
 
-    pub(crate) fn over(self, transport: impl Transport) -> Result<Value, Failure> {
-        let device = Appliance::connect(Api::new(transport)).map_err(ReadError::from)?;
-        self.send(device)
+    pub(crate) fn over(self, transport: impl HttpExchange + 'static) -> Result<Value, Failure> {
+        self.send(RestWriter::over(transport)?)
     }
 
-    pub(crate) fn through(self, connection: ReadConnection) -> Result<Value, Failure> {
+    pub(crate) fn through(self, connection: ConnectionSettings) -> Result<Value, Failure> {
         match connection {
-            ReadConnection::Rest(connection) => self.send(connection.connect_for_writes()?),
-            ReadConnection::Archive(_) => Err(Failure::invalid("an archive cannot be changed")),
+            ConnectionSettings::Rest(connection) => {
+                self.send(RestWriter::connect_https(&connection)?)
+            }
+            ConnectionSettings::Archive(_) => Err(Failure::invalid("an archive cannot be changed")),
             #[cfg(feature = "ssh")]
-            ReadConnection::Ssh(connection) => self.send(connection),
-            // Another package can enable SSH for the driver and not for this one.
-            #[cfg(not(feature = "ssh"))]
-            #[expect(
-                unreachable_patterns,
-                reason = "the driver has SSH only with its feature"
-            )]
-            _ => Err(Failure::invalid("this build cannot write over SSH")),
+            ConnectionSettings::Ssh(connection) => self.send(SshWriter::new(connection)),
         }
     }
 }
+
+#[cfg(feature = "ssh")]
+pub(crate) fn over_ssh(
+    operation: &str,
+    input: Value,
+    writer: &SshWriter,
+) -> Result<Value, Failure> {
+    match operation {
+        "tmsh_read" => {
+            let ReadInput { query } = serde_json::from_value(input)?;
+            Ok(output(&writer.read(&query).map_err(rest_read_failure)?))
+        }
+        "tmsh_change" => {
+            let input: ChangeInput = serde_json::from_value(input)
+                .map_err(|_| Failure::invalid("the input of tmsh_change is not correct"))?;
+            input.into_request()?.send(writer)
+        }
+        _ => Err(Failure::invalid(format!(
+            "{operation} is not a raw tmsh operation"
+        ))),
+    }
+}
+
+/// A raw tmsh writer over the REST utility, bound to the appliance it opened.
+pub struct RestWriter {
+    carrier: ShellOverRest<Arc<dyn HttpExchange>>,
+    identity: DeviceIdentity,
+}
+
+impl fmt::Debug for RestWriter {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.debug_struct("RestWriter").finish_non_exhaustive()
+    }
+}
+
+impl RestWriter {
+    /// Opens a writer on a caller's HTTP transport.
+    ///
+    /// # Errors
+    /// The caller's exchange or the appliance identity failed.
+    pub fn over(transport: impl HttpExchange + 'static) -> Result<Self, Problem> {
+        Self::connect(transport)
+    }
+
+    /// Opens a writer on an HTTPS connection.
+    ///
+    /// # Errors
+    /// The HTTPS connection or the appliance identity failed.
+    pub fn connect_https(connection: &RestSettings) -> Result<Self, Problem> {
+        let wire = https(connection, Some(256 * 1024 * 1024)).map_err(|error| {
+            Problem::new(Class::Invalid, "bigip.transport.request", error.to_string())
+        })?;
+        Self::connect(wire)
+    }
+
+    fn connect(wire: impl HttpExchange + 'static) -> Result<Self, Problem> {
+        let wire: Arc<dyn HttpExchange> = Arc::new(wire);
+        let driver = RestDriver::new(wire);
+        let identity = driver.appliance_identity(&Call::new())?;
+        Ok(Self {
+            carrier: ShellOverRest::new(driver),
+            identity,
+        })
+    }
+
+    /// Runs a typed read over the writer's carrier.
+    ///
+    /// # Errors
+    /// The appliance identity, query, or response validation failed.
+    pub fn read(&self, query: &Query) -> Result<Output, Problem> {
+        let call = Call::new();
+        let driver = self.carrier.driver();
+        driver.verify_appliance(&call, &self.identity, "tmsh query")?;
+        let output = query
+            .run(&call, &self.carrier)
+            .map_err(describe_read_failure)?;
+        driver.verify_appliance(&call, &self.identity, "tmsh query")?;
+        Ok(output)
+    }
+}
+
+impl ChangeTransport for RestWriter {
+    fn apply(&self, change: &Change) -> Result<String, ChangeError> {
+        let call = Call::within(change.limit());
+        let target = change.to_string();
+        let request = ShellRequest {
+            command: change.shell_command().to_owned(),
+            input: change.input().map(|input| input.as_bytes().to_vec()),
+            secret: change.has_secret(),
+        };
+        // Unsupported input is checked locally by the carrier. Verify the
+        // peer before asking it to run any accepted command.
+        if !request.secret {
+            self.carrier
+                .driver()
+                .verify_appliance(&call, &self.identity, &target)
+                .map_err(|problem| change.not_sent(problem))?;
+        }
+        let reply = self.carrier.run(&call, &request).map_err(|problem| {
+            match (problem.delivery, problem.class, problem.native.status) {
+                (Delivery::NotSent, Class::Unsupported, _) => change.not_sent(Problem::new(
+                    Class::Invalid,
+                    "bigip.tmsh.error",
+                    problem.message.replace("use SSH", "Use SSH"),
+                )),
+                (Delivery::NotSent, _, _) => change.not_sent(problem),
+                (_, _, Some(400..=499)) => change.refused(problem.to_string()),
+                _ => change.uncertain(problem),
+            }
+        })?;
+        let output = String::from_utf8_lossy(&reply.stdout);
+        if reply.exit == Some(0) {
+            Ok(output.into_owned())
+        } else {
+            Err(change.refused(output.trim().chars().take(512).collect::<String>()))
+        }
+    }
+}
+
+#[cfg(feature = "ssh")]
+#[path = "tmsh_ssh.rs"]
+mod ssh;
+#[cfg(feature = "ssh")]
+pub use ssh::SshWriter;
 
 /// Returns the failure of a change. Its detail tells how far the change came.
 #[must_use]
 pub fn change_failure(error: &ChangeError) -> Failure {
     let code = match error {
-        ChangeError::NotSent { reason, .. } if matches!(**reason, ReadError::Invalid { .. }) => {
+        ChangeError::NotSent { reason, .. }
+            if matches!(reason.class, Class::Invalid | Class::MissingInput) =>
+        {
             Code::InvalidRequest
         }
         ChangeError::NotSent { reason, .. } | ChangeError::Uncertain { reason, .. } => {
-            Code::from(&**reason)
+            Failure::from((**reason).clone()).code
         }
         _ => Code::DriverError,
     };
     Failure::new(code, Report::new(error).to_string())
-        .with_detail(json!({"tmsh": {"delivery": error.delivery().as_str()}}))
+        .with_detail(json!({"tmsh": {"delivery": crate::legacy_delivery(error.delivery())}}))
 }
 
 #[cfg(test)]
 mod tests {
+    use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::{Arc, Mutex};
 
-    use bigip_control::{
-        http::{Request, Response},
-        transport::Error,
-    };
+    use bigip_control::transport::{HttpReply, HttpRequest};
 
     use super::*;
-    use crate::{invoke_value, invoke_value_over};
+    use crate::{adaptor::session::Session, invoke_value, invoke_value_over};
 
     /// A device that keeps each tmsh command, and gives one answer to all.
     #[derive(Clone)]
@@ -317,9 +448,9 @@ mod tests {
         }
     }
 
-    impl Transport for Device {
-        fn send(&self, request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, Error> {
-            let body = match request.uri().path() {
+    impl HttpExchange for Device {
+        fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+            let body = match request.path.as_str() {
                 "/mgmt/tm/sys/version" => {
                     json!({"entries": {"version": {"nestedStats": {"entries": {
                         "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.3"},
@@ -329,7 +460,7 @@ mod tests {
                     json!({"items": [{"selfDevice": true, "machineId": "lab"}]})
                 }
                 "/mgmt/tm/util/bash" => {
-                    let body: Value = serde_json::from_slice(request.body()).unwrap();
+                    let body: Value = serde_json::from_slice(&request.body).unwrap();
                     let command = body["utilCmdArgs"].as_str().unwrap().to_owned();
                     self.commands.lock().unwrap().push(command);
                     json!({
@@ -339,13 +470,21 @@ mod tests {
                 }
                 path => panic!("unexpected request for {path}"),
             };
-            Ok(Response::new(body.to_string().into_bytes()))
+            Ok(reply(body.to_string().into_bytes()))
+        }
+    }
+
+    fn reply(body: Vec<u8>) -> HttpReply {
+        HttpReply {
+            status: 200,
+            headers: vec![],
+            body,
         }
     }
 
     const POOL: &str = "ltm pool web {\n    load-balancing-mode round-robin\n    \
-                        members none\n}\n\n__tcl_lsp_tmsh_status=ok\n";
-    const DONE: &str = "\n__tcl_lsp_tmsh_status=ok\n";
+                        members none\n}\n\n__bigip_shell_status=0\n";
+    const DONE: &str = "\n__bigip_shell_status=0\n";
 
     fn run(command: &Value) -> Value {
         json!({"change": {"action": "run", "command": command}})
@@ -369,6 +508,38 @@ mod tests {
             entry["settings"],
             json!([["load-balancing-mode", "round-robin"], ["members", "none"]])
         );
+    }
+
+    #[test]
+    fn a_binding_session_discards_tmsh_output_if_its_peer_changes_during_the_read() {
+        struct MovingPeer {
+            device: Device,
+            members: AtomicUsize,
+        }
+
+        impl HttpExchange for MovingPeer {
+            fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+                if request.path.as_str() == "/mgmt/tm/cm/device"
+                    && self.members.fetch_add(1, Ordering::Relaxed) == 2
+                {
+                    let body = br#"{"items":[{"selfDevice":true,"machineId":"other"}]}"#;
+                    return Ok(reply(body.to_vec()));
+                }
+                self.device.exchange(call, request)
+            }
+        }
+
+        let session = Session::over(MovingPeer {
+            device: Device::new(POOL),
+            members: AtomicUsize::new(0),
+        })
+        .unwrap();
+        let query = serde_json::from_value(json!({
+            "action": "list", "component": "ltm pool", "name": "/Common/web"
+        }))
+        .unwrap();
+        let error = session.read_tmsh(&query).unwrap_err();
+        assert_eq!(Code::from(&error), Code::WrongDevice);
     }
 
     #[test]
@@ -423,7 +594,7 @@ mod tests {
     fn a_failure_tells_how_far_the_change_came() {
         let save = run(&json!({"verb": "save", "component": "sys config"}));
         for (answer, delivery) in [
-            ("01: no\n\n__tcl_lsp_tmsh_status=failed\n", "Answered"),
+            ("01: no\n\n__bigip_shell_status=1\n", "Answered"),
             ("half an answer", "MaybeDelivered"),
         ] {
             let error =
@@ -469,7 +640,9 @@ mod tests {
                 "not the two",
             ),
         ] {
-            let error = invoke_value_over("tmsh_change", input, Device::new(DONE)).unwrap_err();
+            let device = Device::new(DONE);
+            let error = invoke_value_over("tmsh_change", input, device.clone()).unwrap_err();
+            assert!(device.commands.lock().unwrap().is_empty());
             assert_eq!(error.code, Code::InvalidRequest, "{error}");
             assert!(error.message.contains(reason), "{error}");
             assert!(!error.message.contains("hunter2"), "{error}");

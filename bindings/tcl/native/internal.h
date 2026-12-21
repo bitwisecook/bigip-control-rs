@@ -105,8 +105,13 @@ typedef int Subcommand(Tcl_Interp *, State *, Tcl_Obj *const[]);
 typedef enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_STOP, OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
-    OP_ADOPT, OP_RELINQUISH
+    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS
 } Operation;
+
+typedef struct {
+    const bigip_view *view;
+    const char *kind;
+} Statistics;
 
 /* The keys and the record of an adoption or a relinquishment. */
 typedef struct {
@@ -199,7 +204,9 @@ int add_drivers(Tcl_Interp *interp, State *state, bigip_drivers *drivers, const 
 int cmd_authority(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_key(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_load(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_statistics(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_transaction(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_declared_workload(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_restore(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_adopt(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_relinquish(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

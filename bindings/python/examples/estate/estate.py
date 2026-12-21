@@ -7,6 +7,7 @@ from dataclasses import asdict
 import json
 from pathlib import Path
 
+from bigip_control import ArchiveDriver, Connection
 from bigip_control import application, transport, estate
 from bigip_control.adaptor import ObjectId, Observation, ObservationState
 
@@ -26,7 +27,7 @@ def main():
     if args.operation == "preview":
         if args.scf is None:
             parser.error("preview requires --scf")
-        deployment = estate.Estate(manifest, {"east": transport.SCF(args.scf)})
+        deployment = estate.Estate(manifest, {"east": ArchiveDriver(Connection.file(args.scf))})
         print(json.dumps(asdict(deployment.preview()), indent=2))
         return
 

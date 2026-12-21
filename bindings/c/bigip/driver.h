@@ -292,19 +292,6 @@ typedef struct {
 } bigip_declared_result_view;
 
 /**
- * Checks a plan, sends its request, and compares the result with the declaration. A session
- * can only read, so this function makes its own connection. Set `only_writer` to true only if
- * nothing else changes the application or its objects until this function returns. No device is
- * qualified for a write yet. Thus a plan that needs a request always fails with the status
- * BIGIP_READ_BLOCKED, and sends nothing. Free the result with bigip_declared_result_free().
- * The `status` and `failure` outputs are optional. Free the failure with
- * bigip_declared_failure_free().
- */
-const bigip_declared_result *bigip_apply_declared(
-    const bigip_rest_options *options, const bigip_declared_plan *plan, bool only_writer,
-    bigip_read_status *status, char **error, const bigip_declared_failure **failure);
-
-/**
  * What goes wrong in a rehearsal. With BIGIP_DECLARED_REFUSE the device refuses the change. With
  * BIGIP_DECLARED_LOSE_RESPONSE it makes the change, and its response does not arrive.
  */
@@ -315,7 +302,8 @@ enum { BIGIP_DECLARED_NO_FAULT = 0, BIGIP_DECLARED_REFUSE, BIGIP_DECLARED_LOSE_R
  * Runs a plan on a device in memory, with the requests and checks of a real one. It does not
  * connect to a device. The device has the current declaration, or the previous declaration of the
  * plan if it is NULL. It accepts every declaration, so this does not prove that a BIG-IP device
- * does the same. The outputs are the same as those of bigip_apply_declared().
+ * does the same. The status and failure outputs are optional. Free a failure with
+ * bigip_declared_failure_free().
  */
 const bigip_declared_result *bigip_declared_rehearse(
     const bigip_declared_plan *plan, const bigip_declaration *current, bigip_declared_fault fault,

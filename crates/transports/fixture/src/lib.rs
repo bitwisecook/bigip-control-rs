@@ -36,12 +36,64 @@ pub struct Member {
 }
 
 /// One pool.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Pool {
     /// The members by full name, such as `/P/web1:8443`.
     pub members: BTreeMap<String, Member>,
+    /// The configured load balancing method.
+    pub mode: String,
     /// The generation of its last change.
     pub generation: u64,
+}
+
+impl Pool {
+    fn replace_members(
+        &mut self,
+        pool_name: &str,
+        body: &Value,
+        generation: u64,
+    ) -> Result<(), (u16, String)> {
+        let items = body["members"]
+            .as_array()
+            .ok_or((400, "members must be a list".to_owned()))?;
+        let mut members = BTreeMap::new();
+        for item in items {
+            let name = item["name"].as_str().unwrap_or_default();
+            let full = if name.starts_with('/') {
+                name.to_owned()
+            } else {
+                format!("{}/{name}", pool_name.rsplit_once('/').unwrap().0)
+            };
+            let session = item["session"].as_str().map_or_else(
+                || {
+                    self.members
+                        .get(&full)
+                        .map_or("user-enabled".into(), |m| m.session.clone())
+                },
+                str::to_owned,
+            );
+            members.insert(
+                full,
+                Member {
+                    ratio: item["ratio"].as_i64().unwrap_or(1),
+                    session,
+                    generation,
+                },
+            );
+        }
+        self.members = members;
+        Ok(())
+    }
+}
+
+impl Default for Pool {
+    fn default() -> Self {
+        Self {
+            members: BTreeMap::new(),
+            mode: "round-robin".into(),
+            generation: 0,
+        }
+    }
 }
 
 /// One HTTP monitor.
@@ -178,6 +230,7 @@ impl Device {
                 Pool {
                     members,
                     generation: 100,
+                    ..Pool::default()
                 },
             );
             state.next_transaction = 1_700_000_000;
@@ -751,7 +804,7 @@ impl State {
         let (partition, short) = name.trim_start_matches('/').split_once('/').unwrap();
         Some(
             json!({"kind": "tm:ltm:pool:poolstate", "name": short, "partition": partition, "fullPath": name,
-                    "generation": pool.generation, "loadBalancingMode": "round-robin",
+                    "generation": pool.generation, "loadBalancingMode": pool.mode,
                     "membersReference": {"isSubcollection": true, "items": items}}),
         )
     }
@@ -1191,6 +1244,41 @@ impl State {
         if route.starts_with("/mgmt/tm/ltm/policy") {
             return self.apply_ltm_policy(method, path, body, generation);
         }
+        self.apply_pool(method, route, body, generation)
+    }
+
+    fn apply_pool(
+        &mut self,
+        method: &str,
+        route: &str,
+        body: &Value,
+        generation: u64,
+    ) -> Result<Value, (u16, String)> {
+        if method == "POST" && route == "/mgmt/tm/ltm/pool" {
+            let name = body["name"]
+                .as_str()
+                .ok_or((400, "a pool needs a name".into()))?;
+            let name = if name.starts_with('/') {
+                name.to_owned()
+            } else {
+                let partition = body["partition"].as_str().unwrap_or("Common");
+                format!("/{partition}/{name}")
+            };
+            if self.pools.contains_key(&name) {
+                return Err((409, "the pool exists".into()));
+            }
+            let mode = body["loadBalancingMode"].as_str().unwrap_or("round-robin");
+            self.pools.insert(
+                name,
+                Pool {
+                    mode: mode.into(),
+                    generation,
+                    ..Pool::default()
+                },
+            );
+            self.generation = generation;
+            return Ok(json!({"generation": generation}));
+        }
         if let Some(rest) = route.strip_prefix("/mgmt/tm/ltm/pool/") {
             let (pool_name, member) = match rest.split_once("/members") {
                 Some((pool, member)) => (
@@ -1199,6 +1287,13 @@ impl State {
                 ),
                 None => (path_name(rest), None),
             };
+            if method == "DELETE" && member.is_none() {
+                if self.pools.remove(&pool_name).is_none() {
+                    return Err((404, format!("the pool {pool_name} does not exist")));
+                }
+                self.generation = generation;
+                return Ok(json!({"generation": generation}));
+            }
             let pool = self.pools.get_mut(&pool_name).ok_or((
                 404,
                 format!("01020036:3: The requested pool ({pool_name}) was not found."),
@@ -1217,44 +1312,20 @@ impl State {
                     }
                     m.generation = generation;
                 }
-                ("PATCH" | "PUT", None) => {
-                    let items = body["members"]
-                        .as_array()
-                        .ok_or((400, "members must be a list".to_owned()))?;
-                    let mut members = BTreeMap::new();
-                    for item in items {
-                        let name = item["name"].as_str().unwrap_or_default();
-                        let full = if name.starts_with('/') {
-                            name.to_owned()
-                        } else {
-                            format!("{}/{name}", pool_name.rsplit_once('/').unwrap().0)
-                        };
-                        let session = item["session"].as_str().map_or_else(
-                            || {
-                                pool.members
-                                    .get(&full)
-                                    .map_or("user-enabled".into(), |m| m.session.clone())
-                            },
-                            str::to_owned,
-                        );
-                        members.insert(
-                            full,
-                            Member {
-                                ratio: item["ratio"].as_i64().unwrap_or(1),
-                                session,
-                                generation,
-                            },
-                        );
-                    }
-                    pool.members = members;
+                ("PATCH", None) if body.get("members").is_none() => {
+                    let mode = body["loadBalancingMode"]
+                        .as_str()
+                        .ok_or((400, "loadBalancingMode must be a string".to_owned()))?;
+                    pool.mode = mode.into();
                 }
-                _ => return Err((400, format!("unsupported {method} {path}"))),
+                ("PATCH" | "PUT", None) => pool.replace_members(&pool_name, body, generation)?,
+                _ => return Err((400, format!("unsupported {method} {route}"))),
             }
             pool.generation = generation;
             self.generation = generation;
             return Ok(json!({"generation": generation}));
         }
-        Err((400, format!("unsupported {method} {path}")))
+        Err((400, format!("unsupported {method} {route}")))
     }
 
     /// Commits a transaction: every command or none.

@@ -3,15 +3,22 @@
 
 use std::env;
 
+use bigip_adaptor::{codec::tmsh::managed_read, projection::Projected};
+use bigip_conf_tree::value::{Destination, ObjectPath};
 use bigip_control::{
-    lifecycle::{ObjectId, Observation},
-    managed::{Destination, ObjectPath, ReadConnection, ReadSession, RestConnection},
+    Call, ObjectId,
+    driver::rest::{Credentials, RestDriver, Session},
+    transport::{
+        TmshReadCarrier,
+        https::{Https, Options},
+        shell_over_rest::ShellOverRest,
+    },
 };
 use serde_json::{Map, Value, json};
 
 /// The fields of one object, in one observation.
 fn read(
-    session: &ReadSession,
+    session: &impl TmshReadCarrier,
     authority: &str,
     kind: &str,
     path: &ObjectPath,
@@ -20,14 +27,17 @@ fn read(
     let id = ObjectId::new(authority, kind, &path.to_string());
     let projection = fields.iter().map(|field| (field.to_string(), Value::Null));
     let property = fields.join(", ");
-    match session.observe(None, &id, &Value::Object(projection.collect()))? {
-        Observation::Present {
+    match managed_read(
+        &Call::new(),
+        session,
+        &id,
+        &Value::Object(projection.collect()),
+    )? {
+        Projected::Present {
             value: Value::Object(value),
             ..
         } => Ok(value),
-        Observation::Absent | Observation::VersionedAbsent { .. } => {
-            Err(format!("{kind} {path} {property}: object absent").into())
-        }
+        Projected::Absent => Err(format!("{kind} {path} {property}: object absent").into()),
         _ => Err(format!("{kind} {path} {property}: value unavailable").into()),
     }
 }
@@ -49,7 +59,7 @@ fn linked(
 
 /// The members and monitors of a pool.
 fn pool_topology(
-    session: &ReadSession,
+    session: &impl TmshReadCarrier,
     host: &str,
     pool: &ObjectPath,
 ) -> Result<Value, Box<dyn std::error::Error>> {
@@ -97,37 +107,67 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let host = env::var("BIGIP_HOST")?;
     let username = env::var("BIGIP_USERNAME")?;
     let password = env::var("BIGIP_PASSWORD")?;
-    let connection = match env::var("BIGIP_TMSH_TRANSPORT").as_deref().unwrap_or("ssh") {
+    let topology = match env::var("BIGIP_TMSH_TRANSPORT").as_deref().unwrap_or("ssh") {
         #[cfg(feature = "ssh")]
-        "ssh" => ReadConnection::Ssh(bigip_control::managed::SshConnection {
-            host: host.clone(),
-            username,
-            password,
-            known_hosts: env::var_os("BIGIP_KNOWN_HOSTS")
-                .ok_or("set BIGIP_KNOWN_HOSTS")?
-                .into(),
-            port: env::var("BIGIP_SSH_PORT").map_or(Ok(22), |value| value.parse())?,
-        }),
+        "ssh" => topology(
+            &bigip_control::transport::ssh::SshConnection {
+                host: host.clone(),
+                username,
+                password,
+                known_hosts: env::var_os("BIGIP_KNOWN_HOSTS")
+                    .ok_or("set BIGIP_KNOWN_HOSTS")?
+                    .into(),
+                port: env::var("BIGIP_SSH_PORT").map_or(Ok(22), |value| value.parse())?,
+            },
+            &host,
+        )?,
         #[cfg(not(feature = "ssh"))]
         "ssh" => return Err("enable the ssh feature or set BIGIP_TMSH_TRANSPORT=rest".into()),
-        "rest" => ReadConnection::Rest(RestConnection {
-            port: env::var("BIGIP_REST_PORT").map_or(Ok(443), |value| value.parse())?,
-            verify_tls: host != "127.0.0.1"
-                || env::var("BIGIP_REST_TEST_INSECURE").as_deref() != Ok("1"),
-            tmsh: true,
-            ..RestConnection::new(&host, username, password)
-        }),
+        "rest" => {
+            let port: u16 = env::var("BIGIP_REST_PORT").map_or(Ok(443), |value| value.parse())?;
+            let endpoint = if host.contains(':') && !host.starts_with('[') {
+                format!("[{host}]:{port}")
+            } else {
+                format!("{host}:{port}")
+            };
+            let options = Options {
+                verify_tls: host != "127.0.0.1"
+                    || env::var("BIGIP_REST_TEST_INSECURE").as_deref() != Ok("1"),
+                timeout: Some(std::time::Duration::from_secs(30)),
+                ..Options::default()
+            };
+            let wire = Session::new(
+                Https::new(&endpoint, &options)?,
+                Credentials::Basic {
+                    user: username,
+                    password,
+                },
+            );
+            let carrier = ShellOverRest::new(RestDriver::new(wire));
+            let call = Call::new();
+            let identity = carrier.driver().appliance_identity(&call)?;
+            let result = topology(&carrier, &host)?;
+            carrier.driver().verify_appliance(&call, &identity, &host)?;
+            result
+        }
         _ => return Err("BIGIP_TMSH_TRANSPORT must be ssh or rest".into()),
     };
-    let session = ReadSession::open(connection)?;
+    println!("{topology}");
+    Ok(())
+}
+
+fn topology(
+    session: &impl TmshReadCarrier,
+    host: &str,
+) -> Result<Value, Box<dyn std::error::Error>> {
     let path = env::args()
         .nth(1)
         .unwrap_or_else(|| "/Common/checkout".into());
     let virtual_server = ObjectPath::parse_qualified(&path)?;
     let virtual_fields = ["destination", "pool", "rule_paths"];
     let configuration = read(
-        &session,
-        &host,
+        session,
+        host,
         "ltm/virtual",
         &virtual_server,
         &virtual_fields,
@@ -142,23 +182,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let mut rules = Vec::new();
     for rule in linked(&virtual_server, &configuration["rule_paths"])? {
-        let source = read(&session, &host, "ltm/rule", &rule, &["source"])?;
+        let source = read(session, host, "ltm/rule", &rule, &["source"])?;
         rules.push(json!({"path": rule.to_string(), "source": source["source"]}));
     }
     let pool = pool
-        .map(|pool| pool_topology(&session, &host, &pool))
+        .map(|pool| pool_topology(session, host, &pool))
         .transpose()?;
-    println!(
-        "{}",
-        json!({
-            "destination": {
-                "address": destination.address.to_string(),
-                "routeDomain": destination.route_domain.map(|route_domain| route_domain.id),
-                "port": (!destination.port.spelling.is_empty()).then_some(destination.port.port),
-            },
-            "rules": rules,
-            "pool": pool,
-        })
-    );
-    Ok(())
+    Ok(json!({
+        "destination": {
+            "address": destination.address.to_string(),
+            "routeDomain": destination.route_domain.map(|route_domain| route_domain.id),
+            "port": (!destination.port.spelling.is_empty()).then_some(destination.port.port),
+        },
+        "rules": rules,
+        "pool": pool,
+    }))
 }

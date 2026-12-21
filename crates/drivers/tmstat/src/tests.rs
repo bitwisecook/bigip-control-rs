@@ -244,6 +244,49 @@ fn a_later_segment_with_another_layout_gives_its_values_by_name() {
 }
 
 #[test]
+fn same_offsets_do_not_make_reordered_columns_equivalent() {
+    let first = TableSpec::new("t")
+        .column("key", 8, ColumnType::Unsigned, Rule::Key)
+        .column("count", 8, ColumnType::Unsigned, Rule::Sum)
+        .row(&[Put::Unsigned(1), Put::Unsigned(5)]);
+    let second = TableSpec::new("t")
+        .column("count", 8, ColumnType::Unsigned, Rule::Sum)
+        .column("key", 8, ColumnType::Unsigned, Rule::Key)
+        .row(&[Put::Unsigned(7), Put::Unsigned(1)]);
+    let rows = merge(
+        &[
+            segment("a", &SegmentSpec::new(1).table(first)),
+            segment("b", &SegmentSpec::new(2).table(second)),
+        ],
+        "t",
+        Options::default(),
+    )
+    .unwrap()
+    .unwrap();
+    assert_eq!(rows.to_csv(), "key,count\n1,12\n");
+}
+
+#[test]
+fn conflicting_merge_rules_cannot_produce_a_counter() {
+    let table = |rule| {
+        TableSpec::new("t")
+            .column("key", 8, ColumnType::Unsigned, Rule::Key)
+            .column("count", 8, ColumnType::Unsigned, rule)
+            .row(&[Put::Unsigned(1), Put::Unsigned(5)])
+    };
+    let error = merge(
+        &[
+            segment("a", &SegmentSpec::new(1).table(table(Rule::Sum))),
+            segment("b", &SegmentSpec::new(2).table(table(Rule::Max))),
+        ],
+        "t",
+        Options::default(),
+    )
+    .unwrap_err();
+    assert_eq!(error.class, Class::Invalid);
+}
+
+#[test]
 fn a_large_table_is_a_chain_of_inode_rows() {
     // Rows of 8 lines give 7 rows in a slab, so 130 rows need 19 slabs and
     // two inode rows.

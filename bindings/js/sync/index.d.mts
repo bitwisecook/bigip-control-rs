@@ -26,7 +26,7 @@
 import type { ConnectionKind, Exchange, RestAnswer, RestRequest } from "../transport/index.mjs";
 import type { FoundSecret, SecretLookup, SecretToken, SecretValue } from "../secret/index.mjs";
 import type { AdoptOptions, Claim, RelinquishOptions } from "../adaptor/claim.mjs";
-import type { LoadOptions } from "../adaptor/device.mjs";
+import type { LoadOptions, Statistics } from "../adaptor/device.mjs";
 import type { BigipError } from "../adaptor/errors.mjs";
 import type { FixtureAnswer, FixtureDevice } from "../adaptor/fixture.mjs";
 import type { Key } from "../adaptor/key.mjs";
@@ -36,7 +36,7 @@ import type { FieldInput, FieldPath, Pending, TransactionOptions } from "../adap
 import type { View } from "../adaptor/view.mjs";
 
 export { AdoptOptions, Claim, RelinquishOptions } from "../adaptor/claim.mjs";
-export { LoadOptions } from "../adaptor/device.mjs";
+export { LoadOptions, Statistics, StatisticObject, StatisticSample, StatisticValue } from "../adaptor/device.mjs";
 export {
   AttemptRecord, BigipError, CancelledError, ConflictError, DeadlineError, DeniedError, DeviceRef, ErrorClass,
   ExhaustedError, InDoubtError, IntegrityError, InternalError, InvalidError, InvalidRangeError, LostRaceError,
@@ -119,6 +119,13 @@ export class TmshDriver {
   readonly connection: Connection;
 }
 
+/** The tmctl statistics driver over a shell connection. */
+export class TmctlDriver {
+  #private;
+  constructor(connection: Connection);
+  readonly connection: Connection;
+}
+
 /** The archive driver over a connection: read-only. */
 export class ArchiveDriver {
   #private;
@@ -127,9 +134,9 @@ export class ArchiveDriver {
 }
 
 /** A driver over a `Connection`, for `Adaptor.open`. */
-export type AdaptorDriver = RestDriver | TmshDriver | ArchiveDriver;
+export type AdaptorDriver = RestDriver | TmshDriver | TmctlDriver | ArchiveDriver;
 
-/** Drivers keyed by authority: one driver, or a list in order. A list holds REST and tmsh drivers only. */
+/** Drivers by authority, in order. A live list can include tmctl alongside REST and tmsh. */
 export type Drivers =
   | Readonly<Record<string, AdaptorDriver | readonly AdaptorDriver[]>>
   | ReadonlyMap<string, AdaptorDriver | readonly AdaptorDriver[]>;
@@ -266,10 +273,14 @@ export class Device {
   key(kind: string, path: string): Key;
   /** Loads objects into an immutable view. */
   load(options: LoadOptions & SyncOptions): View;
+  /** Reads statistics against a loaded view of this device, preserving integer values as bigint. */
+  statistics(view: View, kind: string, options?: SyncOptions): Statistics;
   /** A transaction on the device. No I/O. */
   transaction(options?: TransactionOptions): Transaction;
   /** A transaction from the stored form of a preview. Qualify reads again. */
   restore(stored: StoredPreview | string): Transaction;
+  /** Drafts a Declarative API workload from JSON. No I/O. */
+  declaredWorkload(document: string, options: { owner: string; requestId?: string | null }): Transaction;
   /**
    * Records ownership claims of existing objects, with no change to their fields. All claims are written, or none.
    * @throws `NotFoundError` (`bigip.adopt.absent`), `StaleError` (`bigip.adopt.changed`) or `ConflictError`

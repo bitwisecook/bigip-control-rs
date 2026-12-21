@@ -26,5 +26,5 @@ begin
   client.plan_release(release)
   raise "invalid release was accepted"
 rescue BigIP::BindingError => e
-  raise unless e.code == "invalid_request"
+  raise unless e.code == "bigip.protocol.invalid-request"
 end

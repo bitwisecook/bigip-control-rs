@@ -169,7 +169,7 @@ typedef struct bigip_fixture_device bigip_fixture_device;
 /** The fixture device, for tests: iControl REST and tmsh. */
 bigip_result bigip_connection_fixture(const bigip_fixture_device *device, bigip_connection **connection,
                                       bigip_error **error);
-/** iControl REST through your driver, which adds the credentials itself. It keeps its own copy. */
+/** iControl REST through your driver. Preserve any supplied Authorization header. The connection keeps its own copy. */
 bigip_result bigip_connection_exchange(const bigip_exchange *driver, bigip_connection **connection,
                                      bigip_error **error);
 /**
@@ -186,6 +186,9 @@ typedef struct bigip_driver bigip_driver;
 bigip_result bigip_driver_rest(const bigip_connection *connection, bigip_driver **driver, bigip_error **error);
 /** The tmsh driver, for reads and writes. */
 bigip_result bigip_driver_tmsh(const bigip_connection *connection, bigip_driver **driver, bigip_error **error);
+/** tmctl over a shell connection. Use with a REST or tmsh configuration driver. */
+bigip_result bigip_driver_tmctl(const bigip_connection *connection, bigip_driver **driver,
+                                bigip_error **error);
 /** The archive driver (UCS, SCF or QKView): read-only. */
 bigip_result bigip_driver_archive(const bigip_connection *connection, bigip_driver **driver,
                                   bigip_error **error);
@@ -281,6 +284,9 @@ bigip_result bigip_adaptor_device(const bigip_adaptor *adaptor, const char *auth
 /** Finds a run by its ID, from this or another process. */
 bigip_result bigip_adaptor_run(const bigip_adaptor *adaptor, const char *id,
                                const bigip_call *call, bigip_run **run, bigip_error **error);
+/** Finds the durable run for a request ID. */
+bigip_result bigip_adaptor_run_for_request(const bigip_adaptor *adaptor, const char *request_id,
+                                           const bigip_call *call, bigip_run **run, bigip_error **error);
 /** Continues each run of the journal that has no final outcome. */
 bigip_result bigip_adaptor_recover(const bigip_adaptor *adaptor, const bigip_call *call,
                                    bigip_run_statuses **statuses, bigip_error **error);
@@ -311,6 +317,42 @@ typedef struct {
 /** Loads objects into a view. */
 bigip_result bigip_device_load(const bigip_device *device, const bigip_load_options *options,
                                bigip_view **view, bigip_error **error);
+/** Probes a bootstrap password token on the REST driver's configured account.
+ *  JSON contains state (active, expired or unconfirmed) and http_status.
+ *  Free the result with bigip_text_free(). */
+bigip_result bigip_device_first_contact(const bigip_device *device,
+                                        const bigip_secret_token *current, const bigip_call *call,
+                                        char **json, bigip_error **error);
+/** Reads local baseline readiness. Unknown MCP phase or flags are JSON null.
+ *  Free the result with bigip_text_free(). */
+bigip_result bigip_device_baseline_readiness(const bigip_device *device, const bigip_call *call,
+                                             char **json, bigip_error **error);
+/** Reads the running licence status as JSON with nullable fields. Free it with bigip_text_free(). */
+bigip_result bigip_device_license_status(const bigip_device *device, const bigip_call *call,
+                                         char **json, bigip_error **error);
+/* Reads one ConfigSync group identified by its full path. Free the JSON with bigip_text_free. */
+bigip_result bigip_device_config_sync_group(const bigip_device *device, const char *group,
+    const bigip_call *call, char **out, bigip_error **error);
+
+/** Reads management DNS or NTP through tmsh. Free the JSON with bigip_text_free(). */
+bigip_result bigip_device_network_settings(const bigip_device *device, const char *service,
+                                            const bigip_call *call, char **json, bigip_error **error);
+/** Reads staged images and boot volume status through tmsh. Free the JSON with bigip_text_free(). */
+bigip_result bigip_device_software_inventory(const bigip_device *device, const bigip_call *call,
+                                             char **json, bigip_error **error);
+/** Reads a statistics facet for a kind against a loaded view of this device.
+ *  JSON contains authority, samples, unjoined rows and refused fields.
+ *  Each sample includes a recursive object key, source, epoch, time_unix_ns
+ *  (decimal text when known), and values by statistic ID as numbers or text.
+ *  Free the result with bigip_text_free(). */
+bigip_result bigip_device_statistics(const bigip_device *device, const bigip_view *view,
+                                     const char *kind, const bigip_call *call,
+                                     char **json, bigip_error **error);
+/** Same facet with integer values encoded as {"integer":"decimal"} for JSON consumers with
+ *  fixed-precision numbers. Free the result with bigip_text_free(). */
+bigip_result bigip_device_statistics_tagged(const bigip_device *device, const bigip_view *view,
+                                            const char *kind, const bigip_call *call,
+                                            char **json, bigip_error **error);
 void bigip_view_free(bigip_view *view);
 const char *bigip_view_authority(const bigip_view *view);
 size_t bigip_view_count(const bigip_view *view);
@@ -378,6 +420,85 @@ const bigip_difference *bigip_view_difference_at(const bigip_view *view, size_t 
 /** A transaction on the device. `request_id` can be NULL. No I/O. */
 bigip_result bigip_device_transaction(const bigip_device *device, const char *request_id,
                                       bigip_transaction **transaction, bigip_error **error);
+/** A device baseline transaction for one module. No I/O. */
+bigip_result bigip_device_provisioning(const bigip_device *device, const char *module,
+                                      const char *level, const char *request_id,
+                                      bigip_transaction **transaction, bigip_error **error);
+/** Drafts a change to the management DNS or NTP lists in settings JSON. No I/O. */
+bigip_result bigip_device_network_baseline(const bigip_device *device, const char *settings,
+                                            const char *request_id, bigip_transaction **transaction,
+                                            bigip_error **error);
+/** Drafts installation of a staged ISO on an inactive boot volume. No I/O. */
+bigip_result bigip_device_software_install(const bigip_device *device, const char *image,
+                                           const char *sha256, const char *volume,
+                                           const char *request_id, bigip_transaction **transaction,
+                                           bigip_error **error);
+/** Drafts an expired management password replacement from versioned tokens. No I/O. */
+bigip_result bigip_device_first_contact_password(const bigip_device *device,
+                                                const bigip_secret_token *current,
+                                                const bigip_secret_token *replacement,
+                                                const char *request_id,
+                                                bigip_transaction **transaction, bigip_error **error);
+/** Drafts Declarative Onboarding from reviewed JSON and a versioned document token. */
+bigip_result bigip_device_onboarding(const bigip_device *device, const char *reviewed,
+                                     const bigip_secret_token *token, const char *request_id,
+                                     bigip_transaction **transaction, bigip_error **error);
+/** Plans a device extension package install or uninstall. */
+bigip_result bigip_device_extension_package(const bigip_device *device, const char *action,
+                                            const char *package, const char *request_id,
+                                            bigip_transaction **transaction, bigip_error **error);
+/** Plans a device extension upgrade from a reviewed exact RPM identity. */
+bigip_result bigip_device_extension_upgrade(const bigip_device *device, const char *previous,
+                                            const char *replacement, const char *request_id,
+                                            bigip_transaction **transaction, bigip_error **error);
+/** Plans an install when previous is NULL, or an upgrade, with a staged RPM SHA-256 digest. */
+bigip_result bigip_device_extension_with_digest(const bigip_device *device, const char *package,
+                                                const char *previous, const char *digest,
+                                                const char *request_id,
+                                                bigip_transaction **transaction, bigip_error **error);
+/** Drafts an unbound iApps LX instance from a reviewed template and versioned inputs. */
+bigip_result bigip_device_iapps_lx_creation(const bigip_device *device, const char *name,
+                                           const char *template_id, uint64_t generation,
+                                           const bigip_secret_token *inputs, const char *owner,
+                                           const char *request_id, bigip_transaction **transaction,
+                                           bigip_error **error);
+/** Drafts an input replacement on an existing iApps LX workload. */
+bigip_result bigip_device_iapps_lx_input_update(const bigip_device *device, const char *block_id,
+                                               const bigip_secret_token *inputs, const char *owner,
+                                               const char *request_id, bigip_transaction **transaction,
+                                               bigip_error **error);
+/** Plans activation, deactivation or deletion of one iApps LX workload block. */
+bigip_result bigip_device_iapps_lx_lifecycle(const bigip_device *device, const char *block_id,
+                                            const char *action, const char *owner, const char *request_id,
+                                            bigip_transaction **transaction, bigip_error **error);
+/** Plans a classic iApp creation from a reviewed template and versioned parameter reference. */
+bigip_result bigip_device_iapp_creation(const bigip_device *device, const char *name,
+                                        const char *template_name, uint64_t generation,
+                                        const bigip_secret_token *parameters, const char *owner,
+                                        const char *request_id, bigip_transaction **transaction,
+                                        bigip_error **error);
+/** Plans classic iApp reconfiguration with a reviewed template and versioned inputs. */
+bigip_result bigip_device_iapp_reconfiguration(const bigip_device *device, const char *name,
+                                               const char *template_name, uint64_t generation,
+                                               const bigip_secret_token *parameters, const char *owner,
+                                               const char *request_id, bigip_transaction **transaction,
+                                               bigip_error **error);
+/** Drafts irreversible retirement of one classic iApp service. */
+bigip_result bigip_device_iapp_retirement(const bigip_device *device, const char *name,
+                                          const char *owner, const char *request_id,
+                                          bigip_transaction **transaction, bigip_error **error);
+/** Plans a Declarative API workload from JSON. No I/O. */
+bigip_result bigip_device_declared_workload(const bigip_device *device, const char *document,
+                                            const char *owner, const char *request_id,
+                                            bigip_transaction **transaction, bigip_error **error);
+/** Drafts irreversible retirement of one Declarative API application at /partition/name with an explicit owner. No I/O. */
+bigip_result bigip_device_declared_retirement(const bigip_device *device, const char *path,
+                                              const char *owner, const char *request_id,
+                                              bigip_transaction **transaction, bigip_error **error);
+/** Plans a native workload document with role-to-authority placement. No I/O. */
+bigip_result bigip_device_workload(const bigip_device *device, const char *document,
+                                   const char *placement, const char *request_id,
+                                   bigip_transaction **transaction, bigip_error **error);
 /** A transaction from the stored form of a preview. Qualify reads again. */
 bigip_result bigip_device_restore(const bigip_device *device, const char *stored,
                                   bigip_transaction **transaction, bigip_error **error);
@@ -556,6 +677,148 @@ bigip_result bigip_prepared_stop(bigip_prepared *prepared, const bigip_call *cal
 /** The run, from admission. Returns false before it. */
 bool bigip_transaction_run(const bigip_transaction *transaction, bigip_run **run);
 
+/** An estate shares the adaptor's connections and durable journal. */
+typedef struct bigip_estate bigip_estate;
+typedef struct bigip_estate_tx bigip_estate_tx;
+typedef struct bigip_prepared_estate bigip_prepared_estate;
+typedef struct bigip_estate_rule bigip_estate_rule;
+typedef struct bigip_estate_rule_answer bigip_estate_rule_answer;
+
+/** Checks a participant preview. Return false to refuse the stage. The authority, preview and
+ *  answer are borrowed for this call. Copy a public rejection reason into the answer, if needed. */
+typedef bool (*bigip_estate_rule_function)(void *context, const char *authority,
+                                            const bigip_preview *preview,
+                                            bigip_estate_rule_answer *answer);
+
+/** Registers a named rule. With caller_thread, the check runs on the thread calling
+ *  the stage operation. Cancellation is cooperative and a check must return before
+ *  the call can end. Otherwise the check can run on a library thread.
+ *  The context must stay valid through release, which may run on any thread.
+ *  Callbacks for different stages may overlap. A callback may read the estate status.
+ *  Calls that need its in-use draft return bigip.transaction.busy.
+ *  The library calls release once after the last reference, or on registration failure. */
+bigip_result bigip_estate_rule_new(const char *name, bool caller_thread,
+                                  bigip_estate_rule_function check, void *context,
+                                  void (*release)(void *context), bigip_estate_rule **rule,
+                                  bigip_error **error);
+void bigip_estate_rule_free(bigip_estate_rule *rule);
+bool bigip_estate_rule_answer_reason(bigip_estate_rule_answer *answer, const char *reason);
+
+
+typedef struct {
+    const char *authority;
+    const char *virtual_server;
+} bigip_estate_listener;
+
+typedef struct {
+    const char *pool;
+    const bigip_estate_listener *listeners;
+    size_t listener_count;
+} bigip_estate_cohort;
+
+typedef struct {
+    const char *name;
+    const char *dns;
+    const char *wide_ip;
+    bigip_estate_cohort cohorts[2];
+} bigip_estate_serving_path;
+
+/** Copies the serving paths. Pass NULL and zero for an estate without a DNS traffic switch. */
+bigip_result bigip_estate_open(const bigip_adaptor *adaptor, const bigip_estate_serving_path *paths,
+                               size_t path_count, bigip_estate **estate, bigip_error **error);
+/** Opens an estate and retains its rules in array order. Stage drafts keep their rules even
+ *  after the rule and estate handles are freed. */
+bigip_result bigip_estate_open_with_rules(const bigip_adaptor *adaptor,
+                                          const bigip_estate_serving_path *paths, size_t path_count,
+                                          const bigip_estate_rule *const *rules, size_t rule_count,
+                                          bigip_estate **estate, bigip_error **error);
+void bigip_estate_free(bigip_estate *estate);
+
+/** Drafts a stage in authority order. NULL policy means revert. */
+bigip_result bigip_estate_transaction(const bigip_estate *estate, const char *release,
+                                      const char *stage, const char *const *authorities,
+                                      size_t authority_count, const char *policy,
+                                      bigip_estate_tx **tx, bigip_error **error);
+void bigip_estate_transaction_free(bigip_estate_tx *tx);
+/** Borrowed ID, available before preparation. */
+const char *bigip_estate_transaction_id(const bigip_estate_tx *tx);
+/** Copies an unsubmitted device draft into its participant, using the stage's request ID. */
+bigip_result bigip_estate_transaction_use_draft(bigip_estate_tx *tx, const bigip_transaction *draft,
+                                                bigip_error **error);
+
+/** Compiles a YAML or JSON native workload for the stage. Placement is a JSON role map. No I/O. */
+bigip_result bigip_estate_transaction_use_workload(bigip_estate_tx *tx, const char *document,
+                                                   const char *placement, bigip_error **error);
+
+/** Compiles a native workload and binds its management scope for scoped recovery. No I/O. */
+bigip_result bigip_estate_transaction_use_scoped_workload(bigip_estate_tx *tx, const char *document,
+                                                          const char *placement, const char *scope,
+                                                          bool accept_irreversible, bigip_error **error);
+/** Commits a scoped workload with its reviewed preview digest. Free the outcomes with bigip_text_free(). */
+bigip_result bigip_estate_transaction_commit_approved_workload(bigip_estate_tx *tx, const char *approval,
+                                                               const bigip_call *call, char **json,
+                                                               bigip_error **error);
+/** Reads the matching stage. Returns JSON null if absent. Free with bigip_text_free(). */
+bigip_result bigip_estate_transaction_workload_status(bigip_estate_tx *tx, char **json,
+                                                      bigip_error **error);
+/** Recovers only the matching stage. Returns JSON null if absent. Free with bigip_text_free(). */
+bigip_result bigip_estate_transaction_recover_workload(bigip_estate_tx *tx, const bigip_call *call,
+                                                       char **json, bigip_error **error);
+
+/** The traffic guarantee and each participant's preview as JSON. Free with bigip_text_free(). */
+bigip_result bigip_estate_transaction_preview(bigip_estate_tx *tx, const bigip_call *call,
+                                              char **json, bigip_error **error);
+/** Live and idle cohorts as a JSON array. Free with bigip_text_free(). */
+bigip_result bigip_estate_transaction_cohorts(const bigip_estate_tx *tx, const bigip_call *call,
+                                              char **json, bigip_error **error);
+/** Prepares all participants and stops before the durable commit decision. */
+bigip_result bigip_estate_transaction_prepare(bigip_estate_tx *tx, const bigip_call *call,
+                                              bigip_prepared_estate **prepared, bigip_error **error);
+/** Prepares and commits. Returns participant outcomes as JSON. Free with bigip_text_free(). */
+bigip_result bigip_estate_transaction_commit(bigip_estate_tx *tx, const bigip_call *call,
+                                             char **json, bigip_error **error);
+
+/** Borrowed ID of the prepared stage. */
+const char *bigip_prepared_estate_id(const bigip_prepared_estate *prepared);
+/** Frees the handle. Recovery aborts an unfinished stage with no durable decision. */
+void bigip_prepared_estate_free(bigip_prepared_estate *prepared);
+/** Records the decision and switches the participants. Consumes the prepared state.
+ *  Returns outcomes as JSON. Free with bigip_text_free(). */
+bigip_result bigip_prepared_estate_commit(bigip_prepared_estate *prepared, const bigip_call *call,
+                                          char **json, bigip_error **error);
+/** Aborts before the decision and consumes the prepared state.
+ *  Returns status as JSON. Free with bigip_text_free(). */
+bigip_result bigip_prepared_estate_stop(bigip_prepared_estate *prepared, const bigip_call *call,
+                                        char **json, bigip_error **error);
+
+/** Configures a grouped writer for a stage. The audit JSON names group, peers and expected
+ *  prior revision. Pass NULL for the traffic group of sync-only devices. */
+bigip_result bigip_estate_transaction_sync_group(const bigip_estate_tx *tx, const char *writer,
+                                                 const char *prior_audit_json, const char *traffic_group,
+                                                 bool accept_receiving_save, bigip_error **error);
+/** Reads each grouped participant's prior evidence. Free the JSON with bigip_text_free(). */
+bigip_result bigip_estate_transaction_sync_preview(const bigip_estate_tx *tx, const bigip_call *call,
+                                                   char **json, bigip_error **error);
+
+/** Previews the manual ConfigSync intent. Free the JSON with bigip_text_free(). */
+bigip_result bigip_estate_config_sync_preview(const bigip_estate *estate, const char *intent_json,
+                                              const bigip_call *call, char **json, bigip_error **error);
+/** Applies or resumes the push. Free the JSON with bigip_text_free(). */
+bigip_result bigip_estate_config_sync_apply(const bigip_estate *estate, const char *request_id,
+                                            const char *intent_json, bool accept_receiving_save,
+                                            const bigip_call *call, char **json, bigip_error **error);
+/** Reads the journalled request or JSON null. Free the JSON with bigip_text_free(). */
+bigip_result bigip_estate_config_sync_status(const bigip_estate *estate, const char *request_id,
+                                             const bigip_call *call, char **json, bigip_error **error);
+
+/** Reads the estate journal's status for an ID as JSON. Free with bigip_text_free(). */
+bigip_result bigip_estate_status(const bigip_estate *estate, const char *id, const bigip_call *call,
+                                 char **json, bigip_error **error);
+/** Continues unfinished estate stages from the journal after a coordinator stops.
+ *  Returns statuses as a JSON array. Free with bigip_text_free(). */
+bigip_result bigip_estate_recover(const bigip_estate *estate, const bigip_call *call,
+                                  char **json, bigip_error **error);
+
 /** One change of a preview. */
 typedef struct {
     const char *kind; /**< Catalogue kind of the object. */
@@ -642,6 +905,10 @@ typedef struct {
 bigip_result bigip_fixture_device_pool(const char *pool, const bigip_fixture_member *members,
                                        size_t member_count, bigip_fixture_device **device,
                                        bigip_error **error);
+/** Adds a fixture DNS wide IP with one enabled pool and one disabled pool. */
+bigip_result bigip_fixture_device_add_wide_ip(const bigip_fixture_device *device, const char *wide_ip,
+                                              const char *enabled_pool, const char *disabled_pool,
+                                              bigip_error **error);
 /** A copy of the fixture that verifies its transport, so it carries secrets. */
 bigip_fixture_device *bigip_fixture_device_verified(const bigip_fixture_device *device);
 bool bigip_fixture_device_add_monitor(const bigip_fixture_device *device, const char *name,

@@ -30,7 +30,7 @@ no SCF argument.
 Give `estate.CheckDeployment` and `estate.Deploy` a `FixtureBackend`, which runs
 the transaction in memory. The two functions also accept a `ConnectedEstateInput`.
 For connected authorities, the check always has a blocker and `Deploy` returns
-an `APIError` with code `deployment_blocked`. The library does not write to a
+an `APIError` with code `bigip.deploy.blocked`. The library does not write to a
 device.
 
 Run the program above in `deploy` mode for a deployment that succeeds:

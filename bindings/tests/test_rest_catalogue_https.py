@@ -17,7 +17,7 @@ import sys
 from urllib.parse import urlsplit
 
 from test_rest_catalogue import fixture
-from test_rest_fixture import AUTHORIZATION, IDENTITY, Handler, serve_https
+from test_rest_fixture import IDENTITY, TokenHandler, serve_https
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 
@@ -50,7 +50,7 @@ def cases():
     return [Case(number, method, template) for number, (template, method) in enumerate(requests, 1)]
 
 
-class CatalogueHandler(Handler):
+class CatalogueHandler(TokenHandler):
     protocol_version = "HTTP/1.1"
     wbufsize = 65536
 
@@ -68,7 +68,7 @@ class CatalogueHandler(Handler):
         self.send(HTTPStatus.BAD_REQUEST)
 
     def inspect(self):
-        if self.headers.get("Authorization") != AUTHORIZATION:
+        if not self.authenticated():
             self.reject("missing authentication")
             return
         if self.headers.get("Transfer-Encoding") or self.headers.get("Content-Length", "0") != "0":

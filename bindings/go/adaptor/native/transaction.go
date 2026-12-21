@@ -256,6 +256,19 @@ func (tx *Transaction) AcceptIrreversible() error {
 	})
 }
 
+// SetAudit chooses when the run audits its result.
+func (tx *Transaction) SetAudit(policy string) error {
+	var args memory
+	defer args.release()
+	value := args.text(policy, "audit policy")
+	if args.err != nil {
+		return args.err
+	}
+	return tx.setting(func(ptr *C.bigip_transaction, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_transaction_set_audit(ptr, value, problem)
+	})
+}
+
 // AcceptOrdered accepts an ordered plan: a change that no single driver in the
 // [Drivers] of the device carries runs as the groups that [Preview.Groups] lists,
 // each in its own native transaction, not as one switch. Without it, Submit,

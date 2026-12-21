@@ -11,7 +11,6 @@ use bigip_control::{
     estate::{Manifest, Plan},
     secret::{
         FormatError, SecretAgent, SecretError, SecretLookup, SecretMap, SecretToken, SecretValue,
-        SecretWriteError,
     },
 };
 
@@ -22,7 +21,7 @@ use crate::{
 
 /// The code of each reason is its index here plus one. The last one is for an
 /// argument that is not correct.
-const REASONS: [&CStr; 15] = [
+const REASONS: [&CStr; 10] = [
     c"unknown_secret",
     c"unknown_source",
     c"not_allowed",
@@ -32,11 +31,6 @@ const REASONS: [&CStr; 15] = [
     c"not_found",
     c"resolver_failed",
     c"invalid_value",
-    c"not_written",
-    c"refused",
-    c"uncertain",
-    c"unconfirmed",
-    c"not_encrypted",
     c"invalid_argument",
 ];
 
@@ -50,8 +44,6 @@ fn reason_code(name: &str) -> u32 {
 
 fn reason(error: &(dyn Error + 'static)) -> &'static str {
     if let Some(error) = error.downcast_ref::<SecretError>() {
-        error.reason()
-    } else if let Some(error) = error.downcast_ref::<SecretWriteError>() {
         error.reason()
     } else if let Some(error) = error.downcast_ref::<NoValue>() {
         error.reason

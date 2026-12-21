@@ -9,8 +9,8 @@ use std::sync::Arc;
 use bigip_control::blocking::{self, Providers};
 use bigip_control::credential::{CredentialProvider, Password};
 use bigip_control::driver::{archive::ArchiveDriver, rest::RestDriver, tmsh::TmshDriver};
-use bigip_control::transport::{Connection, HttpExchange, HttpReply, HttpRequest};
-use bigip_control::{Call, Class, Delivery, Problem};
+use bigip_control::transport::Connection;
+use bigip_control::{Call, Class, Problem};
 
 use crate::driver::Driver as ProgramDriver;
 use crate::ffi::{Bytes, Out};
@@ -19,26 +19,6 @@ use crate::resolver::{Answer, Resolver};
 use super::error::{ErrorOut, Outcome, done, invalid, status};
 use super::fixture::FixtureDevice;
 use super::value::text_in;
-
-/// A REST driver of the program, as a transport of the core.
-struct Exchange(ProgramDriver);
-
-impl HttpExchange for Exchange {
-    fn exchange(&self, _call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
-        self.0.exchange(request).map_err(|_| {
-            Problem::new(
-                Class::Unavailable,
-                "bigip.driver.failed",
-                "the function of the driver gave no answer",
-            )
-            .delivered(Delivery::MaybeDelivered)
-        })
-    }
-
-    fn protects_secrets(&self) -> bool {
-        self.0.verifies_tls()
-    }
-}
 
 /// The transport to one authority. It holds no password.
 pub struct ConnectionHandle(Connection);
@@ -206,7 +186,7 @@ pub extern "C" fn bigip_connection_exchange(
 ) -> u32 {
     status(out, error, || {
         let driver = driver.ok_or_else(|| invalid("missing driver"))?.clone();
-        Ok(ConnectionHandle(Connection::exchange(Exchange(driver))))
+        Ok(ConnectionHandle(Connection::exchange(driver)))
     })
 }
 
@@ -273,6 +253,18 @@ pub extern "C" fn bigip_driver_tmsh(
 ) -> u32 {
     make(connection, out, error, |c| {
         DriverHandle::Adaptor(TmshDriver::new(c).into())
+    })
+}
+
+/// The statistics-only tmctl driver over a shell connection.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_driver_tmctl(
+    connection: Option<&ConnectionHandle>,
+    out: Out<'_, Option<Box<DriverHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    make(connection, out, error, |c| {
+        DriverHandle::Adaptor(bigip_control::driver::tmctl::TmctlDriver::new(c).into())
     })
 }
 

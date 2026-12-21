@@ -93,20 +93,6 @@ proc ::adaptor_test::a_deleted_interpreter_frees_its_handles {} {
     }
 }
 
-proc ::adaptor_test::older_names_warn {root} {
-    set source [::bigip::SCF new [file join $root fixtures estate checkout.scf]]
-    try {
-        set older [::bigip::Adaptor new $source]
-        catch {$older write_secret "ltm monitor http" /P/probe password [::bigip::SecretToken new probe-v1]}
-        $older destroy
-        if {![info exists ::bigip::deprecated(write_secret)]} {
-            error "write_secret does not warn"
-        }
-    } finally {
-        $source destroy
-    }
-}
-
 foreach part {device transaction connection driver} {
     source [file join [file dirname [info script]] test-$part.tcl]
 }
@@ -121,14 +107,15 @@ set ::adaptor_test::root [file normalize [file join [file dirname [info script]]
 ::adaptor_test::an_owner_that_traffic_uses_changes_by_copy_or_in_place
 ::adaptor_test::a_list_of_drivers_reads_and_writes_through_its_first_driver
 ::adaptor_test::a_driver_takes_its_options
+::adaptor_test::statistics_use_a_view_and_the_configured_tmctl_driver
 ::adaptor_test::a_connection_takes_the_credentials_of_the_providers
 ::adaptor_test::a_deleted_interpreter_frees_its_handles
 ::adaptor_test::an_exchange_in_tcl_carries_a_secret
+::adaptor_test::a_secret_write_example_uses_the_native_transaction $::adaptor_test::root
 ::adaptor_test::a_limit_ends_a_held_wait_and_not_the_run
 ::adaptor_test::an_interp_cancel_ends_a_wait
 ::adaptor_test::an_adoption_is_a_claim_in_the_journal_and_writes_nothing
 ::adaptor_test::a_claim_blocks_another_owner_until_it_is_relinquished
 ::adaptor_test::an_adoption_needs_the_object_as_reviewed
 ::adaptor_test::an_archive_is_a_driver $::adaptor_test::root
-::adaptor_test::older_names_warn $::adaptor_test::root
 puts "Tcl [info patchlevel]: adaptor layer verified"

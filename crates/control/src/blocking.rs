@@ -29,6 +29,10 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::{Arc, PoisonError, RwLock};
 
+use bigip_adaptor::files::{
+    Fetched, Transfer,
+    artefact::{self, Artefact, ArtefactRef},
+};
 use bigip_adaptor::port::Unit;
 use bigip_adaptor::{Appliance, Bound, ObservationSource, Preview, Read, Source, View};
 use bigip_call::credential::CredentialProvider;
@@ -43,14 +47,17 @@ use bigip_planner::{Change, Desired, Edit, FieldPath};
 use bigip_secrets::SecretResolver;
 use serde_json::{Value as Json, json};
 
+use crate::transport::Connection;
+
+mod config_sync;
 mod drivers;
 mod estate;
 mod traffic;
 
 pub use drivers::{Driver, Drivers};
 
-pub use bigip_execution::estate::{EstateState, Phase, ReleasePolicy};
-pub use estate::{EstateStatus, PreparedEstate};
+pub use bigip_execution::estate::{EstateState, Phase, ReleasePolicy, SyncParticipant};
+pub use estate::{EstatePreview, EstateStatus, PreparedEstate};
 pub use traffic::{Cohort, EstateGuarantee, ServingPath, TrafficPlan};
 
 /// The version of the stored form of a preview.
@@ -151,6 +158,11 @@ impl Providers {
         self
     }
 
+    /// Supplies credentials to a connection for a standalone driver operation.
+    pub fn configure_connection(&self, connection: &Connection) {
+        connection.fill(self.credentials.as_ref());
+    }
+
     /// The providers with the function that gives the password of an
     /// account at each login. When the adaptor opens, it puts the function
     /// in each connection that has no provider of its own. No connection or
@@ -222,8 +234,16 @@ impl Adaptor {
             let reader = entry.reader(authority);
             let (reads, writes) = entry.bind(authority, &providers)?;
             let appliance = Appliance::new(authority, reads, writes);
-            let appliance = Arc::new(match reader {
+            let appliance = match reader {
                 Some(reader) => appliance.with_access_reader(reader),
+                None => appliance,
+            };
+            let appliance = match entry.first_contact(authority, &providers) {
+                Some(probe) => appliance.with_first_contact(probe),
+                None => appliance,
+            };
+            let appliance = Arc::new(match entry.file_session(&providers) {
+                Some(files) => appliance.with_file_session(files),
                 None => appliance,
             });
             devices.insert(
@@ -283,6 +303,15 @@ impl Adaptor {
             .map_or(Place::Any, |r| r.place)
     }
 
+    pub(crate) fn has_caller_sources(&self) -> bool {
+        self.0
+            .devices
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .values()
+            .any(|entry| entry.place == Place::Caller)
+    }
+
     /// The device of an authority. No I/O.
     ///
     /// # Errors
@@ -325,6 +354,14 @@ impl Adaptor {
             id: RunRef(record.id),
             authority: record.authority,
         })
+    }
+
+    /// Finds the durable run for a request ID previously given to a transaction.
+    ///
+    /// # Errors
+    /// As [`Self::run`].
+    pub fn run_for_request(&self, request_id: &str) -> Result<Run, Error> {
+        self.run(&bigip_execution::run_id(request_id))
     }
 
     /// Continues each run of the journal that has no final outcome, and
@@ -378,25 +415,27 @@ impl Adaptor {
         authority: &str,
         work: impl FnOnce(&Executor<'_>) -> Result<T, Error>,
     ) -> Result<T, Error> {
-        let (appliance, gate) = {
-            let devices = self
-                .0
-                .devices
-                .read()
-                .unwrap_or_else(PoisonError::into_inner);
-            let registered = devices.get(authority).ok_or_else(|| {
-                Problem::new(
-                    Class::NotFound,
-                    "bigip.adaptor.authority",
-                    format!("no drivers for {authority}"),
-                )
-            })?;
-            (
-                Arc::clone(&registered.appliance),
-                Arc::clone(&registered.gate),
-            )
-        };
+        let (appliance, gate) = self.appliance_and_gate(authority)?;
         work(&Executor::new(self.0.store.as_ref(), &appliance).gated(&gate))
+    }
+
+    fn appliance_and_gate(&self, authority: &str) -> Result<(Arc<Appliance>, Arc<Gate>), Error> {
+        let devices = self
+            .0
+            .devices
+            .read()
+            .unwrap_or_else(PoisonError::into_inner);
+        let registered = devices.get(authority).ok_or_else(|| {
+            Problem::new(
+                Class::NotFound,
+                "bigip.adaptor.authority",
+                format!("no drivers for {authority}"),
+            )
+        })?;
+        Ok((
+            Arc::clone(&registered.appliance),
+            Arc::clone(&registered.gate),
+        ))
     }
 }
 
@@ -408,6 +447,85 @@ pub struct Device {
 }
 
 impl Device {
+    /// Reads a statistics facet for one kind in a loaded view of this device.
+    ///
+    /// # Errors
+    /// The view is for another authority or the driver cannot read the kind's statistics.
+    pub fn statistics(
+        &self,
+        call: &Call,
+        view: &View,
+        kind: &str,
+    ) -> Result<bigip_adaptor::stats::Facet, Error> {
+        Ok(self.adaptor.appliance(&self.authority)?.statistics(
+            call,
+            view,
+            &bigip_object::Kind::new(kind),
+        )?)
+    }
+
+    /// Finds the catalogue file areas that this connection can read and write.
+    ///
+    /// # Errors
+    /// The connection has no file carrier, or its roles could not be read.
+    pub fn files(&self, call: &Call) -> Result<Transfer, Error> {
+        Ok(self.adaptor.appliance(&self.authority)?.files(call)?)
+    }
+
+    /// Makes an artefact and reads back its size and digest. A UCS requires
+    /// explicit approval to save the running configuration of all partitions.
+    ///
+    /// # Errors
+    /// The request is unqualified, the utility refused it, or readback failed.
+    pub fn make_artefact(
+        &self,
+        call: &Call,
+        request: &Artefact,
+        permit_save: bool,
+    ) -> Result<ArtefactRef, Error> {
+        let (appliance, gate) = self.adaptor.appliance_and_gate(&self.authority)?;
+        let _exclusive = if request.plan()?.saves && permit_save {
+            let local = gate.enter_exclusive(call)?;
+            let store = self.adaptor.0.store.as_ref();
+            let shared = store.execution_lock(call, &self.authority, None)?;
+            bigip_execution::config_sync::check_pending(store, &self.authority)?;
+            bigip_execution::estate::check_reserved(store, &self.authority, None)?;
+            Some((local, shared))
+        } else {
+            None
+        };
+        Ok(appliance.make_artefact(call, request, permit_save)?)
+    }
+
+    /// Fetches a device artefact up to the caller's size limit and verifies its digest.
+    ///
+    /// # Errors
+    /// The file cannot be read within the limit, or its digest has changed.
+    pub fn fetch_artefact(
+        &self,
+        call: &Call,
+        reference: &ArtefactRef,
+        limit: u64,
+    ) -> Result<Fetched, Error> {
+        Ok(artefact::fetch(call, &self.files(call)?, reference, limit)?)
+    }
+
+    /// Fetches a verified snapshot and makes a read-only archive source for it.
+    ///
+    /// # Errors
+    /// As [`Self::fetch_artefact`]. The archive driver checks the format when opened.
+    pub fn artefact_archive(
+        &self,
+        call: &Call,
+        reference: &ArtefactRef,
+        limit: u64,
+    ) -> Result<bigip_driver_archive::ArchiveDriver<crate::transport::Connection>, Error> {
+        let bytes = self.fetch_artefact(call, reference, limit)?.bytes;
+        Ok(bigip_driver_archive::ArchiveDriver::new(
+            crate::transport::Connection::bytes(reference.file.name.as_str(), bytes),
+        ))
+    }
+
     /// The authority.
     #[must_use]
     pub fn authority(&self) -> &str {
@@ -490,7 +608,24 @@ impl Device {
         let request_id = stored["request_id"]
             .as_str()
             .ok_or_else(|| invalid("the stored preview has no request ID".into()))?;
-        Ok(Transaction {
+        let typed_intent = preview
+            .get("typed_intent")
+            .map(|value| {
+                value
+                    .as_str()
+                    .map(str::to_owned)
+                    .ok_or_else(|| invalid("a typed preview has an invalid intent digest".into()))
+            })
+            .transpose()?;
+        let creation_claims = preview
+            .get("creation_claims")
+            .map(|value| {
+                serde_json::from_value(value.clone()).map_err(|_| {
+                    invalid("a typed preview has an invalid creation claim policy".into())
+                })
+            })
+            .transpose()?;
+        let transaction = Transaction {
             device: self.clone(),
             request_id: request_id.to_owned(),
             edits,
@@ -501,12 +636,146 @@ impl Device {
             ordered: false,
             hold_limit: HOLD_LIMIT,
             owner: stored["owner"].as_str().map(str::to_owned),
+            typed_intent,
+            creation_claims,
             claimed: vec![],
             audit: stored["audit"]
                 .as_str()
                 .and_then(AuditPolicy::parse)
                 .unwrap_or_default(),
-        })
+        };
+        transaction.check_typed_intent()?;
+        Ok(transaction)
+    }
+
+    /// Probes the supplied credential for the account of the management connection.
+    /// # Errors
+    /// No REST connection with an account, or a problem of the protected probe.
+    pub fn first_contact(
+        &self,
+        call: &Call,
+        current: &crate::secret::SecretToken,
+    ) -> Result<crate::baseline::first_contact::CredentialState, Error> {
+        Ok(self
+            .adaptor
+            .appliance(&self.authority)?
+            .first_contact(call, current)?)
+    }
+
+    /// Drafts a journalled replacement for an expired management password.
+    /// The credential references must be versioned. No I/O.
+    /// # Errors
+    /// The connection or credential references cannot support first contact.
+    pub fn first_contact_password(
+        &self,
+        current: crate::secret::SecretToken,
+        replacement: crate::secret::SecretToken,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        let appliance = self.adaptor.appliance(&self.authority)?;
+        let mut tx = self.transaction(request_id);
+        for edit in appliance.first_contact_password(current, replacement)? {
+            tx.push(edit);
+        }
+        tx.bind_intent();
+        Ok(tx)
+    }
+
+    /// Reads local baseline readiness from the device.
+    ///
+    /// # Errors
+    /// The problem of the driver, or `unsupported` without a readiness source.
+    pub fn baseline_readiness(&self, call: &Call) -> Result<crate::baseline::Readiness, Error> {
+        Ok(self
+            .adaptor
+            .appliance(&self.authority)?
+            .baseline_readiness(call)?)
+    }
+
+    /// Reads this endpoint's view of a `ConfigSync` group.
+    ///
+    /// # Errors
+    /// Invalid group name, missing evidence or a problem from the live driver.
+    pub fn config_sync_group(
+        &self,
+        call: &Call,
+        group: &str,
+    ) -> Result<crate::baseline::ha::GroupStatus, Error> {
+        Ok(self
+            .adaptor
+            .appliance(&self.authority)?
+            .config_sync_group(call, group)?)
+    }
+
+    /// Reads the status fields of the running licence report.
+    ///
+    /// # Errors
+    /// The problem of the driver, or `unsupported` without a licence source.
+    pub fn license_status(&self, call: &Call) -> Result<crate::baseline::LicenseStatus, Error> {
+        Ok(self
+            .adaptor
+            .appliance(&self.authority)?
+            .license_status(call)?)
+    }
+
+    /// Reads the device's Declarative Onboarding extension and schema range.
+    ///
+    /// # Errors
+    /// The problem of the driver or `unsupported` without a live REST source.
+    pub fn onboarding_extension(
+        &self,
+        call: &Call,
+    ) -> Result<crate::baseline::onboarding::Extension, Error> {
+        let appliance = self.adaptor.appliance(&self.authority)?;
+        Ok(appliance.onboarding()?.extension(call)?)
+    }
+
+    /// Previews the device-wide scope and possible restoration of omitted
+    /// entries or properties. The preview contains no declaration values.
+    ///
+    /// # Errors
+    /// An invalid document or the problem of the driver.
+    pub fn onboarding_preview(
+        &self,
+        call: &Call,
+        desired: &Json,
+    ) -> Result<crate::baseline::onboarding::Preview, Error> {
+        let appliance = self.adaptor.appliance(&self.authority)?;
+        Ok(appliance.onboarding()?.preview(call, desired)?)
+    }
+
+    /// Creates a journalled device transaction for a DO deployment.
+    /// The reviewed declaration supplies the schema and scope. The versioned
+    /// token names the immutable document to send through the secret resolver.
+    ///
+    /// # Errors
+    /// An invalid local document or an unversioned document reference.
+    pub fn onboarding_deployment(
+        &self,
+        reviewed: &Json,
+        document: crate::secret::SecretToken,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        let edits = bigip_adaptor::baseline::onboarding::deployment_edits(reviewed, document)?;
+        let mut transaction = self.transaction(request_id);
+        for edit in edits {
+            transaction.push(edit);
+        }
+        transaction.bind_intent();
+        Ok(transaction)
+    }
+
+    /// Reads the result of one DO task on this device.
+    ///
+    /// # Errors
+    /// The problem of the driver or a task the engine returned with another ID.
+    pub fn onboarding_task(
+        &self,
+        call: &Call,
+        id: &crate::baseline::onboarding::TaskId,
+    ) -> Result<crate::baseline::onboarding::Task, Error> {
+        let appliance = self.adaptor.appliance(&self.authority)?;
+        Ok(appliance.onboarding()?.task(call, id)?)
     }
 
     /// Loads objects into an immutable view.
@@ -515,6 +784,566 @@ impl Device {
     /// The problem of the source.
     pub fn load(&self, call: &Call, read: impl Into<Read>) -> Result<View, Error> {
         Ok(self.adaptor.appliance(&self.authority)?.load(call, read)?)
+    }
+
+    /// Creates a device transaction for a single module's provisioning level.
+    /// The preview describes device-wide effects before a caller can submit.
+    ///
+    /// # Errors
+    /// `invalid` when the module is not a bare device module name.
+    pub fn provisioning(
+        &self,
+        module: &str,
+        level: crate::baseline::ProvisionLevel,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        let edit = bigip_planner::baseline::provision(module, level)?;
+        let mut transaction = self.transaction(request_id);
+        transaction.push(edit);
+        transaction.bind_intent();
+        Ok(transaction)
+    }
+
+    /// Reads management DNS or NTP through its tmsh singleton.
+    ///
+    /// # Errors
+    /// The problem of the driver, or an incomplete singleton.
+    pub fn network_settings(
+        &self,
+        call: &Call,
+        service: crate::baseline::network::Service,
+    ) -> Result<crate::baseline::network::Settings, Error> {
+        use crate::baseline::network::Settings;
+        let key = service.key();
+        let view = self.load(call, Read::keys([key.clone()]))?;
+        view.observation(&key)
+            .and_then(Settings::observed)
+            .ok_or_else(|| {
+                Problem::new(
+                    Class::Stale,
+                    "bigip.preview.incomplete-baseline",
+                    "no management singleton was read",
+                )
+                .into()
+            })
+    }
+
+    /// Drafts replacements of the supplied management DNS or NTP lists.
+    ///
+    /// # Errors
+    /// The settings do not select a valid list to manage.
+    pub fn network_baseline(
+        &self,
+        settings: &crate::baseline::network::Settings,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        let edits = settings.edits()?;
+        let mut transaction = self.transaction(request_id);
+        for edit in edits {
+            transaction.push(edit);
+        }
+        transaction.bind_intent();
+        Ok(transaction)
+    }
+
+    /// Reads the staged software images and boot volume status through tmsh.
+    ///
+    /// # Errors
+    /// The problem of the driver, or an incomplete inventory.
+    pub fn software_inventory(
+        &self,
+        call: &Call,
+    ) -> Result<crate::baseline::software::Inventory, Error> {
+        use crate::baseline::software;
+        let key = software::key();
+        let view = self.load(call, Read::keys([key.clone()]))?;
+        view.observation(&key)
+            .and_then(software::observed)
+            .ok_or_else(|| {
+                Problem::new(
+                    Class::Stale,
+                    "bigip.preview.incomplete-baseline",
+                    "no tmsh software inventory was read",
+                )
+                .into()
+            })
+    }
+
+    /// Checks the complete evidence for a boot or rollback without sending a reboot.
+    ///
+    /// # Errors
+    /// The carrier cannot establish the platform or the reviewed transition is stale.
+    pub fn preview_software_boot(
+        &self,
+        call: &Call,
+        request: &crate::baseline::software_boot::Switch,
+    ) -> Result<crate::baseline::software_boot::Evidence, Error> {
+        use crate::baseline::software_boot;
+        let key = software_boot::key();
+        let view = self.load(call, Read::keys([key.clone()]))?;
+        let evidence = view
+            .observation(&key)
+            .and_then(software_boot::observed)
+            .ok_or_else(|| {
+                Problem::new(
+                    Class::Stale,
+                    "bigip.preview.incomplete-baseline",
+                    "no complete boot-transition evidence was read",
+                )
+            })?;
+        request.review(&evidence)?;
+        Ok(evidence)
+    }
+
+    /// Drafts a checked boot or rollback using an explicit request identity.
+    #[must_use]
+    pub fn software_boot(
+        &self,
+        request: &crate::baseline::software_boot::Switch,
+        request_id: &str,
+    ) -> Transaction {
+        let mut transaction = self.transaction(Some(request_id));
+        transaction.push(request.edit());
+        transaction.bind_intent();
+        transaction
+    }
+
+    /// Drafts an install of a staged ISO on an inactive volume.
+    ///
+    /// # Errors
+    /// An invalid staged image, digest or boot-volume name.
+    pub fn software_install(
+        &self,
+        image: &str,
+        sha256: &str,
+        volume: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        let install = crate::baseline::software::Install::new(image, sha256, volume)?;
+        let mut transaction = self.transaction(request_id);
+        transaction.push(install.edit());
+        transaction.bind_intent();
+        Ok(transaction)
+    }
+
+    /// Queries the installed iControl LX and iApps LX package inventory.
+    ///
+    /// # Errors
+    /// The package manager cannot establish the inventory on this device.
+    pub fn extension_packages(
+        &self,
+        call: &Call,
+    ) -> Result<Vec<crate::baseline::extensions::Package>, Error> {
+        Ok(self
+            .adaptor
+            .appliance(&self.authority)?
+            .extension_packages(call)?)
+    }
+
+    /// Makes a device baseline transaction to install, upgrade or remove
+    /// an exact extension RPM. Installs and upgrades use the device's REST
+    /// downloads directory. To submit an install or upgrade, use
+    /// [`Self::extension_package_with_digest`]. Package changes need explicit
+    /// effect acceptance.
+    #[must_use]
+    pub fn extension_package(
+        &self,
+        action: &crate::baseline::extensions::Action,
+        request_id: Option<&str>,
+    ) -> Transaction {
+        let mut transaction = self.transaction(request_id);
+        transaction.push(bigip_planner::baseline::extensions::edit(action));
+        transaction.bind_intent();
+        transaction
+    }
+
+    /// Makes an install or upgrade transaction for a staged RPM with a known SHA-256 digest.
+    ///
+    /// # Errors
+    /// A removal action cannot take a staged digest.
+    pub fn extension_package_with_digest(
+        &self,
+        action: &crate::baseline::extensions::Action,
+        digest: &crate::files::Digest,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        let edit = bigip_planner::baseline::extensions::edit_with_digest(action, digest.as_str())?;
+        let mut transaction = self.transaction(request_id);
+        transaction.push(edit);
+        transaction.bind_intent();
+        Ok(transaction)
+    }
+
+    /// Reads one iApps LX template or workload block without its input values.
+    ///
+    /// # Errors
+    /// The codec could not read the block on this authority.
+    pub fn iapps_lx_block(
+        &self,
+        call: &Call,
+        id: &crate::application::iapps_lx::BlockId,
+    ) -> Result<Option<crate::application::iapps_lx::Block>, Error> {
+        Ok(self
+            .adaptor
+            .appliance(&self.authority)?
+            .iapps_lx_block(call, id)?)
+    }
+
+    /// Lists the visible iApps LX templates and workload blocks.
+    ///
+    /// # Errors
+    /// The codec could not read the block catalogue.
+    pub fn iapps_lx_blocks(
+        &self,
+        call: &Call,
+    ) -> Result<Vec<crate::application::iapps_lx::Block>, Error> {
+        Ok(self
+            .adaptor
+            .appliance(&self.authority)?
+            .iapps_lx_blocks(call)?)
+    }
+
+    /// Drafts creation of an unbound block from a reviewed iApps LX template.
+    /// No I/O. The versioned token supplies a JSON map of input IDs to values.
+    ///
+    /// # Errors
+    /// Invalid name, owner or input reference.
+    pub fn iapps_lx_creation(
+        &self,
+        name: &str,
+        template: &crate::application::iapps_lx::ReviewedTemplate,
+        inputs: crate::secret::SecretToken,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        let key = bigip_planner::iapps_lx::creation_key(name).ok_or_else(|| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.key.invalid",
+                "invalid iApps LX workload name",
+            )
+        })?;
+        if owner.trim().is_empty() || inputs.version().is_none() {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.preview.path",
+                "iApps LX creation needs an owner and a versioned input reference",
+            )
+            .into());
+        }
+        let review = serde_json::json!(template).to_string();
+        let mut tx = self.transaction(request_id);
+        tx.set_owner(owner);
+        for edit in bigip_planner::iapps_lx::creation(key, review, inputs) {
+            tx.push(edit);
+        }
+        tx.bind_intent();
+        Ok(tx)
+    }
+
+    /// Drafts replacement of the inputs of an existing iApps LX block. No I/O.
+    ///
+    /// # Errors
+    /// An empty owner or an unversioned input reference.
+    pub fn iapps_lx_input_update(
+        &self,
+        id: &crate::application::iapps_lx::BlockId,
+        inputs: crate::secret::SecretToken,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        if owner.trim().is_empty() || inputs.version().is_none() {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.preview.path",
+                "iApps LX input update needs an owner and a versioned input reference",
+            )
+            .into());
+        }
+        let mut tx = self.transaction(request_id);
+        tx.set_owner(owner);
+        let key = ObjectRef::new(crate::application::iapps_lx::KIND, &format!("/{id}"));
+        tx.push(bigip_planner::iapps_lx::input_update(key, inputs));
+        tx.bind_intent();
+        Ok(tx)
+    }
+
+    /// Plans deactivation or deletion of one iApps LX workload block.
+    /// Apply and verify deactivation before planning the deletion.
+    ///
+    /// # Errors
+    /// An empty workload owner.
+    pub fn iapps_lx_retirement(
+        &self,
+        id: &crate::application::iapps_lx::BlockId,
+        retirement: crate::application::iapps_lx::Retirement,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.iapps_lx_lifecycle(id, retirement.lifecycle(), owner, request_id)
+    }
+
+    /// Plans one checked transition of an existing iApps LX workload.
+    ///
+    /// # Errors
+    /// An empty workload owner.
+    pub fn iapps_lx_lifecycle(
+        &self,
+        id: &crate::application::iapps_lx::BlockId,
+        action: crate::application::iapps_lx::Lifecycle,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        if owner.trim().is_empty() {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.preview.path",
+                "iApps LX lifecycle needs a workload owner",
+            )
+            .into());
+        }
+        let mut tx = self.transaction(request_id);
+        tx.set_owner(owner);
+        tx.push(action.edit(ObjectRef::new(
+            crate::application::iapps_lx::KIND,
+            &format!("/{id}"),
+        )));
+        tx.bind_intent();
+        Ok(tx)
+    }
+
+    /// Reads the iApp service, its template reference and its known folder.
+    ///
+    /// # Errors
+    /// A problem of the codec or an incomplete observation.
+    pub fn iapp_service(
+        &self,
+        call: &Call,
+        name: &crate::application::iapps::Name,
+    ) -> Result<Option<crate::application::iapps::Service>, Error> {
+        Ok(self
+            .adaptor
+            .appliance(&self.authority)?
+            .iapp_service(call, name)?)
+    }
+
+    /// Reads the generation and prerequisite evidence of an installed template.
+    ///
+    /// # Errors
+    /// A problem of the codec or an incomplete observation.
+    pub fn iapp_template(
+        &self,
+        call: &Call,
+        name: &crate::application::iapps::Name,
+    ) -> Result<Option<crate::application::iapps::Template>, Error> {
+        Ok(self
+            .adaptor
+            .appliance(&self.authority)?
+            .iapp_template(call, name)?)
+    }
+
+    /// Creates a checked deployment transaction for a vacant classic iApp service.
+    /// The template generation is rechecked before submission. The versioned
+    /// token names the immutable JSON template parameters kept by the resolver.
+    ///
+    /// # Errors
+    /// `invalid` for an empty owner, an invalid template path or an unversioned token.
+    pub fn iapp_creation(
+        &self,
+        name: &crate::application::iapps::Name,
+        template: &crate::application::iapps::ReviewedTemplate,
+        parameters: crate::secret::SecretToken,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.iapp_deployment(name, template, parameters, owner, request_id, false)
+    }
+
+    /// Reconfigures an existing classic iApp with its reviewed installed template.
+    ///
+    /// # Errors
+    /// An empty owner, an invalid template path or an unversioned parameter reference.
+    pub fn iapp_reconfiguration(
+        &self,
+        name: &crate::application::iapps::Name,
+        template: &crate::application::iapps::ReviewedTemplate,
+        parameters: crate::secret::SecretToken,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.iapp_deployment(name, template, parameters, owner, request_id, true)
+    }
+
+    fn iapp_deployment(
+        &self,
+        name: &crate::application::iapps::Name,
+        template: &crate::application::iapps::ReviewedTemplate,
+        parameters: crate::secret::SecretToken,
+        owner: &str,
+        request_id: Option<&str>,
+        reconfigure: bool,
+    ) -> Result<Transaction, Error> {
+        crate::application::iapps::Name::parse(&template.path)?;
+        if owner.trim().is_empty() || parameters.version().is_none() {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.preview.path",
+                "iApp deployment needs an owner and a versioned parameter reference",
+            )
+            .into());
+        }
+        let review = serde_json::json!(template).to_string();
+        let key = ObjectRef::new(bigip_planner::iapps::SERVICE, &name.service());
+        let mut tx = self.transaction(request_id);
+        tx.set_owner(owner);
+        let edits = if reconfigure {
+            bigip_planner::iapps::reconfiguration(key, review, parameters)
+        } else {
+            bigip_planner::iapps::creation(key, review, parameters)
+        };
+        for edit in edits {
+            tx.push(edit);
+        }
+        tx.bind_intent();
+        Ok(tx)
+    }
+
+    /// Creates an irreversible retirement transaction for a classic iApp.
+    /// The owner is checked against the device's journal.
+    ///
+    /// # Errors
+    /// `invalid` if no owner is given.
+    pub fn iapp_retirement(
+        &self,
+        name: &crate::application::iapps::Name,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        if owner.trim().is_empty() {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.preview.path",
+                "iApp retirement needs an owner",
+            )
+            .into());
+        }
+        let mut tx = self.transaction(request_id);
+        tx.set_owner(owner);
+        tx.delete(&ObjectRef::new(
+            bigip_planner::iapps::SERVICE,
+            &name.service(),
+        ));
+        tx.bind_intent();
+        Ok(tx)
+    }
+
+    /// Plans a Declarative API workload deployment. The baseline determines
+    /// whether the checked transaction creates or replaces the application.
+    /// No I/O.
+    ///
+    /// # Errors
+    /// The owner must be nonempty. Protected values and unresolved secret
+    /// tokens cannot be included in this transaction.
+    pub fn declared_workload(
+        &self,
+        declaration: &crate::application::declared::Declaration,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        use bigip_adaptor::codec::declared::{FIELD, KIND};
+
+        if owner.trim().is_empty() {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.preview.path",
+                "a Declarative API workload needs an owner",
+            )
+            .into());
+        }
+        let document = serde_json::json!(declaration);
+        match crate::secret::tokens(&document) {
+            Ok(tokens) if tokens.is_empty() => {}
+            _ => {
+                return Err(Problem::new(
+                    Class::Unsupported,
+                    "bigip.units.secret",
+                    "protected inputs are unsupported in Declarative API workload transactions",
+                )
+                .into());
+            }
+        }
+        let key = ObjectRef::new(KIND, &declaration.application().to_string());
+        let mut tx = self.transaction(request_id);
+        tx.set_owner(owner);
+        tx.converge(
+            &key,
+            [(
+                FIELD.into(),
+                Desired::Value(Value::Text(document.to_string().into())),
+            )],
+            [FIELD.into()],
+        );
+        tx.bind_intent();
+        Ok(tx)
+    }
+
+    /// Plans retirement of one Declarative API application. No I/O.
+    /// The checked transaction verifies the owner's journal claims.
+    /// Deleting an existing application requires accepting irreversible effects.
+    ///
+    /// # Errors
+    /// `invalid` if no owner is given.
+    pub fn declared_retirement(
+        &self,
+        application: &crate::application::declared::ApplicationPath,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        if owner.trim().is_empty() {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.preview.path",
+                "a Declarative API workload needs an owner",
+            )
+            .into());
+        }
+        let mut tx = self.transaction(request_id);
+        tx.set_owner(owner);
+        tx.delete(&ObjectRef::new(
+            bigip_adaptor::codec::declared::KIND,
+            &application.to_string(),
+        ));
+        tx.bind_intent();
+        Ok(tx)
+    }
+
+    /// Makes a checked transaction from a native workload bound to this device.
+    /// The document's owner is checked against the claims in the device journal.
+    /// Borrowed resources are read as dependencies.
+    ///
+    /// # Errors
+    /// `invalid` if placement bound the workload to another device.
+    pub fn workload(
+        &self,
+        workload: &crate::application::native::Workload,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        if workload.authority() != self.authority {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.preview.path",
+                "the native workload is bound to a different device",
+            )
+            .into());
+        }
+        let mut tx = self.transaction(request_id);
+        tx.set_owner(workload.owner());
+        for edit in workload.edits() {
+            tx.push(edit.clone());
+        }
+        tx.creation_claims = Some(bigip_adaptor::CreationClaims::Create);
+        tx.bind_intent();
+        Ok(tx)
     }
 
     /// A transaction: a draft bound to this device and its journal. No I/O.
@@ -532,6 +1361,8 @@ impl Device {
             irreversible: Irreversible::Refuse,
             ordered: false,
             hold_limit: HOLD_LIMIT,
+            typed_intent: None,
+            creation_claims: None,
             owner: None,
             claimed: vec![],
             audit: AuditPolicy::OnRecovery,
@@ -616,12 +1447,8 @@ impl Device {
                 }
             }
             let old = store.get_claim(&bigip_execution::claim_id(&self.authority, key))?;
-            if let Some(old) = &old
-                && old.owner != adoption.owner
-            {
-                return Err(
-                    bigip_execution::claimed_by_other(key, old, Some(&adoption.owner)).into(),
-                );
+            if let Some(old) = &old {
+                old.check(key, Some(&adoption.owner), None)?;
             }
             let claim = Claim {
                 authority: self.authority.clone(),
@@ -633,6 +1460,7 @@ impl Device {
                 actor: adoption.actor.clone(),
                 approval: adoption.approval.clone(),
                 at,
+                creation: None,
             };
             writes.push((claim, old));
         }
@@ -662,10 +1490,12 @@ impl Device {
         Ok(keys
             .iter()
             .map(|key| {
-                store.get_claim(&bigip_execution::claim_id(
-                    &self.authority,
-                    bigip_execution::owned_object(key),
-                ))
+                store
+                    .get_claim(&bigip_execution::claim_id(
+                        &self.authority,
+                        bigip_execution::owned_object(key),
+                    ))
+                    .map(|claim| claim.filter(|claim| claim.pending_run().is_none()))
             })
             .collect::<Result<_, _>>()?)
     }
@@ -700,15 +1530,12 @@ impl Device {
                     )
                     .target(key.to_string())
                 })?;
-            if claim.owner != adoption.owner {
-                return Err(
-                    bigip_execution::claimed_by_other(key, &claim, Some(&adoption.owner)).into(),
-                );
-            }
+            claim.check(key, Some(&adoption.owner), None)?;
             if let Some(run) = active.iter().find(|run| {
                 run.edits.iter().any(|edit| {
-                    bigip_adaptor::port::json_key(&edit["key"])
-                        .is_some_and(|k| bigip_execution::owned_object(&k) == key)
+                    edit["op"] != "require-present"
+                        && bigip_adaptor::port::json_key(&edit["key"])
+                            .is_some_and(|k| bigip_execution::owned_object(&k) == key)
                 })
             }) {
                 return Err(Problem::new(
@@ -916,6 +1743,9 @@ pub struct Transaction {
     hold_limit: std::time::Duration,
     /// The owner that the transaction changes objects for.
     owner: Option<String>,
+    /// The edits and owner supplied together by a typed onboarding or workload entry point.
+    typed_intent: Option<String>,
+    creation_claims: Option<bigip_adaptor::CreationClaims>,
     /// When the run audits a commit.
     audit: AuditPolicy,
     /// The objects that another owner claims, as the last load read them.
@@ -946,6 +1776,43 @@ impl Irreversible {
 }
 
 impl Transaction {
+    fn copy_draft_from(&mut self, draft: &Self) {
+        self.edits.clone_from(&draft.edits);
+        self.approved.clone_from(&draft.approved);
+        self.baseline = None;
+        self.claimed.clear();
+        self.irreversible = draft.irreversible;
+        self.ordered = draft.ordered;
+        self.hold_limit = draft.hold_limit;
+        self.owner.clone_from(&draft.owner);
+        self.typed_intent.clone_from(&draft.typed_intent);
+        self.creation_claims.clone_from(&draft.creation_claims);
+        self.audit = draft.audit;
+    }
+
+    fn bind_intent(&mut self) {
+        self.typed_intent = Some(bigip_execution::intent_digest(
+            self.owner(),
+            &self.edits,
+            self.creation_claims.as_ref(),
+        ));
+    }
+
+    fn check_typed_intent(&self) -> Result<(), Problem> {
+        bigip_execution::check_typed_intent(
+            self.typed_intent.as_deref(),
+            self.owner(),
+            &self.edits,
+            self.creation_claims.as_ref(),
+        )
+    }
+
+    fn attach_intent(&self, mut preview: Preview) -> Preview {
+        preview.typed_intent.clone_from(&self.typed_intent);
+        preview.creation_claims.clone_from(&self.creation_claims);
+        preview
+    }
+
     /// Changes objects for an owner. An object that another owner claims is
     /// a blocker of the preview, with the code `bigip.ownership.other`. A
     /// transaction without an owner can change only objects without a claim.
@@ -973,21 +1840,19 @@ impl Transaction {
         let mut objects: Vec<&ObjectRef> = self
             .edits
             .iter()
-            .map(|e| bigip_execution::owned_object(e.key()))
+            .filter(|edit| !matches!(edit, Edit::RequirePresent { .. }))
+            .map(|edit| bigip_execution::owned_object(edit.key()))
             .collect();
         objects.sort();
         objects.dedup();
+        let run = bigip_execution::run_id(&self.request_id);
         let mut claimed = Vec::new();
         for key in objects {
             if let Some(claim) =
                 store.get_claim(&bigip_execution::claim_id(&self.device.authority, key))?
-                && Some(claim.owner.as_str()) != self.owner.as_deref()
+                && let Err(problem) = claim.check(key, self.owner(), Some(&run))
             {
-                claimed.push(bigip_execution::claimed_by_other(
-                    key,
-                    &claim,
-                    self.owner.as_deref(),
-                ));
+                claimed.push(problem);
             }
         }
         self.claimed = claimed;
@@ -1121,7 +1986,19 @@ impl Transaction {
     /// # Errors
     /// The problem of the source.
     pub fn load(&mut self, call: &Call) -> Result<(), Error> {
+        self.check_typed_intent()?;
+        if self
+            .edits
+            .iter()
+            .any(|edit| edit.key().kind.path() == bigip_planner::baseline::first_contact::KIND)
+        {
+            self.baseline = Some(bigip_adaptor::observed(&self.device.authority, vec![])?);
+            return Ok(());
+        }
         let mut keys: Vec<ObjectRef> = self.edits.iter().map(|e| e.key().clone()).collect();
+        keys.extend(bigip_planner::baseline::extensions::workload_read(
+            &self.edits,
+        ));
         keys.sort();
         keys.dedup();
         self.baseline = Some(self.device.load(call, &keys)?);
@@ -1167,8 +2044,13 @@ impl Transaction {
     /// read yet is a requirement.
     #[must_use]
     pub fn preview(&self) -> Preview {
+        if let Err(problem) = self.check_typed_intent() {
+            let mut preview = Preview::default();
+            preview.blockers.push(problem);
+            return self.attach_intent(preview);
+        }
         let empty = || bigip_adaptor::observed(&self.device.authority, vec![]);
-        match self.device.adaptor.appliance(&self.device.authority) {
+        let preview = match self.device.adaptor.appliance(&self.device.authority) {
             Ok(appliance) => match self.baseline.clone().map_or_else(empty, Ok) {
                 Ok(baseline) => {
                     let mut preview = appliance.preview(&baseline, &self.edits);
@@ -1186,7 +2068,8 @@ impl Transaction {
                 preview.blockers.push(error.problem().clone());
                 preview
             }
-        }
+        };
+        self.attach_intent(preview)
     }
 
     /// Reads the footprint again, and checks the capability, the baseline and
@@ -1196,6 +2079,7 @@ impl Transaction {
     /// `stale` with the code `bigip.preview.changed` when a baseline changed;
     /// `unsupported` without a capability record.
     pub fn qualify(&mut self, call: &Call) -> Result<Preview, Error> {
+        self.check_typed_intent()?;
         let appliance = self.device.adaptor.appliance(&self.device.authority)?;
         // Ownership is read again at each qualify, so a claim that another
         // owner made after the preview stops the write.
@@ -1208,14 +2092,15 @@ impl Transaction {
                 self.load(call)?;
             }
             let preview = self.preview();
-            return Ok(appliance.qualify(call, &preview, &self.edits)?);
+            let qualified = appliance.qualify(call, &preview, &self.edits)?;
+            return Ok(self.attach_intent(qualified));
         };
         let stored = Preview::from_units(approved.clone());
         // A stored preview always qualifies against a fresh read. After a
         // change, `preview()` gives the new preview from that read.
         self.load(call)?;
         match appliance.qualify(call, &stored, &self.edits) {
-            Ok(fresh) => Ok(fresh),
+            Ok(fresh) => Ok(self.attach_intent(fresh)),
             Err(problem) => {
                 if problem.class == Class::Stale {
                     self.approved = None;
@@ -1231,7 +2116,7 @@ impl Transaction {
     #[must_use]
     pub fn stored(&self) -> Json {
         let preview = match &self.approved {
-            Some(units) => Preview::from_units(units.clone()),
+            Some(units) => self.attach_intent(Preview::from_units(units.clone())),
             None => self.preview(),
         }
         .to_json();
@@ -1267,8 +2152,11 @@ impl Transaction {
             .device
             .adaptor
             .with_executor(&self.device.authority, |e| {
-                Ok(e.audit(self.audit)
-                    .admit(&self.request_id, &preview, &self.edits)?)
+                Ok(e.audit(self.audit).for_owner(self.owner.as_deref()).admit(
+                    &self.request_id,
+                    &preview,
+                    &self.edits,
+                )?)
             })?;
         let run = Run {
             adaptor: self.device.adaptor.clone(),
@@ -1334,6 +2222,15 @@ impl Transaction {
     /// `unsupported` for a change without a switch, the problem of a lock or
     /// a step before the switch, or the errors of `submit`.
     pub fn prepare(&mut self, call: &Call) -> Result<Prepared, Error> {
+        self.prepare_with_admission(call, None, |_| Ok(()))
+    }
+
+    fn prepare_with_admission(
+        &mut self,
+        call: &Call,
+        estate: Option<&str>,
+        admitted: impl FnOnce(&RunRef) -> Result<(), Error>,
+    ) -> Result<Prepared, Error> {
         if self.run.is_some() {
             return Err(Problem::new(
                 Class::Conflict,
@@ -1353,10 +2250,12 @@ impl Transaction {
             .device
             .adaptor
             .with_executor(&self.device.authority, |e| {
-                let id =
-                    e.audit(self.audit)
-                        .prepare(&self.request_id, &preview, &self.edits, limit)?;
-                let record = e.drive(call, &id)?;
+                let id = e
+                    .audit(self.audit)
+                    .for_owner(self.owner.as_deref())
+                    .prepare(&self.request_id, &preview, &self.edits, limit)?;
+                admitted(&id)?;
+                let record = e.for_estate(estate).drive(call, &id)?;
                 Ok((id, record))
             })?;
         let run = Run {
@@ -1374,7 +2273,7 @@ impl Transaction {
             )
             .into());
         }
-        Ok(Prepared::new(run, preview))
+        Ok(Prepared::new(run, preview, estate))
     }
 }
 
@@ -1386,6 +2285,7 @@ impl Transaction {
 pub struct Prepared {
     run: Run,
     preview: Preview,
+    estate: Option<String>,
     keeper: Option<Keeper>,
 }
 
@@ -1396,10 +2296,11 @@ struct Keeper {
 }
 
 impl Prepared {
-    fn new(run: Run, preview: Preview) -> Self {
+    fn new(run: Run, preview: Preview, estate: Option<&str>) -> Self {
+        let estate = estate.map(str::to_owned);
         let stop = Arc::new((std::sync::Mutex::new(false), std::sync::Condvar::new()));
         let thread = {
-            let (run, stop) = (run.clone(), Arc::clone(&stop));
+            let (run, stop, estate) = (run.clone(), Arc::clone(&stop), estate.clone());
             std::thread::spawn(move || {
                 let every = std::time::Duration::from_secs(bigip_execution::LOCK_SECONDS / 4);
                 let (flag, wake) = &*stop;
@@ -1412,9 +2313,10 @@ impl Prepared {
                     if *stopped {
                         return;
                     }
-                    let kept = run
-                        .adaptor
-                        .with_executor(&run.authority, |e| Ok(e.keep(&Call::new(), &run.id)?));
+                    let kept = run.adaptor.with_executor(&run.authority, |e| {
+                        Ok(e.for_estate(estate.as_deref())
+                            .keep(&Call::new(), &run.id)?)
+                    });
                     if kept.is_ok_and(|r| r.state != RunState::Prepared) {
                         return;
                     }
@@ -1424,6 +2326,7 @@ impl Prepared {
         Self {
             run,
             preview,
+            estate,
             keeper: Some(Keeper { stop, thread }),
         }
     }
@@ -1458,10 +2361,10 @@ impl Prepared {
     /// the switch fail as a whole.
     pub fn commit(mut self, call: &Call) -> Result<CommitOutcome, Error> {
         self.stop_keeper();
-        let record = self
-            .run
-            .adaptor
-            .with_executor(&self.run.authority, |e| Ok(e.proceed(call, &self.run.id)?))?;
+        let record = self.run.adaptor.with_executor(&self.run.authority, |e| {
+            Ok(e.for_estate(self.estate.as_deref())
+                .proceed(call, &self.run.id)?)
+        })?;
         outcome_of(&self.run.adaptor, &self.run.authority, &record)
     }
 
@@ -1473,7 +2376,11 @@ impl Prepared {
     /// The problem of the journal.
     pub fn stop(mut self) -> Result<RunStatus, Error> {
         self.stop_keeper();
-        self.run.stop()
+        self.run.adaptor.with_executor(&self.run.authority, |e| {
+            Ok(e.for_estate(self.estate.as_deref())
+                .stop(&self.run.id)?
+                .into())
+        })
     }
 }
 
@@ -1700,10 +2607,44 @@ impl CommitOutcome {
             )
             .into());
         }
+        if self.run.adaptor.0.store.estates()?.iter().any(|estate| {
+            estate.participants.iter().any(|participant| {
+                participant.sync.is_some()
+                    && participant.authority == self.run.authority
+                    && (participant.run.as_deref() == Some(&self.run.id.0)
+                        || participant.retries.contains(&self.run.id.0)
+                        || participant.revert.as_deref() == Some(&self.run.id.0))
+            })
+        }) {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.revert.unit",
+                "a ConfigSync participant requires a coordinated group revert",
+            )
+            .into());
+        }
+        self.inverse_draft()?.commit(call)
+    }
+
+    /// Builds the inverse without qualifying, admitting, or driving a run.
+    ///
+    /// The request ID is stable for the source run. A coordinator must review
+    /// the draft against the forward readback and persist this exact inverse
+    /// run's admission before allowing a drive. Recover an admitted inverse
+    /// by its recorded run ID when its effect is uncertain.
+    fn inverse_draft(&self) -> Result<Transaction, Error> {
         let record = self
             .run
             .adaptor
             .with_executor(&self.run.authority, |e| Ok(e.status(&self.run.id)?))?;
+        if record.state != RunState::Committed {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.revert.not-owned",
+                "this run did not commit, so it owns nothing to revert",
+            )
+            .into());
+        }
         // Every unit up to the last committed one, the last first. A unit
         // of an apply cycle that only applies has no operations: the plan of
         // the inverse edits makes its own apply.
@@ -1720,6 +2661,7 @@ impl CommitOutcome {
         let mut tx = device.transaction(Some(&format!("revert-{}", record.id)));
         tx.irreversible = self.irreversible;
         tx.ordered = self.ordered;
+        tx.owner = record.owner;
         for unit in committed.iter().rev() {
             let unit = Unit::from_json(unit)?;
             // A switch of several units: the joined units, the last first.
@@ -1731,7 +2673,19 @@ impl CommitOutcome {
                 }
             }
         }
-        tx.commit(call)
+        tx.creation_claims = match record.creation_claims {
+            Some(bigip_adaptor::CreationClaims::Create) => {
+                Some(bigip_adaptor::CreationClaims::Release { run: record.id })
+            }
+            Some(bigip_adaptor::CreationClaims::Release { .. }) => {
+                Some(bigip_adaptor::CreationClaims::Create)
+            }
+            None => None,
+        };
+        if tx.creation_claims.is_some() {
+            tx.bind_intent();
+        }
+        Ok(tx)
     }
 }
 
@@ -1798,6 +2752,38 @@ impl Estate {
         &self.adaptor
     }
 
+    /// Audits one expected `ConfigSync` commit against every named peer.
+    ///
+    /// # Errors
+    /// An invalid audit request or a problem from any peer.
+    pub fn audit_config_sync(
+        &self,
+        call: &Call,
+        audit: &crate::baseline::ha::GroupAudit,
+    ) -> Result<crate::baseline::ha::Convergence, Error> {
+        audit.inspect(|authority, group| {
+            self.adaptor
+                .device(authority)?
+                .config_sync_group(call, group)
+        })
+    }
+
+    /// Previews one manual `ConfigSync` push from an explicitly named writer.
+    ///
+    /// # Errors
+    /// Invalid topology or revision, or the problem of reading a peer.
+    pub fn preview_config_sync(
+        &self,
+        call: &Call,
+        intent: &crate::baseline::ha::GroupSync,
+    ) -> Result<crate::baseline::ha::SyncPreview, Error> {
+        intent.preview(|authority, group| {
+            self.adaptor
+                .device(authority)?
+                .config_sync_group(call, group)
+        })
+    }
+
     /// The transaction of one stage of a release.
     #[must_use]
     pub fn transaction(&self, release: &str, stage: &Stage) -> EstateTransaction {
@@ -1806,6 +2792,8 @@ impl Estate {
             release: release.into(),
             stage: stage.clone(),
             transactions: vec![],
+            workload_scope: None,
+            sync_groups: BTreeMap::new(),
             policy: ReleasePolicy::default(),
         }
     }
@@ -1819,9 +2807,24 @@ pub struct EstateTransaction {
     release: String,
     stage: Stage,
     transactions: Vec<Transaction>,
+    workload_scope: Option<String>,
+    sync_groups: BTreeMap<String, bigip_execution::estate::SyncParticipant>,
 }
 
 impl EstateTransaction {
+    pub(crate) fn runs_on_caller(&self) -> bool {
+        self.stage
+            .devices
+            .iter()
+            .chain(self.estate.paths.iter().map(|path| &path.dns))
+            .chain(
+                self.sync_groups
+                    .values()
+                    .flat_map(|group| group.before.peers.keys()),
+            )
+            .any(|authority| self.estate.adaptor.place(authority) == Place::Caller)
+    }
+
     /// Applies the same edits to each device of the stage.
     ///
     /// # Errors
@@ -1838,6 +2841,142 @@ impl EstateTransaction {
             transactions.push(tx);
         }
         self.transactions = transactions;
+        self.workload_scope = None;
+        Ok(())
+    }
+
+    /// Drafts the native workload for each authority selected by this stage.
+    ///
+    /// The stage order is retained. The compiled plans may contain other
+    /// authorities for later stages. This call does no I/O.
+    ///
+    /// # Errors
+    /// The stage is empty, names an authority more than once, lacks a matching
+    /// workload or device, or already has a submitted participant.
+    pub fn use_workload(
+        &mut self,
+        workloads: &BTreeMap<String, crate::application::native::Workload>,
+    ) -> Result<(), Error> {
+        self.draft_workload(workloads, None)
+    }
+
+    /// Drafts a workload stage bound to a host's management connection scope.
+    ///
+    /// The scope is included in the journal's intent digest. Use the same
+    /// scope to read or recover the stage through the draft.
+    ///
+    /// # Errors
+    /// The stage is invalid or already has a submitted participant.
+    pub fn use_scoped_workload(
+        &mut self,
+        workloads: &BTreeMap<String, crate::application::native::Workload>,
+        scope: String,
+        accept_irreversible: bool,
+    ) -> Result<(), Error> {
+        self.draft_workload(workloads, Some(scope))?;
+        if accept_irreversible {
+            for tx in &mut self.transactions {
+                tx.accept_irreversible();
+            }
+        }
+        Ok(())
+    }
+
+    /// Whether this stage is bound to an explicit management scope.
+    #[must_use]
+    pub fn has_workload_scope(&self) -> bool {
+        self.workload_scope.is_some()
+    }
+
+    fn draft_workload(
+        &mut self,
+        workloads: &BTreeMap<String, crate::application::native::Workload>,
+        scope: Option<String>,
+    ) -> Result<(), Error> {
+        if self.transactions.iter().any(|tx| tx.run.is_some()) {
+            return Err(Problem::new(
+                Class::Conflict,
+                "bigip.prepare.submitted",
+                "the transaction was submitted already",
+            )
+            .into());
+        }
+        let mut distinct = std::collections::BTreeSet::new();
+        if self.stage.devices.is_empty() || !self.stage.devices.iter().all(|a| distinct.insert(a)) {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.estate.violations",
+                "a native workload stage needs distinct device authorities",
+            )
+            .into());
+        }
+        let transactions = self
+            .stage
+            .devices
+            .iter()
+            .map(|authority| {
+                let workload = workloads.get(authority).ok_or_else(|| {
+                    Problem::new(
+                        Class::Invalid,
+                        "bigip.estate.violations",
+                        format!("the native workload has no plan for {authority}"),
+                    )
+                })?;
+                let device = self.estate.adaptor.device(authority)?;
+                device.workload(
+                    workload,
+                    Some(&format!("{}/{}/{authority}", self.release, self.stage.name)),
+                )
+            })
+            .collect::<Result<_, Error>>()?;
+        self.transactions = transactions;
+        self.workload_scope = scope;
+        Ok(())
+    }
+
+    /// The journal ID of this release and stage, available before prepare.
+    #[must_use]
+    pub fn id(&self) -> String {
+        bigip_execution::estate::EstateRecord::id_for(&self.release, &self.stage.name)
+    }
+
+    /// Copies a device draft into its participant while retaining the stage request ID.
+    /// The baseline is reloaded by the estate. An approved preview still requires
+    /// qualification against fresh evidence.
+    ///
+    /// # Errors
+    /// The draft belongs to another adaptor or authority, or prepare already admitted a run.
+    pub fn use_draft(&mut self, draft: &Transaction) -> Result<(), Error> {
+        if draft.run.is_some() || self.transactions.iter().any(|tx| tx.run.is_some()) {
+            return Err(Problem::new(
+                Class::Conflict,
+                "bigip.prepare.submitted",
+                "the transaction was submitted already",
+            )
+            .into());
+        }
+        let authority = draft.device.authority();
+        if !Arc::ptr_eq(&self.estate.adaptor.0, &draft.device.adaptor.0) {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.estate.violations",
+                "the participant draft belongs to another adaptor",
+            )
+            .into());
+        }
+        let tx = self
+            .transactions
+            .iter_mut()
+            .find(|tx| tx.device.authority() == authority)
+            .ok_or_else(|| {
+                Problem::new(
+                    Class::Invalid,
+                    "bigip.estate.violations",
+                    format!("{authority} has no draft in this stage"),
+                )
+            })?;
+        draft.check_typed_intent()?;
+        tx.copy_draft_from(draft);
         Ok(())
     }
 
@@ -1847,13 +2986,25 @@ impl EstateTransaction {
     /// # Errors
     /// `invalid` with each violation, or the problem of a load.
     pub fn preview(&mut self, call: &Call) -> Result<Vec<(String, Preview)>, Error> {
+        Ok(self.preview_with_sync(call)?.participants)
+    }
+
+    /// Loads the participant previews and retains the `ConfigSync` evidence
+    /// verified for the same preview call.
+    /// # Errors
+    /// A group disagrees, a baseline cannot be loaded or an estate rule fails.
+    pub fn preview_with_sync(&mut self, call: &Call) -> Result<EstatePreview, Error> {
+        let config_sync = self.preview_sync_groups(call)?;
         let mut out = Vec::new();
         let mut violations = Vec::new();
         for tx in &mut self.transactions {
             tx.load(call)?;
             let preview = tx.preview();
             for (name, rule) in &self.estate.rules {
-                if let Err(reason) = rule(&tx.device.authority, &preview) {
+                call.check()?;
+                let decision = rule(&tx.device.authority, &preview);
+                call.check()?;
+                if let Err(reason) = decision {
                     violations.push(format!("{name} on {}: {reason}", tx.device.authority));
                 }
             }
@@ -1867,6 +3018,9 @@ impl EstateTransaction {
             )
             .into());
         }
-        Ok(out)
+        Ok(EstatePreview {
+            participants: out,
+            config_sync,
+        })
     }
 }

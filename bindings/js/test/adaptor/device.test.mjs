@@ -5,6 +5,8 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
+import * as asyncApi from "../../index.mjs";
+import * as syncApi from "../../sync/index.mjs";
 import { BigipError, Connection, InvalidError, isBigipError, isRetryable } from "../../index.mjs";
 import { skip, POOL, WEB1, WEB2, fixture, open } from "./lab.mjs";
 
@@ -53,3 +55,71 @@ test("a closed adaptor refuses a device", { skip }, async () => {
   assert.throws(() => adaptor.device("east-a"), { code: "bigip.adaptor.closed" });
   assert.throws(() => Connection.exchange({}), TypeError);
 });
+
+for (const [form, api] of [["async", asyncApi], ["sync", syncApi]]) {
+  test(`the ${form} statistics facet joins tmctl rows and keeps exact counters`, { skip }, async () => {
+    let shellCalls = 0;
+    const connection = api.Connection.exchange({ send(request) {
+      let body;
+      switch (request.target) {
+      case "/mgmt/tm/ltm/virtual/~P~service?expandSubcollections=true":
+        assert.equal(request.method, "GET");
+        body = { fullPath: "/P/service", generation: 9 };
+        break;
+      case "/mgmt/tm/auth/user/stat-reader":
+        assert.equal(request.method, "GET");
+        body = { partitionAccess: [{ name: "all-partitions", role: "admin" }] };
+        break;
+      case "/mgmt/tm/util/bash":
+        assert.equal(request.method, "POST");
+        ++shellCalls;
+        body = { kind: "tm:util:bash:runstate", commandResult: [
+          "name,clientside.pkts_in,clientside.pkts_out", "/P/service,9007199254740993,bad", "/P/unseen,1,2",
+          "__bigip_shell_status=0", "",
+        ].join("\n") };
+        break;
+      default: assert.fail(`unexpected route ${request.target}`);
+      }
+      return { status: 200, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+    } }).withAccount("stat-reader");
+    const rest = new api.RestDriver(connection);
+    const tmctl = new api.TmctlDriver(api.Connection.shellOverRest(connection));
+    const adaptor = await api.Adaptor.open({ "east-a": [tmctl, rest], "east-b": rest });
+    try {
+      const device = adaptor.device("east-a");
+      const other = adaptor.device("east-b");
+      const kind = "ltm/virtual";
+      const view = await device.load({ keys: [device.key(kind, "/P/service")] });
+      assert.throws(() => device.statistics({}, kind), TypeError);
+      if (form === "async") {
+        await assert.rejects(other.statistics(view, kind), { code: "bigip.key.invalid" });
+        const controller = new AbortController();
+        const reason = new Error("no read");
+        controller.abort(reason);
+        await assert.rejects(device.statistics(view, kind, { signal: controller.signal }), error => error === reason);
+      } else {
+        assert.throws(() => other.statistics(view, kind), { code: "bigip.key.invalid" });
+      }
+      assert.equal(shellCalls, 0);
+
+      const wait = form === "async" ? { signal: AbortSignal.timeout(10_000) } : { timeout: 10_000 };
+      const pending = device.statistics(view, kind, wait);
+      assert.equal(pending instanceof Promise, form === "async");
+      const facet = await pending;
+      assert.equal(facet.authority, "east-a");
+      assert.equal(facet.samples.length, 1);
+      const [sample] = facet.samples;
+      assert.deepEqual(sample.object, { kind, name: "/P/service", parent: null });
+      assert.equal(sample.source, "tmctl");
+      assert.equal(sample.values[`${kind}#clientside.pkts-in`], 9_007_199_254_740_993n);
+      assert.equal(sample.timeUnixNs, null);
+      assert.equal(sample.epoch, null);
+      assert.equal(facet.unjoined.length, 1);
+      assert.equal(facet.refused[0].text, "bad");
+      assert.ok(Object.isFrozen(sample.values));
+      assert.equal(shellCalls, 1);
+    } finally {
+      await adaptor.close();
+    }
+  });
+}

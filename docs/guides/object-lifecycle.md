@@ -1,6 +1,6 @@
 # Checked object lifecycle
 
-[Stack manual](README.md) · [Lifecycle API](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/lifecycle/index.html) · [Managed appliance](managed-appliance.md)
+[Stack manual](README.md) · [Lifecycle API](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/estate/lifecycle/index.html) · [Managed appliance](managed-appliance.md)
 
 Lifecycle translates the desired state and the observations into one planned
 transition of an object. Each transition carries the exact observation that it
@@ -34,7 +34,7 @@ appliance layer finds an edit that is already satisfied before submission.
 
 Other collections can use operations for each entry or a replacement of the
 full list. Qualify the operation shape for each kind, version and driver.
-[Attachment planner](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/appliance/struct.Appliance.html#method.plan_attachment_edit)
+[Transaction preview](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/blocking/struct.Transaction.html#method.preview)
 
 ## Preview the forward and inverse operations
 
@@ -77,16 +77,13 @@ submit again.
 
 | Outcome | Meaning |
 | --- | --- |
-| `Unchanged` | The first read already matched the request. |
-| `Applied` | The change is complete and verified. |
-| `Reconciled` | The readback matches after a submission, but the final status of the transaction is not available. |
-| `Superseded` | The transaction is complete, but the readback is different. |
+| `Committed` | An attempt of this run committed. |
+| `Satisfied` | Readback matches the requested state. The run has no attributed commit or new ownership. |
+| `InDoubt` | The run may have had an effect. Use the existing run to recover it. |
+| `LostRace` | An attempt from another run won. |
 
 Keep the original diagnostic, even if compensation also has an error.
-[Appliance outcomes](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/appliance/enum.Outcome.html)
+[Commit outcomes](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/blocking/struct.CommitOutcome.html) · [Run states](../../crates/execution/src/lib.rs)
 
-The qualification table for production keeps native writes disabled. The
-[scripted appliance tests](../../crates/bigip-device/tests/appliance.rs) show
-a conflict, a role denial, a compile failure, a cancellation and a commit
-recovery. They use isolated fixture capabilities. For a full rollback
+For a full rollback
 rehearsal, use the [application fixture](application.md#rehearse-a-canary).

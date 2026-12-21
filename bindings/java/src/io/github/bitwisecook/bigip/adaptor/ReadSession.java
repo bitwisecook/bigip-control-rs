@@ -22,25 +22,18 @@ import io.github.bitwisecook.bigip.model.Endpoint;
 import io.github.bitwisecook.bigip.profile.ConnectionSample;
 import io.github.bitwisecook.bigip.profile.RuleTiming;
 import io.github.bitwisecook.bigip.profile.TimingSample;
-import io.github.bitwisecook.bigip.secret.SecretException;
-import io.github.bitwisecook.bigip.secret.SecretResolver;
-import io.github.bitwisecook.bigip.secret.SecretState;
-import io.github.bitwisecook.bigip.secret.SecretToken;
 import io.github.bitwisecook.bigip.transport.Exchange;
 import io.github.bitwisecook.bigip.transport.NativeExchange;
 import io.github.bitwisecook.bigip.transport.NativeHandle;
 import io.github.bitwisecook.bigip.transport.RestResponse;
-import io.github.bitwisecook.bigip.transport.SessionWriter;
 
 /**
- * Connection that reads a device. Only {@link #writeSecret} changes it. The session uses native
+ * Connection that reads a device. The session uses native
  * memory, thus use it in a try-with-resources statement.
  */
 public final class ReadSession implements AutoCloseable, Estate.Reader {
     private final NativeHandle handle;
     private final Cleaner.Cleanable cleanable;
-    /** Null if the session has no resolver. */
-    private final SessionWriter writer;
 
     NativeHandle estateHandle() { return handle; }
 
@@ -77,8 +70,7 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
      */
     public record Observation(State state, Optional<Archive.Fields> value, Optional<String> revision) {}
 
-    private ReadSession(long pointer, SessionWriter writer) {
-        this.writer = writer;
+    private ReadSession(long pointer) {
         this.handle = new NativeHandle(pointer, Archive.Native::freeSession);
         this.cleanable = NativeHandle.CLEANER.register(this, handle);
     }
@@ -113,51 +105,25 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
     @Deprecated(since = "0.2.0", forRemoval = true)
     public static ReadSession openSsh(String host, String username, String password, Path knownHosts, int port)
         throws IOException {
-        return makeSsh(host, username, password, knownHosts, port, null);
+        return makeSsh(host, username, password, knownHosts, port);
     }
 
-    /**
-     * Makes a tmsh session over SSH that can write secrets. The connection opens at the first read.
-     *
-     * @param host management address or DNS name
-     * @param username SSH account
-     * @param password SSH password
-     * @param knownHosts path of an OpenSSH known-hosts file, which must contain the
-     *     host key
-     * @param port SSH port, from 1 to 65535
-     * @param secrets resolver for {@link #writeSecret}
-     * @return the session
-     * @throws IOException if the library cannot make the session
-     * @deprecated Use {@link Adaptor#open(java.util.Map, Providers)} with a driver of
-     *     {@link io.github.bitwisecook.bigip.driver} for each authority, and
-     *     {@code adaptor.device(authority)} with {@code device.load}. Errors are the unchecked
-     *     {@link io.github.bitwisecook.bigip.errors.BigipException}. This method goes in a later
-     *     minor version.
-     */
-    @Deprecated(since = "0.2.0", forRemoval = true)
-    public static ReadSession openSsh(String host, String username, String password, Path knownHosts, int port,
-                                      SecretResolver secrets) throws IOException {
-        return makeSsh(host, username, password, knownHosts, port, Objects.requireNonNull(secrets, "secrets"));
-    }
-
-    private static ReadSession makeSsh(String host, String username, String password, Path knownHosts, int port,
-                                       SecretResolver secrets) throws IOException {
+    private static ReadSession makeSsh(String host, String username, String password, Path knownHosts, int port) throws IOException {
         if (port < 1 || port > 65535) throw new IllegalArgumentException("Invalid SSH port");
         byte[] secret = NativeText.encode(password, "password");
         try {
             long pointer = Archive.Native.openSsh(NativeText.encode(host, "host"),
                 NativeText.encode(username, "username"), secret,
                 NativeText.encode(knownHosts.toString(), "known-hosts path"), port);
-            return own(pointer, secrets == null ? null
-                : SecretWriter.ssh(secrets, host, username, password, knownHosts, port));
+            return own(pointer);
         } finally {
             Arrays.fill(secret, (byte) 0);
         }
     }
 
-    private static ReadSession own(long pointer, SessionWriter writer) {
+    private static ReadSession own(long pointer) {
         try {
-            return new ReadSession(pointer, writer);
+            return new ReadSession(pointer);
         } catch (RuntimeException | Error failure) {
             Archive.Native.freeSession(pointer);
             throw failure;
@@ -215,32 +181,7 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
     @Deprecated(since = "0.2.0", forRemoval = true)
     public static ReadSession openRest(String host, String username, String password, int port, boolean verifyTls)
         throws IOException {
-        return openHttps(host, username, password, port, verifyTls, false, null);
-    }
-
-    /**
-     * Opens an iControl REST session that can write secrets. Each request has a limit of 30 seconds.
-     *
-     * {@snippet file="secret/BigipWriteSecret.java"}
-     *
-     * @param host management address or DNS name
-     * @param username BIG-IP account
-     * @param password account password
-     * @param port HTTPS port, from 1 to 65535
-     * @param verifyTls false disables the validation of the server certificate
-     * @param secrets resolver for {@link #writeSecret}
-     * @return the open session
-     * @throws IOException if the library cannot read the identity of the device
-     * @deprecated Use {@link Adaptor#open(java.util.Map, Providers)} with a driver of
-     *     {@link io.github.bitwisecook.bigip.driver} for each authority, and
-     *     {@code adaptor.device(authority)} with {@code device.load}. Errors are the unchecked
-     *     {@link io.github.bitwisecook.bigip.errors.BigipException}. This method goes in a later
-     *     minor version.
-     */
-    @Deprecated(since = "0.2.0", forRemoval = true)
-    public static ReadSession openRest(String host, String username, String password, int port, boolean verifyTls,
-                                       SecretResolver secrets) throws IOException {
-        return openHttps(host, username, password, port, verifyTls, false, Objects.requireNonNull(secrets, "secrets"));
+        return openHttps(host, username, password, port, verifyTls, false);
     }
 
     /**
@@ -295,11 +236,11 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
     @Deprecated(since = "0.2.0", forRemoval = true)
     public static ReadSession openTmshOverRest(String host, String username, String password,
                                               int port, boolean verifyTls) throws IOException {
-        return openHttps(host, username, password, port, verifyTls, true, null);
+        return openHttps(host, username, password, port, verifyTls, true);
     }
 
     private static ReadSession openHttps(String host, String username, String password, int port,
-                                         boolean verifyTls, boolean tmsh, SecretResolver secrets)
+                                         boolean verifyTls, boolean tmsh)
         throws IOException {
         if (port < 1 || port > 65535) throw new IllegalArgumentException("Invalid HTTPS port");
         byte[] address = NativeText.encode(host, "host");
@@ -307,8 +248,7 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
         byte[] secret = NativeText.encode(password, "password");
         try {
             return own(tmsh ? Archive.Native.openTmshOverRest(address, account, secret, port, verifyTls) :
-                Archive.Native.openRest(address, account, secret, port, verifyTls),
-                secrets == null ? null : SecretWriter.rest(secrets, host, username, password, port, verifyTls));
+                Archive.Native.openRest(address, account, secret, port, verifyTls));
         } finally {
             Arrays.fill(secret, (byte) 0);
         }
@@ -323,23 +263,7 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
      * @throws IOException if the library cannot read the identity of the device
      */
     public static ReadSession open(Exchange exchange) throws IOException {
-        return own(NativeExchange.open(Objects.requireNonNull(exchange, "exchange")), null);
-    }
-
-    /**
-     * Opens a session that uses your exchange and can write secrets.
-     *
-     * {@snippet file="transport/BigipDriver.java"}
-     *
-     * @param exchange exchange. It gets the value of a secret in the body of a request
-     * @param secrets resolver for {@link #writeSecret}
-     * @return the open session
-     * @throws IOException if the library cannot read the identity of the device
-     */
-    public static ReadSession open(Exchange exchange, SecretResolver secrets) throws IOException {
-        Objects.requireNonNull(exchange, "exchange");
-        Objects.requireNonNull(secrets, "secrets");
-        return own(NativeExchange.open(exchange), new NativeExchange(exchange, secrets));
+        return own(NativeExchange.open(Objects.requireNonNull(exchange, "exchange")));
     }
 
     /** Returns the native session for one call. */
@@ -347,44 +271,6 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
         if (handle.pointer == 0) throw new IllegalStateException("Read session is closed");
         NativeExchange.forget();
         return handle.pointer;
-    }
-
-    /**
-     * Writes a secret to one field of an object that exists. Only the driver gets the value, from the
-     * resolver of the session, and then overwrites it. This reads the field again, and makes sure that
-     * the device encrypted the value. It does not save the configuration.
-     *
-     * <p>If the session has an {@link Exchange}, that exchange sends the change. Other sessions make a
-     * connection of their own with the bigip-control-bridge program, which must be on PATH. The
-     * program gets the value on its standard input.
-     *
-     * {@snippet file="secret/BigipWriteSecret.java"}
-     *
-     * @param component name of the component, such as {@code ltm monitor http}
-     * @param object full path of the object
-     * @param field name of the field, such as {@code password}
-     * @param token secret
-     * @return how the device shows the field
-     * @throws SecretException if the value is not available or is not on the device
-     * @throws IOException if the field is not for a secret, or the connection fails
-     * @throws InterruptedException if another thread interrupts the write. The device possibly has the
-     *     value, so read the object before you write again
-     * @throws IllegalStateException if the session is closed
-     * @deprecated Set the field to a token in a transaction: {@link Draft#secret}, with the resolver
-     *     of {@link Providers#secrets(SecretResolver)}. This method goes in a later minor version.
-     */
-    @Deprecated(since = "0.2.0", forRemoval = true)
-    public SecretState writeSecret(String component, String object, String field, SecretToken token)
-        throws IOException, InterruptedException {
-        Objects.requireNonNull(token, "token");
-        synchronized (handle) {
-            if (handle.pointer == 0) throw new IllegalStateException("Read session is closed");
-            if (writer == null) {
-                throw new SecretException(SecretException.Reason.NO_RESOLVER,
-                    token + " needs a session with a secret resolver", null);
-            }
-            return writer.write(component, object, field, token);
-        }
     }
 
     /**
@@ -783,6 +669,5 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
     @Override public void close() {
         handle.run();
         cleanable.clean();
-        if (writer != null) writer.close();
     }
 }

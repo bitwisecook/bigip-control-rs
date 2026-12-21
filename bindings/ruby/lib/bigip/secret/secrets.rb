@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 module BigIP
-  # A secret is not available or is not on the device. The message never has the value.
+  # A secret is not available. The message never has the value.
   class SecretError < StandardError
     # Why, as a symbol:
     #
@@ -15,11 +15,6 @@ module BigIP
     # [:not_allowed] The source does not permit this application to use this location.
     # [:invalid_location] The location has an empty, "." or ".." part.
     # [:invalid_token] The token has text that is not permitted.
-    # [:not_written] The driver did not send the change.
-    # [:refused] The device refused the change.
-    # [:uncertain] The device possibly has the value. Read the object before you write again.
-    # [:unconfirmed] The device accepted the value, but the read after the write failed.
-    # [:not_encrypted] The device shows the value as clear text. Replace the secret at its source.
     attr_reader :reason
 
     def initialize(reason, message)

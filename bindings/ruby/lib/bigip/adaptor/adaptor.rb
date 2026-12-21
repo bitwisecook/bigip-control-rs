@@ -36,12 +36,12 @@ module BigIP
 
   # An open adaptor. Adaptor.open gives it.
   class Adaptor
-    # Opens an adaptor. The drivers are a Hash from each authority to a RestDriver, a TmshDriver
-    # or an ArchiveDriver, or to an Array of them in order. A read uses the next driver only when
+    # Opens an adaptor. The drivers are a Hash from each authority to a configuration driver,
+    # an ArchiveDriver, or an Array of live drivers in order. A configuration read uses the next driver only when
     # the one before it did not send. A write goes through the first driver that carries the whole
     # change. When no driver carries it, it runs as ordered groups, which need
-    # Transaction#accept_ordered. An Array holds only REST and tmsh drivers: else this raises
-    # InvalidError, code bigip.adaptor.drivers. Two keys with the same name raise InvalidError,
+    # Transaction#accept_ordered. A live Array may include TmctlDriver alongside REST and tmsh drivers.
+    # Two keys with the same name raise InvalidError,
     # code bigip.adaptor.duplicate. Without providers, the journal is in memory. Raises LoadError
     # if the gem has no native module for this Ruby.
     def self.open(drivers, providers: nil)
@@ -72,11 +72,11 @@ module BigIP
 
     def self.native_driver(driver)
       case driver
-      when RestDriver, TmshDriver, ArchiveDriver then driver.to_native
+      when RestDriver, TmshDriver, TmctlDriver, ArchiveDriver then driver.to_native
       when TmuiDriver
         raise TypeError, "a TmuiDriver goes to the tmui: option of RestDriver or TmshDriver"
       else
-        raise TypeError, "an authority takes a RestDriver, a TmshDriver, an ArchiveDriver or an Array of them, " \
+        raise TypeError, "an authority takes a RestDriver, TmshDriver, TmctlDriver, ArchiveDriver or an Array of them, " \
                          "not #{driver.class}"
       end
     end

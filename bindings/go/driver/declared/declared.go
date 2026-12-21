@@ -286,7 +286,7 @@ type DeclarationError struct {
 func (err *DeclarationError) Unwrap() error { return err.APIError }
 
 func invalidDeclaration(reason, field, value, message string) error {
-	failure := &bigip.APIError{Code: "invalid_request", Message: fmt.Sprintf("%q %s", value, message)}
+	failure := &bigip.APIError{Code: "bigip.protocol.invalid-request", Message: fmt.Sprintf("%q %s", value, message)}
 	return &DeclarationError{failure, reason, map[string]string{field: value}}
 }
 
@@ -424,7 +424,7 @@ type DeclaredRehearsal struct {
 // RehearseDeclared runs a plan on a device in memory, with the requests and
 // checks of a real one. It does not connect to a device. The device accepts
 // every declaration, so this does not prove that a BIG-IP device does the same.
-// The errors are the same as those of adaptor.Adaptor.ApplyDeclared.
+// Use DeclaredApplyError to inspect a rehearsal failure.
 func RehearseDeclared(
 	ctx context.Context, client bigip.Client, plan DeclaredPlan, rehearsal DeclaredRehearsal,
 ) (AppliedDeclaration, error) {
@@ -436,11 +436,4 @@ func RehearseDeclared(
 	}{declaredInput{plan.Previous, plan.Desired}, rehearsal.Current, rehearsal.Fault}
 	err := client.Invoke(ctx, "declared_rehearse", input, &result)
 	return result, err
-}
-
-// DeclaredApplyOptions is the confirmation that a change needs.
-type DeclaredApplyOptions struct {
-	// OnlyWriter confirms that nothing else changes the application or its
-	// objects until the call returns.
-	OnlyWriter bool `json:"only_writer"`
 }

@@ -35,7 +35,7 @@ The model is the package `bigip-object` in the [bigip-conf-tree-rs](https://gith
 |---|---|
 | Views, drafts, references and links | `bigip-object` |
 | Configuration text to a view | `bigip_conf_tree::objects` |
-| LTM link rules, REST replies and the order of steps | `crates/bigip-model` now. The order from links goes to `bigip-object`, and the device rules to the planner, as the [layers](layers.md#how-the-code-moves) say. |
+| Order of steps | `bigip-object` orders links. `bigip-planner` applies the device rules, as the [layers](layers.md#how-the-code-moves) say. |
 | A device or an archive to a view | `bigip_control::load` |
 | Python | `bigip_control.model.objects`, `bigip_control.model.ltm` and `Adaptor.load` |
 | Go | `Adaptor.Load`, `View`, `Draft` and the `Ltm` types |
@@ -193,6 +193,7 @@ draft.check()
 | `add(spec)` | Adds a new object from a [spec](shared-catalogue.md#how-to-make-changes) of its kind, such as `ltm.PoolSpec(name, …)`, and returns its handle. This is the one way to add an object. |
 | `reviewed(object)` | Records that a person examined the names in the code or text of an object, and that the object does not use them |
 | `check()` | Returns every reason why the result is not valid |
+| `preview()` | Returns ordered steps and review items, or the evidence that blocks the order. It uses the loaded view. Rust imports `bigip_control::DraftPreview`. |
 
 `check` examines only the end result. The [order of steps](#the-order-of-steps) makes sure that each step on the way is also valid.
 

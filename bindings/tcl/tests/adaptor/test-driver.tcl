@@ -22,6 +22,96 @@ proc ::adaptor_test::resolve {lookup} {
     return dummy-one
 }
 
+proc ::adaptor_test::secret_request {lab mode request} {
+    variable secret_writes
+    variable secret_value
+    set body [encoding convertfrom utf-8 [dict get $request body]]
+    if {[dict get $request method] eq "PATCH" && [string match */~P~probe [dict get $request target]] &&
+        [dict exists [set fields [::json::json2dict $body]] password]} {
+        same [dict get $fields password] $secret_value "password on the transaction route"
+        incr secret_writes
+        switch -- $mode {
+            refused {
+                set json [::json::write object code 400 message [::json::write string "refused $secret_value"]]
+                return [dict create status 400 body [encoding convertto utf-8 $json]]
+            }
+            lost {error $secret_value}
+        }
+    }
+    if {$mode eq "clear" && $secret_writes != 0 && [dict get $request method] eq "GET" &&
+        [string match */~P~probe* [dict get $request target]]} {
+        set json [::json::write object \
+            kind [::json::write string tm:ltm:monitor:http:httpstate] \
+            name [::json::write string probe] partition [::json::write string P] \
+            fullPath [::json::write string /P/probe] generation 2 interval 5 \
+            password [::json::write string $secret_value]]
+        return [dict create status 200 body [encoding convertto utf-8 $json]]
+    }
+    $lab answer $request
+}
+
+proc ::adaptor_test::example_secret {lookup} {return $::adaptor_test::secret_value}
+proc ::adaptor_test::example_missing_secret {lookup} {throw {BIGIP SECRET not_found} "missing"}
+proc ::adaptor_test::example_invalid_secret {lookup} {return {$M$sealed}}
+proc ::adaptor_test::example_unexpected_secret {lookup} {
+    variable unexpected_lookups
+    incr unexpected_lookups
+    error "the resolver must not be used"
+}
+
+proc ::adaptor_test::a_secret_write_example_uses_the_native_transaction {root} {
+    package require json
+    package require json::write
+    source [file join $root bindings tcl examples secret write_secret.tcl]
+    variable secret_writes
+    variable secret_value {sentinel-é€}
+    variable unexpected_lookups 0
+    set token [::bigip::SecretToken new checkout-probe]
+    try {
+        foreach {mode verify resolver expect_write} {
+            success 1 example_secret 1
+            absent 1 example_missing_secret 0
+            invalid 1 example_invalid_secret 0
+            unverified 0 example_unexpected_secret 0
+            refused 1 example_secret 1
+            lost 1 example_secret 1
+            clear 1 example_secret 1
+        } {
+            set lab [fixture]
+            $lab add_monitor /P/probe 5
+            set secret_writes 0
+            set driver [exchange_driver [list ::adaptor_test::secret_request $lab $mode] -verify_tls $verify]
+            set adaptor [::bigip::Adaptor open [dict create east-a $driver] \
+                -providers [dict create secrets ::adaptor_test::$resolver]]
+            try {
+                set device [$adaptor device east-a]
+                if {$mode eq "success"} {
+                    same [commit_secret_field $device ltm/monitor/http /P/probe password $token] 1 committed
+                    same [$lab has_password /P/probe] 1 "password on the device"
+                    same [commit_secret_field $device ltm/monitor/http /P/probe password $token] 0 "same token"
+                } else {
+                    set options [refused {BIGIP} {
+                        commit_secret_field $device ltm/monitor/http /P/probe password $token
+                    }]
+                    if {$mode eq "clear"} {
+                        same [lindex [dict get $options -errorcode] 2] bigip.secret.not-encrypted "clear readback"
+                    }
+                    if {[string first sentinel [list $options $::errorInfo]] >= 0} {
+                        error "a transaction error exposed its secret"
+                    }
+                    same [$lab has_password /P/probe] [expr {$mode eq "clear"}] "password after $mode"
+                }
+                same $secret_writes $expect_write "password writes in $mode"
+                same $unexpected_lookups 0 "secret lookups on an unverified route"
+            } finally {
+                foreach object [list $adaptor $driver $lab] {$object destroy}
+            }
+        }
+    } finally {
+        $token destroy
+    }
+}
+
 proc ::adaptor_test::an_exchange_in_tcl_carries_a_secret {} {
     variable calls
     set plain [fixture]

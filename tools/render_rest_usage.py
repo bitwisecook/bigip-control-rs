@@ -95,8 +95,9 @@ def example_programs(path, method):
         packages=("net/url",) if virtual_list else (),
     )
     python = (
-        "import os\nfrom bigip_control import adaptor, transport\n\n"
-        f"appliance = adaptor.Adaptor(driver={python_driver()})\n"
+        "import os\nfrom bigip_control import Connection, Providers, RestDriver, adaptor\n\n"
+        'providers = Providers(credentials=lambda authority, account: os.environ["BIGIP_PASSWORD"])\n'
+        f"appliance = adaptor.Adaptor(driver={python_driver()}, providers=providers)\n"
         f"reply = appliance.rest[{json.dumps(path)}].{method.lower()}({python_options.removeprefix(', ')})\n"
         "print(reply.status, reply.content)"
     )

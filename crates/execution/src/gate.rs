@@ -5,9 +5,9 @@
 //!
 //! Units with separate conflict keys run at the same time, up to a limit for
 //! each appliance. A unit whose key another unit holds waits until that unit
-//! ends, then qualifies again against a fresh read. The gate is in one
-//! process: the lock on the device, for other processes, is a part of the
-//! virtual transaction.
+//! ends, then qualifies again against a fresh read. This gate is in one
+//! process. The file journal coordinates its participating executors across
+//! processes. Virtual transactions also use locks on the device.
 
 use std::collections::BTreeSet;
 use std::sync::{Condvar, Mutex, PoisonError};
@@ -25,6 +25,7 @@ const TICK: Duration = Duration::from_millis(100);
 #[derive(Debug, Default)]
 struct Held {
     running: usize,
+    exclusive: bool,
     keys: BTreeSet<String>,
 }
 
@@ -59,15 +60,38 @@ impl Gate {
     /// # Errors
     /// `cancelled` or `deadline` from the call, with nothing held.
     pub fn enter(&self, call: &Call, key: &str) -> Result<Pass<'_>, Problem> {
+        self.enter_scope(call, Some(key))
+    }
+
+    /// Waits for all writes on this appliance in this process, then holds the
+    /// gate for a device-wide operation.
+    ///
+    /// # Errors
+    /// `cancelled` or `deadline` from the call, with nothing held.
+    pub fn enter_exclusive(&self, call: &Call) -> Result<Pass<'_>, Problem> {
+        self.enter_scope(call, None)
+    }
+
+    fn enter_scope(&self, call: &Call, key: Option<&str>) -> Result<Pass<'_>, Problem> {
         let mut held = self.held.lock().unwrap_or_else(PoisonError::into_inner);
         loop {
             call.check().map_err(|p| p.operation("execution.gate"))?;
-            if held.running < self.limit && !held.keys.contains(key) {
+            let free = match key {
+                Some(key) => {
+                    !held.exclusive && held.running < self.limit && !held.keys.contains(key)
+                }
+                None => held.running == 0,
+            };
+            if free {
                 held.running += 1;
-                held.keys.insert(key.to_owned());
+                if let Some(key) = key {
+                    held.keys.insert(key.to_owned());
+                } else {
+                    held.exclusive = true;
+                }
                 return Ok(Pass {
                     gate: self,
-                    key: key.to_owned(),
+                    key: key.map(str::to_owned),
                 });
             }
             let wait = call.remaining().map_or(TICK, |left| left.min(TICK));
@@ -93,7 +117,7 @@ impl Gate {
 #[derive(Debug)]
 pub struct Pass<'a> {
     gate: &'a Gate,
-    key: String,
+    key: Option<String>,
 }
 
 impl Drop for Pass<'_> {
@@ -104,7 +128,11 @@ impl Drop for Pass<'_> {
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
         held.running = held.running.saturating_sub(1);
-        held.keys.remove(&self.key);
+        if let Some(key) = &self.key {
+            held.keys.remove(key);
+        } else {
+            held.exclusive = false;
+        }
         self.gate.freed.notify_all();
     }
 }
@@ -155,6 +183,27 @@ mod tests {
             .enter(&Call::within(Duration::from_millis(50)), "/P/web")
             .unwrap_err();
         assert_eq!(problem.class, Class::Deadline);
+        assert!(gate.enter(&Call::new(), "/P/api").is_ok());
+    }
+    #[test]
+    fn a_device_wide_write_waits_for_keys_and_blocks_new_writes() {
+        let gate = Gate::new(4);
+        let active = gate.enter(&Call::new(), "/P/web").unwrap();
+        assert_eq!(
+            gate.enter_exclusive(&Call::within(Duration::from_millis(5)))
+                .unwrap_err()
+                .class,
+            Class::Deadline
+        );
+        drop(active);
+        let exclusive = gate.enter_exclusive(&Call::new()).unwrap();
+        assert_eq!(
+            gate.enter(&Call::within(Duration::from_millis(5)), "/P/api")
+                .unwrap_err()
+                .class,
+            Class::Deadline
+        );
+        drop(exclusive);
         assert!(gate.enter(&Call::new(), "/P/api").is_ok());
     }
 }

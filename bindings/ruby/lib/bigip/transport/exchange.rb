@@ -67,10 +67,10 @@ module BigIP
   # exception is the +cause+ of the error, and its text is not in its message.
   #
   # The exchange needs the native module of this gem. It runs in the Ruby thread
-  # "bigip-callbacks" of the binding. ReadAdaptor#apply_declared needs a driver of the library.
+  # "bigip-callbacks" of the binding.
   class Exchange
     # The sender is an object with the method +call+, or the block. A subclass that has the
-    # method +call+ gives neither. The secrets are the resolver for ReadAdaptor#write_secret, as
+    # method +call+ gives neither. The secrets are the legacy connection resolver, as
     # in IControlRest. Raises LoadError if the gem has no native module for this Ruby.
     def initialize(sender = nil, secrets: nil, verifies_tls: false, &block)
       raise ArgumentError, "give an object with the method call, or a block, not both" if sender && block

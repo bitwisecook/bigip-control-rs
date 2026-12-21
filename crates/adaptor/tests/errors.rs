@@ -16,7 +16,7 @@ fn steps() -> Vec<Step> {
         bigip_driver_rest::steps::ALL,
         bigip_driver_tmsh::steps::ALL,
         bigip_driver_tmctl::steps::ALL,
-        bigip_driver_declared::steps::ALL,
+        bigip_adaptor::codec::declared::steps::ALL,
         bigip_driver_tmui::steps::ALL,
         bigip_transport_shell_over_rest::steps::ALL,
         bigip_adaptor::steps::ALL,

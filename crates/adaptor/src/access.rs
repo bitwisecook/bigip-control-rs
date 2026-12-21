@@ -13,7 +13,7 @@ use std::fmt;
 use std::sync::OnceLock;
 
 use bigip_call::{Advice, Call, Class, Problem};
-use bigip_driver_rest::{RestDriver, rest_name};
+use bigip_driver_rest::{RestDriver, routes::encode_object_name};
 use bigip_driver_tmsh::TmshDriver;
 use bigip_object::catalogue::{Catalogue, Part, Record};
 use bigip_planner::Operation;
@@ -385,6 +385,14 @@ impl Grants {
             .any(|role| role.drivers.contains(driver))
     }
 
+    /// Whether the device-wide role permits this statistics driver over a shell.
+    #[must_use]
+    pub fn shell_statistics_driver(&self, driver: &str) -> bool {
+        self.by_partition
+            .get(&Partition::All)
+            .is_some_and(|role| role.device_shell && role.drivers.contains(driver))
+    }
+
     /// Whether some role of the account can run a utility of the device,
     /// such as `files` or `ucs`.
     #[must_use]
@@ -685,7 +693,7 @@ impl Access {
         driver: &RestDriver<E>,
         account: AccountRef,
     ) -> Result<Self, Problem> {
-        let path = format!("/mgmt/tm/auth/user/{}", rest_name(&account.name));
+        let path = format!("/mgmt/tm/auth/user/{}", encode_object_name(&account.name));
         let user = driver.get(call, &path)?;
         let mut access = Self::from_rest(account, &user)?;
         access.evidence.push(Evidence {

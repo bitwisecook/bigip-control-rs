@@ -6,10 +6,14 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import {
   Adaptor, ArchiveDriver, Connection, Exchange, InvalidError, Providers, RestDriver, SecretToken, TmshDriver, TmuiDriver,
 } from "../../index.mjs";
+import { Adaptor as SyncAdaptor } from "../../sync/index.mjs";
 import { skip, POOL, WEB1, fixture, setRatio, rejectsWith } from "./lab.mjs";
 
 test("an async exchange of the program carries a secret from a resolver", { skip }, async () => {
@@ -105,7 +109,7 @@ test("a list of drivers reads and writes through its first driver", { skip }, as
   await adaptor.close();
 });
 
-test("a list of drivers takes only REST and tmsh", { skip }, async () => {
+test("a live list rejects an archive and a standalone tmui driver", { skip }, async () => {
   const lab = fixture();
   const mixed = [new RestDriver(Connection.fixture(lab)), new ArchiveDriver(Connection.bytes("a.scf", new Uint8Array()))];
   await rejectsWith(Adaptor.open({ "east-a": mixed }), "bigip.adaptor.drivers");
@@ -184,4 +188,57 @@ test("the providers take a credentials function", { skip }, async () => {
   await adaptor.device("east-a").load({ keys: [adaptor.device("east-a").key("ltm/pool", POOL)] });
   assert.deepEqual(asked, []);
   await adaptor.close();
+});
+
+test("a declared workload commits through the journal in both entries", { skip }, async t => {
+  const declaration = JSON.stringify({ partition: "P", name: "shop", resources: [
+    { kind: "tm:ltm:pool", properties: { name: "web" } },
+  ] });
+  const collection = "/mgmt/shared/declarative/app-service";
+  for (const [label, Entry] of [["async", Adaptor], ["sync", SyncAdaptor]]) {
+    await t.test(label, async t => {
+      const journal = mkdtempSync(join(tmpdir(), "bigip-declared-"));
+      t.after(() => rmSync(journal, { recursive: true, force: true }));
+      let posts = 0;
+      const reply = (status, document) => ({ status, body: JSON.stringify(document) });
+      const exchange = new Exchange(({ method, target }) => {
+        if (method === "GET" && target === "/mgmt/tm/sys/version") {
+          return reply(200, { entries: { version: { nestedStats: { entries: {
+            Version: { description: "21.1.0.4" }, Build: { description: "0.0.3" },
+          } } } } });
+        }
+        if (method === "GET" && target === collection) {
+          return reply(200, posts === 0 ? [] : [{ name: "shop", partition: "P" }]);
+        }
+        if (method === "GET" && target === collection + "/~P~shop") {
+          return posts === 0 ? reply(404, { code: 404 }) : reply(200, {
+            partition: "P", name: "/P/shop", resources: [
+              { kind: "tm:ltm:pool", properties: { name: "web", fullPath: "/P/shop/web" } },
+            ],
+          });
+        }
+        assert.equal(method, "POST");
+        assert.equal(target, collection);
+        posts += 1;
+        return reply(200, {});
+      }, { verifiesTls: true });
+      const adaptor = await Entry.open({ edge: new RestDriver(Connection.exchange(exchange)) }, {
+        providers: Providers.journal(journal),
+      });
+      const tx = adaptor.device("edge").declaredWorkload(declaration, { owner: "shop", requestId: "create" });
+      try {
+        await tx.load();
+        assert.ok(tx.preview().ready, JSON.stringify(tx.preview().blockers));
+        assert.equal(posts, 0);
+        const outcome = await tx.commit();
+        assert.equal(outcome.committed, true);
+        assert.equal(posts, 1);
+        const run = await adaptor.run(outcome.run.id);
+        assert.equal((await run.outcome()).committed, true);
+      } finally {
+        tx.close();
+        await adaptor.close();
+      }
+    });
+  }
 });

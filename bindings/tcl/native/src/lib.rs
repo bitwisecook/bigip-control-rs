@@ -118,7 +118,7 @@ impl Reply {
             Err(error) => {
                 reply.failed = true;
                 reply.push(LIST, 2 + usize::from(error.detail.is_some()));
-                reply.text(TEXT, error.code.as_str());
+                reply.text(TEXT, error.taxonomy_code());
                 reply.text(TEXT, &error.message);
                 if let Some(detail) = &error.detail {
                     reply.encode(detail);
@@ -316,6 +316,6 @@ mod tests {
         // SAFETY: the call gives each reply to its caller.
         let reply = unsafe { Box::from_raw(reply) };
         assert!(reply.failed);
-        assert!(reply.bytes.starts_with(b"invalid_request"));
+        assert!(reply.bytes.starts_with(b"bigip.protocol.invalid-request"));
     }
 }

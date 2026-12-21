@@ -9,8 +9,7 @@ import { ObjectPath } from "../model/index.mjs";
 import { RestDriver, TmshDriver, driverSettings } from "../transport/transport.mjs";
 import { Route } from "../driver/rest.mjs";
 import { TmshWriter, tmshQuery } from "../driver/tmsh.mjs";
-import { appliedDeclaration, declaredComparison, declaredPath, observedApplication } from "../driver/declared.mjs";
-import { SecretError, resolveSecret } from "../secret/secret.mjs";
+import { declaredComparison, declaredPath, observedApplication } from "../driver/declared.mjs";
 import { connectionTable, ruleTiming } from "../profile/profile.mjs";
 
 /** The driver cannot establish a field. `state` is the state of the observation. */
@@ -359,8 +358,8 @@ export class Adaptor {
   /**
    * Opens an adaptor for drivers keyed by authority. A list is the order of the drivers of that authority: a read uses
    * the next driver only when the one before it did not send.
-   * @param {Record<string, Driver|Driver[]>|Map<string, Driver|Driver[]>} drivers A `RestDriver`, a `TmshDriver` or an
-   * `ArchiveDriver` over a `Connection`, or a list of REST and tmsh drivers, for each authority.
+   * @param {import("./drivers.mjs").Drivers} drivers One driver or a live list for each authority. A live list
+   * can include tmctl for statistics alongside its REST and tmsh configuration drivers.
    * @param {object} [options] Settings.
    * @param {Providers} [options.providers] The journal, the resolver of secrets and the credentials function. By
    * default a journal in memory.
@@ -457,36 +456,6 @@ export class Adaptor {
   get _isDevice() { return isDirectREST(this.driver) || this.driver instanceof TmshDriver; }
 
   /**
-   * Write a secret to one field of an object that exists. Only the driver gets the value, from its `secrets`. This
-   * then reads the field again, and makes sure that the device encrypted the value. It does not save the
-   * configuration.
-   * @param {string} component Component, such as `ltm monitor http`.
-   * @param {string|ObjectPath} object Object, such as `/Common/probe`.
-   * @param {string} field Field, such as `password`.
-   * @param {SecretToken} token Secret.
-   * @returns {Promise<SecretState>}
-   * @throws {SecretError} If the value is not available or is not on the device.
-   * @throws {TypeError} If the driver reads an archive, or the token is not a `SecretToken`.
-   * @throws {BindingError} If the connection fails, or the field is not for a secret.
-   * @throws {Error} If the bridge process stops before it answers. The device possibly has the value.
-   */
-  async writeSecret(component, object, field, token) {
-    const { driver } = this;
-    if (!this._isDevice) throw new TypeError("an archive cannot be changed");
-    const value = await resolveSecret(driver.secrets, token);
-    try {
-      const target = { component, object: String(object), field };
-      return (await this._request("secret_write", { target, token, value: value.reveal() })).state;
-    } catch (error) {
-      const reason = error.detail?.secret?.reason;
-      if (reason === undefined) throw error;
-      throw new SecretError(reason, error.message, error.cause === undefined ? undefined : { cause: error.cause });
-    } finally {
-      value.clear();
-    }
-  }
-
-  /**
    * Read the two legs of each connection to a listener port.
    * @param {number} listenerPort Listener port from 0 to 65535.
    * @returns {ConnectionSample} Counters and the device identity, which is the same before and after the read.
@@ -539,22 +508,6 @@ export class Adaptor {
     }));
   }
 
-  /**
-   * Check a plan, send its request, and compare the result with the declaration.
-   *
-   * No device is qualified for a write yet. Thus a plan that needs a request always causes an error with the code `deployment_blocked`, and sends nothing.
-   * @param {DeclaredPlan} plan Plan from `ManagementClient.planDeclared`.
-   * @param {object} [options]
-   * @param {boolean} [options.onlyWriter] Set it to true only if nothing else changes the
-   * application or its objects until this method returns.
-   * @returns {AppliedDeclaration}
-   * @throws {TypeError} If the driver is not a RestDriver. This method does not accept an Exchange.
-   * @throws {BindingError} If the plan is blocked or refused, or its result is not known.
-   */
-  applyDeclared({ previous, desired }, { onlyWriter = false } = {}) {
-    if (!(this.driver instanceof RestDriver)) throw new TypeError("a change needs a RestDriver of the library");
-    return appliedDeclaration(this._declared("declared_apply", { previous, desired, only_writer: onlyWriter }));
-  }
 
   _declared(operation, input = {}) {
     if (!isDirectREST(this.driver)) throw new TypeError("the Declarative API requires direct REST");

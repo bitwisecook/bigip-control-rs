@@ -4,7 +4,7 @@
 /// <reference lib="esnext.disposable" />
 
 /**
- * Why a secret is not available, or why it is not on the device.
+ * Why a secret is not available.
  *
  * - `no_resolver`: the driver has no resolver, or the agent has none for the kind of the source.
  * - `not_found`: the resolver does not have the secret.
@@ -14,25 +14,14 @@
  * - `not_allowed`: the map does not permit this application to use this location.
  * - `invalid_location`: the location has an empty, `.` or `..` part.
  * - `invalid_token`: the token has text that is not permitted.
- * - `not_written`: the driver did not send the change, for example because the object does not exist.
- * - `refused`: the device refused the change.
- * - `uncertain`: the device possibly has the value. Read the object before you write again.
- * - `unconfirmed`: the device accepted the value, but the read after the write failed.
- * - `not_encrypted`: the device shows the value as clear text. Replace the secret at its source.
  */
 export type SecretReason =
   | "no_resolver" | "not_found" | "resolver_failed" | "invalid_value"
-  | "unknown_secret" | "unknown_source" | "not_allowed" | "invalid_location" | "invalid_token"
-  | "not_written" | "refused" | "uncertain" | "unconfirmed" | "not_encrypted";
+  | "unknown_secret" | "unknown_source" | "not_allowed" | "invalid_location" | "invalid_token";
+
 
 /**
- * How the device shows a field after the write. `not_shown` means that the device accepted the change, but does not
- * show the field. REST also ignores a field that the object does not have, so examine the name of the field.
- */
-export type SecretState = "encrypted" | "not_shown";
-
-/**
- * A secret is not available, or is not on the device. The message never has the value.
+ * A secret is not available. The message never has the value.
  *
  * If a resolver failed, `cause` has its error. That error can repeat a part of the answer from the store, and
  * `console.error` prints it. Thus write only `reason` and `message` to a log.
@@ -147,7 +136,7 @@ export type SecretResolverFunction = (lookup: SecretLookup) => FoundSecret | Pro
 export type SecretSource = SecretResolver | SecretResolverFunction;
 
 /**
- * Get the value of a token as `Adaptor.writeSecret` does. Use this to test a resolver, or if your program sends a
+ * Get the value of a token. Use this to test a resolver, or if your program sends a
  * secret itself. Call `clear` after you use the value.
  * @throws `SecretError` if the resolver does not give a value that is permitted.
  */

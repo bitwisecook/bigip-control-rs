@@ -3,22 +3,33 @@
 import argparse
 import os
 
-from bigip_control import adaptor, transport
+from bigip_control import Adaptor, ArchiveDriver, Connection, Providers, RestDriver
+from bigip_control.adaptor import parse_monitor_policy
+from bigip_control.model.objects import View
 
 parser = argparse.ArgumentParser(description="Read a virtual server and follow its default pool.")
 parser.add_argument("virtual", help="Qualified virtual server path")
 parser.add_argument("--scf", help="Read an SCF snapshot instead of connecting to BIG-IP")
 args = parser.parse_args()
 
-driver = transport.SCF(args.scf) if args.scf else transport.IControlRest(
-    host=os.environ["BIGIP_HOST"],
-    username=os.environ["BIGIP_USERNAME"],
-    password=os.environ["BIGIP_PASSWORD"],
-)
-appliance = adaptor.Adaptor(driver=driver)
-virtual = appliance.virtual_server(args.virtual)
-print(virtual.destination.address, virtual.destination.port)
+if args.scf:
+    driver = ArchiveDriver(Connection.file(args.scf))
+    providers = None
+else:
+    host = os.environ["BIGIP_HOST"]
+    driver = RestDriver(Connection.https(host, os.environ["BIGIP_USERNAME"]))
+    providers = Providers(credentials=lambda authority, account: os.environ["BIGIP_PASSWORD"])
 
-pool = virtual.pool
-if pool is not None:
-    print(pool.path, pool.monitor_policy.mode)
+device = Adaptor.open({"site": driver}, providers).device("site")
+observations = device.load("ltm/virtual", args.virtual, follow=["default-pool"])
+virtual = View.from_observations(observations).ltm.virtuals[args.virtual]
+destination = virtual.destination
+domain = "" if destination.route_domain is None else f"%{destination.route_domain}"
+print(f"{destination.ip}{domain}", destination.port)
+
+pool_link = virtual.links.default_pool
+if pool_link.reason is None and pool_link.path is not None:
+    pool = observations.get(device.key("ltm/pool", pool_link.path))
+    monitor = pool.field("monitor").value if pool is not None else None
+    if isinstance(monitor, str):
+        print(pool_link.path, parse_monitor_policy(monitor).mode)

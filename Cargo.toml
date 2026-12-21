@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/bigip-device", "crates/bigip-model", "crates/control", "crates/estate", "crates/orchestrator", "crates/journal", "crates/secrets", "crates/profiler", "crates/call", "crates/adaptor", "crates/planner", "crates/execution", "crates/transports/*", "crates/drivers/*", "bindings/protocol", "bindings/generator", "bindings/bridge", "bindings/tcl/native", "bindings/c/native"]
+members = ["crates/application", "crates/control", "crates/estate", "crates/orchestrator", "crates/journal", "crates/secrets", "crates/profiler", "crates/call", "crates/adaptor", "crates/planner", "crates/execution", "crates/transports/*", "crates/drivers/*", "bindings/protocol", "bindings/generator", "bindings/bridge", "bindings/tcl/native", "bindings/c/native"]
 exclude = ["bindings/python", "bindings/wasm"]
 
 [workspace.package]
@@ -18,9 +18,9 @@ bigip-secrets = { path = "crates/secrets" }
 bigip-archive = { path = "../bigip-archive-rs/crates/bigip-archive" }
 bigip-archive-input = { path = "../bigip-archive-rs/crates/bigip-archive-input" }
 bigip-adaptor = { path = "crates/adaptor" }
+bigip-application = { path = "crates/application" }
 bigip-call = { path = "crates/call" }
 bigip-driver-archive = { path = "crates/drivers/archive" }
-bigip-driver-declared = { path = "crates/drivers/declared" }
 bigip-driver-rest = { path = "crates/drivers/rest" }
 bigip-driver-tmsh = { path = "crates/drivers/tmsh" }
 bigip-driver-tmctl = { path = "crates/drivers/tmctl" }
@@ -38,10 +38,8 @@ bigip-transport-asm-shell = { path = "crates/transports/asm-shell" }
 bigip-conf-tree = { path = "../bigip-conf-tree-rs/crates/bigip-conf-tree" }
 bigip-control = { path = "crates/control" }
 bigip-control-protocol = { path = "bindings/protocol" }
-bigip-device = { path = "crates/bigip-device" }
 bigip-estate = { path = "crates/estate" }
 bigip-journal = { path = "crates/journal" }
-bigip-model = { path = "crates/bigip-model" }
 bigip-object = { path = "../bigip-conf-tree-rs/crates/bigip-object" }
 bigip-catalogue = { path = "../bigip-conf-tree-rs/crates/bigip-catalogue" }
 bigip-orchestrator = { path = "crates/orchestrator" }

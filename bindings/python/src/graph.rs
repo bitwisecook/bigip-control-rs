@@ -23,11 +23,14 @@ use pyo3::{
 };
 
 use bigip_archive::ConfigMember;
+use bigip_archive_input::{PassphraseOptions, resolve_passphrase};
 use bigip_control::{
-    archive::{ArchiveSnapshot, Provenance, without_prompt},
-    managed::MonitorPolicy,
-    object::Via,
+    Call,
+    driver::archive::{self, Format, Open, Scope},
+    projection::MonitorPolicy,
+    transport::file::File,
 };
+use bigip_object::Via;
 
 use crate::adaptor::value_error;
 
@@ -42,6 +45,11 @@ struct Node {
 struct Edge {
     target: usize,
     property: String,
+}
+
+struct Provenance {
+    sha256: String,
+    members: Vec<String>,
 }
 
 struct Snapshot {
@@ -174,12 +182,48 @@ impl Graph {
         passphrase: Option<String>,
     ) -> PyResult<Self> {
         retired(py)?;
-        let format = format.parse().map_err(value_error)?;
+        let format = archive::parse_format(format).map_err(value_error)?;
         let path: PathBuf = path.extract()?;
-        let archive = ArchiveSnapshot::open(&path, format, &without_prompt(passphrase))
-            .map_err(value_error)?;
-        let mut snapshot = Snapshot::from_sources(&archive.sources, authority)?;
-        snapshot.provenance = Some(archive.provenance);
+        if !std::fs::metadata(&path).map_err(value_error)?.is_file() {
+            return Err(PyValueError::new_err(
+                "expected a regular configuration snapshot file",
+            ));
+        }
+        let options = PassphraseOptions {
+            explicit: passphrase,
+            allow_prompt: false,
+            ..PassphraseOptions::default()
+        };
+        let give = || resolve_passphrase(&options);
+        let archive = archive::open(
+            &Call::new(),
+            &File::new(path),
+            Open {
+                format: Some(format),
+                passphrase: Some(&give),
+            },
+        )
+        .map_err(value_error)?;
+        let sources: Vec<_> = archive
+            .set
+            .scope(Scope::Partition)
+            .filter_map(|file| {
+                Some(ConfigMember {
+                    path: file.path.clone(),
+                    partition: file.partition.clone(),
+                    source: file.text()?.to_owned(),
+                })
+            })
+            .collect();
+        let mut snapshot = Snapshot::from_sources(&sources, authority)?;
+        snapshot.provenance = Some(Provenance {
+            sha256: archive.set.sha256,
+            members: if format == Format::Scf {
+                Vec::new()
+            } else {
+                sources.into_iter().map(|member| member.path).collect()
+            },
+        });
         Ok(Self(Arc::new(snapshot)))
     }
 

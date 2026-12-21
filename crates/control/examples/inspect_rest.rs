@@ -7,8 +7,13 @@ use std::{
 };
 
 use bigip_control::{
-    managed::{ReadSession, RestConnection},
-    routes::{InspectMethod, RouteCatalogue},
+    Call,
+    driver::rest::{
+        Credentials, RestDriver, Session,
+        routes::{InspectMethod, RouteCatalogue},
+    },
+    http::StatusCode,
+    transport::https::{Https, Options},
 };
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -39,26 +44,41 @@ fn main() -> Result<(), Box<dyn Error>> {
     let bound = route.bind(&keys)?.with_query(&query);
 
     let host = env::var("BIGIP_HOST")?;
+    let port = env::var("BIGIP_REST_PORT").map_or(Ok(443), |value| value.parse::<u16>())?;
     let verify_tls =
         host != "127.0.0.1" || env::var("BIGIP_REST_TEST_INSECURE").as_deref() != Ok("1");
-    let session = ReadSession::open(RestConnection {
-        port: env::var("BIGIP_REST_PORT").map_or(Ok(443), |value| value.parse())?,
-        verify_tls,
-        ..RestConnection::new(
-            host,
-            env::var("BIGIP_USERNAME")?,
-            env::var("BIGIP_PASSWORD")?,
-        )
-    })?;
-    let response = session.inspect_endpoint(&bound, method)?;
+    let authority = if host.contains(':') && !host.starts_with('[') {
+        format!("[{host}]:{port}")
+    } else {
+        format!("{host}:{port}")
+    };
+    let https = Https::new(
+        &authority,
+        &Options {
+            verify_tls,
+            ..Options::default()
+        },
+    )?;
+    let driver = RestDriver::new(Session::new(
+        https,
+        Credentials::Basic {
+            user: env::var("BIGIP_USERNAME")?,
+            password: env::var("BIGIP_PASSWORD")?,
+        },
+    ));
+    let response = driver.inspect_endpoint(&Call::new(), &bound, method)?;
     let mut output = io::stdout().lock();
-    writeln!(output, "HTTP {}", response.status())?;
-    for (name, value) in response.headers() {
+    writeln!(output, "HTTP {}", StatusCode::from_u16(response.status)?)?;
+    for (name, value) in &response.headers {
         write!(output, "{name}: ")?;
-        output.write_all(value.as_bytes())?;
+        let bytes = value
+            .chars()
+            .map(|character| u8::try_from(u32::from(character)))
+            .collect::<Result<Vec<_>, _>>()?;
+        output.write_all(&bytes)?;
         writeln!(output)?;
     }
     writeln!(output)?;
-    output.write_all(response.body())?;
+    output.write_all(&response.body)?;
     Ok(())
 }

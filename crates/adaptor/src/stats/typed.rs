@@ -34,6 +34,8 @@ pub struct EventTiming {
 /// The timing of one iRule, from its samples.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RuleTiming {
+    /// The authority of the rule.
+    pub authority: Box<str>,
     /// The rule.
     pub rule: ObjectRef,
     /// The time that the device gave.
@@ -59,9 +61,14 @@ impl RuleTiming {
     pub fn read(samples: &[Sample], rule: &ObjectRef) -> Option<Self> {
         let own: Vec<&Sample> = samples.iter().filter(|s| s.object == *rule).collect();
         let first = own.first()?;
-        let one_read = own
-            .iter()
-            .all(|s| s.time == first.time && s.epoch == first.epoch && s.source == first.source);
+        let time = first.time?;
+        let epoch = first.epoch.as_ref()?;
+        let one_read = own.iter().all(|s| {
+            s.authority == first.authority
+                && s.time == first.time
+                && s.epoch == first.epoch
+                && s.source == first.source
+        });
         if !one_read {
             return None;
         }
@@ -99,9 +106,10 @@ impl RuleTiming {
             return None;
         }
         Some(Self {
+            authority: first.authority.clone(),
             rule: rule.clone(),
-            time: first.time,
-            epoch: first.epoch.clone(),
+            time,
+            epoch: epoch.clone(),
             source: first.source.clone(),
             events,
         })
@@ -112,7 +120,10 @@ impl RuleTiming {
     /// comes from another epoch.
     #[must_use]
     pub fn executions_since(&self, before: &Self) -> Vec<(Box<str>, Option<u64>, u64)> {
-        if self.rule != before.rule || self.epoch != before.epoch {
+        if self.authority != before.authority
+            || self.rule != before.rule
+            || self.epoch != before.epoch
+        {
             return vec![];
         }
         self.events
@@ -151,12 +162,14 @@ pub struct Leg {
 /// The connections of a virtual server or a pool member, from one sample.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Connections {
+    /// The authority of the object.
+    pub authority: Box<str>,
     /// The object.
     pub object: ObjectRef,
-    /// The time that the device gave.
-    pub time: SystemTime,
-    /// The epoch of the counters.
-    pub epoch: Epoch,
+    /// The time the device reported, when available.
+    pub time: Option<SystemTime>,
+    /// The counter epoch, when established by the source.
+    pub epoch: Option<Epoch>,
     /// The source.
     pub source: SourceId,
     /// The side of the clients, where the kind has one.
@@ -175,6 +188,7 @@ impl Connections {
                 let clientside = leg(sample, "clientside");
                 let serverside = leg(sample, "serverside");
                 (clientside.is_some() || serverside.is_some()).then(|| Self {
+                    authority: sample.authority.clone(),
                     object: sample.object.clone(),
                     time: sample.time,
                     epoch: sample.epoch.clone(),

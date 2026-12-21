@@ -225,18 +225,6 @@ inline ObjectRead ReadSession::read(ObjectKind kind, std::string_view name,
 #pragma GCC diagnostic pop
 #endif
 
-inline SecretState Writer::write_secret(std::string_view component, std::string_view object,
-                                        std::string_view field, const SecretToken &token) const {
-    const auto type = detail::managed_string(component);
-    const auto path = detail::managed_string(object);
-    const auto name = detail::managed_string(field);
-    const detail::NativeSecretToken native(token);
-    const bigip_secret_field target{type.c_str(), path.c_str(), name.c_str()};
-    return static_cast<SecretState>(detail::secret_request([&](auto *reason, char **error) {
-        return bigip_write_secret(writer_.get(), &target, native.get(), reason, error);
-    }));
-}
-
 /** One configured member of a pool. */
 struct PoolMember {
     std::string name; /**< Full name of the member. */

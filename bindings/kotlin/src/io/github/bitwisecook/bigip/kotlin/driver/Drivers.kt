@@ -6,6 +6,7 @@ package io.github.bitwisecook.bigip.kotlin.driver
 import io.github.bitwisecook.bigip.driver.ArchiveDriver as JavaArchiveDriver
 import io.github.bitwisecook.bigip.driver.Driver as JavaDriver
 import io.github.bitwisecook.bigip.driver.RestDriver as JavaRestDriver
+import io.github.bitwisecook.bigip.driver.TmctlDriver as JavaTmctlDriver
 import io.github.bitwisecook.bigip.driver.TmshDriver as JavaTmshDriver
 import io.github.bitwisecook.bigip.driver.TmuiDriver as JavaTmuiDriver
 import io.github.bitwisecook.bigip.kotlin.transport.Connection
@@ -46,6 +47,11 @@ class TmshDriver(
         val withAsm = asm?.let { withTmui.withAsm(it.java) } ?: withTmui
         shell?.let { withAsm.withShell(it.java) } ?: withAsm
     }
+}
+
+/** The tmctl statistics driver over a shell connection. Pair it with a REST or tmsh driver. */
+class TmctlDriver(override val connection: Connection) : Driver() {
+    override val java: JavaTmctlDriver = JavaTmctlDriver(connection.java)
 }
 
 /** The archive driver (UCS, SCF or QKView): read-only. It is not part of a list of drivers. */

@@ -53,6 +53,7 @@ impl std::fmt::Debug for Driver {
 pub struct Ordered {
     drivers: Vec<Driver>,
     capabilities: Vec<Capability>,
+    statistics: Vec<crate::stats::Route>,
 }
 
 impl std::fmt::Debug for Ordered {
@@ -77,10 +78,22 @@ impl Ordered {
                 "a device needs at least one driver",
             ));
         }
+        let statistics = drivers
+            .iter()
+            .map(|driver| crate::stats::Route::Codec(driver.source.clone()))
+            .collect();
         Ok(Self {
             drivers,
             capabilities: capabilities(),
+            statistics,
         })
+    }
+
+    /// Sets the statistics routes, in order, including any statistics-only driver.
+    #[must_use]
+    pub fn with_statistics_routes(mut self, routes: Vec<crate::stats::Route>) -> Self {
+        self.statistics = routes;
+        self
     }
 
     /// The names of the drivers, in order.
@@ -91,6 +104,18 @@ impl Ordered {
 
     fn first(&self) -> &Driver {
         &self.drivers[0]
+    }
+
+    fn onboarding_driver(&self) -> Option<&Driver> {
+        self.drivers
+            .iter()
+            .find(|driver| driver.source.onboarding().is_some())
+    }
+
+    fn tmsh_driver(&self) -> Option<&Driver> {
+        self.drivers
+            .iter()
+            .find(|driver| driver.transactions.tmsh())
     }
 
     /// The index of the codec that sends the unit: the first that owns it.
@@ -184,6 +209,23 @@ fn subset(change: &ChangeSet, keys: &[ObjectRef]) -> ChangeSet {
     }
 }
 
+fn tmsh_baseline(kind: &bigip_object::Kind) -> bool {
+    matches!(
+        kind.path().as_str(),
+        bigip_planner::baseline::PROVISION
+            | bigip_planner::baseline::software::KIND
+            | bigip_planner::baseline::software_boot::KIND
+            | bigip_planner::baseline::network::KIND
+    )
+}
+
+fn rest_engine_kind(kind: &bigip_object::Kind) -> bool {
+    crate::codec::iapps::is_iapp_kind(kind)
+        || kind.path() == bigip_planner::baseline::extensions::KIND
+        || kind.path() == bigip_planner::baseline::first_contact::KIND
+        || kind.path() == bigip_application::iapps_lx::KIND
+}
+
 /// True when a failure proves that the driver sent nothing, so the next
 /// driver can read.
 fn not_sent(problem: &Problem) -> bool {
@@ -191,6 +233,101 @@ fn not_sent(problem: &Problem) -> bool {
 }
 
 impl Source for Ordered {
+    fn read_statistics(
+        &self,
+        call: &Call,
+        view: &crate::View,
+        kind: &bigip_object::Kind,
+    ) -> Result<Option<crate::stats::Joined>, Problem> {
+        let mut failure = None;
+        for route in &self.statistics {
+            match route.read(call, view, kind) {
+                Ok(Some(rows)) => return Ok(Some(rows)),
+                Ok(None) => {}
+                Err(problem) if not_sent(&problem) => failure = failure.or(Some(problem)),
+                Err(problem) => return Err(problem),
+            }
+        }
+        failure.map_or(Ok(None), Err)
+    }
+
+    fn onboarding(&self) -> Option<&dyn crate::baseline::onboarding::OnboardingSource> {
+        self.onboarding_driver()
+            .and_then(|driver| driver.source.onboarding())
+    }
+
+    fn baseline_readiness(
+        &self,
+        call: &Call,
+    ) -> Result<Option<crate::baseline::Readiness>, Problem> {
+        let mut failure = None;
+        for driver in &self.drivers {
+            match driver.source.baseline_readiness(call) {
+                Ok(Some(report)) => return Ok(Some(report)),
+                Ok(None) => {}
+                Err(problem) if not_sent(&problem) => failure = failure.or(Some(problem)),
+                Err(problem) => return Err(problem),
+            }
+        }
+        failure.map_or(Ok(None), Err)
+    }
+
+    fn license_status(
+        &self,
+        call: &Call,
+    ) -> Result<Option<crate::baseline::LicenseStatus>, Problem> {
+        let mut failure = None;
+        for driver in &self.drivers {
+            match driver.source.license_status(call) {
+                Ok(Some(report)) => return Ok(Some(report)),
+                Ok(None) => {}
+                Err(problem) if not_sent(&problem) => failure = failure.or(Some(problem)),
+                Err(problem) => return Err(problem),
+            }
+        }
+        failure.map_or(Ok(None), Err)
+    }
+
+    fn config_sync_group(
+        &self,
+        call: &Call,
+        group: &str,
+    ) -> Result<Option<crate::baseline::ha::GroupStatus>, Problem> {
+        let mut failure = None;
+        for driver in &self.drivers {
+            match driver.source.config_sync_group(call, group) {
+                Ok(Some(report)) => return Ok(Some(report)),
+                Ok(None) => {}
+                Err(problem) if not_sent(&problem) => failure = failure.or(Some(problem)),
+                Err(problem) => return Err(problem),
+            }
+        }
+        failure.map_or(Ok(None), Err)
+    }
+
+    fn traffic_group(
+        &self,
+        call: &Call,
+        group: &str,
+    ) -> Result<Option<crate::baseline::ha::TrafficStatus>, Problem> {
+        let mut failure = None;
+        for driver in &self.drivers {
+            match driver.source.traffic_group(call, group) {
+                Ok(Some(report)) => return Ok(Some(report)),
+                Ok(None) => {}
+                Err(problem) if not_sent(&problem) => failure = failure.or(Some(problem)),
+                Err(problem) => return Err(problem),
+            }
+        }
+        failure.map_or(Ok(None), Err)
+    }
+
+    fn config_sync_writer(&self) -> Option<&dyn crate::baseline::ha::GroupWriter> {
+        self.drivers
+            .iter()
+            .find_map(|driver| driver.source.config_sync_writer())
+    }
+
     /// The identity of the device through each driver that answers. Two
     /// drivers that give different identities are not one device.
     fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
@@ -228,6 +365,32 @@ impl Source for Ordered {
     /// not give come from the next driver that gives them, for the same
     /// object.
     fn read(&self, call: &Call, plan: &ReadPlan) -> Result<Batch, Problem> {
+        // Provisioning uses the tmsh write route's snapshot, including for a
+        // fresh qualification in an adaptor whose first driver is REST.
+        if plan.kinds.is_empty()
+            && !plan.names.is_empty()
+            && plan.names.iter().all(|key| tmsh_baseline(&key.kind))
+            && let Some(driver) = self.tmsh_driver()
+        {
+            return driver.source.read(call, plan);
+        }
+        if plan.kinds.is_empty()
+            && !plan.names.is_empty()
+            && plan
+                .names
+                .iter()
+                .all(|key| key.kind.path() == bigip_planner::baseline::onboarding::KIND)
+            && let Some(driver) = self.onboarding_driver()
+        {
+            return driver.source.read(call, plan);
+        }
+        if (!plan.names.is_empty() || !plan.kinds.is_empty())
+            && plan.names.iter().all(|key| rest_engine_kind(&key.kind))
+            && plan.kinds.iter().all(rest_engine_kind)
+            && let Some(driver) = self.drivers.iter().find(|driver| driver.name == "rest")
+        {
+            return driver.source.read(call, plan);
+        }
         let mut batch = None;
         let mut next = self.drivers.len();
         for (index, driver) in self.drivers.iter().enumerate() {
@@ -333,6 +496,32 @@ impl Transactions for Ordered {
         change: &ChangeSet,
         activations: &BTreeMap<ObjectRef, Activation>,
     ) -> Result<Vec<Unit>, Problem> {
+        if change
+            .operations
+            .iter()
+            .any(|op| tmsh_baseline(&op.target.kind))
+            && let Some(driver) = self.tmsh_driver()
+        {
+            // Make the native preview even on a build whose capability has
+            // not qualified. Appliance::qualify enforces the record.
+            return driver.transactions.arrange(baselines, change, activations);
+        }
+        if change
+            .operations
+            .iter()
+            .any(|op| op.target.kind.path() == bigip_planner::baseline::onboarding::KIND)
+            && let Some(driver) = self.onboarding_driver()
+        {
+            return driver.transactions.arrange(baselines, change, activations);
+        }
+        if change
+            .operations
+            .iter()
+            .any(|op| rest_engine_kind(&op.target.kind))
+            && let Some(driver) = self.drivers.iter().find(|driver| driver.name == "rest")
+        {
+            return driver.transactions.arrange(baselines, change, activations);
+        }
         // One driver keeps the whole change in one switch: the first in the
         // order of the drivers that carries it.
         for index in 0..self.drivers.len() {

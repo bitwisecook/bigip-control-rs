@@ -386,8 +386,6 @@ public:
 
 private:
     friend class ReadSession;
-    friend struct AppliedDeclaration apply_declared(const RestOptions &options, const DeclaredPlan &plan,
-                                                    bool only_writer);
     friend struct AppliedDeclaration rehearse_declared(
         const DeclaredPlan &plan, const std::optional<Declaration> &current, DeclaredFault fault);
 
@@ -659,29 +657,10 @@ inline DeclaredCheck ReadSession::check_declared(const DeclaredPlan &plan) const
 }
 
 /**
- * Checks a plan, sends its request, and compares the result with the declaration. A session can only
- * read, so this function makes its own connection. Set `only_writer` to true only if nothing else
- * changes the application or its objects until this function returns. No device is qualified for
- * a write yet. Thus a plan that needs a request always throws DeclaredApplyError with
- * BIGIP_READ_BLOCKED, and sends nothing.
- * See @ref cpp_declared_example.
- */
-inline AppliedDeclaration apply_declared(const RestOptions &options, const DeclaredPlan &plan,
-                                         bool only_writer) {
-    const auto host = detail::managed_string(options.host);
-    const auto username = detail::managed_string(options.username);
-    const auto password = detail::managed_string(options.password);
-    const bigip_rest_options native{host.c_str(), username.c_str(), password.c_str(), options.port, options.insecure};
-    return detail::change_declared([&](auto *status, auto **error, auto **failure) {
-        return bigip_apply_declared(&native, plan.plan_.get(), only_writer, status, error, failure);
-    });
-}
-
-/**
  * Runs a plan on a device in memory, with the requests and checks of a real one. It does not connect
  * to a device. The device has the current declaration, or the previous declaration of the plan. It
  * accepts every declaration, so this does not prove that a BIG-IP device does the same.
- * @throws DeclaredApplyError As apply_declared() does.
+ * @throws DeclaredApplyError If the rehearsal fails.
  */
 inline AppliedDeclaration rehearse_declared(const DeclaredPlan &plan,
                                             const std::optional<Declaration> &current = std::nullopt,

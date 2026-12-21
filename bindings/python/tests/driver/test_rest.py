@@ -44,11 +44,12 @@ class RestTests(unittest.TestCase):
 class LoopbackFixtureTests(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("BIGIP_REST_FIXTURE_PORT"), "run with the loopback HTTPS fixture")
     def test_virtual_routes(self):
-        from bigip_control import adaptor, transport
+        from bigip_control import Connection, Providers, RestDriver, adaptor, estate
 
-        appliance = adaptor.Adaptor(driver=transport.IControlRest(
-            "127.0.0.1", "reader", "fixture", port=int(os.environ["BIGIP_REST_FIXTURE_PORT"]), verify_tls=False,
-        ))
+        authority = f'127.0.0.1:{os.environ["BIGIP_REST_FIXTURE_PORT"]}'
+        driver = RestDriver(Connection.https(authority, "reader", verify_tls=False))
+        providers = Providers(credentials=lambda authority, account: "fixture")
+        appliance = adaptor.Adaptor(driver=driver, providers=providers)
         collection = appliance.rest["/mgmt/tm/ltm/virtual"]
         response = collection.get(select=("name", "partition", "destination", "pool"), top=10)
         self.assertEqual(response.status, 200)
@@ -62,7 +63,13 @@ class LoopbackFixtureTests(unittest.TestCase):
         self.assertEqual(response.json()["fullPath"], key)
         self.assertTrue(response.content.startswith(b'  {"name": "checkout",'))
         self.assertTrue(response.content.endswith(b"}  "))
-        for response in (collection.options(), instance.options(key)):
-            self.assertEqual(response.status, 204)
-            self.assertIn(("allow", "GET, OPTIONS"), response.headers)
-            self.assertEqual(response.content, b"")
+        response = collection.options()
+        self.assertEqual(response.status, 204)
+        self.assertIn(("allow", "GET, OPTIONS"), response.headers)
+        self.assertEqual(response.content, b"")
+
+        inspected = estate.inspect_rest(
+            driver, "OPTIONS", "/mgmt/tm/ltm/virtual/{resource-id}", parameters=(key,), providers=providers,
+        )
+        self.assertEqual(inspected["status"], 204)
+        self.assertIn(["allow", "GET, OPTIONS"], inspected["headers"])

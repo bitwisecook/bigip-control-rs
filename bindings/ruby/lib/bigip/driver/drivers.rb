@@ -79,6 +79,25 @@ module BigIP
     end
   end
 
+  # The tmctl statistics driver over a shell connection. Use with a REST or tmsh configuration driver.
+  class TmctlDriver
+    attr_reader :connection
+
+    def initialize(connection)
+      @connection = DriverSpec.connection(connection)
+      @spec = DriverSpec.make(:tmctl, connection)
+      freeze
+    end
+
+    def to_native # :nodoc:
+      @spec
+    end
+
+    def inspect
+      "#<#{self.class} #{connection.inspect}>"
+    end
+  end
+
   # The archive driver over a connection, such as Connection.file(path): UCS, SCF or QKView. It is
   # read-only.
   class ArchiveDriver

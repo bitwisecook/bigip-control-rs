@@ -336,8 +336,9 @@ _PROTOCOL = {
     "internal_error": ("internal", "bigip.protocol.internal"),
     "driver_error": ("unavailable", "bigip.read.failed"),
 }
+_TAXONOMY = {code: (class_, code) for class_, code in _PROTOCOL.values()}
 
-# The classes of ``bigip-model``: a refusal is ``refused``, a busy device is
+# The legacy response classes: a refusal is ``refused``, a busy device is
 # ``exhausted``, and a response that no record agrees with is ``internal``.
 _MODEL = {
     "Empty": "not-found",
@@ -366,7 +367,7 @@ def _legacy(class_: str, code: str, message: str, delivery: str | None = None) -
 
 def _protocol(code: str, classification: str | None) -> tuple[str, str]:
     """The class and the code of the taxonomy for a code of the protocol."""
-    class_, taxonomy = _PROTOCOL.get(code, ("internal", "bigip.protocol.internal"))
+    class_, taxonomy = _TAXONOMY.get(code) or _PROTOCOL.get(code, ("internal", "bigip.protocol.internal"))
     return _MODEL.get(classification or "", class_), taxonomy
 
 
@@ -376,10 +377,7 @@ def _name(value: Any, key: str) -> str | None:
     return value
 
 
-def _make(fields: dict[str, Any]) -> BigipError:
-    """Makes the error of one record of the core: the same record in every binding."""
-    if "error" in fields and "version" in fields:
-        fields = fields["error"]
+def _record_from_fields(fields: dict[str, Any]) -> _Record:
     retry = fields.get("retry") or {}
     advice = retry.get("advice", "never") if isinstance(retry, dict) else retry
     seconds = retry.get("seconds") if isinstance(retry, dict) else None
@@ -387,7 +385,7 @@ def _make(fields: dict[str, Any]) -> BigipError:
     last = fields.get("last_attempt")
     run = fields.get("run")
     cause = fields.get("cause")
-    record = _Record(
+    return _Record(
         code=fields.get("code", ""),
         class_=fields.get("class", "internal"),
         message=fields.get("message", ""),
@@ -420,6 +418,13 @@ def _make(fields: dict[str, Any]) -> BigipError:
         winner=fields.get("winner"),
         outcomes=tuple((name, _make(e) if e is not None else None) for name, e in fields.get("outcomes") or ()),
     )
+
+
+def _make(fields: dict[str, Any]) -> BigipError:
+    """Makes the error of one record of the core: the same record in every binding."""
+    if "error" in fields and "version" in fields:
+        fields = fields["error"]
+    record = _record_from_fields(fields)
     kind = fields.get("kind", "error")
     if kind == "in-doubt":
         return InDoubtError(record)

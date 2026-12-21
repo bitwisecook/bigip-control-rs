@@ -30,8 +30,7 @@ type Client struct {
 // It unwraps to the error of the taxonomy, so errors.Is(err, ErrDenied) and
 // [Retryable] work on it.
 type APIError struct {
-	// Code is the code of the protocol, such as driver_error. Deprecated:
-	// use the code and the class of the error that Unwrap gives.
+	// Code is the namespaced code of the taxonomy, such as bigip.read.failed.
 	Code    string
 	Message string
 	// Record is the whole error as the bridge gave it, or nil.
@@ -211,19 +210,14 @@ func decodeReply(data []byte, result any) error {
 	if rejected {
 		var fields struct {
 			Code    string          `json:"code"`
-			Legacy  string          `json:"legacy_code"`
 			Message string          `json:"message"`
 			Detail  json.RawMessage `json:"detail"`
 		}
 		if err := json.Unmarshal(response.Error, &fields); err != nil {
 			return err
 		}
-		code := fields.Legacy
-		if code == "" {
-			code = fields.Code
-		}
 		apiError := &APIError{
-			Code: code, Message: fields.Message,
+			Code: fields.Code, Message: fields.Message,
 			Record: append(json.RawMessage(nil), response.Error...), err: decodeError(response.Error),
 		}
 		return failure(apiError, fields.Detail)
@@ -234,11 +228,8 @@ func decodeReply(data []byte, result any) error {
 // failure returns the error for a rejected operation. The package of a layer
 // that sends a detail turns it into its own error type.
 func failure(rejected *APIError, detail json.RawMessage) error {
-	for _, typed := range []func(error, json.RawMessage) error{wire.SecretFailure, wire.TmshFailure} {
-		if typed == nil {
-			continue
-		}
-		if err := typed(rejected, detail); err != nil {
+	if wire.TmshFailure != nil {
+		if err := wire.TmshFailure(rejected, detail); err != nil {
 			return err
 		}
 	}

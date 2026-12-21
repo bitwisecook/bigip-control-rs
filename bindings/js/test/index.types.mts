@@ -5,9 +5,8 @@ import {
   SecretError, SecretToken, createClient,
   type Adaptor, type DesiredManifest, type Endpoint, type NativeMonitorPolicy, type ObjectLink, type Pool,
   type PoolMember, type ReleasePlan, type SecretLookup, type SecretResolver, type SecretResolverFunction,
-  type SecretState, type TmshCommand, type TmshOutput, type TmshWriter,
+  type Transaction, type Key, type TmshCommand, type TmshOutput, type TmshWriter,
 } from "../index.mjs";
-import type { BrowserArchive } from "../browser.mjs";
 
 const client = createClient();
 const parsedEndpoint: Endpoint = client.endpoint("/Common/App/[2001:db8::1%0]:any");
@@ -43,15 +42,14 @@ const found: SecretResolverFunction = ({ settings }) => settings.value;
 const secrets = new ChainSecretResolver(new EnvSecretResolver("SHOP_"), new DotEnvSecretResolver(), new StoreSecretResolver(), found);
 const connection = { host: "bigip", username: "deploy", password: "fixture" };
 const appliance = client.adaptor({ authority: "east", driver: new RestDriver({ ...connection, secrets }) });
-export const state: Promise<SecretState> =
-  appliance.writeSecret("ltm monitor http", "/Common/probe", "password", new SecretToken("checkout-probe"));
 export const driver = new RestDriver({ ...connection, secrets: agent.forApplication("checkout") });
-// @ts-expect-error: the adaptor accepts a token and not a value.
-void (() => appliance.writeSecret("ltm monitor http", "/Common/probe", "password", "value"));
+export function draftPassword(transaction: Transaction, key: Key): void {
+  transaction.secret(key, ["password"], new SecretToken("checkout-probe"));
+  // @ts-expect-error: a transaction accepts a token, not a cleartext password.
+  transaction.secret(key, ["password"], "value");
+}
 // @ts-expect-error: a number is not a secret.
 void new ChainSecretResolver(() => 5);
-// @ts-expect-error: a browser cannot write a secret.
-export type BrowserWrite = BrowserArchive["writeSecret"];
 export const tokens: SecretToken[] | undefined = client.estate({} as DesiredManifest, { agents: { east: map } }).secrets().get("east");
 
 // tmsh: a query gives an output, and each change gives a Promise.

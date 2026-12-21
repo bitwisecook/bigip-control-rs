@@ -20,7 +20,6 @@ import io.github.bitwisecook.bigip.secret.DotEnvSecretResolver;
 import io.github.bitwisecook.bigip.secret.EnvSecretResolver;
 import io.github.bitwisecook.bigip.adaptor.Estate;
 import io.github.bitwisecook.bigip.secret.KeyValueSecretResolver;
-import io.github.bitwisecook.bigip.adaptor.ReadSession;
 import io.github.bitwisecook.bigip.secret.SecretAgent;
 import io.github.bitwisecook.bigip.secret.SecretException;
 import io.github.bitwisecook.bigip.secret.SecretException.Reason;
@@ -165,44 +164,12 @@ public class SecretsTest {
         }
     }
 
-    /** An SSH session opens no connection before the first read. */
-    private static void checkSession() throws Exception {
-        var hosts = Path.of("absent-known-hosts");
-        try (var session = ReadSession.openSsh("127.0.0.1", "deploy", "fixture", hosts, 1)) {
-            refuses(Reason.NO_RESOLVER, () -> session.writeSecret("ltm monitor http", "/Common/probe", "password", PROBE));
-        }
-        var given = SECRET.getBytes(UTF_8);
-        var lookups = new ArrayList<SecretLookup>();
-        var opened = ReadSession.openSsh("127.0.0.1", "deploy", "fixture", hosts, 1, lookup -> {
-            lookups.add(lookup);
-            return switch (lookups.size()) {
-                case 1 -> Optional.empty();
-                case 2 -> throw new IOException(SECRET);
-                default -> Optional.of(SecretValue.of(given));
-            };
-        });
-        try (opened) {
-            assert !opened.toString().contains("fixture");
-            refuses(Reason.NOT_FOUND, () -> opened.writeSecret("ltm monitor http", "/Common/probe", "password", PROBE));
-            var failed = refuses(Reason.RESOLVER_FAILED,
-                () -> opened.writeSecret("ltm monitor http", "/Common/probe", "password", PROBE));
-            assert failed.getCause() instanceof IOException;
-            fails(Exception.class, () -> opened.writeSecret("ltm monitor http", "/Common/probe", "password", PROBE));
-            assert Arrays.equals(given, new byte[given.length]);
-            var lookup = new SecretLookup("checkout-probe", "", Optional.empty(), "", Map.of(), "");
-            assert lookups.equals(List.of(lookup, lookup, lookup));
-        }
-        fails(IllegalStateException.class,
-            () -> opened.writeSecret("ltm monitor http", "/Common/probe", "password", PROBE));
-    }
-
     public static void main(String[] args) throws Exception {
         if (args[0].equals("--environment")) {
             checkEnvironment(Arrays.copyOfRange(args, 1, args.length));
             return;
         }
         checkResolvers(Path.of(args[0]).resolveSibling("../secrets"));
-        checkSession();
 
         var direct = SecretToken.at("vault-prod", "kv/shop/other").withVersion("12");
         assert direct.toString().equals("kv/shop/other in vault-prod version 12");

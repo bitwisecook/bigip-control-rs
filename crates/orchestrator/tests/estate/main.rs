@@ -9,14 +9,12 @@ mod support;
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 
-use bigip_model::{
-    Report,
-    lifecycle::{Change, CheckedChange, ObjectId, Observation, WriteResult},
-    observe::{Class, Delivery, ObservationSource, ReadFailure},
-};
+use bigip_call::{Class, Delivery, Problem, Report};
+use bigip_object::ObjectId;
+use bigip_orchestrator::estate::lifecycle::{Change, CheckedChange, Observation, WriteResult};
 use bigip_orchestrator::estate::{
-    Backend, BackendError, DeployError, Journal, JournalStore, Manifest, Mode, Plan,
-    RetirementInventory, RetirementObject, StepState, SweepResult, VirtualTransaction,
+    Backend, BackendError, DeployError, Journal, JournalStore, Manifest, Mode, ObservationSource,
+    Plan, RetirementInventory, RetirementObject, StepState, SweepResult, VirtualTransaction,
 };
 use serde_json::{Value, json};
 
@@ -307,7 +305,7 @@ fn an_unknown_site_blocks_publication_in_the_preview() {
 
 /// Gives the same answer to every read, and records each requested writer.
 struct Reader {
-    answer: Result<Observation, ReadFailure>,
+    answer: Result<Observation, Problem>,
     writers: RefCell<BTreeSet<String>>,
 }
 
@@ -317,7 +315,7 @@ impl ObservationSource for Reader {
         writer: &str,
         _: &ObjectId,
         projection: &Value,
-    ) -> Result<Observation, ReadFailure> {
+    ) -> Result<Observation, Problem> {
         assert!(projection.is_object());
         self.writers.borrow_mut().insert(writer.into());
         self.answer.clone()
@@ -331,11 +329,12 @@ fn a_preview_names_each_failed_read_and_blocks_what_depends_on_it() {
         writers: RefCell::default(),
     };
     let east = reader(Ok(absent("0")));
-    let west = reader(Err(ReadFailure {
-        message: "permission denied".into(),
-        class: Some(Class::Denied),
-        delivery: Some(Delivery::Answered),
-    }));
+    let west = reader(Err(Problem::new(
+        Class::Denied,
+        "bigip.device.access-denied",
+        "permission denied",
+    )
+    .delivered(Delivery::Answered)));
     let plan = Plan::build(manifest()).unwrap();
     let readers: BTreeMap<&str, &dyn ObservationSource> =
         BTreeMap::from([("east", &east as _), ("west", &west as _)]);
@@ -362,17 +361,24 @@ fn a_preview_names_each_failed_read_and_blocks_what_depends_on_it() {
             .iter()
             .find(|row| row.id.authority == authority)
             .unwrap();
-        (row.message.as_str(), row.class, row.delivery)
+        (
+            &row.problem.message[..],
+            row.problem.class,
+            row.problem.delivery,
+        )
     };
     assert_eq!(
         failure("west"),
+        ("permission denied", Class::Denied, Delivery::Answered,)
+    );
+    assert_eq!(
+        failure("dns"),
         (
-            "permission denied",
-            Some(Class::Denied),
-            Some(Delivery::Answered)
+            "no driver for this authority",
+            Class::Unsupported,
+            Delivery::NotSent
         )
     );
-    assert_eq!(failure("dns"), ("no driver for this authority", None, None));
 
     let readers: BTreeMap<&str, &dyn ObservationSource> = BTreeMap::from([("north", &east as _)]);
     let error = plan.preview_readers(&readers).unwrap_err();
@@ -400,8 +406,14 @@ fn same_baseline_contenders_share_one_fence_without_using_their_desired_state() 
         change: Change::Ensure(&second),
     };
     assert_eq!(
-        first_change.cooperative_fence().unwrap(),
-        second_change.cooperative_fence().unwrap()
+        bigip_orchestrator::estate::CooperativeFence::for_change(first_change)
+            .unwrap()
+            .name(),
+        "tcl_lsp_fence_C7HVMSgqWwW0mdXAmcttIIfD73JnqVkJfWxzRHhAC0U"
+    );
+    assert_eq!(
+        bigip_orchestrator::estate::CooperativeFence::for_change(first_change).unwrap(),
+        bigip_orchestrator::estate::CooperativeFence::for_change(second_change).unwrap()
     );
     let mut backend = Fixture {
         values: BTreeMap::from([(target.clone(), baseline.clone())]),
@@ -415,12 +427,11 @@ fn same_baseline_contenders_share_one_fence_without_using_their_desired_state() 
     assert_eq!(backend.writes.len(), 1);
     let next = absent("epoch-13");
     assert_ne!(
-        first_change.cooperative_fence().unwrap(),
-        CheckedChange {
+        bigip_orchestrator::estate::CooperativeFence::for_change(first_change).unwrap(),
+        bigip_orchestrator::estate::CooperativeFence::for_change(CheckedChange {
             expected: &next,
             ..first_change
-        }
-        .cooperative_fence()
+        })
         .unwrap()
     );
 }

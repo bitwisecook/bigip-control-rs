@@ -57,7 +57,55 @@ class DriversTest < AdaptorCase
     assert_same outcome, outcome.accept_ordered
   end
 
-  def test_a_list_of_drivers_takes_only_rest_and_tmsh
+  def test_statistics_use_the_view_and_the_configured_tmctl_driver
+    shell_calls = 0
+    connection = BigIP::Connection.exchange do |request|
+      body = case request.target
+             when "/mgmt/tm/ltm/virtual/~P~service?expandSubcollections=true"
+               assert_equal "GET", request.method
+               { fullPath: "/P/service", generation: 9 }
+             when "/mgmt/tm/auth/user/stat-reader"
+               assert_equal "GET", request.method
+               { partitionAccess: [{ name: "all-partitions", role: "admin" }] }
+             when "/mgmt/tm/util/bash"
+               assert_equal "POST", request.method
+               shell_calls += 1
+               { kind: "tm:util:bash:runstate", commandResult: <<~CSV }
+                 name,clientside.pkts_in,clientside.pkts_out
+                 /P/service,9007199254740993,bad
+                 /P/unseen,1,2
+                 __bigip_shell_status=0
+               CSV
+             else
+               flunk "unexpected route #{request.target}"
+             end
+      [200, { "Content-Type" => "application/json" }, JSON.generate(body)]
+    end.with_account("stat-reader")
+    rest = BigIP::RestDriver.new(connection)
+    tmctl = BigIP::TmctlDriver.new(BigIP::Connection.shell_over_rest(connection))
+    adaptor = BigIP::Adaptor.open({ "east-a" => [tmctl, rest], "east-b" => rest })
+    device = adaptor.device("east-a")
+    kind = "ltm/virtual"
+    view = device.load(keys: [device.key(kind, "/P/service")])
+    assert_raises(TypeError) { device.statistics({}, kind) }
+    refused = assert_raises(BigIP::InvalidError) { adaptor.device("east-b").statistics(view, kind) }
+    assert_equal "bigip.key.invalid", refused.code
+    assert_equal 0, shell_calls
+
+    facet = device.statistics(view, kind, timeout: 10)
+    assert_equal "east-a", facet.fetch("authority")
+    sample = facet.fetch("samples").fetch(0)
+    assert_equal "/P/service", sample.fetch("object").fetch("name")
+    assert_equal "tmctl", sample.fetch("source")
+    assert_equal 9_007_199_254_740_993, sample.fetch("values").fetch("#{kind}#clientside.pkts-in")
+    assert_nil sample.fetch("time_unix_ns")
+    assert_nil sample.fetch("epoch")
+    assert_equal 1, facet.fetch("unjoined").length
+    assert_equal "bad", facet.fetch("refused").fetch(0).fetch("text")
+    assert_equal 1, shell_calls
+  end
+
+  def test_a_live_list_rejects_an_archive_and_tmui
     archive = BigIP::ArchiveDriver.new(BigIP::Connection.bytes("a.scf", ""))
     refused = assert_raises(BigIP::InvalidError) do
       BigIP::Adaptor.open({ "east-a" => [BigIP::RestDriver.new(BigIP::Connection.fixture(fixture)), archive] })

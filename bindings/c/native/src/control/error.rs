@@ -129,6 +129,22 @@ pub(super) fn done(error: ErrorOut<'_>, work: impl FnOnce() -> Outcome<()>) -> u
     status::<()>(None, error, work)
 }
 
+pub(super) fn json_out(
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+    work: impl FnOnce() -> Outcome<serde_json::Value>,
+) -> u32 {
+    let mut value = None;
+    let result = done(error, || {
+        value = Some(text(&work()?.to_string()));
+        Ok(())
+    });
+    if let Some(out) = out {
+        out.write(value.map_or(ptr::null_mut(), CString::into_raw));
+    }
+    result
+}
+
 pub(super) fn borrowed(text: Option<&CString>) -> *const c_char {
     text.map_or(ptr::null(), |t| t.as_ptr())
 }

@@ -8,9 +8,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { inspect } from "node:util";
 import {
-  ArchiveDriver, ArgumentSecretResolver, BindingError, ChainSecretResolver, DotEnvSecretResolver, EnvSecretResolver,
-  KeyValueSecretResolver, ManagementClient, RestDriver, SecretAgent, SecretError, SecretToken, SecretValue,
-  TmshDriver, createClient, resolveSecret,
+  ArgumentSecretResolver, ChainSecretResolver, DotEnvSecretResolver, EnvSecretResolver,
+  KeyValueSecretResolver, SecretAgent, SecretError, SecretToken, SecretValue,
+  createClient, resolveSecret,
 } from "../../index.mjs";
 
 const bridge = process.env.BIGIP_TEST_BRIDGE;
@@ -75,7 +75,7 @@ test("a secret map finds a source and does not repeat its text in an error", { s
   assert.throws(() => map.lookup("checkout", new SecretToken(`${secret}!`)), refusal("invalid_token"));
   assert.throws(() => map.lookup("checkout", secret), TypeError);
   for (const text of [`token = ${secret}`, `${secretMap}password = "${secret}"`, { sources: secret }]) {
-    assert.throws(() => client.secretMap(text), error => error.code === "invalid_request" && !error.message.includes(secret));
+    assert.throws(() => client.secretMap(text), error => error.code === "bigip.protocol.invalid-request" && !error.message.includes(secret));
   }
 });
 
@@ -219,57 +219,6 @@ test("a chain stops at the first value or failure", async () => {
   await assertFinds(new ChainSecretResolver(), { absent: null });
   const broken = new ChainSecretResolver(new KeyValueSecretResolver(secretFile("no-name.properties")), () => "last");
   await assert.rejects(resolveSecret(broken, new SecretToken("absent")), refusal("resolver_failed"));
-});
-
-test("only the driver gets the value of a secret, and it clears the value", async () => {
-  const connection = { host: "bigip", username: "deploy", password: "fixture" };
-  const requests = [];
-  let failure = null;
-  const stub = new ManagementClient((operation, input) => {
-    requests.push(JSON.parse(JSON.stringify({ operation, input })));
-    if (failure !== null) throw failure;
-    return { state: "encrypted" };
-  });
-  const bytes = [];
-  const secrets = { resolve() { bytes.push(new TextEncoder().encode(secret)); return bytes.at(-1); } };
-  const write = (driver, token = probe) =>
-    stub.adaptor({ authority: "site", driver }).writeSecret("ltm monitor http", "/Common/probe", "password", token);
-
-  const rest = new RestDriver({ ...connection, secrets });
-  const restSettings = { kind: "rest", ...connection, verify_tls: true };
-  for (const [driver, settings] of [
-    [rest, restSettings],
-    [TmshDriver.overSSH({ ...connection, knownHosts: "known", secrets }), { kind: "ssh", ...connection, known_hosts: "known" }],
-    [TmshDriver.overREST(rest), { ...restSettings, tmsh: true }],
-  ]) {
-    assert.equal(driver.secrets, secrets);
-    assert.ok(!inspect(driver).includes("secrets") && !JSON.stringify(driver).includes("secrets"));
-    assert.equal(await write(driver), "encrypted");
-    assert.deepEqual(requests.pop(), { operation: "secret_write", input: {
-      driver: settings, token: { secret: "checkout-probe" }, value: secret,
-      target: { component: "ltm monitor http", object: "/Common/probe", field: "password" },
-    } });
-  }
-  failure = new BindingError("denied", "cannot write", { secret: { reason: "refused", delivery: "Answered" } });
-  await assert.rejects(write(rest), refusal("refused"));
-  failure = new BindingError("transport", "no connection");
-  await assert.rejects(write(rest), error => error === failure);
-  assert.ok(bytes.length === 5 && bytes.every(array => array.every(byte => byte === 0)));
-
-  requests.length = 0;
-  await assert.rejects(write(new RestDriver(connection)), refusal("no_resolver"));
-  await assert.rejects(write(rest, secret), error => error instanceof TypeError && !error.message.includes(secret));
-  await assert.rejects(write(new ArchiveDriver("checkout.scf")), TypeError);
-  assert.deepEqual(requests, []);
-});
-
-test("the library refuses a field that is not for a secret, and tmsh over REST", { skip: !bridge }, async () => {
-  const rest = new RestDriver({ host: "test.invalid", username: "deploy", password: "fixture", secrets: () => secret });
-  for (const [driver, field] of [[rest, "description"], [TmshDriver.overREST(rest), "password"]]) {
-    const written = client.adaptor({ authority: "site", driver }).writeSecret("ltm monitor http", "/Common/probe", field, probe);
-    await assert.rejects(written, error =>
-      error instanceof BindingError && error.code === "invalid_request" && !error.message.includes(secret));
-  }
 });
 
 test("an estate finds its secrets and checks them with the map of each agent", { skip: !bridge }, () => {

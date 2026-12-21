@@ -4,7 +4,7 @@ from typing import Any, cast
 
 from bigip_control import invoke
 from bigip_control.adaptor import DriverError
-from bigip_control.secret import SecretError, SecretReason
+from bigip_control.errors import _record_from_fields
 
 
 def request(operation: str, payload: object) -> Any:
@@ -15,15 +15,15 @@ def result(response: dict[str, object]) -> Any:
     """Return the result in an answer, or raise its error."""
     if "error" in response:
         error = cast(dict[str, Any], response["error"])
-        if "secret" in error.get("detail", ()):
-            raise SecretError(SecretReason(error["detail"]["secret"]["reason"]), error["message"])
         if "tmsh" in error.get("detail", ()):
             from bigip_control.driver.tmsh import ChangeError, Delivery
 
-            raise ChangeError(Delivery(error["detail"]["tmsh"]["delivery"]), error["message"])
+            record = _record_from_fields(error)
+            raise ChangeError(Delivery(error["detail"]["tmsh"]["delivery"]), record.message, _record=record)
         if "detail" in error:
             from bigip_control.driver.declared import _failure
 
             raise _failure(error)
-        raise DriverError(error["message"], None, None, error.get("legacy_code", error["code"]))
+        record = _record_from_fields(error)
+        raise DriverError(record.message, None, None, record.code, _record=record)
     return response["result"]

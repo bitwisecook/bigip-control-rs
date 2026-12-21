@@ -7,7 +7,8 @@ use bigip_conf_tree::value::{Endpoint, Folder, ObjectPath, PoolMember};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use bigip_model::lifecycle::{ObjectId, Observation};
+use bigip_object::ObjectId;
+use bigip_planner::lifecycle::Observation;
 
 use super::plan::{Plan, PlanError, PlanStep, order};
 

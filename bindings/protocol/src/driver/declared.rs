@@ -3,9 +3,9 @@
 
 //! Messages about applications of the Declarative API.
 
-use bigip_control::declared::{
-    ApplicationPath, Comparison, Declaration, DeclarationError, ObservedApplication, Plan,
-    PlanError, Resource,
+use bigip_adaptor::codec::declared::{Comparison, ObservedApplication, Plan, PlanError};
+use bigip_control::application::declared::{
+    ApplicationPath, Declaration, DeclarationError, Resource,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
@@ -15,9 +15,13 @@ use crate::{Failure, refused_input};
 #[cfg(not(target_family = "wasm"))]
 mod device;
 #[cfg(not(target_family = "wasm"))]
-pub(crate) use device::{application, applications, apply, check, rehearse};
+mod inventory;
+#[cfg(not(target_family = "wasm"))]
+pub(crate) use device::{application, applications, check, rehearse};
 #[cfg(not(target_family = "wasm"))]
 pub use device::{check_message, failure_detail};
+#[cfg(not(target_family = "wasm"))]
+pub use inventory::DeclaredInventory;
 
 /// A declaration before the library examines it. [`Declaration`] also reads this
 /// form, but then an error has only text.

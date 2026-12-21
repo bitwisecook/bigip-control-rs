@@ -258,3 +258,573 @@ fn an_estate_without_a_serving_path_shows_the_mixed_interval() {
     );
     assert_eq!(tx.guarantee().as_str(), "mixed-versions");
 }
+
+mod sync_group {
+    use super::*;
+    use std::collections::BTreeMap;
+    use std::fmt::Write as _;
+    use std::sync::{
+        Arc,
+        atomic::{AtomicBool, AtomicU32, Ordering::SeqCst},
+    };
+
+    use bigip_control::baseline::ha::{GroupAudit, Revision};
+    use bigip_control::blocking::{Drivers, ReleasePolicy};
+    use bigip_control::driver::tmsh::TmshDriver;
+    use bigip_control::{Class, Delivery, Problem};
+    use bigip_transport::{TmshCarrier, TmshReply, TmshRequest};
+    use serde_json::json;
+
+    const A: &str = "/Common/one";
+    const B: &str = "/Common/two";
+    const GROUP: &str = "/Common/pair";
+    const FLOATING: &str = "/Common/traffic-group-1";
+
+    fn revision(id: u64) -> Revision {
+        Revision {
+            originator: A.into(),
+            id,
+            device_data_id: 7,
+            timestamp: 7_721_504_115_610_505_300 + id,
+        }
+    }
+
+    fn audit() -> GroupAudit {
+        GroupAudit {
+            group: GROUP.into(),
+            peers: BTreeMap::from([("east-a".into(), A.into()), ("east-b".into(), B.into())]),
+            expected: revision(10),
+        }
+    }
+
+    struct Ha {
+        writer: Device,
+        converged: AtomicBool,
+        pushes: AtomicU32,
+        active_b: AtomicBool,
+        split: AtomicBool,
+        markers_advance_revision: AtomicBool,
+        markers_changed_revision: AtomicBool,
+    }
+
+    struct Peer {
+        ha: Arc<Ha>,
+        local: &'static str,
+    }
+
+    impl TmshCarrier for Peer {
+        fn protects_replies(&self) -> bool {
+            true
+        }
+
+        fn run(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+            let command = request.command.as_deref().unwrap();
+            let stdout = if command == "show sys version" {
+                "Sys::Version\nMain Package\n  Version  21.1.0.4\n  Build    0.0.3\n".into()
+            } else if command == "show /sys mcp-state" {
+                "-----------------------\nSys::mcpd State:\n-----------------------\nRunning Phase       running\n".into()
+            } else if command == "show /sys ready field-fmt" {
+                "sys ready {\n config-ready yes\n}\n".into()
+            } else if command.starts_with("cd / ; show cm traffic-group ") {
+                let active_b = self.ha.active_b.load(SeqCst)
+                    && (!self.ha.split.load(SeqCst) || self.local == B);
+                let state = |device| {
+                    if (device == B) == active_b {
+                        "active"
+                    } else {
+                        "standby"
+                    }
+                };
+                let mut output = String::new();
+                for name in [A, B] {
+                    writeln!(output,
+                        "cm traffic-group {FLOATING}:{name} {{\n device-name {name}\n failover-state {}\n traffic-group {FLOATING}\n}}",
+                        state(name),
+                    ).unwrap();
+                }
+                output
+            } else if command.starts_with("run /cm config-sync to-group ") {
+                assert_eq!(self.local, A);
+                assert_eq!(ratio(&self.ha.writer), 6);
+                assert_eq!(self.ha.pushes.fetch_add(1, SeqCst), 0);
+                return Err(Problem::new(
+                    Class::Unavailable,
+                    "bigip.commit.unknown",
+                    "fixture lost the push reply",
+                )
+                .delivered(Delivery::MaybeDelivered));
+            } else {
+                assert!(command.starts_with("run util bash"));
+                if self.ha.markers_advance_revision.load(SeqCst) && locks(&self.ha.writer) > 0 {
+                    self.ha.markers_changed_revision.store(true, SeqCst);
+                }
+                let writer = if ratio(&self.ha.writer) == 6
+                    || self.ha.markers_changed_revision.load(SeqCst)
+                {
+                    11
+                } else {
+                    10
+                };
+                let peer = if self.ha.converged.load(SeqCst) {
+                    writer
+                } else {
+                    10
+                };
+                let report = json!({
+                    "devices": format!("cm device {} {{\n self-device true\n}}\n", self.local),
+                    "groups": format!("cm device-group {GROUP} {{\n auto-sync disabled\n full-load-on-sync false\n type sync-failover\n devices {{\n {A} {{ }}\n {B} {{ }}\n }}\n}}"),
+                    "rows": [
+                        {"group": GROUP, "device": A, "revision": revision(writer)},
+                        {"group": GROUP, "device": B, "revision": revision(peer)},
+                    ],
+                });
+                format!("{report}\n\n__bigip_shell_status=0\n")
+            };
+            Ok(TmshReply {
+                stdout,
+                exit: Some(0),
+                ..TmshReply::default()
+            })
+        }
+    }
+
+    struct Directory(std::path::PathBuf);
+
+    impl Drop for Directory {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn lab(journal: &std::path::Path) -> Result<(Estate, Arc<Ha>, Device, Device), Error> {
+        let writer = Device::with_pool(POOL, &[(WEB1, 2)]);
+        let peer = Device::with_pool(POOL, &[(WEB1, 2)]);
+        let dns = Device::default();
+        dns.add_wide_ip(WIDE_IP, &[(BLUE, true), (GREEN, false)]);
+        let ha = Arc::new(Ha {
+            writer: writer.clone(),
+            converged: AtomicBool::new(false),
+            pushes: AtomicU32::new(0),
+            active_b: AtomicBool::new(false),
+            split: AtomicBool::new(false),
+            markers_advance_revision: AtomicBool::new(false),
+            markers_changed_revision: AtomicBool::new(false),
+        });
+        writer.add_virtual("/P/blue", &["/Common/http"]);
+        let estate = connect(journal, &ha, &peer, &dns)?;
+        Ok((estate, ha, peer, dns))
+    }
+
+    fn connect(
+        journal: &std::path::Path,
+        ha: &Arc<Ha>,
+        peer: &Device,
+        dns: &Device,
+    ) -> Result<Estate, Error> {
+        let drivers = |device: &Device, name| {
+            Drivers::from([
+                RestDriver::new(Connection::exchange(device.clone())).into(),
+                TmshDriver::new(Connection::tmsh(Peer {
+                    ha: Arc::clone(ha),
+                    local: name,
+                }))
+                .into(),
+            ])
+        };
+        let adaptor = blocking::Adaptor::open(
+            [
+                ("east-a", drivers(&ha.writer, A)),
+                ("east-b", drivers(peer, B)),
+                (
+                    "dns",
+                    Drivers::from(RestDriver::new(Connection::exchange(dns.clone()))),
+                ),
+            ],
+            Providers::journal(journal)?,
+        )?;
+        let cohorts = [
+            Cohort {
+                pool: BLUE.into(),
+                listeners: vec![("east-b".into(), "/P/blue".into())],
+            },
+            Cohort {
+                pool: GREEN.into(),
+                listeners: vec![("east-b".into(), "/P/green".into())],
+            },
+        ];
+        Ok(Estate::new(adaptor, vec![]).serving(vec![ServingPath {
+            name: "shop".into(),
+            dns: "dns".into(),
+            wide_ip: WIDE_IP.into(),
+            cohorts,
+        }]))
+    }
+
+    fn stage() -> Stage {
+        Stage {
+            name: "edge".into(),
+            devices: vec!["east-a".into()],
+        }
+    }
+
+    #[test]
+    fn a_journaled_config_sync_retry_cannot_be_reverted_locally() -> Result<(), Error> {
+        use bigip_execution::estate::{EstateRecord, SyncParticipant};
+        use bigip_execution::{FileStore, Store};
+
+        let directory = Directory(
+            std::env::temp_dir().join(format!("bigip-group-retry-revert-{}", std::process::id())),
+        );
+        let (estate, ha, _, _) = lab(&directory.0)?;
+        let call = Call::new();
+        let mut retry = estate
+            .adaptor()
+            .device("east-a")?
+            .transaction(Some("group-writer/retry"));
+        retry.edit(&pool(POOL), |pool| {
+            pool.member(WEB1).set_ratio(6);
+        });
+        let outcome = retry.commit(&call)?;
+        assert!(outcome.is_committed());
+
+        // Model the durable metadata of a completed coordinated retry. This
+        // checks the local revert gate without qualifying group retries.
+        let mut record = EstateRecord::new(
+            "release",
+            "edge",
+            ReleasePolicy::Retry,
+            &[("east-a".into(), "group-writer".into())],
+        );
+        record.state = EstateState::Committed;
+        record.decision = Some(1);
+        let participant = &mut record.participants[0];
+        participant.phase = Phase::Switched;
+        participant.run = Some("run-initial".into());
+        participant.retries.push(outcome.run().id().into());
+        participant.sync = Some(SyncParticipant {
+            before: audit(),
+            traffic_group: Some(FLOATING.into()),
+            expected: Some(revision(11)),
+            evidence: None,
+            serving: None,
+        });
+        FileStore::open(&directory.0)?.put_estate(&record)?;
+
+        let error = outcome.revert(&call).unwrap_err();
+        assert_eq!(error.problem().class, Class::Unsupported);
+        assert_eq!(error.problem().code, "bigip.revert.unit");
+        assert_eq!(ratio(&ha.writer), 6);
+        assert_eq!(ha.pushes.load(SeqCst), 0);
+        Ok(())
+    }
+
+    #[test]
+    fn refuses_a_dns_switch_on_either_config_sync_peer() -> Result<(), Error> {
+        for dns in ["east-a", "east-b"] {
+            let (estate, _) = estate(false)?;
+            let estate = estate.serving(vec![ServingPath {
+                name: "shop".into(),
+                dns: dns.into(),
+                wide_ip: WIDE_IP.into(),
+                cohorts: [
+                    Cohort {
+                        pool: BLUE.into(),
+                        listeners: vec![("east-a".into(), "/P/vs_blue".into())],
+                    },
+                    Cohort {
+                        pool: GREEN.into(),
+                        listeners: vec![("east-a".into(), "/P/vs_green".into())],
+                    },
+                ],
+            }]);
+            let mut tx = estate.transaction("dns-overlap", &stage());
+            let Err(error) = tx.policy(ReleasePolicy::Hold).sync_group(
+                "east-a",
+                audit(),
+                Some(FLOATING.into()),
+                true,
+            ) else {
+                panic!("a DNS writer on a ConfigSync peer must be refused");
+            };
+            assert_eq!(error.problem().class, Class::Invalid);
+            assert_eq!(error.problem().code, "bigip.estate.violations");
+            assert!(
+                error
+                    .problem()
+                    .message
+                    .contains("overlapping device or DNS")
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn previews_the_group_and_refuses_a_live_virtual_on_a_receiving_peer() -> Result<(), Error> {
+        let directory = Directory(
+            std::env::temp_dir().join(format!("bigip-group-preview-{}", std::process::id())),
+        );
+        let (estate, _, _, dns) = lab(&directory.0)?;
+        let call = Call::new();
+        let mut tx = estate.transaction("release", &stage());
+        tx.policy(ReleasePolicy::Hold).sync_group(
+            "east-a",
+            audit(),
+            Some(FLOATING.into()),
+            true,
+        )?;
+        assert!(tx.preview_sync_groups(&call)?[0].1.converged);
+        assert!(matches!(
+            tx.guarantee(),
+            EstateGuarantee::MixedVersions { .. }
+        ));
+        tx.edit_each(|_, draft| {
+            draft.set(
+                &ObjectRef::new("ltm/virtual", "/P/blue"),
+                &["description"],
+                Value::Text("new".into()),
+            );
+        })?;
+        let error = tx.prepare(&call).unwrap_err();
+        assert_eq!(error.problem().code, "bigip.estate.live-path");
+        assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
+        Ok(())
+    }
+
+    #[test]
+    fn a_prepare_that_advances_the_writer_revision_blocks_the_retry_decision() -> Result<(), Error>
+    {
+        if std::env::var_os("BIGIP_CONFIG_SYNC_FIXTURE_CAPABILITY").is_none() {
+            return Ok(());
+        }
+        let directory = Directory(
+            std::env::temp_dir().join(format!("bigip-group-retry-drift-{}", std::process::id())),
+        );
+        let (estate, ha, peer, dns) = lab(&directory.0)?;
+        ha.markers_advance_revision.store(true, SeqCst);
+        let call = Call::new();
+        let mut tx = estate.transaction("release", &stage());
+        tx.policy(ReleasePolicy::Retry).sync_group(
+            "east-a",
+            audit(),
+            Some(FLOATING.into()),
+            true,
+        )?;
+        set_ratio(&mut tx, 6)?;
+        assert!(tx.preview_sync_groups(&call)?[0].1.converged);
+        let prepared = tx.prepare(&call)?;
+        let id = prepared.id().to_owned();
+        assert!(locks(&ha.writer) > 0);
+
+        let error = prepared.commit(&call).unwrap_err();
+        assert_eq!(error.problem().code, "bigip.preview.changed");
+        let status = estate.status(&id)?;
+        assert!(ha.markers_changed_revision.load(SeqCst));
+        assert_eq!(status.state, EstateState::Aborted);
+        assert!(!status.decided);
+        assert_eq!((ratio(&ha.writer), ratio(&peer)), (2, 2));
+        assert_eq!(locks(&ha.writer), 0);
+        assert_eq!(ha.pushes.load(SeqCst), 0);
+        assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
+        Ok(())
+    }
+
+    #[test]
+    fn recovery_before_the_decision_releases_the_group_reservation() -> Result<(), Error> {
+        if std::env::var_os("BIGIP_CONFIG_SYNC_FIXTURE_CAPABILITY").is_none() {
+            return Ok(());
+        }
+        let directory = Directory(
+            std::env::temp_dir().join(format!("bigip-group-abort-{}", std::process::id())),
+        );
+        let (estate, ha, peer, dns) = lab(&directory.0)?;
+        let call = Call::new();
+        let mut tx = estate.transaction("release", &stage());
+        tx.policy(ReleasePolicy::Hold).sync_group(
+            "east-a",
+            audit(),
+            Some(FLOATING.into()),
+            true,
+        )?;
+        set_ratio(&mut tx, 6)?;
+        let prepared = tx.prepare(&call)?;
+        let id = prepared.id().to_owned();
+        drop(prepared);
+        drop(tx);
+        drop(estate);
+
+        let reopened = connect(&directory.0, &ha, &peer, &dns)?;
+        let recovered = reopened.recover(&call)?;
+        assert_eq!(recovered[0].id, id);
+        assert_eq!(recovered[0].state, EstateState::Aborted);
+        assert_eq!(ha.pushes.load(SeqCst), 0);
+        assert_eq!(ratio(&ha.writer), 2);
+        assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
+
+        let mut update = reopened
+            .adaptor()
+            .device("east-b")?
+            .transaction(Some("after-abort"));
+        update.edit(&pool(POOL), |pool| {
+            pool.member(WEB1).set_ratio(22);
+        });
+        assert!(update.commit(&call)?.is_committed());
+        assert_eq!(ratio(&peer), 22);
+        Ok(())
+    }
+
+    #[test]
+    fn compensation_decision_prevents_forward_dispatch_after_restart() -> Result<(), Error> {
+        use bigip_execution::estate::Compensation;
+        use bigip_execution::{FileStore, RunState, Store};
+
+        let directory = Directory(
+            std::env::temp_dir().join(format!("bigip-compensation-restart-{}", std::process::id())),
+        );
+        let (estate, ha, peer, dns) = lab(&directory.0)?;
+        let call = Call::new();
+        let mut tx = estate.transaction("release", &stage());
+        set_ratio(&mut tx, 6)?;
+        let prepared = tx.prepare(&call)?;
+        let id = prepared.id();
+        let store = FileStore::open(&directory.0)?;
+        let mut record = store.get_estate(id)?.unwrap();
+        assert!(record.compensation.is_none());
+        let writer = record.participants[0].run.clone().unwrap();
+        // Seed the decision a future compensation coordinator will journal.
+        record.state = EstateState::Decided;
+        record.decision = Some(1);
+        record.compensation = Some(Compensation {
+            refused_participant: 1,
+        });
+        store.put_estate(&record)?;
+
+        let reopened = connect(&directory.0, &ha, &peer, &dns)?;
+        let recovered = reopened.recover(&call)?;
+        assert_eq!(recovered[0].state, EstateState::Decided);
+        let after = store.get_estate(id)?.unwrap();
+        assert_eq!(after.compensation, record.compensation);
+        assert!(after.epoch > record.epoch);
+        assert_eq!(store.get(&writer)?.unwrap().state, RunState::Prepared);
+        assert_eq!(ratio(&ha.writer), 2);
+        assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
+        Ok(())
+    }
+
+    #[test]
+    fn lost_group_push_and_disagreeing_failover_views_keep_dns_on_the_old_cohort()
+    -> Result<(), Error> {
+        recover_group_switch(ReleasePolicy::Hold)
+    }
+
+    #[test]
+    fn a_retried_group_switch_still_requires_exact_peer_evidence_after_restart() -> Result<(), Error>
+    {
+        recover_group_switch(ReleasePolicy::Retry)
+    }
+
+    fn recover_group_switch(policy: ReleasePolicy) -> Result<(), Error> {
+        use bigip_execution::{FileStore, Store};
+
+        if std::env::var_os("BIGIP_CONFIG_SYNC_FIXTURE_CAPABILITY").is_none() {
+            return Ok(());
+        }
+        let directory = Directory(std::env::temp_dir().join(format!(
+            "bigip-group-gate-{}-{}",
+            policy.as_str(),
+            std::process::id()
+        )));
+        let (estate, ha, peer, dns) = lab(&directory.0)?;
+        let call = Call::new();
+        let mut tx = estate.transaction("release", &stage());
+        tx.policy(policy)
+            .sync_group("east-a", audit(), Some(FLOATING.into()), true)?;
+        set_ratio(&mut tx, 6)?;
+        let prepared = tx.prepare(&call)?;
+        let id = prepared.id().to_owned();
+
+        let mut target = audit();
+        target.expected = revision(11);
+        let manual = bigip_control::baseline::ha::GroupSync {
+            writer: "east-a".into(),
+            previous: revision(10),
+            target,
+        };
+        let blocked_push = estate
+            .apply_config_sync(&call, "competing-push", &manual, true)
+            .unwrap_err();
+        assert_eq!(blocked_push.problem().code, "bigip.lock.held");
+
+        let mut competing = estate
+            .adaptor()
+            .device("east-b")?
+            .transaction(Some("competing"));
+        competing.edit(&pool(POOL), |p| {
+            p.member(WEB1).set_ratio(22);
+        });
+        let before = peer.state().log.len();
+        let blocked = competing.commit(&call).unwrap_err();
+        assert_eq!(blocked.problem().code, "bigip.lock.held");
+        assert!(
+            peer.state().log[before..]
+                .iter()
+                .all(|(method, _)| method == "GET")
+        );
+
+        if policy == ReleasePolicy::Retry {
+            // The first switch is refused before reaching the fixture writer.
+            ha.writer.fault("PATCH", "/mgmt/tm/transaction/", false);
+        }
+        let error = prepared.commit(&call).unwrap_err();
+        let journal = FileStore::open(&directory.0)?;
+        let record = journal.get_estate(&id)?.unwrap();
+        let writer = &record.participants[0];
+        if policy == ReleasePolicy::Retry {
+            assert_eq!(writer.retries.len(), 1);
+            let initial = journal.get(writer.run.as_ref().unwrap())?.unwrap();
+            let replacement = journal.get(&writer.retries[0])?.unwrap();
+            assert_ne!(initial.state, bigip_execution::RunState::Committed);
+            assert_eq!(replacement.state, bigip_execution::RunState::Committed);
+            assert_eq!(ratio(&ha.writer), 6);
+        } else {
+            assert_eq!(writer.retries.len(), 0);
+        }
+        assert!(matches!(error, Error::InDoubt(_)), "{error:?}");
+        assert_eq!(ha.pushes.load(SeqCst), 1);
+        assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
+        assert_eq!(
+            estate
+                .status(&id)?
+                .sync_groups
+                .values()
+                .next()
+                .unwrap()
+                .expected,
+            Some(revision(11))
+        );
+        drop(tx);
+        drop(estate);
+        let reopened = connect(&directory.0, &ha, &peer, &dns)?;
+        ha.active_b.store(true, SeqCst);
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
+        ha.converged.store(true, SeqCst);
+        ha.split.store(true, SeqCst);
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
+        assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
+
+        ha.split.store(false, SeqCst);
+        let status = &reopened.recover(&call)?[0];
+        assert_eq!(status.state, EstateState::Committed);
+        assert!(
+            status
+                .participants
+                .iter()
+                .all(|(_, phase)| *phase == Phase::Switched)
+        );
+        let evidence = status.sync_groups.values().next().unwrap();
+        assert_eq!(evidence.serving.as_deref(), Some("east-b"));
+        assert!(evidence.evidence.as_ref().unwrap().converged);
+        assert_eq!(ha.pushes.load(SeqCst), 1);
+        assert!(!dns.gtm_pool_enabled(BLUE) && dns.gtm_pool_enabled(GREEN));
+        Ok(())
+    }
+}

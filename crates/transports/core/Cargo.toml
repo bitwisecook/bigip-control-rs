@@ -14,6 +14,7 @@ authors.workspace = true
 
 [dependencies]
 bigip-call.workspace = true
+http.workspace = true
 
 [lints]
 workspace = true

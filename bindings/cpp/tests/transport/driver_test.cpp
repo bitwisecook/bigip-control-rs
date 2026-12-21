@@ -7,19 +7,17 @@
 #include <functional>
 #include <type_traits>
 
-// This program uses older calls. They go in the next minor version: use Transaction::secret.
+// Exercise callbacks for the legacy session interfaces.
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #endif
 
 static const std::string secret = "sentinel-hunter2";
-static const bigip::SecretToken probe{"checkout-probe"};
 
-// A device in memory that has one monitor.
+// An in-process device for inspecting responses and callback failures.
 class Device : public bigip::Exchange {
 public:
     std::function<void()> before_answer = [] {};
-    std::string shown = "$M$ab$sealed", change;
     std::uint16_t status = 200;
     bool verifies = true; // the device is in this process
 
@@ -35,10 +33,7 @@ public:
         if (request.target == "/mgmt/tm/cm/device") {
             return answer(R"({"items":[{"selfDevice":true,"machineId":"lab"}]})");
         }
-        assert(request.target == "/mgmt/tm/ltm/monitor/http/~Common~probe");
-        if (request.method == "PATCH") change = request.body;
-        return answer(R"({"kind":"tm:ltm:monitor:http:httpstate","name":"probe","fullPath":"/Common/probe")" +
-                      (change.empty() ? "" : ",\"password\":\"" + shown + '"') + '}');
+        throw std::invalid_argument("Unexpected request");
     }
 
 private:
@@ -59,16 +54,6 @@ static std::string cause(Call call) {
         } catch (const Cause &cause) {
             return cause.what();
         }
-    }
-    return {};
-}
-
-static bigip::SecretReason reason(const bigip::Writer &writer) {
-    try {
-        writer.write_secret("ltm monitor http", "/Common/probe", "password", probe);
-    } catch (const bigip::SecretError &error) {
-        assert(std::string(error.what()).find(secret) == std::string::npos);
-        return error.reason();
     }
     return {};
 }
@@ -104,24 +89,6 @@ int main() {
             refused = dynamic_cast<const std::nested_exception *>(&error) == nullptr;
         }
         assert(refused);
-    }
-    {
-        const bigip::Writer writer(device, [](const bigip::SecretLookup &) { return secret; });
-        const auto state = writer.write_secret("ltm monitor http", "/Common/probe", "password", probe);
-        assert(state == bigip::SecretState::encrypted && device->change == "{\"password\":\"" + secret + "\"}");
-        device->shown = secret;
-        assert(reason(writer) == bigip::SecretReason::not_encrypted);
-        assert(reason(bigip::Writer(device)) == bigip::SecretReason::no_resolver);
-        device->verifies = false;
-        device->change.clear();
-        assert(reason(bigip::Writer(device, [](const bigip::SecretLookup &) { return secret; })) ==
-               bigip::SecretReason::not_written);
-        assert(device->change.empty());
-        device->verifies = true;
-        device->before_answer = [] { throw std::out_of_range(secret); };
-        assert(cause<std::out_of_range>([&] {
-            writer.write_secret("ltm monitor http", "/Common/probe", "password", probe);
-        }) == secret);
     }
     assert(device.use_count() == 1); // the library released the driver
     bool refused = false;

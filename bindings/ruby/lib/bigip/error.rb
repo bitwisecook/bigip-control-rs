@@ -40,8 +40,7 @@ module BigIP
 
   # The bridge rejected an operation. The message has the diagnostic.
   class BindingError < StandardError
-    # The code of the protocol as a string, for example "wrong_device". Deprecated: read the
-    # "code" and the "class" of +record+, the code and the class of the taxonomy.
+    # The namespaced code of the taxonomy, for example "bigip.device.identity-changed".
     attr_reader :code
     # The whole error as the bridge gave it, as a Hash, or nil.
     attr_reader :record

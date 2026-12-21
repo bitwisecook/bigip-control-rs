@@ -150,10 +150,10 @@ func Deploy(ctx context.Context, client bigip.Client, target DeploymentTarget) (
 	return result, err
 }
 
-// ReadDiagnostic is a read that failed. Class and Delivery are nil if the
-// driver did not report them.
+// ReadDiagnostic is a failed read, classified by the shared error taxonomy.
 type ReadDiagnostic struct {
 	ID       model.ObjectID `json:"id"`
+	Code     string         `json:"code"`
 	Message  string         `json:"message"`
 	Class    *string        `json:"class"`
 	Delivery *string        `json:"delivery"`

@@ -5,11 +5,10 @@ use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
 
-use bigip_model::{
-    Report,
-    lifecycle::{Change, CheckedChange, ObjectId, Observation, WriteResult},
-    secret::{self, SecretToken},
-};
+use bigip_call::Report;
+use bigip_call::secret::{self, SecretToken};
+use bigip_object::ObjectId;
+use bigip_planner::lifecycle::{Change, CheckedChange, Observation, WriteResult};
 
 use super::allocation::Baseline;
 use super::{Authority, Manifest, Plan, PlanStep};
@@ -25,7 +24,7 @@ pub type BackendError = Box<dyn std::error::Error + Send + Sync>;
 pub trait Backend {
     /// Reads the managed fields of an object.
     ///
-    /// A field for a secret must have a [token](bigip_model::secret), because the
+    /// A field for a secret must have a [token](bigip_call::secret), because the
     /// journal saves the observation. Give the token of the last write if the
     /// device still has that secret. If not, give the name of a value that this
     /// worker keeps and can write back. If there is no such value, the
@@ -82,7 +81,7 @@ pub trait Backend {
 
     /// Submits the change one time.
     ///
-    /// Give each [token](bigip_model::secret) to the driver without a change.
+    /// Give each [token](bigip_call::secret) to the driver without a change.
     /// The resolver of the driver gets the value immediately before the driver
     /// sends it, so this worker does not need the value.
     ///
@@ -555,9 +554,7 @@ impl<'a, B: Backend, S: JournalStore> VirtualTransaction<'a, B, S> {
             Change::Restore(&before)
         };
         let change = self.change(step, &after, operation);
-        change
-            .cooperative_fence()
-            .map_err(|error| blocked(step, error))?;
+        super::CooperativeFence::for_change(change).map_err(|error| blocked(step, error))?;
         self.backend
             .qualify(self.authority(step), change)
             .map_err(|reason| blocked(step, reason))?;
@@ -622,9 +619,7 @@ impl<'a, B: Backend, S: JournalStore> VirtualTransaction<'a, B, S> {
             ));
         }
         let change = self.change(step, before, Change::Ensure(&step.object.desired));
-        change
-            .cooperative_fence()
-            .map_err(|error| blocked(step, error))?;
+        super::CooperativeFence::for_change(change).map_err(|error| blocked(step, error))?;
         let tokens = secret::tokens(&step.object.desired).map_err(|error| blocked(step, error))?;
         for (field, token) in &tokens {
             self.backend

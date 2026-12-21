@@ -1,6 +1,6 @@
 # Typed model, graph and archives
 
-[Stack manual](README.md) · [Archive API](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/archive/index.html) · [Python graph API](../../bindings/python/docs/graph.md)
+[Stack manual](README.md) · [Archive API](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/driver/archive/index.html) · [Python graph API](../../bindings/python/docs/graph.md)
 
 The registry describes object kinds, properties and reference roles.
 `bigip-conf-tree` owns the configuration parser, the typed values and the

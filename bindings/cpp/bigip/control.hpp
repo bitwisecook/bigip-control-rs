@@ -1562,6 +1562,16 @@ public:
         options.call = &call;
         return load(options);
     }
+    /** Reads statistics joined to a loaded view of this device. Returns the facet as JSON. */
+    std::string statistics(const View &view, std::string_view kind, const Call &call = Call::none()) const {
+        const auto kind_text = detail::c_text(kind);
+        char *json = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_statistics(device_.get(), view.view_.get(), kind_text.c_str(), call.native(), &json, error);
+        });
+        const std::unique_ptr<char, decltype(&bigip_text_free)> owned(json, bigip_text_free);
+        return std::string(owned.get());
+    }
     /**
      * A transaction on the device. No I/O. With an owner, it changes objects for that owner; without
      * one, it changes only objects that have no claim.
@@ -1576,6 +1586,19 @@ public:
         Transaction transaction(tx);
         if (owner) transaction.set_owner(*owner);
         return transaction;
+    }
+    /** Drafts a Declarative API workload from JSON. No I/O. */
+    Transaction declared_workload(std::string_view document, std::string_view owner,
+                                  std::optional<std::string_view> request_id = std::nullopt) const {
+        const auto text = detail::c_text(document);
+        const auto name = detail::c_text(owner);
+        const auto id = detail::c_text(request_id.value_or(""));
+        bigip_transaction *tx = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_declared_workload(device_.get(), text.c_str(), name.c_str(),
+                                                  request_id ? id.c_str() : nullptr, &tx, error);
+        });
+        return Transaction(tx);
     }
     /** A transaction from the stored form of a preview. Qualify reads again. */
     Transaction restore(std::string_view stored) const {
@@ -1925,6 +1948,8 @@ public:
     static Driver rest(const transport::Connection &connection) { return make(bigip_driver_rest, connection); }
     /** The tmsh driver, for reads and writes. */
     static Driver tmsh(const transport::Connection &connection) { return make(bigip_driver_tmsh, connection); }
+    /** The tmctl statistics driver. Use with a REST or tmsh configuration driver. */
+    static Driver tmctl(const transport::Connection &connection) { return make(bigip_driver_tmctl, connection); }
     /** The archive driver (UCS, SCF or QKView): read-only. */
     static Driver archive(const transport::Connection &connection) { return make(bigip_driver_archive, connection); }
     /** The tmui driver over an HTTPS connection. Give it to with_tmui(). */
@@ -1969,8 +1994,8 @@ private:
  * driver only when the one before it did not send. A write goes through the first driver that
  * carries the whole change. When no driver carries it, it runs as ordered groups, which need
  * Transaction::accept_ordered(). When two drivers give a field differently, the first driver wins,
- * and View::differences() lists the difference. More than one driver for an authority must all be
- * REST or tmsh drivers. An adaptor takes a copy, so you can use the drivers again.
+ * and View::differences() lists the difference. A live list may contain REST and tmsh drivers and
+ * tmctl for statistics. An adaptor takes a copy, so you can use the drivers again.
  */
 class Drivers {
 public:

@@ -106,6 +106,8 @@ class ScopedIPv4Address(_Scoped, IPv4Address):
     """An IPv4 address in a route domain."""
 
     __slots__ = ("route_domain",)
+    __eq__ = _Scoped.__eq__
+    __hash__ = _Scoped.__hash__
 
     def __init__(self, ip: IPv4Address | str, route_domain: int | None = None) -> None:
         IPv4Address.__init__(self, ip)
@@ -120,6 +122,8 @@ class ScopedIPv6Address(_Scoped, IPv6Address):
     """An IPv6 address in a route domain."""
 
     __slots__ = ("route_domain",)
+    __eq__ = _Scoped.__eq__
+    __hash__ = _Scoped.__hash__
 
     def __init__(self, ip: IPv6Address | str, route_domain: int | None = None) -> None:
         IPv6Address.__init__(self, ip)

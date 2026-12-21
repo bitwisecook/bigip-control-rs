@@ -6,12 +6,14 @@ use std::{
     path::Path,
 };
 
+use bigip_archive_input::{PassphraseOptions, resolve_passphrase};
 use bigip_conf_tree::value::ObjectPath;
 use bigip_control::{
-    archive::{ArchiveDriver, Format, without_prompt},
-    lifecycle::Observation,
-    managed::ReadDriver,
+    driver::archive::{Format, Open},
+    estate::lifecycle::Observation,
+    transport::file::File,
 };
+use bigip_control_protocol::adaptor::session::Session;
 use serde_json::Value;
 
 use crate::{
@@ -19,10 +21,10 @@ use crate::{
     object::object_id,
 };
 
-pub struct Archive(ArchiveDriver);
+pub struct Archive(Session);
 
 impl Archive {
-    pub fn driver(&self) -> &ArchiveDriver {
+    pub fn reader(&self) -> &Session {
         &self.0
     }
 }
@@ -113,8 +115,23 @@ pub unsafe extern "C" fn bigip_archive_open(
         let passphrase = (!passphrase.is_null())
             .then(|| text(passphrase).map(str::to_owned))
             .transpose()?;
-        let options = without_prompt(passphrase);
-        Ok(Archive(ArchiveDriver::open(path, format, &options)?))
+        if !std::fs::metadata(path)?.is_file() {
+            return Err("expected a regular configuration snapshot file".into());
+        }
+        let options = PassphraseOptions {
+            explicit: passphrase,
+            allow_prompt: false,
+            ..PassphraseOptions::default()
+        };
+        let give = || resolve_passphrase(&options);
+        let reader = Session::open_archive(
+            &File::new(path),
+            Open {
+                format: Some(format),
+                passphrase: Some(&give),
+            },
+        )?;
+        Ok(Archive(reader))
     })
 }
 
@@ -143,7 +160,7 @@ pub unsafe extern "C" fn bigip_archive_read_object(
         let id = object_id(&path, kind, "snapshot")?;
         // SAFETY: the caller passes null or `field_count` strings.
         let projection = unsafe { read_fields(fields, field_count) }?;
-        ReadDriver::observe(&archive.0, "archive", &id, &projection)?.try_into()
+        archive.0.observe(None, &id, &projection)?.try_into()
     })
 }
 

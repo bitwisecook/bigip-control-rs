@@ -7,13 +7,14 @@ A transaction has a :class:`SecretToken` in place of each secret. The providers 
 :class:`SecretResolver`, and only the driver gets the value, immediately before it sends the
 change::
 
-    providers = Providers.in_memory().secrets(EnvSecretResolver())
+    providers = Providers.journal("journal").secrets(EnvSecretResolver())
     adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(driver))}, providers=providers)
     device = adaptor.device("east-a")
     tx = device.transaction()
     # The value is in the environment variable CHECKOUT_PROBE.
     tx.secret(device.key("ltm/monitor/http", "/Common/probe"), ["password"], SecretToken("checkout-probe"))
     tx.load()
+    tx.accept_irreversible()
     tx.commit()
 
 For a store such as Vault, write a resolver with the client of that store::
@@ -39,7 +40,7 @@ import re
 import sys
 from collections.abc import Callable, Iterable, Mapping
 import errno as _errno
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from enum import Enum
 from types import TracebackType
 from typing import Any, Protocol, Union
@@ -48,7 +49,7 @@ from bigip_control import errors as _errors
 
 
 class SecretReason(str, Enum):
-    """Why a secret is not available, or why it is not on the device."""
+    """Why a secret is not available."""
 
     #: The map has no secret with this name.
     UNKNOWN_SECRET = "unknown_secret"
@@ -69,27 +70,6 @@ class SecretReason(str, Enum):
     #: The value is empty, or starts with ``$M$``. BIG-IP reads the first as no password
     #: and the second as a value that it encrypted.
     INVALID_VALUE = "invalid_value"
-    #: The driver did not send the change, for example because the object does not exist.
-    NOT_WRITTEN = "not_written"
-    #: The device refused the change.
-    REFUSED = "refused"
-    #: The device possibly has the value. Read the object before you write again.
-    UNCERTAIN = "uncertain"
-    #: The device accepted the value, but the read after the write failed.
-    UNCONFIRMED = "unconfirmed"
-    #: The device shows the value as clear text. Replace the secret at its source.
-    NOT_ENCRYPTED = "not_encrypted"
-
-
-class SecretState(str, Enum):
-    """How the device shows a field after the write."""
-
-    #: The device shows text that it encrypted with its master key.
-    ENCRYPTED = "encrypted"
-    #: The device accepted the change, but it does not show the field. Some roles see only
-    #: ``****``. REST also ignores a field that the object does not have, so examine the name
-    #: of the field.
-    NOT_SHOWN = "not_shown"
 
 
 # errors.md "Errors of a secret": the class of the taxonomy of each reason.
@@ -98,21 +78,15 @@ _CLASS = {
     "not_found": "missing-input",
     "not_allowed": "denied",
     "resolver_failed": "unavailable",
-    "not_written": "not-found",
-    "refused": "refused",
-    "uncertain": "in-doubt",
-    "unconfirmed": "in-doubt",
-    "not_encrypted": "integrity",
 }
 
 
 class SecretError(_errors.BigipError):
-    """A secret is not available or is not on the device. The message never has the value.
+    """A secret is not available. The message never has the value.
 
-    The error is also the type of the taxonomy of its reason, as errors.md "Errors of a
-    secret" says: ``not_found`` is a :class:`~bigip_control.errors.MissingInputError`,
-    ``uncertain`` an :class:`~bigip_control.errors.InDoubtError`, and so on. The code is
-    ``bigip.secret.`` and the reason with hyphens.
+    Its type follows the reason's error class. For example, ``not_found`` is a
+    :class:`~bigip_control.errors.MissingInputError`. The code is ``bigip.secret.``
+    and the reason with hyphens.
     """
 
     reason: SecretReason
@@ -126,15 +100,7 @@ class SecretError(_errors.BigipError):
         reason = SecretReason(reason)
         class_ = _CLASS.get(reason.value, "invalid")
         code = f"bigip.secret.{reason.value.replace('_', '-')}"
-        if class_ == "in-doubt":
-            # A read of the field resolves it; the write is never sent again before it.
-            record = replace(
-                _errors._legacy("unavailable", code, message, "MaybeDelivered"),
-                run=_errors.RunRef(""),
-                last_attempt=_errors.LastAttempt("unavailable", "maybe-delivered", code),
-            )
-        else:
-            record = _errors._legacy(class_, code, message)
+        record = _errors._legacy(class_, code, message)
         _errors.BigipError.__init__(self, record)
         self.reason = reason
 
@@ -161,31 +127,11 @@ class _SecretUnavailable(SecretError, _errors.UnavailableError):
         self.strerror = message
 
 
-class _SecretNotFound(SecretError, _errors.NotFoundError):
-    pass
-
-
-class _SecretRefused(SecretError, _errors.RefusedError):
-    pass
-
-
-class _SecretInDoubt(SecretError, _errors.InDoubtError):
-    pass
-
-
-class _SecretIntegrity(SecretError, _errors.IntegrityError):
-    pass
-
-
 _BY_CLASS: dict[str, type[SecretError]] = {
     "missing-input": _SecretMissing,
     "invalid": _SecretInvalid,
     "denied": _SecretDenied,
     "unavailable": _SecretUnavailable,
-    "not-found": _SecretNotFound,
-    "refused": _SecretRefused,
-    "in-doubt": _SecretInDoubt,
-    "integrity": _SecretIntegrity,
 }
 
 
@@ -570,7 +516,7 @@ class SecretAgent:
 
         agent = SecretAgent(SecretMap.loads(text), {"vault": VaultSecretResolver(client)})
         agent.check("shop", SecretToken("checkout-probe"))  # before the first write
-        driver = IControlRest(host, user, password, secrets=agent.for_application("shop"))
+        providers = Providers(secrets=agent.for_application("shop"))
     """
 
     def __init__(self, secret_map: SecretMap, resolvers: Mapping[str, SecretSource]) -> None:

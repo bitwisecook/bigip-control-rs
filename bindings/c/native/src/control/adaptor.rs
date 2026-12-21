@@ -16,7 +16,7 @@ use super::error::{ErrorOut, invalid, status, text};
 use super::run::{RunHandle, RunStatusHandle, RunStatuses};
 use super::value::text_in;
 /// An open adaptor.
-pub struct AdaptorHandle(blocking::Adaptor);
+pub struct AdaptorHandle(pub(super) blocking::Adaptor);
 
 /// Opens an adaptor for the drivers of each authority. NULL providers keep
 /// the journal in memory.
@@ -94,6 +94,27 @@ pub unsafe extern "C" fn bigip_adaptor_run(
         // SAFETY: the caller promises a readable string.
         let id = unsafe { text_in(id, "run ID") }?.to_owned();
         let run = wait(call, || None, move |_| adaptor.run(&id))?;
+        Ok(RunHandle::new(run))
+    })
+}
+
+/// Finds the durable run for a request ID.
+///
+/// # Safety
+/// The request ID is a readable C string for the duration of this call.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_adaptor_run_for_request(
+    adaptor: Option<&AdaptorHandle>,
+    request_id: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<RunHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let adaptor = adaptor.ok_or_else(|| invalid("missing adaptor"))?.0.clone();
+        // SAFETY: the caller promises a readable string.
+        let id = unsafe { text_in(request_id, "request ID") }?.to_owned();
+        let run = wait(call, || None, move |_| adaptor.run_for_request(&id))?;
         Ok(RunHandle::new(run))
     })
 }

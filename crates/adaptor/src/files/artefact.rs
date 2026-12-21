@@ -8,7 +8,7 @@
 use std::sync::Arc;
 
 use bigip_call::secret::SecretToken;
-use bigip_call::{Advice, Call, Class, Problem, RetryClass};
+use bigip_call::{Advice, Call, Class, Delivery, Problem, RetryClass};
 use bigip_conf_tree::objects::quote;
 use bigip_driver_tmsh::TmshDriver;
 use bigip_secrets::SecretResolver;
@@ -217,6 +217,20 @@ pub fn make(
     resolver: Option<&dyn SecretResolver>,
     permit_save: bool,
 ) -> Result<ArtefactRef, Problem> {
+    make_with(call, artefact, transfer, access, permit_save, |plan| {
+        save_tmsh(call, tmsh, resolver, plan)
+    })
+    .map(|(artefact, ())| artefact)
+}
+
+pub(super) fn make_with<T>(
+    call: &Call,
+    artefact: &Artefact,
+    transfer: &Transfer,
+    access: &Access,
+    permit_save: bool,
+    save: impl FnOnce(&Plan) -> Result<T, Problem>,
+) -> Result<(ArtefactRef, T), Problem> {
     let plan = artefact.plan()?;
     if !access.grants.utility(plan.utility) {
         let mut problem = Problem::new(
@@ -239,6 +253,32 @@ pub fn make(
         problem.retry = Advice::Never;
         return Err(problem);
     }
+    let file = transfer.file(&plan.area, artefact.name())?;
+    if transfer.area(&plan.area)?.read.is_empty() {
+        return Err(super::no_carrier(&file, "read"));
+    }
+    let evidence = save(&plan)?;
+    let (size, digest) = transfer.describe(call, &file).map_err(|cause| {
+        super::never(
+            Problem::new(
+                Class::Integrity,
+                "bigip.read.failed",
+                "the device accepted the artefact command, but the resulting file could not be verified",
+            )
+            .target(file.path.as_ref())
+            .delivered(Delivery::Answered)
+            .caused_by(cause),
+        )
+    })?;
+    Ok((ArtefactRef { file, size, digest }, evidence))
+}
+
+fn save_tmsh(
+    call: &Call,
+    tmsh: Arc<dyn TmshCarrier>,
+    resolver: Option<&dyn SecretResolver>,
+    plan: &Plan,
+) -> Result<(), Problem> {
     let driver = TmshDriver::new(tmsh).with_classifier(crate::classify);
     let mut line = plan.command.clone();
     let secret = match &plan.passphrase {
@@ -263,9 +303,7 @@ pub fn make(
     line.push('\n');
     // An artefact is made once: a second try would make a second file.
     driver.input(call, line, secret, RetryClass::Once)?;
-    let file = transfer.file(&plan.area, artefact.name())?;
-    let (size, digest) = transfer.describe(call, &file)?;
-    Ok(ArtefactRef { file, size, digest })
+    Ok(())
 }
 
 /// Gets an artefact back, at most `limit` bytes, and checks its digest.

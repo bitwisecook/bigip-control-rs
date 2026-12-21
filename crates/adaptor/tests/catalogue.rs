@@ -82,7 +82,7 @@ fn the_approved_writes_are_capability_records() {
         );
         assert_eq!(
             record.route.as_deref(),
-            Some(bigip_adaptor::declared::ROUTE)
+            Some(bigip_adaptor::codec::declared::ROUTE)
         );
     }
     let routes = bigip_adaptor::appliance::capabilities();

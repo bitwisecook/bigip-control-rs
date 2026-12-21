@@ -128,6 +128,11 @@ try {
 - A view never changes. A field has a `state`: `known`, `null`, `unset`,
   `unread` or `opaque`. Only a known field has a `value`. A value has a `type`.
   An integer is a `bigint`.
+- `await device.statistics(view, "ltm/virtual", { signal })` reads against an existing view of
+  that device. It returns samples by object key, along with `unjoined` rows and `refused` fields.
+  Integer values and known `timeUnixNs` are `bigint`. Unknown time or epoch is `null`.
+  Add `new TmctlDriver(shell)` alongside a REST or tmsh configuration driver to put tmctl in
+  the statistics driver order. The sync entry uses the same method with `{ timeout }`.
 - `Connection.exchange` takes your HTTP client: an `Exchange`, an object with
   `send(request)` and `verifiesTls`, or a function. `send`, a resolver and a
   credentials function can be sync or `async`. They run on the event loop, and the event loop does not
@@ -360,7 +365,7 @@ Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
 `Rule.sampleTiming()` returns the device identity, the software version, the
 event counters and the warning from the device. The driver compares the device
 identity before and after the read. If the device changes, the method throws a
-`BindingError` with the code `wrong_device`.
+`BindingError` with the code `bigip.device.identity-changed`.
 
 <!-- example: source bindings/js/examples/profile/sample_timing.mjs -->
 
@@ -387,8 +392,10 @@ Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
 `node bindings/js/examples/driver/declared.mjs /Common/shop`.
 
 `ManagementClient.planDeclared` opens no connection. For the plan that goes back,
-exchange the two declarations. A write is possible only on BIG-IP 21.1.0.4, build 0.0.3.
-On each other build, `--apply` causes a `BindingError` with the code `deployment_blocked` and sends nothing.
+exchange the two declarations.
+Draft changes with `device.declaredWorkload(document, { owner, requestId })`.
+Use a durable journal, load the baseline and review the preview before committing.
+Inspect the outcome and its run after the commit.
 
 `compareDeclared` compares a declaration with a saved response. `rehearseDeclared`
 runs a plan on a device in memory. The `detail` of a `BindingError` has the `reason`
@@ -400,14 +407,15 @@ or the `outcome`.
 
 ## Use secrets
 
-Give the driver a resolver. The adaptor and everything above it have only a
-`SecretToken`, and the driver gets the value immediately before it sends the
-change. The example writes a password to a monitor, and makes sure that the device
-encrypted it.
+Give the adaptor a durable journal and a secret resolver through `Providers`.
+The transaction stores a `SecretToken` and resolves the value just before the
+checked write. The example explicitly accepts the irreversible change and
+uses a verified HTTPS exchange to write and confirm a monitor password.
 
-Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME`,
-`BIGIP_PASSWORD` and `SECRETS_DIRECTORY`. Put the password in
-`SHOP_CHECKOUT_PROBE`, or in the file `checkout-probe` in that directory.
+Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD`, `BIGIP_JOURNAL` and
+`SECRETS_DIRECTORY`. Put the monitor password in `SHOP_CHECKOUT_PROBE`
+or in the file `checkout-probe` in that directory. If the device uses a
+private certificate authority, set `NODE_EXTRA_CA_CERTS` before starting Node.
 
 ```sh
 node bindings/js/examples/secret/write_secret.mjs "ltm monitor http" /Common/probe password checkout-probe
@@ -492,13 +500,12 @@ object with `status`, `headers` and `body`. It can be `async`. The library makes
 requests, checks the answers and puts the value of each secret in the request.
 
 The example uses `fetch`. It reads a pool and writes a password to a monitor. Set
-`BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SHOP_CHECKOUT_PROBE`. Run
+`BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD`, `BIGIP_JOURNAL` and `SHOP_CHECKOUT_PROBE`. Run
 `node bindings/js/examples/transport/driver.mjs /Common/backend /Common/probe checkout-probe`.
 
 <!-- example: source bindings/js/examples/transport/driver.mjs -->
 
-- **Each read gives a promise**, for example `await pool.members`, because your function
-  can be `async`. With a driver of the library, a read gives the value.
+- `device.load` returns a promise for the loaded configuration view.
 - Send each request one time, with a time limit, and do not follow a redirect.
 - If the function fails, the library reports that the result is not known. Its error is
   the `cause`, and its text is not in the message.
@@ -509,7 +516,7 @@ The example uses `fetch`. It reads a pool and writes a password to a monitor. Se
   module](../../docs/build-bindings.md#native-modules-for-your-own-driver) for other
   platforms. There is no such driver in a browser.
 - Operations that do not use a device continue to use the bridge.
-- `applyDeclared` and an `Estate` need a driver of the library.
+- The legacy `Estate` needs a driver of the library.
 
 ## Read a pool's configured members
 

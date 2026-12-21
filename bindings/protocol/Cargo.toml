@@ -18,12 +18,22 @@ ssh = ["bigip-control/ssh"]
 [dependencies]
 base64.workspace = true
 bigip-adaptor.workspace = true
+bigip-conf-tree.workspace = true
 bigip-control.workspace = true
 bigip-driver-rest.workspace = true
+bigip-object.workspace = true
 bigip-transport.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
+
+[target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
+russh = "0.66.1"
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "net", "io-util", "time", "macros", "sync"] }
+
+[[example]]
+name = "tmsh_fixture"
+required-features = ["ssh"]
 
 [lints]
 workspace = true

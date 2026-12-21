@@ -92,40 +92,6 @@ oo::class create ::bigip::Adaptor {
         return [my result $id Projection [my device managed_observe projection $input]]
     }
 
-    # Writes a secret to one field of an object that exists, such as the field `password` of
-    # /Common/probe, which is an `ltm monitor http`. Only the driver gets the value of the
-    # SecretToken, from its `-secrets` option. This then reads the field again, and makes sure
-    # that the device encrypted the value. It does not save the configuration.
-    #
-    # Returns `encrypted`, or `not_shown` if the device accepted the change but does not show
-    # the field. REST also ignores a field that the object does not have, so examine the name
-    # of the field. If the value is not available or is not on the device, the error code is
-    # {BIGIP SECRET reason}.
-    method write_secret {component path field token} {
-        ::bigip::_deprecated write_secret "a secret field of a transaction: \$tx secret key path token"
-        ::bigip::_check_token $token
-        if {[$driver command] eq {}} {
-            set settings [$driver configuration]
-            if {[dict get $settings kind] eq "archive" ||
-                ([dict exists $settings tmsh] && [dict get $settings tmsh])} {
-                return -code error -errorcode {BIGIP invalid_request} \
-                    "an archive and tmsh over REST cannot write a secret"
-            }
-        }
-        set input [dict create token $token \
-            target [dict create component $component object $path field $field] \
-            value [::bigip::_driver_secret $driver $token]]
-        # The error options of Tcl contain the arguments of the calls, and thus the value.
-        if {[catch {my device secret_write secret_write $input} answer options]} {
-            set code [dict get $options -errorcode]
-            if {[dict exists [lindex $code 2] secret reason]} {
-                set code [list BIGIP SECRET [dict get [lindex $code 2] secret reason]]
-            }
-            return -code error -errorcode $code $answer
-        }
-        return [dict get $answer state]
-    }
-
     method rest_target {route parameters query} {
         my call rest_bind rest_binding [dict create route $route parameters $parameters query $query]
     }
@@ -152,14 +118,6 @@ oo::class create ::bigip::Adaptor {
     method check_declared {plan} {
         my own ::bigip::DeclaredCheck [my device declared_check declared_change \
             [$plan declarations]]
-    }
-
-    # Set only_writer to true only if nothing else changes the application until this
-    # method returns. No device is qualified for a write yet. Thus a plan that needs a
-    # request always causes the error deployment_blocked, and sends nothing.
-    method apply_declared {plan {only_writer false}} {
-        my own ::bigip::AppliedDeclaration [my call declared_apply declared_apply \
-            [dict create driver $driver {*}[$plan declarations] only_writer $only_writer]]
     }
 
     method sample_timing {rule} {
@@ -447,8 +405,9 @@ oo::class create ::bigip::adaptor::Adaptor {
             foreach driver $value {
                 if {![info object isa typeof $driver ::bigip::RestDriver] &&
                     ![info object isa typeof $driver ::bigip::TmshDriver] &&
+                    ![info object isa typeof $driver ::bigip::TmctlDriver] &&
                     ![info object isa typeof $driver ::bigip::ArchiveDriver]} {
-                    ::bigip::_invalid "a driver of $authority is a RestDriver, a TmshDriver or an ArchiveDriver"
+                    ::bigip::_invalid "a driver of $authority is a RestDriver, TmshDriver, TmctlDriver or ArchiveDriver"
                 }
                 lappend handles [[info object namespace $driver]::my Handle]
             }

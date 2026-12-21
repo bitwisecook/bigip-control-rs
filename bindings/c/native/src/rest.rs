@@ -4,10 +4,17 @@
 use std::ffi::{CString, c_char};
 
 use bigip_control::{
-    http::Response,
-    managed::{ReadSession, RestConnection},
-    routes::{EndpointPath, InspectMethod, bind_catalogued},
+    driver::rest::routes::{EndpointPath, InspectMethod, bind_catalogued},
+    http::{
+        StatusCode,
+        header::{HeaderName, HeaderValue},
+    },
+    transport::HttpReply,
 };
+
+use bigip_control_protocol::driver::rest::inspect_session;
+
+use bigip_control_protocol::adaptor::{session::Session as Reader, settings::RestSettings};
 
 use crate::{
     ffi::{Bytes, Out, OwnedText, Result, array, reply, string, write_view},
@@ -64,18 +71,33 @@ impl Header {
     }
 }
 
-pub struct RestResponse(Response<Vec<u8>>);
+pub struct RestResponse {
+    status: StatusCode,
+    headers: Vec<(HeaderName, HeaderValue)>,
+    body: Vec<u8>,
+}
 
 impl RestResponse {
     /// A response from the reply of a transport.
-    pub(crate) fn of(
-        reply: &bigip_control::transport::HttpReply,
-    ) -> std::result::Result<Self, bigip_control::http::Error> {
-        let mut response = Response::builder().status(reply.status);
-        for (name, value) in &reply.headers {
-            response = response.header(name.as_str(), value.as_str());
-        }
-        response.body(reply.body.clone()).map(Self)
+    pub(crate) fn of(reply: HttpReply) -> Result<Self> {
+        let status = StatusCode::from_u16(reply.status)?;
+        let headers = reply
+            .headers
+            .into_iter()
+            .map(|(name, value)| {
+                let name = HeaderName::from_bytes(name.as_bytes())?;
+                let value = value
+                    .chars()
+                    .map(u8::try_from)
+                    .collect::<std::result::Result<Vec<_>, _>>()?;
+                Ok((name, HeaderValue::from_bytes(&value)?))
+            })
+            .collect::<Result<_>>()?;
+        Ok(Self {
+            status,
+            headers,
+            body: reply.body,
+        })
     }
 }
 
@@ -113,18 +135,18 @@ unsafe fn open_https(
         let mut connection = unsafe { connection(options) }?;
         connection.tmsh = tmsh;
         let authority = connection.host.clone();
-        let reader = ReadSession::open(connection)?;
+        let reader = Reader::open_rest(&connection)?;
         Ok(Session { reader, authority })
     })
 }
 
 /// # Safety
 /// Each non-null string in the options must be a readable C string.
-pub unsafe fn connection(options: Option<&RestOptions>) -> Result<RestConnection> {
+pub unsafe fn connection(options: Option<&RestOptions>) -> Result<RestSettings> {
     let options = options.ok_or("missing REST options")?;
     // SAFETY: each string in the options is null or a readable C string.
     let text = |field| unsafe { string(field) };
-    let mut connection = RestConnection::new(
+    let mut connection = RestSettings::new(
         text(options.host)?,
         text(options.username)?,
         text(options.password)?,
@@ -193,9 +215,7 @@ pub unsafe extern "C" fn bigip_session_inspect_rest(
         };
         // SAFETY: the caller has the same obligation.
         let endpoint = unsafe { bind_request(request) }?;
-        Ok(RestResponse(
-            session.reader.inspect_endpoint(&endpoint, method)?,
-        ))
+        RestResponse::of(inspect_session(&session.reader, &endpoint, method)?)
     })
 }
 
@@ -205,17 +225,17 @@ pub extern "C" fn bigip_rest_response_free(_: Option<Box<RestResponse>>) {}
 
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_rest_response_status(response: Option<&RestResponse>) -> u16 {
-    response.map_or(0, |response| response.0.status().as_u16())
+    response.map_or(0, |response| response.status.as_u16())
 }
 
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_rest_response_body(response: Option<&RestResponse>) -> Bytes {
-    response.map_or_default(|response| response.0.body().as_slice().into())
+    response.map_or_default(|response| response.body.as_slice().into())
 }
 
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_rest_response_header_count(response: Option<&RestResponse>) -> usize {
-    response.map_or(0, |response| response.0.headers().len())
+    response.map_or(0, |response| response.headers.len())
 }
 
 #[unsafe(no_mangle)]
@@ -224,7 +244,7 @@ pub extern "C" fn bigip_rest_response_header(
     index: usize,
     output: Out<'_, Header>,
 ) -> bool {
-    let header = response.and_then(|response| response.0.headers().iter().nth(index));
+    let header = response.and_then(|response| response.headers.get(index));
     write_view(
         output,
         header.map(|(name, value)| Header::new(name.as_str(), value.as_bytes())),

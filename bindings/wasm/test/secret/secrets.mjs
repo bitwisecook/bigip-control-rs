@@ -39,12 +39,14 @@ assert.throws(() => map.lookup("bank", new SecretToken("checkout-probe")),
 assert.equal(client.estate(plan, { observed }).check().ready, true);
 assert.equal(client.estate(plan, { observed, agents: { east: map } }).check().ready, false);
 assert.throws(() => client.secretMap("token = sentinel-hunter2"),
-  error => error.code === "invalid_request" && !error.message.includes("sentinel"));
+  error => error.code === "bigip.protocol.invalid-request" && !error.message.includes("sentinel"));
 
 // A page is not a safe place for a secret, so the package has only the tokens and the map.
 assert.deepEqual(Object.keys(browser).filter(name => /secret|resolver/i.test(name)).sort(), ["SecretError", "SecretMap", "SecretToken"]);
 const write = { driver: {}, target: {}, token: { secret: "checkout-probe" }, value: "sentinel-hunter2" };
 const answer = invoke(JSON.stringify({ version: 1, operation: "secret_write", input: write }));
-assert.equal(JSON.parse(answer).error.code, "unknown_operation");
+const rejected = JSON.parse(answer).error;
+assert.equal(rejected.code, "bigip.protocol.operation");
+assert.equal(rejected.class, "unsupported");
 assert.ok(!answer.includes("sentinel"));
 console.log("Browser WebAssembly found the sources of the secrets offline");

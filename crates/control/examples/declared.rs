@@ -9,7 +9,8 @@ mod https;
 
 use std::{env, error::Error, process::ExitCode};
 
-use bigip_control::{Call, ObjectRef, Presence, Report, Value};
+use bigip_control::application::declared::Declaration;
+use bigip_control::{Call, Report};
 use serde_json::json;
 
 fn run() -> Result<(), Box<dyn Error>> {
@@ -25,22 +26,11 @@ fn run() -> Result<(), Box<dyn Error>> {
         {"kind": "tm:ltm:pool", "properties": {"name": "web", "description": "after",
                                                "members": [{"name": "192.0.2.10:80"}]}}
     ]});
-    let declaration = Value::Text(declaration.to_string().into());
+    let declaration = Declaration::parse(&declaration.to_string())?;
 
     let call = Call::new();
     let device = https::open(None)?.device("site")?;
-    let key = ObjectRef::new("sys/app-service", &application);
-    let view = device.load(&call, std::slice::from_ref(&key))?;
-    let present = view
-        .observation(&key)
-        .is_some_and(|o| o.presence == Presence::Present);
-
-    let mut tx = device.transaction(None);
-    if present {
-        tx.set(&key, &["declaration"], declaration);
-    } else {
-        tx.add(&key, [("declaration".to_owned(), declaration)]);
-    }
+    let mut tx = device.declared_workload(&declaration, "example-shop", None)?;
     tx.load(&call)?;
     let preview = tx.preview();
     println!("{:#}", preview.to_json());

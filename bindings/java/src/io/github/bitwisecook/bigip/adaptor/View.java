@@ -13,8 +13,8 @@ import java.util.Set;
 
 /**
  * A loaded view. It never changes, access does no I/O, and more than one thread can use it. A view
- * from a load also keeps the native view, for {@link Adoption#expected(View)}. Two views with the same
- * values are equal.
+ * from a load also keeps the native view for {@link Adoption#expected(View)} and
+ * {@link Device#statistics(View, String)}. Two views with the same values are equal.
  */
 public final class View {
     private final String authority;
@@ -24,7 +24,7 @@ public final class View {
     final NativeMemory handle;
 
     /**
-     * Makes a view with no native view. An adoption cannot compare with it.
+     * Makes a view with no native view. Adoption and statistics require a view from a load.
      *
      * @param authority authority of the device
      * @param objects each object by key, in key order

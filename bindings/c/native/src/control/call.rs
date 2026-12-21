@@ -12,10 +12,12 @@ use bigip_control::{Call, Class, Problem};
 
 use super::error::Outcome;
 /// A call: the limit and the cancellation of the waits that use it.
+#[derive(Clone)]
 pub struct CallHandle(Arc<CallShared>);
 
 struct CallShared {
     deadline: Option<Instant>,
+    budget: Call,
     cancelled: Mutex<bool>,
     wake: Condvar,
 }
@@ -36,10 +38,15 @@ impl CallShared {
     reason = "the C caller owns the handle"
 )]
 pub extern "C" fn bigip_call_new(timeout_ms: u32) -> Box<CallHandle> {
-    let deadline =
-        (timeout_ms > 0).then(|| Instant::now() + Duration::from_millis(u64::from(timeout_ms)));
+    let limit = Duration::from_millis(u64::from(timeout_ms));
+    let deadline = (timeout_ms > 0).then(|| Instant::now() + limit);
     Box::new(CallHandle(Arc::new(CallShared {
         deadline,
+        budget: if timeout_ms == 0 {
+            Call::new()
+        } else {
+            Call::within(limit)
+        },
         cancelled: Mutex::new(false),
         wake: Condvar::new(),
     })))
@@ -50,6 +57,7 @@ pub extern "C" fn bigip_call_new(timeout_ms: u32) -> Box<CallHandle> {
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_call_cancel(call: Option<&CallHandle>) {
     if let Some(call) = call {
+        call.0.budget.cancel();
         *call.0.cancelled() = true;
         call.0.wake.notify_all();
     }
@@ -65,6 +73,38 @@ pub extern "C" fn bigip_call_cancelled(call: Option<&CallHandle>) -> bool {
 /// NULL is safe.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_call_free(_: Option<Box<CallHandle>>) {}
+
+/// Runs work with the shared C call budget and checks it before admission.
+pub(super) fn with_call_budget<T>(
+    call: Option<&CallHandle>,
+    id: &str,
+    work: impl FnOnce(&Call) -> Outcome<T>,
+) -> Outcome<T> {
+    let Some(call) = call else {
+        return work(&Call::new());
+    };
+    let budget = &call.0.budget;
+    budget
+        .check()
+        .map_err(Into::into)
+        .and_then(|()| work(budget))
+        .map_err(|error| {
+            let (code, message) = match error.problem().code.as_str() {
+                "bigip.call.cancelled" => (
+                    bigip_control::record::WAIT_CANCELLED,
+                    "the call was cancelled",
+                ),
+                "bigip.call.deadline" => (
+                    bigip_control::record::WAIT_TIMEOUT,
+                    "the call reached its limit",
+                ),
+                _ => return error,
+            };
+            Problem::new(Class::Cancelled, code, message)
+                .target(id)
+                .into()
+        })
+}
 
 /// Runs a wait. Without a call, the work runs on the thread of the caller.
 /// With a call, it runs on a thread of the library, and the wait ends when the

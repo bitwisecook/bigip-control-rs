@@ -14,7 +14,7 @@ use std::{
     sync::atomic::{AtomicU64, Ordering},
 };
 
-use bigip_model::lifecycle::Observation;
+use bigip_orchestrator::estate::lifecycle::Observation;
 use bigip_orchestrator::estate::{DeployError, DurableJournal, JournalError, Mode, Plan};
 
 use support::{Fixture, manifest};

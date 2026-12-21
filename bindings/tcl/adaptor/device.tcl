@@ -1,7 +1,7 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-# The device of an authority: keys, loads, transactions and ownership claims.
+# The device of an authority: keys, loads, statistics, transactions and ownership claims.
 
 # A device of an adaptor.
 oo::class create ::bigip::adaptor::Device {
@@ -19,7 +19,7 @@ oo::class create ::bigip::adaptor::Device {
     #   differences  Each field that two drivers give with different values: a dictionary with
     #                the key, the field, the source of the kept value, the kept value if there
     #                is one, and others, a dictionary from each other driver to its value.
-    #   native       The view of the library, for adopt -expected. Its text is only a name.
+    #   native       The view of the library, for statistics and adopt -expected.
     #
     # An observation is a dictionary with the key, the source, the presence (present, absent or
     # unknown), the revision if the source gives one, the fields, the sources, the differences
@@ -36,6 +36,14 @@ oo::class create ::bigip::adaptor::Device {
             [dict get $options -follow] [dict get $options -whole] [dict get $options -timeout]]
     }
 
+    # Joins device statistics to a view from load. Returns a dictionary with samples and diagnostics.
+    method statistics {view kind args} {
+        set options [::bigip::_options $args {-timeout 0}]
+        if {![dict exists $view native]} {::bigip::_invalid "statistics takes a view of a load"}
+        package require json
+        return [::json::json2dict [my Native statistics [dict get $view native] $kind [dict get $options -timeout]]]
+    }
+
     # A transaction on the device. No I/O. With -owner, it changes objects for that owner, and a
     # claim of another owner is a blocker. Without it, it changes only objects that have no claim.
     method transaction {args} {
@@ -46,6 +54,13 @@ oo::class create ::bigip::adaptor::Device {
             ::bigip::_adaptor free $handle
             return -options $failure $message
         }
+        return [my own ::bigip::adaptor::Transaction $handle]
+    }
+
+    # Drafts a Declarative API workload from JSON. No I/O.
+    method declared_workload {document owner args} {
+        set options [::bigip::_options $args {-request-id {}}]
+        set handle [my Native declared_workload $document $owner [dict get $options -request-id]]
         return [my own ::bigip::adaptor::Transaction $handle]
     }
 

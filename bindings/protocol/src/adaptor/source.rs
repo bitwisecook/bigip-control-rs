@@ -5,75 +5,91 @@
 
 use std::sync::Arc;
 
+use crate::ReadError;
 use bigip_adaptor::{
     Bound, Read, Source as Codec, codec::archive::ArchiveCodec, codec::rest::RestCodec,
 };
 use bigip_control::{
-    Call, Class, Delivery, Problem,
-    api::Api,
-    appliance::Appliance,
-    driver::rest::Credentials,
-    managed::{ReadConnection, ReadError, ReadSession, RestConnection},
-    object::View,
-    secret::{SecretField, SecretState, SecretToken, SecretValue},
-    transport::Transport,
+    Call, Class, Problem,
+    driver::{
+        rest::Credentials,
+        tmsh::query::{Output as TmshOutput, Query},
+    },
 };
-use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
+use bigip_object::View;
+use bigip_transport::HttpExchange;
 use serde::de::Error as _;
 use serde_json::Value;
 
 use crate::{
-    Failure,
-    adaptor::native,
-    driver::{declared, tmsh},
+    Code, Failure,
+    adaptor::{
+        native,
+        observation::Observer,
+        settings::{ArchiveSettings, ConnectionSettings, RestSettings},
+    },
+    driver::{declared, rest, tmsh},
     model::ViewMessage,
-    secret as secrets,
 };
 
 /// Connects one operation to its device.
 pub(crate) trait Source {
-    fn open(self) -> Result<ReadSession, Failure>;
+    fn observer(self) -> Result<Observer, Problem>;
 
-    /// As `open`, for an operation that has no form in tmsh or in an archive.
-    fn open_rest(self, operation: &str) -> Result<ReadSession, Failure>;
+    fn rest_exchange(
+        self,
+        operation: &str,
+        response_limit: Option<u64>,
+    ) -> Result<impl HttpExchange, Failure>;
 
     /// Loads a read into a view, through the codec of the driver.
     fn load(self, authority: &str, read: &Read) -> Result<View, Failure>;
 
-    fn write(
-        self,
-        target: &SecretField,
-        token: &SecretToken,
-        value: SecretValue,
-    ) -> Result<SecretState, Failure>;
+    fn read_tmsh(self, query: &Query) -> Result<TmshOutput, Failure>;
 
     fn change(self, request: tmsh::Request) -> Result<Value, Failure>;
 }
 
 /// A driver of the library, from its settings.
-impl Source for ReadConnection {
-    fn open(self) -> Result<ReadSession, Failure> {
-        Ok(ReadSession::open(self)?)
+impl Source for ConnectionSettings {
+    fn observer(self) -> Result<Observer, Problem> {
+        match self {
+            Self::Archive(file) => Observer::archive(&archive_codec(&file)),
+            Self::Rest(connection) => {
+                let exchange = https(&connection, Some(256 * 1024 * 1024)).map_err(|error| {
+                    Problem::new(Class::Invalid, "bigip.transport.request", error.to_string())
+                })?;
+                if connection.tmsh {
+                    Observer::shell(exchange)
+                } else {
+                    Observer::rest(exchange)
+                }
+            }
+            #[cfg(feature = "ssh")]
+            Self::Ssh(connection) => Ok(Observer::Ssh(connection)),
+        }
     }
 
-    fn open_rest(self, operation: &str) -> Result<ReadSession, Failure> {
-        Ok(ReadSession::open(native_rest(self, operation)?)?)
+    fn rest_exchange(
+        self,
+        operation: &str,
+        response_limit: Option<u64>,
+    ) -> Result<impl HttpExchange, Failure> {
+        https(&native_rest(self, operation)?, response_limit)
+            .map_err(|error| Failure::invalid(error.to_string()))
     }
 
     fn load(self, authority: &str, read: &Read) -> Result<View, Failure> {
         // The SSH variant exists when any package enables the feature, so
         // this names only the two that load.
-        let codec: Arc<dyn Codec> = if let ReadConnection::Archive(file) = &self {
-            let bytes = bigip_control::transport::file::File::new(&file.path);
-            let codec = ArchiveCodec::new(Arc::new(bytes)).format(file.format.into());
-            Arc::new(match &file.passphrase {
-                Some(passphrase) => codec.passphrase(passphrase),
-                None => codec,
-            })
-        } else if let ReadConnection::Rest(connection) = &self
+        let codec: Arc<dyn Codec> = if let ConnectionSettings::Archive(file) = &self {
+            Arc::new(archive_codec(file))
+        } else if let ConnectionSettings::Rest(connection) = &self
             && !connection.tmsh
         {
-            Arc::new(RestCodec::new(https(connection)?))
+            let exchange =
+                https(connection, None).map_err(|error| Failure::invalid(error.to_string()))?;
+            Arc::new(RestCodec::new(exchange))
         } else {
             return Err(Failure::invalid(
                 "a load of objects needs the native REST driver or an archive",
@@ -83,13 +99,23 @@ impl Source for ReadConnection {
         Ok(bigip_adaptor::load(&Call::new(), authority, &bound, read)?)
     }
 
-    fn write(
-        self,
-        target: &SecretField,
-        token: &SecretToken,
-        value: SecretValue,
-    ) -> Result<SecretState, Failure> {
-        secrets::write(self, target, token, value)
+    fn read_tmsh(self, query: &Query) -> Result<TmshOutput, Failure> {
+        match self {
+            Self::Rest(connection) => {
+                let wire = https(&connection, Some(256 * 1024 * 1024))
+                    .map_err(|error| Failure::invalid(error.to_string()))?;
+                query_shell(wire, query)
+            }
+            Self::Archive(_) => Err(ReadError::Unsupported {
+                operation: "a tmsh query",
+                driver: "a connection to a device",
+            }
+            .into()),
+            #[cfg(feature = "ssh")]
+            Self::Ssh(connection) => query
+                .run(&Call::new(), &connection)
+                .map_err(tmsh::read_failure),
+        }
     }
 
     fn change(self, request: tmsh::Request) -> Result<Value, Failure> {
@@ -100,41 +126,34 @@ impl Source for ReadConnection {
 /// A driver of the caller.
 pub(crate) struct Caller<T>(pub(crate) T);
 
-impl<T: Transport> Caller<T> {
-    fn connect(self) -> Result<Appliance<T>, ReadError> {
-        Ok(Appliance::connect(Api::new(self.0))?)
-    }
-}
-
-impl<T: Transport + Send + Sync + 'static> Source for Caller<T> {
-    fn open(self) -> Result<ReadSession, Failure> {
-        Ok(ReadSession::over(self.0)?)
+impl<T: HttpExchange + 'static> Source for Caller<T> {
+    fn observer(self) -> Result<Observer, Problem> {
+        Observer::rest(self.0)
     }
 
-    fn open_rest(self, _: &str) -> Result<ReadSession, Failure> {
-        self.open()
+    fn rest_exchange(self, _: &str, _: Option<u64>) -> Result<impl HttpExchange, Failure> {
+        Ok(self.0)
     }
 
     fn load(self, authority: &str, read: &Read) -> Result<View, Failure> {
         // The identity of the device must be the same before and after the
         // read, because an address can move to another device.
-        let shared = Exchange(Arc::new(self.0));
-        let appliance = Appliance::connect(Api::new(shared.clone())).map_err(ReadError::from)?;
+        let call = Call::new();
+        let shared = Arc::new(self.0);
+        let identity = bigip_driver_rest::RestDriver::new(shared.clone());
+        let expected = identity
+            .appliance_identity(&call)
+            .map_err(rest_read_failure)?;
         let codec = Arc::new(RestCodec::new(shared));
-        let view = bigip_adaptor::load(&Call::new(), authority, &Bound::Codec(codec), read);
-        appliance
-            .verify_device(authority)
-            .map_err(ReadError::from)?;
+        let view = bigip_adaptor::load(&call, authority, &Bound::Codec(codec), read);
+        identity
+            .verify_appliance(&call, &expected, authority)
+            .map_err(rest_read_failure)?;
         Ok(view?)
     }
 
-    fn write(
-        self,
-        target: &SecretField,
-        token: &SecretToken,
-        value: SecretValue,
-    ) -> Result<SecretState, Failure> {
-        secrets::write_over(self.connect()?, target, token, value)
+    fn read_tmsh(self, query: &Query) -> Result<TmshOutput, Failure> {
+        query_shell(self.0, query)
     }
 
     fn change(self, request: tmsh::Request) -> Result<Value, Failure> {
@@ -142,21 +161,52 @@ impl<T: Transport + Send + Sync + 'static> Source for Caller<T> {
     }
 }
 
+fn query_shell(wire: impl HttpExchange, query: &Query) -> Result<TmshOutput, Failure> {
+    let call = Call::new();
+    let driver = bigip_driver_rest::RestDriver::new(wire);
+    let identity = driver
+        .appliance_identity(&call)
+        .map_err(rest_read_failure)?;
+    let carrier = bigip_control::transport::shell_over_rest::ShellOverRest::new(driver);
+    let output = query.run(&call, &carrier).map_err(tmsh::read_failure)?;
+    carrier
+        .driver()
+        .verify_appliance(&call, &identity, "tmsh query")
+        .map_err(rest_read_failure)?;
+    Ok(output)
+}
+
+pub(super) fn archive_codec(file: &ArchiveSettings) -> ArchiveCodec {
+    let bytes = bigip_control::transport::file::File::new(&file.path);
+    let codec = ArchiveCodec::new(Arc::new(bytes)).format(file.format);
+    match &file.passphrase {
+        Some(passphrase) => codec.passphrase(passphrase),
+        None => codec,
+    }
+}
+
 /// The HTTPS exchange of a REST connection, with its login.
-fn https(connection: &RestConnection) -> Result<impl HttpExchange + 'static, Failure> {
-    let RestConnection { host, port, .. } = connection;
+pub(crate) fn https(
+    connection: &RestSettings,
+    response_limit: Option<u64>,
+) -> Result<
+    bigip_driver_rest::Session<bigip_control::transport::https::Https>,
+    bigip_control::transport::https::Error,
+> {
+    let RestSettings { host, port, .. } = connection;
     let authority = if host.contains(':') && !host.starts_with('[') {
         format!("[{host}]:{port}")
     } else {
         format!("{host}:{port}")
     };
+    let defaults = bigip_control::transport::https::Options::default();
     let options = bigip_control::transport::https::Options {
         verify_tls: connection.verify_tls,
         timeout: Some(connection.timeout),
-        ..Default::default()
+        connect_timeout: connection.timeout.min(defaults.connect_timeout),
+        response_limit: response_limit.unwrap_or(defaults.response_limit),
     };
-    let https = bigip_control::transport::https::Https::new(&authority, &options)
-        .map_err(|error| Failure::invalid(error.to_string()))?;
+    let https = bigip_control::transport::https::Https::new(&authority, &options)?;
     let credentials = Credentials::Basic {
         user: connection.username.clone(),
         password: connection.password.clone(),
@@ -164,101 +214,31 @@ fn https(connection: &RestConnection) -> Result<impl HttpExchange + 'static, Fai
     Ok(bigip_driver_rest::Session::new(https, credentials))
 }
 
-/// A driver of the caller, shared by the legacy appliance and the REST codec.
-struct Exchange<T>(Arc<T>);
-
-impl<T> Clone for Exchange<T> {
-    fn clone(&self) -> Self {
-        Self(Arc::clone(&self.0))
-    }
-}
-
-impl<T: Transport> Transport for Exchange<T> {
-    fn send(
-        &self,
-        request: bigip_control::http::Request<Vec<u8>>,
-    ) -> Result<bigip_control::http::Response<Vec<u8>>, bigip_control::transport::Error> {
-        self.0.send(request)
-    }
-
-    fn protects_secrets(&self) -> bool {
-        self.0.protects_secrets()
-    }
-
-    fn send_read_only_post(
-        &self,
-        request: bigip_control::api::ReadOnlyPost,
-    ) -> Result<bigip_control::http::Response<Vec<u8>>, bigip_control::transport::Error> {
-        self.0.send_read_only_post(request)
-    }
-
-    fn refresh_rejected_token(&self) -> Result<bool, bigip_control::transport::Error> {
-        self.0.refresh_rejected_token()
-    }
-
-    fn page_path(&self, link: &str) -> Result<String, bigip_control::transport::Error> {
-        self.0.page_path(link)
-    }
-}
-
-impl<T: Transport + Send + Sync> HttpExchange for Exchange<T> {
-    fn exchange(&self, _call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
-        let failed = |error: &dyn std::fmt::Display| {
-            Problem::new(Class::Invalid, "bigip.transport.request", error.to_string())
-                .delivered(Delivery::NotSent)
-        };
-        let mut builder = bigip_control::http::Request::builder()
-            .method(request.method.as_str())
-            .uri(&request.path);
-        for (name, value) in &request.headers {
-            builder = builder.header(name, value);
-        }
-        let sent = builder.body(request.body.clone()).map_err(|e| failed(&e))?;
-        let reply = self.0.send(sent).map_err(|error| {
-            let delivery = match error.delivery() {
-                bigip_control::observe::Delivery::NotSent => Delivery::NotSent,
-                bigip_control::observe::Delivery::MaybeDelivered => Delivery::MaybeDelivered,
-                bigip_control::observe::Delivery::Answered => Delivery::Answered,
-            };
-            Problem::new(
-                Class::Unavailable,
-                "bigip.transport.failed",
-                error.to_string(),
-            )
-            .delivered(delivery)
-        })?;
-        let headers = reply
-            .headers()
-            .iter()
-            .filter_map(|(name, value)| Some((name.to_string(), value.to_str().ok()?.to_owned())))
-            .collect();
-        Ok(HttpReply {
-            status: reply.status().as_u16(),
-            headers,
-            body: reply.into_body(),
-        })
-    }
-
-    fn protects_secrets(&self) -> bool {
-        self.0.protects_secrets()
-    }
-}
-
 /// These operations have no form in tmsh or in an archive.
-pub(crate) fn native_rest(
-    driver: ReadConnection,
-    operation: &str,
-) -> Result<RestConnection, Failure> {
+fn native_rest(driver: ConnectionSettings, operation: &str) -> Result<RestSettings, Failure> {
     match driver {
-        ReadConnection::Rest(connection) if !connection.tmsh => Ok(connection),
+        ConnectionSettings::Rest(connection) if !connection.tmsh => Ok(connection),
         _ => Err(Failure::invalid(format!(
             "{operation} requires the native REST driver"
         ))),
     }
 }
 
+/// Maps a REST observation failure to its protocol code.
+pub(crate) fn rest_read_failure(problem: Problem) -> Failure {
+    if problem.code == "bigip.device.identity-changed" {
+        return Failure::new(Code::WrongDevice, problem.message);
+    }
+    let code = match problem.class {
+        Class::Denied => Code::Denied,
+        Class::Unauthenticated => Code::Unauthenticated,
+        _ => return problem.into(),
+    };
+    Failure::new(code, problem.native.text.unwrap_or(problem.message))
+}
+
 /// Takes the `driver` from the input of an operation.
-pub(crate) fn take_driver(input: &mut Value) -> serde_json::Result<ReadConnection> {
+pub(crate) fn take_driver(input: &mut Value) -> serde_json::Result<ConnectionSettings> {
     let driver = input
         .as_object_mut()
         .and_then(|fields| fields.remove("driver"))
@@ -270,9 +250,9 @@ pub(crate) fn take_driver(input: &mut Value) -> serde_json::Result<ReadConnectio
 pub(crate) fn invoke(operation: &str, input: Value, source: impl Source) -> Result<Value, Failure> {
     match operation {
         "managed_observe" => native::observe(input, source),
-        "rest_inspect" => native::inspect(input, source),
-        "profile_timing_sample" => native::profile_timing(input, source),
-        "connection_sample" => native::connection_sample(input, source),
+        "rest_inspect" => rest::inspect(input, source),
+        "profile_timing_sample" => rest::timing(input, source),
+        "connection_sample" => rest::connections(input, source),
         "declared_applications" => declared::applications(input, source),
         "declared_application" => declared::application(input, source),
         "declared_check" => declared::check(input, source),
@@ -280,7 +260,6 @@ pub(crate) fn invoke(operation: &str, input: Value, source: impl Source) -> Resu
             let view = native::object_view(input, source)?;
             Ok(serde_json::to_value(ViewMessage::new(&view))?)
         }
-        "secret_write" => secrets::write_message(input, source),
         "tmsh_read" => tmsh::read_message(input, source),
         "tmsh_change" => tmsh::change_message(input, source),
         _ => Err(Failure::invalid(format!(
@@ -291,64 +270,52 @@ pub(crate) fn invoke(operation: &str, input: Value, source: impl Source) -> Resu
 
 #[cfg(test)]
 mod tests {
-    use std::sync::{Arc, Mutex};
-
-    use bigip_control::{
-        http::{Method, Request, Response},
-        transport::Error,
+    use std::sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
     };
+
+    use bigip_control::Delivery;
+    use bigip_transport::{HttpReply, HttpRequest};
     use serde_json::json;
 
     use super::*;
-    use crate::{Code, invoke_bytes_over, invoke_value_over};
+    use crate::{Code, invoke_bytes_over, invoke_value, invoke_value_over};
 
-    const MONITOR: &str = "/mgmt/tm/ltm/monitor/http/~Common~probe";
-
-    /// A device with one monitor. It keeps the body of each change.
     #[derive(Clone, Default)]
     struct Device {
-        changes: Arc<Mutex<Vec<Vec<u8>>>>,
+        reads: Arc<AtomicUsize>,
         offline: bool,
-        /// The driver does not say that it verifies the appliance.
-        unverified: bool,
     }
 
-    impl Transport for Device {
-        /// The device is in this process.
-        fn protects_secrets(&self) -> bool {
-            !self.unverified
-        }
-
-        fn send(&self, request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, Error> {
+    impl HttpExchange for Device {
+        fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+            self.reads.fetch_add(1, Ordering::Relaxed);
             if self.offline {
-                return Err(Error::Other("the driver failed".into()));
+                return Err(Problem::new(
+                    Class::Unavailable,
+                    "bigip.transport.failed",
+                    "the driver failed",
+                )
+                .delivered(Delivery::MaybeDelivered));
             }
-            let mut changes = self.changes.lock().unwrap();
-            let body = match request.uri().path() {
+            assert_eq!(request.method, "GET");
+            let body = match request.path.as_str() {
                 "/mgmt/tm/sys/version" => {
                     json!({"entries": {"version": {"nestedStats": {"entries": {
-                        "Version": {"description": "21.1.0.1"}, "Build": {"description": "0.0.26"},
+                        "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.3"},
                     }}}}})
                 }
                 "/mgmt/tm/cm/device" => {
                     json!({"items": [{"selfDevice": true, "machineId": "lab"}]})
                 }
-                MONITOR => {
-                    if request.method() == Method::PATCH {
-                        changes.push(request.into_body());
-                    }
-                    let mut monitor = json!({
-                        "kind": "tm:ltm:monitor:http:httpstate",
-                        "name": "probe", "fullPath": "/Common/probe",
-                    });
-                    if !changes.is_empty() {
-                        monitor["password"] = json!("$M$ab$sealed");
-                    }
-                    monitor
-                }
                 path => panic!("unexpected request for {path}"),
             };
-            Ok(Response::new(body.to_string().into_bytes()))
+            Ok(HttpReply {
+                status: 200,
+                headers: vec![],
+                body: body.to_string().into_bytes(),
+            })
         }
     }
 
@@ -356,35 +323,31 @@ mod tests {
         json!({"method": "GET", "route": "/mgmt/tm/sys/version"})
     }
 
-    fn write() -> Value {
-        json!({
-            "target": {"component": "ltm monitor http", "object": "/Common/probe", "field": "password"},
-            "token": {"secret": "checkout-probe"}, "value": "hunter2",
-        })
-    }
-
     #[test]
-    fn a_driver_of_the_caller_reads_and_writes() {
+    fn a_driver_of_the_caller_reads() {
         let device = Device::default();
-        let read = invoke_value_over("rest_inspect", inspect(), device.clone()).unwrap();
-        assert_eq!(read["status"], 200);
-        let written = invoke_value_over("secret_write", write(), device.clone()).unwrap();
-        assert_eq!(written, json!({"state": "encrypted"}));
-        let changes = device.changes.lock().unwrap();
-        assert_eq!(*changes, [br#"{"password":"hunter2"}"#]);
+        let reply = invoke_value_over("rest_inspect", inspect(), device.clone()).unwrap();
+        assert_eq!(reply["status"], 200);
+        assert!(device.reads.load(Ordering::Relaxed) > 0);
     }
 
-    /// A secret goes only through a driver that says that it verifies the
-    /// appliance.
     #[test]
-    fn a_driver_that_does_not_verify_gets_no_secret() {
-        let device = Device {
-            unverified: true,
-            ..Device::default()
-        };
-        let error = invoke_value_over("secret_write", write(), device.clone()).unwrap_err();
-        assert!(!error.to_string().contains("hunter2"), "{error}");
-        assert!(device.changes.lock().unwrap().is_empty());
+    fn the_retired_secret_write_never_calls_the_driver_or_echoes_its_input() {
+        let input = json!({
+            "driver": {"kind": "rest", "host": "unused.example"},
+            "target": {"component": "ltm monitor http", "object": "/Common/probe", "field": "password"},
+            "token": {"secret": "checkout-probe"},
+            "value": "sentinel-hunter2"
+        });
+        let device = Device::default();
+        let local = invoke_value("secret_write", input.clone()).unwrap_err();
+        let over = invoke_value_over("secret_write", input, device.clone()).unwrap_err();
+        assert_eq!(local.code, Code::UnknownOperation);
+        assert_eq!(over.code, Code::InvalidRequest);
+        for error in [local, over] {
+            assert!(!serde_json::to_string(&error).unwrap().contains("sentinel"));
+        }
+        assert_eq!(device.reads.load(Ordering::Relaxed), 0);
     }
 
     #[test]
@@ -397,7 +360,7 @@ mod tests {
         };
         assert_eq!(invoke(1)["result"]["status"], 200);
         let rejected = invoke(2);
-        assert_eq!(rejected["error"]["legacy_code"], "unsupported_version");
+        assert_eq!(rejected["error"]["code"], "bigip.protocol.version");
         assert_eq!(rejected["error"]["code"], "bigip.protocol.version");
         assert_eq!(rejected["error"]["class"], "unsupported");
     }
@@ -408,22 +371,16 @@ mod tests {
             offline: true,
             ..Device::default()
         };
-        for (operation, input) in [("rest_inspect", inspect()), ("secret_write", write())] {
-            let failure = invoke_value_over(operation, input, device.clone()).unwrap_err();
-            assert_eq!(failure.code, Code::DriverError);
-            assert!(failure.message.contains("the driver failed"), "{failure}");
-        }
+        let failure = invoke_value_over("rest_inspect", inspect(), device).unwrap_err();
+        assert_eq!(failure.code, Code::DriverError);
+        assert!(failure.message.contains("the driver failed"), "{failure}");
     }
 
     #[test]
     fn an_operation_has_one_driver() {
         let mut input = inspect();
         input["driver"] = json!({"kind": "rest"});
-        for (operation, input) in [
-            ("rest_inspect", input),
-            ("declared_apply", json!({})),
-            ("estate_deploy", json!({})),
-        ] {
+        for (operation, input) in [("rest_inspect", input), ("estate_deploy", json!({}))] {
             let failure = invoke_value_over(operation, input, Device::default()).unwrap_err();
             assert_eq!(failure.code, Code::InvalidRequest, "{failure}");
         }

@@ -22,7 +22,8 @@ use std::time::{Duration, Instant};
 use bigip_call::credential::CredentialSlot;
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_transport::{
-    FileCarrier, ShellCarrier, ShellReply, ShellRequest, TmshCarrier, TmshReply, TmshRequest,
+    FileCarrier, ShellCarrier, ShellReply, ShellRequest, TmshCarrier, TmshReadCarrier, TmshReply,
+    TmshRequest,
 };
 use russh::client::{self, AuthResult, KeyboardInteractiveAuthResponse};
 use russh::keys::{PublicKeyOrCertificate, known_hosts, ssh_key};
@@ -128,6 +129,12 @@ impl Ssh {
         &self.authority
     }
 
+    /// The management host, without a port.
+    #[must_use]
+    pub fn host(&self) -> &str {
+        &self.host
+    }
+
     /// The account.
     #[must_use]
     pub fn username(&self) -> &str {
@@ -204,6 +211,79 @@ impl SshConnection {
             known_hosts: &self.known_hosts,
         }
     }
+}
+
+/// The already prepared forms of one tmsh exchange for the two login shells.
+#[doc(hidden)]
+pub struct TmshForms<'a> {
+    pub shell_command: &'a str,
+    pub shell_input: Option<&'a str>,
+    pub tmsh_command: Option<&'a str>,
+    pub tmsh_input: Option<&'a str>,
+}
+
+impl std::fmt::Debug for TmshForms<'_> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.debug_struct("TmshForms").finish_non_exhaustive()
+    }
+}
+
+impl SshConnection {
+    /// Executes the form accepted by this login shell, once. The result
+    /// includes whether the login shell was tmsh.
+    /// # Errors
+    /// The connection, supported form, or exchange failed.
+    #[doc(hidden)]
+    pub fn run_prepared_tmsh(
+        &self,
+        call: &Call,
+        forms: &TmshForms<'_>,
+    ) -> Result<(bool, Finished), Problem> {
+        run_prepared_tmsh(&self.login(), call, forms)
+    }
+}
+
+impl Ssh {
+    /// Executes the prepared form accepted by this account's login shell.
+    ///
+    /// # Errors
+    /// The connection, supported form, or exchange failed.
+    #[doc(hidden)]
+    pub fn run_prepared_tmsh(
+        &self,
+        call: &Call,
+        forms: &TmshForms<'_>,
+    ) -> Result<(bool, Finished), Problem> {
+        self.with_login(call, |login| run_prepared_tmsh(login, call, forms))
+    }
+}
+
+fn run_prepared_tmsh(
+    login: &Login<'_>,
+    call: &Call,
+    forms: &TmshForms<'_>,
+) -> Result<(bool, Finished), Problem> {
+    let tmsh_login = std::cell::Cell::new(false);
+    let finished = exchange_once(login, call, async |_, tmsh| {
+        tmsh_login.set(tmsh);
+        let (command, input) = if !tmsh {
+            (Some(forms.shell_command), forms.shell_input)
+        } else if let Some(command) = forms.tmsh_command {
+            (Some(command), None)
+        } else if let Some(input) = forms.tmsh_input {
+            (None, Some(input))
+        } else {
+            return Err(SshError::Output {
+                command: "tmsh".into(),
+                fault: "this change needs an account with a shell, not tmsh",
+            });
+        };
+        Ok((
+            command.map(str::to_owned),
+            input.map(|bytes| bytes.as_bytes().to_vec()),
+        ))
+    })?;
+    Ok((tmsh_login.get(), finished))
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -777,6 +857,34 @@ impl Login<'_> {
         })
     }
 
+    fn read_tmsh(
+        &self,
+        call: &Call,
+        shell_command: &str,
+        tmsh_command: &str,
+    ) -> Result<TmshReply, Problem> {
+        let finished = exchange_once(self, call, async |_, is_tmsh| {
+            let command = if is_tmsh { tmsh_command } else { shell_command };
+            Ok((Some(command.to_owned()), None))
+        })?;
+        let text = |bytes| {
+            String::from_utf8(bytes).map_err(|_| {
+                problem(
+                    &SshError::Output {
+                        command: "tmsh".into(),
+                        fault: "the output is not UTF-8",
+                    },
+                    true,
+                )
+            })
+        };
+        Ok(TmshReply {
+            stdout: text(finished.stdout)?,
+            stderr: text(finished.stderr)?,
+            exit: exit(finished.status),
+        })
+    }
+
     /// Runs a command in the shell of the device. With a tmsh login, it goes
     /// through `run util bash -c`, which gives exit status 0 for any script,
     /// so the command adds its status as the last line of the output. tmsh
@@ -847,6 +955,21 @@ impl TmshCarrier for SshConnection {
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         self.login().tmsh(call, request)
     }
+
+    fn protects_replies(&self) -> bool {
+        true
+    }
+}
+
+impl TmshReadCarrier for SshConnection {
+    fn read_tmsh(
+        &self,
+        call: &Call,
+        shell_command: &str,
+        tmsh_command: &str,
+    ) -> Result<TmshReply, Problem> {
+        self.login().read_tmsh(call, shell_command, tmsh_command)
+    }
 }
 
 impl ShellCarrier for SshConnection {
@@ -873,6 +996,23 @@ impl FileCarrier for Ssh {
 impl TmshCarrier for Ssh {
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         self.with_login(call, |login| login.tmsh(call, request))
+    }
+
+    fn protects_replies(&self) -> bool {
+        true
+    }
+}
+
+impl TmshReadCarrier for Ssh {
+    fn read_tmsh(
+        &self,
+        call: &Call,
+        shell_command: &str,
+        tmsh_command: &str,
+    ) -> Result<TmshReply, Problem> {
+        self.with_login(call, |login| {
+            login.read_tmsh(call, shell_command, tmsh_command)
+        })
     }
 }
 

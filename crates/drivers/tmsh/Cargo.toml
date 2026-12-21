@@ -13,8 +13,17 @@ repository.workspace = true
 authors.workspace = true
 
 [dependencies]
+base64.workspace = true
 bigip-call.workspace = true
+bigip-conf-tree.workspace = true
+bigip-secrets.workspace = true
 bigip-transport.workspace = true
+serde.workspace = true
+strip-ansi-escapes = "0.2.1"
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
 
 [lints]
 workspace = true

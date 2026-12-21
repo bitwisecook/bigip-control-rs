@@ -86,7 +86,7 @@ func TestRESTInspectRejectsMutationBeforeConnecting(t *testing.T) {
 		Route:  "/mgmt/tm/ltm/virtual",
 	})
 	rejection, ok := err.(*bigip.APIError)
-	if !ok || rejection.Code != "invalid_request" {
+	if !ok || rejection.Code != "bigip.protocol.invalid-request" {
 		t.Fatalf("inspect POST = %v", err)
 	}
 }

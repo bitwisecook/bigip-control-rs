@@ -20,6 +20,51 @@ use bigip_control::transport::{
 use bigip_control::{Call, Class, Delivery, Error, Problem};
 use serde_json::json;
 
+/// The native REST connection for an example.
+pub fn rest_from_env() -> Result<
+    bigip_control::driver::rest::Session<bigip_control::transport::https::Https>,
+    Box<dyn std::error::Error>,
+> {
+    use bigip_control::{
+        driver::rest::{Credentials, Session},
+        transport::https::{Https, Options},
+    };
+    use std::env;
+
+    let host = env::var("BIGIP_HOST")?;
+    let port = env::var("BIGIP_REST_PORT").map_or(Ok(443), |value| value.parse::<u16>())?;
+    let verify_tls =
+        host != "127.0.0.1" || env::var("BIGIP_REST_TEST_INSECURE").as_deref() != Ok("1");
+    let authority = if host.contains(':') && !host.starts_with('[') {
+        format!("[{host}]:{port}")
+    } else {
+        format!("{host}:{port}")
+    };
+    let exchange = Https::new(
+        &authority,
+        &Options {
+            verify_tls,
+            response_limit: 256 * 1024 * 1024,
+            ..Options::default()
+        },
+    )?;
+    let credentials = Credentials::Basic {
+        user: env::var("BIGIP_USERNAME")?,
+        password: env::var("BIGIP_PASSWORD")?,
+    };
+    Ok(Session::new(exchange, credentials))
+}
+
+pub fn report_sample_error(error: &(dyn std::error::Error + 'static)) {
+    eprintln!("{error}");
+    if let Some(detail) = error
+        .downcast_ref::<Problem>()
+        .and_then(|problem| problem.native.text.as_deref())
+    {
+        eprintln!("{detail}");
+    }
+}
+
 /// A random text for a password that no one keeps: each `RandomState` has
 /// random keys.
 pub fn random_text() -> String {

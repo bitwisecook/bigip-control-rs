@@ -35,8 +35,8 @@ class Response:
     """
 
     status: int
-    headers: tuple[tuple[str, str], ...]
-    content: bytes
+    headers: tuple[tuple[str, str], ...] = field(repr=False)
+    content: bytes = field(repr=False)
 
     def json(self) -> object:
         """Decode the body as JSON."""

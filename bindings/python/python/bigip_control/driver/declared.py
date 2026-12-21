@@ -127,9 +127,11 @@ class DeclarationError(DriverError, _errors.InvalidError):
     """
 
     def __init__(
-        self, message: str, reason: DeclarationReason, fields: Mapping[str, str], code: str = "invalid_request"
+        self, message: str, reason: DeclarationReason, fields: Mapping[str, str],
+        code: str = "bigip.protocol.invalid-request",
+        *, _record: _errors._Record | None = None,
     ) -> None:
-        super().__init__(message, None, None, code)
+        super().__init__(message, None, None, code, _record=_record)
         self.reason = reason
         self.fields = fields
 
@@ -387,9 +389,9 @@ class ApplyError(DriverError):
 
     def __init__(
         self, message: str, code: str, delivery: str | None, outcome: Outcome, application: str | None,
-        blockers: tuple[Blocker, ...], observed: ObservedApplication | None,
+        blockers: tuple[Blocker, ...], observed: ObservedApplication | None, *, _record: _errors._Record | None = None,
     ) -> None:
-        super().__init__(message, None, delivery, code)
+        super().__init__(message, None, delivery, code, _record=_record)
         self.outcome = outcome
         self.application = application
         self.blockers = blockers
@@ -415,8 +417,7 @@ def rehearse(plan: Plan, *, current: Declaration | None = None, fault: Fault | N
 
     The device has ``current``, or the previous declaration of the plan if you omit it.
     Opens no connection. The device accepts every declaration, so this does not prove that
-    a BIG-IP device does the same. Raises :class:`ApplyError` as
-    :meth:`.adaptor.Adaptor.apply_declared` does.
+    a BIG-IP device does the same. Raises :class:`ApplyError` if the rehearsal fails.
     """
     from bigip_control._protocol import request
 
@@ -461,14 +462,15 @@ def _observed(row: dict[str, Any]) -> ObservedApplication:
 
 def _failure(error: dict[str, Any]) -> DriverError:
     detail = dict(error["detail"])
+    record = _errors._record_from_fields(error)
     if "reason" in detail:
         reason = DeclarationReason(detail.pop("reason"))
-        return DeclarationError(error["message"], reason, detail, error.get("legacy_code", error["code"]))
+        return DeclarationError(record.message, reason, detail, record.code, _record=record)
     observed = detail.get("observed")
     return ApplyError(
-        error["message"], error.get("legacy_code", error["code"]), detail["delivery"], Outcome(detail["outcome"]),
+        record.message, record.code, detail["delivery"], Outcome(detail["outcome"]),
         detail.get("application"), tuple(_blocker(row) for row in detail.get("blockers", ())),
-        None if observed is None else _observed(observed),
+        None if observed is None else _observed(observed), _record=record,
     )
 
 

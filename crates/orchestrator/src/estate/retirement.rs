@@ -5,10 +5,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
-use bigip_model::{
-    Report,
-    lifecycle::{Change, CheckedChange, ObjectId, Observation, WriteResult},
-};
+use bigip_call::Report;
+use bigip_object::ObjectId;
+use bigip_planner::lifecycle::{Change, CheckedChange, Observation, WriteResult};
 
 use super::{Authority, Backend, BackendError};
 
@@ -133,7 +132,7 @@ impl RetirementCandidate {
             owner: &self.owner,
             change: Change::Delete,
         };
-        if let Err(error) = change.cooperative_fence() {
+        if let Err(error) = super::CooperativeFence::for_change(change) {
             return Ok(refused(Report::new(&error).to_string()));
         }
         if let Err(error) = backend.qualify(authority, change) {

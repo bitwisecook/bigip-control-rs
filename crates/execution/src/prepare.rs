@@ -352,6 +352,12 @@ impl Executor<'_> {
         if record.state != crate::RunState::Prepared {
             return Ok(record);
         }
+        let guard = self.execution_guard(call, &record)?;
+        let record = self.status(run)?;
+        if record.state != crate::RunState::Prepared {
+            return Ok(record);
+        }
+        self.check_unsettled(&record, &guard)?;
         let Some(writes) = self.appliance.writes() else {
             return Ok(record);
         };

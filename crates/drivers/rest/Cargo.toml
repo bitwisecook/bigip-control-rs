@@ -19,11 +19,16 @@ bigip-secrets.workspace = true
 bigip-transport.workspace = true
 httpdate.workspace = true
 percent-encoding.workspace = true
+serde.workspace = true
 serde_json.workspace = true
+thiserror.workspace = true
 zeroize.workspace = true
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 getrandom.workspace = true
+
+[build-dependencies]
+serde_json.workspace = true
 
 [lints]
 workspace = true

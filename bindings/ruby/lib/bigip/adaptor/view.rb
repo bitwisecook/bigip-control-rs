@@ -156,7 +156,7 @@ module BigIP
     end
     private_class_method :new
 
-    # The native view, for Device#adopt. Raises ArgumentError for a view that is not from a load.
+    # The native view for Device#adopt and Device#statistics. Requires a view from a load.
     def native_handle # :nodoc:
       @handle or raise ArgumentError, "the view is not from a load"
     end

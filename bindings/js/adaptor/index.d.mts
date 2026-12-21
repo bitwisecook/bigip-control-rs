@@ -2,12 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 import type {
-  AppliedDeclaration, DeclaredApplicationRead, DeclaredApplications, DeclaredCheck, DeclaredPlan, Route, TmshOutput,
+  DeclaredApplicationRead, DeclaredApplications, DeclaredCheck, DeclaredPlan, Route, TmshOutput,
   TmshQuery, TmshWriter,
 } from "../driver/index.mjs";
 import type { Endpoint, Folder, JsonValue, ObjectPath } from "../model/index.mjs";
 import type { AnyDriver, Driver, Read } from "../transport/index.mjs";
-import type { SecretState, SecretToken } from "../secret/index.mjs";
 import type { ConnectionSample, TimingSample } from "../profile/index.mjs";
 import type { Device } from "./device.mjs";
 import type { Drivers } from "./drivers.mjs";
@@ -253,19 +252,6 @@ export class Adaptor<D extends AnyDriver = Driver> implements AsyncDisposable {
   resolve(id: ObjectId): ManagedObject<D>;
   observe(id: ObjectId, fields: string[]): Read<D, Projection>;
   /**
-   * Write a secret to one field of an object that exists. Only the driver gets the value, from its `secrets`. This
-   * then reads the field again, and makes sure that the device encrypted the value. It does not save the
-   * configuration.
-   * @param component Component, such as `ltm monitor http`.
-   * @param object Object, such as `/Common/probe`.
-   * @param field Field, such as `password`.
-   * @throws `SecretError` if the value is not available or is not on the device.
-   * @throws `TypeError` if the driver reads an archive.
-   * @throws `BindingError` if the connection fails, or the field is not for a secret.
-   * @throws `Error` if the bridge process stops before it answers. The device possibly has the value.
-   */
-  writeSecret(component: string, object: string | ObjectPath, field: string, token: SecretToken): Promise<SecretState>;
-  /**
    * Read any component of tmsh: its configuration, its state or its manual page. The driver can use SSH, iControl REST
    * or a function of the user.
    *
@@ -289,14 +275,5 @@ export class Adaptor<D extends AnyDriver = Driver> implements AsyncDisposable {
   declaredApplication(application: string | ObjectPath): Read<D, DeclaredApplicationRead>;
   /** Find what prevents a plan on this device. This changes nothing. */
   checkDeclared(plan: DeclaredPlan): Read<D, DeclaredCheck>;
-  /**
-   * Check a plan, send its request, and compare the result with the declaration. This needs a `RestDriver`, and
-   * does not accept an `Exchange`.
-   *
-   * Set `onlyWriter` to true only if nothing else changes the application or its objects until this
-   * method returns. No device is qualified for a write yet. Thus a plan that needs a request always
-   * causes a `BindingError` with the code `deployment_blocked`, and sends nothing.
-   */
-  applyDeclared(plan: DeclaredPlan, options?: { readonly onlyWriter?: boolean }): AppliedDeclaration;
   route(template: string, ...parameters: string[]): Route<D>;
 }

@@ -4,7 +4,7 @@
 oo::class create ::bigip::Driver {
     variable settings resolver
 
-    # The options are pairs. `-secrets` is the resolver for the `write_secret` method of an
+    # The options are pairs. `-secrets` is the resolver for legacy tmsh edits of an
     # adaptor, which is a command prefix.
     constructor {configuration args} {
         set settings $configuration
@@ -57,7 +57,7 @@ oo::class create ::bigip::Driver {
 # text of that error stays out of the message and the error options, because it can repeat
 # the request. The method `failure` returns it.
 #
-# An estate and the method `apply_declared` of an adaptor need a driver of the library.
+# An estate needs a driver of the library.
 oo::class create ::bigip::Exchange {
     superclass ::bigip::Driver
     variable sender failure verifies
@@ -83,7 +83,7 @@ oo::class create ::bigip::Exchange {
 
     method configuration {} {
         return -code error -errorcode {BIGIP invalid_request} \
-            "an estate and apply_declared need a driver of the library"
+            "an estate needs a driver of the library"
     }
     method Settings {} {
         my configuration

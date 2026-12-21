@@ -16,12 +16,13 @@ authors.workspace = true
 default = ["certificates"]
 # The archive codec reads the certificate files of an archive.
 certificates = ["bigip-driver-archive/certificates"]
+ssh = ["dep:bigip-archive", "dep:bigip-transport-ssh"]
 
 [dependencies]
 bigip-call.workspace = true
 bigip-conf-tree.workspace = true
 bigip-driver-archive.workspace = true
-bigip-driver-declared.workspace = true
+bigip-application.workspace = true
 bigip-driver-tmui.workspace = true
 bigip-driver-rest.workspace = true
 bigip-driver-tmctl.workspace = true
@@ -29,8 +30,10 @@ bigip-driver-tmsh.workspace = true
 bigip-driver-tmstat.workspace = true
 bigip-object.workspace = true
 bigip-planner.workspace = true
+bigip-profiler.workspace = true
 bigip-secrets.workspace = true
 bigip-transport.workspace = true
+bigip-transport-shell-over-rest.workspace = true
 form_urlencoded.workspace = true
 httparse.workspace = true
 percent-encoding.workspace = true
@@ -42,6 +45,8 @@ hex.workspace = true
 base64.workspace = true
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
+bigip-archive = { workspace = true, optional = true }
+bigip-transport-ssh = { workspace = true, optional = true }
 getrandom.workspace = true
 
 [build-dependencies]
@@ -51,11 +56,12 @@ bigip-catalogue.workspace = true
 workspace = true
 
 [dev-dependencies]
+bigip-archive.workspace = true
 bigip-driver-tmstat = { workspace = true, features = ["writer"] }
 flate2 = "1"
 tar = "0.4"
 bigip-transport-file.workspace = true
-bigip-transport-shell-over-rest.workspace = true
 bigip-transport-ssh.workspace = true
 russh = "0.66.1"
+russh-sftp = "4"
 tokio = { version = "1", features = ["rt", "net", "io-util", "time"] }

@@ -1,0 +1,509 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+use std::sync::{Arc, Mutex};
+
+use bigip_adaptor::codec::rest::RestCodec;
+use bigip_adaptor::port::{Outcome, Receipt, Recorder, Transactions};
+use bigip_control::application::iapps::{Name, ReviewedTemplate};
+use bigip_control::blocking::{Adaptor, Device, Drivers, Providers};
+use bigip_control::driver::rest::RestDriver;
+use bigip_control::transport::Connection;
+use bigip_control::{Call, Change, Class, Problem, pool};
+use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
+use serde_json::{Value as Json, json};
+
+const SERVICE: &str = "/mgmt/tm/sys/application/service/~P~shop.app~shop";
+const TEMPLATE: &str = "/mgmt/tm/sys/application/template/~P~web";
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum WriteFault {
+    None,
+    LostReply,
+    WrongAcknowledgement,
+    MissingGeneration,
+    AdvancedReadback,
+}
+
+struct State {
+    exists: bool,
+    lost_reply: bool,
+    deletes: u32,
+    creates: u32,
+    patches: u32,
+    revision: u64,
+    patch_fault: WriteFault,
+    create_fault: WriteFault,
+}
+
+impl State {
+    fn service(&self) -> Json {
+        json!({
+            "fullPath": "/P/shop.app/shop",
+            "generation": self.revision,
+            "template": "/P/web",
+            "strictUpdates": "enabled",
+            "templateModified": "no",
+            "templatePrerequisiteErrors": "",
+            "variables": [{"name": "secret", "value": "fixture-input"}],
+        })
+    }
+
+    fn patch(&mut self, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        assert!(self.exists);
+        let body: Json = serde_json::from_slice(&request.body).unwrap();
+        assert_eq!(
+            body,
+            json!({
+                "executeAction": "definition",
+                "variables": [{"name": "template_password", "value": "fixture-input"}],
+            })
+        );
+        self.patches += 1;
+        self.revision += 1;
+        if self.patch_fault == WriteFault::LostReply {
+            return Err(bigip_transport::lost_reply(
+                "reply lost after updating template inputs",
+            ));
+        }
+        let mut ack = self.service();
+        if self.patch_fault == WriteFault::WrongAcknowledgement {
+            ack["fullPath"] = json!("/P/other.app/other");
+        }
+        if self.patch_fault == WriteFault::AdvancedReadback {
+            self.revision += 1;
+        }
+        Ok(reply(200, &ack))
+    }
+}
+
+struct Exchange(Mutex<State>);
+
+fn fixture(lost_reply: bool) -> (Device, Arc<Exchange>) {
+    fixture_with(true, lost_reply)
+}
+
+fn fixture_with(exists: bool, lost_reply: bool) -> (Device, Arc<Exchange>) {
+    let exchange = Arc::new(Exchange(Mutex::new(State {
+        exists,
+        lost_reply,
+        deletes: 0,
+        creates: 0,
+        patches: 0,
+        revision: 7,
+        patch_fault: WriteFault::None,
+        create_fault: WriteFault::None,
+    })));
+    let driver = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
+    let adaptor = Adaptor::open([("edge", Drivers::from(driver))], Providers::in_memory()).unwrap();
+    (adaptor.device("edge").unwrap(), exchange)
+}
+
+fn reply(status: u16, body: &Json) -> HttpReply {
+    HttpReply {
+        status,
+        headers: vec![],
+        body: serde_json::to_vec(body).unwrap(),
+    }
+}
+
+impl HttpExchange for Exchange {
+    fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        let mut state = self.0.lock().unwrap();
+        let response = match (request.method.as_str(), request.path.as_str()) {
+            ("GET", SERVICE) if !state.exists => reply(404, &json!({"message": "absent"})),
+            ("GET", SERVICE) => reply(200, &state.service()),
+            ("PATCH", SERVICE) => return state.patch(request),
+            ("GET", TEMPLATE) => reply(
+                200,
+                &json!({
+                    "fullPath": "/P/web",
+                    "generation": 5,
+                    "prerequisiteErrors": "",
+                    "actions": [{"name": "definition", "implementation": "fixture-script"}],
+                }),
+            ),
+            ("GET", "/mgmt/tm/sys/version") => reply(
+                200,
+                &json!({
+                    "entries": {"version": {"nestedStats": {"entries": {
+                        "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.3"}
+                    }}}}
+                }),
+            ),
+            ("POST", "/mgmt/tm/sys/application/service") => {
+                assert!(!state.exists);
+                let body: Json = serde_json::from_slice(&request.body).unwrap();
+                assert_eq!(body["name"], "shop");
+                assert_eq!(body["partition"], "P");
+                assert_eq!(body["template"], "/P/web");
+                assert_eq!(body["strictUpdates"], "enabled");
+                assert_eq!(body["variables"][0]["value"], "fixture-input");
+                state.exists = true;
+                state.creates += 1;
+                if state.lost_reply {
+                    return Err(bigip_transport::lost_reply(
+                        "the reply went away after creation",
+                    ));
+                }
+                let mut ack = state.service();
+                if state.create_fault == WriteFault::WrongAcknowledgement {
+                    ack["fullPath"] = json!("/P/other.app/other");
+                }
+                if state.create_fault == WriteFault::MissingGeneration {
+                    ack.as_object_mut().unwrap().remove("generation");
+                }
+                if state.create_fault == WriteFault::AdvancedReadback {
+                    state.revision += 1;
+                }
+                reply(200, &ack)
+            }
+            ("DELETE", SERVICE) => {
+                assert!(state.exists);
+                state.exists = false;
+                state.deletes += 1;
+                if state.lost_reply {
+                    return Err(bigip_transport::lost_reply(
+                        "the reply went away after deletion",
+                    ));
+                }
+                reply(200, &json!({}))
+            }
+            ("GET", path) if path.starts_with("/mgmt/tm/ltm/pool/~P~shop.app~pool?") => reply(
+                200,
+                &json!({
+                    "fullPath": "/P/shop.app/pool",
+                    "generation": 8,
+                    "appService": "/P/shop.app/shop",
+                    "loadBalancingMode": "round-robin",
+                    "membersReference": {"items": []}
+                }),
+            ),
+            other => panic!("unexpected iApps request: {other:?}"),
+        };
+        Ok(response)
+    }
+    fn protects_secrets(&self) -> bool {
+        true
+    }
+}
+
+#[test]
+fn service_and_template_inspection_expose_only_read_evidence() {
+    let (device, _) = fixture(false);
+    let call = Call::new();
+    let service = device
+        .iapp_service(&call, &Name::parse("/P/shop").unwrap())
+        .unwrap()
+        .unwrap();
+    let template = device
+        .iapp_template(&call, &Name::parse("/P/web").unwrap())
+        .unwrap()
+        .unwrap();
+    assert_eq!(service.folder, "/P/shop.app");
+    assert_eq!(service.strict_updates, Some(true));
+    assert_eq!(service.template, template.path);
+    assert_eq!(template.generation, Some(5));
+    assert!(!service.coverage_complete());
+    assert!(!format!("{service:?} {template:?}").contains("fixture-"));
+    assert!(Name::parse("/P/../x").is_err());
+}
+
+#[test]
+fn ordinary_native_edits_respect_the_engine_ownership_marker() {
+    let (device, exchange) = fixture(false);
+    let call = Call::new();
+    let mut transaction = device.transaction(None);
+    transaction.set(
+        &pool("/P/shop.app/pool"),
+        &["load-balancing-mode"],
+        "ratio-member".into(),
+    );
+    transaction.load(&call).unwrap();
+    let error = transaction.submit(&call).unwrap_err();
+    assert_eq!(error.problem().class, Class::Conflict);
+    assert_eq!(error.problem().code, "bigip.ownership.other");
+    assert_eq!(exchange.0.lock().unwrap().deletes, 0);
+}
+
+#[test]
+fn retirement_preview_names_the_folder_and_declines_live_qualification_without_evidence() {
+    let (device, exchange) = fixture(false);
+    let call = Call::new();
+    let mut transaction = device
+        .iapp_retirement(&Name::parse("/P/shop").unwrap(), "payments", Some("retire"))
+        .unwrap();
+    transaction.load(&call).unwrap();
+    let preview = transaction.preview();
+    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    assert_eq!(preview.units[0].writes, ["/P/shop.app", "/P/shop.app/shop"]);
+    assert_eq!(preview.inverse()[0].change, Change::Irreversible);
+    assert!(!transaction.stored().to_string().contains("fixture-input"));
+    transaction.accept_irreversible();
+    let failure = transaction.submit(&call).unwrap_err();
+    assert_eq!(failure.problem().code, "bigip.qualify.capability");
+    assert_eq!(exchange.0.lock().unwrap().deletes, 0);
+}
+
+#[derive(Default)]
+struct Receipts(Mutex<Vec<Receipt>>);
+
+impl Recorder for Receipts {
+    fn receipt(&self, _: &str, receipt: &Receipt) -> Result<(), Problem> {
+        self.0.lock().unwrap().push(receipt.clone());
+        Ok(())
+    }
+}
+
+#[test]
+fn absence_cannot_attribute_a_lost_retirement_reply() {
+    for lost_reply in [false, true] {
+        let call = Call::new();
+        let (device, exchange) = fixture(lost_reply);
+        let name = Name::parse("/P/shop").unwrap();
+        let mut transaction = device.iapp_retirement(&name, "payments", None).unwrap();
+        transaction.load(&call).unwrap();
+        let preview = transaction.preview();
+        let unit = &preview.units_for_execution()[0];
+        let receipts = Receipts::default();
+        let codec = RestCodec::new(Arc::clone(&exchange));
+        let submitted = codec.submit(&call, unit, "run", "attempt", &receipts);
+        let receipt = receipts.0.lock().unwrap().last().cloned().unwrap();
+        let receipt = Receipt::from_json(&receipt.to_json()).unwrap();
+        let reopened = RestCodec::new(Arc::clone(&exchange));
+        let recovered = reopened.resolve(&call, unit, "run", "attempt", Some(&receipt));
+        for outcome in [submitted, recovered] {
+            if lost_reply {
+                assert!(matches!(outcome, Outcome::InDoubt { .. }), "{outcome:?}");
+            } else {
+                let Outcome::Committed { readback, .. } = outcome else {
+                    panic!("unexpected outcome {outcome:?}");
+                };
+                assert_eq!(readback.audit.unwrap().verdict.as_str(), "incomplete");
+            }
+        }
+        assert!(device.iapp_service(&call, &name).unwrap().is_none());
+        assert_eq!(exchange.0.lock().unwrap().deletes, 1);
+    }
+}
+
+fn parameter_resolver() -> Arc<dyn bigip_control::secret::SecretResolver> {
+    use bigip_control::secret::SecretLookup;
+    Arc::new(|lookup: &SecretLookup| {
+        assert_eq!(lookup.version.as_deref(), Some("v1"));
+        Ok(Some(
+            json!({"variables": [{"name": "template_password", "value": "fixture-input"}]})
+                .to_string()
+                .into(),
+        ))
+    })
+}
+
+fn create(device: &Device, template_generation: u64) -> bigip_control::blocking::Transaction {
+    let parameters = bigip_control::secret::SecretToken::new("iapp-input")
+        .unwrap()
+        .with_version("v1")
+        .unwrap();
+    device
+        .iapp_creation(
+            &Name::parse("/P/shop").unwrap(),
+            &ReviewedTemplate {
+                path: "/P/web".into(),
+                generation: template_generation,
+            },
+            parameters,
+            "payments",
+            Some("create-iapp"),
+        )
+        .unwrap()
+}
+
+#[test]
+fn protected_creation_checks_the_reviewed_template_and_persists_acknowledgement() {
+    let call = Call::new();
+    for (generation, fault) in [
+        (5, WriteFault::None),
+        (5, WriteFault::LostReply),
+        (5, WriteFault::WrongAcknowledgement),
+        (5, WriteFault::MissingGeneration),
+        (5, WriteFault::AdvancedReadback),
+        (4, WriteFault::None),
+    ] {
+        let (device, exchange) = fixture_with(false, fault == WriteFault::LostReply);
+        exchange.0.lock().unwrap().create_fault = fault;
+        let mut transaction = create(&device, generation);
+        transaction.load(&call).unwrap();
+        let preview = transaction.preview();
+        assert!(preview.is_ready(), "{:?}", preview.blockers);
+        assert_eq!(preview.units[0].writes, ["/P/shop.app", "/P/shop.app/shop"]);
+        assert!(!transaction.stored().to_string().contains("fixture-input"));
+        let unit = &preview.units_for_execution()[0];
+        let receipts = Receipts::default();
+        let codec = RestCodec::with_secrets(Arc::clone(&exchange), parameter_resolver());
+        let outcome = codec.submit(&call, unit, "run", "attempt", &receipts);
+        if generation != 5 {
+            assert!(
+                matches!(outcome, Outcome::NotCommitted { cause, .. } if cause.class == Class::Stale)
+            );
+            assert_eq!(exchange.0.lock().unwrap().creates, 0);
+            continue;
+        }
+        let receipt = receipts.0.lock().unwrap().last().cloned().unwrap();
+        let restarted = RestCodec::new(Arc::clone(&exchange));
+        let decoded = Receipt::from_json(&receipt.to_json()).unwrap();
+        let recovered = restarted.resolve(&call, unit, "run", "attempt", Some(&decoded));
+        for outcome in [outcome, recovered] {
+            if fault == WriteFault::None {
+                let Outcome::Committed { readback, .. } = outcome else {
+                    panic!("unexpected outcome {outcome:?}");
+                };
+                assert_eq!(readback.revision, Some(7));
+                assert_eq!(readback.audit.unwrap().verdict.as_str(), "incomplete");
+            } else {
+                assert!(matches!(outcome, Outcome::InDoubt { .. }), "{outcome:?}");
+            }
+        }
+        let legacy = Receipt::Iapp {
+            sent: true,
+            acknowledged: true,
+        };
+        let outcome = restarted.resolve(&call, unit, "run", "attempt", Some(&legacy));
+        assert!(matches!(outcome, Outcome::InDoubt { .. }), "{outcome:?}");
+        assert_eq!(exchange.0.lock().unwrap().creates, 1);
+        let mut second = create(&device, generation);
+        second.load(&call).unwrap();
+        assert_eq!(second.preview().blockers[0].code, "bigip.preview.exists");
+    }
+}
+
+fn reconfigure(device: &Device, template_generation: u64) -> bigip_control::blocking::Transaction {
+    let parameters = bigip_control::secret::SecretToken::new("iapp-input")
+        .unwrap()
+        .with_version("v1")
+        .unwrap();
+    device
+        .iapp_reconfiguration(
+            &Name::parse("/P/shop").unwrap(),
+            &ReviewedTemplate {
+                path: "/P/web".into(),
+                generation: template_generation,
+            },
+            parameters,
+            "payments",
+            Some("reconfigure-iapp"),
+        )
+        .unwrap()
+}
+
+#[test]
+fn reconfiguration_needs_the_exact_acknowledged_generation_and_does_not_replay() {
+    let call = Call::new();
+    for fault in [
+        WriteFault::None,
+        WriteFault::LostReply,
+        WriteFault::WrongAcknowledgement,
+        WriteFault::AdvancedReadback,
+    ] {
+        let (device, exchange) = fixture(false);
+        exchange.0.lock().unwrap().patch_fault = fault;
+        let mut tx = reconfigure(&device, 5);
+        tx.load(&call).unwrap();
+        let stored = tx.stored().to_string();
+        assert!(!stored.contains("fixture-input"));
+        let preview = tx.preview();
+        let [unit] = preview.units_for_execution() else {
+            panic!("{preview:?}")
+        };
+        assert_eq!(unit.needs[0].operation, "reconfigure");
+        assert_eq!(preview.inverse()[0].change, Change::Irreversible);
+        let receipts = Receipts::default();
+        let codec = RestCodec::with_secrets(Arc::clone(&exchange), parameter_resolver());
+        let outcome = codec.submit(&call, unit, "run", "attempt", &receipts);
+        let stored = receipts.0.lock().unwrap().last().unwrap().to_json();
+        assert!(!stored.to_string().contains("fixture-input"));
+        let receipt = Receipt::from_json(&stored).unwrap();
+        let reopened = RestCodec::new(Arc::clone(&exchange));
+        let recovered = reopened.resolve(&call, unit, "run", "attempt", Some(&receipt));
+        for outcome in [outcome, recovered] {
+            if fault == WriteFault::None {
+                let Outcome::Committed { readback, .. } = outcome else {
+                    panic!("{outcome:?}")
+                };
+                assert_eq!(readback.revision, Some(8));
+                assert_eq!(readback.audit.unwrap().verdict.as_str(), "incomplete");
+            } else {
+                assert!(matches!(outcome, Outcome::InDoubt { .. }), "{outcome:?}");
+            }
+        }
+        assert_eq!(exchange.0.lock().unwrap().patches, 1);
+    }
+}
+
+#[test]
+fn reconfiguration_stops_before_patching_a_changed_service_or_template() {
+    let call = Call::new();
+    for (template, service_changed) in [(5, true), (4, false)] {
+        let (device, exchange) = fixture(false);
+        let mut tx = reconfigure(&device, template);
+        tx.load(&call).unwrap();
+        let preview = tx.preview();
+        if service_changed {
+            exchange.0.lock().unwrap().revision += 1;
+        }
+        let receipts = Receipts::default();
+        let codec = RestCodec::with_secrets(Arc::clone(&exchange), parameter_resolver());
+        let outcome = codec.submit(
+            &call,
+            &preview.units_for_execution()[0],
+            "run",
+            "attempt",
+            &receipts,
+        );
+        assert!(
+            matches!(outcome, Outcome::NotCommitted { ref cause, .. } if cause.class == Class::Stale),
+            "{outcome:?}"
+        );
+        assert_eq!(exchange.0.lock().unwrap().patches, 0);
+        assert!(receipts.0.lock().unwrap().is_empty());
+    }
+    let (absent, exchange) = fixture_with(false, false);
+    let mut tx = reconfigure(&absent, 5);
+    tx.load(&call).unwrap();
+    assert!(!tx.preview().is_ready());
+    assert_eq!(exchange.0.lock().unwrap().patches, 0);
+}
+
+#[test]
+fn tmsh_ownership_markers_also_block_native_changes() {
+    use bigip_adaptor::{ReadPlan, codec::tmsh::read_text, normalise};
+    use bigip_planner::{Edit, FieldPath, plan};
+
+    let key = pool("/P/shop.app/pool");
+    let read = ReadPlan {
+        names: vec![key.clone()],
+        kinds: std::collections::BTreeSet::new(),
+    };
+    let batch = read_text(
+        "ltm pool /P/shop.app/pool {\n app-service /P/shop.app/shop\n load-balancing-mode round-robin\n}\n",
+        "/",
+        &read,
+        "tmsh",
+    );
+    let observations = normalise("edge", &batch)
+        .into_iter()
+        .map(|object| (object.key.clone(), object))
+        .collect();
+    let edit = Edit::Set {
+        key: key.clone(),
+        path: FieldPath::new(["load-balancing-mode"]),
+        value: "ratio-member".into(),
+    };
+    assert_eq!(
+        plan(&observations, &[edit]).blockers[0].code,
+        "bigip.ownership.other"
+    );
+    assert_eq!(
+        plan(&observations, &[Edit::RequirePresent { key }]).blockers,
+        []
+    );
+}

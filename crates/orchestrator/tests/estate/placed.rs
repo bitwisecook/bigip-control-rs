@@ -3,7 +3,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use bigip_model::lifecycle::{ObjectId, Observation};
+use bigip_object::ObjectId;
+use bigip_orchestrator::estate::lifecycle::Observation;
 use bigip_orchestrator::estate::{
     Action, Authority, AuthorityKind, Call, Change, Configures, Demand, Device, Error, Estate,
     Group, Manifest, Placement, PlacementError, Plan, Role, Rule, Snapshot, Space, SyncMode,

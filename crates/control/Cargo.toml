@@ -13,7 +13,7 @@ repository.workspace = true
 authors.workspace = true
 
 [features]
-ssh = ["bigip-device/ssh", "dep:bigip-transport-ssh"]
+ssh = ["bigip-adaptor/ssh", "dep:bigip-transport-ssh"]
 # The generated types of the model: one feature for each module of the
 # catalogue, and `model` for all of them.
 # The base of the generated types, which each module turns on.
@@ -50,8 +50,8 @@ model-zonerunner = ["model-runtime"]
 
 [dependencies]
 bigip-adaptor.workspace = true
+bigip-application.workspace = true
 bigip-call.workspace = true
-bigip-device.workspace = true
 bigip-driver-archive.workspace = true
 bigip-driver-rest.workspace = true
 bigip-driver-tmctl.workspace = true
@@ -64,8 +64,8 @@ bigip-planner.workspace = true
 bigip-secrets.workspace = true
 bigip-transport.workspace = true
 bigip-transport-file.workspace = true
+http.workspace = true
 serde_json.workspace = true
-bigip-model.workspace = true
 bigip-orchestrator.workspace = true
 bigip-profiler.workspace = true
 
@@ -79,10 +79,11 @@ bigip-transport-asm-shell.workspace = true
 bigip-journal.workspace = true
 
 [dev-dependencies]
+csv.workspace = true
 base64.workspace = true
 bigip-archive-input.workspace = true
+bigip-conf-tree.workspace = true
 bigip-transport-fixture.workspace = true
-csv.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 

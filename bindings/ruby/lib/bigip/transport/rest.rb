@@ -7,16 +7,8 @@ module BigIP
   # Options for iControl REST through bigip-control-bridge, for Client#adaptor and Client#rest.
   # It holds the password. For Adaptor.open, use RestDriver with a Connection.
   #
-  # A driver that can write a secret has a resolver, which gets the value of a SecretToken
-  # immediately before the driver sends it:
-  #
-  #   driver = BigIP::IControlRest.new(host: host, username: user, password: password,
-  #                                    secrets: BigIP::EnvSecretResolver.new)
-  #   adaptor = BigIP::Client.new.adaptor(driver: driver, authority: "east")
-  #   # The value is in the environment variable CHECKOUT_PROBE.
-  #   adaptor.write_secret("ltm monitor http", "/Common/probe", "password",
-  #                        BigIP::SecretToken.new("checkout-probe"))
-  #
+  # Supply the resolver to Providers.journal and stage a SecretToken with Transaction#secret.
+
   # For a store such as Vault, write a class with the method +resolve+. It gets a
   # SecretLookup. It returns the value as a String or a SecretValue, or nil if the store does
   # not have the secret. An exception says that the store cannot answer:

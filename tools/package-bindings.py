@@ -129,6 +129,15 @@ def c_package(package, scratch, env):
     shutil.copy(BINDING / "cpp/bigip.hpp", native / "include/cpp")
     shutil.copytree(BINDING / "cpp/bigip", native / "include/cpp/bigip")
     shutil.copy(ROOT / "LICENSE", native)
+    for language, examples in (
+        ("c", ("secret/write_secret.c", "secret/checked_write.h", "transport/driver.c", "transport/curl_exchange.h")),
+        ("cpp", ("secret/write_secret.cpp", "transport/driver.cpp", "transport/checked_exchange.hpp")),
+    ):
+        for source in examples:
+            example = Path(language) / "examples" / source
+            dest = native / example
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(BINDING / example, dest)
     obj = scratch / "bigip.o"
     library = native / "lib/libbigip-control.a"
     run("cc", "-std=c11", "-O2", "-fPIC", "-c", BINDING / "c/bigip.c", "-o", obj)
@@ -176,21 +185,24 @@ def c_package(package, scratch, env):
         ("cc", "driver/declared.c", "test_declared.py", "--check-codes"),
         ("c++", "driver/declared.cpp", "test_declared.py", "--check-codes"),
         ("cc", "secret/secrets.c", "test_secrets.py"),
-        ("cc", "secret/write_secret.c", "test_write_secret.py"),
         ("cc", "driver/tmsh_change.c", "test_tmsh_change.py", "--example"),
         ("c++", "secret/secrets.cpp", "test_secrets.py"),
-        ("c++", "secret/write_secret.cpp", "test_write_secret.py"),
         ("c++", "driver/tmsh_change.cpp", "test_tmsh_change.py", "--example"),
     ):
         example = BINDING / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
         run(sys.executable, ROOT / "bindings/tests" / check, *options, "--", binary, env=env)
-    for compiler, source in (("cc", "transport/driver.c"), ("c++", "transport/driver.cpp")):
-        example = BINDING / ("c" if compiler == "cc" else "cpp") / "examples" / source
+    for compiler, source, check in (
+        ("cc", "secret/write_secret.c", "test_write_secret.py"),
+        ("c++", "secret/write_secret.cpp", "test_write_secret.py"),
+        ("cc", "transport/driver.c", "test_driver.py"),
+        ("c++", "transport/driver.cpp", "test_driver.py"),
+    ):
+        example = native / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", example, library, "-lcurl", "-lpthread", "-ldl", "-lm", "-o", binary)
-        run(sys.executable, ROOT / "bindings/tests/test_driver.py", "--", binary, env=env)
+        run(sys.executable, ROOT / "bindings/tests" / check, "--", binary, env=env)
     binary.unlink()
     pack_tar(package / f"{NAME}-c-cpp.tar.gz", [(native, "bigip-control")])
 
@@ -312,7 +324,7 @@ def java_package(package, scratch, env):
         "-cp", f"{jar}{os.pathsep}{example}", "BigipSampleConnections", env=env)
     run("java", "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "DeclaredTest", env=env)
-    run(sys.executable, ROOT / "bindings/tests/test_declared.py", "--check-codes", "--", "java",
+    run(sys.executable, ROOT / "bindings/tests/test_declared.py", "--read-only", "--check-codes", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "BigipDeclared", env=env)
     run("java", "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
@@ -395,6 +407,7 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         shutil.copy(BINDING / "wasm/examples/adaptor/archive.mjs", archive_example)
         run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", "node",
             BINDING / "wasm/test/adaptor/archive.mjs", entry, browser, archive_example.as_uri(), env=env)
+        run("node", BINDING / "wasm/test/adaptor/statistics.mjs", entry, browser, env=env)
         estate_example = installed / "package/estate-example.mjs"
         shutil.copy(BINDING / "wasm/examples/estate/estate.mjs", estate_example)
         estate_test = (BINDING / "wasm/test/estate/estate.mjs", entry, browser, estate_example.as_uri(),
@@ -430,9 +443,9 @@ if (endpoint.folder.path !== "/Common/App" || endpoint.port !== 0 || endpoint.ro
         run("node", "--input-type=module", "-", input=smoke, env=env, capture=True)
         for name, fixture, *options in (
             ("profile/timing", "test_rule_timing.py"),
-            ("profile/sample_timing", "test_timing_sample.py", "--check-codes"),
-            ("profile/sample_connections", "test_connection_sample.py", "--check-codes"),
-            ("driver/declared", "test_declared.py", "--check-codes"),
+            ("profile/sample_timing", "test_timing_sample.py", "--taxonomy-codes"),
+            ("profile/sample_connections", "test_connection_sample.py", "--taxonomy-codes"),
+            ("driver/declared", "test_declared.py", "--taxonomy-codes"),
             ("secret/secrets", "test_secrets.py"),
             ("secret/write_secret", "test_write_secret.py"),
             ("driver/tmsh_change", "test_tmsh_change.py", "--example"),
@@ -477,12 +490,12 @@ def ruby_package(package, scratch, env):
     run("ruby", BINDING / "ruby/test/model/types_test.rb", env=installed)
     run(sys.executable, ROOT / "bindings/tests/test_rule_timing.py", "--", "ruby",
         BINDING / "ruby/examples/profile/timing.rb", env=installed)
-    run(sys.executable, ROOT / "bindings/tests/test_timing_sample.py", "--check-codes", "--", "ruby",
+    run(sys.executable, ROOT / "bindings/tests/test_timing_sample.py", "--taxonomy-codes", "--", "ruby",
         BINDING / "ruby/examples/profile/sample_timing.rb", env=installed)
-    run(sys.executable, ROOT / "bindings/tests/test_connection_sample.py", "--check-codes", "--", "ruby",
+    run(sys.executable, ROOT / "bindings/tests/test_connection_sample.py", "--taxonomy-codes", "--", "ruby",
         source / "examples/profile/sample_connections.rb", env=installed)
     run("ruby", BINDING / "ruby/test/driver/declared_test.rb", env=installed)
-    run(sys.executable, ROOT / "bindings/tests/test_declared.py", "--check-codes", "--", "ruby",
+    run(sys.executable, ROOT / "bindings/tests/test_declared.py", "--taxonomy-codes", "--", "ruby",
         source / "examples/driver/declared.rb", env=installed)
     run("ruby", BINDING / "ruby/test/secret/secrets_test.rb",
         ROOT / "fixtures/estate/checkout-rehearsal.json", env=installed)

@@ -7,10 +7,12 @@
 //! carries one prepared exchange, reports its [`Delivery`], and never sends it
 //! again.
 
+use std::fmt;
+
 use bigip_call::{Call, Class, Delivery, Problem};
 
 /// One HTTP request that a driver prepared.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct HttpRequest {
     /// The method, such as `GET`.
     pub method: String,
@@ -20,6 +22,16 @@ pub struct HttpRequest {
     pub headers: Vec<(String, String)>,
     /// The body.
     pub body: Vec<u8>,
+}
+
+impl fmt::Debug for HttpRequest {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("HttpRequest")
+            .field("method", &self.method)
+            .field("path", &self.path)
+            .finish_non_exhaustive()
+    }
 }
 
 impl HttpRequest {
@@ -61,14 +73,41 @@ impl HttpRequest {
 }
 
 /// The reply to one HTTP request.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct HttpReply {
     /// The status.
     pub status: u16,
-    /// The headers, as pairs.
+    /// Repeated header pairs. Each value character represents one byte (ISO 8859-1).
     pub headers: Vec<(String, String)>,
     /// The body, within the limit of the transport.
     pub body: Vec<u8>,
+}
+
+impl fmt::Debug for HttpReply {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("HttpReply")
+            .field("status", &self.status)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Returns the origin-relative target of a management link. A BIG-IP can
+/// describe its own resources with either its management authority or localhost.
+#[must_use]
+pub fn page_path(link: &str, management: Option<&http::uri::Authority>) -> Option<String> {
+    let uri: http::Uri = link.parse().ok()?;
+    match uri.authority() {
+        Some(authority)
+            if uri.scheme_str() == Some("https")
+                && (authority.as_str() == "localhost" || management == Some(authority)) => {}
+        None if uri.scheme().is_none() => {}
+        _ => return None,
+    }
+    uri.path_and_query()
+        .map(http::uri::PathAndQuery::as_str)
+        .filter(|path| path.starts_with('/') && !path.starts_with("//"))
+        .map(str::to_owned)
 }
 
 /// Sends one prepared HTTP request, and gives the status, the headers and a
@@ -80,6 +119,11 @@ pub trait HttpExchange: Send + Sync {
     /// A problem with the delivery of the exchange: `NotSent` when the device
     /// did not get it, `MaybeDelivered` when no reply came after the send.
     fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem>;
+
+    /// Validates a returned link against the management origin of the exchange.
+    fn page_path(&self, link: &str) -> Option<String> {
+        page_path(link, None)
+    }
 
     /// True only if the transport verifies the device, so no host between can
     /// read a request. A secret goes only through such a transport.
@@ -107,6 +151,10 @@ impl<T: HttpExchange + ?Sized> HttpExchange for &T {
         (**self).exchange(call, request)
     }
 
+    fn page_path(&self, link: &str) -> Option<String> {
+        (**self).page_path(link)
+    }
+
     fn protects_secrets(&self) -> bool {
         (**self).protects_secrets()
     }
@@ -119,6 +167,10 @@ impl<T: HttpExchange + ?Sized> HttpExchange for &T {
 impl<T: HttpExchange + ?Sized> HttpExchange for std::sync::Arc<T> {
     fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         (**self).exchange(call, request)
+    }
+
+    fn page_path(&self, link: &str) -> Option<String> {
+        (**self).page_path(link)
     }
 
     fn protects_secrets(&self) -> bool {
@@ -145,7 +197,7 @@ pub struct TmshRequest {
 }
 
 /// The complete output of one tmsh request.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Default, PartialEq, Eq)]
 pub struct TmshReply {
     /// The output.
     pub stdout: String,
@@ -153,6 +205,15 @@ pub struct TmshReply {
     pub stderr: String,
     /// The exit status, where the carrier gives one.
     pub exit: Option<i32>,
+}
+
+impl fmt::Debug for TmshReply {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("TmshReply")
+            .field("exit", &self.exit)
+            .finish_non_exhaustive()
+    }
 }
 
 /// Runs one tmsh request. SSH with a tmsh login shell and any shell carrier
@@ -163,12 +224,50 @@ pub trait TmshCarrier: Send + Sync {
     /// # Errors
     /// A problem with the delivery of the request.
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem>;
+
+    /// Identifies a qualified exclusive reboot writer for the exact reviewed
+    /// boot instance and native command. The scope must bind the same appliance
+    /// across reconnects and exclude outside software changes and reboot
+    /// writers through recovery. Its identifier must be nonsecret and must
+    /// change if the exclusion or appliance identity changes.
+    ///
+    /// The carrier must qualify the native acknowledgement semantics before
+    /// supplying a scope. Built-in carriers leave this capability disabled.
+    fn software_boot_scope(&self, _boot_id: &str, _command: &str) -> Option<String> {
+        None
+    }
+
+    /// Whether replies that carry protected data can travel over this carrier.
+    fn protects_replies(&self) -> bool {
+        false
+    }
 }
 
 impl<T: TmshCarrier + ?Sized> TmshCarrier for std::sync::Arc<T> {
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         (**self).run(call, request)
     }
+
+    fn protects_replies(&self) -> bool {
+        (**self).protects_replies()
+    }
+
+    fn software_boot_scope(&self, boot_id: &str, command: &str) -> Option<String> {
+        (**self).software_boot_scope(boot_id, command)
+    }
+}
+
+/// Runs a prepared tmsh read with a distinct form for each login shell.
+pub trait TmshReadCarrier: Send + Sync {
+    /// Sends the appropriate form and captures the exit status and output.
+    /// # Errors
+    /// The problem of sending the command or receiving a complete reply.
+    fn read_tmsh(
+        &self,
+        call: &Call,
+        shell_command: &str,
+        tmsh_command: &str,
+    ) -> Result<TmshReply, Problem>;
 }
 
 /// One command line for the shell of the device.

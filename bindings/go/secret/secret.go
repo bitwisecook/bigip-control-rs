@@ -51,20 +51,7 @@ func (token SecretToken) String() string {
 // SSH permits it.
 func (SecretToken) IsTmshArgument(wire.Sealed) {}
 
-// SecretState is how the device shows a field after the write.
-type SecretState string
-
-const (
-	// SecretEncrypted means that the device shows text that it encrypted with
-	// its master key.
-	SecretEncrypted SecretState = "encrypted"
-	// SecretNotShown means that the device accepted the change, but it does not
-	// show the field. REST also ignores a field that the object does not have,
-	// so examine the name of the field.
-	SecretNotShown SecretState = "not_shown"
-)
-
-// SecretReason is why a secret is not available, or why it is not on the device.
+// SecretReason is why a secret is not available.
 type SecretReason string
 
 const (
@@ -91,27 +78,12 @@ const (
 	// starts with $M$. BIG-IP reads empty text as no password, and $M$ as a value
 	// that it encrypted.
 	SecretInvalidValue SecretReason = "invalid_value"
-	// SecretNotWritten means that the driver did not send the change, for example
-	// because the object does not exist.
-	SecretNotWritten SecretReason = "not_written"
-	// SecretRefused means that the device refused the change.
-	SecretRefused SecretReason = "refused"
-	// SecretUncertain means that the device possibly has the value. Read the
-	// object before you write again.
-	SecretUncertain SecretReason = "uncertain"
-	// SecretUnconfirmed means that the device accepted the value, but the read
-	// after the write failed.
-	SecretUnconfirmed SecretReason = "unconfirmed"
-	// SecretNotEncrypted means that the device shows the value as clear text.
-	// Replace the secret at its source.
-	SecretNotEncrypted SecretReason = "not_encrypted"
 )
 
-// SecretError is returned if a secret is not available or is not on the device.
+// SecretError is returned if a secret is not available.
 //
-// Unwrap returns the error of the resolver, or the [bigip.APIError] of the write. Error
-// does not include the text of the resolver, because that text can repeat a part
-// of the answer from the store.
+// Unwrap returns the error of the resolver. Error omits the resolver text, which
+// can contain part of the answer from the store.
 type SecretError struct {
 	Reason  SecretReason `json:"reason"`
 	Message string       `json:"message"`
@@ -123,31 +95,6 @@ func (err *SecretError) Error() string { return err.Message }
 
 // Unwrap returns the cause, or nil.
 func (err *SecretError) Unwrap() error { return err.cause }
-
-// init tells the package bigip how to read the detail of a failed write.
-func init() {
-	wire.SecretFailure = func(failure error, detail json.RawMessage) error {
-		rejected, ok := failure.(*bigip.APIError)
-		if !ok {
-			return nil
-		}
-		return secretWriteError(rejected, detail)
-	}
-}
-
-// secretWriteError returns the SecretError for the detail of a failed write, or
-// nil for a failure of another type.
-func secretWriteError(failure *bigip.APIError, detail json.RawMessage) error {
-	var fields struct {
-		Secret *struct {
-			Reason SecretReason `json:"reason"`
-		} `json:"secret"`
-	}
-	if json.Unmarshal(detail, &fields) != nil || fields.Secret == nil {
-		return nil
-	}
-	return &SecretError{fields.Secret.Reason, failure.Message, failure}
-}
 
 // SecretLookup is what a resolver needs to get one secret. Without a SecretMap,
 // Location is the text of the token, and Kind, Settings and Application are

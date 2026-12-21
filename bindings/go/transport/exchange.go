@@ -5,6 +5,7 @@ package transport
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 )
 
@@ -14,7 +15,8 @@ import (
 // adaptor/native.
 //
 // Send sends the request one time and gives the answer of the device, with any
-// status. Add the credentials and a time limit, and do not follow a redirect.
+// status. Preserve supplied Authorization and give each request a time limit.
+// Keep requests at the configured origin without following redirects.
 // An error says that there is no answer, so the result is not known. The
 // library calls Send in a goroutine of its own for each request, and can call
 // it from more than one goroutine at a time.
@@ -38,11 +40,20 @@ type Request struct {
 	Method string
 	// Target is the path and the query, without the host.
 	Target string
-	// Header has no credentials.
+	// Header may carry protected Authorization during first contact. Send it
+	// unchanged to the verified management origin and keep it out of logs.
 	Header http.Header
 	// Body is empty for a read.
 	Body []byte
 }
+
+// String gives the method and target with protected headers and body omitted.
+func (request Request) String() string {
+	return fmt.Sprintf("Request{Method: %q, Target: %q}", request.Method, request.Target)
+}
+
+// GoString formats the same safe request description for %#v.
+func (request Request) GoString() string { return request.String() }
 
 // Response is the answer of the device.
 type Response struct {
@@ -51,3 +62,9 @@ type Response struct {
 	Header http.Header
 	Body   []byte
 }
+
+// String gives the status with protected headers and body omitted.
+func (response Response) String() string { return fmt.Sprintf("Response{Status: %d}", response.Status) }
+
+// GoString formats the same safe response description for %#v.
+func (response Response) GoString() string { return response.String() }

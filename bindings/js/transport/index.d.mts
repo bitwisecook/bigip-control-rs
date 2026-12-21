@@ -109,7 +109,7 @@ export interface RestOptions {
   port?: number;
   verifyTLS?: boolean;
   timeoutSeconds?: number;
-  /** Gets the value of a token for `Adaptor.writeSecret`. */
+  /** Gets the value of a token for tmsh writer commands. */
   secrets?: SecretSource | null;
 }
 
@@ -145,7 +145,14 @@ export class TmshDriver {
   readonly secrets: SecretSource | null;
 }
 
-/** Drivers of the library. */
+/** The tmctl statistics driver over a shell connection, for `Adaptor.open`. */
+export class TmctlDriver {
+  #private;
+  constructor(connection: Connection);
+  readonly connection: Connection;
+}
+
+/** Drivers of the bridge. */
 export type Driver = ArchiveDriver | RestDriver | TmshDriver;
 
 /** Drivers that an adaptor can use. */
@@ -193,7 +200,7 @@ export type RestSender = (request: RestRequest) => Response | RestAnswer | Promi
  * the result is not known. Its error is `cause` of the `BindingError` or the `SecretError`, and its text is not in
  * their message.
  *
- * An `Estate` and `Adaptor.applyDeclared` need a driver of the library.
+ * An `Estate` needs a driver of the library.
  *
  * @example
  * ```ts
@@ -207,7 +214,7 @@ export class Exchange {
   #private;
   /**
    * @param send Function that sends one request.
-   * @param options `secrets` is the resolver for `Adaptor.writeSecret`. Give `verifiesTls: true` if `send` verifies the
+   * @param options `secrets` is the resolver for tmsh writer commands. Give `verifiesTls: true` if `send` verifies the
    * certificate of the appliance. The library sends a secret only through an exchange that does, because another host
    * could read it.
    * @throws `Error` if the package has no native module for this platform.

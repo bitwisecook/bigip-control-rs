@@ -34,7 +34,7 @@ The packages have the layer names of the Java binding:
 |---|---|
 | `io.github.bitwisecook.bigip.kotlin.adaptor` | `Adaptor`, `Device`, `Transaction`, `Prepared`, `Run`, `Outcome`, `Providers` and `CredentialFunction` |
 | `io.github.bitwisecook.bigip.kotlin.transport` | `Connection` and `Exchange` |
-| `io.github.bitwisecook.bigip.kotlin.driver` | `Driver`, `RestDriver`, `TmshDriver`, `ArchiveDriver` and `TmuiDriver` |
+| `io.github.bitwisecook.bigip.kotlin.driver` | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver` and `TmuiDriver` |
 | `io.github.bitwisecook.bigip.kotlin.secret` | `SecretResolver` |
 | `io.github.bitwisecook.bigip.kotlin.errors` | The fields of an error, and `errorOf` |
 | `io.github.bitwisecook.bigip.kotlin.model` | The generated properties of each kind |
@@ -92,18 +92,22 @@ device.transaction {
   `https`, `ssh`, `shellOverRest`, `asmShell`, `file`, `bytes`, `fixture` or
   `exchange`. It holds no password: at each login, a driver asks the
   `credentials` function of the `Providers`. A driver takes a connection:
-  `RestDriver`, `TmshDriver` or `ArchiveDriver`. `TmuiDriver` is only an option of a
+  `RestDriver`, `TmshDriver`, `TmctlDriver` or `ArchiveDriver`. `TmuiDriver` is only an option of a
   REST or tmsh driver.
 - **More than one driver.** A list, such as
   `listOf(TmshDriver(ssh), RestDriver(https))`, reaches one device through each
-  driver in order. A list takes only REST and tmsh drivers: else `Adaptor.open`
-  fails with `bigip.adaptor.drivers`. A write goes through the first driver that
+  driver in order. A live list also accepts a `TmctlDriver` for statistics.
+  A write goes through the first driver that
   carries the whole change. When no driver carries it, `preview().groups()` lists the ordered groups,
   and a commit refuses them with `bigip.plan.ordered` until `acceptOrdered()`.
   `Outcome` has `acceptOrdered()` for its revert. `TmshDriver(Connection.fixture(lab))`
   gives tmsh of the fixture device. An `Observation` gives the driver of each field with
   `sourceOf(name)`, and `view.differences()` lists the fields that two drivers give
   differently.
+- **Statistics.** `device.statistics(view, "ltm/virtual")` suspends while reading against a
+  view loaded from that device. It returns the Java binding's JSON facet with exact numeric
+  values, full object keys, and diagnostics. Use `TmctlDriver(shell)` alongside a REST or tmsh
+  configuration driver to select tmctl in statistics driver order.
 - **Activation.** `activation(key, "in-place")` changes a WAF policy or an access
   profile that traffic uses before the switch, with no copy, and
   `preview().inPlace()` lists it. `"copy"` stages a copy and switches to it.

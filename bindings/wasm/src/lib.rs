@@ -11,8 +11,8 @@ use wasm_bindgen::prelude::*;
 
 pub use adaptor::ArchiveReader;
 pub use front::{
-    NativeAdaptor, NativeDevice, NativeFixture, NativeKey, NativeOutcome, NativeProfiles,
-    NativeRun, NativeTransaction, use_browser_clock,
+    NativeAdaptor, NativeDevice, NativeDrivers, NativeFixture, NativeKey, NativeOutcome, NativeRun,
+    NativeTransaction, NativeView, SavedTmstat, use_browser_clock,
 };
 
 fn js_error(error: impl std::error::Error) -> JsError {

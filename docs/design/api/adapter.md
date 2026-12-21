@@ -13,7 +13,7 @@ This page is part of the [design](../workspace.md). The [language manuals](../..
 | Read | `view = device.load(kind, name=…, follow=[…])`, then `device.extend(view, follow=[…])` |
 | Write | `with device.transaction() as tx:`, then `tx.edit`, `tx.load`, `tx.preview` and `tx.commit` |
 | Wait and recover | `tx.run`, `run.outcome()`, `run.status()`, `run.stop()`, `adaptor.run(id)`, `adaptor.recover()`, `outcome.revert()` |
-| Offline | `view.draft()` of an archive, then `draft.preview()`. It writes nothing. |
+| Offline | `view.draft()` of an archive, then `draft.preview()`. It gives the ordered steps and required reviews from the loaded evidence, with no I/O. |
 
 You can use it in a script, an inventory collector, a controller or a worker. It can read, compare and preview a change without a deployment key, role, topology, release or queue. A secret resolver, a session factory and the sources of the customer are providers of the adaptor, as [operations](operations.md#secrets-and-sessions) say. An archive uses an offline authority that the caller assigns, and its provenance is explicit.
 

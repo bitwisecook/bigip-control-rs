@@ -48,7 +48,7 @@ func answers(text string, err error) secret.SecretResolver {
 	return secret.SecretResolverFunc(func(context.Context, secret.SecretLookup) ([]byte, error) { return []byte(text), err })
 }
 
-// askDriver gets a value as WriteSecret does.
+// askDriver gets a value through the resolver.
 func askDriver(ctx context.Context, resolver secret.SecretResolver, token secret.SecretToken) (secret.SecretValue, error) {
 	return secret.Resolve(ctx, resolver, secret.SecretLookup{Location: token.Secret, Source: token.Source, Version: token.Version}, token)
 }
@@ -81,7 +81,7 @@ func TestSecretAgent(t *testing.T) {
 	for _, text := range []string{"token = " + secretSentinel, secretMapText + `password = "` + secretSentinel + `"`} {
 		_, err := secret.ParseSecretMap(ctx, client, text)
 		var rejected *bigip.APIError
-		if !errors.As(err, &rejected) || rejected.Code != "invalid_request" || strings.Contains(err.Error(), secretSentinel) {
+		if !errors.As(err, &rejected) || rejected.Code != "bigip.protocol.invalid-request" || strings.Contains(err.Error(), secretSentinel) {
 			t.Errorf("unexpected error %v", err)
 		}
 	}

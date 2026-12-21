@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import type { Adaptor } from "./adaptor/index.mjs";
+import type { Adaptor, Statistics } from "./adaptor/index.mjs";
 import type { NativeRelease, Release, ReleasePlan } from "./application/index.mjs";
 import type { ManagementClient } from "./client.mjs";
 import type { DeclarationFailure } from "./driver/index.mjs";
@@ -9,13 +9,19 @@ import type { Endpoint } from "./model/index.mjs";
 
 export { Declaration } from "./driver/index.mjs";
 export { SecretError, SecretMap, SecretToken } from "./secret/index.mjs";
+export type { Statistics, StatisticObject, StatisticSample, StatisticValue } from "./adaptor/device.mjs";
+
+/** Joins saved tmstat segments to a retained configuration view from the WebAssembly module. */
+export function readSavedStatistics<Segments>(view: { statistics(kind: string, segments: Segments): string },
+                                              kind: string, segments: Segments): Statistics;
 
 /** The WebAssembly module rejected an operation. */
 export class BrowserBindingError extends Error {
-  constructor(code: string, message: string, detail?: DeclarationFailure | null);
+  constructor(code: string, message: string, detail?: DeclarationFailure | null, record?: object | null);
   readonly code: string;
   /** Fields of the error, or null. Only the operations on declared applications give them. */
   readonly detail: DeclarationFailure | null;
+  readonly record: object | null;
 }
 
 /** Snapshot reader from the WebAssembly module. The caller must call its `free` method. */
@@ -25,7 +31,7 @@ export interface BrowserArchiveReader {
 
 /** Managed objects that read a snapshot. The objects are valid only until the caller frees the reader. */
 export interface BrowserArchive extends Omit<Adaptor, "driver" | "route" | "sampleConnections"
-  | "declaredApplications" | "declaredApplication" | "checkDeclared" | "applyDeclared" | "writeSecret" | "tmsh"
+  | "declaredApplications" | "declaredApplication" | "checkDeclared" | "tmsh"
   | "tmshWriter"> {
   readonly driver: BrowserArchiveReader;
 }

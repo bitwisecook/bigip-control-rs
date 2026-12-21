@@ -18,28 +18,34 @@ that you use.
 
 | Rust name | Role | Available through other bindings |
 | --- | --- | --- |
-| [api](../crates/bigip-device/src/api.rs) | iControl REST operations and the contracts for responses | Python can use it through a connected managed adaptor. |
-| [appliance](../crates/bigip-device/src/appliance.rs) | Device identity, snapshot reads and checked operations | All native bindings give observations of managed objects. |
 | [application](../crates/orchestrator/src/application.rs) | Blue/green and canary stages, and the state of a rollout | All bindings can plan stages. Python also supplies the fixture rollout. |
-| [archive](../crates/bigip-device/src/archive.rs) | Read-only SCF, UCS and QKView | Python gives graph views. All bindings give observations from an archive. |
-| [backup](../crates/bigip-device/src/backup.rs) | Saves the configuration of a device as a UCS archive on this computer | Only in Rust. |
-| [declared](../crates/bigip-device/src/declared.rs) | Applications of the BIG-IP 21.1 Declarative API | All bindings can plan a change. All native bindings can also read the applications, check a plan and apply it. A write is possible only on 21.1.0.4, build 0.0.3. |
+| [driver::archive](../crates/drivers/archive/src/lib.rs) | Read-only SCF, UCS and QKView | All bindings give observations from an archive. |
+| [baseline](../crates/control/src/lib.rs) | Device readiness, onboarding, package inventory and baseline plans | Rust, C, Go and Python expose checked operations. Ansible and Terraform expose onboarding entry points. |
+| [blocking](../crates/control/src/blocking.rs) | Synchronous devices, views and checked transactions | Native SDKs use this facade for synchronous operations. |
+| [clock](../crates/call/src/clock.rs) | Timestamps, deadlines and clock evidence | Checked plans and run records report clock evidence when available. |
+| [credential](../crates/call/src/credential.rs) | Account credential callbacks and connection slots | Native SDKs expose credentials providers for checked connections. |
+| [driver](../crates/control/src/lib.rs) | Native REST, tmsh, statistics and archive interfaces | Use the driver coverage table below to find each interface. |
+| [files](../crates/adaptor/src/files.rs) | Catalogue file areas and typed artefact operations | Native Rust devices expose the file transfer facet. |
+| [application::declared](../crates/application/src/declared.rs) | Applications of the BIG-IP 21.1 Declarative API | All bindings can plan a change. All native bindings can also read the applications, check a plan and apply it. A write is possible only on 21.1.0.4, build 0.0.3. |
 | [estate](../crates/orchestrator/src/estate.rs) | Topology, traffic allocation, virtual transactions and the journal interface | All native bindings can do a check and a rehearsal on an isolated fixture with the shared transaction. All except Ruby can do a preview with connected readers. Python, Go, Tcl, JavaScript and TypeScript can also do a preflight with connected writers. |
+| [Estate transaction](../crates/control/src/blocking/estate.rs) | Durable stage prepare, decision, switch and recovery | Rust and the [C ABI](c/docs/index.md#coordinate-an-estate-stage) expose stage transactions with optional DNS traffic paths. |
 | [journal](../crates/journal/src/lib.rs) | Encrypted checkpoints, so that an interrupted transaction can continue | Only in Rust. |
-| [lifecycle](../crates/bigip-model/src/lifecycle.rs) | Managed identity, observations, checked changes and fences | Plans use the identities and the observations. Python has a managed observation API. |
-| [load](../crates/adaptor/src/lib.rs) | Linked objects from a device, with complete or partial coverage | Python and Go load linked objects and plan drafts. |
-| [ltm](../crates/bigip-model/src/ltm.rs) | Which LTM fields are links, and to which kinds | The linked object API of Python and Go uses it. |
-| [managed](../crates/bigip-device/src/managed.rs) | Observations that do not depend on a driver, monitor policies and connection reads | All bindings can parse a monitor policy. All native bindings give observations, and you select the driver. |
-| [object](../docs/design/object-model.md) | Linked objects, views and drafts | Python and Go have native classes for these. |
-| [observe](../crates/bigip-model/src/observe.rs) | The interface through which a planner reads any source | Estate previews read sessions and archives through it. |
-| [order](../crates/bigip-model/src/order.rs) | Changes a draft to steps that are each valid when they run | Python and Go return the ordered steps of a draft. |
+| [estate::lifecycle](../crates/planner/src/lifecycle.rs) | Managed identity, observations, checked changes and fences | Plans use the identities and the observations. Python has a managed observation API. |
+| [model](../crates/control/src/model/mod.rs) | Typed keys and fields for BIG-IP objects | Native bindings use these types to read views and stage edits. |
+| [LTM endpoint projection](../crates/adaptor/src/projection.rs) | Resolves pool member destinations from their address or linked node and their port | Shared by protocol views and drafts and the Rust object example. |
+| [projection](../crates/adaptor/src/projection.rs) | Observations that do not depend on a driver, monitor policies and connection reads | All bindings can parse a monitor policy. All native bindings give observations, and you select the driver. |
+| [Linked objects](../docs/design/object-model.md) | Linked objects, views and drafts | Python and Go have native classes for these. |
+| [ObservationSource](../crates/adaptor/src/projection.rs) | The interface through which a planner reads any source | Estate previews read sessions and archives through it. |
+| [order](../crates/planner/src/order.rs) | Changes a draft to steps that are each valid when they run | Python and Go expose offline draft previews. |
 | [profile](../crates/profiler/src/lib.rs) | Timing and connection statistics, log replay and bytecode with its source lines | All native bindings read rule timing and sample the two sides of live connections. All bindings decode saved timing responses. The binding protocol also has replay and bytecode disassembly. |
-| [Report](../crates/bigip-model/src/report.rs) | An error and all its causes as one line | The error text of all bindings uses it. |
-| [routes](../crates/bigip-device/src/routes.rs) | Catalogue of endpoints for each version, route binding and inspection | All native bindings can inspect the routes in the catalogue with GET, HEAD and OPTIONS. |
-| [secret](../crates/secrets/src/lib.rs) | Tokens, resolvers, the map of an agent, and the write of a secret | All native bindings have the same resolvers in their own language, and a driver and an adaptor that use them. A browser has the tokens and the map. |
-| [ssh](../crates/bigip-device/src/ssh.rs) | SSH and SFTP carrier | All native bindings can select the SSH carrier for reads. |
+| [record](../crates/control/src/record.rs) | Shared types for evidence, identity and delivery in management records | Native SDKs project these records into language values. |
+| [Report](../crates/call/src/report.rs) | An error and all its causes as one line | The error text of all bindings uses it. |
+| [driver::rest::routes](../crates/drivers/rest/src/routes.rs) | v21 endpoint catalogue, route binding and inspection | All native bindings can inspect the routes in the catalogue with GET, HEAD and OPTIONS. |
+| [secret](../crates/secrets/src/lib.rs) | Tokens, resolvers and agent maps | All native bindings have the same resolvers in their own language, and a driver and an adaptor that use them. A browser has the tokens and the map. |
+| [stats](../crates/adaptor/src/stats.rs) | Statistics joined to objects in a configuration view, with diagnostics for rows that could not be joined or decoded | Rust, C, C++, Go, Java, Node.js JavaScript and TypeScript, Kotlin, Python, Ruby, Swift and Tcl expose the device statistics facet. WebAssembly joins saved tmstat segments to an offline view. |
+| [transport::ssh](../crates/transports/ssh/src/lib.rs) | SSH and SFTP carrier | All native bindings can select the SSH carrier for reads. |
 | [tls](../crates/adaptor/src/tls.rs) | Findings on certificates, SSL profiles and ciphers, from the view of a device or an archive | Only in Rust. |
-| [transport](../crates/bigip-device/src/transport.rs) | HTTPS transport, credentials and delivery status | The REST connection options of each native binding select the HTTPS transport. Each native binding also accepts a REST driver that you write. |
+| [transport](../crates/transports/core/src/lib.rs) | HTTPS transport, credentials and delivery status | The REST connection options of each native binding select the HTTPS transport. Each native binding also accepts a REST driver that you write. |
 
 The [binding protocol](protocol/src/lib.rs) is a separate package that uses these modules. Its offline operations are available in every binding. Native hosts can also observe through live drivers.
 
@@ -49,6 +55,8 @@ The [binding protocol](protocol/src/lib.rs) is a separate package that uses thes
 | --- | --- | --- |
 | iControl REST | V21 catalogue with GET, HEAD and OPTIONS inspection | General reads, with an explicit decoder for an object, a collection, a document or statistics. A managed observation of a rule gives its source. For a virtual server, it gives the destination, pool link and rules. For a pool, it gives all pages of members and the monitor policy. For a TCP monitor, it gives the interval and timeout. |
 | tmsh | `list ltm rule`, `list ltm pool`, `list ltm virtual` and `list ltm monitor tcp`, through SSH or iControl REST | The same fields as iControl REST. A field is available only if the returned configuration can prove it. |
+| tmctl | Statistics tables through an authorized shell | All native device facades can register tmctl in statistics driver order. |
+| tmstat | Saved statistics segments merged in input order | Rust and WebAssembly join the merged rows to a configuration view. |
 | SCF, UCS and QKView | Configuration sources from a snapshot | The same managed projection for supported objects. If the coverage of the snapshot is not complete, a missing object or field can be unknown. |
 
 These four tmsh reads are the only ones that give managed objects. To read or change any
@@ -134,12 +142,10 @@ have an address that is not resolved.
 | `declared_applications` | `Adaptor declared_applications` | `Adaptor.DeclaredApplications` | `Adaptor.declared_applications` through the native session |
 | `declared_application` | `Adaptor declared_application` | `Adaptor.DeclaredApplication` | `Adaptor.declared_application` through the native session |
 | `declared_check` | `Adaptor check_declared` | `Adaptor.CheckDeclared` | `Adaptor.check_declared` through the native session |
-| `declared_apply` | `Adaptor apply_declared` | `Adaptor.ApplyDeclared` | `Adaptor.apply_declared` |
 | `declared_compare` | `Application compare_declared` | `Client.CompareDeclared` | `declared.compare` |
 | `declared_rehearse` | `Application rehearse_declared` | `Client.RehearseDeclared` | `declared.rehearse` |
 | `secret_map` | `SecretMap` | `Client.ParseSecretMap` | `SecretMap.loads` |
 | `secret_lookup` | `SecretMap lookup` | `SecretMap.Lookup` | `SecretMap.lookup` |
-| `secret_write` | `Adaptor write_secret` | `Adaptor.WriteSecret` | `Adaptor.write_secret` |
 | `tmsh_read` | `Adaptor tmsh` | `Adaptor.Tmsh` | `Adaptor.tmsh` |
 | `tmsh_change` | `Adaptor tmsh_run`, `tmsh_transaction`, `tmsh_merge` and `tmsh_edit` | `Adaptor.TmshWriter` | `tmsh.Writer` |
 | `estate_secrets` | `Estate secrets` | `Client.EstateSecrets` | `estate.secrets` |

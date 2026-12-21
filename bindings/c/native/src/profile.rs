@@ -3,11 +3,13 @@
 use std::{ffi::c_char, str};
 
 use bigip_control::{
-    api::{Class, DeviceIdentity},
-    appliance::Error,
-    managed::{ReadError, ReadSession},
+    Class, DeviceIdentity,
     profile::{Counter, EventTiming, RuleTiming, TimingSample, parse_rule_timing},
 };
+
+use bigip_control_protocol::{ReadError, driver::rest::sample_rule_timing};
+
+use bigip_control_protocol::adaptor::session::Session as Reader;
 
 use crate::{
     ffi::{Bytes, Out, OwnedText, Result, reply, string, write_view},
@@ -79,7 +81,7 @@ impl ReadStatus {
 
 impl From<&ReadError> for ReadStatus {
     fn from(error: &ReadError) -> Self {
-        if matches!(error, ReadError::Rest(Error::WrongDevice(_))) {
+        if error.is_wrong_device() {
             return Self::WrongDevice;
         }
         Self::for_class(error.class())
@@ -110,7 +112,7 @@ pub fn read_reply<T>(
     status: Out<'_, ReadStatus>,
     error: Out<'_, OwnedText>,
     task: &str,
-    read: impl FnOnce(&ReadSession) -> Result<T>,
+    read: impl FnOnce(&Reader) -> Result<T>,
 ) -> Option<Box<T>> {
     let mut outcome = ReadStatus::DriverError;
     let value = reply(error, task, || {
@@ -145,7 +147,7 @@ pub unsafe extern "C" fn bigip_session_sample_rule_timing(
         |reader| {
             // SAFETY: the caller passes null or a readable C string.
             let rule = unsafe { string(rule) }?;
-            Ok(reader.profile_timing(rule)?)
+            Ok(sample_rule_timing(reader, rule)?)
         },
     )
 }

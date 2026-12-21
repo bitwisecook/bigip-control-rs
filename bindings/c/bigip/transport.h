@@ -108,7 +108,7 @@ const bigip_writer *bigip_writer_open_ssh(const bigip_ssh_options *options,
 typedef struct {
     const char *method; /**< HTTP method, such as `GET`. */
     const char *target; /**< Path and query, without the host. */
-    const bigip_rest_header *headers; /**< Headers. They have no credentials. */
+    const bigip_rest_header *headers; /**< Headers. First contact includes protected Authorization. */
     size_t header_count; /**< Number of headers. */
     bigip_bytes body; /**< Body. It is empty for a read. */
 } bigip_rest_message;
@@ -119,7 +119,10 @@ typedef struct bigip_rest_answer bigip_rest_answer;
 /** Sets the HTTP status, which is necessary. Returns false if it is not from 100 to 999. */
 bool bigip_rest_answer_set_status(bigip_rest_answer *answer, uint16_t status);
 
-/** Copies one header. A name can occur more than once. Returns false if the header is not valid. */
+/**
+ * Copies one header from NUL-terminated name and value byte strings.
+ * Repeated names keep their values in the order added. Returns false for an invalid header.
+ */
 bool bigip_rest_answer_add_header(bigip_rest_answer *answer, const char *name, const char *value);
 
 /** Copies bytes to the end of the body. Returns false if an argument is not correct. */
@@ -179,7 +182,7 @@ void bigip_exchange_set_verifies_tls(const bigip_exchange *driver, bool verifies
  * another language, which already has its own types for the reply.
  * @param driver Driver.
  * @param request JSON request, as for bigip_invoke(), but the `input` has no `driver`. The operation
- *     must be for one device. `declared_apply` and the operations of an estate need a driver of the
+ *     must be for one device. The legacy operations of an estate need a driver of the
  *     library. The request can contain the value of a secret, so overwrite it after the call.
  * @return JSON reply, which also has each error. Free it with bigip_parse_error_free(). NULL if an
  *     argument is NULL or the library has a fault.

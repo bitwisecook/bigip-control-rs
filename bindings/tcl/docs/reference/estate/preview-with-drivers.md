@@ -13,6 +13,9 @@ authorities of the manifest. The result contains `steps` and `diagnostics`. If a
 driver cannot connect or a read fails, `diagnostics` contains the error and the
 preview blocks the dependent steps.
 
+Each `ReadDiagnostic` includes the stable `code`, `message`, `class`, and
+`delivery` from the shared error taxonomy.
+
 No driver reports an owner or proves that an object does not exist. Thus an
 object that differs, or that is not there, gives `blocked` and not `update` or
 `create`.

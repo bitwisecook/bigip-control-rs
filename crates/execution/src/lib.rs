@@ -10,11 +10,16 @@
 //! never names a driver.
 
 mod claim;
+pub mod config_sync;
+mod created_claims;
 pub mod estate;
 mod gate;
+mod journal_gate;
 mod prepare;
 
-pub use claim::{Claim, claim_changed, claim_id, claimed_by_other, no_claims, owned_object};
+pub use claim::{
+    Claim, Creation, claim_changed, claim_id, claimed_by_other, no_claims, owned_object,
+};
 pub use gate::{Gate, PARALLEL, Pass};
 pub use prepare::{LOCK_SECONDS, LockRecord, LockState, arrange};
 
@@ -22,11 +27,12 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use bigip_adaptor::audit::{Audit, Verdict};
 use bigip_adaptor::port::{Outcome, Proof, Receipt, Recorder, Transactions, Unit};
-use bigip_adaptor::{Appliance, Preview};
+use bigip_adaptor::{Appliance, CreationClaims, Preview};
 use bigip_call::{Call, Class, Delivery, Problem, RunRef};
 use bigip_planner::{Change, Desired, Edit, FieldPath};
 use serde::{Deserialize, Serialize};
@@ -96,6 +102,15 @@ pub struct RunRecord {
     pub request_id: String,
     /// The authority.
     pub authority: String,
+    /// The owner that this transaction represents, when set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner: Option<String>,
+    /// The owner and edits that the typed entry point supplied, if it bound them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub typed_intent: Option<String>,
+    /// Authorised creation or release of workload claims.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub creation_claims: Option<CreationClaims>,
     /// The digest of the approved preview.
     pub digest: String,
     /// The approved edits: key, path and value.
@@ -158,11 +173,41 @@ pub struct RunRecord {
 /// The durable store of runs. A host gives one; the journal is one
 /// implementation.
 pub trait Store: Send + Sync {
+    /// Whether a new process can recover a submitted attempt from this store.
+    fn durable(&self) -> bool {
+        false
+    }
+
     /// Writes a run durably.
     ///
     /// # Errors
     /// The problem of the store.
     fn put(&self, run: &RunRecord) -> Result<(), Problem>;
+    /// Creates a run only if its ID is free. Stores shared by executors
+    /// override this with an atomic insertion.
+    /// # Errors
+    /// The problem of the store.
+    fn create_run(&self, run: &RunRecord) -> Result<bool, Problem> {
+        if self.get(&run.id)?.is_some() {
+            return Ok(false);
+        }
+        self.put(run)?;
+        Ok(true)
+    }
+    /// Holds this authority for execution. A key takes the authority in
+    /// shared mode and the key exclusively. No key takes it exclusively.
+    /// A returned guard means the executor also checks unsettled journal
+    /// records for conflicts before it drives the run.
+    /// # Errors
+    /// A storage error, cancellation or deadline.
+    fn execution_lock(
+        &self,
+        _call: &Call,
+        _authority: &str,
+        _key: Option<&str>,
+    ) -> Result<Option<Box<dyn Send>>, Problem> {
+        Ok(None)
+    }
     /// Reads a run.
     ///
     /// # Errors
@@ -188,6 +233,13 @@ pub trait Store: Send + Sync {
             ),
         ))
     }
+    /// Takes the dedicated coordinator lock of one estate stage.
+    ///
+    /// # Errors
+    /// The problem of the journal or a cancelled or expired wait.
+    fn estate_lock(&self, _call: &Call, _id: &str) -> Result<Option<Box<dyn Send>>, Problem> {
+        Ok(None)
+    }
     /// Reads an estate transaction.
     ///
     /// # Errors
@@ -202,6 +254,42 @@ pub trait Store: Send + Sync {
     fn estates(&self) -> Result<Vec<estate::EstateRecord>, Problem> {
         Ok(vec![])
     }
+    /// Stores one manual group sync record.
+    ///
+    /// # Errors
+    /// The journal does not support group sync or could not store the record.
+    fn put_config_sync(&self, _record: &config_sync::Record) -> Result<(), Problem> {
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.journal.estate",
+            "this journal keeps no ConfigSync records",
+        ))
+    }
+
+    /// Takes the dedicated lock of one group sync request.
+    ///
+    /// # Errors
+    /// The problem of the journal or a cancelled or expired wait.
+    fn config_sync_lock(&self, _call: &Call, _id: &str) -> Result<Option<Box<dyn Send>>, Problem> {
+        Ok(None)
+    }
+
+    /// Reads a journalled group sync by its ID.
+    ///
+    /// # Errors
+    /// The problem of the store.
+    fn get_config_sync(&self, _id: &str) -> Result<Option<config_sync::Record>, Problem> {
+        Ok(None)
+    }
+
+    /// Lists group sync records to check for pending effects.
+    ///
+    /// # Errors
+    /// The problem of the store.
+    fn config_sync_records(&self) -> Result<Vec<config_sync::Record>, Problem> {
+        Ok(vec![])
+    }
+
     /// Writes an ownership claim, only if the claim of its object is now
     /// `replaces`: none for a new claim. Otherwise `conflict`, with the code
     /// `bigip.ownership.changed`. A store without claims refuses.
@@ -308,6 +396,10 @@ impl FileStore {
         self.directory.join("estates")
     }
 
+    fn config_sync_directory(&self) -> PathBuf {
+        self.directory.join("config-sync")
+    }
+
     /// The folder of the ownership claims.
     fn claim_directory(&self) -> PathBuf {
         self.directory.join("claims")
@@ -317,10 +409,18 @@ impl FileStore {
 /// Writes a new record only if there is none with its ID: a link of a
 /// complete file to its name fails if the name exists.
 fn create_record(directory: &Path, id: &str, record: &impl Serialize) -> Result<bool, Problem> {
+    static TEMPORARY: AtomicU64 = AtomicU64::new(0);
     let path = directory.join(format!("{id}.json"));
-    let temporary = directory.join(format!(".{id}.json.{}", std::process::id()));
     let text = serde_json::to_vec_pretty(record).map_err(store_problem)?;
-    let file = fs::File::create(&temporary).map_err(store_problem)?;
+    let (temporary, file) = loop {
+        let nonce = TEMPORARY.fetch_add(1, Ordering::Relaxed);
+        let name = directory.join(format!(".{id}.json.{}.{nonce}", std::process::id()));
+        match fs::File::create_new(&name) {
+            Ok(file) => break (name, file),
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(error) => return Err(store_problem(error)),
+        }
+    };
     std::io::Write::write_all(&mut &file, &text).map_err(store_problem)?;
     file.sync_all().map_err(store_problem)?;
     let linked = fs::hard_link(&temporary, &path);
@@ -333,8 +433,25 @@ fn create_record(directory: &Path, id: &str, record: &impl Serialize) -> Result<
 }
 
 impl Store for FileStore {
+    fn durable(&self) -> bool {
+        true
+    }
+
     fn put(&self, run: &RunRecord) -> Result<(), Problem> {
         write_record(&self.directory, &run.id, run)
+    }
+
+    fn create_run(&self, run: &RunRecord) -> Result<bool, Problem> {
+        create_record(&self.directory, &run.id, run)
+    }
+
+    fn execution_lock(
+        &self,
+        call: &Call,
+        authority: &str,
+        key: Option<&str>,
+    ) -> Result<Option<Box<dyn Send>>, Problem> {
+        journal_gate::enter(&self.directory, call, authority, key).map(Some)
     }
 
     fn get(&self, id: &str) -> Result<Option<RunRecord>, Problem> {
@@ -351,12 +468,34 @@ impl Store for FileStore {
         write_record(&directory, &record.id, record)
     }
 
+    fn estate_lock(&self, call: &Call, id: &str) -> Result<Option<Box<dyn Send>>, Problem> {
+        journal_gate::enter(&self.estate_directory(), call, id, None).map(Some)
+    }
+
     fn get_estate(&self, id: &str) -> Result<Option<estate::EstateRecord>, Problem> {
         read_record(&self.estate_directory(), id)
     }
 
     fn estates(&self) -> Result<Vec<estate::EstateRecord>, Problem> {
         read_records(&self.estate_directory())
+    }
+
+    fn put_config_sync(&self, record: &config_sync::Record) -> Result<(), Problem> {
+        let directory = self.config_sync_directory();
+        fs::create_dir_all(&directory).map_err(store_problem)?;
+        write_record(&directory, &record.id, record)
+    }
+
+    fn config_sync_lock(&self, call: &Call, id: &str) -> Result<Option<Box<dyn Send>>, Problem> {
+        journal_gate::enter(&self.config_sync_directory(), call, id, None).map(Some)
+    }
+
+    fn get_config_sync(&self, id: &str) -> Result<Option<config_sync::Record>, Problem> {
+        read_record(&self.config_sync_directory(), id)
+    }
+
+    fn config_sync_records(&self) -> Result<Vec<config_sync::Record>, Problem> {
+        read_records(&self.config_sync_directory())
     }
 
     // A new claim is created atomically, so two owners cannot both adopt one
@@ -366,6 +505,7 @@ impl Store for FileStore {
         let directory = self.claim_directory();
         fs::create_dir_all(&directory).map_err(store_problem)?;
         let id = claim.id();
+        let _claim_lock = journal_gate::enter(&self.claim_directory(), &Call::new(), &id, None)?;
         match replaces {
             None => {
                 if create_record(&directory, &id, claim)? {
@@ -385,6 +525,7 @@ impl Store for FileStore {
 
     fn remove_claim(&self, claim: &Claim) -> Result<(), Problem> {
         let id = claim.id();
+        let _claim_lock = journal_gate::enter(&self.claim_directory(), &Call::new(), &id, None)?;
         if self.get_claim(&id)?.as_ref() != Some(claim) {
             return Err(claim_changed(&id));
         }
@@ -411,6 +552,16 @@ impl Store for MemoryStore {
             .map_err(store_problem)?
             .insert(run.id.clone(), run.clone());
         Ok(())
+    }
+
+    fn create_run(&self, run: &RunRecord) -> Result<bool, Problem> {
+        use std::collections::btree_map::Entry;
+        let mut runs = self.0.lock().map_err(store_problem)?;
+        let Entry::Vacant(slot) = runs.entry(run.id.clone()) else {
+            return Ok(false);
+        };
+        slot.insert(run.clone());
+        Ok(true)
     }
 
     fn get(&self, id: &str) -> Result<Option<RunRecord>, Problem> {
@@ -478,6 +629,52 @@ impl Store for MemoryStore {
 #[must_use]
 pub fn run_id(request_id: &str) -> String {
     format!("run-{}", &hex::encode(Sha256::digest(request_id))[..16])
+}
+
+/// Binds the edits of a typed plan to its owner. Earlier secret observations
+/// are evidence read during planning and do not change the desired edits.
+#[must_use]
+pub fn intent_digest(
+    owner: Option<&str>,
+    edits: &[Edit],
+    claims: Option<&CreationClaims>,
+) -> String {
+    let edits = edits
+        .iter()
+        .map(|edit| {
+            let mut stored = edit_json(edit);
+            if matches!(edit, Edit::Secret { .. }) {
+                stored["recorded"] = Json::Null;
+            }
+            stored
+        })
+        .collect::<Vec<_>>();
+    let mut intent = serde_json::json!({"owner": owner, "edits": edits});
+    if let Some(claims) = claims {
+        intent["creation_claims"] = serde_json::json!(claims);
+    }
+    bigip_adaptor::stored_digest(&intent)
+}
+
+/// Refuses changes to a typed plan's edited objects, values, dependencies or owner.
+/// # Errors
+/// A changed typed plan.
+pub fn check_typed_intent(
+    expected: Option<&str>,
+    owner: Option<&str>,
+    edits: &[Edit],
+    claims: Option<&CreationClaims>,
+) -> Result<(), Problem> {
+    if (expected.is_none() && claims.is_some())
+        || expected.is_some_and(|expected| expected != intent_digest(owner, edits, claims))
+    {
+        return Err(Problem::new(
+            Class::Stale,
+            "bigip.preview.changed",
+            "the typed plan's edits or owner changed; draft it again through its onboarding or workload entry point",
+        ));
+    }
+    Ok(())
 }
 
 /// The last write of a secret field that the store records.
@@ -579,6 +776,9 @@ pub fn edit_json(edit: &Edit) -> Json {
             serde_json::json!({"op": "add", "key": key_json(key), "fields": fields(f)})
         }
         Edit::Delete { key } => serde_json::json!({"op": "delete", "key": key_json(key)}),
+        Edit::RequirePresent { key } => {
+            serde_json::json!({"op": "require-present", "key": key_json(key)})
+        }
         Edit::Secret {
             key,
             path: p,
@@ -638,6 +838,7 @@ pub fn json_edit(value: &Json) -> Option<Edit> {
                 .collect::<Option<_>>()?,
         },
         "delete" => Edit::Delete { key },
+        "require-present" => Edit::RequirePresent { key },
         "secret" => Edit::Secret {
             key,
             path: path()?,
@@ -703,6 +904,8 @@ pub struct Executor<'a> {
     store: &'a dyn Store,
     appliance: &'a Appliance,
     gate: Option<&'a Gate>,
+    owner: Option<&'a str>,
+    estate: Option<&'a str>,
     audit: AuditPolicy,
 }
 
@@ -755,14 +958,35 @@ impl std::fmt::Debug for Executor<'_> {
     }
 }
 
-/// The conflict key of the first unit of a run: one driver at a time for
-/// each key in this process.
-fn conflict_key(record: &RunRecord) -> String {
-    record
-        .units
-        .first()
-        .and_then(|u| Unit::from_json(u).ok())
-        .map_or_else(String::new, |u| u.key.to_string())
+/// The first conflict key, unless any unit holds the whole authority.
+fn run_scope(record: &RunRecord) -> Result<Option<String>, Problem> {
+    let mut key = String::new();
+    for (index, unit) in record.units.iter().enumerate() {
+        let unit = Unit::from_json(unit)?;
+        if unit.device_wide() {
+            return Ok(None);
+        }
+        if index == 0 {
+            key = unit.key.to_string();
+        }
+    }
+    Ok(Some(key))
+}
+
+fn unsettled_effect(run: &RunRecord) -> bool {
+    !run.state.is_final()
+        && (matches!(run.state, RunState::InDoubt | RunState::Prepared)
+            || !run.locks.is_empty()
+            || run
+                .attempts
+                .iter()
+                .any(|attempt| attempt.index == run.done && !attempt.revoked))
+}
+
+struct ExecutionGuard<'a> {
+    _local: Option<Pass<'a>>,
+    shared: Option<Box<dyn Send>>,
+    key: Option<String>,
 }
 
 impl<'a> Executor<'a> {
@@ -773,14 +997,102 @@ impl<'a> Executor<'a> {
             store,
             appliance,
             gate: None,
+            owner: None,
+            estate: None,
             audit: AuditPolicy::OnRecovery,
         }
+    }
+
+    fn execution_guard(
+        &self,
+        call: &Call,
+        record: &RunRecord,
+    ) -> Result<ExecutionGuard<'_>, Problem> {
+        if record.authority != self.appliance.authority() {
+            return Err(Problem::new(
+                Class::NotFound,
+                "bigip.run.not-found",
+                "the run belongs to another authority",
+            ));
+        }
+        let key = run_scope(record)?;
+        let local = self
+            .gate
+            .map(|gate| match &key {
+                Some(key) => gate.enter(call, key),
+                None => gate.enter_exclusive(call),
+            })
+            .transpose()?;
+        let shared = self
+            .store
+            .execution_lock(call, &record.authority, key.as_deref())?;
+        if shared.is_none() || !self.store.durable() {
+            for unit in &record.units {
+                if Unit::from_json(unit)?.needs_durable_onboarding_receipt() {
+                    return Err(Problem::new(
+                        Class::Unsupported,
+                        "bigip.qualify.capability",
+                        "this device-wide operation needs a durable journal with shared exclusion",
+                    ));
+                }
+            }
+        }
+        Ok(ExecutionGuard {
+            _local: local,
+            shared,
+            key,
+        })
+    }
+
+    fn check_unsettled(
+        &self,
+        record: &RunRecord,
+        guard: &ExecutionGuard<'_>,
+    ) -> Result<(), Problem> {
+        if guard.shared.is_none() {
+            return Ok(());
+        }
+        config_sync::check_pending(self.store, &record.authority)?;
+        estate::check_reserved(
+            self.store,
+            &record.authority,
+            self.estate.map(|estate| (estate, record.id.as_str())),
+        )?;
+        for other in self.store.all()? {
+            if other.id != record.id
+                && other.authority == record.authority
+                && unsettled_effect(&other)
+                && (guard.key.is_none() || run_scope(&other)?.is_none())
+            {
+                return Err(Problem::new(
+                    Class::Conflict,
+                    "bigip.lock.held",
+                    format!("run {} still holds a conflicting footprint", other.id),
+                )
+                .operation("execution.gate"));
+            }
+        }
+        Ok(())
     }
 
     /// The executor that admits runs with an audit policy.
     #[must_use]
     pub fn audit(mut self, policy: AuditPolicy) -> Self {
         self.audit = policy;
+        self
+    }
+
+    /// Sets the owner whose claims this run may change.
+    #[must_use]
+    pub fn for_owner(mut self, owner: Option<&'a str>) -> Self {
+        self.owner = owner;
+        self
+    }
+
+    /// Executes the writer run authorised by this estate's group reservation.
+    #[must_use]
+    pub fn for_estate(mut self, estate: Option<&'a str>) -> Self {
+        self.estate = estate;
         self
     }
 
@@ -831,14 +1143,38 @@ impl<'a> Executor<'a> {
         edits: &[Edit],
         hold: Option<u64>,
     ) -> Result<RunRef, Problem> {
+        check_typed_intent(
+            preview.typed_intent.as_deref(),
+            self.owner,
+            edits,
+            preview.creation_claims.as_ref(),
+        )?;
+        if preview
+            .units_for_execution()
+            .iter()
+            .any(Unit::needs_durable_onboarding_receipt)
+            && !self.store.durable()
+        {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.qualify.capability",
+                "this device-wide operation needs a durable journal",
+            ));
+        }
         let id = run_id(request_id);
         let (units, mut switch) = arrange(preview.units_for_execution())?;
+        // A satisfied participant still waits for the estate decision.
+        // It has no native switch or locks, and rechecks the no-op on proceed.
+        if hold.is_some() && units.is_empty() {
+            switch = Some(0);
+        }
         // A held run of one unit of the configuration database: the unit is
         // the switch, and the prepare takes its locks. A unit of an apply
         // cycle has no native transaction to give up the locks in.
         if hold.is_some()
             && switch.is_none()
             && units.len() == 1
+            && units[0].guarantee != bigip_adaptor::port::Guarantee::PerStep
             && bigip_adaptor::cycle::cycle_of(&units[0].key.kind).is_none()
         {
             switch = Some(0);
@@ -852,23 +1188,16 @@ impl<'a> Executor<'a> {
             .operation("execution.admit"));
         }
         let digest = preview.digest();
-        if let Some(existing) = self.store.get(&id)? {
-            if existing.digest != digest {
-                return Err(Problem::new(
-                    Class::Conflict,
-                    "bigip.request.reused",
-                    "the request ID was used for a different preview",
-                )
-                .operation("execution.admit"));
-            }
-            return Ok(RunRef(id));
-        }
-        self.store.put(&RunRecord {
+        let edits: Vec<Json> = edits.iter().map(edit_json).collect();
+        let record = RunRecord {
             id: id.clone(),
             request_id: request_id.into(),
             authority: self.appliance.authority().into(),
+            owner: self.owner.map(str::to_owned),
+            typed_intent: preview.typed_intent.clone(),
+            creation_claims: preview.creation_claims.clone(),
             digest,
-            edits: edits.iter().map(edit_json).collect(),
+            edits,
             units: units.iter().map(Unit::to_json).collect(),
             attempts: vec![],
             state: RunState::Admitted,
@@ -887,7 +1216,30 @@ impl<'a> Executor<'a> {
             hold,
             held_until: None,
             audit_policy: self.audit,
-        })?;
+        };
+        if self.store.create_run(&record)? {
+            return Ok(RunRef(id));
+        }
+        let existing = self.status(&RunRef(id.clone()))?;
+        let requirements = |edits: &[Json]| {
+            edits
+                .iter()
+                .filter(|edit| edit["op"] == "require-present")
+                .cloned()
+                .collect::<Vec<_>>()
+        };
+        if existing.authority != record.authority
+            || existing.digest != record.digest
+            || existing.owner != record.owner
+            || requirements(&existing.edits) != requirements(&record.edits)
+        {
+            return Err(Problem::new(
+                Class::Conflict,
+                "bigip.request.reused",
+                "the request ID was used for a different preview",
+            )
+            .operation("execution.admit"));
+        }
         Ok(RunRef(id))
     }
 
@@ -912,10 +1264,23 @@ impl<'a> Executor<'a> {
     /// The problem of the store.
     pub fn stop(&self, run: &RunRef) -> Result<RunRecord, Problem> {
         let record = self.status(run)?;
+        if record.state.is_final()
+            || record.state == RunState::InDoubt
+            || (record.state == RunState::Admitted
+                && record
+                    .attempts
+                    .iter()
+                    .any(|attempt| attempt.receipt.is_some()))
+        {
+            return Ok(record);
+        }
+        let guard = self.execution_guard(&Call::new(), &record)?;
+        let record = self.status(run)?;
         // A prepared run gives up its locks, and removes the copies and
         // drafts that its prepare staged. A store in place stays: only its
         // inverse undoes it.
         if record.state == RunState::Prepared {
+            self.check_unsettled(&record, &guard)?;
             let shared = Mutex::new(record);
             if let Some(writes) = self.appliance.writes() {
                 self.release_locks(&Call::new(), &shared, writes.transactions.as_ref())?;
@@ -923,6 +1288,7 @@ impl<'a> Executor<'a> {
             let mut record = shared.into_inner().map_err(store_problem)?;
             record.state = RunState::Stopped;
             record.hold = None;
+            self.release_created_reservations(&record)?;
             self.store.put(&record)?;
             return Ok(record);
         }
@@ -930,6 +1296,7 @@ impl<'a> Executor<'a> {
         if record.state == RunState::Admitted && record.attempts.iter().all(|a| a.receipt.is_none())
         {
             record.state = RunState::Stopped;
+            self.release_created_reservations(&record)?;
             self.store.put(&record)?;
         }
         Ok(record)
@@ -940,20 +1307,7 @@ impl<'a> Executor<'a> {
     /// # Errors
     /// `conflict` for a run that is not prepared, or as [`Self::drive`].
     pub fn proceed(&self, call: &Call, run: &RunRef) -> Result<RunRecord, Problem> {
-        let mut record = self.status(run)?;
-        if record.hold.is_none() {
-            return Err(Problem::new(
-                Class::Conflict,
-                "bigip.run.not-prepared",
-                format!("run {run} does not wait before a switch"),
-            ));
-        }
-        record.hold = None;
-        if record.state == RunState::Prepared {
-            record.state = RunState::Admitted;
-        }
-        self.store.put(&record)?;
-        self.drive(call, run)
+        self.drive_with(call, run, true)
     }
 
     /// Resolves the last attempt of the current unit that is not revoked.
@@ -979,6 +1333,18 @@ impl<'a> Executor<'a> {
         };
         let unit = Unit::from_json(&last.unit)?;
         let receipt = last.receipt.as_ref().and_then(Receipt::from_json);
+        if unit.needs_durable_onboarding_receipt() && !transactions.owns(&unit) {
+            return Ok(Some(Outcome::InDoubt {
+                next_check: bigip_adaptor::port::next_check(),
+                receipt,
+                cause: Problem::new(
+                    Class::Unsupported,
+                    "bigip.connection.carrier",
+                    "recovery needs the driver that owns this device-wide route",
+                )
+                .delivered(Delivery::MaybeDelivered),
+            }));
+        }
         let outcome = transactions.resolve(call, &unit, &run.0, &last.id, receipt.as_ref());
         if !matches!(outcome, Outcome::NotCommitted { .. }) {
             return Ok(Some(outcome));
@@ -1038,7 +1404,7 @@ impl<'a> Executor<'a> {
         call: &Call,
         shared: &Mutex<RunRecord>,
     ) -> Result<Result<Unit, Outcome>, Problem> {
-        let (edits, approved): (Vec<Edit>, Vec<Unit>) = {
+        let (edits, approved, owner, run): (Vec<Edit>, Vec<Unit>, Option<String>, String) = {
             let record = shared.lock().map_err(store_problem)?;
             (
                 record.edits.iter().filter_map(json_edit).collect(),
@@ -1047,8 +1413,27 @@ impl<'a> Executor<'a> {
                     .iter()
                     .map(Unit::from_json)
                     .collect::<Result<_, _>>()?,
+                record.owner.clone(),
+                record.id.clone(),
             )
         };
+        let changed: std::collections::BTreeSet<_> = edits
+            .iter()
+            .filter(|edit| !matches!(edit, Edit::RequirePresent { .. }))
+            .map(|edit| owned_object(edit.key()))
+            .collect();
+        for key in changed {
+            if let Some(claim) = self
+                .store
+                .get_claim(&claim_id(self.appliance.authority(), key))?
+                && let Err(cause) = claim.check(key, owner.as_deref(), Some(&run))
+            {
+                return Ok(Err(Outcome::NotCommitted {
+                    proof: Proof::NotSent,
+                    cause,
+                }));
+            }
+        }
         let approved_preview = Preview::from_units(approved.clone());
         let fresh = match self.appliance.refresh(call, &approved_preview, &edits) {
             Ok(fresh) => fresh,
@@ -1059,6 +1444,19 @@ impl<'a> Executor<'a> {
                 }));
             }
         };
+        if !fresh.is_ready() {
+            let cause = fresh.blockers.first().cloned().unwrap_or_else(|| {
+                Problem::new(
+                    Class::Stale,
+                    "bigip.preview.changed",
+                    "a required input is no longer available",
+                )
+            });
+            return Ok(Err(Outcome::NotCommitted {
+                proof: Proof::Stale,
+                cause,
+            }));
+        }
         // The order of execution: the units of apply cycles before the
         // switch, as at admission.
         let units = match arrange(fresh.units_for_execution()) {
@@ -1094,7 +1492,7 @@ impl<'a> Executor<'a> {
                 cause,
             }));
         };
-        if approved.first().is_some_and(|old| material(old, &unit)) {
+        if approved.first().is_none_or(|old| material(old, &unit)) {
             let cause = Problem::new(
                 Class::Stale,
                 "bigip.preview.changed",
@@ -1113,20 +1511,56 @@ impl<'a> Executor<'a> {
     /// # Errors
     /// The problem of the store. Outcomes of the device are states of the run.
     pub fn drive(&self, call: &Call, run: &RunRef) -> Result<RunRecord, Problem> {
+        self.drive_with(call, run, false)
+    }
+
+    fn drive_with(&self, call: &Call, run: &RunRef, proceed: bool) -> Result<RunRecord, Problem> {
         let record = self.status(run)?;
+        if !proceed && record.state.is_final() {
+            return Ok(record);
+        }
+        let guard = self.execution_guard(call, &record)?;
+        // Reread while the guards are held. A previous waiter may already
+        // have resolved the same run and recorded its final state.
+        let mut record = self.status(run)?;
+        if record.typed_intent.is_some() || record.creation_claims.is_some() {
+            let edits: Vec<_> = record.edits.iter().filter_map(json_edit).collect();
+            check_typed_intent(
+                record.typed_intent.as_deref(),
+                record.owner.as_deref(),
+                &edits,
+                record.creation_claims.as_ref(),
+            )?;
+        }
+        if proceed {
+            if record.hold.is_none() {
+                return Err(Problem::new(
+                    Class::Conflict,
+                    "bigip.run.not-prepared",
+                    format!("run {run} does not wait before a switch"),
+                ));
+            }
+            record.hold = None;
+            if record.state == RunState::Prepared {
+                record.state = RunState::Admitted;
+            }
+        }
         if record.state.is_final() {
             return Ok(record);
         }
-        // One driver at a time for each conflict key in this process. A
-        // second waiter of the same run waits here, then reads the record
-        // again, so it never settles an attempt that the first driver has in
-        // flight. A wait that ends sends nothing, and the run can go on later.
-        let key = conflict_key(&record);
-        let _pass = self.gate.map(|gate| gate.enter(call, &key)).transpose()?;
-        let record = self.status(run)?;
-        if record.state.is_final() {
-            return Ok(record);
+        self.check_unsettled(&record, &guard)?;
+        if proceed {
+            self.store.put(&record)?;
         }
+        self.drive_locked(call, run, record)
+    }
+
+    fn drive_locked(
+        &self,
+        call: &Call,
+        run: &RunRef,
+        record: RunRecord,
+    ) -> Result<RunRecord, Problem> {
         let shared = Mutex::new(record);
         let transactions = &self
             .appliance
@@ -1145,6 +1579,7 @@ impl<'a> Executor<'a> {
             //    sent again.
             let switch = Self::at_switch(&shared)?;
             if let Some(outcome) = self.resolve_last(call, run, &shared, tx)? {
+                self.settle_created_claims(&shared, &outcome)?;
                 if switch && matches!(outcome, Outcome::Committed { .. }) {
                     self.switched(&shared)?;
                 }
@@ -1176,6 +1611,13 @@ impl<'a> Executor<'a> {
                 Ok(unit) => unit,
                 Err(outcome) => return self.end(call, &shared, tx, &outcome),
             };
+            if let Err(cause) = self.reserve_created_claims(&shared, &unit) {
+                let refused = Outcome::NotCommitted {
+                    proof: Proof::NotSent,
+                    cause,
+                };
+                return self.end(call, &shared, tx, &refused);
+            }
             // 4. Record the attempt before anything is sent, then submit one
             //    time.
             let attempt = {
@@ -1204,6 +1646,7 @@ impl<'a> Executor<'a> {
                 },
             );
             let outcome = self.audited(call, &shared, &unit, &attempt, outcome)?;
+            self.settle_created_claims(&shared, &outcome)?;
             if switch && matches!(outcome, Outcome::Committed { .. }) {
                 self.switched(&shared)?;
             }
@@ -1224,6 +1667,11 @@ impl<'a> Executor<'a> {
         attempt: &str,
         outcome: Outcome,
     ) -> Result<Outcome, Problem> {
+        // Reauthentication through the replacement credential supplies the
+        // readback. The ordinary session can still hold the old credential.
+        if unit.route == bigip_planner::baseline::first_contact::ROUTE {
+            return Ok(outcome);
+        }
         let policy = shared.lock().map_err(store_problem)?.audit_policy;
         match &outcome {
             Outcome::Committed {
@@ -1347,6 +1795,9 @@ impl<'a> Executor<'a> {
                 record.cause = cause(c);
             }
         }
+        if record.state.is_final() {
+            self.release_created_reservations(&record)?;
+        }
         self.store.put(&record)?;
         Ok(record)
     }
@@ -1358,47 +1809,78 @@ impl<'a> Executor<'a> {
     /// The problem of the store.
     pub fn recover(&self, call: &Call, late_commit: Duration) -> Result<Vec<RunRecord>, Problem> {
         let mut out = Vec::new();
-        for run in self.store.all()? {
-            if run.authority != self.appliance.authority() {
+        let mut runs = self.store.all()?;
+        // Inspect possible effects before driving unopened runs that may
+        // depend on those footprints being released.
+        runs.sort_by_key(|run| !unsettled_effect(run));
+        for record in runs {
+            if record.authority != self.appliance.authority() {
                 continue;
             }
-            if run.state == RunState::Prepared {
-                // It waits for its program: keep its locks, or abort it at
-                // its hold limit.
-                out.push(self.keep(call, &RunRef(run.id.clone()))?);
-            } else if !run.state.is_final() {
-                out.push(self.drive(call, &RunRef(run.id.clone()))?);
-            } else if run.state == RunState::Committed
-                && !run.released
-                && run
-                    .committed_at
-                    .is_some_and(|t| now().saturating_sub(t) >= late_commit.as_secs())
-            {
-                let transactions = &self
-                    .appliance
-                    .writes()
-                    .ok_or_else(|| {
-                        Problem::new(
-                            Class::Unsupported,
-                            "bigip.qualify.read-only",
-                            "no route for writes",
-                        )
-                    })?
-                    .transactions;
-                for attempt in &run.attempts {
-                    // A switch of several units has a fence for each.
-                    let unit = Unit::from_json(&attempt.unit)?;
-                    for one in unit.each() {
-                        transactions.release(call, one)?;
-                    }
-                }
-                let mut run = run;
-                run.released = true;
-                self.store.put(&run)?;
-                out.push(run);
+            let run = RunRef(record.id.clone());
+            let result = if record.state == RunState::Prepared {
+                self.keep(call, &run).map(Some)
+            } else if !record.state.is_final() {
+                self.drive(call, &run).map(Some)
+            } else {
+                self.reap(call, &run, &record, late_commit)
+            };
+            match result {
+                Ok(Some(record)) => out.push(record),
+                Ok(None) => {}
+                Err(problem)
+                    if problem.code == "bigip.lock.held"
+                        && problem.operation.as_deref() == Some("execution.gate") => {}
+                Err(problem) => return Err(problem),
             }
         }
         Ok(out)
+    }
+
+    fn reap(
+        &self,
+        call: &Call,
+        run: &RunRef,
+        record: &RunRecord,
+        late_commit: Duration,
+    ) -> Result<Option<RunRecord>, Problem> {
+        let due = |record: &RunRecord| {
+            record.state == RunState::Committed
+                && !record.released
+                && record
+                    .committed_at
+                    .is_some_and(|t| now().saturating_sub(t) >= late_commit.as_secs())
+        };
+        if !due(record) {
+            return Ok(None);
+        }
+        let guard = self.execution_guard(call, record)?;
+        let mut record = self.status(run)?;
+        if !due(&record) {
+            return Ok(None);
+        }
+        self.check_unsettled(&record, &guard)?;
+        let transactions = &self
+            .appliance
+            .writes()
+            .ok_or_else(|| {
+                Problem::new(
+                    Class::Unsupported,
+                    "bigip.qualify.read-only",
+                    "no route for writes",
+                )
+            })?
+            .transactions;
+        for attempt in &record.attempts {
+            // A switch of several units has a fence for each.
+            let unit = Unit::from_json(&attempt.unit)?;
+            for one in unit.each() {
+                transactions.release(call, one)?;
+            }
+        }
+        record.released = true;
+        self.store.put(&record)?;
+        Ok(Some(record))
     }
 }
 
@@ -1448,6 +1930,7 @@ pub fn problem_of(run: &RunRecord) -> Option<Problem> {
         RunState::Refused => Class::Refused,
         RunState::LostRace => Class::Conflict,
         RunState::Stopped => Class::Cancelled,
+        RunState::NotCommitted if code == "bigip.ownership.other" => Class::Conflict,
         RunState::NotCommitted
             if code == "bigip.preview.changed"
                 || code.starts_with("bigip.preview")

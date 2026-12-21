@@ -12,8 +12,11 @@ import "C"
 
 import (
 	"context"
+	"encoding/json"
 	"runtime"
 	"unsafe"
+
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/secret"
 )
 
 // Device is a device of an adaptor.
@@ -125,6 +128,292 @@ func (device *Device) Load(ctx context.Context, options LoadOptions) (*View, err
 	return view, nil
 }
 
+// Statistics reads one statistics kind against a loaded view of this device.
+func (device *Device) Statistics(ctx context.Context, view *View, kind string) (*Statistics, error) {
+	if view == nil {
+		return nil, argumentError("missing statistics view")
+	}
+	native, ok := view.native.(*libraryView)
+	if !ok {
+		return nil, closedError("view")
+	}
+	ptr, ok := device.h.use()
+	if !ok {
+		return nil, closedError("device")
+	}
+	loaded, ok := native.h.use()
+	if !ok {
+		device.h.done()
+		return nil, closedError("view")
+	}
+	args := &memory{}
+	name := args.text(kind, "statistics kind")
+	result, err := wait(ctx, []*handle{device.h, native.h}, args,
+		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+			return C.bigip_device_statistics((*C.bigip_device)(ptr), (*C.bigip_view)(loaded),
+				name, call, (**C.char)(unsafe.Pointer(out)), problem)
+		})
+	if err != nil {
+		return nil, err
+	}
+	raw := (*C.char)(result)
+	defer C.bigip_text_free(raw)
+	stats := &Statistics{View: view}
+	if err := json.Unmarshal([]byte(goText(raw)), stats); err != nil {
+		return nil, err
+	}
+	return stats, nil
+}
+
+// FirstContact describes the result of a bootstrap login probe.
+type FirstContact struct {
+	State      string `json:"state"`
+	HTTPStatus uint16 `json:"http_status"`
+}
+
+// FirstContact probes the REST driver's configured account with a password token.
+func (device *Device) FirstContact(ctx context.Context, current secret.SecretToken) (FirstContact, error) {
+	var report FirstContact
+	ptr, ok := device.h.use()
+	if !ok {
+		return report, closedError("device")
+	}
+	args := &memory{}
+	token := args.secretToken(current)
+	result, err := wait(ctx, []*handle{device.h}, args,
+		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+			return C.bigip_device_first_contact((*C.bigip_device)(ptr), token, call, (**C.char)(unsafe.Pointer(out)), problem)
+		})
+	if err != nil {
+		return report, err
+	}
+	raw := (*C.char)(result)
+	defer C.bigip_text_free(raw)
+	if err := json.Unmarshal([]byte(goText(raw)), &report); err != nil {
+		return FirstContact{}, err
+	}
+	return report, nil
+}
+
+// BaselineReadiness describes whether the device can process local operations.
+// A nil field means the device supplied no evidence for it.
+type BaselineReadiness struct {
+	MCPPhase           *string `json:"mcp_phase"`
+	Config             *bool   `json:"config"`
+	License            *bool   `json:"license"`
+	Provision          *bool   `json:"provision"`
+	ConfigurationReady bool    `json:"configuration_ready"`
+}
+
+// BaselineReadiness reads the device's local MCP and readiness flags.
+func (device *Device) BaselineReadiness(ctx context.Context) (BaselineReadiness, error) {
+	var report BaselineReadiness
+	ptr, ok := device.h.use()
+	if !ok {
+		return report, closedError("device")
+	}
+	result, err := wait(ctx, []*handle{device.h}, &memory{},
+		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+			return C.bigip_device_baseline_readiness((*C.bigip_device)(ptr), call, (**C.char)(unsafe.Pointer(out)), problem)
+		})
+	if err != nil {
+		return report, err
+	}
+	raw := (*C.char)(result)
+	defer C.bigip_text_free(raw)
+	if err := json.Unmarshal([]byte(goText(raw)), &report); err != nil {
+		return BaselineReadiness{}, err
+	}
+	return report, nil
+}
+
+// LicenseStatus holds the selected fields that the device reported. Dates use
+// the device's format. A nil field means the device supplied no evidence.
+type LicenseStatus struct {
+	LicensedVersion  *string `json:"licensed_version"`
+	PlatformID       *string `json:"platform_id"`
+	LicenseEndDate   *string `json:"license_end_date"`
+	ServiceCheckDate *string `json:"service_check_date"`
+}
+
+// LicenseStatus reads the device's running licence report.
+func (device *Device) LicenseStatus(ctx context.Context) (LicenseStatus, error) {
+	var report LicenseStatus
+	ptr, ok := device.h.use()
+	if !ok {
+		return report, closedError("device")
+	}
+	result, err := wait(ctx, []*handle{device.h}, &memory{},
+		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+			return C.bigip_device_license_status((*C.bigip_device)(ptr), call, (**C.char)(unsafe.Pointer(out)), problem)
+		})
+	if err != nil {
+		return report, err
+	}
+	raw := (*C.char)(result)
+	defer C.bigip_text_free(raw)
+	if err := json.Unmarshal([]byte(goText(raw)), &report); err != nil {
+		return LicenseStatus{}, err
+	}
+	return report, nil
+}
+
+// ConfigSyncRevision is the full ConfigSync commit identifier.
+type ConfigSyncRevision struct {
+	Originator   string `json:"originator"`
+	ID           uint64 `json:"id"`
+	DeviceDataID uint64 `json:"device_data_id"`
+	Timestamp    uint64 `json:"timestamp"`
+}
+
+// ConfigSyncGroup contains this endpoint's view of a group. A nil
+// member revision represents an uninitialised commit.
+type ConfigSyncGroup struct {
+	Group          string                         `json:"group"`
+	Local          string                         `json:"local"`
+	AutoSync       *bool                          `json:"auto_sync"`
+	FullLoadOnSync *bool                          `json:"full_load_on_sync"`
+	Kind           *string                        `json:"kind"`
+	Members        map[string]*ConfigSyncRevision `json:"members"`
+}
+
+// ConfigSyncGroup reads the running revision evidence from a protected tmsh carrier.
+func (device *Device) ConfigSyncGroup(ctx context.Context, group string) (ConfigSyncGroup, error) {
+	var report ConfigSyncGroup
+	ptr, ok := device.h.use()
+	if !ok {
+		return report, closedError("device")
+	}
+	args := &memory{}
+	name := args.text(group, "ConfigSync group")
+	result, err := wait(ctx, []*handle{device.h}, args,
+		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+			return C.bigip_device_config_sync_group((*C.bigip_device)(ptr), name, call, (**C.char)(unsafe.Pointer(out)), problem)
+		})
+	if err != nil {
+		return report, err
+	}
+	raw := (*C.char)(result)
+	defer C.bigip_text_free(raw)
+	if err := json.Unmarshal([]byte(goText(raw)), &report); err != nil {
+		return ConfigSyncGroup{}, err
+	}
+	return report, nil
+}
+
+// NetworkSettings is the selected management singleton and its observed
+// lists. A nil list means the device did not supply the field.
+type NetworkSettings struct {
+	Service     string   `json:"service"`
+	NameServers []string `json:"name_servers"`
+	Search      []string `json:"search"`
+	Servers     []string `json:"servers"`
+}
+
+// NetworkSettings reads management DNS or NTP through tmsh.
+func (device *Device) NetworkSettings(ctx context.Context, service string) (NetworkSettings, error) {
+	var report NetworkSettings
+	ptr, ok := device.h.use()
+	if !ok {
+		return report, closedError("device")
+	}
+	args := &memory{}
+	name := args.text(service, "network service")
+	result, err := wait(ctx, []*handle{device.h}, args,
+		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+			return C.bigip_device_network_settings((*C.bigip_device)(ptr), name, call, (**C.char)(unsafe.Pointer(out)), problem)
+		})
+	if err != nil {
+		return report, err
+	}
+	raw := (*C.char)(result)
+	defer C.bigip_text_free(raw)
+	if err := json.Unmarshal([]byte(goText(raw)), &report); err != nil {
+		return NetworkSettings{}, err
+	}
+	return report, nil
+}
+
+// NetworkBaseline drafts list replacements for a management singleton.
+// Use settings JSON with service "dns" and name_servers or search, or service
+// "ntp" and servers. An omitted list stays unmanaged. No I/O.
+func (device *Device) NetworkBaseline(settings []byte, requestID string) (*Transaction, error) {
+	return device.transaction(func(ptr *C.bigip_device, args *memory, made **C.bigip_transaction, problem **C.bigip_error) C.bigip_result {
+		document := args.text(string(settings), "management network settings")
+		id := args.optional(requestID, "request ID")
+		if args.err != nil {
+			return C.BIGIP_FAILED
+		}
+		return C.bigip_device_network_baseline(ptr, document, id, made, problem)
+	})
+}
+
+// SoftwareRelease is the product, version and build reported by the device.
+type SoftwareRelease struct {
+	Product string `json:"product"`
+	Version string `json:"version"`
+	Build   string `json:"build"`
+}
+
+// SoftwareImage describes a staged ISO.
+type SoftwareImage struct {
+	Name     string           `json:"name"`
+	Release  *SoftwareRelease `json:"release"`
+	Verified *bool            `json:"verified"`
+}
+
+// SoftwareVolume is a boot location and its last installation status.
+type SoftwareVolume struct {
+	Name    string           `json:"name"`
+	Active  *bool            `json:"active"`
+	Release *SoftwareRelease `json:"release"`
+	Empty   bool             `json:"empty"`
+	Status  *string          `json:"status"`
+}
+
+// SoftwareInventory reports staged images and boot volumes through tmsh.
+type SoftwareInventory struct {
+	Images  []SoftwareImage  `json:"images"`
+	Volumes []SoftwareVolume `json:"volumes"`
+}
+
+// SoftwareInventory reads staged images and boot-volume status through tmsh.
+func (device *Device) SoftwareInventory(ctx context.Context) (SoftwareInventory, error) {
+	var report SoftwareInventory
+	ptr, ok := device.h.use()
+	if !ok {
+		return report, closedError("device")
+	}
+	result, err := wait(ctx, []*handle{device.h}, &memory{},
+		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+			return C.bigip_device_software_inventory((*C.bigip_device)(ptr), call, (**C.char)(unsafe.Pointer(out)), problem)
+		})
+	if err != nil {
+		return report, err
+	}
+	raw := (*C.char)(result)
+	defer C.bigip_text_free(raw)
+	if err := json.Unmarshal([]byte(goText(raw)), &report); err != nil {
+		return SoftwareInventory{}, err
+	}
+	return report, nil
+}
+
+// SoftwareInstall drafts an install of a staged ISO on an inactive volume.
+// The request does no I/O until the transaction reads its baseline.
+func (device *Device) SoftwareInstall(image, sha256, volume, requestID string) (*Transaction, error) {
+	return device.transaction(func(ptr *C.bigip_device, args *memory, made **C.bigip_transaction, problem **C.bigip_error) C.bigip_result {
+		file := args.text(image, "software image")
+		digest := args.text(sha256, "software image SHA-256")
+		target := args.text(volume, "boot volume")
+		id := args.optional(requestID, "request ID")
+		if args.err != nil {
+			return C.BIGIP_FAILED
+		}
+		return C.bigip_device_software_install(ptr, file, digest, target, id, made, problem)
+	})
+}
+
 // Transaction returns a transaction on the device. An empty request ID lets the
 // library make one. It does no I/O.
 func (device *Device) Transaction(requestID string) (*Transaction, error) {
@@ -134,6 +423,233 @@ func (device *Device) Transaction(requestID string) (*Transaction, error) {
 			return C.BIGIP_FAILED
 		}
 		return C.bigip_device_transaction(ptr, id, made, problem)
+	})
+}
+
+// Provisioning plans a device baseline change for one module. No I/O.
+func (device *Device) Provisioning(module, level, requestID string) (*Transaction, error) {
+	return device.transaction(func(ptr *C.bigip_device, args *memory, made **C.bigip_transaction, problem **C.bigip_error) C.bigip_result {
+		name := args.text(module, "module")
+		wanted := args.text(level, "provisioning level")
+		id := args.optional(requestID, "request ID")
+		if args.err != nil {
+			return C.BIGIP_FAILED
+		}
+		return C.bigip_device_provisioning(ptr, name, wanted, id, made, problem)
+	})
+}
+
+// FirstContactPassword drafts an expired management password replacement
+// from two versioned credential tokens. No I/O.
+func (device *Device) FirstContactPassword(current, replacement secret.SecretToken, requestID string) (*Transaction, error) {
+	return device.transaction(func(ptr *C.bigip_device, args *memory, made **C.bigip_transaction, problem **C.bigip_error) C.bigip_result {
+		old := args.secretToken(current)
+		next := args.secretToken(replacement)
+		id := args.optional(requestID, "request ID")
+		if args.err != nil {
+			return C.BIGIP_FAILED
+		}
+		return C.bigip_device_first_contact_password(ptr, old, next, id, made, problem)
+	})
+}
+
+// Onboarding plans a device baseline deployment from reviewed DO JSON. The
+// versioned document token is resolved at submission. The draft does no I/O.
+func (device *Device) Onboarding(reviewed []byte, document secret.SecretToken, requestID string) (*Transaction, error) {
+	return device.transaction(func(ptr *C.bigip_device, args *memory, made **C.bigip_transaction, problem **C.bigip_error) C.bigip_result {
+		declaration := args.text(string(reviewed), "reviewed DO declaration")
+		token := args.secretToken(document)
+		id := args.optional(requestID, "request ID")
+		if args.err != nil {
+			return C.BIGIP_FAILED
+		}
+		return C.bigip_device_onboarding(ptr, declaration, token, id, made, problem)
+	})
+}
+
+// ExtensionPackage drafts a device-scoped installation or removal of one
+// exact extension RPM identity. No I/O.
+func (device *Device) ExtensionPackage(action, packageName, requestID string) (*Transaction, error) {
+	return device.transaction(func(ptr *C.bigip_device, args *memory, made **C.bigip_transaction, problem **C.bigip_error) C.bigip_result {
+		operation := args.text(action, "package action")
+		name := args.text(packageName, "package identity")
+		id := args.optional(requestID, "request ID")
+		if args.err != nil {
+			return C.BIGIP_FAILED
+		}
+		return C.bigip_device_extension_package(ptr, operation, name, id, made, problem)
+	})
+}
+
+// ExtensionUpgrade drafts replacement of an exact installed extension RPM
+// with another identity of the same name and architecture. No I/O.
+func (device *Device) ExtensionUpgrade(previous, replacement, requestID string) (*Transaction, error) {
+	return device.transaction(func(ptr *C.bigip_device, args *memory, made **C.bigip_transaction, problem **C.bigip_error) C.bigip_result {
+		old := args.text(previous, "installed package identity")
+		next := args.text(replacement, "replacement package identity")
+		id := args.optional(requestID, "request ID")
+		if args.err != nil {
+			return C.BIGIP_FAILED
+		}
+		return C.bigip_device_extension_upgrade(ptr, old, next, id, made, problem)
+	})
+}
+
+// ExtensionWithDigest drafts a staged RPM install, or an upgrade if previous
+// names the exact installed predecessor. The digest is hexadecimal SHA-256.
+func (device *Device) ExtensionWithDigest(packageName, previous, digest, requestID string) (*Transaction, error) {
+	return device.transaction(func(ptr *C.bigip_device, args *memory, made **C.bigip_transaction, problem **C.bigip_error) C.bigip_result {
+		name := args.text(packageName, "staged package identity")
+		old := args.optional(previous, "installed package identity")
+		sha := args.text(digest, "package SHA-256 digest")
+		id := args.optional(requestID, "request ID")
+		if args.err != nil {
+			return C.BIGIP_FAILED
+		}
+		return C.bigip_device_extension_with_digest(ptr, name, old, sha, id, made, problem)
+	})
+}
+
+// IAppsLXCreation drafts an unbound iApps LX block from a reviewed template.
+// The versioned input reference is resolved only when the write qualifies.
+func (device *Device) IAppsLXCreation(name, templateID string, generation uint64, inputs secret.SecretToken, owner, requestID string) (*Transaction, error) {
+	return device.transaction(func(ptr *C.bigip_device, args *memory, made **C.bigip_transaction, problem **C.bigip_error) C.bigip_result {
+		block := args.text(name, "iApps LX name")
+		template := args.text(templateID, "template ID")
+		ownerText := args.text(owner, "owner")
+		token := args.secretToken(inputs)
+		id := args.optional(requestID, "request ID")
+		if args.err != nil {
+			return C.BIGIP_FAILED
+		}
+		return C.bigip_device_iapps_lx_creation(ptr, block, template, C.uint64_t(generation), token, ownerText, id, made, problem)
+	})
+}
+
+func (args *memory) secretToken(reference secret.SecretToken) *C.bigip_secret_token {
+	token := (*C.bigip_secret_token)(args.alloc(C.sizeof_bigip_secret_token))
+	token.secret = args.text(reference.Secret, "secret reference")
+	token.source = args.optional(reference.Source, "secret source")
+	token.version = args.optional(reference.Version, "secret version")
+	return token
+}
+
+// IAppsLXInputUpdate drafts replacement of an existing block's protected
+// inputs. The versioned reference is resolved only for a qualified write.
+func (device *Device) IAppsLXInputUpdate(blockID string, inputs secret.SecretToken, owner, requestID string) (*Transaction, error) {
+	return device.transaction(func(ptr *C.bigip_device, args *memory, made **C.bigip_transaction, problem **C.bigip_error) C.bigip_result {
+		block := args.text(blockID, "block ID")
+		ownerText := args.text(owner, "owner")
+		token := args.secretToken(inputs)
+		id := args.optional(requestID, "request ID")
+		if args.err != nil {
+			return C.BIGIP_FAILED
+		}
+		return C.bigip_device_iapps_lx_input_update(ptr, block, token, ownerText, id, made, problem)
+	})
+}
+
+// IAppsLXLifecycle drafts activation, deactivation or deletion of one existing
+// iApps LX workload block. No I/O.
+func (device *Device) IAppsLXLifecycle(blockID, action, owner, requestID string) (*Transaction, error) {
+	return device.transaction(func(ptr *C.bigip_device, args *memory, made **C.bigip_transaction, problem **C.bigip_error) C.bigip_result {
+		block := args.text(blockID, "block ID")
+		step := args.text(action, "lifecycle action")
+		ownerText := args.text(owner, "owner")
+		id := args.optional(requestID, "request ID")
+		if args.err != nil {
+			return C.BIGIP_FAILED
+		}
+		return C.bigip_device_iapps_lx_lifecycle(ptr, block, step, ownerText, id, made, problem)
+	})
+}
+
+// IAppCreation drafts a classic iApp from a reviewed template and a versioned
+// input reference. It does not read the device or resolve parameters.
+func (device *Device) IAppCreation(name, template string, generation uint64, parameters secret.SecretToken, owner, requestID string) (*Transaction, error) {
+	return device.iappDeployment(name, template, generation, parameters, owner, requestID, false)
+}
+
+// IAppReconfiguration reruns the reviewed template of an existing classic iApp.
+func (device *Device) IAppReconfiguration(name, template string, generation uint64, parameters secret.SecretToken, owner, requestID string) (*Transaction, error) {
+	return device.iappDeployment(name, template, generation, parameters, owner, requestID, true)
+}
+
+func (device *Device) iappDeployment(name, template string, generation uint64, parameters secret.SecretToken, owner, requestID string, reconfigure bool) (*Transaction, error) {
+	return device.transaction(func(ptr *C.bigip_device, args *memory, made **C.bigip_transaction, problem **C.bigip_error) C.bigip_result {
+		service := args.text(name, "iApp name")
+		reviewed := args.text(template, "template path")
+		ownerText := args.text(owner, "owner")
+		token := args.secretToken(parameters)
+		id := args.optional(requestID, "request ID")
+		if args.err != nil {
+			return C.BIGIP_FAILED
+		}
+		if reconfigure {
+			return C.bigip_device_iapp_reconfiguration(ptr, service, reviewed, C.uint64_t(generation), token, ownerText, id, made, problem)
+		}
+		return C.bigip_device_iapp_creation(ptr, service, reviewed, C.uint64_t(generation), token, ownerText, id, made, problem)
+	})
+}
+
+// IAppRetirement drafts irreversible retirement of one classic iApp service.
+func (device *Device) IAppRetirement(name, owner, requestID string) (*Transaction, error) {
+	return device.transaction(func(ptr *C.bigip_device, args *memory, made **C.bigip_transaction, problem **C.bigip_error) C.bigip_result {
+		service := args.text(name, "iApp name")
+		ownerText := args.text(owner, "owner")
+		id := args.optional(requestID, "request ID")
+		if args.err != nil {
+			return C.BIGIP_FAILED
+		}
+		return C.bigip_device_iapp_retirement(ptr, service, ownerText, id, made, problem)
+	})
+}
+
+// DeclaredWorkload plans a Declarative API workload from JSON. No I/O.
+func (device *Device) DeclaredWorkload(document []byte, owner, requestID string) (*Transaction, error) {
+	return device.transaction(func(ptr *C.bigip_device, args *memory, made **C.bigip_transaction, problem **C.bigip_error) C.bigip_result {
+		content := args.text(string(document), "Declarative API workload document")
+		name := args.text(owner, "owner")
+		id := args.optional(requestID, "request ID")
+		if args.err != nil {
+			return C.BIGIP_FAILED
+		}
+		return C.bigip_device_declared_workload(ptr, content, name, id, made, problem)
+	})
+}
+
+// DeclaredRetirement drafts irreversible retirement of one Declarative API application at
+// /partition/name with an explicit owner. No I/O.
+func (device *Device) DeclaredRetirement(path, owner, requestID string) (*Transaction, error) {
+	return device.transaction(func(ptr *C.bigip_device, args *memory, made **C.bigip_transaction, problem **C.bigip_error) C.bigip_result {
+		application := args.text(path, "Declarative API application path")
+		ownerText := args.text(owner, "owner")
+		id := args.optional(requestID, "request ID")
+		if args.err != nil {
+			return C.BIGIP_FAILED
+		}
+		return C.bigip_device_declared_retirement(ptr, application, ownerText, id, made, problem)
+	})
+}
+
+// Workload compiles a native workload document in YAML or JSON for this
+// device. Placement maps the document's roles to authorities. No I/O.
+func (device *Device) Workload(document []byte, placement map[string]string, requestID string) (*Transaction, error) {
+	if placement == nil {
+		placement = map[string]string{}
+	}
+	bindings, err := json.Marshal(placement)
+	if err != nil {
+		return nil, err
+	}
+	return device.transaction(func(ptr *C.bigip_device, args *memory, made **C.bigip_transaction, problem **C.bigip_error) C.bigip_result {
+		content := args.text(string(document), "native workload document")
+		roles := args.text(string(bindings), "placement")
+		id := args.optional(requestID, "request ID")
+		if args.err != nil {
+			return C.BIGIP_FAILED
+		}
+		return C.bigip_device_workload(ptr, content, roles, id, made, problem)
 	})
 }
 

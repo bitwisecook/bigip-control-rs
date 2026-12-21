@@ -7,7 +7,7 @@
 //! - [`application`] plans blue/green and canary releases on an estate.
 //!
 //! This package reads devices only through
-//! [`ObservationSource`](bigip_model::observe::ObservationSource), so a planner
+//! [`ObservationSource`](estate::ObservationSource), so a planner
 //! contains no network code.
 
 pub mod application;

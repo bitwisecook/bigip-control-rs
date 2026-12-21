@@ -3,21 +3,73 @@
 
 //! The estate: one transaction across the devices of a stage.
 
+use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, PoisonError};
+
+use bigip_control::application::native::{Document, Placement, compile_estate};
+use bigip_control::baseline::ha::{GroupAudit, GroupSync};
 
 use bigip_control::blocking::{
     self, Cohort, Estate, EstateStatus, EstateTransaction, PreparedEstate, ReleasePolicy, Rule,
     ServingPath, Stage, TrafficPlan,
 };
+use bigip_control_protocol::ConnectedDriver;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
 use crate::adaptor::PyAdaptor;
 use crate::call::wait;
+use crate::connection::{PyArchiveDriver, PyProviders, PyRestDriver, PyTmshDriver};
 use crate::error::core;
 use crate::preview::PyPreview;
 use crate::run::PyCommitOutcome;
 use crate::transaction::{PyTransaction, shared};
+
+#[derive(FromPyObject)]
+pub(crate) enum PyConnectedDriver {
+    Archive(PyArchiveDriver),
+    Rest(PyRestDriver),
+    Tmsh(PyTmshDriver),
+}
+
+impl PyConnectedDriver {
+    fn is_async(&self) -> bool {
+        match self {
+            Self::Archive(driver) => driver.is_async(),
+            Self::Rest(driver) => driver.primary_connection().1,
+            Self::Tmsh(driver) => driver.primary_connection().1,
+        }
+    }
+
+    fn native(self) -> ConnectedDriver {
+        match self {
+            Self::Archive(driver) => ConnectedDriver::Archive(driver.driver().clone()),
+            Self::Rest(driver) => ConnectedDriver::Rest(driver.primary_connection().0.clone()),
+            Self::Tmsh(driver) => ConnectedDriver::Tmsh(driver.primary_connection().0.clone()),
+        }
+    }
+}
+
+/// Connected estate drivers stay native throughout the request.
+#[pyfunction]
+#[pyo3(signature = (request, drivers, providers=None))]
+pub(crate) fn invoke_connected(
+    py: Python<'_>,
+    request: &str,
+    drivers: BTreeMap<String, PyConnectedDriver>,
+    providers: Option<&PyProviders>,
+) -> PyResult<String> {
+    if providers.is_some_and(|p| p.1) || drivers.values().any(PyConnectedDriver::is_async) {
+        return Err(crate::call::async_in_sync(py));
+    }
+    let drivers = drivers
+        .into_iter()
+        .map(|(authority, driver)| (authority, driver.native()))
+        .collect();
+    let providers = providers.map_or_else(blocking::Providers::in_memory, |p| p.0.clone());
+    py.detach(|| bigip_control_protocol::invoke_with_drivers(request, drivers, &providers))
+        .map_err(crate::adaptor::value_error)
+}
 
 /// The devices of one stage of a release, in the order of their commits.
 #[pyclass(frozen, module = "bigip_control._native", name = "Stage")]
@@ -196,6 +248,90 @@ impl PyEstate {
         }
     }
 
+    /// Audits one expected `ConfigSync` commit against every named peer.
+    #[pyo3(signature = (group, peers, expected, *, timeout = None))]
+    fn audit_config_sync<'py>(
+        &self,
+        py: Python<'py>,
+        group: String,
+        peers: BTreeMap<String, String>,
+        expected: &Bound<'_, PyDict>,
+        timeout: Option<f64>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let expected = sync_input(py, expected)?;
+        let audit = GroupAudit {
+            group,
+            peers,
+            expected,
+        };
+        let estate = self.0.clone();
+        let caller = sync_uses_caller(&estate, &audit);
+        let result = wait(
+            py,
+            timeout,
+            caller,
+            || None,
+            move |call| estate.audit_config_sync(call, &audit),
+        )?;
+        crate::value::py_json(py, &serde_json::json!(result))
+    }
+
+    /// Previews one manual `ConfigSync` push from an explicitly named writer.
+    #[pyo3(signature = (intent, *, timeout = None))]
+    fn preview_config_sync<'py>(
+        &self,
+        py: Python<'py>,
+        intent: &Bound<'_, PyDict>,
+        timeout: Option<f64>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let intent: GroupSync = sync_input(py, intent)?;
+        let estate = self.0.clone();
+        let caller = sync_uses_caller(&estate, &intent.target);
+        let result = wait(
+            py,
+            timeout,
+            caller,
+            || None,
+            move |call| estate.preview_config_sync(call, &intent),
+        )?;
+        let mut report = serde_json::json!(result);
+        report["ready"] = result.ready().into();
+        crate::value::py_json(py, &report)
+    }
+
+    /// Applies or resumes a reviewed manual `ConfigSync` push.
+    #[pyo3(signature = (request_id, intent, *, accept_receiving_save = false, timeout = None))]
+    fn apply_config_sync<'py>(
+        &self,
+        py: Python<'py>,
+        request_id: String,
+        intent: &Bound<'_, PyDict>,
+        accept_receiving_save: bool,
+        timeout: Option<f64>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let intent: GroupSync = sync_input(py, intent)?;
+        let estate = self.0.clone();
+        let caller = sync_uses_caller(&estate, &intent.target);
+        let result = wait(
+            py,
+            timeout,
+            caller,
+            || None,
+            move |call| estate.apply_config_sync(call, &request_id, &intent, accept_receiving_save),
+        )?;
+        crate::value::py_json(py, &serde_json::json!(result))
+    }
+
+    /// Reads this request's durable execution record.
+    fn config_sync_status<'py>(
+        &self,
+        py: Python<'py>,
+        request_id: &str,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let result = core(py, self.0.config_sync_status(request_id))?;
+        crate::value::py_json(py, &serde_json::json!(result))
+    }
+
     /// Takes each estate transaction of the journal that has no final state:
     /// without a decision it aborts every participant; with one it resolves
     /// each switch and continues.
@@ -216,6 +352,27 @@ impl PyEstate {
     fn status(&self, py: Python<'_>, id: &str) -> PyResult<PyEstateStatus> {
         core(py, self.0.status(id)).map(PyEstateStatus)
     }
+}
+
+fn sync_input<T: serde::de::DeserializeOwned>(
+    py: Python<'_>,
+    value: &Bound<'_, PyDict>,
+) -> PyResult<T> {
+    let encoded = py
+        .import("json")?
+        .call_method1("dumps", (value,))?
+        .extract::<String>()?;
+    serde_json::from_str(&encoded)
+        .map_err(|error| pyo3::exceptions::PyValueError::new_err(error.to_string()))
+}
+
+fn sync_uses_caller(estate: &Estate, audit: &GroupAudit) -> bool {
+    audit.peers.keys().any(|authority| {
+        estate
+            .adaptor()
+            .device(authority)
+            .is_ok_and(|device| device.place() == blocking::Place::Caller)
+    })
 }
 
 /// The status of an estate transaction.
@@ -247,6 +404,12 @@ impl PyEstateStatus {
     #[getter]
     fn decided(&self) -> bool {
         self.0.decided
+    }
+
+    /// Each group reservation and the last verified serving peer.
+    #[getter]
+    fn config_sync<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        crate::value::py_json(py, &serde_json::json!(self.0.sync_groups))
     }
 
     /// Each participant with its phase, in the order of the release.
@@ -336,6 +499,116 @@ pub(crate) struct PyEstateTransaction {
 
 #[pymethods]
 impl PyEstateTransaction {
+    /// Compiles a native workload for the selected stage authorities. No I/O.
+    #[pyo3(signature = (document, *, placement, request_scope = None, accept_irreversible = false))]
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "PyO3 extracts the placement mapping by value"
+    )]
+    fn use_workload(
+        &self,
+        py: Python<'_>,
+        document: &str,
+        placement: Placement,
+        request_scope: Option<String>,
+        accept_irreversible: bool,
+    ) -> PyResult<()> {
+        let document = core(py, Document::parse(document).map_err(Into::into))?;
+        let workloads = core(
+            py,
+            compile_estate(&document, &placement).map_err(Into::into),
+        )?;
+        let mut tx = self.tx.lock().unwrap_or_else(PoisonError::into_inner);
+        core(
+            py,
+            if let Some(scope) = request_scope {
+                tx.use_scoped_workload(&workloads, scope, accept_irreversible)
+            } else if accept_irreversible {
+                tx.use_scoped_workload(&workloads, String::new(), true)
+            } else {
+                tx.use_workload(&workloads)
+            },
+        )
+    }
+
+    /// The release and stage identifier in the estate journal.
+    #[getter]
+    fn id(&self) -> String {
+        self.tx.lock().unwrap_or_else(PoisonError::into_inner).id()
+    }
+
+    /// Reads the matching scoped workload stage from the journal.
+    fn workload_status(&self, py: Python<'_>) -> PyResult<Option<PyEstateStatus>> {
+        let tx = self.tx.lock().unwrap_or_else(PoisonError::into_inner);
+        core(py, tx.workload_status()).map(|status| status.map(PyEstateStatus))
+    }
+
+    /// Recovers only this scoped workload stage.
+    #[pyo3(signature = (*, timeout = None))]
+    fn recover_workload(
+        &self,
+        py: Python<'_>,
+        timeout: Option<f64>,
+    ) -> PyResult<Option<PyEstateStatus>> {
+        let tx = Arc::clone(&self.tx);
+        let status = wait(
+            py,
+            timeout,
+            false,
+            || None,
+            move |call| {
+                tx.lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .recover_workload(call)
+            },
+        )?;
+        Ok(status.map(PyEstateStatus))
+    }
+
+    /// Binds the writer and its peers as one configuration-sync participant.
+    #[pyo3(signature = (writer, before, *, traffic_group = None, accept_receiving_save = false))]
+    fn sync_group(
+        &self,
+        py: Python<'_>,
+        writer: &str,
+        before: &Bound<'_, PyDict>,
+        traffic_group: Option<String>,
+        accept_receiving_save: bool,
+    ) -> PyResult<()> {
+        let before = sync_input(py, before)?;
+        core(
+            py,
+            self.tx
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .sync_group(writer, before, traffic_group, accept_receiving_save),
+        )
+    }
+
+    /// Reads the reviewed prior group revisions through each named peer.
+    #[pyo3(signature = (*, timeout = None))]
+    fn preview_sync_groups<'py>(
+        &self,
+        py: Python<'py>,
+        timeout: Option<f64>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let tx = Arc::clone(&self.tx);
+        let caller = false;
+        let previews = wait(
+            py,
+            timeout,
+            caller,
+            || None,
+            move |call| {
+                tx.lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .preview_sync_groups(call)
+            },
+        )?;
+        let previews: BTreeMap<_, _> = previews.into_iter().collect();
+        crate::value::py_json(py, &serde_json::json!(previews))
+    }
+
     /// Calls `edit(authority, tx)` for each device of the stage, with the
     /// transaction of that device. The transaction is valid only during the
     /// call.
@@ -365,8 +638,18 @@ impl PyEstateTransaction {
     /// estate. A violation raises `InvalidError` with each reason.
     #[pyo3(signature = (*, timeout = None))]
     fn preview<'py>(&self, py: Python<'py>, timeout: Option<f64>) -> PyResult<Bound<'py, PyDict>> {
+        self.preview_with_sync(py, timeout).map(|(plans, _)| plans)
+    }
+
+    /// Returns participant plans and prior `ConfigSync` evidence from one preview.
+    #[pyo3(signature = (*, timeout = None))]
+    fn preview_with_sync<'py>(
+        &self,
+        py: Python<'py>,
+        timeout: Option<f64>,
+    ) -> PyResult<(Bound<'py, PyDict>, Bound<'py, PyAny>)> {
         let tx = Arc::clone(&self.tx);
-        let previews = wait(
+        let reviewed = wait(
             py,
             timeout,
             false,
@@ -374,14 +657,15 @@ impl PyEstateTransaction {
             move |call| {
                 tx.lock()
                     .unwrap_or_else(PoisonError::into_inner)
-                    .preview(call)
+                    .preview_with_sync(call)
             },
         )?;
         let out = PyDict::new(py);
-        for (authority, preview) in previews {
+        for (authority, preview) in reviewed.participants {
             out.set_item(authority, PyPreview(preview))?;
         }
-        Ok(out)
+        let groups: BTreeMap<_, _> = reviewed.config_sync.into_iter().collect();
+        Ok((out, crate::value::py_json(py, &serde_json::json!(groups))?))
     }
 
     /// Which cohort of each serving path gets the traffic now. The edits

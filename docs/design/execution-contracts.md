@@ -99,6 +99,16 @@ A customer can implement the messaging ports in another language:
 
 Broker handles are local to the consumer. Store the domain IDs independently. A customer can replace either channel and does not have to change the state machine.
 
+## Exclusion between onboarding and workload writers
+
+The file store acquires authority locks and checks pending runs, ConfigSync pushes and estate reservations within its journal. The executor fixture `an_unsettled_device_run_holds_its_footprint_after_reopening_the_journal` exercises a competing workload after an onboarding process stops with a recorded possible submission. A reopened copy of the same journal blocks the workload. An independent journal admits it, even with the same authority and request ID. Use one journal for Terraform, Ansible and other cooperating executors that can mutate the same authority. Each execution path must resolve the appliance to the same configured authority. Use a filesystem that supports the journal's advisory locks. During a device-wide write, direct appliance writers also need to be excluded by operational controls.
+
+A shared authority service for independent journals needs to admit both the onboarding writer and every competing workload or device writer. Bind each reservation to the canonical appliance identity, conflict footprint, journal namespace and run ID. For ConfigSync and estate group reservations, acquire all affected authorities in a stable order. Correlate an exception for an authorised estate participant with its originating journal and participant ID. Separate journals can independently generate identical run IDs.
+
+Hold the authority through fresh qualification and record a durable reservation before granting permission to send. Keep that reservation until readback settles the possible submission or proves that the operation was refused. A worker exit or lease expiry may transfer recovery to another worker, while the conflict reservation persists. If the authority service cannot confirm reservation ownership, refuse submission and recover the original attempt using the existing receipt. Cutover requires quiescing existing writers and importing or settling outstanding reservations before authorising any new writes.
+
+The REST session broker authenticates individual exchanges. It has no transaction identity or durable receipt and other carriers can reach the same appliance. A shared lock directory would cover overlapping processes but would lose the conflict footprint on exit unless it also registered durable reservations. Enforcing the authority service against direct REST, tmsh and GUI writers requires controlling write access at the appliance or routing those writers through a common authority. The current executor does not supply that enforcement.
+
 | Customer integration | Suggested mapping | Responsibility for recovery |
 |---|---|---|
 | Resque | A registered job class takes the JSON-compatible work reference as its argument. Its handler calls the local agent. Report through the ledger endpoint or a separate result job. | A job retry is a new delivery of the same ID. Recover a lost or failed job from the outstanding work in the ledger. [Resque job format](https://github.com/resque/resque#persistence) |
@@ -403,6 +413,15 @@ If one condition is not true, and the exception does not apply, hold for reconci
 
 **Conflict keys.** Derive conflict keys from the [physical write footprint](naming.md#shared-writes). An operation on a full object conflicts with all entry operations on that key, for all adaptors and queues. Use common exclusion for the full object, unless every writer that takes part supports compatible fences at a finer level. Examine the ownership revisions at admission and at submission. When a run releases its claim, ownership does not change.
 
+**Native workload creation.** A checked native workload reserves the name of
+each managed object it will create in an atomic fenced transaction. The
+reservation goes in the same journal before submission, blocks writes and
+adoption from other runs, and stays pending through an uncertain outcome.
+An attributed commit confirms the claim. A conclusive outcome without a
+create releases the reservation. An inverse that deletes the object releases
+only the automatic claim attributed to the original run. Existing objects
+can acquire a claim through explicit adoption.
+
 **Cooperative fences.** The conflict identity is the canonical physical scope of the write, its state, and its authoritative revision or absence epoch. A write of a part and a write of the whole object have the same scope. Owners that compete and use the same baseline must derive the same fence. A changed baseline gives a new fence, so a new attempt with it first revokes each older attempt of the scope: the native transaction is deleted or proved closed, and the store records the revocation. The backend proves that the fence and the protected change commit atomically, in the necessary order. An equivalent native conditional operation must have its own qualification.
 
 Stable work IDs support deduplication. The design does not assume that a queue delivers exactly one time.
@@ -422,6 +441,22 @@ In BIG-IP 21.1, one REST transaction can change a pool, a virtual server and a w
 - The submission can still overwrite the change of another writer in that interval. Thus the preview and the approval must show the weaker guarantee.
 - Inspect an uncertain submission through the receipt of the tool. Never submit it again without that inspection.
 - An application policy cannot give this permission.
+
+Executors sharing a file journal take a shared authority lock for an ordinary
+run and an exclusive authority lock for a device-wide run. The same journal
+must use one authority name for the device. Unsettled records keep the
+footprint claimed after a process exits. A prepared or unsettled ordinary run
+blocks a device-wide write. An unsettled device-wide run blocks other writes
+until recovery settles it. The administrator's exclusive footprint
+policy still covers writers outside that journal.
+
+An expired management password requires a separate first-contact path because
+the account cannot establish a normal token session. The checked operation
+requires an explicit expiry response over verified HTTPS for its bound account
+and origin. It records possible submission before the password change. Recovery
+uses only the replacement credential. Verified login after a lost
+acknowledgement records a satisfied result with no attribution. If login remains
+unconfirmed, the run stays in doubt and continues to hold its footprint.
 
 ### Failure trace across two independently programmed peers
 

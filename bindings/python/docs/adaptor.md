@@ -135,12 +135,11 @@ drivers.
 
 | Driver | Options |
 | --- | --- |
-| `transport.SCF(path)` | An SCF file. |
-| `transport.UCS(path, passphrase=None)` | A UCS archive and its optional passphrase. |
-| `transport.QKView(path)` | A supported QKView archive. |
-| `transport.IControlRest(host, username, password, port=443, verify_tls=True, timeout=30.0)` | HTTPS credentials and connection settings. The adaptor connects and reads the device identity at construction. |
-| `transport.TMSH(transport.SSH(host, username, password, known_hosts, port=22))` | Read through SSH, with the known-hosts file that you give. |
-| `transport.TMSH(transport.IControlRest(...))` | Read through the iControl REST utility endpoint. The account must have permission to run the tmsh command. |
+| `ArchiveDriver(Connection.file(path))` | An SCF file. |
+| `ArchiveDriver(Connection.file(path), format="qkview")` | A supported QKView archive. |
+| `RestDriver(Connection.https(authority, account, verify_tls=True))` | HTTPS to iControl REST. Supply login credentials through `Providers.credentials`. |
+| `TmshDriver(Connection.ssh(authority, account, known_hosts))` | Read through SSH, with the known-hosts file that you give. |
+| `TmshDriver(Connection.shell_over_rest(Connection.https(authority, account)))` | Read through the iControl REST utility endpoint. The account must have permission to run the tmsh command. |
 
 ## Managed object handles
 

@@ -115,6 +115,11 @@ try {
   throws `bigip.plan.ordered` until `Transaction::accept_ordered()`. `Outcome`
   has the same for a revert. `Driver::tmsh(Connection::fixture(device))` gives
   tmsh of the fixture device, for tests.
+- `device.statistics(view, "ltm/virtual")` reads statistics against an existing view of that device.
+  It returns JSON with the full object key, exact numeric values, and diagnostics for unmatched
+  rows and rejected fields. Use an integer-capable JSON parser to preserve large counters.
+  Add `Driver::tmctl(shell)` alongside a REST or tmsh configuration driver to select tmctl in
+  statistics driver order. Time and counter epoch are `null` until the source can prove them.
 - When two drivers give a field differently, the first driver in the order of
   the drivers wins. `Observation::source_of(name)` and `sources()` give the
   driver of a field. `Observation::differences()` and `View::differences()`
@@ -133,8 +138,7 @@ try {
   and leaves the objects in place.
 
 `ReadSession::pool_members`, `pool_configuration`, `virtual_configuration`,
-`monitor_timing` and `Writer::write_secret` are deprecated. Use
-`Device::load` and `Transaction::secret`. They go in the next minor version.
+`monitor_timing` are deprecated. Use `Device::load`.
 
 The [test](../tests/adaptor/adaptor_test.cpp) uses each call with the fixture
 device.
@@ -231,8 +235,8 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Compile the example and
 run it with the path of an application, such as `/Common/shop`.
 
 A `bigip::DeclaredPlan` opens no connection. The properties of an object are JSON text.
-A write is possible only on BIG-IP 21.1.0.4, build 0.0.3. On each other build, `bigip::apply_declared` throws a
-`bigip::DeclaredError` with the code `BIGIP_READ_BLOCKED`, and sends nothing.
+Draft changes with `Device::declared_workload` and a durable journal.
+Load the baseline and review the preview before committing.
 
 `bigip::compare_declared` compares a declaration with a saved response.
 `bigip::rehearse_declared` runs a plan on a device in memory. A
@@ -243,13 +247,14 @@ outcome.
 
 ## Use secrets
 
-Give the `bigip::Writer` a resolver. The rest of your program has only a
-`bigip::SecretToken`, and the writer gets the value immediately before it sends the
-change. The example writes a password to a monitor, and makes sure that the device
-encrypted it.
+Give the adaptor a secret resolver through `bigip::Providers::secrets`. Pass a
+`bigip::SecretToken` to `Transaction::secret`. The checked transaction resolves
+the token when it needs to write, then verifies that the device protects the value.
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SECRETS_DIRECTORY`. Compile the
-example and run `./write_secret "ltm monitor http" /Common/probe password checkout-probe`.
+Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD`, `BIGIP_JOURNAL` and
+`SECRETS_DIRECTORY`. Set `BIGIP_CA_FILE` when the device uses a private CA.
+Compile the example with libcurl and run
+`./write_secret "ltm monitor http" /Common/probe password checkout-probe`.
 
 <!-- example: source bindings/cpp/examples/secret/write_secret.cpp -->
 
@@ -324,20 +329,22 @@ To send iControl REST requests with your own HTTP client, make a subclass of
 `bigip::RestAnswer`. The library makes the requests, checks the answers and puts the
 value of each secret in the request.
 
-The example uses libcurl. It reads a pool and writes a password to a monitor. Set
-`BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SHOP_CHECKOUT_PROBE`. Compile the
-example with `-lcurl` and run `./driver /Common/backend /Common/probe checkout-probe`.
+The example uses libcurl. It reads a pool and writes a password to a monitor through
+a checked transaction. Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD`,
+`BIGIP_JOURNAL` and `SHOP_CHECKOUT_PROBE`. Set `BIGIP_CA_FILE` when the device uses
+a private CA. Compile the example with `-lcurl` and run
+`./driver /Common/backend /Common/probe checkout-probe`.
 
 <!-- example: source bindings/cpp/examples/transport/driver.cpp -->
 
-A `bigip::ReadSession` and a `bigip::Writer` share the driver with your program through
-a `std::shared_ptr`.
+A `bigip::ReadSession` and a `bigip::transport::Connection` share the driver with
+your program through a `std::shared_ptr`.
 
 - Send each request one time, with a time limit, and do not follow a redirect.
 - If `send` throws an exception, the library reports that the result is not known. The
   exception is nested in the error, and its text is not in the message.
 - Do not log the body of a request, because it can contain a secret.
-- `bigip::apply_declared` and the operations of an estate that change a device need the
+- The legacy operations of an estate that change a device need the
   connection settings of the library, and do not accept your driver.
 
 [C++ reference](../../../c-family-api/cpp_driver_example.html)

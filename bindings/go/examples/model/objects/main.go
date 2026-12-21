@@ -156,7 +156,7 @@ func change(ctx context.Context, view *model.View, remove bool) (*model.ChangePl
 		rename.Move = append(rename.Move, "ltm pool")
 	}
 	var blocked *model.BlockedError
-	if _, err := draft.Plan(ctx, rename); errors.As(err, &blocked) {
+	if _, err := draft.Preview(ctx, rename); errors.As(err, &blocked) {
 		fmt.Print("blocked ", blocked.Reason)
 		for _, object := range blocked.Objects {
 			fmt.Print(" ", object)
@@ -180,7 +180,7 @@ func change(ctx context.Context, view *model.View, remove bool) (*model.ChangePl
 		}
 		draft.Reviewed(policy)
 	}
-	return draft.Plan(ctx, rename)
+	return draft.Preview(ctx, rename)
 }
 
 func report(plan *model.ChangePlan) {

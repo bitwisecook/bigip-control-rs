@@ -68,38 +68,6 @@ module BigIP
       )
     end
 
-    # Writes a secret to one field of an object that exists.
-    #
-    # The component is for example "ltm monitor http". Only the driver gets the value of the
-    # SecretToken, from its +secrets+. This then reads the field again, and makes sure that
-    # the device encrypted the value. It does not save the configuration.
-    #
-    # Returns how the device shows the field after the write:
-    #
-    # [:encrypted] As text that it encrypted with its master key.
-    # [:not_shown] It accepted the change, but it does not show the field. REST also ignores
-    #              a field that the object does not have, so examine the name of the field.
-    #
-    # Raises SecretError if the value is not available or is not on the device. Raises
-    # ArgumentError if the driver cannot write a secret, and BindingError if the connection
-    # fails.
-    def write_secret(component, path, field, token)
-      raise TypeError, "expected a SecretToken, not #{token.class}" unless token.is_a?(SecretToken)
-      if @configuration.fetch(:kind) == "archive" || @configuration[:tmsh]
-        raise ArgumentError, "an archive and tmsh over REST cannot write a secret"
-      end
-
-      value = SecretRequest.resolve(@secrets, token)
-      begin
-        @client.invoke(
-          "secret_write", driver: @configuration, token: token, value: value.reveal,
-                          target: { component: component, object: path.to_s, field: field.to_s }
-        ).fetch("state").to_sym
-      ensure
-        value.clear
-      end
-    end
-
     # Reads the connections to a listener port through iControl REST. Raises
     # BindingError if the device rejects the read or if the device changes during it.
     def sample_connections(listener_port)
@@ -129,19 +97,6 @@ module BigIP
     # DeclaredCheck.
     def check_declared(plan)
       DeclaredCheck.new(@client.invoke("declared_check", declared_change(plan)))
-    end
-
-    # Checks a DeclaredPlan, sends its request, and compares the result with the
-    # declaration. Returns an AppliedDeclaration.
-    #
-    # Set only_writer to true only if nothing else changes the application or its objects
-    # until this method returns. No device is qualified for a write yet.
-    # Thus a plan that needs a request always raises BindingError with the code
-    # "deployment_blocked", and sends nothing.
-    def apply_declared(plan, only_writer: false)
-      AppliedDeclaration.new(
-        @client.invoke("declared_apply", declared_change(plan).merge(only_writer: only_writer))
-      )
     end
 
     # Reads the timing counters of an iRule. Raises ArgumentError if the driver is not a

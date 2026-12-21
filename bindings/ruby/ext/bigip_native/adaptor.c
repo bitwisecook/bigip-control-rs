@@ -71,7 +71,7 @@ check_driver(arena *memory, VALUE spec)
 {
     Check_Type(spec, T_ARRAY);
     VALUE kind = rb_ary_entry(spec, 0);
-    if (!is(kind, "rest") && !is(kind, "tmsh") && !is(kind, "archive") && !is(kind, "tmui")) {
+    if (!is(kind, "rest") && !is(kind, "tmsh") && !is(kind, "archive") && !is(kind, "tmui") && !is(kind, "tmctl")) {
         rb_raise(rb_eArgError, "the kind of a driver is not known");
     }
     check_connection(memory, rb_ary_entry(spec, 1));
@@ -195,6 +195,8 @@ make_driver(arena *memory, VALUE spec, group *owner, bigip_error **error, VALUE 
         bigip_driver_rest(connection, &made, error);
     } else if (is(kind, "tmsh")) {
         bigip_driver_tmsh(connection, &made, error);
+    } else if (is(kind, "tmctl")) {
+        bigip_driver_tmctl(connection, &made, error);
     } else if (is(kind, "archive")) {
         bigip_driver_archive(connection, &made, error);
     } else {

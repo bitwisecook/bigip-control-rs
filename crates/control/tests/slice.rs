@@ -486,6 +486,210 @@ fn a_coordinator_that_stops_after_the_decision_leaves_a_run_that_recovery_comple
     Ok(())
 }
 
+#[test]
+fn a_reopened_coordinator_uses_the_journaled_retry_intent() -> Result<(), Error> {
+    use bigip_execution::{FileStore, Store};
+
+    let (a, b) = (fixture(), fixture());
+    let journal = std::env::temp_dir().join(format!("bigip-estate-retry-{}", std::process::id()));
+    let open = || {
+        blocking::Adaptor::open(
+            [
+                ("east-a", RestDriver::new(Connection::exchange(a.clone()))),
+                ("east-b", RestDriver::new(Connection::exchange(b.clone()))),
+            ],
+            Providers::journal(&journal)?,
+        )
+        .map(|adaptor| Estate::new(adaptor, vec![]))
+    };
+    let run = || -> Result<(), Error> {
+        let call = Call::new();
+        let estate = open()?;
+        let mut tx = estate.transaction("retry-after-restart", &both());
+        tx.policy(blocking::ReleasePolicy::Retry);
+        set_ratio(&mut tx, 4)?;
+        let prepared = tx.prepare(&call)?;
+        let id = prepared.id().to_owned();
+
+        // Stop the old coordinator after the decision and before b's switch.
+        a.fault("PATCH", "/mgmt/tm/transaction/", true);
+        assert!(matches!(prepared.commit(&call), Err(Error::InDoubt(_))));
+        assert_eq!(b.ratio(POOL, WEB1), Some(2));
+        drop(tx);
+        drop(estate);
+
+        // The reopened coordinator sees a refused first switch on b.
+        b.fault("PATCH", "/mgmt/tm/transaction/", false);
+        let reopened = open()?;
+        assert_eq!(
+            reopened.recover(&call)?[0].state,
+            blocking::EstateState::Committed
+        );
+        assert_eq!(b.ratio(POOL, WEB1), Some(4));
+        let store = FileStore::open(&journal)?;
+        let record = store.get_estate(&id)?.unwrap();
+        let retries = &record.participants[1].retries;
+        assert_eq!(retries.len(), 1);
+        assert_eq!(
+            store.get(&retries[0])?.unwrap().state,
+            bigip_execution::RunState::Committed
+        );
+        assert_eq!(reopened.recover(&call)?.len(), 0);
+        Ok(())
+    };
+    let result = run();
+    let _ = std::fs::remove_dir_all(&journal);
+    result
+}
+
+struct CheckEstateAdmission {
+    device: Device,
+    journal: std::path::PathBuf,
+    authority: String,
+    preparing_writes: Arc<std::sync::atomic::AtomicUsize>,
+}
+
+impl bigip_control::transport::HttpExchange for CheckEstateAdmission {
+    fn exchange(
+        &self,
+        call: &Call,
+        request: &bigip_control::transport::HttpRequest,
+    ) -> Result<bigip_control::transport::HttpReply, bigip_control::Problem> {
+        use bigip_execution::{FileStore, Store};
+        if request.method != "GET" && request.path.starts_with("/mgmt/tm/") {
+            let store = FileStore::open(&self.journal)?;
+            let records = store.estates()?;
+            let [record] = records.as_slice() else {
+                panic!("a participant must have an estate record before the first write");
+            };
+            if record.state == blocking::EstateState::Preparing {
+                let participant = record
+                    .participants
+                    .iter()
+                    .find(|participant| participant.authority == self.authority)
+                    .unwrap();
+                let id = participant
+                    .run
+                    .as_deref()
+                    .expect("the journal must link the participant");
+                assert!(
+                    store.get(id)?.is_some(),
+                    "the participant run must already exist"
+                );
+                self.preparing_writes
+                    .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            }
+        }
+        self.device.exchange(call, request)
+    }
+}
+
+#[test]
+fn an_async_estate_recovers_a_lost_switch_reply_after_reopening_the_journal() -> Result<(), Error> {
+    let (a, b) = (fixture(), fixture());
+    let journal = std::env::temp_dir().join(format!("bigip-async-estate-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&journal);
+    let preparing_writes = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let result = block_on(async {
+        let open = || {
+            bigip_control::Adaptor::open(
+                [("east-a", &a), ("east-b", &b)]
+                    .into_iter()
+                    .map(|(authority, device)| {
+                        (
+                            authority.to_owned(),
+                            RestDriver::new(Connection::exchange(CheckEstateAdmission {
+                                device: device.clone(),
+                                journal: journal.clone(),
+                                authority: authority.to_owned(),
+                                preparing_writes: Arc::clone(&preparing_writes),
+                            }))
+                            .into(),
+                        )
+                    })
+                    .collect(),
+                Providers::journal(&journal).unwrap(),
+            )
+        };
+        let call = Call::new();
+        let estate = bigip_control::Estate::new(open().await?, vec![]);
+        let mut tx = estate.transaction("async-recovery", &both());
+        tx.edit_each(|_, tx| {
+            tx.edit(&pool(POOL), |p| {
+                p.member(WEB1).set_ratio(4);
+            });
+        })?;
+        assert_eq!(tx.release_policy()?, blocking::ReleasePolicy::Revert);
+        assert_eq!(
+            tx.guarantee()?,
+            blocking::EstateGuarantee::MixedVersions {
+                order: both().devices
+            }
+        );
+        let preview = tx.preview(&call).await?;
+        assert_eq!(
+            preview
+                .iter()
+                .map(|(label, _)| label.as_str())
+                .collect::<Vec<_>>(),
+            ["east-a", "east-b"]
+        );
+        assert!(preview.iter().all(|(_, preview)| preview.is_ready()));
+        let prepared = tx.prepare(&call).await?;
+        assert!(preparing_writes.load(std::sync::atomic::Ordering::Relaxed) >= 2);
+        let id = prepared.id().to_owned();
+        assert!(!prepared.status().decided);
+        assert_eq!(
+            (a.ratio(POOL, WEB1), b.ratio(POOL, WEB1)),
+            (Some(2), Some(2))
+        );
+
+        a.fault("PATCH", "/mgmt/tm/transaction/", true);
+        assert!(matches!(
+            prepared.commit(&call).await,
+            Err(Error::InDoubt(_))
+        ));
+        assert_eq!(
+            estate.status(&id).await?.state,
+            blocking::EstateState::Decided
+        );
+        assert_eq!(
+            (a.ratio(POOL, WEB1), b.ratio(POOL, WEB1)),
+            (Some(4), Some(2))
+        );
+        let commits = a.state().commits;
+        drop((tx, estate));
+
+        let estate = bigip_control::Estate::new(open().await?, vec![]);
+        let recovered = estate.recover(&call).await?;
+        assert_eq!(recovered.len(), 1);
+        let status = estate.status(&id).await?;
+        assert_eq!(status, recovered[0]);
+        assert_eq!(status.epoch, 2);
+        assert_eq!(status.state, blocking::EstateState::Committed);
+        assert_eq!(
+            status.participants,
+            [
+                ("east-a".into(), blocking::Phase::Switched),
+                ("east-b".into(), blocking::Phase::Switched),
+            ]
+        );
+        assert_eq!(
+            a.state().commits,
+            commits,
+            "recovery must not resend the switch"
+        );
+        assert_eq!(
+            (a.ratio(POOL, WEB1), b.ratio(POOL, WEB1)),
+            (Some(4), Some(4))
+        );
+        assert_eq!(estate.recover(&call).await?, []);
+        Ok(())
+    });
+    std::fs::remove_dir_all(journal).unwrap();
+    result
+}
+
 /// A source of the customer that gives the pool from the fixture.
 struct Inventory(Device);
 
@@ -613,6 +817,70 @@ fn a_customer_source_gives_the_same_view_and_preview_and_the_write_goes_through_
             .any(|(method, path)| method == "PATCH" && path.contains("transaction"))
     );
     Ok(())
+}
+
+#[test]
+fn an_async_estate_prepares_and_stops_with_a_caller_thread_source() -> Result<(), Error> {
+    struct CallerInventory {
+        thread: std::thread::ThreadId,
+        inventory: Inventory,
+    }
+
+    impl bigip_control::ObservationSource for CallerInventory {
+        fn name(&self) -> &'static str {
+            "caller inventory"
+        }
+
+        fn observe(
+            &self,
+            call: &Call,
+            keys: &[bigip_control::ObjectRef],
+        ) -> Result<Vec<bigip_control::Observation>, bigip_control::Problem> {
+            assert_eq!(std::thread::current().id(), self.thread);
+            self.inventory.observe(call, keys)
+        }
+    }
+
+    block_on(async {
+        let a = fixture();
+        let adaptor = bigip_control::Adaptor::open(
+            vec![(
+                "east-a".into(),
+                RestDriver::new(Connection::exchange(a.clone())).into(),
+            )],
+            Providers::in_memory(),
+        )
+        .await?;
+        adaptor.add_source(
+            "east-a",
+            blocking::Entry::Observations(Arc::new(CallerInventory {
+                inventory: Inventory(a.clone()),
+                thread: std::thread::current().id(),
+            })),
+            blocking::Place::Caller,
+        );
+        let estate = bigip_control::Estate::new(adaptor, vec![]);
+        let stage = Stage {
+            name: "local".into(),
+            devices: vec!["east-a".into()],
+        };
+        let mut tx = estate.transaction("async-stop", &stage);
+        tx.policy(blocking::ReleasePolicy::Hold)?;
+        tx.edit_each(|_, tx| {
+            tx.edit(&pool(POOL), |p| {
+                p.member(WEB1).set_ratio(6);
+            });
+        })?;
+        let prepared = tx.prepare(&Call::new()).await?;
+        let id = prepared.id().to_owned();
+        assert_eq!(prepared.status().state, blocking::EstateState::Prepared);
+        let stopped = prepared.stop().await?;
+        assert!(!stopped.decided);
+        assert_eq!(stopped.state, blocking::EstateState::Aborted);
+        assert_eq!(estate.status(&id).await?, stopped);
+        assert_eq!(a.ratio(POOL, WEB1), Some(2));
+        Ok(())
+    })
 }
 
 #[test]

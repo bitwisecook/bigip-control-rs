@@ -1,35 +1,35 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-use bigip_control::{
-    lifecycle::{ObjectId, Observation},
-    managed::{ArchiveFile, ReadSession},
+use std::sync::Arc;
+
+use bigip_adaptor::{
+    codec::archive::{ArchiveCodec, ManagedArchive},
+    projection::Projected,
 };
+use bigip_control::{Call, ObjectId, driver::archive::parse_format, transport::file::File};
 use serde_json::{Value, json};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args().skip(1);
     let usage = "usage: archive_topology scf|ucs|qkview path [folder]";
-    let format = args.next().ok_or(usage)?.parse()?;
-    let path = args.next().ok_or(usage)?.into();
+    let format = parse_format(&args.next().ok_or(usage)?)?;
+    let path = args.next().ok_or(usage)?;
     let folder = args.next().unwrap_or_else(|| "/Tenant/App".to_owned());
     folder
         .split('/')
         .nth(1)
         .filter(|value| !value.is_empty())
         .ok_or("expected a partition-qualified folder")?;
-    let session = ReadSession::open(ArchiveFile {
-        path,
-        format,
-        passphrase: None,
-    })?;
+    let codec = ArchiveCodec::new(Arc::new(File::new(path))).format(format);
+    let archive = ManagedArchive::open(&Call::new(), &codec)?;
     let observe = |kind: &str, name: &str, fields: Value| {
         let id = ObjectId::new("snapshot", kind, &format!("{folder}/{name}"));
-        session.observe(None, &id, &fields)
+        archive.observe(&id, &fields)
     };
     let read = |kind, name: &str, fields| -> Result<Value, Box<dyn std::error::Error>> {
         match observe(kind, name, fields)? {
-            Observation::Present { value, .. } => Ok(value),
+            Projected::Present { value, .. } => Ok(value),
             _ => Err(format!("{folder}/{name}: requested fields are unavailable").into()),
         }
     };
@@ -84,9 +84,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
     let omitted = match observe("ltm/virtual", "without-rules", json!({"rule_paths":null}))? {
-        Observation::Present { .. } => "present",
-        Observation::Unknown => "unknown",
-        _ => return Err("unexpected observation for omitted iRule attachments".into()),
+        Projected::Present { .. } => "present",
+        Projected::Unknown => "unknown",
+        Projected::Absent => {
+            return Err("unexpected observation for omitted iRule attachments".into());
+        }
     };
     println!("{omitted}");
     Ok(())

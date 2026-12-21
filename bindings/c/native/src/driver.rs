@@ -4,8 +4,7 @@
 //! A driver that the user writes in C, C++ or Java.
 
 use std::{
-    ffi::{CStr, CString, NulError, c_char, c_void},
-    fmt,
+    ffi::{CStr, CString, c_char, c_void},
     panic::{AssertUnwindSafe, catch_unwind},
     sync::{
         Arc,
@@ -14,16 +13,16 @@ use std::{
 };
 
 use bigip_control::{
-    api::Api,
-    appliance::Appliance,
+    Call, Class, Delivery, Problem,
     http::{
-        HeaderMap, Request, Response, StatusCode,
+        Method, StatusCode, Uri,
         header::{HeaderName, HeaderValue},
     },
-    managed::{ReadError, ReadSession},
-    transport::{Error, HttpReply, HttpRequest, Transport},
+    transport::{HttpExchange, HttpReply, HttpRequest},
 };
 use bigip_control_protocol::invoke_bytes_over;
+
+use bigip_control_protocol::adaptor::session::Session as Reader;
 
 use crate::{
     ffi::{Bytes, Out, OwnedText, Result, array, reply, string},
@@ -52,7 +51,7 @@ pub struct MessageView {
 #[derive(Default)]
 pub struct Answer {
     status: Option<StatusCode>,
-    headers: HeaderMap,
+    headers: Vec<(String, String)>,
     body: Vec<u8>,
 }
 
@@ -84,7 +83,11 @@ pub unsafe extern "C" fn bigip_rest_answer_add_header(
     ) else {
         return false;
     };
-    answer.headers.try_append(name, value).is_ok()
+    answer.headers.push((
+        name.as_str().into(),
+        value.as_bytes().iter().copied().map(char::from).collect(),
+    ));
+    true
 }
 
 /// # Safety
@@ -133,38 +136,43 @@ impl Drop for Callback {
     }
 }
 
-/// Why there is no answer. The text has no part of the request or the answer,
-/// because each of them can have a secret.
-#[derive(Debug)]
-enum NoAnswer {
-    Failed,
-    NoStatus,
-}
-
-impl fmt::Display for NoAnswer {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str(match self {
-            Self::Failed => "the function of the driver failed",
-            Self::NoStatus => "the function of the driver gave no HTTP status",
-        })
-    }
-}
-
-impl std::error::Error for NoAnswer {}
-
-impl Transport for Driver {
+impl HttpExchange for Driver {
     fn protects_secrets(&self) -> bool {
         self.0.verifies_tls.load(Ordering::Relaxed)
     }
 
-    fn send(&self, request: Request<Vec<u8>>) -> std::result::Result<Response<Vec<u8>>, Error> {
-        let text = |text: &str| {
-            CString::new(text).map_err(|error: NulError| Error::Request(Box::new(error)))
+    fn exchange(
+        &self,
+        call: &Call,
+        request: &HttpRequest,
+    ) -> std::result::Result<HttpReply, Problem> {
+        call.check()?;
+        let invalid = || {
+            Problem::new(
+                Class::Invalid,
+                "bigip.transport.request",
+                "invalid HTTP request",
+            )
         };
-        let method = text(request.method().as_str())?;
-        let target = text(&request.uri().to_string())?;
-        let headers: Vec<_> = request
-            .headers()
+        let method = Method::from_bytes(request.method.as_bytes()).map_err(|_| invalid())?;
+        let target: Uri = request.path.parse().map_err(|_| invalid())?;
+        let method = CString::new(method.as_str()).map_err(|_| invalid())?;
+        let target = CString::new(target.to_string()).map_err(|_| invalid())?;
+        let pairs = request
+            .headers
+            .iter()
+            .map(|(name, value)| {
+                let name = HeaderName::from_bytes(name.as_bytes()).map_err(|_| invalid())?;
+                let value: Vec<_> = value
+                    .chars()
+                    .map(u8::try_from)
+                    .collect::<std::result::Result<_, _>>()
+                    .map_err(|_| invalid())?;
+                let value = HeaderValue::from_bytes(&value).map_err(|_| invalid())?;
+                Ok((name, value))
+            })
+            .collect::<std::result::Result<Vec<_>, Problem>>()?;
+        let headers: Vec<_> = pairs
             .iter()
             .map(|(name, value)| Header::new(name.as_str(), value.as_bytes()))
             .collect();
@@ -173,56 +181,25 @@ impl Transport for Driver {
             target: target.as_ptr(),
             headers: headers.as_ptr(),
             header_count: headers.len(),
-            body: request.body().as_slice().into(),
+            body: request.body.as_slice().into(),
         };
         let Callback { send, context, .. } = &*self.0;
         let mut answer = Answer::default();
-        // SAFETY: the caller of `bigip_exchange_new` keeps the context until
-        // the last copy of this value is dropped.
+        let failed = |message| {
+            Problem::new(Class::Unavailable, "bigip.driver.failed", message)
+                .delivered(Delivery::MaybeDelivered)
+        };
+        // SAFETY: the caller keeps the context until the last copy is dropped.
         if !unsafe { send(*context, &message, &mut answer) } {
-            return Err(Error::Other(Box::new(NoAnswer::Failed)));
+            return Err(failed("the function of the driver failed"));
         }
         let status = answer
             .status
-            .ok_or_else(|| Error::Other(Box::new(NoAnswer::NoStatus)))?;
-        let mut response = Response::new(answer.body);
-        *response.status_mut() = status;
-        *response.headers_mut() = answer.headers;
-        Ok(response)
-    }
-}
-
-impl Driver {
-    /// True if the function verifies the certificate of the appliance.
-    pub fn verifies_tls(&self) -> bool {
-        self.0.verifies_tls.load(Ordering::Relaxed)
-    }
-
-    /// Sends one request of the core through the function of the program.
-    pub fn exchange(&self, request: &HttpRequest) -> std::result::Result<HttpReply, Error> {
-        let mut builder = Request::builder()
-            .method(request.method.as_str())
-            .uri(request.path.as_str());
-        for (name, value) in &request.headers {
-            builder = builder.header(name.as_str(), value.as_str());
-        }
-        let request = builder
-            .body(request.body.clone())
-            .map_err(|e| Error::Request(Box::new(e)))?;
-        let response = self.send(request)?;
+            .ok_or_else(|| failed("the function of the driver gave no HTTP status"))?;
         Ok(HttpReply {
-            status: response.status().as_u16(),
-            headers: response
-                .headers()
-                .iter()
-                .map(|(n, v)| {
-                    (
-                        n.as_str().to_owned(),
-                        String::from_utf8_lossy(v.as_bytes()).into(),
-                    )
-                })
-                .collect(),
-            body: response.into_body(),
+            status: status.as_u16(),
+            headers: answer.headers,
+            body: answer.body,
         })
     }
 }
@@ -247,7 +224,7 @@ pub unsafe fn request_of(message: &MessageView) -> Result<HttpRequest> {
         let (name, value) = unsafe { header.pair() }?;
         pairs.push((
             String::from_utf8_lossy(name).into_owned(),
-            String::from_utf8_lossy(value).into_owned(),
+            value.iter().copied().map(char::from).collect(),
         ));
     }
     Ok(HttpRequest {
@@ -265,13 +242,23 @@ pub fn answer_with(answer: &mut Answer, reply: &HttpReply) -> bool {
     };
     answer.status = Some(status);
     for (name, value) in &reply.headers {
+        let Ok(value) = value
+            .chars()
+            .map(u8::try_from)
+            .collect::<std::result::Result<Vec<_>, _>>()
+        else {
+            return false;
+        };
         let (Ok(name), Ok(value)) = (
             HeaderName::from_bytes(name.as_bytes()),
-            HeaderValue::from_bytes(value.as_bytes()),
+            HeaderValue::from_bytes(&value),
         ) else {
             return false;
         };
-        answer.headers.append(name, value);
+        answer.headers.push((
+            name.as_str().into(),
+            value.as_bytes().iter().copied().map(char::from).collect(),
+        ));
     }
     answer.body.extend_from_slice(&reply.body);
     true
@@ -324,7 +311,7 @@ pub extern "C" fn bigip_session_open_driver(
 ) -> Option<Box<Session>> {
     reply(error, "REST session failed", || {
         Ok(Session {
-            reader: ReadSession::over(shared(driver)?)?,
+            reader: Reader::over(shared(driver)?)?,
             authority: "default".into(),
         })
     })
@@ -337,8 +324,7 @@ pub extern "C" fn bigip_writer_open_driver(
     error: Out<'_, OwnedText>,
 ) -> Option<Box<Writer>> {
     reply(error, "REST writer failed", || {
-        let device = Appliance::connect(Api::new(shared(driver)?)).map_err(ReadError::from)?;
-        Ok(Writer::over_driver(device, secrets))
+        Ok(Writer::over_driver(shared(driver)?, secrets)?)
     })
 }
 
@@ -359,4 +345,69 @@ pub unsafe extern "C" fn bigip_exchange_invoke(
     catch_unwind(AssertUnwindSafe(run))
         .unwrap_or_else(|_| Ok(OwnedText::default()))
         .unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    unsafe extern "C" fn echo(_: *mut c_void, message: &MessageView, answer: &mut Answer) -> bool {
+        // SAFETY: the C driver lends the header array and its bytes for this call.
+        let bytes = unsafe {
+            array(message.headers, message.header_count, "invalid header list").and_then(
+                |headers| {
+                    headers
+                        .iter()
+                        .map(|header| header.pair())
+                        .collect::<Result<Vec<_>>>()
+                },
+            )
+        };
+        let Ok(bytes) = bytes else {
+            return false;
+        };
+        if bytes
+            != [
+                (b"x-note".as_slice(), b"caf\xe9".as_slice()),
+                (b"x-other", b"\xff"),
+                (b"x-note", b"second"),
+            ]
+        {
+            return false;
+        }
+        // SAFETY: the C driver lends a valid view for the duration of this call.
+        let Ok(request) = (unsafe { request_of(message) }) else {
+            return false;
+        };
+        answer_with(
+            answer,
+            &HttpReply {
+                status: 200,
+                headers: request.headers,
+                body: request.body,
+            },
+        )
+    }
+
+    #[test]
+    fn the_c_exchange_preserves_repeated_header_bytes() {
+        let driver = Driver(Arc::new(Callback {
+            send: echo,
+            context: std::ptr::null_mut(),
+            release: None,
+            verifies_tls: AtomicBool::new(false),
+        }));
+        let request = HttpRequest::new("GET", "/mgmt/tm/sys/version")
+            .header("x-note", "café")
+            .header("x-other", "ÿ")
+            .header("x-note", "second");
+        let reply = driver.exchange(&Call::new(), &request).unwrap();
+        assert_eq!(reply.headers, request.headers);
+
+        let problem = driver
+            .exchange(&Call::new(), &request.header("x-bad", "\u{100}"))
+            .unwrap_err();
+        assert_eq!(problem.class, Class::Invalid);
+        assert_eq!(problem.delivery, Delivery::NotSent);
+    }
 }

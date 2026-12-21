@@ -3,12 +3,15 @@
 
 """The vertical slice from Python: a pool member ratio edit through the one write path."""
 
+import asyncio
+import json
 import tempfile
 import unittest
 from collections.abc import Sequence
 
 from bigip_control import (
     Adaptor,
+    AsyncAdaptor,
     Device,
     Key,
     Transaction,
@@ -31,6 +34,7 @@ from bigip_control.errors import DeniedError
 from bigip_control import transport
 from bigip_control.transport import Request
 from bigip_control.driver.rest import Response
+from bigip_control.secret import SecretToken
 from bigip_control.transport.fixture import FixtureDevice
 
 POOL = "/P/checkout"
@@ -103,6 +107,475 @@ def edit(device: Device, request_id: str | None = None, ratio: int = 5, member: 
 
 
 class AdaptorTest(unittest.TestCase):
+    def test_statistics_keep_exact_counts_and_diagnostics_in_both_facades(self) -> None:
+        kind, name = "ltm/virtual", "/P/service"
+
+        class StatisticsExchange(transport.Exchange):
+            def send(self, request: Request) -> Response:
+                if request.target == "/mgmt/tm/ltm/virtual/stats":
+                    payload = {"entries": {
+                        "present": {"nestedStats": {"entries": {
+                            "tmName": {"description": name},
+                            "clientside.pktsIn": {"value": 9007199254740993},
+                            "clientside.pktsOut": {"description": "bad"},
+                        }}},
+                        "absent": {"nestedStats": {"entries": {
+                            "tmName": {"description": "/P/unseen"},
+                        }}},
+                    }}
+                else:
+                    assert request.target == "/mgmt/tm/ltm/virtual/~P~service?expandSubcollections=true"
+                    payload = {"fullPath": name, "generation": 9, "description": "configuration"}
+                return Response(200, (), json.dumps(payload).encode())
+
+        drivers = {"east-a": RestDriver(Connection.exchange(StatisticsExchange()))}
+
+        def check(facet, key, view) -> None:
+            self.assertTrue(facet.view.same_facts(view))
+            sample, = facet.samples(key)
+            self.assertEqual(sample.object, key)
+            self.assertEqual(sample.source, "rest")
+            self.assertEqual(sample.values[f"{kind}#clientside.pkts-in"], 9007199254740993)
+            self.assertIsNone(sample.time_unix_ns)
+            self.assertIsNone(sample.epoch)
+            missing, = facet.unjoined
+            self.assertEqual(missing.keys["tmName"], "/P/unseen")
+            refused, = facet.refused
+            self.assertEqual(refused.statistic, f"{kind}#clientside.pkts-out")
+            self.assertEqual(refused.text, "bad")
+
+        adaptor = Adaptor.open(drivers)
+        device = adaptor.device("east-a")
+        key = device.key(kind, name)
+        view = device.load(keys=[key])
+        check(device.statistics(view, kind), key, view)
+
+        async def check_async() -> None:
+            async with AsyncAdaptor.open(drivers) as adaptor:
+                device = adaptor.device("east-a")
+                view = await device.load(keys=[key])
+                check(await device.statistics(view, kind), key, view)
+
+        asyncio.run(check_async())
+
+    def test_first_contact_reports_expiration_in_both_facades(self) -> None:
+        class BootstrapExchange(transport.Exchange):
+            verifies_tls = True
+
+            def send(self, request: Request) -> Response:
+                assert request.method == "GET"
+                assert request.target == "/mgmt/tm/sys/version"
+                assert "Authorization" in dict(request.headers)
+                assert "Authorization" not in repr(request)
+                return Response(401, (), json.dumps({
+                    "code": 401,
+                    "message": "Authentication failed: Password expired. "
+                               "Update password via /mgmt/shared/authz/users.",
+                }).encode())
+
+        connection = Connection.exchange(BootstrapExchange()).with_account("admin")
+        drivers = {"east-a": RestDriver(connection)}
+        providers = Providers(secrets=lambda lookup: "dummy-password" if lookup.location == "bootstrap" else None)
+        current = SecretToken("bootstrap")
+        adaptor = Adaptor.open(drivers, providers)
+        self.assertEqual(adaptor.device("east-a").first_contact(current, timeout=2), ("expired", 401))
+        old = SecretToken("bootstrap", version="v1")
+        replacement = SecretToken("replacement", version="v2")
+        draft = adaptor.device("east-a").first_contact_password(old, replacement, "rotate")
+        self.assertTrue(draft.preview().is_ready())
+        self.assertEqual(len(draft.preview().irreversible), 1)
+
+        async def check() -> None:
+            async with AsyncAdaptor.open(drivers, providers) as adaptor:
+                self.assertEqual(await adaptor.device("east-a").first_contact(current), ("expired", 401))
+                draft = adaptor.device("east-a").first_contact_password(old, replacement, "rotate-async")
+                self.assertTrue(draft.preview().is_ready())
+
+        asyncio.run(check())
+
+    def test_license_status_projects_reported_fields_in_both_facades(self) -> None:
+        class LicenseExchange(transport.Exchange):
+            verifies_tls = True
+
+            def send(self, request: Request) -> Response:
+                assert (request.method, request.target) == ("GET", "/mgmt/tm/sys/license")
+                entries = {
+                    "licensedVersion": {"description": "21.1.0"},
+                    "licenseEndDate": {"description": "2027/01/06"},
+                    "registrationKey": {"description": "fixture-registration"},
+                }
+                return Response(200, (), json.dumps({"entries": {
+                    "https://localhost/mgmt/tm/sys/license/0": {"nestedStats": {"entries": entries}},
+                }}).encode())
+
+        def check(report):
+            self.assertEqual(report.licensed_version, "21.1.0")
+            self.assertEqual(report.license_end_date, "2027/01/06")
+            self.assertIsNone(report.platform_id)
+            self.assertIsNone(report.service_check_date)
+            self.assertFalse(hasattr(report, "registration_key"))
+
+        drivers = {"edge": RestDriver(Connection.exchange(LicenseExchange()))}
+        with Adaptor.open(drivers) as adaptor:
+            check(adaptor.device("edge").license_status(timeout=2))
+
+        async def check_async():
+            async with AsyncAdaptor.open(drivers) as adaptor:
+                check(await adaptor.device("edge").license_status())
+
+        asyncio.run(check_async())
+
+    def test_network_settings_and_draft_in_both_facades(self) -> None:
+        class NetworkExchange(transport.Exchange):
+            verifies_tls = True
+
+            def send(self, request: Request) -> Response:
+                assert (request.method, request.target) == ("POST", "/mgmt/tm/util/bash")
+                arguments = json.loads(request.content)["utilCmdArgs"]
+                assert "list /sys dns all-properties" in arguments
+                return Response(200, (), json.dumps({
+                    "kind": "tm:util:bash:runstate",
+                    "commandResult": "sys dns {\n name-servers none\n search { old.example }\n}\n\n__bigip_shell_status=0\n",
+                }).encode())
+
+        connection = Connection.shell_over_rest(Connection.exchange(NetworkExchange()))
+        drivers = {"edge": TmshDriver(connection)}
+        change = {"service": "dns", "search": []}
+        with Adaptor.open(drivers) as adaptor:
+            device = adaptor.device("edge")
+            self.assertEqual(device.network_settings("dns")["name_servers"], [])
+            tx = device.network_baseline(change)
+            tx.load()
+            self.assertEqual(tx.preview().as_dict()["units"][0]["footprint"], ["device.management.dns.search"])
+
+        async def check_async():
+            async with AsyncAdaptor.open(drivers) as adaptor:
+                device = adaptor.device("edge")
+                self.assertEqual((await device.network_settings("dns"))["search"], ["old.example"])
+                tx = device.network_baseline(change)
+                await tx.load()
+                self.assertTrue(tx.preview().is_ready())
+
+        asyncio.run(check_async())
+
+    def test_software_inventory_and_draft_in_both_facades(self) -> None:
+        image = "BIGIP-21.1.0.4.0.0.3.iso"
+
+        class SoftwareExchange(transport.Exchange):
+            def send(self, request: Request) -> Response:
+                assert (request.method, request.target) == ("POST", "/mgmt/tm/util/bash")
+                arguments = json.loads(request.content)["utilCmdArgs"]
+                if "list /sys software image" in arguments:
+                    output = f"sys software image {image} {{\n build 0.0.3\n product BIG-IP\n verified yes\n version 21.1.0.4\n}}\n"
+                else:
+                    assert "show /sys software status field-fmt" in arguments
+                    output = (
+                        "sys software status HD1.1 {\n active yes\n build 0.0.3\n product BIG-IP\n status complete\n version 21.1.0.4\n volume HD1.1\n}\n"
+                        "sys software status HD1.2 {\n active no\n build none\n product none\n status complete\n version none\n volume HD1.2\n}\n"
+                    )
+                return Response(200, (), json.dumps({
+                    "kind": "tm:util:bash:runstate",
+                    "commandResult": output + "\n__bigip_shell_status=0\n",
+                }).encode())
+
+        connection = Connection.shell_over_rest(Connection.exchange(SoftwareExchange()))
+        drivers = {"edge": TmshDriver(connection)}
+        digest = "0123456789abcdef" * 4
+        with Adaptor.open(drivers) as adaptor:
+            device = adaptor.device("edge")
+            self.assertEqual(device.software_inventory()["images"][0]["name"], image)
+            tx = device.software_install(image, digest, "HD1.2")
+            tx.load()
+            self.assertTrue(tx.preview().is_ready())
+
+        async def check_async():
+            async with AsyncAdaptor.open(drivers) as adaptor:
+                device = adaptor.device("edge")
+                inventory = await device.software_inventory()
+                self.assertIs(inventory["volumes"][1]["active"], False)
+                tx = device.software_install(image, digest, "HD1.2")
+                await tx.load()
+                self.assertTrue(tx.preview().is_ready())
+
+        asyncio.run(check_async())
+
+    def test_baseline_readiness_preserves_unknown_flags_in_both_facades(self) -> None:
+        class ReadinessExchange(transport.Exchange):
+            def send(self, request: Request) -> Response:
+                assert request.method == "GET"
+                if request.target == "/mgmt/tm/sys/mcp-state":
+                    fields = {"phase": {"description": "running"}}
+                else:
+                    assert request.target == "/mgmt/tm/sys/ready"
+                    fields = {
+                        "configReady": {"description": "yes"},
+                        "licenseReady": {"description": "no"},
+                    }
+                payload = {"entries": {
+                    f"https://localhost{request.target}/0": {"nestedStats": {"entries": fields}}
+                }}
+                return Response(200, (), json.dumps(payload).encode())
+
+        drivers = {"east-a": RestDriver(Connection.exchange(ReadinessExchange()))}
+
+        def check(report) -> None:
+            self.assertEqual(report.mcp_phase, "running")
+            self.assertIs(report.config, True)
+            self.assertIs(report.license, False)
+            self.assertIsNone(report.provision)
+            self.assertTrue(report.configuration_ready)
+
+        adaptor = Adaptor.open(drivers)
+        check(adaptor.device("east-a").baseline_readiness(timeout=2))
+
+        async def check_async() -> None:
+            async with AsyncAdaptor.open(drivers) as adaptor:
+                check(await adaptor.device("east-a").baseline_readiness())
+
+        asyncio.run(check_async())
+
+    def test_declared_deployment_and_retirement_commit_through_the_journal_in_both_facades(self) -> None:
+        collection = "/mgmt/shared/declarative/app-service"
+        application = collection + "/~P~shop"
+
+        class DeclaredExchange(transport.Exchange):
+            verifies_tls = True
+            posts = 0
+            deletes = 0
+
+            def send(self, request: Request) -> Response:
+                route = (request.method, request.target)
+                if route == ("GET", "/mgmt/tm/sys/version"):
+                    return Response(200, (), json.dumps({"entries": {"version": {"nestedStats": {"entries": {
+                        "Version": {"description": "21.1.0.4"},
+                        "Build": {"description": "0.0.3"},
+                    }}}}}).encode())
+                if route == ("GET", "/mgmt/tm/cm/device"):
+                    return Response(200, (), b'{"items":[{"selfDevice":true,"machineId":"fixture"}]}')
+                if route == ("GET", collection):
+                    names = [{"name": "shop", "partition": "P"}] if self.posts and not self.deletes else []
+                    return Response(200, (), json.dumps(names).encode())
+                if route == ("DELETE", application):
+                    assert self.posts == 1 and self.deletes == 0
+                    assert request.content == b""
+                    self.deletes += 1
+                    return Response(200, (), b"{}")
+                if route == ("GET", application):
+                    if not self.posts or self.deletes:
+                        return Response(404, (), b'{"code":404}')
+                    return Response(200, (), json.dumps({
+                        "partition": "P", "name": "/P/shop", "resources": [
+                            {"kind": "tm:ltm:pool", "properties": {"name": "web", "fullPath": "/P/shop/web"}},
+                        ],
+                    }).encode())
+                assert route == ("POST", collection), route
+                self.posts += 1
+                return Response(200, (), b"{}")
+
+        declaration = json.dumps({
+            "partition": "P", "name": "shop", "resources": [
+                {"kind": "tm:ltm:pool", "properties": {"name": "web"}},
+            ],
+        })
+        exchange = DeclaredExchange()
+        drivers = {"edge": RestDriver(Connection.exchange(exchange))}
+        with tempfile.TemporaryDirectory() as journal, Adaptor.open(drivers, Providers.journal(journal)) as adaptor:
+            tx = adaptor.device("edge").declared_workload(declaration, owner="shop", request_id="create")
+            tx.load()
+            self.assertTrue(tx.preview().is_ready(), tx.preview().blockers)
+            self.assertEqual(exchange.posts, 0)
+            outcome = tx.commit()
+            self.assertTrue(outcome.committed)
+            self.assertEqual(exchange.posts, 1)
+            self.assertEqual(adaptor.run_for_request("create").id, outcome.run.id)
+            device = adaptor.device("edge")
+            with self.assertRaises(BigipError):
+                device.declared_retirement("shop", owner="shop")
+            retire = device.declared_retirement("/P/shop", owner="shop", request_id="retire")
+            retire.load()
+            self.assertTrue(retire.preview().irreversible)
+            with self.assertRaises(BigipError):
+                retire.commit()
+            retire.accept_irreversible()
+            self.assertTrue(retire.preview().is_ready(), retire.preview().blockers)
+            self.assertEqual(exchange.deletes, 0)
+            outcome = retire.commit()
+            self.assertTrue(outcome.committed)
+            self.assertEqual(exchange.deletes, 1)
+            self.assertEqual(adaptor.run_for_request("retire").id, outcome.run.id)
+
+        async def check_async():
+            exchange = DeclaredExchange()
+            drivers = {"edge": RestDriver(Connection.exchange(exchange))}
+            with tempfile.TemporaryDirectory() as journal:
+                async with AsyncAdaptor.open(drivers, Providers.journal(journal)) as adaptor:
+                    tx = adaptor.device("edge").declared_workload(declaration, owner="shop", request_id="create")
+                    await tx.load()
+                    self.assertTrue(tx.preview().is_ready(), tx.preview().blockers)
+                    self.assertEqual(exchange.posts, 0)
+                    outcome = await tx.commit()
+                    self.assertTrue(outcome.committed)
+                    self.assertEqual(exchange.posts, 1)
+                    run = await adaptor.run(outcome.run.id)
+                    self.assertTrue((await run.outcome()).committed)
+                    device = adaptor.device("edge")
+                    retire = device.declared_retirement("/P/shop", owner="shop", request_id="retire")
+                    await retire.load()
+                    self.assertTrue(retire.preview().irreversible)
+                    with self.assertRaises(BigipError):
+                        await retire.commit()
+                    retire.accept_irreversible()
+                    self.assertTrue(retire.preview().is_ready(), retire.preview().blockers)
+                    self.assertEqual(exchange.deletes, 0)
+                    outcome = await retire.commit()
+                    self.assertTrue(outcome.committed)
+                    self.assertEqual(exchange.deletes, 1)
+                    run = await adaptor.run(outcome.run.id)
+                    self.assertTrue((await run.outcome()).committed)
+
+        asyncio.run(check_async())
+
+    def test_baseline_and_workload_drafts_use_their_own_inputs(self) -> None:
+        adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))})
+        device = adaptor.device("east-a")
+        with self.assertRaises(ValueError):
+            device.provisioning("ltm", "invalid")
+        provision = device.provisioning("ltm", "minimum", "provision")
+        self.assertEqual(provision.request_id, "provision")
+        self.assertIn("minimum", json.dumps(provision.stored()))
+
+        reviewed = json.dumps({
+            "class": "Device", "schemaVersion": "1.9.0", "async": True,
+            "Common": {"class": "Tenant", "license": {"class": "License", "regKey": "private-fixture-value"}},
+        })
+        with self.assertRaises(BigipError) as missing_version:
+            device.onboarding(reviewed, SecretToken("device-doc"))
+        self.assertEqual(missing_version.exception.code, "bigip.preview.path")
+        onboarding = device.onboarding(reviewed, SecretToken("device-doc", version="v1"))
+        stored = json.dumps(onboarding.stored())
+        self.assertIn("License", stored)
+        self.assertIn("device-doc", stored)
+        self.assertNotIn("private-fixture-value", stored)
+
+        document = """
+version: 1
+application: checkout
+owner: payments
+components:
+  backend:
+    kind: ltm/pool
+    role: edge
+    name: /P/backend
+    spec:
+      load-balancing-mode: ratio-member
+  shared:
+    kind: ltm/pool
+    name: /P/checkout
+    management: borrowed
+"""
+        with self.assertRaises(BigipError) as wrong_device:
+            device.workload(document, placement={"edge": "other"})
+        self.assertEqual(wrong_device.exception.code, "bigip.preview.path")
+        change = device.workload(document, placement={"edge": "east-a"}, request_id="checkout")
+        change.load()
+        preview = change.preview()
+        self.assertEqual([unit["writes"] for unit in preview.units], [["/P/backend"]])
+        change.set_audit("always")
+        outcome = change.commit()
+        self.assertTrue(outcome.committed)
+        self.assertIsNotNone(outcome.audit)
+        self.assertEqual(adaptor.run_for_request("checkout").id, outcome.run.id)
+
+        digest = "a" * 64
+        extension = device.extension_package(
+            "install", "example-worker-1.2.0-0001.noarch", "install", sha256=digest,
+        )
+        self.assertEqual(extension.request_id, "install")
+        self.assertIn(digest, json.dumps(extension.stored()))
+        with self.assertRaises(BigipError) as invalid_extension:
+            device.extension_package("install", "../example-worker-1.2.0-0001.noarch")
+        self.assertEqual(invalid_extension.exception.code, "bigip.key.invalid")
+
+        upgrade = device.extension_upgrade(
+            "example-worker-1.1.0-0001.noarch", "example-worker-1.2.0-0001.noarch", "upgrade",
+        )
+        self.assertEqual(upgrade.request_id, "upgrade")
+
+        declared = '{"partition":"P","name":"shop","resources":[]}'
+        declared_draft = device.declared_workload(declared, owner="payments", request_id="shop")
+        self.assertEqual(declared_draft.request_id, "shop")
+
+        parameters = SecretToken("iapp-parameters", version="r1")
+        iapp = device.iapp_creation(
+            "/P/shop", template=("/P/web", 5), parameters=parameters, owner="payments", request_id="iapp",
+        )
+        self.assertEqual(iapp.request_id, "iapp")
+        reconfigured = device.iapp_reconfiguration(
+            "/P/shop", template=("/P/web", 5), parameters=parameters, owner="payments", request_id="iapp-v2",
+        )
+        self.assertEqual(reconfigured.request_id, "iapp-v2")
+        self.assertIn("reconfigure", json.dumps(reconfigured.stored()))
+        retire = device.iapp_retirement("/P/shop", owner="payments", request_id="retire-shop")
+        self.assertEqual(retire.request_id, "retire-shop")
+        self.assertIn("/P/shop.app/shop", json.dumps(retire.stored()))
+
+        block_id = "9ec8ded9-3d05-4822-92df-ae6b104a1854"
+        lx = device.iapps_lx_lifecycle(block_id, action="activate", owner="payments", request_id="lx")
+        self.assertEqual(lx.request_id, "lx")
+
+        lx_creation = device.iapps_lx_creation(
+            "shop", template=(block_id, 6), inputs=parameters, owner="payments", request_id="lx-create",
+        )
+        self.assertEqual(lx_creation.request_id, "lx-create")
+
+        lx_update = device.iapps_lx_input_update(block_id, inputs=parameters, owner="payments", request_id="lx-update")
+        self.assertEqual(lx_update.request_id, "lx-update")
+
+        async def check_async() -> None:
+            async with AsyncAdaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))}) as adaptor:
+                async_device = adaptor.device("east-a")
+                self.assertEqual(async_device.provisioning("ltm", "minimum", "provision").request_id, "provision")
+                draft = async_device.onboarding(reviewed, SecretToken("device-doc", version="v1"))
+                self.assertNotIn("private-fixture-value", json.dumps(draft.stored()))
+                extension = async_device.extension_package("uninstall", "example-worker-1.2.0-0001.noarch", "uninstall")
+                self.assertEqual(extension.request_id, "uninstall")
+                upgrade = async_device.extension_upgrade(
+                    "example-worker-1.1.0-0001.noarch", "example-worker-1.2.0-0001.noarch", "upgrade",
+                    sha256="a" * 64,
+                )
+                self.assertEqual(upgrade.request_id, "upgrade")
+                self.assertIn("a" * 64, json.dumps(upgrade.stored()))
+                declared_draft = async_device.declared_workload(declared, owner="payments", request_id="shop")
+                self.assertEqual(declared_draft.request_id, "shop")
+                iapp = async_device.iapp_creation(
+                    "/P/shop", template=("/P/web", 5), parameters=parameters, owner="payments", request_id="iapp",
+                )
+                self.assertEqual(iapp.request_id, "iapp")
+                reconfigured = async_device.iapp_reconfiguration(
+                    "/P/shop", template=("/P/web", 5), parameters=parameters, owner="payments", request_id="iapp-v2",
+                )
+                self.assertEqual(reconfigured.request_id, "iapp-v2")
+                self.assertIn("reconfigure", json.dumps(reconfigured.stored()))
+                retire = async_device.iapp_retirement("/P/shop", owner="payments", request_id="retire-shop")
+                self.assertEqual(retire.request_id, "retire-shop")
+                self.assertIn("/P/shop.app/shop", json.dumps(retire.stored()))
+                lx = async_device.iapps_lx_lifecycle(block_id, action="delete", owner="payments", request_id="lx")
+                self.assertEqual(lx.request_id, "lx")
+                lx_creation = async_device.iapps_lx_creation(
+                    "shop", template=(block_id, 6), inputs=parameters, owner="payments", request_id="lx-create",
+                )
+                self.assertEqual(lx_creation.request_id, "lx-create")
+                lx_update = async_device.iapps_lx_input_update(
+                    block_id, inputs=parameters, owner="payments", request_id="lx-update",
+                )
+                self.assertEqual(lx_update.request_id, "lx-update")
+                async_workload = async_device.workload(document, placement={"edge": "east-a"}, request_id="checkout")
+                await async_workload.load()
+                self.assertEqual(async_workload.preview().as_dict(), preview.as_dict())
+                self.assertTrue((await async_workload.commit()).committed)
+
+        asyncio.run(check_async())
+
     def test_a_load_names_a_kind_or_keys(self) -> None:
         device = Adaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))}).device("east-a")
         with self.assertRaises(ValueError):

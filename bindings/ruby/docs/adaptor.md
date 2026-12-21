@@ -48,6 +48,7 @@ connection and each driver is frozen.
 | `connection.with_account(account)` | A copy for another account |
 | `BigIP::RestDriver.new(connection, tmui: nil)` | The iControl REST driver, for reads and writes |
 | `BigIP::TmshDriver.new(connection, tmui: nil, asm: nil, shell: nil)` | The tmsh driver, for reads and writes. `shell:` is for ZoneRunner. |
+| `BigIP::TmctlDriver.new(shell)` | Reads statistics over a shell. Pair it with a REST or tmsh configuration driver. |
 | `BigIP::ArchiveDriver.new(connection)` | The archive driver. Read-only. |
 | `BigIP::TmuiDriver.new(connection)` | The tmui driver over HTTPS. Only for `tmui:` of a REST or tmsh driver. |
 
@@ -67,8 +68,8 @@ and the account, and returns the password as a `String` or a `SecretValue`, or
 `nil`. `nil` or an exception fails the login with `UnauthenticatedError`, code
 `bigip.credentials.failed`.
 
-An `Array` of drivers holds only REST and tmsh drivers: else `Adaptor.open`
-raises `InvalidError` with `bigip.adaptor.drivers`. A read uses the next driver
+A live driver `Array` may contain REST and tmsh drivers and tmctl for statistics.
+A configuration read uses the next driver
 only when the driver before it did not send. A write goes through the first
 driver that carries the whole change, as one switch. When no driver carries it,
 it runs as ordered groups, each in its own native transaction: `preview.groups`
@@ -82,6 +83,7 @@ field with different values, the view keeps the value of the first driver.
 | `device.authority` | The authority |
 | `device.key(kind, path)` | A `Key`. No I/O. Two keys with the same kind and name are equal. |
 | `device.load(kind: nil, keys: [], follow: [], whole: false, timeout: nil)` | A `View`. Give a kind, or keys, or both. |
+| `device.statistics(view, kind, timeout: nil)` | A `Hash` with `authority`, `samples`, `unjoined` rows and `refused` fields. Requires a `View` from a load of that device. |
 | `device.transaction(request_id: nil, owner: nil)` | A `Transaction`. No I/O. With an owner, a claim of another owner is the blocker `bigip.ownership.other`. With no owner, only unclaimed objects change. |
 | `device.restore(stored)` | A `Transaction` from `tx.stored`, as a `Hash` or JSON text |
 | `device.adopt(keys, owner:, actor:, approval:, managed: [], expected: nil, timeout: nil)` | A `Claim` for each key, in the journal. No write to the device. With `expected`, a change since that `View` raises `StaleError` with `bigip.adopt.changed`. |
@@ -97,6 +99,10 @@ field with different values, the view keeps the value of the first driver.
 | `observation.differences` | A frozen `Hash` from each field that another driver gives with a different value to `[driver, Field]` pairs |
 | `view.differences` | Each `SourceDifference`, with `key`, `field`, `kept`, `source` (the driver of `kept`) and `others` (`[driver, Field]` pairs) |
 | `field.name`, `.state`, `.value`, `.type` | `state` is `:known`, `:null`, `:unset`, `:unread` or `:opaque` |
+
+A statistics sample includes the full object key, source, and values by statistic ID. Ruby keeps
+large integer counters exact. Unknown `time_unix_ns` and `epoch` are `nil`. A known time is decimal
+text containing the signed Unix nanoseconds.
 
 ## Transaction
 

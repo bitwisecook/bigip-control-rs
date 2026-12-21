@@ -8,11 +8,10 @@ import { lookup } from "node:dns/promises";
 import { readFile } from "node:fs/promises";
 import { inspect } from "node:util";
 import { Worker } from "node:worker_threads";
-import { BindingError, Exchange, SecretError, SecretToken, createClient } from "../../index.mjs";
+import { BindingError, Exchange, createClient } from "../../index.mjs";
 
 const SECRET = "sentinel-hunter2";
 const entry = new URL("../../index.mjs", import.meta.url).href;
-const probe = new SecretToken("checkout-probe");
 const version = JSON.stringify({
   entries: { version: { nestedStats: { entries: { Version: { description: "21.1.0.1" }, Build: { description: "0.0.26" } } } } },
 });
@@ -20,10 +19,8 @@ const machine = JSON.stringify({ items: [{ selfDevice: true, machineId: "lab" }]
 
 /** A device in memory that has one monitor. */
 class Device {
-  changes = [];
   requests = [];
   headers = { "Content-Type": "application/json", "Set-Cookie": ["a=1", "b=é"], "X-None": undefined };
-  shown = "$M$ab$sealed";
   beforeAnswer = () => {};
 
   send = async request => {
@@ -34,12 +31,6 @@ class Device {
     switch (request.target) {
       case "/mgmt/tm/sys/version": return answer(200, version);
       case "/mgmt/tm/cm/device": return answer(200, Buffer.from(machine));
-      case "/mgmt/tm/ltm/monitor/http/~Common~probe":
-        if (request.method === "PATCH") this.changes.push(new TextDecoder().decode(request.body));
-        return answer(200, JSON.stringify({
-          kind: "tm:ltm:monitor:http:httpstate", name: "probe", fullPath: "/Common/probe",
-          ...this.changes.length ? { password: this.shown } : {},
-        }));
       default: return answer(404, '{"code":404,"message":"The requested object was not found."}');
     }
   };
@@ -49,9 +40,7 @@ class Device {
     return createClient().adaptor({ authority: "site", driver: new Exchange(this.send, { secrets, verifiesTls }) });
   }
 
-  write(secrets, object = "/Common/probe", field = "password", verifiesTls = true) {
-    return this.adaptor(secrets, verifiesTls).writeSecret("ltm monitor http", object, field, probe);
-  }
+
 }
 
 async function fails(promise, type) {
@@ -125,49 +114,11 @@ test("operations do not wait for each other", { timeout: 30_000 }, async () => {
   assert.equal(nested.status, 200);
 });
 
-test("a write gives the secret only to the driver", async () => {
-  const secrets = () => SECRET;
-  const device = new Device();
-  let shown;
-  device.beforeAnswer = request => {
-    if (request.body !== null) shown = inspect(request, { depth: 9, showHidden: true }) + JSON.stringify(request);
-  };
-  assert.equal(await device.write(secrets), "encrypted");
-  assert.deepEqual(device.changes, [JSON.stringify({ password: SECRET })]);
-  assert.ok(shown.includes("PATCH") && !shown.includes("sentinel"));
-  const bodies = ({ requests }) => requests.flatMap(({ body }) => body === null ? [] : [body]);
-  assert.ok(bodies(device)[0].every(unit => unit === 0)); // the library overwrote the body
-
-  const lost = new Device();
-  const offline = new Error(SECRET);
-  lost.beforeAnswer = ({ body }) => { if (body !== null) throw offline; };
-  const error = await fails(lost.write(secrets), SecretError);
-  assert.deepEqual([error.reason, error.cause], ["uncertain", offline]);
-  assert.ok(bodies(lost)[0].every(unit => unit === 0));
-
-  const clear = Object.assign(new Device(), { shown: SECRET });
-  assert.equal((await fails(clear.write(secrets), SecretError)).reason, "not_encrypted");
-  const refuses = new Device();
-  refuses.beforeAnswer = ({ body }) => body === null ? undefined : { status: 400 };
-  assert.equal((await fails(refuses.write(secrets), SecretError)).reason, "refused");
-  assert.equal((await fails(device.write(), SecretError)).reason, "no_resolver");
-  assert.equal((await fails(device.write(() => null), SecretError)).reason, "not_found");
-  const unverified = new Device();
-  const refused = await fails(unverified.write(secrets, "/Common/probe", "password", false), SecretError);
-  assert.equal(refused.reason, "not_written");
-  assert.equal(unverified.changes.length, 0);
-  const absent = await fails(device.write(secrets, "/Common/absent"), SecretError);
-  assert.deepEqual([absent.reason, absent.cause], ["not_written", undefined]);
-  assert.equal((await fails(device.write(secrets, "/Common/probe", "description"), BindingError)).code, "invalid_request");
-  assert.equal(device.changes.length, 1);
-});
-
 test("the driver shows nothing, and a change needs a driver of the library", () => {
   const driver = new Exchange(function sentinel() {}, { secrets: () => SECRET });
   assert.ok(!/sentinel|secrets/.test(inspect(driver, { depth: 9 }) + JSON.stringify(driver)));
   assert.throws(() => new Exchange(), TypeError);
   const client = createClient();
-  assert.throws(() => client.adaptor({ authority: "site", driver }).applyDeclared({}), /needs a RestDriver of the library/);
   const estate = client.estate({ sites: [] }, { drivers: { east: driver } });
   assert.throws(() => estate.preview(), /needs drivers of the library/);
 });

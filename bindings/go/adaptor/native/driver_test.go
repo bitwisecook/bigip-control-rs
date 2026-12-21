@@ -8,6 +8,7 @@ package native_test
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"runtime"
 	"strings"
@@ -138,5 +139,35 @@ func TestAnExchangeThatPanicsSettlesOneTime(t *testing.T) {
 				t.Fatal("the fixture got a write")
 			}
 		})
+	}
+}
+
+func TestANativePartitionDenialIsNeitherUnauthenticatedNorRetryable(t *testing.T) {
+	lab := fixture(t)
+	var deniedReads atomic.Int64
+	exchange := transport.ExchangeFunc(func(ctx context.Context, request *transport.Request) (*transport.Response, error) {
+		if request.Method == "GET" && strings.Contains(request.Target, "/mgmt/tm/ltm/pool/~P~checkout") {
+			deniedReads.Add(1)
+			return &transport.Response{Status: 401, Body: []byte(`{"code":401,"message":"01020066:3: User doesn't have access to /P/checkout","apiError":1}`)}, nil
+		}
+		return lab.Send(ctx, request)
+	})
+	_, device := open(t, native.Drivers{"east-a": {rest(t)(native.Exchange(exchange, false))}}, native.Providers{})
+	poolKey := key(t, device, "ltm/pool", pool)
+	_, err := device.Load(context.Background(), native.LoadOptions{Keys: []native.Key{poolKey}})
+	problem := expectCode(t, err, "bigip.rest.401")
+	if !errors.Is(err, bigip.ErrDenied) || errors.Is(err, bigip.ErrUnauthenticated) || bigip.Retryable(err) {
+		t.Fatalf("partition denial classified as %s, retryable=%t", problem.Class, bigip.Retryable(err))
+	}
+	if problem.NativeStatus != 401 || problem.Delivery != "answered" || deniedReads.Load() != 1 {
+		t.Fatalf("status=%d, delivery=%q, denied reads=%d", problem.NativeStatus, problem.Delivery, deniedReads.Load())
+	}
+	var record struct {
+		Native struct {
+			MessageID string `json:"message_id"`
+		} `json:"native"`
+	}
+	if err := json.Unmarshal(problem.Record, &record); err != nil || record.Native.MessageID != "01020066" {
+		t.Fatalf("native message ID=%q, decode error=%v", record.Native.MessageID, err)
 	}
 }

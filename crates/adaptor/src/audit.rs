@@ -59,6 +59,8 @@ pub struct FieldAudit {
 pub enum Verdict {
     /// This attempt committed, and each field shows the after-image.
     Committed,
+    /// The engine attributed a successful task, with partial native readback.
+    Incomplete,
     /// This attempt committed, and a later write changed some fields.
     Drifted,
     /// This attempt committed, but a field does not show the after-image at
@@ -82,6 +84,7 @@ impl Verdict {
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Committed => "committed",
+            Self::Incomplete => "incomplete",
             Self::Drifted => "drifted",
             Self::Integrity => "integrity",
             Self::NotCommitted => "not-committed",

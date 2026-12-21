@@ -97,7 +97,7 @@ answers = {
   } } } } },
   "/mgmt/tm/cm/device" => { items: [{ selfDevice: true, machineId: "lab" }] },
   "/mgmt/tm/util/bash" => { kind: "tm:util:bash:runstate", command: "run",
-                            commandResult: "done\n__tcl_lsp_tmsh_status=ok\n" }
+                            commandResult: "done\n__bigip_shell_status=0\n" }
 }
 own = adaptor_of(BigIP::Exchange.new do |request|
   raise "sentinel-hunter2" if offline && request.method == "POST"

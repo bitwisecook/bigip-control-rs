@@ -13,13 +13,14 @@ use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
 use bigip_adaptor::stats::{
-    self, Driver, Epoch, Joined, NativeRows, Reading, Sample, SourceId, StatId, statistics,
+    self, Driver, Epoch, Facet, Joined, NativeRows, Reading, Sample, SourceId, StatId, statistics,
 };
 use bigip_adaptor::{Bound, Read, View, codec::archive::ArchiveCodec, load};
 use bigip_call::Call;
 use bigip_driver_tmstat::writer::{Put, SegmentSpec, TableSpec};
 use bigip_driver_tmstat::{ColumnType, Rule, Segment};
 use bigip_object::{ObjectRef, Value};
+use bigip_transport::{ShellCarrier, ShellReply, ShellRequest};
 use bigip_transport_file::Bytes;
 use serde_json::{Value as Json, json};
 use support::SAVED;
@@ -82,8 +83,8 @@ fn view() -> View {
 fn reading(driver: Driver) -> Reading {
     Reading {
         source: SourceId(driver.as_str().into()),
-        time: SystemTime::UNIX_EPOCH + Duration::from_secs(1_700_000_000),
-        epoch: Epoch("boot-1".into()),
+        time: Some(SystemTime::UNIX_EPOCH + Duration::from_secs(1_700_000_000)),
+        epoch: Some(Epoch("boot-1".into())),
     }
 }
 
@@ -231,7 +232,16 @@ fn segments() -> Vec<Segment> {
                     Put::Unsigned(half(m.tot_conns, first)),
                 ]);
             }
-            let bytes = SegmentSpec::new(tmm + 1).table(spec).encode();
+            let bytes = SegmentSpec::new(tmm + 1)
+                .generation(47 + tmm, false)
+                .label(bigip_driver_tmstat::Label {
+                    tree: "+-".into(),
+                    name: format!("tmm{tmm}"),
+                    created: "Tue Nov 14 22:13:20 2023".into(),
+                    time: 1_700_000_000 + i64::from(tmm),
+                })
+                .table(spec)
+                .encode();
             Segment::parse(&format!("tmm{tmm}"), bytes).unwrap()
         })
         .collect()
@@ -270,6 +280,65 @@ fn facts(samples: &[Sample]) -> BTreeMap<ObjectRef, BTreeMap<StatId, Value>> {
             )
         })
         .collect()
+}
+
+struct TmctlFixture;
+
+impl ShellCarrier for TmctlFixture {
+    fn run(&self, _: &Call, request: &ShellRequest) -> Result<ShellReply, bigip_call::Problem> {
+        assert!(request.command.contains("pool_member_stat"));
+        Ok(ShellReply {
+            stdout: tmctl_csv().into_bytes(),
+            stderr: vec![],
+            exit: Some(0),
+        })
+    }
+}
+
+#[test]
+fn tmctl_and_saved_tmstat_attach_the_same_samples_to_the_view() {
+    let view = view();
+    let kind = bigip_object::Kind::new(MEMBERS);
+    let tmctl = Facet::from_tmctl(
+        &Call::new(),
+        &bigip_driver_tmctl::TmctlDriver::new(TmctlFixture),
+        None,
+        &view,
+        &kind,
+        &reading(Driver::Tmctl),
+    )
+    .unwrap();
+    let tmstat = Facet::from_tmstat(&segments(), &view, &kind, &reading(Driver::Tmstat)).unwrap();
+    for sample in joined(Driver::Rest).samples {
+        for facet in [&tmctl, &tmstat] {
+            assert_eq!(facet.view().authority(), view.authority());
+            assert_eq!(facet.unjoined(), []);
+            assert_eq!(facet.samples(&sample.object)[0].values, sample.values);
+        }
+    }
+}
+
+#[test]
+fn segment_creation_and_structure_do_not_supply_sample_time_or_counter_epoch() {
+    let segments = segments();
+    assert_eq!(segments[0].generation(), 47);
+    assert_eq!(segments[0].labels().unwrap()[0].time, 1_700_000_000);
+    let joined = stats::read_tmstat(
+        &segments,
+        &view(),
+        &bigip_object::Kind::new(MEMBERS),
+        &Reading {
+            time: None,
+            epoch: None,
+            ..reading(Driver::Tmstat)
+        },
+    )
+    .unwrap();
+    assert_eq!(joined.samples.len(), STATE.len());
+    for sample in joined.samples {
+        assert_eq!(sample.time, None);
+        assert_eq!(sample.epoch, None);
+    }
 }
 
 #[test]
@@ -354,8 +423,19 @@ fn a_counter_increases_only_within_one_epoch() {
     }
     assert_eq!(later[0].increase(&before[0], &tot_conns), Some(5));
     let mut restarted = later[0].clone();
-    restarted.epoch = Epoch("boot-2".into());
+    restarted.epoch = Some(Epoch("boot-2".into()));
     assert_eq!(restarted.increase(&before[0], &tot_conns), None);
+    let mut unqualified_before = before[0].clone();
+    unqualified_before.epoch = None;
+    let mut unqualified_after = later[0].clone();
+    unqualified_after.epoch = None;
+    assert_eq!(
+        unqualified_after.increase(&unqualified_before, &tot_conns),
+        None
+    );
+    let mut another_authority = later[0].clone();
+    another_authority.authority = "west".into();
+    assert_eq!(another_authority.increase(&before[0], &tot_conns), None);
 }
 
 #[test]

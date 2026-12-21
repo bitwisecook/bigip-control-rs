@@ -24,6 +24,13 @@ module BigIP
       View.__send__(:new, authority, observations, differences, handle)
     end
 
+    # Reads statistics joined to a View from this device. Returns a Hash with samples and diagnostics.
+    def statistics(view, kind, timeout: nil)
+      raise TypeError, "expected a BigIP::View, not #{view.class}" unless view.is_a?(View)
+
+      JSON.parse(native_statistics(view.native_handle, kind, AdaptorNative.milliseconds(timeout)))
+    end
+
     # A Transaction on this device. No I/O. The request ID finds the same run again. With an
     # +owner+, it changes objects for that owner: a claim of another owner is a blocker. Without
     # one, it changes only unclaimed objects.
@@ -60,6 +67,11 @@ module BigIP
     # with no claim. Reads and writes the journal only.
     def relinquish(keys, owner:, actor:, approval:)
       native_relinquish(Array(keys), owner, actor, approval)
+    end
+
+    # Drafts a Declarative API workload from JSON. No I/O.
+    def declared_workload(document, owner:, request_id: nil)
+      native_declared_workload(document, owner, request_id)
     end
 
     # A Transaction from the stored form of a preview: a Hash, or its JSON text. Qualify reads

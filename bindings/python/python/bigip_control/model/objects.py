@@ -25,7 +25,8 @@ from bigip_control._native import NativeDriverError, ObjectDraft, ObjectView
 from bigip_control.model import ObjectPath
 
 if TYPE_CHECKING:
-    from bigip_control.model._objects_ltm import Ltm
+    from bigip_control import Providers
+    from bigip_control import View as ObservationView
 
 T = TypeVar("T")
 ObjectT = TypeVar("ObjectT", bound="BigipObject")
@@ -187,6 +188,9 @@ class _Source:
     def _proves(self, kind: str) -> bool:
         raise NotImplementedError
 
+    def _missing_reason(self, kind: str) -> Reason:
+        return Reason.NOT_FOUND if self._proves(kind) else Reason.NOT_LOADED
+
     def _object(self, at: int) -> BigipObject:
         return _CLASSES.get(self._record(at)["kind"], BigipObject)(self, at)
 
@@ -203,8 +207,6 @@ class _Source:
     @property
     def ltm(self) -> Ltm:
         """The LTM objects."""
-        from bigip_control.model._objects_ltm import Ltm
-
         return Ltm(self)
 
     def __iter__(self) -> Iterator[BigipObject]:
@@ -224,6 +226,11 @@ class View(_Source):
         """Whether the whole configuration was read."""
 
     @classmethod
+    def from_observations(cls, view: ObservationView) -> View:
+        """Provide typed objects and drafts for a view loaded by ``device.load``."""
+        return cls(ObjectView.from_observations(view))
+
+    @classmethod
     def load(
         cls,
         driver: transport.Driver,
@@ -232,6 +239,7 @@ class View(_Source):
         authority: str = "default",
         follow: Iterable[str] = (),
         whole: bool = False,
+        providers: Providers | None = None,
     ) -> View:
         """Read all the objects of a kind, and the objects on the ``follow`` paths.
 
@@ -243,21 +251,19 @@ class View(_Source):
         full configuration. A live device cannot prove that an object is unused,
         because the load does not read all the kinds.
         """
-        from bigip_control.estate import _driver
+        from bigip_control import Adaptor, ArchiveDriver, RestDriver, TmshDriver
 
         if isinstance(follow, str):
             raise TypeError("follow must be an iterable of paths")
         follow = [path.replace("_", "-") for path in follow]
+        if isinstance(driver, (RestDriver, TmshDriver)):
+            device = Adaptor.open({authority: driver}, providers).device(authority)
+            return cls.from_observations(device.load(kind, follow=follow, whole=whole))
+        if isinstance(driver, ArchiveDriver):
+            return cls._native(lambda: ObjectView.load_archive(driver, authority, kind, follow, whole, providers))
         if isinstance(driver, transport.Exchange):
             return cls._native(lambda: ObjectView.load_over(driver, authority, kind, follow, whole))
-        request = {
-            "driver": _driver(driver),
-            "authority": authority,
-            "kind": kind,
-            "follow": follow,
-            "whole": whole,
-        }
-        return cls._native(lambda: ObjectView.load(json.dumps(request)))
+        raise TypeError("expected a REST, tmsh, or archive driver")
 
     @classmethod
     def _native(cls, load: Callable[[], ObjectView]) -> View:
@@ -280,7 +286,7 @@ class View(_Source):
     def __getitem__(self, ref: ObjectRef) -> BigipObject:
         found = self.get(ref)
         if found is None:
-            raise _not_found(self, ref.kind, ref.name)
+            raise ObjectNotFoundError(None, ref.kind, ref.name, self._missing_reason(ref.kind))
         return found
 
     def __contains__(self, item: object) -> bool:
@@ -348,11 +354,6 @@ def _uses(
 
 def _python(field: str) -> str:
     return field.replace("-", "_")
-
-
-def _not_found(source: _Source, kind: str, name: str | None) -> ObjectNotFoundError:
-    reason = Reason.NOT_FOUND if source._proves(kind) else Reason.NOT_LOADED
-    return ObjectNotFoundError(None, kind, name, reason)
 
 
 _CLASSES: dict[str, type[BigipObject]] = {}
@@ -646,7 +647,8 @@ class Objects(Mapping[str, ObjectT]):
         elif (found := self._names.get(key)) is not None:
             at = found
         else:
-            raise _not_found(self._source, self._kind._kind, key)
+            kind = self._kind._kind
+            raise ObjectNotFoundError(None, kind, key, self._source._missing_reason(kind))
         return self._kind(self._source, at)
 
     def __iter__(self) -> Iterator[str]:
@@ -803,7 +805,7 @@ class Draft(_Source):
         """Return the reasons why the result is not valid. The tuple is empty if it is valid."""
         return tuple(map(_refusal, self._state["refusals"]))
 
-    def plan(self, *, move: Iterable[str] = (), temporary: str | None = None) -> Plan:
+    def preview(self, *, move: Iterable[str] = (), temporary: str | None = None) -> Plan:
         """Calculate a safe order for the changes.
 
         ``move`` lists the kinds that the device can rename in place. For an object of
@@ -813,7 +815,7 @@ class Draft(_Source):
         Raises :class:`PlanBlockedError` if there is no safe order.
         """
         allowed = {"move": list(move), "temporary": temporary}
-        return _plan(json.loads(self._native.plan(json.dumps(allowed))))
+        return _plan(json.loads(self._native.preview(json.dumps(allowed))))
 
     def _own(self, target: BigipObject) -> int:
         if not isinstance(target, BigipObject):
@@ -926,3 +928,161 @@ def _plan(message: Record) -> Plan:
         raise PlanBlockedError(blocked["message"], blocked["reason"], objects)
     review = (Review(_ref(r["user"]), _ref(r["old"]), _ref(r["new"])) for r in message["review"])
     return Plan(tuple(review), tuple(map(_step, message["steps"])))
+
+
+class Node(BigipObject, kind="ltm node"):
+    """A server. The name of a pool member starts with the name of its node."""
+
+    __slots__ = ()
+
+    address: Value[addresses.Address] = Value(address, required=True)
+    """Set only when the node is created."""
+    description: Value[str | None] = Value(text)
+    ratio: Value[int] = Value(number)
+
+
+class PoolMemberLinks(Links):
+    """The links of a pool member, as the configuration has them."""
+
+    __slots__ = ()
+
+    @property
+    def node(self) -> LinkState[Node]:
+        return self._one(PoolMember.node)
+
+
+class PoolMember(BigipObject, kind="ltm pool members"):
+    """A node and a port in a pool."""
+
+    __slots__ = ()
+
+    node: Link[Node] = Link()
+    """It cannot be changed, because it gives the member its name."""
+    destination: Value[addresses.Destination] = Value(destination, required=True, fixed=True)
+    """Where it receives traffic: its address, and the port in its name."""
+    description: Value[str | None] = Value(text)
+    ratio: Value[int] = Value(number)
+    priority_group: Value[int] = Value(number)
+
+    @property
+    def links(self) -> PoolMemberLinks:
+        """The links as configured. A read of them never fails."""
+        return PoolMemberLinks(self)
+
+
+class PoolMembers(Parts[PoolMember]):
+    """The members of one pool. The keys are full names."""
+
+    def add(self, node: Node, port: int, **fields: object) -> PoolMember:
+        """Add a member. The pool must be open in a draft."""
+        source = self._owner._source
+        if not isinstance(source, Draft):
+            _edit(self._owner, "add_part")
+            raise AssertionError("a view refuses every edit")
+        return source._add(
+            PoolMember,
+            fields,
+            "add_part",
+            owner=self._owner._at,
+            kind=PoolMember._kind,
+            named_after=source._own(node),
+            port=int(addresses.Port(port)),
+        )
+
+
+class PoolLinks(Links):
+    """The links of a pool, as the configuration has them."""
+
+    __slots__ = ()
+
+    @property
+    def monitors(self) -> tuple[LinkState[BigipObject], ...]:
+        return self._all(Pool.monitors)
+
+
+class Pool(BigipObject, kind="ltm pool"):
+    """An LTM pool."""
+
+    __slots__ = ()
+
+    description: Value[str | None] = Value(text)
+    load_balancing_mode: Value[str] = Value(text)
+    monitors: LinkList[BigipObject] = LinkList("monitor")
+
+    @property
+    def members(self) -> PoolMembers:
+        return PoolMembers(self, PoolMember)
+
+    @property
+    def links(self) -> PoolLinks:
+        """The links as configured. A read of them never fails."""
+        return PoolLinks(self)
+
+
+class Rule(BigipObject, kind="ltm rule"):
+    """An iRule. An object that its code names has the iRule in ``used_by``."""
+
+    __slots__ = ()
+
+
+class VirtualLinks(Links):
+    """The links of a virtual server, as the configuration has them."""
+
+    __slots__ = ()
+
+    @property
+    def default_pool(self) -> LinkState[Pool]:
+        return self._one(Virtual.default_pool)
+
+    @property
+    def rules(self) -> tuple[LinkState[Rule], ...]:
+        return self._all(Virtual.rules)
+
+    @property
+    def vlans(self) -> tuple[LinkState[BigipObject], ...]:
+        return self._all(Virtual.vlans)
+
+
+class Virtual(BigipObject, kind="ltm virtual"):
+    """A virtual server."""
+
+    __slots__ = ()
+
+    destination: Value[addresses.Destination] = Value(destination, required=True)
+    description: Value[str | None] = Value(text)
+    enabled: Value[bool] = Value(flag)
+    ip_protocol: Value[str] = Value(text)
+    source: Value[str] = Value(text)
+    default_pool: Link[Pool] = Link()
+    rules: LinkList[Rule] = LinkList()
+    vlans: LinkList[BigipObject] = LinkList()
+    vlans_enabled: Value[bool] = Value(flag)
+    """Whether ``vlans`` lists where it listens, or where it does not."""
+
+    @property
+    def links(self) -> VirtualLinks:
+        """The links as configured. A read of them never fails."""
+        return VirtualLinks(self)
+
+
+class Ltm:
+    """The LTM objects of a view or a draft."""
+
+    def __init__(self, source: _Source) -> None:
+        self._source = source
+
+    @property
+    def virtuals(self) -> Objects[Virtual]:
+        return self._source._of_class(Virtual)
+
+    @property
+    def pools(self) -> Objects[Pool]:
+        return self._source._of_class(Pool)
+
+    @property
+    def nodes(self) -> Objects[Node]:
+        return self._source._of_class(Node)
+
+    @property
+    def rules(self) -> Objects[Rule]:
+        return self._source._of_class(Rule)

@@ -97,7 +97,7 @@ func TestPlanDeclaredWithBridge(t *testing.T) {
 	}
 	_, err := declared.PlanDeclared(ctx, client, nil, nil)
 	var rejected *bigip.APIError
-	if !errors.As(err, &rejected) || rejected.Code != "invalid_request" {
+	if !errors.As(err, &rejected) || rejected.Code != "bigip.protocol.invalid-request" {
 		t.Errorf("unexpected error %v", err)
 	}
 	for _, test := range []struct {
@@ -117,7 +117,7 @@ func TestPlanDeclaredWithBridge(t *testing.T) {
 		_, err := declared.PlanDeclared(ctx, client, nil, test.desired)
 		var invalid *declared.DeclarationError
 		if !errors.As(err, &invalid) || invalid.Reason != test.reason || !maps.Equal(invalid.Fields, test.fields) ||
-			!errors.As(err, &rejected) || rejected.Code != "invalid_request" {
+			!errors.As(err, &rejected) || rejected.Code != "bigip.protocol.invalid-request" {
 			t.Errorf("unexpected error %#v for %s", err, test.reason)
 		}
 	}

@@ -26,6 +26,8 @@ struct Disk {
     files: Mutex<BTreeMap<String, Vec<u8>>>,
     /// The shell drops the last byte of each part it writes.
     corrupt: std::sync::atomic::AtomicBool,
+    /// Overrides the initial size to simulate a file changing before the read.
+    stat_size: Mutex<Option<usize>>,
     /// The tmsh input that the device got.
     inputs: Mutex<Vec<(String, bool)>>,
 }
@@ -143,7 +145,10 @@ impl ShellCarrier for Disk {
                 Some(file) if command.contains("sha256sum") => {
                     ok(&format!("{}\n{}  {path}\n", file.len(), digest(file)))
                 }
-                Some(file) => ok(&format!("{}\n", file.len())),
+                Some(file) => ok(&format!(
+                    "{}\n",
+                    self.stat_size.lock().unwrap().unwrap_or(file.len())
+                )),
                 None => Ok(ShellReply {
                     stdout: vec![],
                     stderr: b"stat: cannot stat".to_vec(),
@@ -327,6 +332,20 @@ fn an_upload_checks_the_digest_on_the_device() {
     assert_eq!(staged.verified, Verified::Digest);
     by_bash.remove(&call, &staged.file).unwrap();
     assert!(!disk.files.lock().unwrap().contains_key("/shared/tmp/c.bin"));
+}
+
+#[test]
+fn a_shell_download_rejects_growth_after_reading_the_size() {
+    let disk = Arc::new(Disk::default());
+    let transfer = every_carrier(&disk, &admin_tmsh());
+    let staged = upload(&transfer, "shared-tmp", "grew.bin", &content(12)).unwrap();
+    assert_eq!(staged.carrier, Carrier::Shell);
+    *disk.stat_size.lock().unwrap() = Some(10);
+
+    let refused = transfer
+        .download(&Call::default(), &staged.file, 10)
+        .unwrap_err();
+    assert_eq!(refused.code, "bigip.file.range");
 }
 
 #[test]

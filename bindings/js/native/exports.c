@@ -28,7 +28,9 @@ static bool adaptor_init(napi_env env, napi_value exports) {
     } functions[] = {
         {"adaptorOpen", adaptor_open}, {"adaptorDevice", adaptor_device}, {"adaptorRun", adaptor_run},
         {"adaptorRecover", adaptor_recover}, {"deviceKey", device_key}, {"deviceLoad", device_load},
-        {"deviceTransaction", device_transaction}, {"deviceRestore", device_restore}, {"deviceAdopt", device_adopt},
+        {"deviceStatistics", device_statistics},
+        {"deviceTransaction", device_transaction}, {"deviceDeclaredWorkload", device_declared_workload},
+        {"deviceRestore", device_restore}, {"deviceAdopt", device_adopt},
         {"deviceClaims", device_claims}, {"deviceRelinquish", device_relinquish}, {"txSetOwner", tx_set_owner},
         {"txSet", tx_set},
         {"txClear", tx_clear}, {"txPending", tx_pending}, {"txAdd", tx_add}, {"txDelete", tx_delete},

@@ -237,30 +237,6 @@ const bigip_archive_value *bigip_archive_value_field(const bigip_archive_value *
 /** Returns the name of one field of an object. The names are in lexical order. */
 const char *bigip_archive_value_field_name(const bigip_archive_value *value, size_t index);
 
-/** Field for a secret in an object that exists. All strings are necessary. */
-typedef struct {
-    const char *component; /**< Type of the object in tmsh, such as `ltm monitor http`. */
-    const char *object; /**< Full path of the object, such as `/Common/probe`. */
-    const char *field; /**< Name of the field in REST or in tmsh, such as `password`. */
-} bigip_secret_field;
-
-/**
- * @anchor write_secret_c
- * Writes a secret to one field, and makes sure that the device encrypted it. The writer gets the
- * value from its resolver immediately before it sends the change, and then overwrites it. The same
- * device must answer before and after the write. This does not save the configuration.
- * @param writer Connection.
- * @param field Field to change. The function refuses a field that is not for a secret.
- * @param token Secret. Do not put the value in it.
- * @param reason Optional output for the reason of a failure. It is BIGIP_SECRET_OK after a success.
- * @param error Optional output for a message. It never has the value or the error of your resolver.
- * @return A BIGIP_SECRET_STATE_* constant, or zero.
- *
- * See @ref c_write_secret_example for a full program.
- */
-bigip_secret_state bigip_write_secret(const bigip_writer *writer, const bigip_secret_field *field,
-                                      const bigip_secret_token *token, bigip_secret_reason *reason, char **error);
-
 #ifdef __cplusplus
 }
 #endif

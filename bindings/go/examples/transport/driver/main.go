@@ -5,22 +5,26 @@
 package main
 
 import (
+	"bytes"
 	"cmp"
 	"context"
 	"crypto/tls"
+	"crypto/x509"
 	"errors"
 	"fmt"
+	"io"
 	"log"
+	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"strconv"
 	"time"
 
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/secret"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
-	_ "github.com/bitwisecook/bigip-control-rs/bindings/go/transport/native"
 )
 
 // account adds the credentials of one device to each request.
@@ -31,7 +35,9 @@ type account struct {
 
 func (account account) RoundTrip(request *http.Request) (*http.Response, error) {
 	request = request.Clone(request.Context())
-	request.SetBasicAuth(account.username, account.password)
+	if request.Header.Get("Authorization") == "" {
+		request.SetBasicAuth(account.username, account.password)
+	}
 	request.Header.Set("User-Agent", "shop-release/1")
 	return account.next.RoundTrip(request)
 }
@@ -42,33 +48,113 @@ func run(ctx context.Context, pool, monitor, name string) error {
 	if err != nil {
 		return err
 	}
-	insecure := host == "127.0.0.1" && os.Getenv("BIGIP_REST_TEST_INSECURE") == "1"
-	driver := transport.RESTOver(host, account{
+	authority := net.JoinHostPort(host, strconv.FormatUint(port, 10))
+	journal := os.Getenv("BIGIP_JOURNAL")
+	if journal == "" {
+		return errors.New("set BIGIP_JOURNAL to a journal directory")
+	}
+	var roots *x509.CertPool
+	if path := os.Getenv("BIGIP_CA_FILE"); path != "" {
+		pem, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		roots = x509.NewCertPool()
+		if !roots.AppendCertsFromPEM(pem) {
+			return errors.New("BIGIP_CA_FILE contains no certificates")
+		}
+	}
+	carrier := &http.Transport{TLSClientConfig: &tls.Config{RootCAs: roots}}
+	defer carrier.CloseIdleConnections()
+	client := account{
 		username: os.Getenv("BIGIP_USERNAME"),
 		password: os.Getenv("BIGIP_PASSWORD"),
-		next:     &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: insecure}},
+		next:     carrier,
+	}
+	exchange := transport.ExchangeFunc(func(ctx context.Context, request *transport.Request) (*transport.Response, error) {
+		target, err := url.ParseRequestURI(request.Target)
+		if err != nil || target.IsAbs() || target.Host != "" {
+			return nil, errors.New("expected a relative iControl REST target")
+		}
+		target.Scheme, target.Host = "https", authority
+		httpRequest, err := http.NewRequestWithContext(ctx, request.Method, target.String(), bytes.NewReader(request.Body))
+		if err != nil {
+			return nil, err
+		}
+		httpRequest.Header = request.Header.Clone()
+		if httpRequest.Header == nil {
+			httpRequest.Header = make(http.Header)
+		}
+		httpRequest.GetBody = nil
+		response, err := client.RoundTrip(httpRequest)
+		if err != nil {
+			return nil, err
+		}
+		defer response.Body.Close()
+		body, err := io.ReadAll(response.Body)
+		if err != nil {
+			return nil, err
+		}
+		return &transport.Response{Status: response.StatusCode, Header: response.Header, Body: body}, nil
 	})
-	driver.Port = uint16(port)
-	// The transport verifies the certificate. Only a test fixture on this host turns it off.
-	driver.TransportVerifiesTLS = true
-	// The secret checkout-probe is in SHOP_CHECKOUT_PROBE.
-	driver.Secrets = secret.EnvSecretResolver{Prefix: "SHOP_"}
-	site := adaptor.New(bigip.Client{}, "site", driver)
+	connection, err := native.Exchange(exchange, true)
+	if err != nil {
+		return err
+	}
+	defer connection.Close()
+	site, err := native.Open(ctx, native.Drivers{"site": {native.RestDriver{Connection: connection}}}, native.Providers{
+		Journal: journal,
+		Secrets: secret.EnvSecretResolver{Prefix: "SHOP_"},
+	})
+	if err != nil {
+		return err
+	}
+	defer site.Close()
+	device, err := site.Device("site")
+	if err != nil {
+		return err
+	}
+	defer device.Close()
+	poolKey, err := device.Key("ltm/pool", pool)
+	if err != nil {
+		return err
+	}
+	view, err := device.Load(ctx, native.LoadOptions{Keys: []native.Key{poolKey}})
+	if err != nil {
+		return err
+	}
+	defer view.Close()
+	backend, ok := view.Get(poolKey)
+	if !ok || backend.Presence() != native.Present {
+		return fmt.Errorf("pool %s is unavailable", pool)
+	}
+	fmt.Printf("%s has %d members\n", pool, len(backend.Parts()))
 
-	backend, err := site.Pool(pool)
+	key, err := device.Key("ltm/monitor/http", monitor)
 	if err != nil {
 		return err
 	}
-	members, err := backend.Members(ctx)
+	tx, err := device.Transaction("")
 	if err != nil {
 		return err
 	}
-	fmt.Printf("%s has %d members\n", pool, len(members))
-	state, err := site.WriteSecret(ctx, "ltm monitor http", monitor, "password", secret.SecretToken{Secret: name})
+	defer tx.Close()
+	if err := tx.Secret(key, []string{"password"}, secret.SecretToken{Secret: name}); err != nil {
+		return err
+	}
+	if err := tx.AcceptIrreversible(); err != nil {
+		return err
+	}
+	outcome, err := tx.Commit(ctx)
 	if err != nil {
 		return err
 	}
-	fmt.Printf("password of ltm monitor http %s: %s\n", monitor, state)
+	defer outcome.Close()
+	if outcome.Committed() {
+		fmt.Printf("password of ltm monitor http %s: committed\n", monitor)
+	} else {
+		fmt.Printf("password of ltm monitor http %s: unchanged\n", monitor)
+	}
 	return nil
 }
 
@@ -79,11 +165,11 @@ func main() {
 	}
 	ctx, stop := context.WithTimeout(context.Background(), time.Minute)
 	defer stop()
-	err := run(ctx, os.Args[1], os.Args[2], os.Args[3])
-	var failed *secret.SecretError
-	if errors.As(err, &failed) {
-		log.Fatalf("%s: %v", failed.Reason, failed)
-	} else if err != nil {
+	if err := run(ctx, os.Args[1], os.Args[2], os.Args[3]); err != nil {
+		var problem *bigip.Error
+		if errors.As(err, &problem) {
+			log.Fatalf("%s: %v", problem.Code, err)
+		}
 		log.Fatal(err)
 	}
 }

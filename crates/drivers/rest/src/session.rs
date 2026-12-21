@@ -313,6 +313,10 @@ impl<E: HttpExchange> HttpExchange for Session<E> {
         Ok(reply)
     }
 
+    fn page_path(&self, link: &str) -> Option<String> {
+        self.exchange.page_path(link)
+    }
+
     fn protects_secrets(&self) -> bool {
         self.exchange.protects_secrets()
     }

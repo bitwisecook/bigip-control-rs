@@ -83,7 +83,7 @@ func answers(text string, err error) SecretResolver {
 	return SecretResolverFunc(func(context.Context, SecretLookup) ([]byte, error) { return []byte(text), err })
 }
 
-// askDriver gets a value as WriteSecret does.
+// askDriver gets a value through the resolver.
 func askDriver(ctx context.Context, resolver SecretResolver, token SecretToken) (SecretValue, error) {
 	return Resolve(ctx, resolver, SecretLookup{Location: token.Secret, Source: token.Source, Version: token.Version}, token)
 }

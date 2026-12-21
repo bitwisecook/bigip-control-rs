@@ -46,24 +46,38 @@ set host $::env(BIGIP_HOST)
 set port [expr {[info exists ::env(BIGIP_REST_PORT)] ? $::env(BIGIP_REST_PORT) : 443}]
 set login [encoding convertto utf-8 $::env(BIGIP_USERNAME):$::env(BIGIP_PASSWORD)]
 set settings [list {user-agent = shop-release/1} "user = [quoted $login]"]
-if {$host eq "127.0.0.1" && [info exists ::env(BIGIP_REST_TEST_INSECURE)] &&
-    $::env(BIGIP_REST_TEST_INSECURE) eq "1"} {
-    lappend settings insecure
-}
 
-# curl verifies the certificate, except for a test fixture on this host.
-set exchange [::bigip::Exchange new [list curl https://$host:$port $settings] \
-    -secrets [::bigip::EnvSecretResolver SHOP_] -verify_tls 1]
-set adaptor [::bigip::Adaptor new $exchange]
+# curl verifies the device certificate before sending a request.
+set exchange [::bigip::Exchange new [list curl https://$host:$port $settings] -verify_tls 1]
+set exchangeConnection [::bigip::Connection exchange $exchange]
+set connection [$exchangeConnection with_account $::env(BIGIP_USERNAME)]
+$exchangeConnection destroy
+set driver [::bigip::RestDriver new $connection]
+set adaptor [::bigip::Adaptor open [dict create $host $driver] \
+    -providers [dict create secrets [::bigip::EnvSecretResolver SHOP_]]]
 try {
-    puts "$pool has [llength [[$adaptor pool $pool] members]] members"
-    set state [$adaptor write_secret "ltm monitor http" $monitor password \
-        [::bigip::SecretToken new $secret]]
-    puts "password of ltm monitor http $monitor: $state"
-} trap {BIGIP SECRET} {message details} {
+    set device [$adaptor device $host]
+    set poolKey [$device key ltm/pool $pool]
+    set view [$device load -keys [list $poolKey]]
+    set members [dict get $view objects $poolKey parts]
+    puts "$pool has [dict size $members] members"
+    set tx [$device transaction]
+    set token [::bigip::SecretToken new $secret]
+    try {
+        $tx secret [$device key ltm/monitor/http $monitor] password $token
+        $tx accept_irreversible
+        set outcome [$tx commit]
+        puts "password of ltm/monitor/http $monitor: [expr {[$outcome committed] ? {committed} : {unchanged}}]"
+    } finally {
+        $token destroy
+        $tx destroy
+    }
+} trap BIGIP {message details} {
     puts stderr "[lindex [dict get $details -errorcode] 2]: $message"
     exit 1
 } finally {
     $adaptor destroy
+    $driver destroy
+    $connection destroy
     $exchange destroy
 }

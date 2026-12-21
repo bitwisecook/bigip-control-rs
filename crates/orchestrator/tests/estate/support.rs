@@ -6,10 +6,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use bigip_model::{
-    lifecycle::{Change, CheckedChange, ObjectId, Observation, WriteResult},
-    secret::SecretToken,
-};
+use bigip_call::secret::SecretToken;
+use bigip_object::ObjectId;
+use bigip_orchestrator::estate::lifecycle::{Change, CheckedChange, Observation, WriteResult};
 use bigip_orchestrator::estate::{
     Authority, AuthorityKind, Backend, BackendError, Manifest, Object, PlanStep, ServingPath,
 };
@@ -151,7 +150,7 @@ impl Backend for Fixture {
     }
 
     fn write(&mut self, authority: &Authority, change: CheckedChange<'_>) -> WriteResult {
-        let fence = change.cooperative_fence().unwrap();
+        let fence = bigip_orchestrator::estate::CooperativeFence::for_change(change).unwrap();
         if self.committed_fences.contains(fence.name()) {
             return WriteResult::Refused("duplicate fence".into());
         }

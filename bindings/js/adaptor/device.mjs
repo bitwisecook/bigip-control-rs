@@ -8,6 +8,8 @@ import { claimOf } from "./claim.mjs";
 import { Key, keyBrand, keyOf } from "./key.mjs";
 import { Transaction } from "./transaction.mjs";
 import { View, nativeView } from "./view.mjs";
+import { statisticsFacet } from "./statistics.mjs";
+import { then } from "../internal.mjs";
 
 /** A device of an adaptor. */
 export class Device {
@@ -35,6 +37,14 @@ export class Device {
     const result = io(this.#sync, options, (sync, call) =>
       native().deviceLoad(sync, call, this.#handle, kind, names, path(follow), whole === true));
     return this.#sync ? new View(result) : result.then(raw => new View(raw));
+  }
+
+  /** Reads statistics against a loaded view of this device. Integer values are bigint. */
+  statistics(view, kind, options = {}) {
+    const handle = view instanceof View ? nativeView(view) : null;
+    if (handle === null) throw new TypeError("statistics takes a View from device.load");
+    return then(io(this.#sync, options, (sync, call) =>
+      native().deviceStatistics(sync, call, this.#handle, handle, kind)), statisticsFacet);
   }
 
   /**
@@ -91,6 +101,12 @@ export class Device {
   relinquish(keys, { owner, actor, approval } = {}) {
     const names = [...keys].map(key => [keyOf(key).kind, key.name]);
     return Object.freeze(unwrap(native().deviceRelinquish(this.#handle, names, owner, actor, approval)).map(claimOf));
+  }
+
+  /** Drafts a Declarative API workload from JSON. No I/O. */
+  declaredWorkload(document, { owner, requestId = null } = {}) {
+    const raw = unwrap(native().deviceDeclaredWorkload(this.#handle, document, owner, requestId));
+    return new Transaction(keyBrand, raw, this.#handle, this.#sync);
   }
 
   /** A transaction from the stored form of a preview. Qualify reads again. */

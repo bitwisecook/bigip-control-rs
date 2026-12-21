@@ -4,6 +4,7 @@
 package io.github.bitwisecook.bigip.adaptor;
 
 import java.lang.ref.Cleaner;
+import java.lang.ref.Reference;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -78,6 +79,29 @@ public final class AsyncDevice {
      */
     public BigipFuture<View> load(Key... keys) { return load(LoadOptions.keys(List.of(keys))); }
 
+    /**
+     * Reads statistics joined to a loaded view of this device.
+     *
+     * @param view view returned by a load of this device
+     * @param kind catalogue kind, such as {@code ltm/virtual}
+     * @return the JSON facet with exact numeric values and diagnostics for unmatched or refused rows
+     * @throws IllegalArgumentException if the view was constructed without a native load
+     */
+    public BigipFuture<String> statistics(View view, String kind) {
+        Objects.requireNonNull(view, "view");
+        if (view.handle == null) throw new IllegalArgumentException("The statistics view is not from a load");
+        var kindText = NativeText.encode(kind, "kind");
+        return NativeCall.start(executor, call -> {
+            try {
+                return NativeText.decode(handle.use(pointer -> view.handle.use(nativeView ->
+                    Native.deviceStatistics(pointer, nativeView, kindText, call))));
+            } finally {
+                Reference.reachabilityFence(view);
+                Reference.reachabilityFence(this);
+            }
+        });
+    }
+
     /** {@return a new transaction with a new request ID. No I/O} */
     public AsyncTransaction transaction() { return new AsyncTransaction(this, open(null)); }
 
@@ -89,6 +113,18 @@ public final class AsyncDevice {
      */
     public AsyncTransaction transaction(String requestId) {
         return new AsyncTransaction(this, open(NativeText.encode(requestId, "request ID")));
+    }
+
+    /**
+     * Drafts a Declarative API workload from JSON. No I/O.
+     *
+     * @param document the desired declaration
+     * @param owner the workload owner
+     * @param requestId the durable request ID, or null to allocate one
+     * @return the workload transaction
+     */
+    public AsyncTransaction declaredWorkload(String document, String owner, String requestId) {
+        return new AsyncTransaction(this, declaredNative(document, owner, requestId));
     }
 
     /**
@@ -172,6 +208,13 @@ public final class AsyncDevice {
     }
 
     long open(byte[] requestId) { return handle.use(pointer -> Native.deviceTransaction(pointer, requestId)); }
+
+    long declaredNative(String document, String owner, String requestId) {
+        var text = NativeText.encode(document, "declaration");
+        var name = NativeText.encode(owner, "owner");
+        var id = requestId == null ? null : NativeText.encode(requestId, "request ID");
+        return handle.use(pointer -> Native.deviceDeclaredWorkload(pointer, text, name, id));
+    }
 
     long restoreNative(String stored) {
         var text = NativeText.encode(stored, "stored preview");

@@ -5,20 +5,13 @@
 import { frozen } from "../internal.mjs";
 
 /**
- * Why a secret is not available, or why it is not on the device.
+ * Why a secret is not available.
  * @typedef {"no_resolver"|"not_found"|"resolver_failed"|"invalid_value"|"unknown_secret"|"unknown_source"|
- * "not_allowed"|"invalid_location"|"invalid_token"|"not_written"|"refused"|"uncertain"|"unconfirmed"|
- * "not_encrypted"} SecretReason
+ * "not_allowed"|"invalid_location"|"invalid_token"} SecretReason
  */
 
 /**
- * How the device shows a field after the write. `not_shown` means that the device accepted the change, but does
- * not show the field. REST also ignores a field that the object does not have, so examine the name of the field.
- * @typedef {"encrypted"|"not_shown"} SecretState
- */
-
-/**
- * A secret is not available, or is not on the device. The message never has the value.
+ * A secret is not available. The message never has the value.
  *
  * If a resolver failed, `cause` has its error. That error can repeat a part of the answer from the store, and
  * `console.error` prints it. Thus write only `reason` and `message` to a log.
@@ -230,7 +223,7 @@ async function askResolver(resolver, lookup, token) {
 }
 
 /**
- * Get the value of a token as `Adaptor.writeSecret` does. Use this to test a resolver, or if your program sends a
+ * Get the value of a token. Use this to test a resolver, or if your program sends a
  * secret itself. Call `clear` after you use the value.
  * @param {SecretSource|null} resolver Resolver.
  * @param {SecretToken} token Secret.

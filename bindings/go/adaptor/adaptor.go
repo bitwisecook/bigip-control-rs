@@ -3,7 +3,7 @@
 
 // Package adaptor binds a driver to the model. An [Adaptor] reads one device or
 // archive: it follows virtual servers, pools, monitors and DNS objects, loads
-// linked objects into a model.View, writes a secret, and reads or changes the
+// linked objects into a model.View, and reads or changes the
 // device through the tmsh, REST and Declarative API drivers.
 package adaptor
 

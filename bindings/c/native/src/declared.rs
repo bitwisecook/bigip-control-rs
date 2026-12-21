@@ -1,28 +1,22 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-#![expect(
-    deprecated,
-    reason = "the deprecated typed writes stay for one minor version, for their callers"
-)]
 use std::{error, ffi::c_char};
 
 use bigip_control::{
-    api::DeviceIdentity,
-    appliance::Error,
-    declared::{
+    Class, Delivery, DeviceIdentity, Problem,
+    application::declared::{
         Action, ApplicationPath, ApplicationRead, Applications, Applied, ApplyError, Blocker,
         Change, Check, Comparison, Declaration, DeclarationError, Doubt, Fault, Member,
         ObservedApplication, Plan, PlanError, Rehearsal, Resource, ResourceAction, Unconfirmed,
     },
-    transport::Delivery,
 };
+use bigip_control_protocol::driver::declared::DeclaredInventory;
 use serde_json::Value;
 
 use crate::{
     ffi::{Bytes, Out, OwnedText, Result, array, reply, string, write_view},
     profile::{ReadDevice, ReadStatus, read_reply},
-    rest::{RestOptions, connection},
     session::Session,
 };
 
@@ -228,7 +222,7 @@ pub extern "C" fn bigip_session_declared_applications(
 ) -> Option<Box<Applications>> {
     let task = "declared application list failed";
     read_reply(session, status, error, task, |reader| {
-        Ok(reader.declared_applications()?)
+        Ok(DeclaredInventory::new(reader)?.applications()?)
     })
 }
 
@@ -339,7 +333,7 @@ pub unsafe extern "C" fn bigip_session_declared_application(
         // SAFETY: the caller passes null or a readable C string.
         let path: ApplicationPath = unsafe { string(application) }?.parse()?;
         Ok(DeclaredRead::new(
-            reader.declared_application(&path)?,
+            DeclaredInventory::new(reader)?.application(&path)?,
             &path,
         )?)
     })
@@ -449,7 +443,7 @@ pub extern "C" fn bigip_session_check_declared(
 ) -> Option<Box<DeclaredCheck>> {
     read_reply(session, status, error, "declared check failed", |reader| {
         let plan = plan.ok_or("missing declared plan")?;
-        let check = reader.check_declared(&plan.plan)?;
+        let check = DeclaredInventory::new(reader)?.check(&plan.plan)?;
         let messages = check.blockers.iter().map(ToString::to_string).collect();
         Ok(DeclaredCheck { check, messages })
     })
@@ -594,48 +588,21 @@ pub struct ResultInfo {
 
 impl From<&ApplyError> for ReadStatus {
     fn from(error: &ApplyError) -> Self {
+        let classify = |problem: &Problem| match problem.class {
+            Class::Denied => Self::Denied,
+            Class::Unauthenticated => Self::Unauthenticated,
+            _ => Self::DriverError,
+        };
         match error {
-            ApplyError::Appliance(Error::WrongDevice(_)) => Self::WrongDevice,
-            ApplyError::Appliance(error) => Self::for_class(error.class()),
-            ApplyError::Refused { cause, .. } => Self::for_class(cause.class()),
+            ApplyError::Appliance(error) if error.code == "bigip.device.identity-changed" => {
+                Self::WrongDevice
+            }
+            ApplyError::Appliance(error) => classify(error),
+            ApplyError::Refused { cause, .. } => classify(cause),
             ApplyError::Blocked { .. } => Self::Blocked,
             _ => Self::DriverError,
         }
     }
-}
-
-/// A session can only read, so this function makes its own connection.
-///
-/// # Safety
-/// Each non-null string in the options must be a readable C string.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_apply_declared(
-    options: Option<&RestOptions>,
-    plan: Option<&DeclaredPlan>,
-    only_writer: bool,
-    status: Out<'_, ReadStatus>,
-    error: Out<'_, OwnedText>,
-    failure: FailureOut<'_>,
-) -> Option<Box<DeclaredResult>> {
-    let mut outcome = ReadStatus::DriverError;
-    let result = declared_reply(error, failure, "declared change failed", || {
-        let plan = plan.ok_or("missing declared plan")?;
-        // SAFETY: the caller has the same obligation.
-        let connection = unsafe { connection(options) }?;
-        let connected = if only_writer {
-            connection.connect_for_writes()
-        } else {
-            connection.connect()
-        };
-        let applied = connected
-            .inspect_err(|error| outcome = error.into())?
-            .apply_declared(&plan.plan, only_writer)
-            .inspect_err(|error| outcome = error.into())?;
-        outcome = ReadStatus::Ok;
-        Ok(applied.into())
-    });
-    write_view(status, Some(outcome));
-    result
 }
 
 /// Releases a result. Null is safe.

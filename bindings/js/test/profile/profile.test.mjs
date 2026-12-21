@@ -19,7 +19,7 @@ test("saved timing preserves full-width, zero and missing counters", { skip: !br
     event: "HTTP_REQUEST", priority: 500n, executions: 9007199254740993n,
     failures: 0n, aborts: null, minCycles: 0n, avgCycles: 18n, maxCycles: 41n,
   }]);
-  assert.throws(() => client.parseRuleTiming("/Common/another-rule", document), { code: "invalid_request" });
+  assert.throws(() => client.parseRuleTiming("/Common/another-rule", document), { code: "bigip.protocol.invalid-request" });
 });
 
 test("native profiler counters and bytecode navigation", { skip: !bridge }, () => {

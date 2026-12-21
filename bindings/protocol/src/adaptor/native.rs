@@ -3,30 +3,30 @@
 
 use std::collections::BTreeMap;
 
-use base64::Engine as _;
-use bigip_control::{
-    Read,
-    object::{Kind, View},
-};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
 use bigip_control::{
-    Report,
-    appliance::validate_path,
+    ObjectId, Problem, Read, Report,
+    blocking::Providers,
     estate::{
-        Authority, Backend, BackendError, DeployError, Manifest, Plan, PlanStep,
-        VirtualTransaction, fixture::FixtureCheckpoint,
+        Authority, Backend, BackendError, DeployError, Manifest, ObservationSource, Plan, PlanStep,
+        VirtualTransaction,
+        fixture::FixtureCheckpoint,
+        lifecycle::{CheckedChange, Observation, WriteResult},
     },
-    lifecycle::{CheckedChange, ObjectId, Observation, WriteResult},
-    managed::{ConnectionQuery, ReadConnection, ReadSession},
-    observe::{ObservationSource, ReadFailure},
-    routes::InspectMethod,
 };
+use bigip_object::{Kind, View};
 
 use crate::{
-    Code, Failure, adaptor::source::Source, deployment_check, driver::rest::bind_route,
-    refused_input,
+    Code, Failure,
+    adaptor::{
+        observation::Observer,
+        session::Session,
+        settings::ConnectionSettings,
+        source::{Source, rest_read_failure},
+    },
+    deployment_check, refused_input,
 };
 
 #[derive(Deserialize)]
@@ -41,24 +41,7 @@ struct ObserveInput {
 #[serde(deny_unknown_fields)]
 struct ConnectedPreview {
     manifest: Manifest,
-    drivers: BTreeMap<String, ReadConnection>,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct InspectInput {
-    method: InspectMethod,
-    route: String,
-    #[serde(default)]
-    parameters: Vec<String>,
-    #[serde(default)]
-    query: BTreeMap<String, String>,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct TimingSampleInput {
-    rule: String,
+    drivers: BTreeMap<String, ConnectionSettings>,
 }
 
 #[derive(Deserialize)]
@@ -83,71 +66,9 @@ pub(crate) fn object_view(input: Value, source: impl Source) -> Result<View, Fai
     source.load(&input.authority, &read)
 }
 
-pub(crate) fn profile_timing(input: Value, source: impl Source) -> Result<Value, Failure> {
-    let input: TimingSampleInput = serde_json::from_value(input)?;
-    validate_path(&input.rule).map_err(refused_input)?;
-    let session = source.open_rest("rule timing")?;
-    let sample = session.profile_timing(&input.rule)?;
-    Ok(serde_json::to_value(sample)?)
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct ConnectionSampleInput {
-    listener_port: u16,
-}
-
-pub(crate) fn connection_sample(input: Value, source: impl Source) -> Result<Value, Failure> {
-    let input: ConnectionSampleInput = serde_json::from_value(input)?;
-    let session = source.open_rest("connection sampling")?;
-    let sample = session.connection_sample(ConnectionQuery {
-        listener_port: input.listener_port,
-    })?;
-    Ok(serde_json::to_value(sample)?)
-}
-
-pub(crate) fn inspect(input: Value, source: impl Source) -> Result<Value, Failure> {
-    let input: InspectInput = serde_json::from_value(input)?;
-    let endpoint = bind_route(&input.route, &input.parameters, &input.query)?;
-    let response = source
-        .open_rest("route inspection")?
-        .inspect_endpoint(&endpoint, input.method)?;
-    Ok(inspection_result(&response))
-}
-
-fn inspection_result(response: &bigip_control::http::Response<Vec<u8>>) -> Value {
-    let (encoding, body) = if let Ok(value) = serde_json::from_slice::<Value>(response.body()) {
-        ("json", value)
-    } else if let Ok(value) = std::str::from_utf8(response.body()) {
-        ("text", json!(value))
-    } else {
-        (
-            "base64",
-            json!(base64::engine::general_purpose::STANDARD.encode(response.body())),
-        )
-    };
-    let headers: Vec<_> = response
-        .headers()
-        .iter()
-        // ISO 8859-1 keeps a byte that is not ASCII.
-        .map(|(name, value)| {
-            let value: String = value.as_bytes().iter().copied().map(char::from).collect();
-            [name.to_string(), value]
-        })
-        .collect();
-    let mut result = json!({
-        "status":response.status().as_u16(), "headers":headers, "encoding":encoding, "body":body
-    });
-    if encoding != "base64" && !response.body().is_empty() {
-        result["body_base64"] =
-            json!(base64::engine::general_purpose::STANDARD.encode(response.body()));
-    }
-    result
-}
-
 pub(crate) fn observe(input: Value, source: impl Source) -> Result<Value, Failure> {
     let input: ObserveInput = serde_json::from_value(input)?;
-    let session = source.open()?;
+    let session = source.observer().map_err(rest_read_failure)?;
     let projection = Value::Object(
         input
             .fields
@@ -155,13 +76,24 @@ pub(crate) fn observe(input: Value, source: impl Source) -> Result<Value, Failur
             .map(|field| (field, Value::Null))
             .collect(),
     );
-    let observation = session.observe(input.writer.as_deref(), &input.id, &projection)?;
+    let observation = session
+        .observe(input.writer.as_deref(), &input.id, &projection)
+        .map_err(rest_read_failure)?;
     Ok(json!({"writer": session.writer(), "observation": observation}))
 }
 
 pub(crate) fn preview(input: Value) -> Result<Value, Failure> {
+    preview_with_drivers(input, BTreeMap::new(), &Providers::in_memory())
+}
+
+pub(crate) fn preview_with_drivers(
+    input: Value,
+    native_drivers: BTreeMap<String, crate::ConnectedDriver>,
+    providers: &Providers,
+) -> Result<Value, Failure> {
     let ConnectedPreview { manifest, drivers } = serde_json::from_value(input)?;
-    let ConnectedEstate { plan, sessions } = connect_estate(manifest, drivers)?;
+    let ConnectedEstate { plan, sessions } =
+        connect_estate(manifest, drivers, native_drivers, providers)?;
     let readers = sessions
         .iter()
         .map(|(id, reader)| (id.as_str(), reader as &dyn ObservationSource))
@@ -177,7 +109,7 @@ struct ConnectedEstate {
 
 /// A driver that cannot connect fails the reads of its own authority, and the
 /// other authorities stay readable.
-struct Reader(Result<ReadSession, ReadFailure>);
+struct Reader(Result<Observer, Problem>);
 
 impl ObservationSource for Reader {
     fn observe(
@@ -185,27 +117,50 @@ impl ObservationSource for Reader {
         writer: &str,
         id: &ObjectId,
         projection: &Value,
-    ) -> Result<Observation, ReadFailure> {
+    ) -> Result<Observation, Problem> {
         let session = self.0.as_ref().map_err(Clone::clone)?;
-        ObservationSource::observe(session, writer, id, projection)
+        session.observe(Some(writer), id, projection)
     }
 }
 
 fn connect_estate(
     manifest: Manifest,
-    drivers: BTreeMap<String, ReadConnection>,
+    drivers: BTreeMap<String, ConnectionSettings>,
+    native_drivers: BTreeMap<String, crate::ConnectedDriver>,
+    providers: &Providers,
 ) -> Result<ConnectedEstate, Failure> {
     // Refuse an unknown authority before any session connects to a device.
     if let Some(id) = drivers
         .keys()
+        .chain(native_drivers.keys())
         .find(|id| !manifest.authorities.contains_key(*id))
     {
         return Err(Failure::invalid(format!("unknown authority {id}")));
     }
+    if native_drivers.keys().any(|id| drivers.contains_key(id)) {
+        return Err(Failure::invalid("an authority has more than one driver"));
+    }
     let plan = Plan::build(manifest).map_err(refused_input)?;
     let sessions = drivers
         .into_iter()
-        .map(|(id, driver)| (id, Reader(ReadSession::open(driver).map_err(Into::into))))
+        .map(|(id, driver)| (id, Reader(driver.observer())))
+        .chain(native_drivers.into_iter().map(|(id, driver)| {
+            let session = match driver {
+                crate::ConnectedDriver::Archive(driver) => driver
+                    .archive_codec(providers)
+                    .and_then(|codec| Observer::archive(&codec)),
+                crate::ConnectedDriver::Rest(connection) => {
+                    providers.configure_connection(&connection);
+                    Observer::rest(connection)
+                }
+                crate::ConnectedDriver::Tmsh(connection) => {
+                    Session::open_tmsh(&connection, Some(providers))
+                        .map(Observer::Tmsh)
+                        .map_err(Problem::from)
+                }
+            };
+            (id, Reader(session))
+        }))
         .collect();
     Ok(ConnectedEstate { plan, sessions })
 }
@@ -261,10 +216,15 @@ impl Backend for ConnectedBackend<'_> {
     }
 }
 
-fn deployment_blockers(input: Value) -> Result<Vec<DeployError>, Failure> {
+fn deployment_blockers(
+    input: Value,
+    native_drivers: BTreeMap<String, crate::ConnectedDriver>,
+    providers: &Providers,
+) -> Result<Vec<DeployError>, Failure> {
     let ConnectedPreview { manifest, drivers } = serde_json::from_value(input)?;
     let publication = manifest.publication.clone();
-    let ConnectedEstate { plan, sessions, .. } = connect_estate(manifest, drivers)?;
+    let ConnectedEstate { plan, sessions, .. } =
+        connect_estate(manifest, drivers, native_drivers, providers)?;
     let desired = plan
         .steps()
         .iter()
@@ -287,11 +247,27 @@ fn deployment_blockers(input: Value) -> Result<Vec<DeployError>, Failure> {
 }
 
 pub(crate) fn check_deployment(input: Value) -> Result<Value, Failure> {
-    deployment_blockers(input).map(deployment_check)
+    check_with_drivers(input, BTreeMap::new(), &Providers::in_memory())
 }
 
 pub(crate) fn deploy(input: Value) -> Result<Value, Failure> {
-    let blockers = deployment_blockers(input)?;
+    deploy_with_drivers(input, BTreeMap::new(), &Providers::in_memory())
+}
+
+pub(crate) fn check_with_drivers(
+    input: Value,
+    native_drivers: BTreeMap<String, crate::ConnectedDriver>,
+    providers: &Providers,
+) -> Result<Value, Failure> {
+    deployment_blockers(input, native_drivers, providers).map(deployment_check)
+}
+
+pub(crate) fn deploy_with_drivers(
+    input: Value,
+    native_drivers: BTreeMap<String, crate::ConnectedDriver>,
+    providers: &Providers,
+) -> Result<Value, Failure> {
+    let blockers = deployment_blockers(input, native_drivers, providers)?;
     let lines: Vec<_> = blockers
         .iter()
         .map(|blocker| Report::new(blocker).to_string())
@@ -303,7 +279,6 @@ pub(crate) fn deploy(input: Value) -> Result<Value, Failure> {
 mod tests {
     use super::*;
     use crate::invoke_value;
-    use bigip_control::http::{HeaderValue, Response};
 
     #[test]
     fn timing_requires_direct_rest_and_a_qualified_rule() {
@@ -343,66 +318,6 @@ mod tests {
         assert_eq!(error.code, Code::InvalidRequest);
     }
 
-    fn request(method: &str, route: &str, parameters: &Value, query: &Value) -> Value {
-        json!({"method":method, "route":route, "parameters":parameters,"query":query})
-    }
-
-    #[test]
-    fn inspect_binds_collection_and_resource_inputs() {
-        let collection: InspectInput = serde_json::from_value(request(
-            "GET",
-            "/mgmt/tm/ltm/virtual",
-            &json!([]),
-            &json!({"$select":"name,partition,destination,pool","$top":"10"}),
-        ))
-        .unwrap();
-        assert_eq!(
-            bind_route(&collection.route, &collection.parameters, &collection.query)
-                .unwrap()
-                .as_str(),
-            "/mgmt/tm/ltm/virtual?%24select=name%2Cpartition%2Cdestination%2Cpool&%24top=10"
-        );
-        let object: InspectInput = serde_json::from_value(request(
-            "GET",
-            "/mgmt/tm/ltm/virtual/{resource-id}",
-            &json!(["/Common/app/checkout"]),
-            &json!({}),
-        ))
-        .unwrap();
-        assert_eq!(
-            bind_route(&object.route, &object.parameters, &object.query)
-                .unwrap()
-                .as_str(),
-            "/mgmt/tm/ltm/virtual/~Common~app~checkout"
-        );
-    }
-
-    #[test]
-    fn inspect_rejects_mutations_and_uncatalogued_routes_without_opening_a_connection() {
-        for input in [
-            request("POST", "/mgmt/tm/ltm/virtual", &json!([]), &json!({})),
-            request(
-                "GET",
-                "https://another.invalid/mgmt/tm/ltm/virtual",
-                &json!([]),
-                &json!({}),
-            ),
-            request(
-                "GET",
-                "/mgmt/tm/ltm/virtual/{resource-id}",
-                &json!([]),
-                &json!({}),
-            ),
-        ] {
-            let mut input = input;
-            input["driver"] = json!({
-                "kind":"rest", "host":"test.invalid", "username":"reader", "password":"fixture",
-            });
-            let failure = invoke_value("rest_inspect", input).unwrap_err();
-            assert_eq!(failure.code, Code::InvalidRequest);
-        }
-    }
-
     #[test]
     fn a_driver_that_cannot_connect_blocks_only_its_own_authority() {
         let fixture: Value = serde_json::from_str(include_str!(
@@ -436,34 +351,12 @@ mod tests {
                 .iter()
                 .all(|row| row["id"]["authority"] == "dns")
         );
-    }
-
-    #[test]
-    fn inspect_preserves_native_status_headers_and_json_error_bodies() {
-        let response = Response::builder()
-            .status(400)
-            .header("content-type", "application/json")
-            .header("x-note", HeaderValue::from_bytes(b"caf\xe9").unwrap())
-            .body(br#"  {"code": 400, "message": "fixture response", "apiError": 7}  "#.to_vec())
-            .unwrap();
-        let result = inspection_result(&response);
-        assert_eq!(result["status"], 400);
-        assert_eq!(result["encoding"], "json");
-        assert_eq!(result["body"]["apiError"], 7);
-        assert_eq!(
-            base64::Engine::decode(
-                &base64::engine::general_purpose::STANDARD,
-                result["body_base64"].as_str().unwrap(),
-            )
-            .unwrap(),
-            *response.body()
-        );
-        assert_eq!(
-            result["headers"],
-            json!([
-                ["content-type", "application/json"],
-                ["x-note", "caf\u{e9}"]
-            ])
+        assert!(
+            diagnostics
+                .iter()
+                .all(|row| row["code"] == "bigip.read.failed"
+                    && row["class"] == "not-found"
+                    && row["delivery"] == "not-sent")
         );
     }
 }

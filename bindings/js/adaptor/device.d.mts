@@ -20,6 +20,39 @@ export interface LoadOptions {
   whole?: boolean;
 }
 
+/** Catalogue identity, including the full parent identity of a part. */
+export interface StatisticObject {
+  readonly kind: string;
+  readonly name: string | null;
+  readonly parent: StatisticObject | null;
+}
+
+export type StatisticValue = bigint | string | boolean | readonly StatisticValue[];
+
+export interface StatisticSample {
+  readonly object: StatisticObject;
+  readonly source: string;
+  readonly epoch: string | null;
+  readonly timeUnixNs: bigint | null;
+  readonly values: Readonly<Record<string, StatisticValue>>;
+}
+
+/** Device statistics and diagnostics for rows or values that could not be joined or decoded. */
+export interface Statistics {
+  readonly authority: string;
+  readonly samples: readonly StatisticSample[];
+  readonly unjoined: readonly {
+    readonly kind: string;
+    readonly keys: Readonly<Record<string, string>>;
+    readonly matches: readonly StatisticObject[];
+  }[];
+  readonly refused: readonly {
+    readonly object: StatisticObject;
+    readonly statistic: string;
+    readonly text: string;
+  }[];
+}
+
 /** A device of an adaptor. */
 export class Device {
   private constructor();
@@ -28,10 +61,14 @@ export class Device {
   key(kind: string, path: string): Key;
   /** Loads objects into an immutable view. */
   load(options: LoadOptions & WaitOptions): Promise<View>;
+  /** Reads statistics against a loaded view of this device, preserving integer values as bigint. */
+  statistics(view: View, kind: string, options?: WaitOptions): Promise<Statistics>;
   /** A transaction on the device. No I/O. */
   transaction(options?: TransactionOptions): Transaction;
   /** A transaction from the stored form of a preview. Qualify reads again. */
   restore(stored: StoredPreview | string): Transaction;
+  /** Drafts a Declarative API workload from JSON. No I/O. */
+  declaredWorkload(document: string, options: { owner: string; requestId?: string | null }): Transaction;
   /**
    * Records ownership claims of existing objects, with no change to their fields. All claims are written, or none.
    * @throws `NotFoundError` (`bigip.adopt.absent`), `StaleError` (`bigip.adopt.changed`) or `ConflictError`

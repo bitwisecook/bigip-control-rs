@@ -1,0 +1,171 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! Semantic edits of the device baseline.
+
+use std::collections::BTreeMap;
+
+use bigip_call::{Class, Problem};
+use bigip_object::{FieldState, ObjectRef, Observation, Origin, Presence, Value};
+
+use crate::{Change, Edit, FieldPath, Operation, Plan, Planner, blocker};
+
+pub mod extensions;
+pub mod first_contact;
+pub mod network;
+pub mod onboarding;
+pub mod software;
+pub mod software_boot;
+
+/// The kind that carries a module's resource provisioning.
+pub const PROVISION: &str = "sys/provision";
+
+/// A resource allocation level that does not require custom ratios.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ProvisionLevel {
+    /// The device allocates no resources to the module.
+    None,
+    /// The module receives only its minimum allocation.
+    Minimum,
+    /// The device can allocate additional resources after its minimum.
+    Nominal,
+    /// The device dedicates resources to the module.
+    Dedicated,
+}
+
+impl ProvisionLevel {
+    /// The word used by the device.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::None => "none",
+            Self::Minimum => "minimum",
+            Self::Nominal => "nominal",
+            Self::Dedicated => "dedicated",
+        }
+    }
+
+    /// Parses the provisioning level used by the device.
+    #[must_use]
+    pub fn parse(word: &str) -> Option<Self> {
+        match word {
+            "none" => Some(Self::None),
+            "minimum" => Some(Self::Minimum),
+            "nominal" => Some(Self::Nominal),
+            "dedicated" => Some(Self::Dedicated),
+            _ => None,
+        }
+    }
+}
+
+fn provisioning_level(value: &Value) -> Option<ProvisionLevel> {
+    let Value::Text(word) = value else {
+        return None;
+    };
+    ProvisionLevel::parse(word)
+}
+
+fn module_name(name: &str) -> bool {
+    !name.is_empty()
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+}
+
+/// A change to the provisioning level of an existing module.
+///
+/// # Errors
+/// `invalid` when the module is not a bare device module name.
+pub fn provision(module: &str, level: ProvisionLevel) -> Result<Edit, Problem> {
+    if !module_name(module) {
+        return Err(Problem::new(
+            Class::Invalid,
+            "bigip.key.invalid",
+            "provisioning needs a bare device module name",
+        ));
+    }
+    Ok(Edit::Set {
+        key: ObjectRef::new(PROVISION, &format!("/{module}")),
+        path: FieldPath::new(["level"]),
+        value: Value::from(level.as_str()),
+    })
+}
+
+fn module(key: &ObjectRef) -> Option<&str> {
+    if !key.kind.is(&bigip_object::Kind::new(PROVISION)) || key.parent.is_some() {
+        return None;
+    }
+    key.name
+        .as_deref()?
+        .strip_prefix('/')
+        .filter(|name| module_name(name))
+}
+
+fn check_provisioning(edit: &Edit) -> bool {
+    matches!(edit, Edit::Set { key, path, value }
+        if module(key).is_some()
+            && matches!(path.0.as_slice(), [field] if field.as_ref() == "level")
+            && provisioning_level(value).is_some())
+}
+
+/// The module and level of a provisioning operation that a codec may encode.
+#[must_use]
+pub fn provisioning(operation: &Operation) -> Option<(&str, ProvisionLevel)> {
+    let Change::Set(value) = &operation.change else {
+        return None;
+    };
+    if operation.field.as_deref() != Some("level") {
+        return None;
+    }
+    Some((module(&operation.target)?, provisioning_level(value)?))
+}
+
+pub(crate) fn plan_provisioning(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    edits: &[Edit],
+    edit: &Edit,
+) -> Plan {
+    let key = edit.key();
+    let blocked = |class, code, message| Plan {
+        blockers: vec![blocker(class, code, message, key)],
+        ..Plan::default()
+    };
+    if edits.len() != 1 || !check_provisioning(edit) {
+        return blocked(
+            Class::Invalid,
+            "bigip.preview.path",
+            "a provisioning transaction changes the level of one module by itself".into(),
+        );
+    }
+    if baselines.get(key).is_some_and(|observation| {
+        observation.presence == Presence::Present
+            && !matches!(
+                observation.field("level"),
+                FieldState::Known {
+                    origin: Origin::Explicit,
+                    ..
+                }
+            )
+    }) {
+        return blocked(
+            Class::Stale,
+            "bigip.preview.incomplete-baseline",
+            format!("{key} did not report its provisioning level"),
+        );
+    }
+    let mut planner = Planner {
+        baselines,
+        plan: Plan::default(),
+    };
+    planner.edit(edit);
+    for operation in &mut planner.plan.operations {
+        operation.inverse = Change::Irreversible;
+        planner.plan.irreversible.push(blocker(
+            Class::Invalid,
+            "bigip.preview.irreversible",
+            format!("{key} changes device resource allocation and can save configuration, restart services or interrupt contact; restoring the level does not undo those effects"),
+            key,
+        ));
+    }
+    planner.plan
+}

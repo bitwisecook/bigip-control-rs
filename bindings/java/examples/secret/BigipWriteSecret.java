@@ -4,15 +4,12 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
-import java.util.Locale;
 import java.util.Optional;
 import io.github.bitwisecook.bigip.secret.ChainSecretResolver;
 import io.github.bitwisecook.bigip.secret.EnvSecretResolver;
-import io.github.bitwisecook.bigip.adaptor.ReadSession;
-import io.github.bitwisecook.bigip.secret.SecretException;
+import io.github.bitwisecook.bigip.errors.BigipException;
 import io.github.bitwisecook.bigip.secret.SecretLookup;
 import io.github.bitwisecook.bigip.secret.SecretResolver;
-import io.github.bitwisecook.bigip.secret.SecretToken;
 import io.github.bitwisecook.bigip.secret.SecretValue;
 
 /** Writes a secret to one field of an object, and makes sure that the device encrypted it. */
@@ -37,23 +34,17 @@ public class BigipWriteSecret {
         return value;
     }
 
-    public static void main(String[] args) throws IOException, InterruptedException {
+    public static void main(String[] args) throws Exception {
         if (args.length != 4) {
             System.err.println("usage: BigipWriteSecret COMPONENT OBJECT FIELD SECRET");
             System.exit(2);
         }
-        var host = required("BIGIP_HOST");
-        var port = Integer.parseInt(System.getenv().getOrDefault("BIGIP_REST_PORT", "443"));
-        boolean verify = !(host.equals("127.0.0.1") && "1".equals(System.getenv("BIGIP_REST_TEST_INSECURE")));
-        // The secret checkout-probe is in SHOP_CHECKOUT_PROBE, or in a file with that name.
         var secrets = new ChainSecretResolver(new EnvSecretResolver("SHOP_"),
             new DirectorySecretResolver(Path.of(required("SECRETS_DIRECTORY"))));
-        try (var session = ReadSession.openRest(host, required("BIGIP_USERNAME"), required("BIGIP_PASSWORD"),
-                port, verify, secrets)) {
-            var state = session.writeSecret(args[0], args[1], args[2], SecretToken.named(args[3]));
-            System.out.printf("%s of %s %s: %s%n", args[2], args[0], args[1], state.name().toLowerCase(Locale.ROOT));
-        } catch (SecretException error) {
-            System.err.println(error.reason().name().toLowerCase(Locale.ROOT) + ": " + error.getMessage());
+        try {
+            BigipDriver.write(BigipDriver.connect(), secrets, args[0], args[1], args[2], args[3]);
+        } catch (BigipException error) {
+            System.err.println(error.code() + ": cannot complete the secret transaction");
             System.exit(1);
         }
     }

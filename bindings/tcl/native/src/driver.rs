@@ -6,11 +6,12 @@
 use std::{ffi::c_void, thread};
 
 use bigip_control::{
+    Call, Class, Delivery, Problem,
     http::{
-        Request, Response, StatusCode,
+        Method, StatusCode, Uri,
         header::{HeaderName, HeaderValue},
     },
-    transport::{Error, Transport},
+    transport::{HttpExchange, HttpReply, HttpRequest},
 };
 use bigip_control_protocol::Failure;
 
@@ -21,7 +22,7 @@ pub(crate) type SendFunction = unsafe extern "C" fn(*mut c_void, View, &mut Answ
 
 /// The place for an answer. An error is the text from the binding, and not the
 /// text of the error in the command, because that can repeat a request.
-pub(crate) struct Answer(Result<Response<Vec<u8>>, String>);
+pub(crate) struct Answer(Result<HttpReply, String>);
 
 pub(crate) struct Command {
     send: SendFunction,
@@ -49,49 +50,73 @@ impl Command {
     }
 }
 
-impl Transport for Command {
+impl HttpExchange for Command {
     fn protects_secrets(&self) -> bool {
         self.verifies
     }
 
-    fn send(&self, request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, Error> {
+    fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        call.check()?;
         if thread::current().id() != self.thread {
-            return Err(Error::Other("a Tcl driver works only in its thread".into()));
+            return Err(Problem::new(
+                Class::Unavailable,
+                "bigip.driver.failed",
+                "a Tcl driver works only in its thread",
+            ));
         }
+        let invalid = || {
+            Problem::new(
+                Class::Invalid,
+                "bigip.transport.request",
+                "invalid HTTP request",
+            )
+        };
+        let method = Method::from_bytes(request.method.as_bytes()).map_err(|_| invalid())?;
+        let target: Uri = request.path.parse().map_err(|_| invalid())?;
         let mut message = Reply::default();
         message.push(DICT, 4);
         message.text(TEXT, "method");
-        message.text(TEXT, request.method().as_str());
+        message.text(TEXT, method.as_str());
         message.text(TEXT, "target");
-        message.text(TEXT, &request.uri().to_string());
+        message.text(TEXT, &target.to_string());
         message.text(TEXT, "headers");
-        message.push(LIST, request.headers().len() * 2);
-        for (name, value) in request.headers() {
-            let value = value
-                .to_str()
-                .map_err(|error| Error::Request(Box::new(error)))?;
+        message.push(LIST, request.headers.len() * 2);
+        for (name, value) in &request.headers {
+            let name = HeaderName::from_bytes(name.as_bytes()).map_err(|_| invalid())?;
+            let bytes: Vec<_> = value
+                .chars()
+                .map(u8::try_from)
+                .collect::<Result<_, _>>()
+                .map_err(|_| invalid())?;
+            HeaderValue::from_bytes(&bytes).map_err(|_| invalid())?;
             message.text(TEXT, name.as_str());
             message.text(TEXT, value);
         }
         message.text(TEXT, "body");
-        message.data(BYTES, request.body());
+        message.data(BYTES, &request.body);
 
         let mut answer = Answer(Err("the command of the driver gave no answer".into()));
         // SAFETY: this is the thread of `new`, and its caller promises the rest.
         unsafe { (self.send)(self.context, message.view(), &mut answer) };
-        answer.0.map_err(|reason| Error::Other(reason.into()))
+        answer.0.map_err(|reason| {
+            Problem::new(Class::Unavailable, "bigip.driver.failed", reason)
+                .delivered(Delivery::MaybeDelivered)
+        })
     }
 }
 
 /// Reads the status, the body, and then each header as a name and a value.
-fn response(tokens: &[Token], bytes: &[u8]) -> Result<Response<Vec<u8>>, Failure> {
+fn response(tokens: &[Token], bytes: &[u8]) -> Result<HttpReply, Failure> {
     let refused = || invalid("the answer of the driver is not correct");
     let [status, body, headers @ ..] = tokens else {
         return Err(refused());
     };
-    let mut response = Response::new(data(*body, bytes)?.to_vec());
-    *response.status_mut() =
-        StatusCode::from_bytes(data(*status, bytes)?).map_err(|_| refused())?;
+    let status = StatusCode::from_bytes(data(*status, bytes)?).map_err(|_| refused())?;
+    let mut response = HttpReply {
+        status: status.as_u16(),
+        headers: vec![],
+        body: data(*body, bytes)?.to_vec(),
+    };
     for pair in headers.chunks(2) {
         let [name, value] = pair else {
             return Err(refused());
@@ -102,8 +127,11 @@ fn response(tokens: &[Token], bytes: &[u8]) -> Result<Response<Vec<u8>>, Failure
             .chars()
             .map(|character| u8::try_from(character).map_err(|_| refused()))
             .collect::<Result<_, _>>()?;
-        let value = HeaderValue::from_bytes(&value).map_err(|_| refused())?;
-        response.headers_mut().append(name, value);
+        HeaderValue::from_bytes(&value).map_err(|_| refused())?;
+        response.headers.push((
+            name.as_str().into(),
+            value.into_iter().map(char::from).collect(),
+        ));
     }
     Ok(response)
 }

@@ -10,6 +10,11 @@
 //! pool member in place, but the conflict key is still the pool.
 
 use bigip_call::{Call, Class, Delivery, Problem};
+mod projected;
+
+#[doc(hidden)]
+pub use projected::{managed_output, managed_read};
+
 use std::fmt::Write as _;
 
 use bigip_conf_tree::objects::{quote, read_objects};
@@ -25,11 +30,18 @@ use crate::port::{
 };
 use crate::{Batch, DeviceIdentity, Native, ReadPlan, Source};
 
+mod network;
+mod software;
+mod software_boot;
+
 /// The route of a fenced `cli transaction`.
 pub const ROUTE: &str = "route:tmsh-transaction:1";
 
 /// The route of a merge from tmsh input: atomic, without a fence.
 pub const MERGE_ROUTE: &str = "route:tmsh-merge:1";
+
+/// The device-wide provisioning command outside a configuration transaction.
+pub const PROVISION_ROUTE: &str = "route:tmsh-provision:1";
 /// The message ID of "already exists".
 const EXISTS: &str = crate::EXISTS_ID;
 
@@ -175,6 +187,104 @@ impl<C: TmshCarrier> crate::codec::zonerunner::Shell for ViaTmsh<'_, C> {
 }
 
 impl<C: TmshCarrier> TmshCodec<C> {
+    fn submit_merge(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        recorder: &dyn Recorder,
+        stanza: &str,
+    ) -> Outcome {
+        let receipt = Receipt::Merge {
+            objects: vec![unit.key.clone()],
+            sent: true,
+        };
+        if let Err(cause) = recorder.receipt(attempt, &receipt) {
+            return Outcome::NotCommitted {
+                proof: Proof::NotSent,
+                cause,
+            };
+        }
+        match self.driver.merge(call, stanza) {
+            Ok(_) => crate::port::verify(self, call, unit, attempt),
+            Err(cause) if cause.delivery == Delivery::NotSent => Outcome::NotCommitted {
+                proof: Proof::NotSent,
+                cause,
+            },
+            // A merge has no fence: the readback tells whether it applied.
+            Err(cause) if cause.delivery == Delivery::MaybeDelivered => Outcome::InDoubt {
+                next_check: next_check(),
+                receipt: Some(receipt),
+                cause,
+            },
+            Err(problem) => Outcome::Refused {
+                step: None,
+                problem,
+            },
+        }
+    }
+
+    fn read_named(&self, call: &Call, key: &ObjectRef, batch: &mut Batch) -> Result<(), Problem> {
+        if key.kind.path() == bigip_planner::baseline::network::KIND {
+            return self.read_network_into(call, key, batch);
+        }
+        if key.kind.path() == bigip_planner::baseline::software::KIND {
+            return self.read_software_into(call, key, batch);
+        }
+        if key.kind.path() == bigip_planner::baseline::software_boot::KIND {
+            return self.read_software_boot_into(call, key, batch);
+        }
+        let provisioning = key.kind.path() == bigip_planner::baseline::PROVISION;
+        let name = key.name.as_deref().map(|name| {
+            quote(if provisioning {
+                name.trim_start_matches('/')
+            } else {
+                name
+            })
+        });
+        match self.driver.list(call, key.kind.as_str(), name.as_deref()) {
+            Ok(text) => {
+                // The driver runs `cd /` first, so a short name is relative
+                // to the root folder.
+                let one = read_text(
+                    &text,
+                    "/",
+                    &ReadPlan {
+                        names: vec![key.clone()],
+                        ..ReadPlan::default()
+                    },
+                    "tmsh",
+                );
+                batch.complete &= one.complete;
+                let epoch = if provisioning {
+                    None
+                } else {
+                    Some(self.epoch(call, key)?)
+                };
+                batch
+                    .inputs
+                    .extend(one.inputs.into_iter().map(|native| crate::Native {
+                        revision: epoch,
+                        ..native
+                    }));
+                for absent in one.absent {
+                    if let Some(epoch) = epoch {
+                        batch.epochs.insert(absent.clone(), epoch);
+                    }
+                    batch.absent.push(absent);
+                }
+            }
+            Err(problem) if problem.class == Class::NotFound => {
+                if !provisioning {
+                    batch.epochs.insert(key.clone(), self.epoch(call, key)?);
+                }
+                batch.absent.push(key.clone());
+            }
+            Err(problem) => return Err(problem),
+        }
+        Ok(())
+    }
+
     /// The copies that the data group of generations of a copy names.
     fn generations(&self, call: &Call, copy: &ObjectRef) -> Result<Vec<String>, Problem> {
         let (partition, group) = crate::copy::generation_place(copy);
@@ -323,7 +433,177 @@ impl<C: TmshCarrier> TmshCodec<C> {
     }
 }
 
+fn lx_kind(kind: &Kind) -> bool {
+    matches!(
+        kind.path().as_str(),
+        bigip_planner::baseline::extensions::KIND | bigip_application::iapps_lx::KIND
+    )
+}
+
+impl<C: TmshCarrier> crate::baseline::ha::GroupWriter for TmshCodec<C> {
+    fn push(&self, call: &Call, group: &str) -> Result<(), Problem> {
+        crate::baseline::ha::validate_group(group)?;
+        if !self.driver.carrier().protects_replies() {
+            return Err(Problem::new(
+                Class::Integrity,
+                "bigip.connection.carrier",
+                "a ConfigSync push requires protected device replies",
+            ));
+        }
+        let reply = self.driver.run(
+            call,
+            &TmshRequest {
+                command: Some(format!("run /cm config-sync to-group {}", quote(group))),
+                input: None,
+                secret: false,
+            },
+            bigip_call::RetryClass::Once,
+        )?;
+        if reply.exit != Some(0) || !reply.stdout.trim().is_empty() {
+            return Err(Problem::new(
+                Class::Unavailable,
+                "bigip.commit.unknown",
+                "the ConfigSync command did not return its expected acknowledgement",
+            )
+            .delivered(Delivery::MaybeDelivered));
+        }
+        Ok(())
+    }
+}
+
 impl<C: TmshCarrier> Source for TmshCodec<C> {
+    fn traffic_group(
+        &self,
+        call: &Call,
+        group: &str,
+    ) -> Result<Option<crate::baseline::ha::TrafficStatus>, Problem> {
+        if !self.driver.carrier().protects_replies() {
+            return Err(Problem::new(
+                Class::Integrity,
+                "bigip.connection.carrier",
+                "traffic-group evidence requires protected device replies",
+            ));
+        }
+        crate::baseline::ha::validate_group(group)?;
+        let reply = self.driver.run(
+            call,
+            &TmshRequest {
+                command: Some(format!(
+                    "cd / ; show cm traffic-group {} field-fmt",
+                    quote(group)
+                )),
+                input: None,
+                secret: false,
+            },
+            crate::steps::TMSH_READ.class,
+        )?;
+        crate::baseline::ha::traffic_status(group, &reply.stdout).map(Some)
+    }
+
+    fn config_sync_writer(&self) -> Option<&dyn crate::baseline::ha::GroupWriter> {
+        self.driver.carrier().protects_replies().then_some(self)
+    }
+
+    fn config_sync_group(
+        &self,
+        call: &Call,
+        group: &str,
+    ) -> Result<Option<crate::baseline::ha::GroupStatus>, Problem> {
+        use crate::baseline::ha;
+        use crate::codec::zonerunner::Shell as _;
+
+        if !self.driver.carrier().protects_replies() {
+            return Err(Problem::new(
+                Class::Integrity,
+                "bigip.connection.carrier",
+                "ConfigSync evidence requires protected device replies",
+            ));
+        }
+        let reply = ViaTmsh(&self.driver).sh(
+            call,
+            "/usr/bin/python -Es -",
+            Some(include_str!("tmsh/ha.py")),
+            crate::steps::TMSH_READ.class,
+        )?;
+        if reply.exit != Some(0) || !reply.stderr.is_empty() {
+            return Err(ha::incomplete());
+        }
+        ha::decode(group, &reply.stdout).map(Some)
+    }
+
+    fn license_status(
+        &self,
+        call: &Call,
+    ) -> Result<Option<crate::baseline::LicenseStatus>, Problem> {
+        use crate::baseline::license;
+
+        if !self.driver.carrier().protects_replies() {
+            return Err(license::needs_protected_reply());
+        }
+        match self.driver.run(
+            call,
+            &TmshRequest {
+                command: Some("show /sys license field-fmt".into()),
+                input: None,
+                secret: false,
+            },
+            crate::steps::TMSH_READ.class,
+        ) {
+            Ok(reply) => Ok(Some(license::from_tmsh(&reply.stdout))),
+            Err(error) if license::not_loaded(&error) => {
+                Ok(Some(crate::baseline::LicenseStatus::default()))
+            }
+            Err(error) => Err(license::read_error(&error)),
+        }
+    }
+
+    fn read_statistics(
+        &self,
+        call: &Call,
+        view: &crate::View,
+        kind: &Kind,
+    ) -> Result<Option<crate::stats::Joined>, Problem> {
+        use crate::stats::{self, Driver, Reading};
+        let route = Driver::Tmsh;
+        if !stats::supports(route, kind) {
+            return Ok(None);
+        }
+        stats::read_tmsh(call, &self.driver, view, kind, &Reading::live(route)).map(Some)
+    }
+
+    fn baseline_readiness(
+        &self,
+        call: &Call,
+    ) -> Result<Option<crate::baseline::Readiness>, Problem> {
+        let show = |command: &str| {
+            self.driver.run(
+                call,
+                &TmshRequest {
+                    command: Some(command.into()),
+                    input: None,
+                    secret: false,
+                },
+                crate::steps::TMSH_READ.class,
+            )
+        };
+        let mcp = tmsh::show::pretty(&show("show /sys mcp-state")?.stdout);
+        let ready = tmsh::show::field_fmt(&show("show /sys ready field-fmt")?.stdout);
+        let flag = |name| match ready.field(name).filter(|_| ready.complete) {
+            Some("yes") => Some(true),
+            Some("no") => Some(false),
+            _ => None,
+        };
+        Ok(Some(crate::baseline::Readiness {
+            mcp_phase: mcp
+                .field("Running Phase")
+                .filter(|phase| !phase.is_empty())
+                .map(str::to_owned),
+            config: flag("config-ready"),
+            license: flag("license-ready"),
+            provision: flag("provision-ready"),
+        }))
+    }
+
     fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
         let reply = self.driver.run(
             call,
@@ -347,6 +627,13 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
     }
 
     fn read(&self, call: &Call, plan: &ReadPlan) -> Result<Batch, Problem> {
+        if plan.names.iter().any(|key| lx_kind(&key.kind)) || plan.kinds.iter().any(lx_kind) {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.preview.opaque",
+                "iApps LX requires an iControl REST source",
+            ));
+        }
         let mut batch = Batch {
             inputs: vec![],
             absent: vec![],
@@ -384,39 +671,8 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             }
         }
         for key in names {
-            let name = key.name.as_deref().map(quote);
-            match self.driver.list(call, key.kind.as_str(), name.as_deref()) {
-                Ok(text) => {
-                    // The driver runs `cd /` first, so a short name is relative
-                    // to the root folder.
-                    let one = read_text(
-                        &text,
-                        "/",
-                        &ReadPlan {
-                            names: vec![key.clone()],
-                            ..ReadPlan::default()
-                        },
-                        "tmsh",
-                    );
-                    batch.complete &= one.complete;
-                    let epoch = self.epoch(call, key)?;
-                    batch
-                        .inputs
-                        .extend(one.inputs.into_iter().map(|native| crate::Native {
-                            revision: Some(epoch),
-                            ..native
-                        }));
-                    for absent in one.absent {
-                        batch.epochs.insert(absent.clone(), epoch);
-                        batch.absent.push(absent);
-                    }
-                }
-                Err(problem) if problem.class == Class::NotFound => {
-                    batch.epochs.insert(key.clone(), self.epoch(call, key)?);
-                    batch.absent.push(key.clone());
-                }
-                Err(problem) => return Err(problem.operation("adaptor.load")),
-            }
+            self.read_named(call, key, &mut batch)
+                .map_err(|problem| problem.operation("adaptor.load"))?;
         }
         for kind in plan
             .kinds
@@ -770,6 +1026,58 @@ fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Pro
     Ok(out)
 }
 
+fn provisioning_step(op: &Operation) -> Option<Step> {
+    let (module, level) = bigip_planner::baseline::provisioning(op)?;
+    Some(Step::Tmsh {
+        command: format!("modify /sys provision {module} level {}", level.as_str()),
+    })
+}
+
+fn provision_unit(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
+    let [op] = change.operations.as_slice() else {
+        return Err(provisioning_unsupported());
+    };
+    let step = provisioning_step(op).ok_or_else(provisioning_unsupported)?;
+    let object = change
+        .baselines
+        .iter()
+        .find(|object| object.key == op.target)
+        .ok_or_else(|| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.units.baseline",
+                format!("{} has no provisioning baseline", op.target),
+            )
+        })?;
+    Ok(vec![Unit {
+        key: op.target.clone(),
+        route: PROVISION_ROUTE.into(),
+        guarantee: Guarantee::PerStep,
+        baseline: object.provenance.revision,
+        baseline_digest: crate::port::baseline_digest(object),
+        fence: String::new(),
+        guard: vec![],
+        joined: vec![],
+        steps: vec![step],
+        footprint: vec!["device.provisioning".into()],
+        expect: vec![expect(op)],
+        needs: vec![Need {
+            kind: bigip_planner::baseline::PROVISION.into(),
+            operation: "set-field".into(),
+            route: PROVISION_ROUTE.into(),
+        }],
+        operations: vec![op.clone()],
+    }])
+}
+
+fn provisioning_unsupported() -> Problem {
+    Problem::new(
+        Class::Unsupported,
+        "bigip.units.driver",
+        "the provisioning route changes the level of one module by itself",
+    )
+}
+
 /// The units of a change through tmsh: one for each object that the device
 /// stores, with a fence.
 ///
@@ -777,6 +1085,13 @@ fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Pro
 /// `invalid` for an operation on an object without a baseline, and
 /// `unsupported` for a change that the tmsh codec does not write.
 pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
+    if change
+        .operations
+        .iter()
+        .any(|op| op.target.kind.path() == bigip_planner::baseline::PROVISION)
+    {
+        return provision_unit(change);
+    }
     let mut owners: Vec<&ObjectRef> = Vec::new();
     for op in &change.operations {
         if !owners.contains(&op.owner()) {
@@ -1112,6 +1427,109 @@ fn fence_record(text: &str) -> Option<(String, String)> {
     records(text).into_iter().next()
 }
 
+impl<C: TmshCarrier> TmshCodec<C> {
+    fn provision_ready(&self, call: &Call) -> Result<(), Problem> {
+        let ready = self.baseline_readiness(call)?;
+        if ready.is_some_and(|state| {
+            state.mcp_phase.as_deref() == Some("running") && state.provision == Some(true)
+        }) {
+            return Ok(());
+        }
+        Err(Problem::new(
+            Class::Unavailable,
+            "bigip.commit.unknown",
+            "the device has not reported readiness for provisioning",
+        ))
+    }
+
+    fn provision_submit(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        recorder: &dyn Recorder,
+    ) -> Outcome {
+        let not_sent = |cause| Outcome::NotCommitted {
+            proof: Proof::NotSent,
+            cause,
+        };
+        if let Some(refused) = crate::port::unguarded(unit) {
+            return refused;
+        }
+        let [op] = unit.operations.as_slice() else {
+            return not_sent(provisioning_unsupported());
+        };
+        let Some(Step::Tmsh { command }) = provisioning_step(op) else {
+            return not_sent(provisioning_unsupported());
+        };
+        if unit.key != op.target
+            || unit.steps
+                != [Step::Tmsh {
+                    command: command.clone(),
+                }]
+        {
+            return not_sent(provisioning_unsupported());
+        }
+        if let Err(cause) = self.provision_ready(call) {
+            return not_sent(cause);
+        }
+        let current = match crate::read_codec(
+            call,
+            "provisioning",
+            self,
+            &crate::Read::keys([unit.key.clone()]),
+        ) {
+            Ok(current) => current,
+            Err(cause) => return not_sent(cause),
+        };
+        if current
+            .observation(&unit.key)
+            .is_none_or(|object| crate::port::baseline_digest(object) != unit.baseline_digest)
+        {
+            return Outcome::NotCommitted {
+                proof: Proof::Stale,
+                cause: Problem::new(
+                    Class::Stale,
+                    "bigip.preview.changed",
+                    "the provisioning baseline changed before submission",
+                )
+                .target(unit.key.to_string()),
+            };
+        }
+        let receipt = Receipt::Single {
+            step: 1,
+            sent: true,
+        };
+        if let Err(cause) = recorder.receipt(attempt, &receipt) {
+            return not_sent(cause);
+        }
+        let request = TmshRequest {
+            command: Some(command),
+            input: None,
+            secret: false,
+        };
+        let doubt = |cause: Problem| Outcome::InDoubt {
+            next_check: next_check(),
+            receipt: Some(receipt.clone()),
+            cause: cause.delivered(Delivery::MaybeDelivered),
+        };
+        match self
+            .driver
+            .run(call, &request, bigip_call::RetryClass::Once)
+        {
+            Err(cause) if cause.delivery == Delivery::NotSent => not_sent(cause),
+            Err(cause) => doubt(cause),
+            Ok(_) => match self.provision_ready(call) {
+                Ok(()) => match crate::port::verify(self, call, unit, attempt) {
+                    Outcome::InDoubt { cause, .. } => doubt(cause),
+                    outcome => outcome,
+                },
+                Err(cause) => doubt(cause),
+            },
+        }
+    }
+}
+
 impl<C: TmshCarrier> Transactions for TmshCodec<C> {
     fn lock(
         &self,
@@ -1173,7 +1591,15 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
     }
 
     fn owns(&self, unit: &Unit) -> bool {
-        let tmsh = [ROUTE, MERGE_ROUTE, crate::copy::GENERATION_ROUTE];
+        let tmsh = [
+            ROUTE,
+            MERGE_ROUTE,
+            PROVISION_ROUTE,
+            bigip_planner::baseline::software::ROUTE,
+            bigip_planner::baseline::software_boot::ROUTE,
+            bigip_planner::baseline::network::ROUTE,
+            crate::copy::GENERATION_ROUTE,
+        ];
         let waf = [crate::codec::asm::ROUTE, crate::copy::WAF_COPY_ROUTE];
         let route = unit.route.as_str();
         (tmsh.contains(&route) && !unit.steps.iter().any(|s| matches!(s, Step::Rest { .. })))
@@ -1183,6 +1609,78 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
     }
 
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
+        if change
+            .operations
+            .iter()
+            .any(|op| op.target.kind.path() == bigip_planner::baseline::software_boot::KIND)
+        {
+            return self.software_boot_units(change);
+        }
+        if change
+            .operations
+            .iter()
+            .any(|op| op.target.kind.path() == bigip_planner::baseline::network::KIND)
+        {
+            return network::units(change);
+        }
+        if change
+            .operations
+            .iter()
+            .any(|op| op.target.kind.path() == bigip_planner::baseline::software::KIND)
+        {
+            return software::units(change);
+        }
+        if change
+            .operations
+            .iter()
+            .any(|op| op.target.kind.path() == bigip_planner::baseline::PROVISION)
+        {
+            return provision_unit(change);
+        }
+        if change
+            .operations
+            .iter()
+            .any(|op| op.target.kind.path() == bigip_planner::baseline::onboarding::KIND)
+        {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.preview.opaque",
+                "Declarative Onboarding requires an iControl REST source",
+            ));
+        }
+        if change
+            .operations
+            .iter()
+            .any(|op| crate::codec::iapps::is_iapp_kind(&op.target.kind))
+        {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.preview.opaque",
+                "classic iApps engines require an iControl REST source",
+            ));
+        }
+        if change
+            .operations
+            .iter()
+            .any(|op| op.target.kind.path() == bigip_planner::baseline::extensions::KIND)
+        {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.preview.opaque",
+                "iApps LX package management requires an iControl REST source",
+            ));
+        }
+        if change
+            .operations
+            .iter()
+            .any(|op| op.target.kind.path() == bigip_application::iapps_lx::KIND)
+        {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.preview.opaque",
+                "iApps LX workload changes require an iControl REST source",
+            ));
+        }
         let (tmui, rest) =
             crate::codec::rest::split_by(change, |key| crate::codec::tmui::is_tmui(&key.kind));
         if self.tmui.is_none() {
@@ -1213,6 +1711,18 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         attempt: &str,
         recorder: &dyn Recorder,
     ) -> Outcome {
+        if unit.route == PROVISION_ROUTE {
+            return self.provision_submit(call, unit, attempt, recorder);
+        }
+        if unit.route == bigip_planner::baseline::software_boot::ROUTE {
+            return self.submit_software_boot(call, unit, attempt, recorder);
+        }
+        if unit.route == bigip_planner::baseline::software::ROUTE {
+            return self.submit_software(call, unit, attempt, recorder);
+        }
+        if unit.route == bigip_planner::baseline::network::ROUTE {
+            return self.submit_network(call, unit, attempt, recorder);
+        }
         if crate::codec::zonerunner::owns(unit) {
             return self.zonerunner(|zr| zr.submit(call, unit, attempt, recorder, self));
         }
@@ -1238,34 +1748,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
             };
         }
         if let [Step::TmshMerge { stanza }] = unit.steps.as_slice() {
-            let receipt = Receipt::Merge {
-                objects: vec![unit.key.clone()],
-                sent: true,
-            };
-            if let Err(cause) = recorder.receipt(attempt, &receipt) {
-                return Outcome::NotCommitted {
-                    proof: Proof::NotSent,
-                    cause,
-                };
-            }
-            return match self.driver.merge(call, stanza) {
-                Ok(_) => crate::port::verify(self, call, unit, attempt),
-                Err(cause) if cause.delivery == Delivery::NotSent => Outcome::NotCommitted {
-                    proof: Proof::NotSent,
-                    cause,
-                },
-                // A merge has no fence: the readback of the whole object
-                // tells whether it applied.
-                Err(cause) if cause.delivery == Delivery::MaybeDelivered => Outcome::InDoubt {
-                    next_check: next_check(),
-                    receipt: Some(receipt),
-                    cause,
-                },
-                Err(problem) => Outcome::Refused {
-                    step: None,
-                    problem,
-                },
-            };
+            return self.submit_merge(call, unit, attempt, recorder, stanza);
         }
         // The input goes as one piece, so the `submit` line is possibly sent
         // as soon as any of it is.
@@ -1326,6 +1809,15 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         attempt: &str,
         receipt: Option<&Receipt>,
     ) -> Outcome {
+        if unit.route == bigip_planner::baseline::software_boot::ROUTE {
+            return self.resolve_software_boot(call, unit, attempt, receipt);
+        }
+        if unit.route == bigip_planner::baseline::software::ROUTE {
+            return self.resolve_software(call, unit, attempt, receipt);
+        }
+        if unit.route == bigip_planner::baseline::network::ROUTE {
+            return self.resolve_network(call, unit, attempt, receipt);
+        }
         if crate::codec::zonerunner::owns(unit) {
             return self.zonerunner(|zr| zr.resolve(call, unit, attempt, self));
         }
@@ -1360,6 +1852,30 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
                 ),
             );
         }
+        if unit.route == PROVISION_ROUTE {
+            let result = match self.provision_ready(call) {
+                Ok(()) => {
+                    crate::audit::audit(self, call, unit, attempt, crate::audit::Settled::Unfenced)
+                }
+                Err(cause) => Outcome::InDoubt {
+                    receipt: None,
+                    next_check: next_check(),
+                    cause: cause.delivered(Delivery::MaybeDelivered),
+                },
+            };
+            return match result {
+                // Readback proves the desired level, but cannot attribute it to a command.
+                Outcome::Committed { readback, .. } => Outcome::Satisfied { readback },
+                Outcome::InDoubt {
+                    next_check, cause, ..
+                } => Outcome::InDoubt {
+                    receipt: receipt.cloned(),
+                    next_check,
+                    cause,
+                },
+                outcome => outcome,
+            };
+        }
         if matches!(receipt, Some(Receipt::Merge { .. })) || unit.route == MERGE_ROUTE {
             // A merge has no fence: the readback alone tells whether it
             // applied.
@@ -1375,12 +1891,45 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
     }
 
     fn fence_epoch(&self, call: &Call, key: &ObjectRef) -> Result<Option<u64>, Problem> {
+        if matches!(
+            key.kind.path().as_str(),
+            bigip_planner::baseline::PROVISION
+                | bigip_planner::baseline::software::KIND
+                | bigip_planner::baseline::software_boot::KIND
+                | bigip_planner::baseline::network::KIND
+        ) {
+            return Ok(None);
+        }
         self.epoch(call, key).map(Some)
     }
 
-    fn revoke(&self, call: &Call, unit: &Unit, _receipt: Option<&Receipt>) -> Result<(), Problem> {
+    fn revoke(&self, call: &Call, unit: &Unit, receipt: Option<&Receipt>) -> Result<(), Problem> {
+        if unit.route == bigip_planner::baseline::network::ROUTE
+            && receipt.is_some_and(Receipt::sent)
+        {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.preview.opaque",
+                "an appliance DNS or NTP change cannot be revoked by this route",
+            ));
+        }
         if crate::codec::zonerunner::owns(unit) {
             return self.zonerunner(|zr| zr.revoke(call, unit));
+        }
+        if matches!(
+            unit.route.as_str(),
+            bigip_planner::baseline::software::ROUTE
+                | bigip_planner::baseline::software_boot::ROUTE
+        ) && receipt.is_some_and(Receipt::sent)
+        {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.preview.opaque",
+                "an appliance software install or reboot cannot be revoked by this route",
+            ));
+        }
+        if unit.route == PROVISION_ROUTE && receipt.is_some_and(Receipt::sent) {
+            return Err(provisioning_unsupported());
         }
         // A `cli transaction` whose session closed before `submit` is gone.
         Ok(())

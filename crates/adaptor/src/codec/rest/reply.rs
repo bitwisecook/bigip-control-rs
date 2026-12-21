@@ -51,7 +51,16 @@ pub fn read_object(kind: &Kind, item: &Value, schema: &Schema) -> Result<Input, 
     let name = name
         .and_then(Value::as_str)
         .ok_or_else(|| ReplyError::NoName(kind.clone()))?;
-    let mut input = Input::new(kind.clone(), name);
+    let mut input = if kind.path() == bigip_planner::baseline::PROVISION && !name.starts_with('/') {
+        Input::new(kind.clone(), &format!("/{name}"))
+    } else {
+        Input::new(kind.clone(), name)
+    };
+    if let Some(owner) = fields.get("appService").and_then(Value::as_str) {
+        input
+            .words
+            .insert(bigip_planner::iapps::OWNER.into(), owner.into());
+    }
     let empty = KindSchema::new(kind.as_str());
     let known = schema.get(kind).unwrap_or(&empty);
     let mut used = vec![];

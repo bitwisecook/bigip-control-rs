@@ -168,11 +168,12 @@ name = "bigip-adaptor"
 version = "0.1.0"
 dependencies = [
  "base64",
+ "bigip-application",
+ "bigip-archive",
  "bigip-call",
  "bigip-catalogue",
  "bigip-conf-tree",
  "bigip-driver-archive",
- "bigip-driver-declared",
  "bigip-driver-rest",
  "bigip-driver-tmctl",
  "bigip-driver-tmsh",
@@ -180,6 +181,7 @@ dependencies = [
  "bigip-driver-tmui",
  "bigip-object",
  "bigip-planner",
+ "bigip-profiler",
  "bigip-secrets",
  "bigip-transport",
  "bigip-transport-file",
@@ -192,12 +194,26 @@ dependencies = [
  "httparse",
  "percent-encoding",
  "russh",
+ "russh-sftp",
  "serde",
  "serde_json",
  "sha2",
  "tar",
  "thiserror",
  "tokio",
+]
+
+[[package]]
+name = "bigip-application"
+version = "0.1.0"
+dependencies = [
+ "bigip-call",
+ "bigip-object",
+ "bigip-planner",
+ "serde",
+ "serde_json",
+ "serde_yaml_ng",
+ "thiserror",
 ]
 
 [[package]]
@@ -266,9 +282,10 @@ version = "0.1.0"
 dependencies = [
  "base64",
  "bigip-adaptor",
+ "bigip-application",
  "bigip-archive-input",
  "bigip-call",
- "bigip-device",
+ "bigip-conf-tree",
  "bigip-driver-archive",
  "bigip-driver-rest",
  "bigip-driver-tmctl",
@@ -277,7 +294,6 @@ dependencies = [
  "bigip-driver-tmui",
  "bigip-execution",
  "bigip-journal",
- "bigip-model",
  "bigip-object",
  "bigip-orchestrator",
  "bigip-planner",
@@ -291,6 +307,7 @@ dependencies = [
  "bigip-transport-shell-over-rest",
  "bigip-transport-ssh",
  "csv",
+ "http",
  "serde",
  "serde_json",
 ]
@@ -306,6 +323,7 @@ dependencies = [
 name = "bigip-control-c"
 version = "0.1.0"
 dependencies = [
+ "bigip-archive-input",
  "bigip-conf-tree",
  "bigip-control",
  "bigip-control-generator",
@@ -321,6 +339,7 @@ name = "bigip-control-generator"
 version = "0.1.0"
 dependencies = [
  "bigip-adaptor",
+ "bigip-call",
  "bigip-object",
  "html-escape",
  "serde",
@@ -334,12 +353,16 @@ version = "0.1.0"
 dependencies = [
  "base64",
  "bigip-adaptor",
+ "bigip-conf-tree",
  "bigip-control",
  "bigip-driver-rest",
+ "bigip-object",
  "bigip-transport",
+ "russh",
  "serde",
  "serde_json",
  "thiserror",
+ "tokio",
 ]
 
 [[package]]
@@ -350,37 +373,6 @@ dependencies = [
  "bigip-control-c",
  "bigip-control-protocol",
  "serde_json",
-]
-
-[[package]]
-name = "bigip-device"
-version = "0.1.0"
-dependencies = [
- "base64",
- "bigip-adaptor",
- "bigip-archive",
- "bigip-archive-input",
- "bigip-call",
- "bigip-conf-tree",
- "bigip-driver-declared",
- "bigip-model",
- "bigip-profiler",
- "bigip-secrets",
- "bigip-transport",
- "bigip-transport-https",
- "bigip-transport-ssh",
- "flate2",
- "hex",
- "httpdate",
- "russh",
- "russh-sftp",
- "serde",
- "serde_json",
- "sha2",
- "tar",
- "thiserror",
- "tokio",
- "ureq",
 ]
 
 [[package]]
@@ -398,18 +390,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bigip-driver-declared"
-version = "0.1.0"
-dependencies = [
- "bigip-call",
- "bigip-driver-rest",
- "bigip-transport",
- "serde",
- "serde_json",
- "thiserror",
-]
-
-[[package]]
 name = "bigip-driver-rest"
 version = "0.1.0"
 dependencies = [
@@ -420,7 +400,9 @@ dependencies = [
  "getrandom 0.4.4",
  "httpdate",
  "percent-encoding",
+ "serde",
  "serde_json",
+ "thiserror",
  "zeroize",
 ]
 
@@ -437,8 +419,15 @@ dependencies = [
 name = "bigip-driver-tmsh"
 version = "0.1.0"
 dependencies = [
+ "base64",
  "bigip-call",
+ "bigip-conf-tree",
+ "bigip-secrets",
  "bigip-transport",
+ "serde",
+ "serde_json",
+ "strip-ansi-escapes",
+ "thiserror",
 ]
 
 [[package]]
@@ -506,26 +495,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "bigip-model"
-version = "0.1.0"
-dependencies = [
- "base64",
- "bigip-call",
- "bigip-conf-tree",
- "bigip-object",
- "serde",
- "serde_json",
- "sha2",
- "thiserror",
- "toml",
-]
-
-[[package]]
 name = "bigip-object"
 version = "0.1.0"
 dependencies = [
  "csv",
  "percent-encoding",
+ "serde",
  "sha2",
 ]
 
@@ -533,12 +508,17 @@ dependencies = [
 name = "bigip-orchestrator"
 version = "0.1.0"
 dependencies = [
+ "base64",
+ "bigip-adaptor",
+ "bigip-call",
  "bigip-conf-tree",
  "bigip-estate",
  "bigip-journal",
- "bigip-model",
+ "bigip-object",
+ "bigip-planner",
  "serde",
  "serde_json",
+ "sha2",
  "thiserror",
 ]
 
@@ -548,13 +528,15 @@ version = "0.1.0"
 dependencies = [
  "bigip-call",
  "bigip-object",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
 name = "bigip-profiler"
 version = "0.1.0"
 dependencies = [
- "bigip-model",
+ "bigip-call",
  "hex",
  "serde",
  "serde_json",
@@ -568,8 +550,6 @@ name = "bigip-secrets"
 version = "0.1.0"
 dependencies = [
  "bigip-call",
- "bigip-model",
- "bigip-orchestrator",
  "serde_json",
  "thiserror",
  "zeroize",
@@ -580,6 +560,7 @@ name = "bigip-transport"
 version = "0.1.0"
 dependencies = [
  "bigip-call",
+ "http",
 ]
 
 [[package]]
@@ -2972,6 +2953,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "strip-ansi-escapes"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2a8f8038e7e7969abb3f1b7c2a811225e9296da208539e0f79c5251d6cac0025"
+dependencies = [
+ "vte",
+]
+
+[[package]]
 name = "subtle"
 version = "2.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3410,6 +3400,15 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
+
+[[package]]
+name = "vte"
+version = "0.14.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "231fdcd7ef3037e8330d8e17e61011a2c244126acc0a982f4040ac3f9f0bc077"
+dependencies = [
+ "memchr",
+]
 
 [[package]]
 name = "wasi"

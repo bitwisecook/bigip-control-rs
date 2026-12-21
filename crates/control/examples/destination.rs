@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-use bigip_control::managed::{Address, Destination};
+use bigip_conf_tree::value::{Address, Destination};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let source = std::env::args()

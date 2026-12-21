@@ -29,6 +29,9 @@ class Device internal constructor(private val device: AsyncDevice) {
     /** Loads objects by key. */
     suspend fun load(vararg keys: Key): View = load(LoadOptions.keys(keys.toList()))
 
+    /** Returns a JSON statistics facet joined to [view], a view loaded from this device. */
+    suspend fun statistics(view: View, kind: String): String = device.statistics(view, kind).await()
+
     /**
      * Returns a new transaction. No I/O. A second submit with the same request ID finds the same run.
      * With [owner], it changes objects for that owner: a claim of another owner is a blocker. Without
@@ -76,6 +79,10 @@ class Device internal constructor(private val device: AsyncDevice) {
     /** Ends the management of objects by their owner, and leaves the objects in place. Journal only. */
     fun relinquish(keys: List<Key>, owner: String, actor: String, approval: String): List<Claim> =
         device.relinquish(keys, owner, actor, approval)
+
+    /** Drafts a Declarative API workload from JSON. No I/O. */
+    fun declaredWorkload(document: String, owner: String, requestId: String? = null): Transaction =
+        Transaction(device.declaredWorkload(document, owner, requestId))
 
     /** Returns a transaction from the stored form of a preview. Qualify reads again. */
     fun restore(stored: String): Transaction = Transaction(device.restore(stored))

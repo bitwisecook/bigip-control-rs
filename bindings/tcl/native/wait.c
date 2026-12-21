@@ -280,6 +280,12 @@ wait_thread_body(Wait *wait)
         ((bigip_load_options *) wait->argument)->call = call;
         wait->result = bigip_device_load(wait->subject, wait->argument, (bigip_view **) out, error);
         break;
+    case OP_STATISTICS: {
+        const Statistics *statistics = wait->argument;
+        wait->result = bigip_device_statistics(wait->subject, statistics->view, statistics->kind, call,
+                                              (char **) out, error);
+        break;
+    }
     case OP_TX_LOAD:
         wait->result = bigip_transaction_load(wait->subject, call, error);
         break;
@@ -352,6 +358,7 @@ free_output(Operation op, void *out)
     switch (op) {
     case OP_OPEN: bigip_adaptor_free(out); break;
     case OP_LOAD: bigip_view_free(out); break;
+    case OP_STATISTICS: bigip_text_free(out); break;
     case OP_QUALIFY: bigip_preview_free(out); break;
     case OP_SUBMIT: case OP_ADAPTOR_RUN: bigip_run_free(out); break;
     case OP_PREPARE: bigip_prepared_free(out); break;

@@ -12,6 +12,9 @@ class TransactionTest < AdaptorCase
     adaptor = BigIP::Adaptor.open({ "east-a" => BigIP::RestDriver.new(BigIP::Connection.fixture(lab)) })
     device = adaptor.device("east-a")
     pool = device.key("ltm/pool", POOL)
+    document = '{"partition":"P","name":"shop","resources":[{"kind":"tm:ltm:pool","properties":{"name":"web"}}]}'
+    draft = device.declared_workload(document, owner: "payments", request_id: "shop")
+    assert_equal "shop", draft.request_id
     tx = device.transaction(request_id: "change-1")
     assert_equal "change-1", tx.request_id
     assert_same tx, tx.set(pool, ratio_path, 5)

@@ -6,18 +6,22 @@ import argparse
 import os
 import sys
 
-from bigip_control.adaptor import Adaptor
-from bigip_control.transport import SSH, TMSH, IControlRest
+from bigip_control import Connection, Providers, TmshDriver
 from bigip_control.driver.tmsh import ChangeError, Command, Mode, Output, Query, Verb, Writer
 
 
-def open_driver() -> TMSH:
+def open_writer() -> Writer:
     host, username, password = (os.environ[f"BIGIP_{name}"] for name in ("HOST", "USERNAME", "PASSWORD"))
     if os.environ.get("BIGIP_TMSH_TRANSPORT") == "rest":
         verify = host != "127.0.0.1" or os.environ.get("BIGIP_REST_TEST_INSECURE") != "1"
         port = int(os.environ.get("BIGIP_REST_PORT", "443"))
-        return TMSH(IControlRest(host, username, password, port, verify))
-    return TMSH(SSH(host, username, password, os.environ["BIGIP_KNOWN_HOSTS"], int(os.environ.get("BIGIP_SSH_PORT", "22"))))
+        authority = f"[{host}]:{port}" if ":" in host and not host.startswith("[") else f"{host}:{port}"
+        connection = Connection.shell_over_rest(Connection.https(authority, username, verify_tls=verify))
+    else:
+        port = int(os.environ.get("BIGIP_SSH_PORT", "22"))
+        authority = f"[{host}]:{port}" if ":" in host and not host.startswith("[") else f"{host}:{port}"
+        connection = Connection.ssh(authority, username, os.environ["BIGIP_KNOWN_HOSTS"])
+    return Writer(TmshDriver(connection), providers=Providers(credentials=lambda authority, account: password))
 
 
 def show(pool: str, output: Output) -> None:
@@ -31,11 +35,10 @@ def main() -> None:
     parser.add_argument("description")
     args = parser.parse_args()
 
-    driver = open_driver()
+    writer = open_writer()
     query = Query("ltm pool", args.pool)
-    show(args.pool, Adaptor(driver=driver).tmsh(query))
+    show(args.pool, writer.read(query))
     change = Command(Verb.MODIFY, "ltm pool", args.pool, arguments=["description", args.description])
-    writer = Writer(driver)
     try:
         writer.transaction([change], Mode.VALIDATE)  # the device finds the errors, and changes nothing
         writer.run(change)

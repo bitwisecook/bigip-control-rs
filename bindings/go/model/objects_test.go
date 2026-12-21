@@ -181,7 +181,7 @@ func TestDraftsChangeNothingElse(t *testing.T) {
 	if err := draft.Check(ctx); err != nil {
 		t.Fatal(err)
 	}
-	after := must[*model.View](t)(draft.Preview(ctx))
+	after := must[*model.View](t)(draft.ResultView(ctx))
 	changed := must[model.LtmVirtual](t)(after.LtmVirtual("/Shop/checkout"))
 	pool := must[model.LtmPool](t)(changed.DefaultPool())
 	if pool.Name() != "/Shop/old" || changed.Enabled() || changed.Destination().String() != "10.2.0.11%5:443" {
@@ -232,7 +232,7 @@ func TestDraftsKeepTheFirstMistake(t *testing.T) {
 	draft = view.Draft()
 	draft.Rename(server, "bad")
 	var refused *bigip.APIError
-	if err := draft.Check(ctx); !errors.As(err, &refused) || refused.Code != "edit_refused" {
+	if err := draft.Check(ctx); !errors.As(err, &refused) || refused.Code != "bigip.edit.refused" {
 		t.Fatal(err)
 	}
 }
@@ -245,7 +245,7 @@ func TestAnObjectInUseIsNotDeleted(t *testing.T) {
 	draft := view.Draft()
 	draft.Delete(blue)
 	var refused *model.RefusedError
-	if _, err := draft.Plan(ctx, model.PlanOptions{}); !errors.As(err, &refused) || len(refused.Refusals) != 1 {
+	if _, err := draft.Preview(ctx, model.PlanOptions{}); !errors.As(err, &refused) || len(refused.Refusals) != 1 {
 		t.Fatal(err)
 	}
 	first := refused.Refusals[0]
@@ -253,27 +253,27 @@ func TestAnObjectInUseIsNotDeleted(t *testing.T) {
 		t.Fatal(first)
 	}
 	server.Edit(draft).ClearDefaultPool()
-	plan := must[*model.ChangePlan](t)(draft.Plan(ctx, model.PlanOptions{}))
+	plan := must[*model.ChangePlan](t)(draft.Preview(ctx, model.PlanOptions{}))
 	if len(plan.Steps) != 2 || plan.Steps[1].Action != model.ChangeDelete {
 		t.Fatal(plan.Steps)
 	}
 	draft = view.Draft()
 	draft.Rename(server, "/Shop/web")
 	var blocked *model.BlockedError
-	if _, err := draft.Plan(ctx, model.PlanOptions{}); !errors.As(err, &blocked) || blocked.Reason != "cannot_coexist" {
+	if _, err := draft.Preview(ctx, model.PlanOptions{}); !errors.As(err, &blocked) || blocked.Reason != "cannot_coexist" {
 		t.Fatal(err)
 	}
-	if _, err := draft.Plan(ctx, model.PlanOptions{Move: []string{"ltm virtual"}}); err != nil {
+	if _, err := draft.Preview(ctx, model.PlanOptions{Move: []string{"ltm virtual"}}); err != nil {
 		t.Fatal(err)
 	}
 	draft = view.Draft()
 	draft.Rename(must[model.LtmPool](t)(view.LtmPool("/Shop/green")), "/Shop/new")
 	rule := must[model.Object](t)(view.Get(model.ObjectRef{Kind: "ltm rule", Name: "/Shop/route"}))
-	if _, err := draft.Plan(ctx, model.PlanOptions{}); !errors.As(err, &blocked) || blocked.Reason != "still_named" || blocked.Objects[0] != rule.Ref() {
+	if _, err := draft.Preview(ctx, model.PlanOptions{}); !errors.As(err, &blocked) || blocked.Reason != "still_named" || blocked.Objects[0] != rule.Ref() {
 		t.Fatal(err)
 	}
 	draft.Reviewed(rule)
-	if plan := must[*model.ChangePlan](t)(draft.Plan(ctx, model.PlanOptions{})); len(plan.Review) != 1 {
+	if plan := must[*model.ChangePlan](t)(draft.Preview(ctx, model.PlanOptions{})); len(plan.Review) != 1 {
 		t.Fatal(plan)
 	}
 }

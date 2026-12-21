@@ -1,0 +1,172 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! Name reservations and ownership for native workload creates.
+
+use std::{collections::BTreeSet, sync::Mutex};
+
+use bigip_adaptor::CreationClaims;
+use bigip_adaptor::port::{Guarantee, Outcome, Unit, json_key, key_json};
+use bigip_call::{Class, Problem};
+use bigip_object::ObjectRef;
+use bigip_planner::Change;
+
+use crate::claim::{Claim, Creation, claim_id};
+use crate::{Executor, RunRecord, now, store_problem};
+
+/// Include only explicit managed objects. Generated staging objects and
+/// borrowed dependencies are outside the workload's ownership.
+fn managed_keys(record: &RunRecord) -> BTreeSet<ObjectRef> {
+    record
+        .edits
+        .iter()
+        .filter(|edit| matches!(edit["op"].as_str(), Some("converge" | "add")))
+        .filter_map(|edit| json_key(&edit["key"]))
+        .collect()
+}
+
+fn creates<'a>(
+    unit: &'a Unit,
+    managed: &'a BTreeSet<ObjectRef>,
+) -> impl Iterator<Item = (&'a ObjectRef, Guarantee)> {
+    unit.each()
+        .flat_map(|one| one.operations.iter().map(move |op| (op, one.guarantee)))
+        .filter(move |(op, _)| {
+            op.target.parent.is_none()
+                && matches!(op.change, Change::Create(_))
+                && managed.contains(&op.target)
+        })
+        .map(|(op, guarantee)| (&op.target, guarantee))
+}
+
+impl Executor<'_> {
+    pub(crate) fn reserve_created_claims(
+        &self,
+        shared: &Mutex<RunRecord>,
+        unit: &Unit,
+    ) -> Result<(), Problem> {
+        let record = shared.lock().map_err(store_problem)?;
+        if record.creation_claims != Some(CreationClaims::Create) {
+            return Ok(());
+        }
+        let owner = record.owner.as_deref().ok_or_else(|| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.preview.path",
+                "creation claims need an owner",
+            )
+        })?;
+        for (key, guarantee) in creates(unit, &managed_keys(&record)) {
+            if guarantee != Guarantee::AtomicFenced {
+                return Err(Problem::new(
+                    Class::Unsupported,
+                    "bigip.qualify.capability",
+                    "claiming a new workload object needs a device fence",
+                )
+                .target(key.to_string()));
+            }
+            let id = claim_id(&record.authority, key);
+            if let Some(claim) = self.store.get_claim(&id)? {
+                claim.check(key, Some(owner), Some(&record.id))?;
+                continue;
+            }
+            self.store.put_claim(
+                &Claim {
+                    authority: record.authority.clone(),
+                    key: key_json(key),
+                    owner: owner.to_owned(),
+                    managed: Vec::new(),
+                    revision: None,
+                    digest: String::new(),
+                    actor: owner.to_owned(),
+                    approval: record.digest.clone(),
+                    at: now(),
+                    creation: Some(Creation {
+                        run: record.id.clone(),
+                        pending: true,
+                    }),
+                },
+                None,
+            )?;
+        }
+        Ok(())
+    }
+
+    pub(crate) fn settle_created_claims(
+        &self,
+        shared: &Mutex<RunRecord>,
+        outcome: &Outcome,
+    ) -> Result<(), Problem> {
+        let Outcome::Committed { readback, .. } = outcome else {
+            return Ok(());
+        };
+        let record = shared.lock().map_err(store_problem)?;
+        let Some(policy) = &record.creation_claims else {
+            return Ok(());
+        };
+        let attempt = record.attempts.last().ok_or_else(|| {
+            Problem::new(
+                Class::Integrity,
+                "bigip.run.units",
+                "the committed run has no attempt",
+            )
+        })?;
+        let unit = Unit::from_json(&attempt.unit)?;
+        match policy {
+            CreationClaims::Create => {
+                for (key, _) in creates(&unit, &managed_keys(&record)) {
+                    let id = claim_id(&record.authority, key);
+                    if let Some(prior) = self.store.get_claim(&id)?
+                        && prior.pending_run() == Some(&record.id)
+                    {
+                        let mut claim = prior.clone();
+                        if let Some(creation) = &mut claim.creation {
+                            creation.pending = false;
+                        }
+                        // A joined readback reports the digest of its first object.
+                        if *key == unit.key {
+                            claim.revision = readback.revision;
+                            claim.digest = readback.digest.clone().unwrap_or_default();
+                        }
+                        self.store.put_claim(&claim, Some(&prior))?;
+                    }
+                }
+            }
+            CreationClaims::Release { run } => {
+                for op in unit.each().flat_map(|one| &one.operations) {
+                    if op.target.parent.is_none() && matches!(op.change, Change::Delete) {
+                        let id = claim_id(&record.authority, &op.target);
+                        if let Some(claim) = self.store.get_claim(&id)?
+                            && claim
+                                .creation
+                                .as_ref()
+                                .is_some_and(|origin| !origin.pending && origin.run == *run)
+                            && Some(claim.owner.as_str()) == record.owner.as_deref()
+                        {
+                            self.store.remove_claim(&claim)?;
+                        }
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    pub(crate) fn release_created_reservations(&self, record: &RunRecord) -> Result<(), Problem> {
+        if record.creation_claims != Some(CreationClaims::Create) {
+            return Ok(());
+        }
+        let managed = managed_keys(record);
+        for unit in &record.units {
+            for (key, _) in creates(&Unit::from_json(unit)?, &managed) {
+                let id = claim_id(&record.authority, key);
+                if let Some(claim) = self.store.get_claim(&id)?
+                    && claim.pending_run() == Some(&record.id)
+                {
+                    self.store.remove_claim(&claim)?;
+                }
+            }
+        }
+        Ok(())
+    }
+}

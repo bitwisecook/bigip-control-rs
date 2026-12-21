@@ -3,17 +3,19 @@
 
 """Previews, checks and fixture transactions for an estate."""
 
+import json
+
 from collections.abc import Mapping, Sequence
-from dataclasses import asdict, dataclass, fields
+from dataclasses import asdict, dataclass, field, fields
 from ipaddress import IPv4Address, IPv4Network, IPv6Address, IPv6Network
-from os import fspath
 from typing import Literal, TypedDict, cast
 
-from bigip_control import Endpoint
-from bigip_control import transport
-from bigip_control._protocol import request as _request
+from bigip_control import ArchiveDriver, Endpoint, Providers, RestDriver, TmshDriver
+from bigip_control._native import inspect_rest as _inspect_rest
+from bigip_control._native import invoke_connected
+from bigip_control._protocol import request as _request, result as _result
 from bigip_control.adaptor import ManagedObject, MonitorPolicy, ObjectId, Observation, ObservationState
-from bigip_control.secret import SecretMap, SecretToken
+from bigip_control.secret import SecretMap, SecretToken, _encode
 
 
 @dataclass(frozen=True)
@@ -204,9 +206,9 @@ class RehearsalResult:
     observed: list[ObservedObject]
 
 
-ReadDiagnostic = TypedDict(
-    "ReadDiagnostic",
-    {"id": dict[str, str], "message": str, "class": str | None, "delivery": str | None},
+_ReadDiagnosticRecord = TypedDict(
+    "_ReadDiagnosticRecord",
+    {"id": dict[str, str], "code": str, "message": str, "class": str, "delivery": str},
 )
 
 
@@ -220,7 +222,7 @@ class PreviewStep(TypedDict):
 
 class ConnectedPreview(TypedDict):
     steps: list[PreviewStep]
-    diagnostics: list[ReadDiagnostic]
+    diagnostics: list[_ReadDiagnosticRecord]
 
 
 def preview(
@@ -329,49 +331,32 @@ def _transaction_result(result: dict) -> RehearsalResult:
     )
 
 
-def _driver(driver: transport.Driver) -> dict[str, object]:
-    if isinstance(driver, (transport.SCF, transport.UCS, transport.QKView)):
-        return {
-            "kind": "archive",
-            "format": type(driver).__name__.lower(),
-            "path": fspath(driver.path),
-            "passphrase": driver.passphrase if isinstance(driver, transport.UCS) else None,
-        }
-    tmsh = isinstance(driver, transport.TMSH)
-    connection = driver.connection if isinstance(driver, transport.TMSH) else driver
-    if isinstance(connection, transport.SSH):
-        return {
-            "kind": "ssh", "host": connection.host, "port": connection.port,
-            "username": connection.username, "password": connection.password,
-            "known_hosts": fspath(connection.known_hosts),
-        }
-    if isinstance(connection, transport.IControlRest):
-        return {
-            "kind": "rest", "host": connection.host, "port": connection.port,
-            "username": connection.username, "password": connection.password,
-            "verify_tls": connection.verify_tls, "timeout_seconds": connection.timeout,
-            "tmsh": tmsh,
-        }
-    raise TypeError("expected an iControl REST, tmsh or archive driver")
+ConnectedDriver = ArchiveDriver | RestDriver | TmshDriver
 
 
-def _connected_input(
-    manifest: ManifestInput, connections: Mapping[str, transport.Driver]
-) -> dict[str, object]:
-    return {
-        "manifest": _manifest_input(manifest),
-        "drivers": {authority: _driver(driver) for authority, driver in connections.items()},
-    }
+def _connected_request(
+    operation: str,
+    manifest: ManifestInput,
+    connections: Mapping[str, ConnectedDriver],
+    providers: Providers | None,
+) -> object:
+    request = json.dumps({
+        "version": 1,
+        "operation": operation,
+        "input": {"manifest": _manifest_input(manifest), "drivers": {}},
+    }, default=_encode)
+    return _result(json.loads(invoke_connected(request, dict(connections), providers)))
 
 
 def check_deployment(
-    manifest: ManifestInput, target: FixtureBackend | Mapping[str, transport.Driver]
+    manifest: ManifestInput, target: FixtureBackend | Mapping[str, ConnectedDriver],
+    *, providers: Providers | None = None,
 ) -> DeploymentCheck:
     """Examine the changes and their inverses on a fixture or on devices. Changes nothing."""
     if isinstance(target, FixtureBackend):
         result = _request("estate_check_fixture", target._input(manifest))
     else:
-        result = _request("estate_check_deployment", _connected_input(manifest, target))
+        result = cast(dict, _connected_request("estate_check_deployment", manifest, target, providers))
     return DeploymentCheck(
         result["ready"],
         [
@@ -382,7 +367,8 @@ def check_deployment(
 
 
 def deploy(
-    manifest: ManifestInput, target: FixtureBackend | Mapping[str, transport.Driver]
+    manifest: ManifestInput, target: FixtureBackend | Mapping[str, ConnectedDriver],
+    *, providers: Providers | None = None,
 ) -> RehearsalResult:
     """Examine a deployment, then run it.
 
@@ -392,18 +378,16 @@ def deploy(
     if isinstance(target, FixtureBackend):
         result = _request("estate_deploy_fixture", target._input(manifest))
     else:
-        result = _request("estate_deploy", _connected_input(manifest, target))
+        result = cast(dict, _connected_request("estate_deploy", manifest, target, providers))
     return _transaction_result(result)
 
 
 def preview_with_drivers(
-    manifest: ManifestInput, *, connections: Mapping[str, transport.Driver]
+    manifest: ManifestInput, *, connections: Mapping[str, ConnectedDriver],
+    providers: Providers | None = None,
 ) -> ConnectedPreview:
     """Read each authority through its driver and preview the estate."""
-    return cast(ConnectedPreview, _request(
-        "estate_preview_drivers",
-        _connected_input(manifest, connections),
-    ))
+    return cast(ConnectedPreview, _connected_request("estate_preview_drivers", manifest, connections, providers))
 
 
 @dataclass(frozen=True)
@@ -416,17 +400,18 @@ class PlannedChange:
 
 
 @dataclass(frozen=True)
-class ReadFailure:
+class ReadDiagnostic:
     id: ObjectId
+    code: str
     message: str
-    classification: str | None
-    delivery: str | None
+    classification: str
+    delivery: str
 
 
 @dataclass(frozen=True)
 class EstatePreview:
     steps: tuple[PlannedChange, ...]
-    diagnostics: tuple[ReadFailure, ...] = ()
+    diagnostics: tuple[ReadDiagnostic, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -434,15 +419,16 @@ class Estate:
     """A desired topology with its deployment target."""
 
     manifest: ManifestInput
-    target: FixtureBackend | Mapping[str, transport.Driver]
+    target: FixtureBackend | Mapping[str, ConnectedDriver]
+    providers: Providers | None = field(default=None, kw_only=True, repr=False)
 
     def preview(self) -> EstatePreview:
         """Read the target and return the planned changes in dependency order."""
         if isinstance(self.target, FixtureBackend):
             steps = preview(self.manifest, observed=self.target.observed)
-            diagnostics: list[ReadDiagnostic] = []
+            diagnostics: list[_ReadDiagnosticRecord] = []
         else:
-            projected = preview_with_drivers(self.manifest, connections=self.target)
+            projected = preview_with_drivers(self.manifest, connections=self.target, providers=self.providers)
             steps, diagnostics = projected["steps"], projected["diagnostics"]
         return EstatePreview(
             steps=tuple(
@@ -454,7 +440,7 @@ class Estate:
                 for step in steps
             ),
             diagnostics=tuple(
-                ReadFailure(_identity(item["id"]), item["message"], item["class"], item["delivery"])
+                ReadDiagnostic(_identity(item["id"]), item["code"], item["message"], item["class"], item["delivery"])
                 for item in diagnostics
             ),
         )
@@ -465,11 +451,11 @@ class Estate:
 
     def check(self) -> DeploymentCheck:
         """Examine the changes and their inverses. Changes nothing."""
-        return check_deployment(self.manifest, self.target)
+        return check_deployment(self.manifest, self.target, providers=self.providers)
 
     def deploy(self) -> RehearsalResult:
         """Read the target again, then run the deployment. See :func:`deploy`."""
-        return deploy(self.manifest, self.target)
+        return deploy(self.manifest, self.target, providers=self.providers)
 
 
 class _RESTOriginalBody(TypedDict, total=False):
@@ -484,21 +470,26 @@ class RESTResponse(_RESTOriginalBody):
 
 
 def inspect_rest(
-    driver: transport.IControlRest,
+    driver: RestDriver,
     method: Literal["GET", "HEAD", "OPTIONS"],
     route: str,
     *,
     parameters: Sequence[str] = (),
     query: Mapping[str, str] | None = None,
+    providers: Providers | None = None,
 ) -> RESTResponse:
     """Read one route of the v21 catalogue and return the native response.
 
     ``parameters`` are the values for the route template, in order.
     """
-    return cast(RESTResponse, _request("rest_inspect", {
-        "driver": _driver(driver),
-        "method": method,
-        "route": route,
-        "parameters": list(parameters),
-        "query": dict(query or {}),
-    }))
+    request = json.dumps({
+        "version": 1,
+        "operation": "rest_inspect",
+        "input": {
+            "method": method,
+            "route": route,
+            "parameters": list(parameters),
+            "query": dict(query or {}),
+        },
+    })
+    return cast(RESTResponse, _result(json.loads(_inspect_rest(driver, request, providers))))

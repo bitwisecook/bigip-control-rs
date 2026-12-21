@@ -16,17 +16,22 @@ Run this example with the path of an SCF and the full path of a virtual server:
 .. code-block:: python
 
    import sys
-   from bigip_control.adaptor import Adaptor
-   from bigip_control.transport import SCF
+   from bigip_control import Adaptor, ArchiveDriver, Connection
 
-   appliance = Adaptor(driver=SCF(sys.argv[1]), authority="east")
-   virtual = appliance.virtual_server(sys.argv[2])
-   print(virtual.destination.address)
-   if (pool := virtual.pool) is not None:
-       print(pool.partition, pool.folder)
-       for member in pool.members:
-           if (endpoint := member.endpoint) is not None:
-               print(member.name, endpoint.address, endpoint.route_domain, endpoint.port)
+   with Adaptor.open({"east": ArchiveDriver(Connection.file(sys.argv[1]))}) as adaptor:
+       device = adaptor.device("east")
+       key = device.key("ltm/virtual", sys.argv[2])
+       view = device.load(keys=[key])
+       virtual = view.get(key)
+       if virtual is not None and virtual.presence == "present":
+           print(virtual.field("destination").value)
+           pool_path = virtual.field("default-pool").value
+           if isinstance(pool_path, str):
+               pool_key = device.key("ltm/pool", pool_path)
+               pool = device.load(keys=[pool_key]).get(pool_key)
+               if pool is not None and pool.presence == "present":
+                   print(pool_path, pool.field("members").value)
+
 
 The `Adaptor, estate and application walkthrough`_ shows how to pass typed
 objects through the layers. The `iRule profiling examples`_ show disassembly with
@@ -79,12 +84,7 @@ Drivers
    :toctree: api
    :nosignatures:
 
-   bigip_control.transport.IControlRest
-   bigip_control.transport.SSH
-   bigip_control.transport.TMSH
-   bigip_control.transport.SCF
-   bigip_control.transport.UCS
-   bigip_control.transport.QKView
+   bigip_control.ArchiveDriver
 
 Read a topology snapshot
 ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -201,7 +201,7 @@ Estate preview and deployment
    bigip_control.estate.FixtureWrite
    bigip_control.estate.ObservedObject
    bigip_control.estate.PreviewStep
-   bigip_control.estate.ReadFailure
+   bigip_control.estate.ReadDiagnostic
    bigip_control.estate.RESTResponse
    bigip_control.estate.RehearsalResult
    bigip_control.estate.preview_with_drivers
@@ -333,9 +333,9 @@ and opens no connection. :meth:`~bigip_control.adaptor.Adaptor.check_declared`
 shows what prevents the plan on a device.
 
 Set ``BIGIP_HOST``, ``BIGIP_USERNAME`` and ``BIGIP_PASSWORD``. Then pass the path
-of the application to this example. No driver has a qualified write yet. Thus
-``--apply`` raises a :class:`~bigip_control.adaptor.DriverError` with the code
-``deployment_blocked``, and sends nothing.
+of the application to this example. To change it, draft a workload with
+``Device.declared_workload``, load its baseline, review the preview and commit
+through the transaction.
 
 .. literalinclude:: examples/declared.py
    :language: python
@@ -478,7 +478,7 @@ Follow linked objects and plan changes
 :meth:`~bigip_control.adaptor.Adaptor.load` reads linked objects into an
 immutable view. Each object has links to the objects that it uses, and
 ``used_by`` gives the objects that use it. A draft holds changes to a view, and
-:meth:`~bigip_control.model.objects.Draft.plan` puts the changes in a safe order. These
+:meth:`~bigip_control.model.objects.Draft.preview` puts the changes in a safe order. These
 functions do not write to a device.
 
 A rename changes each link to the object. You cannot delete an object that is in

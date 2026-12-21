@@ -1,0 +1,713 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+use std::sync::{Arc, Mutex, atomic::Ordering::SeqCst};
+
+use bigip_control::baseline::onboarding::{Entry, History, TaskId, TaskState};
+use bigip_control::blocking::{Adaptor, Device, Drivers, Providers};
+use bigip_control::driver::rest::RestDriver;
+use bigip_control::transport::Connection;
+use bigip_control::{Call, Class, Delivery, Problem};
+use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
+use serde_json::{Value as Json, json};
+
+const INFO: &str = "/mgmt/shared/declarative-onboarding/info";
+const LATEST: &str = "/mgmt/shared/declarative-onboarding?statusCodes=experimental";
+const INSPECT: &str = "/mgmt/shared/declarative-onboarding/inspect";
+const ID: &str = "d7b29a78-374f-4d15-ae25-90e23bfc312c";
+const TASK: &str = "/mgmt/shared/declarative-onboarding/task/d7b29a78-374f-4d15-ae25-90e23bfc312c";
+
+type ScriptedReply = (&'static str, u16, Json);
+
+#[derive(Clone)]
+struct Exchange(Arc<Mutex<Vec<ScriptedReply>>>);
+
+impl HttpExchange for Exchange {
+    fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        let (path, status, body) = self.0.lock().unwrap().pop().expect("unexpected request");
+        assert_eq!(request.method, "GET");
+        assert_eq!(request.path, path);
+        assert_eq!(request.body, [] as [u8; 0]);
+        Ok(HttpReply {
+            status,
+            headers: vec![],
+            body: serde_json::to_vec(&body).unwrap(),
+        })
+    }
+}
+
+fn fixture(replies: Vec<ScriptedReply>) -> (Device, Exchange) {
+    let exchange = Exchange(Arc::new(Mutex::new(replies.into_iter().rev().collect())));
+    let rest = RestDriver::new(Connection::exchange(exchange.clone()));
+    let adaptor = Adaptor::open([("edge", Drivers::from(rest))], Providers::in_memory()).unwrap();
+    (adaptor.device("edge").unwrap(), exchange)
+}
+
+fn declaration(properties: Json) -> Json {
+    let Json::Object(mut common) = properties else {
+        panic!("expected tenant properties");
+    };
+    common.insert("class".into(), json!("Tenant"));
+    json!({ "class": "Device", "schemaVersion": "1.9.0", "Common": common })
+}
+
+fn inspection(properties: Json) -> Json {
+    json!([{
+        "result": { "status": "OK", "code": 200 },
+        "declaration": { "class": "DO", "declaration": declaration(properties) }
+    }])
+}
+
+fn entry(name: &str, class: &str) -> Entry {
+    Entry::Object {
+        name: name.into(),
+        class: class.into(),
+    }
+}
+
+#[test]
+fn device_preview_includes_omitted_classes_entries_and_properties() {
+    let (device, exchange) = fixture(vec![
+        (
+            INFO,
+            200,
+            json!([{ "version": "1.49.0", "schemaCurrent": "1.49.0", "schemaMinimum": "1.0.0" }]),
+        ),
+        (
+            LATEST,
+            200,
+            json!({
+                "result": { "status": "OK", "code": 200 },
+                "declaration": declaration(json!({
+                    "hostname": "edge.example.org",
+                    "license": { "class": "License", "regKey": "fixture-licence" },
+                    "oldVlan": { "class": "VLAN", "tag": 30 },
+                    "provision": { "class": "Provision", "ltm": "nominal", "asm": "minimal" }
+                }))
+            }),
+        ),
+        (
+            INSPECT,
+            200,
+            inspection(json!({
+                "currentProvision": { "class": "Provision", "ltm": "nominal", "asm": "minimal" }
+            })),
+        ),
+    ]);
+    let call = Call::new();
+    let extension = device.onboarding_extension(&call).unwrap();
+    assert_eq!(extension.version, "1.49.0");
+    assert_eq!(extension.schema_current, "1.49.0");
+    assert_eq!(extension.schema_minimum, "1.0.0");
+    let plan = device
+        .onboarding_preview(
+            &call,
+            &declaration(json!({
+                "provision": { "class": "Provision", "ltm": "nominal" },
+                "newVlan": { "class": "VLAN", "tag": 40 }
+            })),
+        )
+        .unwrap();
+    assert!(!plan.coverage_complete());
+    assert_eq!(
+        plan.known_classes,
+        ["License", "Provision", "Tenant", "VLAN"]
+            .map(str::to_owned)
+            .into()
+    );
+    assert!(
+        plan.observed
+            .contains_key(&entry("currentProvision", "Provision"))
+    );
+    let debug = format!("{plan:?}");
+    assert!(!debug.contains("fixture-licence"));
+    assert!(!debug.contains("edge.example.org"));
+    let restores = plan.possible_restores.unwrap();
+    assert_eq!(restores[&Entry::Common], ["hostname".into()].into());
+    assert_eq!(
+        restores[&entry("license", "License")],
+        ["regKey".into()].into()
+    );
+    assert_eq!(restores[&entry("oldVlan", "VLAN")], ["tag".into()].into());
+    assert_eq!(
+        restores[&entry("provision", "Provision")],
+        ["asm".into()].into()
+    );
+    assert!(exchange.0.lock().unwrap().is_empty());
+}
+
+#[test]
+fn separates_an_explicit_empty_history_from_ambiguous_history() {
+    let desired = json!({ "class": "Device", "schemaVersion": "1.9.0" });
+    for (status, reply, history) in [
+        (200, json!([]), History::Empty),
+        (404, json!({ "message": "not found" }), History::Unknown),
+        (
+            200,
+            json!({
+                "result": { "status": "OK", "code": 200 },
+                "declaration": {
+                    "class": "Device", "schemaVersion": "1.9.0",
+                    "controls": { "class": "Controls", "dryRun": true }
+                }
+            }),
+            History::Unknown,
+        ),
+        (
+            200,
+            json!({ "result": { "status": "RUNNING", "code": 202 }, "declaration": desired }),
+            History::Unknown,
+        ),
+        (
+            200,
+            json!({ "result": { "status": "ERROR", "code": 422 }, "declaration": desired }),
+            History::Unknown,
+        ),
+        (
+            200,
+            json!({ "result": { "status": "OK", "code": 202 }, "declaration": desired }),
+            History::Unknown,
+        ),
+    ] {
+        let (device, _) = fixture(vec![
+            (LATEST, status, reply),
+            (INSPECT, 200, inspection(json!({}))),
+        ]);
+        let plan = device.onboarding_preview(&Call::new(), &desired).unwrap();
+        assert_eq!(plan.previous, history);
+        assert_eq!(plan.possible_restores.is_some(), history == History::Empty);
+    }
+}
+
+#[test]
+fn reads_only_the_named_task_on_the_bound_authority() {
+    let (device, exchange) = fixture(vec![
+        (
+            TASK,
+            200,
+            json!([{
+                "id": ID,
+                "selfLink": "https://different.example/other-path",
+                "result": { "status": "RUNNING", "code": 202 },
+            }]),
+        ),
+        (
+            TASK,
+            200,
+            json!({ "id": ID, "result": { "status": "OK", "code": 200 } }),
+        ),
+        (
+            TASK,
+            200,
+            json!({ "id": ID, "result": { "status": "ERROR", "code": 422 } }),
+        ),
+        (
+            TASK,
+            500,
+            json!({ "id": ID, "result": { "status": "ERROR", "code": 500 } }),
+        ),
+        (
+            TASK,
+            200,
+            json!({ "id": ID, "result": { "status": "OK", "code": 202 } }),
+        ),
+        (
+            TASK,
+            200,
+            json!({ "id": "5117f67a-3eec-41ca-b501-54c66112ceb2", "result": { "status": "OK", "code": 200 } }),
+        ),
+    ]);
+    let id = TaskId::parse(&ID.to_ascii_uppercase()).unwrap();
+    assert!(TaskId::parse("../info").is_err());
+    let call = Call::new();
+    for (state, code) in [
+        (TaskState::Running, 202),
+        (TaskState::Succeeded, 200),
+        (TaskState::Failed, 422),
+        (TaskState::Failed, 500),
+        (TaskState::Unknown, 202),
+    ] {
+        let task = device.onboarding_task(&call, &id).unwrap();
+        assert_eq!(task.id, id);
+        assert_eq!(task.state, state);
+        assert_eq!(task.result_code, Some(code));
+    }
+    let failure = device.onboarding_task(&call, &id).unwrap_err();
+    assert_eq!(failure.problem().class, Class::Integrity);
+    assert_eq!(failure.problem().delivery, Delivery::Answered);
+    assert!(exchange.0.lock().unwrap().is_empty());
+}
+
+#[test]
+fn errors_discard_declarations_and_native_text_before_returning() {
+    let (device, _) = fixture(vec![(
+        TASK,
+        400,
+        json!({
+            "message": "wrong password fixture-password",
+            "declaration": declaration(json!({ "license": { "regKey": "fixture-licence" } }))
+        }),
+    )]);
+    let failure = device
+        .onboarding_task(&Call::new(), &TaskId::parse(ID).unwrap())
+        .unwrap_err();
+    let problem = failure.problem();
+    assert_eq!(problem.native.status, Some(400));
+    assert_eq!(problem.code, "bigip.rest.400");
+    assert_eq!(problem.delivery, Delivery::Answered);
+    assert!(problem.native.text.is_none());
+    assert!(problem.cause.is_none());
+    assert!(!format!("{failure:?}").contains("fixture-"));
+}
+
+#[test]
+fn task_http_failure_requires_an_exact_failed_task() {
+    let other_id = "5117f67a-3eec-41ca-b501-54c66112ceb2";
+    let id = TaskId::parse(ID).unwrap();
+    let call = Call::new().retry(bigip_call::RetryPolicy::default().attempts(1));
+    for unrelated in [
+        json!({"code": 500, "message": "backend unavailable"}),
+        json!({"id": other_id, "result": {"status": "ERROR", "code": 500}}),
+        json!({"id": ID, "result": {"status": "OK", "code": 200}}),
+        json!({"id": ID, "result": {"status": "ERROR", "code": 422}}),
+    ] {
+        let (device, _) = fixture(vec![(TASK, 500, unrelated)]);
+        let failure = device.onboarding_task(&call, &id).unwrap_err();
+        let problem = failure.problem();
+        assert_eq!(problem.code, "bigip.rest.500");
+        assert_eq!(problem.native.status, Some(500));
+        assert!(problem.native.text.is_none());
+    }
+}
+
+#[test]
+fn remote_envelopes_and_remote_targets_are_rejected_before_reading() {
+    let (device, _) = fixture(vec![]);
+    for desired in [
+        json!({ "class": "DO", "declaration": declaration(json!({})) }),
+        json!({ "class": "Device", "schemaVersion": "1.9.0", "targetHost": "different.example" }),
+    ] {
+        let error = device
+            .onboarding_preview(&Call::new(), &desired)
+            .unwrap_err();
+        assert_eq!(error.problem().class, Class::Invalid);
+        assert_eq!(error.problem().delivery, Delivery::NotSent);
+    }
+}
+
+#[test]
+fn does_not_treat_failed_inspection_as_readback() {
+    let mut reply = inspection(json!({}));
+    reply[0]["result"] = json!({ "status": "ERROR", "code": 409 });
+    let (device, _) = fixture(vec![(LATEST, 200, json!([])), (INSPECT, 200, reply)]);
+    let failure = device
+        .onboarding_preview(&Call::new(), &declaration(json!({})))
+        .unwrap_err();
+    assert_eq!(failure.problem().class, Class::Integrity);
+    assert_eq!(failure.problem().delivery, Delivery::Answered);
+}
+
+const TASKS: &str = "/mgmt/shared/declarative-onboarding/task";
+const DEPLOY: &str = "/mgmt/shared/declarative-onboarding";
+
+struct DeploymentExchange {
+    reads: Exchange,
+    posts: std::sync::atomic::AtomicUsize,
+    lose_post_reply: bool,
+    member: Mutex<&'static str>,
+}
+
+impl HttpExchange for DeploymentExchange {
+    fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        if request.method == "GET" {
+            let body = match request.path.as_str() {
+                "/mgmt/tm/cm/device" => json!({
+                    "items":[{"selfDevice":true,"machineId": *self.member.lock().unwrap()}]
+                }),
+                "/mgmt/tm/sys/version"
+                    if self.reads.0.lock().unwrap().last().map(|reply| reply.0)
+                        != Some("/mgmt/tm/sys/version") =>
+                {
+                    json!({"entries": {"version": {"nestedStats": {"entries": {
+                        "Version": {"description": "21.1.0.4"},
+                        "Build": {"description": "0.0.3"}
+                    }}}}})
+                }
+                _ => return self.reads.exchange(call, request),
+            };
+            return Ok(HttpReply {
+                status: 200,
+                headers: vec![],
+                body: serde_json::to_vec(&body).unwrap(),
+            });
+        }
+        assert_eq!(request.method, "POST");
+        assert_eq!(request.path, DEPLOY);
+        let submitted: Json = serde_json::from_slice(&request.body).unwrap();
+        assert_eq!(submitted["Common"]["license"]["regKey"], "fixture-licence");
+        self.posts.fetch_add(1, SeqCst);
+        if self.lose_post_reply {
+            return Err(bigip_transport::lost_reply(
+                "fixture disconnected after POST",
+            ));
+        }
+        Ok(HttpReply {
+            status: 202,
+            headers: vec![],
+            body: serde_json::to_vec(&json!({
+                "id": ID,
+                "result": {"status": "RUNNING", "code": 202},
+                "declaration": submitted
+            }))
+            .unwrap(),
+        })
+    }
+
+    fn protects_secrets(&self) -> bool {
+        true
+    }
+}
+
+fn empty_baseline() -> Vec<ScriptedReply> {
+    vec![
+        (
+            INFO,
+            200,
+            json!({"version": "1.49.0", "schemaMinimum": "1.0.0", "schemaCurrent": "1.49.0"}),
+        ),
+        (LATEST, 200, json!([])),
+        (TASKS, 200, json!([])),
+        (INSPECT, 200, inspection(json!({}))),
+    ]
+}
+
+fn deploy_document() -> Json {
+    let mut document = declaration(json!({
+        "license": {"class": "License", "regKey": "fixture-licence"}
+    }));
+    document["async"] = json!(true);
+    document
+}
+
+fn document_token() -> bigip_control::secret::SecretToken {
+    bigip_control::secret::SecretToken::new("do-document")
+        .unwrap()
+        .with_version("v1")
+        .unwrap()
+}
+
+fn document_resolver(document: Json) -> Arc<dyn bigip_control::secret::SecretResolver> {
+    use bigip_control::secret::SecretLookup;
+
+    Arc::new(move |lookup: &SecretLookup| {
+        assert_eq!(lookup.version.as_deref(), Some("v1"));
+        Ok(Some(document.to_string().into()))
+    })
+}
+
+fn deploy_fixture(
+    replies: Vec<ScriptedReply>,
+    lose_post_reply: bool,
+    document: Json,
+) -> (Device, Arc<DeploymentExchange>) {
+    let exchange = Arc::new(DeploymentExchange {
+        reads: Exchange(Arc::new(Mutex::new(replies.into_iter().rev().collect()))),
+        posts: std::sync::atomic::AtomicUsize::new(0),
+        lose_post_reply,
+        member: Mutex::new("local"),
+    });
+    let rest = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
+    let adaptor = Adaptor::open(
+        [("edge", Drivers::from(rest))],
+        Providers::in_memory().secrets(document_resolver(document)),
+    )
+    .unwrap();
+    (adaptor.device("edge").unwrap(), exchange)
+}
+
+#[test]
+fn deployment_preview_keeps_only_reviewed_scope_and_requires_live_evidence() {
+    let document = deploy_document();
+    let mut replies = empty_baseline();
+    replies.push((
+        "/mgmt/tm/sys/version",
+        200,
+        json!({
+            "entries": { "version": { "nestedStats": { "entries": {
+                "Version": { "description": "21.1.0.4" },
+                "Build": { "description": "0.0.3" }
+            }}}}
+        }),
+    ));
+    let (device, exchange) = deploy_fixture(replies, false, document.clone());
+    let call = Call::new();
+    let mut transaction = device
+        .onboarding_deployment(&document, document_token(), Some("baseline"))
+        .unwrap();
+    assert_eq!(transaction.preview().requirements.len(), 1);
+    transaction.load(&call).unwrap();
+    let preview = transaction.preview();
+    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    let [unit] = preview.units_for_execution() else {
+        panic!("wrong units: {preview:?}");
+    };
+    assert!(unit.device_wide());
+    assert_eq!(preview.units[0].writes, ["device.DO.License"]);
+    assert_eq!(preview.units[0].native, format!("POST {DEPLOY}"));
+    assert_eq!(preview.irreversible.len(), 1);
+    assert!(!transaction.stored().to_string().contains("fixture-licence"));
+    transaction.accept_irreversible();
+    let failure = transaction.submit(&call).unwrap_err();
+    assert_eq!(failure.problem().code, "bigip.qualify.capability");
+    assert_eq!(exchange.posts.load(SeqCst), 0);
+}
+
+struct JournalReceipt<'a> {
+    store: &'a dyn bigip_execution::Store,
+    run: &'a str,
+}
+
+impl bigip_adaptor::port::Recorder for JournalReceipt<'_> {
+    fn receipt(
+        &self,
+        attempt: &str,
+        receipt: &bigip_adaptor::port::Receipt,
+    ) -> Result<(), Problem> {
+        let mut record = self.store.get(self.run)?.unwrap();
+        assert_eq!(record.attempts[0].id, attempt);
+        record.attempts[0].receipt = Some(receipt.to_json());
+        self.store.put(&record)
+    }
+}
+
+fn record_attempt(
+    store: &dyn bigip_execution::Store,
+    run: &str,
+    unit: &bigip_adaptor::port::Unit,
+) -> String {
+    let mut record = store.get(run).unwrap().unwrap();
+    let attempt = format!("{run}.1");
+    record.attempts.push(bigip_execution::AttemptRecord {
+        id: attempt.clone(),
+        unit: unit.to_json(),
+        receipt: None,
+        revoked: false,
+        index: 0,
+    });
+    store.put(&record).unwrap();
+    attempt
+}
+
+#[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "show the complete journal trace for each recovery case"
+)]
+fn recovery_after_restart_uses_only_the_task_id_from_the_post_reply() {
+    use bigip_adaptor::{
+        Appliance, Bound, Writes,
+        codec::rest::RestCodec,
+        port::{Outcome, Transactions},
+    };
+    use bigip_execution::{Executor, FileStore, RunState, Store};
+
+    #[derive(Debug, PartialEq, Eq)]
+    enum Case {
+        Success,
+        LostPostReply,
+        PeerChanged,
+        LegacyReceipt,
+        TaskFailed,
+    }
+    for case in [
+        Case::Success,
+        Case::LostPostReply,
+        Case::PeerChanged,
+        Case::LegacyReceipt,
+        Case::TaskFailed,
+    ] {
+        let lose_post_reply = case == Case::LostPostReply;
+        let document = deploy_document();
+        let mut replies = empty_baseline();
+        replies.extend(empty_baseline());
+        if !lose_post_reply {
+            replies.push((
+                TASK,
+                200,
+                json!({"id": ID, "result": {"status": "RUNNING", "code": 202}}),
+            ));
+            if case == Case::TaskFailed {
+                replies.push((
+                    TASK,
+                    500,
+                    json!({
+                        "id": ID,
+                        "result": {"status": "ERROR", "code": 500, "message": "fixture-licence"},
+                    }),
+                ));
+            } else {
+                replies.push((
+                    TASK,
+                    200,
+                    json!({"id": ID, "result": {"status": "OK", "code": 200}}),
+                ));
+                replies.push((INSPECT, 200, inspection(json!({}))));
+            }
+        }
+        let (device, exchange) = deploy_fixture(replies, lose_post_reply, document.clone());
+        let call = Call::new();
+        let mut transaction = device
+            .onboarding_deployment(&document, document_token(), Some("recovery"))
+            .unwrap();
+        transaction.load(&call).unwrap();
+        let preview = transaction.preview();
+        let unit = &preview.units_for_execution()[0];
+        let codec = Arc::new(RestCodec::with_secrets(
+            Arc::clone(&exchange),
+            document_resolver(document),
+        ));
+        let appliance = Appliance::new(
+            "edge",
+            Bound::Codec(codec.clone()),
+            Some(Writes {
+                source: codec.clone(),
+                transactions: codec.clone(),
+            }),
+        );
+        let path = std::env::temp_dir().join(format!("bigip-do-{}-{case:?}", std::process::id()));
+        let store = FileStore::open(&path).unwrap();
+        let run = Executor::new(&store, &appliance)
+            .admit(
+                "recovery",
+                &preview,
+                &transaction.edits().cloned().collect::<Vec<_>>(),
+            )
+            .unwrap();
+        let attempt = record_attempt(&store, &run.0, unit);
+        // Exercise the actual codec without giving the fixture a live capability.
+        let outcome = codec.submit(
+            &call,
+            unit,
+            &run.0,
+            &attempt,
+            &JournalReceipt {
+                store: &store,
+                run: &run.0,
+            },
+        );
+        assert!(matches!(outcome, Outcome::InDoubt { .. }), "{outcome:?}");
+        assert_eq!(exchange.posts.load(SeqCst), 1);
+        drop(store);
+
+        let reopened = FileStore::open(&path).unwrap();
+        let mut record = reopened.get(&run.0).unwrap().unwrap();
+        assert!(
+            !serde_json::to_string(&record)
+                .unwrap()
+                .contains("fixture-licence")
+        );
+        let receipt = &record.attempts[0].receipt.as_ref().unwrap()["onboarding"];
+        assert_eq!(receipt["sent"], true);
+        assert_eq!(receipt["device"]["member"], "machineId:local");
+        assert_eq!(receipt["device"]["version"], "21.1.0.4");
+        assert_eq!(
+            receipt["task"],
+            if lose_post_reply {
+                Json::Null
+            } else {
+                json!(ID)
+            }
+        );
+        if case == Case::PeerChanged {
+            *exchange.member.lock().unwrap() = "other";
+        }
+        if case == Case::LegacyReceipt {
+            record.attempts[0].receipt.as_mut().unwrap()["onboarding"]
+                .as_object_mut()
+                .unwrap()
+                .remove("device");
+            reopened.put(&record).unwrap();
+        }
+        let recovered = Executor::new(&reopened, &appliance)
+            .drive(&call, &run)
+            .unwrap();
+        if case == Case::Success {
+            assert_eq!(recovered.state, RunState::Committed);
+            assert_eq!(recovered.winner.as_deref(), Some(attempt.as_str()));
+            assert_eq!(recovered.audit.unwrap()["verdict"], "incomplete");
+        } else {
+            assert_eq!(recovered.state, RunState::InDoubt);
+            if case == Case::TaskFailed {
+                let (code, message) = recovered.cause.unwrap();
+                assert_eq!(code, "bigip.commit.unknown");
+                assert_eq!(
+                    message,
+                    "the DO task failed and may have changed the device"
+                );
+            }
+        }
+        assert_eq!(exchange.posts.load(SeqCst), 1);
+        assert_eq!(
+            exchange.reads.0.lock().unwrap().len(),
+            if matches!(case, Case::PeerChanged | Case::LegacyReceipt) {
+                2
+            } else {
+                0
+            }
+        );
+        std::fs::remove_dir_all(path).unwrap();
+    }
+}
+
+#[test]
+fn deployment_rechecks_scope_and_appliance_after_secret_resolution() {
+    use bigip_adaptor::{
+        codec::rest::RestCodec,
+        port::{Outcome, Proof, Receipt, Recorder, Transactions},
+    };
+
+    struct Record;
+    impl Recorder for Record {
+        fn receipt(&self, _: &str, _: &Receipt) -> Result<(), Problem> {
+            Ok(())
+        }
+    }
+
+    for (change_scope, expected_code) in [
+        (true, "bigip.preview.path"),
+        (false, "bigip.device.identity-changed"),
+    ] {
+        let document = deploy_document();
+        let mut replacement = document.clone();
+        if change_scope {
+            replacement["Common"]["vlan"] = json!({"class": "VLAN", "tag": 500});
+        }
+        let mut replies = empty_baseline();
+        replies.extend(empty_baseline());
+        let (device, exchange) = deploy_fixture(replies, false, replacement.clone());
+        let call = Call::new();
+        let mut transaction = device
+            .onboarding_deployment(&document, document_token(), Some("changed-scope"))
+            .unwrap();
+        transaction.load(&call).unwrap();
+        let preview = transaction.preview();
+        let unit = &preview.units_for_execution()[0];
+        let read_document = document_resolver(replacement);
+        let wire = Arc::clone(&exchange);
+        let resolver = move |lookup: &bigip_control::secret::SecretLookup| {
+            if !change_scope {
+                *wire.member.lock().unwrap() = "other";
+            }
+            read_document.resolve(lookup)
+        };
+        let codec = RestCodec::with_secrets(Arc::clone(&exchange), Arc::new(resolver));
+        let outcome = codec.submit(&call, unit, "run", "attempt", &Record);
+        assert!(matches!(
+            outcome,
+            Outcome::NotCommitted { proof: Proof::NotSent, cause }
+                if cause.code == expected_code && cause.delivery == Delivery::NotSent
+        ));
+        assert_eq!(exchange.posts.load(SeqCst), 0);
+        assert!(exchange.reads.0.lock().unwrap().is_empty());
+    }
+}

@@ -10,6 +10,7 @@ import unittest
 from ipaddress import IPv4Address, IPv6Address
 from pathlib import Path
 
+from bigip_control import ArchiveDriver, Connection
 from bigip_control import (
     Endpoint,
     FixtureRollout,
@@ -20,7 +21,7 @@ from bigip_control import (
     UnresolvedReferenceError,
 )
 
-from bigip_control import adaptor, transport
+from bigip_control import adaptor
 from bigip_control.model import ObjectPath
 
 SCF = """\
@@ -63,7 +64,7 @@ class AdaptorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "snapshot.scf"
             path.write_text(SCF)
-            client = adaptor.Adaptor(driver=transport.SCF(path), authority="east")
+            client = adaptor.Adaptor(driver=ArchiveDriver(Connection.file(path)), authority="east")
             vs = adaptor.ObjectId("east", "ltm/virtual", "/Common/App/vs")
             observed = client.observe(vs, fields=("destination", "pool", "rule_paths"))
             self.assertEqual(observed.state, adaptor.ObservationState.PRESENT)
@@ -77,7 +78,7 @@ class AdaptorTests(unittest.TestCase):
                 adaptor.ObservationState.UNKNOWN,
             )
             with self.assertRaises(adaptor.DriverError) as raised:
-                adaptor.Adaptor(driver=transport.SCF(path.with_name("missing.scf")))
+                adaptor.Adaptor(driver=ArchiveDriver(Connection.file(path.with_name("missing.scf"))))
             self.assertIsNone(raised.exception.classification)
 
 
@@ -85,7 +86,7 @@ class AdaptorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "snapshot.scf"
             path.write_text(SCF)
-            client = adaptor.Adaptor(driver=transport.SCF(path), authority="east")
+            client = adaptor.Adaptor(driver=ArchiveDriver(Connection.file(path)), authority="east")
             virtual = client.virtual_server("/Common/App/vs")
             self.assertEqual(virtual.id.authority, "east")
             self.assertEqual(virtual.destination.address, IPv6Address("2001:db8::10"))
@@ -105,7 +106,7 @@ class AdaptorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "snapshot.scf"
             path.write_text(SCF)
-            client = adaptor.Adaptor(driver=transport.SCF(path), authority="east")
+            client = adaptor.Adaptor(driver=ArchiveDriver(Connection.file(path)), authority="east")
             virtual = client.virtual_server("/Common/App/vs")
             self.assertEqual(virtual.folder.segments, ("App",))
             self.assertEqual(virtual.partition.root, "/Common")
@@ -135,7 +136,7 @@ gtm wideip a /Common/checkout.example.net {
     pools { /Common/checkout-a { order 0 } }
 }
 """)
-            client = adaptor.Adaptor(driver=transport.SCF(path), authority="dns")
+            client = adaptor.Adaptor(driver=ArchiveDriver(Connection.file(path)), authority="dns")
             wide_ip = client.wide_ip("/Common/checkout.example.net")
             self.assertEqual(wide_ip.record_type, "A")
             self.assertEqual(wide_ip.pools[0].path, "/Common/checkout-a")
@@ -235,8 +236,8 @@ class GraphTests(unittest.TestCase):
                             member.size = len(content)
                             package.addfile(member, io.BytesIO(content))
                     graph = Graph.from_archive(archive, format=archive_format)
-                    driver = transport.UCS if archive_format == "ucs" else transport.QKView
-                    client = adaptor.Adaptor(driver=driver(archive))
+                    driver = ArchiveDriver(Connection.file(archive), format=archive_format)
+                    client = adaptor.Adaptor(driver=driver)
                     identity = adaptor.ObjectId("default", "ltm/virtual", "/Tenant/App/vs")
                     observation = client.observe(identity, fields=("pool",))
                     self.assertEqual(observation.state, adaptor.ObservationState.PRESENT)
@@ -357,5 +358,5 @@ class DeprecatedNamesTest(unittest.TestCase):
             path = Path(directory) / "east.scf"
             path.write_text("ltm pool /Common/p { }\n")
             with self.assertWarnsRegex(DeprecationWarning, r"Adaptor\.open"):
-                client = adaptor.Adaptor(driver=transport.SCF(path), authority="east")
+                client = adaptor.Adaptor(driver=ArchiveDriver(Connection.file(path)), authority="east")
             self.assertEqual(client.pool("/Common/p").path, "/Common/p")

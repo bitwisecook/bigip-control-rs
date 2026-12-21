@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: MIT
 
 import sys
-from bigip_control import adaptor, transport
+from bigip_control import ArchiveDriver, Connection
+from bigip_control import adaptor
 
 format_name, path = sys.argv[1:3]
-driver = {"scf": transport.SCF, "ucs": transport.UCS, "qkview": transport.QKView}[format_name](path)
+driver = ArchiveDriver(Connection.file(path), format=format_name)
 appliance = adaptor.Adaptor(driver=driver)
 folder = sys.argv[3] if len(sys.argv) > 3 else "/Tenant/App"
 virtual = appliance.virtual_server(f"{folder}/checkout")

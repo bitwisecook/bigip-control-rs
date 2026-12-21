@@ -38,6 +38,19 @@ pub struct Group {
     pub keys: Vec<ObjectRef>,
 }
 
+/// Ownership changes authorised by a native workload plan.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "kebab-case", tag = "action")]
+pub enum CreationClaims {
+    /// Reserve and claim names created by the run.
+    Create,
+    /// Release only claims of objects that this run deletes for the named run's inverse.
+    Release {
+        /// The run that created the claims.
+        run: String,
+    },
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Preview {
     /// The differences.
@@ -59,6 +72,10 @@ pub struct Preview {
     /// readback, so the guarantee is weaker than one switch. Empty when one
     /// driver carries it.
     pub groups: Vec<Group>,
+    /// Digest of the edits and owner from a typed onboarding or workload plan.
+    pub typed_intent: Option<String>,
+    /// A native workload's policy for claims on creation or rollback.
+    pub creation_claims: Option<CreationClaims>,
     /// The internal units, for qualification and execution.
     pub(crate) raw: Vec<Unit>,
 }
@@ -74,9 +91,11 @@ impl Preview {
                 writes: unit.writes(),
                 guarantee: unit.guarantee.as_str().into(),
                 route: unit.route.clone(),
-                native: std::iter::once(format!("create fence {}", unit.fence))
+                native: (!unit.device_wide())
+                    .then(|| format!("create fence {}", unit.fence))
+                    .into_iter()
                     .chain(unit.steps.iter().map(crate::port::Step::native))
-                    .chain(std::iter::once("commit".to_owned()))
+                    .chain((!unit.device_wide()).then(|| "commit".to_owned()))
                     .chain(
                         unit.each()
                             .flat_map(|one| &one.steps)
@@ -94,6 +113,8 @@ impl Preview {
             irreversible: plan.irreversible,
             in_place: Vec::new(),
             groups: Vec::new(),
+            typed_intent: None,
+            creation_claims: None,
             raw: units,
         }
     }
@@ -134,6 +155,14 @@ impl Preview {
     #[must_use]
     pub fn units_for_execution(&self) -> &[Unit] {
         &self.raw
+    }
+
+    /// The semantic operations of the inverse, in reverse order of the preview.
+    /// An irreversible operation is still shown and cannot be submitted as an inverse.
+    #[must_use]
+    pub fn inverse(&self) -> Vec<bigip_planner::Operation> {
+        let units: Vec<_> = self.raw.iter().flat_map(Unit::each).collect();
+        units.into_iter().rev().flat_map(Unit::inverse).collect()
     }
 
     /// Admits an ordered plan: one driver, or groups that the program
@@ -215,7 +244,7 @@ impl Preview {
     /// The stored form. It holds no secret and no endpoint.
     #[must_use]
     pub fn to_json(&self) -> Json {
-        json!({
+        let mut stored = json!({
             "differences": self.differences.iter().map(|d| json!({
                 "key": {"kind": d.key.kind.path(), "name": d.key.name.as_deref()},
                 "path": d.path.0.iter().map(AsRef::as_ref).collect::<Vec<&str>>(),
@@ -240,7 +269,14 @@ impl Preview {
                 "driver": g.driver,
                 "keys": g.keys.iter().map(ToString::to_string).collect::<Vec<_>>(),
             })).collect::<Vec<_>>(),
-        })
+        });
+        if let Some(claims) = &self.creation_claims {
+            stored["creation_claims"] = json!(claims);
+        }
+        if let Some(intent) = &self.typed_intent {
+            stored["typed_intent"] = json!(intent);
+        }
+        stored
     }
 
     /// The digest of the stored form.

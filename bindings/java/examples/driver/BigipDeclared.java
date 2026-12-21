@@ -21,7 +21,7 @@ public class BigipDeclared {
     }
 
     public static void main(String[] args) throws IOException {
-        if (args.length < 1) throw new IllegalArgumentException("usage: BigipDeclared APPLICATION [--apply]");
+        if (args.length != 1) throw new IllegalArgumentException("usage: BigipDeclared APPLICATION");
         var application = args[0];
         var host = required("BIGIP_HOST");
         var username = required("BIGIP_USERNAME");
@@ -30,11 +30,6 @@ public class BigipDeclared {
         boolean verify = !(host.equals("127.0.0.1") && "1".equals(System.getenv("BIGIP_REST_TEST_INSECURE")));
         var plan = Declared.plan(shop(application, "before"), shop(application, "after"));
         try {
-            if (args.length > 1 && args[1].equals("--apply")) {
-                var applied = Declared.apply(host, username, password, port, verify, plan, true);
-                System.out.printf("%s %s%n", applied.application(), applied.action());
-                return;
-            }
             try (var session = ReadSession.openRest(host, username, password, port, verify)) {
                 show(session, application, plan);
             }

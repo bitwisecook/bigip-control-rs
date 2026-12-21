@@ -5,7 +5,7 @@ import BigipErrors
 import BigipTransport
 import CBigip
 
-/// A driver over a connection: `RestDriver`, `TmshDriver` or `ArchiveDriver`. `Adaptor.open`
+/// A driver over a connection: `RestDriver`, `TmshDriver`, `TmctlDriver` or `ArchiveDriver`. `Adaptor.open`
 /// takes one driver or a list of drivers for each authority. A driver keeps its connection, and
 /// its options do not change after the make.
 public class Driver: DriverOrder, @unchecked Sendable {
@@ -64,6 +64,13 @@ public final class TmshDriver: Driver, @unchecked Sendable {
     }
 }
 
+/// The tmctl statistics driver over a shell. Use alongside a REST or tmsh configuration driver.
+public final class TmctlDriver: Driver, @unchecked Sendable {
+    public init(_ connection: Connection) throws(BigipError) {
+        try super.init(connection) { bigip_driver_tmctl($0, $1, $2) }
+    }
+}
+
 /// The archive driver (UCS, SCF or QKView), over a file or bytes: read-only.
 public final class ArchiveDriver: Driver, @unchecked Sendable {
     public init(_ connection: Connection) throws(BigipError) {
@@ -88,8 +95,8 @@ public final class TmuiDriver: Sendable {
 /// The drivers of one authority, in order: one driver, or a list such as
 /// `[try TmshDriver(ssh), try RestDriver(https)]`. A read uses the next driver only when the one
 /// before it did not send. A write goes through the first driver that carries the whole change;
-/// when none does, it runs as ordered groups, which need `Transaction.acceptOrdered()`. A list
-/// holds only REST and tmsh drivers: `Adaptor.open` refuses another with `bigip.adaptor.drivers`.
+/// when none does, it runs as ordered groups, which need `Transaction.acceptOrdered()`. A live
+/// list can include tmctl for statistics alongside REST and tmsh configuration drivers.
 public protocol DriverOrder: Sendable {
     /// The drivers, in order.
     var drivers: [Driver] { get }

@@ -7,7 +7,13 @@
 //! point of the estate. Before it, a failure aborts every participant;
 //! after it, the release policy decides.
 
+use std::collections::BTreeSet;
+
+use bigip_adaptor::baseline::ha::{Convergence, GroupAudit, Revision};
+use bigip_call::{Call, Class, Problem};
 use serde::{Deserialize, Serialize};
+
+use crate::{Store, config_sync, run_id, unsettled_effect};
 
 /// What the coordinator does when a participant refuses after the
 /// decision.
@@ -83,6 +89,39 @@ impl Phase {
     }
 }
 
+/// The reviewed group reservation and the revision captured after the writer switch.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct SyncParticipant {
+    /// The group and the common revision of its peers before prepare.
+    pub before: GroupAudit,
+    /// The floating traffic group when the configuration group serves traffic.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub traffic_group: Option<String>,
+
+    /// The exact writer revision captured under the group reservation.
+    pub expected: Option<Revision>,
+    /// The evidence used to release the next estate participant.
+    pub evidence: Option<Convergence>,
+    /// The peer serving this revision at the last successful readiness gate.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub serving: Option<String>,
+}
+
+/// The reviewed replacement transaction and its original execution options.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct RetryIntent {
+    /// The stored preview accepted for this participant.
+    pub draft: serde_json::Value,
+    /// Whether the original release accepted an ordered plan.
+    pub ordered: bool,
+    /// Whether the release accepted steps without an inverse.
+    pub accept_irreversible: bool,
+    /// Whether the release explicitly forbade steps without an inverse.
+    pub forbid_irreversible: bool,
+    /// The maximum time the replacement may hold before its switch.
+    pub hold_limit: std::time::Duration,
+}
+
 /// One participant: a device and its virtual transaction.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Participant {
@@ -94,6 +133,9 @@ pub struct Participant {
     pub run: Option<String>,
     /// Where it stands.
     pub phase: Phase,
+    /// The reviewed intent for a replacement, absent in older records.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub retry_intent: Option<RetryIntent>,
     /// The runs that prepared it again, for the policy `retry`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub retries: Vec<String>,
@@ -104,6 +146,9 @@ pub struct Participant {
     /// switch on the DNS device that is the traffic commit point.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub traffic: Option<String>,
+    /// The whole group when this authority is its designated writer.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sync: Option<SyncParticipant>,
 }
 
 impl Participant {
@@ -111,6 +156,9 @@ impl Participant {
     /// `traffic:<path>` for the traffic switch of a serving path.
     #[must_use]
     pub fn label(&self) -> String {
+        if let Some(group) = &self.sync {
+            return format!("sync:{}:{}", self.authority, group.before.group);
+        }
         self.traffic
             .as_ref()
             .map_or_else(|| self.authority.clone(), |path| format!("traffic:{path}"))
@@ -156,6 +204,13 @@ impl EstateState {
     }
 }
 
+/// A durable decision to compensate a partially switched stage.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct Compensation {
+    /// Index of the first participant that refused after the forward decision.
+    pub refused_participant: usize,
+}
+
 /// One estate transaction, as the journal keeps it.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct EstateRecord {
@@ -165,6 +220,12 @@ pub struct EstateRecord {
     pub release: String,
     /// The stage.
     pub stage: String,
+    /// The reviewed intent and connection scope of a host-managed workload stage.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub workload_binding: Option<String>,
+    /// The approved participant previews supplied by a host plan.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub workload_approval: Option<String>,
     /// The epoch of the coordinator. A coordinator that takes the run
     /// again makes it higher.
     pub epoch: u64,
@@ -174,6 +235,9 @@ pub struct EstateRecord {
     pub participants: Vec<Participant>,
     /// Seconds since 1970 of the decision `commit`: the commit point.
     pub decision: Option<u64>,
+    /// A compensation decision supersedes forward execution without releasing reservations.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compensation: Option<Compensation>,
     /// The state.
     pub state: EstateState,
     /// The first failure: the authority, the code and the message.
@@ -182,6 +246,15 @@ pub struct EstateRecord {
 }
 
 impl EstateRecord {
+    /// The durable transaction ID for a release and stage.
+    #[must_use]
+    pub fn id_for(release: &str, stage: &str) -> String {
+        format!(
+            "estate-{}",
+            &crate::run_id(&format!("{release}/{stage}"))[4..]
+        )
+    }
+
     /// A new record, with every participant preparing.
     #[must_use]
     pub fn new(
@@ -191,13 +264,12 @@ impl EstateRecord {
         participants: &[(String, String)],
     ) -> Self {
         Self {
-            id: format!(
-                "estate-{}",
-                &crate::run_id(&format!("{release}/{stage}"))[4..]
-            ),
+            id: Self::id_for(release, stage),
             release: release.into(),
             stage: stage.into(),
             epoch: 1,
+            workload_binding: None,
+            workload_approval: None,
             policy,
             participants: participants
                 .iter()
@@ -206,12 +278,15 @@ impl EstateRecord {
                     request_id: request_id.clone(),
                     run: None,
                     phase: Phase::Preparing,
+                    retry_intent: None,
                     retries: vec![],
                     revert: None,
                     traffic: None,
+                    sync: None,
                 })
                 .collect(),
             decision: None,
+            compensation: None,
             state: EstateState::Preparing,
             first_failure: None,
         }
@@ -223,4 +298,170 @@ impl EstateRecord {
             self.first_failure = Some((authority.into(), code.into(), message.into()));
         }
     }
+}
+
+/// Refuses a device operation overlapping another estate's group reservation.
+///
+/// # Errors
+/// The problem of the journal or a conflicting reservation.
+pub fn check_reserved(
+    store: &dyn Store,
+    authority: &str,
+    caller: Option<(&str, &str)>,
+) -> Result<(), Problem> {
+    check_reservations(store, authority, |record, participant| {
+        caller.is_some_and(|(estate, run)| {
+            estate == record.id
+                && participant.authority == authority
+                && (run == run_id(&participant.request_id)
+                    || approved_retry(record, participant) == Some(run))
+        })
+    })
+}
+
+fn approved_retry<'a>(record: &EstateRecord, participant: &'a Participant) -> Option<&'a str> {
+    let retry = participant.retries.last()?;
+    (record.state == EstateState::Decided
+        && record.decision.is_some()
+        && record.policy == ReleasePolicy::Retry
+        && participant.retry_intent.is_some()
+        && *retry == run_id(&format!("{}/retry", participant.request_id)))
+    .then_some(retry.as_str())
+}
+
+pub(crate) fn check_sync_reserved(
+    store: &dyn Store,
+    authority: &str,
+    estate: Option<&str>,
+) -> Result<(), Problem> {
+    check_reservations(store, authority, |record, _| {
+        estate == Some(record.id.as_str())
+    })
+}
+
+fn check_reservations(
+    store: &dyn Store,
+    authority: &str,
+    allowed: impl Fn(&EstateRecord, &Participant) -> bool,
+) -> Result<(), Problem> {
+    for record in store
+        .estates()?
+        .into_iter()
+        .filter(|record| !record.state.is_final())
+    {
+        for participant in &record.participants {
+            if participant
+                .sync
+                .as_ref()
+                .is_some_and(|sync| sync.before.peers.contains_key(authority))
+                && !allowed(&record, participant)
+            {
+                return Err(held(&record.id));
+            }
+        }
+    }
+    Ok(())
+}
+
+pub(crate) fn held(id: &str) -> Problem {
+    Problem::new(
+        Class::Conflict,
+        "bigip.lock.held",
+        format!("run {id} still holds a conflicting footprint"),
+    )
+    .operation("execution.gate")
+}
+
+/// Takes every device gate needed to publish a group reservation. While
+/// held, peers cannot start an executor effect in the same journal.
+///
+/// # Errors
+/// The journal cannot exclude a peer, or a peer has an unsettled effect.
+pub fn reserve_groups(
+    store: &dyn Store,
+    call: &Call,
+    record: &EstateRecord,
+) -> Result<Vec<Box<dyn Send>>, Problem> {
+    let authorities = record
+        .participants
+        .iter()
+        .filter_map(|participant| participant.sync.as_ref())
+        .flat_map(|group| group.before.peers.keys())
+        .collect::<BTreeSet<_>>();
+    let mut guards = Vec::new();
+    for authority in &authorities {
+        let guard = store
+            .execution_lock(call, authority, None)?
+            .ok_or_else(no_group_lock)?;
+        guards.push(guard);
+        check_reserved(store, authority, None)?;
+        config_sync::check_pending(store, authority)?;
+    }
+    if !authorities.is_empty() {
+        for run in store.all()? {
+            if authorities.contains(&run.authority) && unsettled_effect(&run) {
+                return Err(held(&run.id));
+            }
+        }
+    }
+    Ok(guards)
+}
+
+pub(crate) fn no_group_lock() -> Problem {
+    Problem::new(
+        Class::Unsupported,
+        "bigip.journal.estate",
+        "the journal cannot exclude other ConfigSync participants",
+    )
+}
+
+/// Verifies that an estate still owns this exact handoff before permitting
+/// its matching journalled manual push.
+///
+/// # Errors
+/// The request does not match the estate's recorded pending writer revision.
+pub fn check_handoff(
+    store: &dyn Store,
+    estate_id: &str,
+    request_id: &str,
+    intent: &bigip_adaptor::baseline::ha::GroupSync,
+) -> Result<String, Problem> {
+    let record = store
+        .get_estate(estate_id)?
+        .filter(|record| record.state == EstateState::Decided && record.decision.is_some());
+    if let Some(record) = record {
+        for participant in &record.participants {
+            if let Some(sync) = &participant.sync
+                && participant.authority == intent.writer
+                && sync.before.group == intent.target.group
+                && sync.before.peers == intent.target.peers
+                && sync.before.expected == intent.previous
+                && sync.expected.as_ref() == Some(&intent.target.expected)
+                && request_id == sync_request(&participant.request_id)
+            {
+                let run = if participant.retries.is_empty() {
+                    participant
+                        .run
+                        .as_deref()
+                        .filter(|run| *run == run_id(&participant.request_id))
+                } else {
+                    approved_retry(&record, participant)
+                };
+                if let Some(run) = run {
+                    return Ok(run.to_owned());
+                }
+            }
+        }
+    }
+    Err(Problem::new(
+        Class::Integrity,
+        "bigip.estate.run",
+        "the ConfigSync request does not match the estate's recorded writer revision",
+    ))
+}
+
+/// Stable `ConfigSync` request identity for a writer participant.
+#[must_use]
+pub fn sync_request(writer_request: &str) -> String {
+    format!("{writer_request}/config-sync")
 }

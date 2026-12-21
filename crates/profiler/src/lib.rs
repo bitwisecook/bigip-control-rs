@@ -16,7 +16,7 @@ pub use replay::{
 
 use std::{collections::BTreeSet, fmt, time::Duration};
 
-use bigip_model::observe::DeviceIdentity;
+use bigip_call::DeviceIdentity;
 use serde::Serialize;
 use serde_json::Value;
 

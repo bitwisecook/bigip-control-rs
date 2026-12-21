@@ -3,17 +3,20 @@
 from os import environ
 import sys
 
+from bigip_control import Connection, Providers, RestDriver
 from bigip_control.adaptor import Adaptor
-from bigip_control.transport import IControlRest
 
 listener_port, = sys.argv[1:]
 host = environ["BIGIP_HOST"]
-driver = IControlRest(
-    host, environ["BIGIP_USERNAME"], environ["BIGIP_PASSWORD"],
-    port=int(environ.get("BIGIP_REST_PORT", "443")),
+port = int(environ.get("BIGIP_REST_PORT", "443"))
+authority = f"[{host}]:{port}" if ":" in host and not host.startswith("[") else f"{host}:{port}"
+connection = Connection.https(
+    authority, environ["BIGIP_USERNAME"],
     verify_tls=not (host == "127.0.0.1" and environ.get("BIGIP_REST_TEST_INSECURE") == "1"),
 )
-sample = Adaptor(driver=driver).sample_connections(int(listener_port))
+driver = RestDriver(connection)
+providers = Providers(credentials=lambda authority, account: environ["BIGIP_PASSWORD"])
+sample = Adaptor(driver=driver, providers=providers).sample_connections(int(listener_port))
 print(sample.device.member, sample.device.version, sample.device.build)
 if sample.table.warning is not None:
     print(sample.table.warning)

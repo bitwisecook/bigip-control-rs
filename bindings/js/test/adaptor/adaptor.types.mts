@@ -5,7 +5,8 @@
 
 import {
   Adaptor, BigipError, Connection, FixtureDevice, InDoubtError, InvalidError, Pending, Providers, RefusedError,
-  RestDriver, SecretToken, TmshDriver, isRetryable, type AttemptRecord, type Claim, type DeviceRef, type OperationRef, type Field, type InPlaceOwner, type IrreversibleStep, type ObservedObject, type Outcome, type Prepared, type Preview,
+  RestDriver, SecretToken, TmctlDriver, TmshDriver, isRetryable, type AttemptRecord, type Claim, type DeviceRef, type OperationRef, type Field, type InPlaceOwner, type IrreversibleStep, type ObservedObject, type Outcome, type Prepared, type Preview,
+  type Statistics,
   type OrderedGroup, type Run, type RunStatus, type SourceDifference, type SourceValue, type Value, type View,
 } from "../../index.mjs";
 import * as sync from "../../sync/index.mjs";
@@ -35,6 +36,30 @@ function ratioOf(observed: ObservedObject | undefined): bigint | null {
 }
 
 const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
+
+// Check front-door types without querying the fixture for live statistics.
+function statisticsTypes(device: import("../../index.mjs").Device, syncDevice: sync.Device, view: View) {
+  const result: Promise<Statistics> = device.statistics(view, "ltm/pool", { signal: AbortSignal.timeout(500) });
+  const immediate: sync.Statistics = syncDevice.statistics(view, "ltm/pool", { timeout: 500 });
+  const time: bigint | null = immediate.samples[0].timeUnixNs;
+  return [result, time];
+}
+function declaredTypes(device: import("../../index.mjs").Device, syncDevice: sync.Device, document: string) {
+  const options = { owner: "payments", requestId: "shop" };
+  const draft: import("../../index.mjs").Transaction = device.declaredWorkload(document, options);
+  const immediate: sync.Transaction = syncDevice.declaredWorkload(document, options);
+  return [draft, immediate];
+}
+function statisticsDrivers(https: Connection, syncHttps: sync.Connection) {
+  const drivers: import("../../index.mjs").Drivers = {
+    "east-a": [new TmctlDriver(Connection.shellOverRest(https)), new RestDriver(https)],
+  };
+  const syncDrivers: sync.Drivers = {
+    "east-a": [new sync.TmctlDriver(sync.Connection.shellOverRest(syncHttps)), new sync.RestDriver(syncHttps)],
+  };
+  return [drivers, syncDrivers];
+}
+
 {
   const drivers = { "east-a": new RestDriver(Connection.fixture(lab)) };
   await using adaptor = await Adaptor.open(drivers, { providers: Providers.inMemory() });

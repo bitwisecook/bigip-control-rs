@@ -7,10 +7,14 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, OnceLock};
 
 use bigip_call::{Call, Class, Problem};
-use bigip_object::{ObjectRef, Observation};
+use bigip_object::{Kind, ObjectRef, Observation};
 use bigip_planner::{Edit, plan};
 
 use crate::access::Access;
+use crate::files::{
+    FileSession, Transfer,
+    artefact::{Artefact, ArtefactRef},
+};
 use crate::port::{ChangeSet, Transactions, Unit};
 use crate::{Bound, Preview, Read, Source, View, load};
 
@@ -75,6 +79,8 @@ pub struct Appliance {
     capabilities: Vec<Capability>,
     access: Arc<OnceLock<Access>>,
     reader: Option<AccessReader>,
+    files: Option<FileSession>,
+    first_contact: Option<crate::baseline::first_contact::Probe>,
 }
 
 impl std::fmt::Debug for Appliance {
@@ -96,6 +102,8 @@ impl Appliance {
             capabilities: capabilities(),
             access: Arc::new(OnceLock::new()),
             reader: None,
+            files: None,
+            first_contact: None,
         }
     }
 
@@ -142,6 +150,149 @@ impl Appliance {
         Ok(Some(self.access.get_or_init(|| access)))
     }
 
+    /// Attaches a probe for the account of the management connection.
+    #[must_use]
+    pub fn with_first_contact(mut self, probe: crate::baseline::first_contact::Probe) -> Self {
+        self.first_contact = Some(probe);
+        self
+    }
+
+    /// Reads the bootstrap credential state through the configured REST connection.
+    /// # Errors
+    /// No REST connection with an account, or a problem of the protected probe.
+    pub fn first_contact(
+        &self,
+        call: &Call,
+        current: &bigip_call::secret::SecretToken,
+    ) -> Result<crate::baseline::first_contact::CredentialState, Problem> {
+        let probe = self.first_contact.as_ref().ok_or_else(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.connection.carrier",
+                "no REST driver has an account for first contact",
+            )
+            .operation("baseline.first-contact")
+            .device(&self.authority)
+        })?;
+        probe.inspect(call, current)
+    }
+
+    /// Drafts an expired-password replacement bound to this management origin.
+    /// # Errors
+    /// No configured bootstrap connection or invalid versioned references.
+    pub fn first_contact_password(
+        &self,
+        current: bigip_call::secret::SecretToken,
+        replacement: bigip_call::secret::SecretToken,
+    ) -> Result<[Edit; 3], Problem> {
+        self.first_contact
+            .as_ref()
+            .ok_or_else(crate::baseline::first_contact::unsupported)?
+            .password_edits(current, replacement)
+    }
+
+    fn qualify_first_contact(&self, preview: &Preview, edits: &[Edit]) -> Result<Preview, Problem> {
+        let baseline = crate::observed(&self.authority, vec![])?;
+        let fresh = self.preview(&baseline, edits);
+        if fresh.units_for_execution() != preview.units_for_execution() || !fresh.is_ready() {
+            return Err(Problem::new(
+                Class::Stale,
+                "bigip.preview.changed",
+                "the first-contact plan changed",
+            ));
+        }
+        let [unit] = fresh.units_for_execution() else {
+            return Err(crate::baseline::first_contact::unsupported());
+        };
+        self.first_contact
+            .as_ref()
+            .ok_or_else(crate::baseline::first_contact::unsupported)?
+            .check_unit(unit)?;
+        Ok(fresh)
+    }
+
+    /// Attaches file carriers from the same login used to read this appliance's roles.
+    #[must_use]
+    pub fn with_file_session(mut self, files: FileSession) -> Self {
+        self.files = Some(files);
+        self
+    }
+
+    fn file_session(&self, call: &Call) -> Result<(&FileSession, &Access), Problem> {
+        let session = self.files.as_ref().ok_or_else(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.connection.carrier",
+                "this device has no authenticated file carrier",
+            )
+        })?;
+        let access = self.session_access(call)?.ok_or_else(|| {
+            Problem::new(
+                Class::Denied,
+                "bigip.access.utility",
+                "file operations need the roles of the authenticated connection",
+            )
+        })?;
+        Ok((session, access))
+    }
+
+    /// Gets the file transport qualified by the roles of its connection.
+    ///
+    /// # Errors
+    /// No file carrier is attached or its roles could not be read.
+    pub fn files(&self, call: &Call) -> Result<Transfer, Problem> {
+        let (session, access) = self.file_session(call)?;
+        Ok(session.transfer(access))
+    }
+
+    /// Reads statistics for the objects of `kind` in this device's loaded view.
+    ///
+    /// # Errors
+    /// A view for another authority, a kind with no available statistics driver,
+    /// or a problem of the selected driver.
+    pub fn statistics(
+        &self,
+        call: &Call,
+        view: &View,
+        kind: &Kind,
+    ) -> Result<crate::stats::Facet, Problem> {
+        if view.authority() != self.authority() {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.key.invalid",
+                "statistics require a view of the same authority",
+            ));
+        }
+        let unsupported = || {
+            crate::stats::unsupported(format!(
+                "no statistics route for {kind} on {}",
+                self.authority()
+            ))
+        };
+        let source = match &self.reads {
+            Bound::Codec(source) => source,
+            Bound::Observations(_) => &self.writes.as_ref().ok_or_else(unsupported)?.source,
+        };
+        let joined = source
+            .read_statistics(call, view, kind)?
+            .ok_or_else(unsupported)?;
+        Ok(crate::stats::Facet::new(view, joined))
+    }
+
+    /// Runs an approved artefact command once and records the resulting file identity.
+    ///
+    /// # Errors
+    /// No qualified file session, a refused command, or a file whose content could not be verified.
+    pub fn make_artefact(
+        &self,
+        call: &Call,
+        request: &Artefact,
+        permit_save: bool,
+    ) -> Result<ArtefactRef, Problem> {
+        let (session, access) = self.file_session(call)?;
+        session.make(call, request, access, permit_save)
+    }
+
     /// The authority.
     #[must_use]
     pub fn authority(&self) -> &str {
@@ -162,6 +313,284 @@ impl Appliance {
     #[must_use]
     pub fn writes(&self) -> Option<&Writes> {
         self.writes.as_ref()
+    }
+
+    fn live_source(&self) -> Option<&dyn Source> {
+        self.writes
+            .as_ref()
+            .map(|writes| writes.source.as_ref())
+            .or(match &self.reads {
+                Bound::Codec(source) => Some(source.as_ref()),
+                Bound::Observations(_) => None,
+            })
+    }
+
+    /// Reads the running device's licence report through a live driver.
+    ///
+    /// # Errors
+    /// The problem of the source, or `unsupported` when none reads licences.
+    pub fn license_status(&self, call: &Call) -> Result<crate::baseline::LicenseStatus, Problem> {
+        call.check()?;
+        if let Some(source) = self.live_source()
+            && let Some(report) = source.license_status(call)?
+        {
+            return Ok(report);
+        }
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.connection.carrier",
+            "no driver reads the device licence report",
+        )
+        .device(&self.authority))
+    }
+
+    /// Reads this endpoint's view of one running `ConfigSync` group.
+    ///
+    /// # Errors
+    /// Invalid group name, missing evidence or a problem from the live driver.
+    pub fn config_sync_group(
+        &self,
+        call: &Call,
+        group: &str,
+    ) -> Result<crate::baseline::ha::GroupStatus, Problem> {
+        crate::baseline::ha::validate_group(group)?;
+        call.check()?;
+        if let Some(source) = self.live_source()
+            && let Some(report) = source.config_sync_group(call, group)?
+        {
+            return Ok(report);
+        }
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.connection.carrier",
+            "no driver reads ConfigSync revisions",
+        )
+        .device(&self.authority))
+    }
+
+    /// Reads the named traffic group's failover state.
+    ///
+    /// # Errors
+    /// The problem of the driver, or no protected failover source.
+    pub fn traffic_group(
+        &self,
+        call: &Call,
+        group: &str,
+    ) -> Result<crate::baseline::ha::TrafficStatus, Problem> {
+        crate::baseline::ha::validate_group(group)?;
+        call.check()?;
+        if let Some(source) = self.live_source()
+            && let Some(status) = source.traffic_group(call, group)?
+        {
+            return Ok(status);
+        }
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.connection.carrier",
+            "no driver reads traffic-group failover state",
+        )
+        .device(&self.authority))
+    }
+
+    /// Reads the serving peer's readiness through its protected sync codec.
+    ///
+    /// # Errors
+    /// The problem of the driver, or no protected readiness source.
+    pub fn config_sync_readiness(
+        &self,
+        call: &Call,
+    ) -> Result<crate::baseline::Readiness, Problem> {
+        call.check()?;
+        if let Some(writer) = self.live_source().and_then(Source::config_sync_writer)
+            && let Some(readiness) = writer.baseline_readiness(call)?
+        {
+            return Ok(readiness);
+        }
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.baseline.readiness",
+            "no protected ConfigSync source reports readiness",
+        )
+        .device(&self.authority))
+    }
+
+    /// Selects the manual `ConfigSync` writer through a protected live codec.
+    ///
+    /// # Errors
+    /// No protected writer, or no capability record for its software build.
+    pub fn qualify_config_sync_writer(
+        &self,
+        call: &Call,
+    ) -> Result<(&dyn crate::baseline::ha::GroupWriter, crate::DeviceIdentity), Problem> {
+        use crate::baseline::ha::{PUSH_KIND, PUSH_OPERATION, PUSH_ROUTE};
+
+        let writer = self
+            .live_source()
+            .and_then(Source::config_sync_writer)
+            .ok_or_else(|| {
+                Problem::new(
+                    Class::Unsupported,
+                    "bigip.connection.carrier",
+                    "no protected ConfigSync writer",
+                )
+            })?;
+        let identity = writer.identity(call)?;
+        if !self.capabilities.iter().any(|record| {
+            record.route == PUSH_ROUTE
+                && record.kind == PUSH_KIND
+                && record.operation == PUSH_OPERATION
+                && record.version == identity.version
+                && record.build.as_deref() == Some(&identity.build)
+        }) {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.qualify.capability",
+                "no exact-build capability record for a manual ConfigSync push",
+            )
+            .device(&self.authority));
+        }
+        Ok((writer, identity))
+    }
+
+    /// Reads the local device baseline readiness through a live driver.
+    ///
+    /// # Errors
+    /// The problem of the source, or `unsupported` when none observes readiness.
+    pub fn baseline_readiness(&self, call: &Call) -> Result<crate::baseline::Readiness, Problem> {
+        call.check()?;
+        if let Some(source) = self.live_source()
+            && let Some(report) = source.baseline_readiness(call)?
+        {
+            return Ok(report);
+        }
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.baseline.readiness",
+            "no driver observes device baseline readiness",
+        )
+        .device(&self.authority))
+    }
+
+    /// Returns the Declarative Onboarding read interface on this authority.
+    ///
+    /// # Errors
+    /// `unsupported` if there is no live REST codec.
+    pub fn onboarding(
+        &self,
+    ) -> Result<&dyn crate::baseline::onboarding::OnboardingSource, Problem> {
+        self.live_source()
+            .and_then(Source::onboarding)
+            .ok_or_else(|| {
+                Problem::new(
+                    Class::Unsupported,
+                    "bigip.preview.opaque",
+                    "Declarative Onboarding requires an iControl REST source",
+                )
+                .device(&self.authority)
+            })
+    }
+
+    /// Reads the iApp service, its template reference and its known folder.
+    ///
+    /// # Errors
+    /// A problem of the codec or an incomplete observation.
+    pub fn iapp_service(
+        &self,
+        call: &Call,
+        name: &bigip_application::iapps::Name,
+    ) -> Result<Option<bigip_application::iapps::Service>, Problem> {
+        let key = ObjectRef::new(bigip_planner::iapps::SERVICE, &name.service());
+        self.engine_evidence(call, &key, bigip_planner::iapps::STATE)
+    }
+
+    /// Reads the generation and prerequisite evidence of an installed template.
+    ///
+    /// # Errors
+    /// A problem of the codec or an incomplete observation.
+    pub fn iapp_template(
+        &self,
+        call: &Call,
+        name: &bigip_application::iapps::Name,
+    ) -> Result<Option<bigip_application::iapps::Template>, Problem> {
+        let key = ObjectRef::new(bigip_planner::iapps::TEMPLATE, &name.to_string());
+        self.engine_evidence(call, &key, bigip_planner::iapps::STATE)
+    }
+
+    /// Queries the installed LX package inventory on the live device.
+    ///
+    /// # Errors
+    /// The package manager cannot establish the inventory.
+    pub fn extension_packages(
+        &self,
+        call: &Call,
+    ) -> Result<Vec<bigip_planner::baseline::extensions::Package>, Problem> {
+        use bigip_planner::baseline::extensions as model;
+        let key = model::key();
+        self.engine_load(call, &Read::key(key.clone()))?
+            .observation(&key)
+            .and_then(model::inventory)
+            .ok_or_else(|| missing_engine_evidence(&key))
+    }
+
+    /// Finds a template or a workload block by its iApps LX UUID.
+    ///
+    /// # Errors
+    /// The problem of the codec, or incomplete evidence about the block.
+    pub fn iapps_lx_block(
+        &self,
+        call: &Call,
+        id: &bigip_application::iapps_lx::BlockId,
+    ) -> Result<Option<bigip_application::iapps_lx::Block>, Problem> {
+        let key = ObjectRef::new(bigip_application::iapps_lx::KIND, &format!("/{id}"));
+        self.engine_evidence(call, &key, bigip_application::iapps_lx::STATE)
+    }
+
+    /// Lists the visible iApps LX templates and workload blocks.
+    ///
+    /// # Errors
+    /// The problem of the codec, or an incomplete block catalogue.
+    pub fn iapps_lx_blocks(
+        &self,
+        call: &Call,
+    ) -> Result<Vec<bigip_application::iapps_lx::Block>, Problem> {
+        let view = self.engine_load(call, &Read::kind(bigip_application::iapps_lx::KIND))?;
+        view.observations()
+            .values()
+            .map(|observation| engine_evidence(observation, bigip_application::iapps_lx::STATE))
+            .collect()
+    }
+
+    fn engine_evidence<T: serde::de::DeserializeOwned>(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+        field: &str,
+    ) -> Result<Option<T>, Problem> {
+        let view = self.engine_load(call, &Read::key(key.clone()))?;
+        let observation = view
+            .observation(key)
+            .ok_or_else(|| missing_engine_evidence(key))?;
+        if observation.presence == bigip_object::Presence::Absent {
+            return Ok(None);
+        }
+        engine_evidence(observation, field).map(Some)
+    }
+
+    fn engine_load(&self, call: &Call, read: &Read) -> Result<View, Problem> {
+        let writes = self.writes.as_ref().ok_or_else(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.preview.opaque",
+                "engine evidence requires a live management connection",
+            )
+            .device(&self.authority)
+        })?;
+        load(
+            call,
+            &self.authority,
+            &Bound::Codec(Arc::clone(&writes.source)),
+            read,
+        )
     }
 
     /// Loads a read into an immutable view.
@@ -190,6 +619,23 @@ impl Appliance {
     /// `unsupported` without a capability record, `stale` when a baseline
     /// changed, with the new preview in the result of [`Self::refresh`].
     pub fn qualify(
+        &self,
+        call: &Call,
+        preview: &Preview,
+        edits: &[Edit],
+    ) -> Result<Preview, Problem> {
+        if preview
+            .units_for_execution()
+            .iter()
+            .any(|unit| unit.route == bigip_planner::baseline::first_contact::ROUTE)
+        {
+            call.check()?;
+            return self.qualify_first_contact(preview, edits);
+        }
+        self.qualify_session(call, preview, edits)
+    }
+
+    fn qualify_session(
         &self,
         call: &Call,
         preview: &Preview,
@@ -379,6 +825,14 @@ impl Appliance {
         preview: &Preview,
         edits: &[Edit],
     ) -> Result<Preview, Problem> {
+        if preview
+            .units_for_execution()
+            .iter()
+            .any(|unit| unit.route == bigip_planner::baseline::first_contact::ROUTE)
+        {
+            call.check()?;
+            return self.qualify_first_contact(preview, edits);
+        }
         let mut fresh = self.read_again(call, preview, edits)?;
         if let Some(access) = self.session_access(call)? {
             self.role_fences(call, access, &mut fresh.raw)?;
@@ -409,6 +863,7 @@ impl Appliance {
             .flat_map(|u| u.each().map(|one| one.key.clone()))
             .chain(preview.differences.iter().map(|d| d.key.clone()))
             .chain(edits.iter().map(|edit| edit.key().clone()))
+            .chain(bigip_planner::baseline::extensions::workload_read(edits))
             .collect();
         keys.sort();
         keys.dedup();
@@ -444,6 +899,27 @@ impl Appliance {
     }
 }
 
+fn missing_engine_evidence(key: &ObjectRef) -> Problem {
+    Problem::new(
+        Class::Stale,
+        "bigip.preview.incomplete-baseline",
+        "the workload engine observation is incomplete",
+    )
+    .target(key.to_string())
+}
+
+fn engine_evidence<T: serde::de::DeserializeOwned>(
+    observation: &bigip_object::Observation,
+    field: &str,
+) -> Result<T, Problem> {
+    if let Some(bigip_object::Value::Text(text)) = observation.field(field).value()
+        && let Ok(evidence) = serde_json::from_str(text)
+    {
+        return Ok(evidence);
+    }
+    Err(missing_engine_evidence(&observation.key))
+}
+
 /// The units without the names of their fences: the pure preview cannot
 /// read the epoch of a fence, so the names do not count when `qualify`
 /// compares it with a fresh read.
@@ -470,7 +946,17 @@ pub fn preview(
     } else {
         let mut plan = plan(baselines, edits);
         let activations = activations(edits, &mut plan);
-        let units = crate::codec::rest::units(&change(baselines, &plan)).unwrap_or_default();
+        let change = change(baselines, &plan);
+        let units = if change
+            .operations
+            .iter()
+            .any(|op| op.target.kind.path() == bigip_planner::baseline::PROVISION)
+        {
+            crate::codec::tmsh::units(&change)
+        } else {
+            crate::codec::rest::units(&change)
+        }
+        .unwrap_or_default();
         let units = crate::cycle::arrange_with(baselines, units, false, &activations)
             .unwrap_or_else(|problem| {
                 plan.blockers.push(problem);

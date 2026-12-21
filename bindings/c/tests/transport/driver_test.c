@@ -14,12 +14,11 @@ static const char MACHINE[] = "{\"items\":[{\"selfDevice\":true,\"machineId\":\"
 static const char MONITOR[] =
     "{\"kind\":\"tm:ltm:monitor:http:httpstate\",\"name\":\"probe\",\"fullPath\":\"/Common/probe\"";
 
-typedef enum { ANSWERS, REFUSES, SHOWS_THE_SECRET, GIVES_NO_STATUS, IS_OFFLINE } behaviour;
+typedef enum { ANSWERS, GIVES_NO_STATUS, IS_OFFLINE } behaviour;
 
 // A device in memory that has one monitor.
 typedef struct {
     behaviour behaviour;
-    bool changed;
     int calls;
     int releases;
 } device;
@@ -53,26 +52,8 @@ static bool send_request(void *context, const bigip_rest_message *request, bigip
     if (strcmp(request->target, "/mgmt/tm/sys/version") == 0) return add_text(answer, VERSION);
     if (strcmp(request->target, "/mgmt/tm/cm/device") == 0) return add_text(answer, MACHINE);
     assert(strcmp(request->target, "/mgmt/tm/ltm/monitor/http/~Common~probe") == 0);
-    if (strcmp(request->method, "PATCH") == 0) {
-        static const char BODY[] = "{\"password\":\"sentinel-hunter2\"}";
-        assert(request->body.length == strlen(BODY) && memcmp(request->body.data, BODY, strlen(BODY)) == 0);
-        if (lab->behaviour == REFUSES) {
-            return bigip_rest_answer_set_status(answer, 400) && add_text(answer, "{\"code\":400,\"message\":\"") &&
-                   add_text(answer, SECRET) && add_text(answer, " is not valid\"}");
-        }
-        lab->changed = true;
-    } else {
-        assert(strcmp(request->method, "GET") == 0 && request->body.length == 0);
-    }
-    const char *shown = lab->behaviour == SHOWS_THE_SECRET ? SECRET : "$M$ab$sealed";
-    return add_text(answer, MONITOR) &&
-           (!lab->changed || (add_text(answer, ",\"password\":\"") && add_text(answer, shown) && add_text(answer, "\""))) &&
-           add_text(answer, "}");
-}
-
-static bool give_secret(void *context, const bigip_secret_lookup *lookup, bigip_secret_answer *answer) {
-    (void)context;
-    return strcmp(lookup->location, "checkout-probe") != 0 || bigip_secret_answer_set(answer, SECRET, strlen(SECRET));
+    assert(strcmp(request->method, "GET") == 0 && request->body.length == 0);
+    return add_text(answer, MONITOR) && add_text(answer, "}");
 }
 
 static void check_message(char **error, const char *expected) {
@@ -131,15 +112,10 @@ static void check_requests(void) {
     device lab = {0};
     const bigip_exchange *driver = bigip_exchange_new(send_request, &lab, release_device, NULL);
     check_reply(driver, READ, "\"status\":200");
-    // A driver that does not say that it verifies the appliance gets no secret.
-    check_reply(driver, WRITE, "does not verify the certificate of the appliance");
-    assert(!lab.changed);
-    bigip_exchange_set_verifies_tls(driver, true);
-    check_reply(driver, WRITE, "{\"result\":{\"state\":\"encrypted\"}");
-    check_reply(driver, "{\"version\":1,\"operation\":\"declared_apply\",\"input\":{}}", "invalid_request");
-    check_reply(driver, "sentinel-hunter2", "invalid_request");
-    lab.behaviour = REFUSES;
-    check_reply(driver, WRITE, "\"reason\":\"refused\"");
+    const int reads = lab.calls;
+    check_reply(driver, WRITE, "bigip.protocol.invalid-request");
+    assert(lab.calls == reads);
+    check_reply(driver, "sentinel-hunter2", "bigip.protocol.invalid-request");
     lab.behaviour = IS_OFFLINE;
     check_reply(driver, READ, "the function of the driver failed");
     assert(!bigip_exchange_invoke(driver, NULL) && !bigip_exchange_invoke(NULL, READ));
@@ -147,51 +123,9 @@ static void check_requests(void) {
     assert(lab.releases == 1);
 }
 
-static void write_fails(const bigip_writer *writer, const char *secret, bigip_secret_reason expected) {
-    const bigip_secret_field field = {"ltm monitor http", "/Common/probe", "password"};
-    const bigip_secret_token token = {secret, NULL, NULL};
-    bigip_secret_reason reason = BIGIP_SECRET_OK;
-    char *error = NULL;
-    assert(!bigip_write_secret(writer, &field, &token, &reason, &error) && reason == expected);
-    check_message(&error, "");
-}
-
-static void check_writer(void) {
-    device lab = {0};
-    char *error = NULL;
-    const bigip_exchange *driver = bigip_exchange_new(send_request, &lab, release_device, &error);
-    const bigip_secret_resolver *secrets = bigip_secret_resolver_new(give_secret, NULL, NULL, &error);
-    const bigip_writer *writer = bigip_writer_open_driver(driver, secrets, &error);
-    const bigip_writer *bare = bigip_writer_open_driver(driver, NULL, &error);
-    assert(writer && bare && !error);
-    write_fails(writer, "checkout-probe", BIGIP_SECRET_NOT_WRITTEN);
-    assert(!lab.changed);
-    bigip_exchange_set_verifies_tls(driver, true);
-    bigip_exchange_free(driver);
-    bigip_secret_resolver_free(secrets);
-
-    write_fails(bare, "checkout-probe", BIGIP_SECRET_NO_RESOLVER);
-    write_fails(writer, "absent", BIGIP_SECRET_NOT_FOUND);
-    lab.behaviour = REFUSES;
-    write_fails(writer, "checkout-probe", BIGIP_SECRET_REFUSED);
-    assert(!lab.changed);
-    lab.behaviour = SHOWS_THE_SECRET;
-    write_fails(writer, "checkout-probe", BIGIP_SECRET_NOT_ENCRYPTED);
-    lab.behaviour = ANSWERS;
-    const bigip_secret_field field = {"ltm monitor http", "/Common/probe", "password"};
-    const bigip_secret_token token = {"checkout-probe", NULL, NULL};
-    assert(bigip_write_secret(writer, &field, &token, NULL, &error) == BIGIP_SECRET_STATE_ENCRYPTED && !error);
-
-    bigip_writer_free(bare);
-    assert(lab.releases == 0);
-    bigip_writer_free(writer);
-    assert(lab.releases == 1);
-}
-
 int main(void) {
     check_session();
     check_requests();
-    check_writer();
 
     device lab = {.behaviour = IS_OFFLINE};
     char *error = NULL;

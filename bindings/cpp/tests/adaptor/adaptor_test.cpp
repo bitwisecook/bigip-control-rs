@@ -124,6 +124,10 @@ static void a_transaction_commits_and_reverts() {
     const auto adaptor = open_fixture(lab);
     const auto device = device_of(adaptor);
     const auto pool = device.key("ltm/pool", POOL);
+    const auto workload = device.declared_workload(
+        R"({"partition":"P","name":"shop","resources":[{"kind":"tm:ltm:pool","properties":{"name":"web"}}]})",
+        "payments", "shop");
+    assert(workload.request_id() == "shop");
     auto tx = device.transaction("change-1");
     assert(tx.request_id() == "change-1");
     set_ratio(tx, pool, WEB1, 5);
@@ -483,6 +487,40 @@ static void an_ordered_list_reads_and_writes_through_its_first_driver() {
         [&] { bigip::Drivers().add("east-a", bigip::Driver::tmui(Connection::fixture(lab))); }, "bigip.c.argument");
 }
 
+static void statistics_use_the_retained_view_and_the_configured_tmctl_driver() {
+    using bigip::transport::Connection;
+    int shell_calls = 0;
+    const auto rest = Connection::driver([&](const bigip::RestMessage &request) -> bigip::RestAnswer {
+        if (request.target == "/mgmt/tm/ltm/virtual/~P~service?expandSubcollections=true") {
+            assert(request.method == "GET");
+            return {200, {}, R"({"fullPath":"/P/service","generation":9})"};
+        }
+        if (request.target == "/mgmt/tm/auth/user/stat-reader") {
+            assert(request.method == "GET");
+            return {200, {}, R"({"partitionAccess":[{"name":"all-partitions","role":"admin"}]})"};
+        }
+        assert(request.method == "POST" && request.target == "/mgmt/tm/util/bash");
+        ++shell_calls;
+        return {200, {}, R"({"kind":"tm:util:bash:runstate","commandResult":"name,clientside.pkts_in,clientside.pkts_out\n/P/service,9007199254740993,bad\n/P/unseen,1,2\n__bigip_shell_status=0\n"})"};
+    }).with_account("stat-reader");
+    bigip::Drivers drivers;
+    drivers.add("east-a", {bigip::Driver::tmctl(Connection::shell_over_rest(rest)), bigip::Driver::rest(rest)});
+    drivers.add("east-b", bigip::Driver::rest(rest));
+    const auto adaptor = bigip::Adaptor::open(drivers);
+    const auto device = device_of(adaptor);
+    const auto view = device.load(device.key("ltm/virtual", "/P/service"));
+    const auto other = adaptor.device("east-b");
+    expect<bigip::invalid_error>([&] { other.statistics(view, "ltm/virtual"); }, "bigip.key.invalid");
+    assert(shell_calls == 0);
+    const auto json = device.statistics(view, "ltm/virtual");
+    assert(json.find(R"("source":"tmctl")") != std::string::npos);
+    assert(json.find("9007199254740993") != std::string::npos);
+    assert(json.find(R"("time_unix_ns":null)") != std::string::npos);
+    assert(json.find(R"("epoch":null)") != std::string::npos);
+    assert(json.find("/P/unseen") != std::string::npos);
+    assert(json.find(R"("text":"bad")") != std::string::npos && shell_calls == 1);
+}
+
 static std::vector<bigip::Claim> adopt(const bigip::Device &device, const bigip::Key &pool, std::string_view owner,
                                        const bigip::View *expected = nullptr) {
     bigip::Adoption adoption;
@@ -558,6 +596,7 @@ int main() {
     a_prepared_transaction_switches_on_commit_or_stops();
     an_owner_that_traffic_uses_changes_by_copy_or_in_place();
     an_ordered_list_reads_and_writes_through_its_first_driver();
+    statistics_use_the_retained_view_and_the_configured_tmctl_driver();
     an_adoption_is_a_claim_that_blocks_another_owner();
     std::cout << "adaptor: ok\n";
     return 0;

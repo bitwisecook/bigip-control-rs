@@ -152,6 +152,41 @@ bundler. The `archive-objects.scf` example has `/Tenant/App/checkout`.
 
 <!-- example: source bindings/wasm/examples/adaptor/archive.html -->
 
+## Read saved device statistics
+
+Use configuration bytes and saved tmstat segments from the same device. `NativeDevice.loadView`
+retains the configuration for the join. `view.document()` gives the same JSON as `device.load`.
+Add each segment in merge order, then use `readSavedStatistics` to read a catalogue kind. The
+result includes exact `bigint` counters and diagnostics for rows the view could not identify.
+Time and counter epoch are `null` when the saved inputs do not establish them.
+
+```js
+import init, { NativeAdaptor, NativeDrivers, SavedTmstat, useBrowserClock } from "bigip-control-wasm";
+import { readSavedStatistics } from "bigip-control-wasm/browser";
+
+await init();
+useBrowserClock();
+const drivers = new NativeDrivers();
+drivers.addArchive("east", "east.scf", configurationBytes);
+const adaptor = NativeAdaptor.open(drivers);
+const device = adaptor.device("east");
+const view = device.loadView("ltm/virtual", [], "[]", false);
+const segments = new SavedTmstat();
+try {
+  for (const file of savedSegmentFiles) {
+    segments.addSegment(file.name, new Uint8Array(await file.arrayBuffer()));
+  }
+  const facet = readSavedStatistics(view, "ltm/virtual", segments);
+  console.log(facet.samples, facet.unjoined);
+} finally {
+  segments.free();
+  view.free();
+  device.free();
+  adaptor.free();
+  drivers.free();
+}
+```
+
 ## Preview and rehearse an estate or plan a canary
 
 Install the WebAssembly package from the bundle with

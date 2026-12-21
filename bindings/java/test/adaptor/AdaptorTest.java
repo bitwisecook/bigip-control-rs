@@ -4,6 +4,7 @@
 // The adaptor in Java: an adaptor, a device, a load, and a transaction with its run and
 // outcome, and a prepared transaction, over the fixture device. Run it with -ea and -Xcheck:jni.
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -33,9 +34,11 @@ import io.github.bitwisecook.bigip.adaptor.Providers;
 import io.github.bitwisecook.bigip.adaptor.Run;
 import io.github.bitwisecook.bigip.adaptor.Transaction;
 import io.github.bitwisecook.bigip.adaptor.Value;
+import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.driver.ArchiveDriver;
 import io.github.bitwisecook.bigip.driver.Driver;
 import io.github.bitwisecook.bigip.driver.RestDriver;
+import io.github.bitwisecook.bigip.driver.TmctlDriver;
 import io.github.bitwisecook.bigip.driver.TmshDriver;
 import io.github.bitwisecook.bigip.driver.TmuiDriver;
 import io.github.bitwisecook.bigip.errors.BigipException;
@@ -71,6 +74,7 @@ public class AdaptorTest {
         aPreparedTransactionSwitchesOnCommitOrStops();
         anOwnerThatTrafficUsesChangesByCopyOrInPlace();
         aListOfDriversReadsAndWritesThroughItsFirstDriver();
+        statisticsUseTheViewAndTheConfiguredTmctlDriver();
         connectionsAndDriversCheckWhatTheyCarry();
         anAdoptionIsAClaimInTheJournalAndWritesNothing();
         aClaimBlocksAnotherOwnerUntilItIsRelinquished();
@@ -196,6 +200,13 @@ public class AdaptorTest {
         try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))))) {
             var device = adaptor.device("east-a");
             var pool = device.key("ltm/pool", POOL);
+            try (var draft = device.declaredWorkload("""
+                    {"partition":"P","name":"shop","resources":[
+                      {"kind":"tm:ltm:pool","properties":{"name":"web"}}
+                    ]}
+                    """, "payments", "shop")) {
+                assert draft.requestId().equals("shop");
+            }
             try (Transaction tx = device.transaction("change-1")) {
                 assert tx.requestId().equals("change-1");
                 tx.set(pool, ratioPath(WEB1), 5);
@@ -400,6 +411,13 @@ public class AdaptorTest {
             var pool = device.key("ltm/pool", POOL);
             var view = device.load(LoadOptions.keys(pool)).get(10, TimeUnit.SECONDS);
             assert view.get(pool).orElseThrow().presence() == Presence.PRESENT;
+            try (var draft = device.declaredWorkload("""
+                    {"partition":"P","name":"shop","resources":[
+                      {"kind":"tm:ltm:pool","properties":{"name":"web"}}
+                    ]}
+                    """, "payments", "shop")) {
+                assert draft.requestId().equals("shop");
+            }
             try (var tx = device.transaction("async-1")) {
                 tx.set(pool, ratioPath(WEB1), 9);
                 var thread = new AtomicReference<Thread>();
@@ -685,6 +703,59 @@ public class AdaptorTest {
             var device = adaptor.device("east-a");
             device.load(device.key("ltm/pool", POOL));
         }
+    }
+
+    static void statisticsUseTheViewAndTheConfiguredTmctlDriver() throws Exception {
+        var shellCalls = new AtomicInteger();
+        var connection = Connection.exchange(request -> {
+            String body = switch (request.target()) {
+                case "/mgmt/tm/ltm/virtual/~P~service?expandSubcollections=true" -> {
+                    assert request.method().equals("GET");
+                    yield """
+                        {"fullPath":"/P/service","generation":9}
+                        """;
+                }
+                case "/mgmt/tm/auth/user/stat-reader" -> {
+                    assert request.method().equals("GET");
+                    yield """
+                        {"partitionAccess":[{"name":"all-partitions","role":"admin"}]}
+                        """;
+                }
+                case "/mgmt/tm/util/bash" -> {
+                    assert request.method().equals("POST");
+                    shellCalls.incrementAndGet();
+                    yield """
+                        {"kind":"tm:util:bash:runstate","commandResult":"name,clientside.pkts_in,clientside.pkts_out\\n/P/service,9007199254740993,bad\\n/P/unseen,1,2\\n__bigip_shell_status=0\\n"}
+                        """;
+                }
+                default -> throw new AssertionError("Unexpected route " + request.target());
+            };
+            return RestResponse.of(200, Map.of("Content-Type", List.of("application/json")),
+                body.getBytes(StandardCharsets.UTF_8));
+        }).withAccount("stat-reader");
+        var rest = new RestDriver(connection);
+        var tmctl = new TmctlDriver(Connection.shellOverRest(connection));
+        var drivers = Map.of("east-a", List.of(tmctl, rest), "east-b", List.of(rest));
+        String sync;
+        try (var adaptor = Adaptor.open(drivers)) {
+            var device = adaptor.device("east-a");
+            var view = device.load(device.key("ltm/virtual", "/P/service"));
+            expect(IllegalArgumentException.class, () -> device.statistics(
+                new View(view.authority(), view.objects(), view.differences()), "ltm/virtual"));
+            expectCode("bigip.key.invalid", () -> adaptor.device("east-b").statistics(view, "ltm/virtual"));
+            assert shellCalls.get() == 0;
+            sync = device.statistics(view, "ltm/virtual");
+            assert sync.contains("\"source\":\"tmctl\"");
+            assert sync.contains("\"ltm/virtual#clientside.pkts-in\":9007199254740993");
+            assert sync.contains("\"epoch\":null") && sync.contains("\"time_unix_ns\":null");
+            assert sync.contains("/P/unseen") && sync.contains("\"text\":\"bad\"");
+        }
+        try (var adaptor = AsyncAdaptor.open(drivers)) {
+            var device = adaptor.device("east-a");
+            var view = device.load(device.key("ltm/virtual", "/P/service")).get(10, TimeUnit.SECONDS);
+            assert sync.equals(device.statistics(view, "ltm/virtual").get(10, TimeUnit.SECONDS));
+        }
+        assert shellCalls.get() == 2;
     }
 
     static Adoption shop() { return Adoption.of("shop", "ops", "CHG-1").managed("members"); }
