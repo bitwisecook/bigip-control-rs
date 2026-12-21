@@ -81,7 +81,11 @@ rendered 137 manual pages and 255,849 reference pages, then failed in the
 coverage inventory on a public Rustdoc glob. Revision `dd9c3647` corrected
 re-export resolution and stale proof selectors. The locked local replay
 verified 76,017 inventory entries, 8,241 scripted REST requests and 44 Rustdoc
-proof targets. The full hosted site proof and HTTPS runtime reports remain open.
+proof targets. The first strict hosted replay then stopped on three pre-existing
+archive Rustdoc warnings. Archive `e91d7b5` fixes those documentation links and
+is published under `bigip-connections-v1.1`. The strict locked local archive
+HTML and full 25-package inventory builds passed on the updated pin. The full
+hosted site proof and HTTPS runtime reports remain open.
 
 The [Management bindings job on `3b93a691`](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50804290906/job/156785986229)
 hit the 180-second deadline in the first Node route-target fixture on Ubuntu
