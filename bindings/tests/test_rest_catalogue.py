@@ -28,11 +28,11 @@ def fixture(template):
     return "\t".join((template, *parameters)), "/".join(encoded)
 
 
-def verify(command, templates):
+def verify(command, templates, timeout):
     requests, expected = zip(*(fixture(template) for template in templates), strict=True)
     try:
         result = subprocess.run(
-            command, input="\n".join(requests) + "\n", encoding="utf-8", capture_output=True, timeout=180,
+            command, input="\n".join(requests) + "\n", encoding="utf-8", capture_output=True, timeout=timeout,
         )
     except subprocess.TimeoutExpired as error:
         completed = len((error.stdout or b"").splitlines())
@@ -44,18 +44,19 @@ def verify(command, templates):
             raise SystemExit(f"{template or 'extra output'}: expected {target!r}, received {actual!r}")
 
 
-def verify_concurrent(command, templates, jobs):
+def verify_concurrent(command, templates, jobs, timeout):
     if jobs == 1:
-        verify(command, templates)
+        verify(command, templates, timeout)
         return
     batches = [templates[offset::jobs] for offset in range(jobs)]
     with ThreadPoolExecutor(max_workers=jobs) as pool:
-        list(pool.map(partial(verify, command), batches))
+        list(pool.map(partial(verify, command, timeout=timeout), batches))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jobs", type=int, default=1, help="run independent fixture clients on catalogue batches")
+    parser.add_argument("--timeout", type=int, default=180, help="per-client deadline in seconds (default: 180)")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
@@ -66,7 +67,9 @@ def main():
         raise SystemExit("the v21 catalogue has no templates")
     if not 1 <= args.jobs <= len(templates):
         parser.error("--jobs must be positive and no larger than the catalogue")
-    verify_concurrent(command, templates, args.jobs)
+    if args.timeout < 1:
+        parser.error("--timeout must be positive")
+    verify_concurrent(command, templates, args.jobs, args.timeout)
     print(f"Verified {len(templates)} offline REST request targets")
 
 

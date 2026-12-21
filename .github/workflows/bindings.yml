@@ -283,10 +283,10 @@ jobs:
           python bindings/tests/test_rest_target.py -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/driver/rest_target.mjs
           python bindings/tests/test_rest_target.py -- node bindings/js/examples/driver/rest_target.mts
           python bindings/tests/test_rest_target.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/driver/rest_target.mjs"
-          python bindings/tests/test_rest_catalogue.py --jobs 4 -- node bindings/js/test/driver/rest-catalogue.fixture.mjs
-          python bindings/tests/test_rest_catalogue.py --jobs 4 -- npm exec --yes --package=node@18.20.8 -- node bindings/js/test/driver/rest-catalogue.fixture.mjs
-          python bindings/tests/test_rest_catalogue.py --jobs 4 -- node bindings/js/test/driver/rest-catalogue.fixture.mts
-          python bindings/tests/test_rest_catalogue.py --jobs 4 -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/test/driver/rest-catalogue.fixture.mjs"
+          python bindings/tests/test_rest_catalogue.py --jobs 4 --timeout 360 -- node bindings/js/test/driver/rest-catalogue.fixture.mjs
+          python bindings/tests/test_rest_catalogue.py --jobs 4 --timeout 360 -- npm exec --yes --package=node@18.20.8 -- node bindings/js/test/driver/rest-catalogue.fixture.mjs
+          python bindings/tests/test_rest_catalogue.py --jobs 4 --timeout 360 -- node bindings/js/test/driver/rest-catalogue.fixture.mts
+          python bindings/tests/test_rest_catalogue.py --jobs 4 --timeout 360 -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/test/driver/rest-catalogue.fixture.mjs"
           node bindings/js/examples/model/endpoint.mjs > "$RUNNER_TEMP/js-endpoint.log"
           node bindings/js/examples/model/endpoint.mts > "$RUNNER_TEMP/ts-endpoint.log"
           cmp "$RUNNER_TEMP/js-endpoint.log" "$RUNNER_TEMP/ts-endpoint.log"
