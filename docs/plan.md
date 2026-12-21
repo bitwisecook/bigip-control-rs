@@ -129,7 +129,8 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 - [ ] **Milestone 6.** Complete installed-language qualification and its shared runtime checks.
 - [ ] **Milestone 7.** Prove both boundaries at estate scale, including independent peers, sync, delegated traffic and coordinator recovery.
 - [ ] Publish the matching shared-model revision, update dependency pins and verify a fresh cross-repository build.
-- [ ] **10. f5q-rs, last.** Move queries onto adaptor views and shared archives in a separate migration. Verify archive, REST and tmsh behavior.
+- [ ] **10. f5q-rs.** Move queries onto adaptor views and shared archives in a separate migration. Verify archive, REST and tmsh behavior.
+- [ ] **TypeScript binding, after the rearchitecture.** After the milestones, release gates and f5q-rs migration pass, build out the consumer-facing TypeScript binding. Start from the [existing typed Node.js entry points](../bindings/js/typescript.md) and verify installation, type checking and runtime behavior for both onboarding and workload management from a clean TypeScript project.
 
 ## Relayering
 
@@ -321,7 +322,8 @@ The protocol's Declarative API inventory and item reads run through the REST dri
 
 - Publish the matching shared-model revision in bigip-conf-tree-rs and update the dependency pin before verifying a fresh cross-repository build.
 - [Milestones](design/layers.md#milestones) 1 to 7, each with its contract change, code, tests that repeat, and an evidence record for each new live guarantee.
-- Step 10, f5q-rs, last, as a separate migration.
+- Step 10, f5q-rs, as the final rearchitecture migration.
+- Complete the TypeScript binding after the rearchitecture passes acceptance.
 
 ## Questions for the owner
 
