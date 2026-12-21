@@ -132,6 +132,8 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 
 ### Acceptance and release
 
+Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review milestone coverage and verification results for the release candidate.
+
 - [ ] **Milestone 1.** Sign off contracts, providers, negotiated ABI and protected resolution.
 - [ ] **Milestone 2.** Record complete vertical-slice fault and installed-binding evidence.
 - [ ] **Milestone 3.** Complete all operation shapes in the breadth matrix, including overlapping declarations and mixed-driver refusal.
