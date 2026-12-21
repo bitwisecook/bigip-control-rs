@@ -21,12 +21,19 @@ enum Removal {
     Listed,
 }
 
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+enum Replacement {
+    #[default]
+    Applied,
+    Deferred,
+}
+
 #[derive(Default)]
 struct Appliance {
     declaration: Option<Json>,
     methods: Vec<String>,
     lose_reply: bool,
-    retain_on_replace: bool,
+    replacement: Replacement,
     removal: Removal,
     move_on_delete: bool,
     on_other_member: bool,
@@ -77,7 +84,7 @@ impl HttpExchange for Exchange {
                 let mut document: Json = serde_json::from_slice(&request.body).unwrap();
                 document["name"] = json!("/P/shop");
                 document["resources"][0]["properties"]["fullPath"] = json!("/P/shop/web");
-                if method == "POST" || !appliance.retain_on_replace {
+                if method == "POST" || appliance.replacement == Replacement::Applied {
                     appliance.declaration = Some(document);
                 }
                 appliance.methods.push(method.into());
@@ -279,7 +286,7 @@ fn deployment_creates_and_converges_through_the_checked_journal() {
 #[test]
 fn lost_replacement_stays_in_doubt_while_a_declared_property_differs() {
     let appliance = Arc::new(Mutex::new(Appliance {
-        retain_on_replace: true,
+        replacement: Replacement::Deferred,
         ..Appliance::default()
     }));
     let directory =
