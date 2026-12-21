@@ -34,6 +34,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Require a durable, exclusive authority journal. Preserve the appliance identity and task ID in the receipt. Verify restart recovery and refusal to replay missing or foreign receipts.
   - [x] Install the reviewed DO extension offline on lab1 and verify pinned Ansible preview and the unqualified apply gate.
   - [x] Record an attributed live DO task and reopen its durable journal after a dropped task read. Verify terminal-task classification and recovery without a second deployment.
+  - [x] In an exact-build fixture, submit a DO deployment through the public transaction API, reopen by request ID, and settle the named task without resolving the protected document or sending another POST.
   - [ ] Prove successful live deployment and settlement. Qualify effects, ownership and exclusion across independent writers.
 - [ ] **Extension packages**
   - [x] Put RPM install, upgrade and removal in onboarding. Verify staged digests, same-appliance task attribution and the iApps LX dependency gate in fixtures.
