@@ -7,38 +7,88 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"path"
 
-	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 )
 
-func inspect(ctx context.Context, snapshot, path string) error {
-	appliance := adaptor.New((bigip.Client{}), "east", transport.Archive(snapshot, transport.SCF))
-	virtual, err := appliance.VirtualServer(path)
+func inspect(ctx context.Context, snapshot, name string) error {
+	file, err := native.File(snapshot)
 	if err != nil {
 		return err
 	}
-	destination, err := virtual.Destination(ctx)
+	defer file.Close()
+
+	adaptor, err := native.Open(ctx, native.Drivers{
+		"east": {native.ArchiveDriver{Connection: file}},
+	}, native.Providers{})
 	if err != nil {
 		return err
 	}
-	fmt.Println(virtual.Path().Folder(), destination)
-	pool, err := virtual.Pool(ctx)
-	if err != nil || pool == nil {
-		return err
-	}
-	members, err := pool.Members(ctx)
+	defer adaptor.Close()
+
+	device, err := adaptor.Device("east")
 	if err != nil {
 		return err
 	}
-	for _, member := range members {
-		if member.Endpoint == nil {
+	defer device.Close()
+
+	key, err := device.Key("ltm/virtual", name)
+	if err != nil {
+		return err
+	}
+	view, err := device.Load(ctx, native.LoadOptions{Keys: []native.Key{key}, Follow: []string{"default-pool"}})
+	if err != nil {
+		return err
+	}
+	defer view.Close()
+
+	virtual, ok := view.Get(key)
+	if !ok || virtual.Presence() != native.Present {
+		return fmt.Errorf("%s: virtual server unavailable", name)
+	}
+	destination, ok := virtual.Field("destination")
+	if !ok || destination.State != native.Known || destination.Value.Kind() != native.EndpointValue {
+		return fmt.Errorf("%s: destination unavailable", name)
+	}
+	endpoint, err := model.ParseDestination(destination.Value.String())
+	if err != nil {
+		return err
+	}
+	folder := path.Dir(virtual.Key().Name)
+	address := endpoint.Address().String()
+	if endpoint.Addr().Is6() {
+		address = "[" + address + "]"
+	}
+	fmt.Printf("%s %s/%s:%d\n", folder, folder, address, endpoint.Port())
+
+	poolField, ok := virtual.Field("default-pool")
+	if ok && (poolField.State == native.Unset || poolField.State == native.Null) {
+		return nil
+	}
+	poolName, isText := poolField.Value.Text()
+	if !ok || poolField.State != native.Known || !isText {
+		return fmt.Errorf("%s: default pool unavailable", name)
+	}
+	if poolName == "" || poolName == "none" {
+		return nil
+	}
+	pool, ok := view.Get(native.Key{Kind: "ltm/pool", Name: poolName})
+	if !ok || pool.Presence() != native.Present {
+		return fmt.Errorf("%s: pool unavailable", poolName)
+	}
+	members, ok := pool.Field("members")
+	if !ok || members.State != native.Known || members.Value.Kind() != native.ListValue {
+		return fmt.Errorf("%s: pool members unavailable", poolName)
+	}
+	for _, member := range pool.Parts() {
+		address, port, hasPort := member.PoolMemberEndpoint()
+		if !address.IsValid() {
 			fmt.Println(member.Name, "unresolved")
 			continue
 		}
-		port, hasPort := member.Endpoint.Port()
-		fmt.Println(member.Name, member.Endpoint.IP(), port, hasPort)
+		fmt.Println(member.Name, address.Addr, port, hasPort)
 	}
 	return nil
 }

@@ -12,15 +12,12 @@ a run. A `Connection` (`native.HTTPS`, `native.SSH`, `native.Fixture`,
 `ArchiveDriver`), and `native.Open` takes the `Drivers` of each authority. The
 `Credentials` function of the `Providers` gives the password at each login.
 
-`adaptor.New` connects an authority to a driver. The `Pool(ctx)` method of a
-virtual server follows the default pool. `Members(ctx)` returns the configured
-members. Each member has a name, and an `Endpoint` if the driver can resolve the
-address. An endpoint contains a `netip.Addr`, an optional route domain and an
-optional port.
-
-If the driver does not establish a property, the method returns
-`*ProjectionError`. If the driver confirms that there is no default pool,
-`Pool(ctx)` returns `nil` and no error.
+The managed snapshot example opens an archive with `native.File` and
+`native.ArchiveDriver`. It loads a virtual server and follows its default
+pool in one call to `Device.Load`. The resulting view supplies the
+destination, the pool and its configured members. The example reports
+a member without an address as unresolved and stops if the archive
+does not establish the member list.
 
 ```sh
 cd bindings/go/examples
