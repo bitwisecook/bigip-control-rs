@@ -2,6 +2,8 @@
 
 State on 2026-12-21. The [design](design/layers.md) is the specification, and [the order of the work](design/layers.md#order-of-the-work) gives the steps. Update this page when a step changes state. Use the [whiteboard](../WHITEBOARD.md) for active work and [launch prompts](../PROMPTS.md) for chunk assignments.
 
+**Checkpoint, 2026-12-21.** All assigned chunks are paused at their recorded revisions. Open acceptance items remain pending. Resume only after the owner directs it and the steward records the release on the [shared whiteboard](../WHITEBOARD.md).
+
 ## Rearchitecture checklist
 
 Use this checklist for status. A checked item has repeatable evidence for the scope named on that line. A parent stays open while a child is open. Update the checkbox and its evidence in the same change. The [design steps](design/layers.md#the-steps) and [milestones](design/layers.md#milestones) define acceptance. The [implementation notes](#relayering) below retain the details and lab evidence.
@@ -40,7 +42,8 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Reopen the exact-build DO fixture by request ID and verify journal redaction and ownership preview from the stored NTP entry. Omission exposes possible restores, and recovery sends only the original POST.
   - [x] Verify in a public Rust fixture that positive configuration, licence and provisioning readiness cannot supply DO service evidence. The extension query requires its own version and complete schema range.
   - [x] On standalone lab3, submit one checked DO NTP timezone change. Reopen the original journal after a lost acknowledged-task read, settle the same task and attempt without a second POST, and verify native timezone and stored declaration ownership.
-  - [ ] Qualify the complete saved configuration effects and exclusion across independent DO writers.
+  - [ ] Qualify the complete saved configuration effects and exclusion across independent DO writers. The standalone package evidence covers the reviewed lab3 DO install and removal.
+  - [ ] Resolve the original lab1 DO receipt with a supported disposition that prevents a second submission.
 - [ ] **Extension packages**
   - [x] Put RPM install, upgrade and removal in onboarding. Verify staged digests, same-appliance task attribution and the iApps LX dependency gate in fixtures.
   - [ ] Qualify the package lifecycle in the lab, protect staged bytes until the manager opens them, and prove package ownership of workload processors and templates.
@@ -66,7 +69,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Reopen the Declarative API replacement fixture after a lost PUT reply. Keep the receipt in doubt while a declared property differs, then settle as satisfied once readback shows it. The fixture verifies a single PUT.
   - [x] Reopen a lost-PUT Declarative run with readback faults and verify that native and nested diagnostic text stays out of surfaced errors and durable records. Keep structured cause metadata and settle the same attempt after exact readback, with one PUT.
   - [x] Bind a Declarative replacement receipt to its original appliance member, release and build. The [public workload fixture](../crates/control/tests/declared_workload.rs) holds mismatched or unbound unresolved receipts in doubt, confirms an original-member readback on both sides of the read and sends one PUT. Completed historical runs remain readable.
-  - [ ] Finish protected-input support and qualify further builds, roles, workload effects and restore coverage.
+  - [ ] Finish protected-input support and qualify further builds, roles, workload effects and restore coverage. Require attributable proof of the applied version. A fixture with two protected versions and the same public readback must stay in doubt after resolver-free reopen without replay.
 
 ### Drivers and checked execution
 
@@ -86,6 +89,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 - [ ] **12e. Advanced WAF.** Finish codec/GUI coverage and lab apply, inverse, and policy comparison across carriers and documents.
 - [ ] **12f. Virtual transactions.** Demonstrate one mixed-policy prepare, switch and finish in the lab with failures in each phase and fence refusal.
 - [ ] **12g. Estate transactions**
+  - [ ] Qualify native following-participant refusal. The standalone pilot stopped at native `UPDATING` before target validation. Acknowledged discard and restoration verified the appliance baseline. Resolve the original SDK receipt through a supported disposition before repeating the pilot.
   - [x] Recover a decided hold-policy release after a dropped ConfigSync reply, with the exact peer revision and serving-member evidence from a reopened coordinator.
   - [x] Kill a prepared coordinator before the durable decision and verify abort and reservation release on the HA pair.
   - [x] Persist and requalify general estate retry intent after coordinator restart. Refuse local reverts of any journaled ConfigSync participant run.
@@ -132,10 +136,10 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Run the macOS ARM64 Go native adaptor suite from a downloaded module with its shipped C headers and archive. Verify typed views, lifecycle, structured denial, protected resolution and redaction, cancellation, and checked commit/revert.
   - [x] Verify the native C and Go pool-member endpoint resolver and the managed SCF example against installed artifacts. The example uses the same endpoint semantics as the managed projection and runs without the bridge.
   - [x] Verify explicit archive formats and lazy protected UCS passphrase resolution in installed C and Go bindings. The fixtures cover plain reads without resolution, a format mismatch, repeated encrypted reads and redacted resolver denial.
-  - [ ] Finish installed-package ABI, lifecycle, error, secret and cancellation verification.
+  - [ ] Finish installed-package ABI, lifecycle, error, secret and cancellation verification. Hosted Node uses the layered fixtures and a 360-second deadline for the Node management step. The full hosted Management and installed-platform matrices remain open.
 - [ ] **13. Hosts**
   - [x] Give Ansible and Terraform separate onboarding and workload entry points. Run fixture previews, imports and durable apply/recovery paths.
-  - [x] Verify both host repositories against the reconciled public SDK and regenerate their matching catalogue digests. Keep the tested local host revisions for integration.
+  - [x] Verify both host repositories against the reconciled public SDK and regenerate their matching catalogue digests. Independent installed fixture replay used control `1fac6122`, Terraform `3e431b22`, and Ansible `fd4bf42c`. Both host repositories remain local-only.
   - [x] Verify both hosts on live native workload stages, manual ConfigSync and Declarative API retirement, including lost replies.
   - [ ] Finish live parity for the original object kinds and remaining onboarding/engine paths. Qualify replacement plans, nested entries and the remaining generated writes.
   - [ ] Publish the provider and collection from their own repositories once the release prerequisites pass.
@@ -156,10 +160,10 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
 - [x] Publish the matching shared-object revision on shared-model main and pin the integration tag.
 - [x] Bootstrap the published sibling pins and pass a locked, offline workspace check across all features and targets from a clean checkout.
 - [ ] Run the complete acceptance suite from published revisions.
-- [ ] **10. f5q-rs.** Move queries onto adaptor views and shared archives in a separate migration. Verify archive, REST and tmsh behavior.
+- [ ] **10. f5q-rs.** Move queries onto adaptor views and shared archives in a separate migration. The read-only inventory is complete. Confirm published sibling pins before implementation. Verify archive, REST and tmsh projection parity, absent and unknown fields, source metadata, and existing local text mutation behavior.
 - [ ] **TypeScript binding, after the rearchitecture.** Start after the milestones, release gates and f5q-rs migration pass. Use the [existing typed Node.js entry points](../bindings/js/typescript.md) as the baseline.
   - [ ] Write and review a TypeScript API design before implementation. Use end-to-end onboarding and workload examples to justify names, module boundaries, type inference and narrowing, option objects, and runtime validation. Review promises, cancellation with `AbortSignal`, resource lifetime, structured errors, and precise representations for values such as counters.
-  - [ ] Verify the installed package in clean TypeScript consumer projects. Check strict compilation, useful errors for invalid calls, module imports, and runtime behavior for both boundaries, including cancellation and durable recovery.
+  - [ ] Verify the installed package in clean TypeScript consumer projects. Check package-name imports, strict compilation, invalid options, narrowing for readiness, previews, outcomes and errors, and counters beyond `2^53`. For onboarding and workloads, verify caller request ID recovery after cancellation or a lost acknowledgement, with device-effect counts and no secret re-resolution where applicable.
 
 ### Final cleanup and documentation review
 
