@@ -6,7 +6,7 @@
 package native
 
 /*
-#cgo CFLAGS: -I${SRCDIR}/../../../c
+#cgo CFLAGS: -I${SRCDIR}/../../../c -I${SRCDIR}/../../transport/native
 #cgo LDFLAGS: -L${SRCDIR}/../../transport/native -lbigip-control
 #cgo linux LDFLAGS: -lpthread -ldl -lm
 #include <stdlib.h>

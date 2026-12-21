@@ -248,7 +248,7 @@ def go_package(package, scratch, env):
     shutil.copy(BINDING / "go/examples/main.go", consumer)
     shutil.copytree(BINDING / "go/examples/transport/driver", consumer / "driver")
     (consumer / "go.mod").write_text(f"module smoke\ngo 1.22\nrequire {GO_MODULE} {version}\n")
-    go_env = dict(env, GOPROXY=proxy.as_uri(), GOSUMDB="off",
+    go_env = dict(env, GOPROXY=proxy.as_uri(), GOSUMDB="off", GOWORK="off",
                   GOMODCACHE=str(scratch / "go-cache"), GOCACHE=str(scratch / "go-build-cache"))
     libraries = scratch / "go-library"
     libraries.mkdir()
@@ -257,6 +257,8 @@ def go_package(package, scratch, env):
         env=dict(go_env, CGO_LDFLAGS=f"-L{libraries}",
                  BIGIP_TEST_BRIDGE=shutil.which("bigip-control-bridge", path=env["PATH"])))
     run("go", "mod", "download", GO_MODULE, cwd=consumer, env=go_env)
+    # Exercise the shipped headers and archive through the native adaptor.
+    run("go", "test", f"{GO_MODULE}/adaptor/native", cwd=consumer, env=go_env)
     assert_response(run("go", "run", ".", request_file(scratch), cwd=consumer, env=go_env, capture=True))
     run("go", "build", "-o", scratch / "go-driver", "./driver", cwd=consumer, env=go_env)
     run(sys.executable, ROOT / "bindings/tests/test_driver.py", "--", scratch / "go-driver", env=env)
