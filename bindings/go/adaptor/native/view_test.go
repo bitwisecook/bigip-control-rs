@@ -91,7 +91,7 @@ ltm pool /Common/backend {
 		hasPort       bool
 	}{
 		{"/Common/192.0.2.8%0:8443", "192.0.2.8%0", 8443, true},
-		{"/Common/node:any", "2001:db8::8%7", 0, true},
+		{"/Common/node:0", "2001:db8::8%7", 0, true},
 		{"/Common/unresolved:8443", "", 0, false},
 	} {
 		member, ok := pool.Part(want.name)
